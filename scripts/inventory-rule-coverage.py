@@ -38,6 +38,8 @@ def main():
     ap.add_argument("--zugferd", type=Path)
     ap.add_argument("--output", required=True, type=Path)
     ap.add_argument("--evidence", type=Path, help="JSONL of confirmed targeted negative cases")
+    ap.add_argument("--gaps-output", type=Path, help="CSV of rules without targeted evidence")
+    ap.add_argument("--require-complete", action="store_true", help="Fail when any rule lacks targeted evidence")
     args = ap.parse_args()
     rows = []
     def add(standard, version, profile, syntax, root, rel):
@@ -91,7 +93,19 @@ def main():
         writer = csv.writer(out)
         writer.writerow(("standard","version","profile","syntax","source","sha256","rule_id","ci_coverage"))
         writer.writerows(sorted(set(rows)))
-    print(f"Inventoried {len(set(rows))} profile/source/rule combinations; test execution not inferred")
+    gaps = sorted({r for r in rows if r[-1] != "targeted-negative-confirmed"})
+    if args.gaps_output:
+        if args.gaps_output.resolve() == args.output.resolve():
+            raise ValueError("Gap output must differ from inventory output")
+        args.gaps_output.parent.mkdir(parents=True, exist_ok=True)
+        with args.gaps_output.open("w", encoding="utf-8", newline="") as out:
+            writer = csv.writer(out)
+            writer.writerow(("standard","version","profile","syntax","source","sha256","rule_id","ci_coverage"))
+            writer.writerows(gaps)
+    total = len(set(rows))
+    print(f"Inventoried {total} profile/source/rule combinations; {total-len(gaps)} targeted negative confirmations; {len(gaps)} gaps")
+    if args.require_complete and gaps:
+        raise SystemExit(1)
 
 if __name__ == "__main__":
     main()
