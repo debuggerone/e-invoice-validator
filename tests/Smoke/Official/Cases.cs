@@ -132,6 +132,32 @@ internal static class Cases {
      Console.WriteLine("Official total mutation "+name+": "+rule+" / "+delta);
     }
    }
+   // Six independent business-term mutations using the official UBL rules (#5).
+   if(name=="BIS3_Invoice_positive.XML" && expected=="valid") {
+    XNamespace cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+    XNamespace cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+    (string Label,string Rule,Action<XElement> Change)[] probes=[
+     ("missing issue date","BR-03",root=>root.Element(cbc+"IssueDate")!.Remove()),
+     ("missing invoice type","BR-04",root=>root.Element(cbc+"InvoiceTypeCode")!.Remove()),
+     ("missing seller name","BR-06",root=>root.Element(cac+"AccountingSupplierParty")!.Element(cac+"Party")!.Element(cac+"PartyLegalEntity")!.Element(cbc+"RegistrationName")!.Remove()),
+     ("missing buyer name","BR-07",root=>root.Element(cac+"AccountingCustomerParty")!.Element(cac+"Party")!.Element(cac+"PartyLegalEntity")!.Element(cbc+"RegistrationName")!.Remove()),
+     ("negative item net price","BR-27",root=>root.Element(cac+"InvoiceLine")!.Element(cac+"Price")!.Element(cbc+"PriceAmount")!.Value="-1"),
+     ("missing line quantity","BR-22",root=>root.Element(cac+"InvoiceLine")!.Element(cbc+"InvoicedQuantity")!.Remove())
+    ];
+    foreach(var probe in probes) {
+     using var input=new MemoryStream(bytes,false);
+     using var reader=XmlReader.Create(input,new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null });
+     var doc=XDocument.Load(reader);
+     probe.Change(doc.Root!);
+     Console.WriteLine("START official mutation: "+probe.Label+" / "+probe.Rule);
+     var mutated=engine.Evaluate(System.Text.Encoding.UTF8.GetBytes(doc.ToString()),Path.Combine(extracted,sheet));
+     if(mutated.Root?.Name!=svrl+"schematron-output") throw new Exception("Invalid mutation SVRL: "+probe.Label);
+     var errors=mutated.Descendants(svrl+"failed-assert").Where(x=>!string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)).ToArray();
+     if(!errors.Any(x=>(string?)x.Attribute("id")==probe.Rule))
+      throw new Exception("Expected "+probe.Rule+" for "+probe.Label+"; actual: "+string.Join(",",errors.Select(x=>(string?)x.Attribute("id"))));
+     Console.WriteLine("PASS official mutation: "+probe.Label);
+    }
+   }
    // Negative conformance probes derived from the pinned official CII example.
    // These are local mutations, not upstream negative fixtures.
    if(name=="CII_example1.xml") {
