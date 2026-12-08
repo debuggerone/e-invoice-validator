@@ -57,7 +57,7 @@ internal static class Cases {
    if(name=="BIS3_Invoice_positive.XML") {
     XNamespace cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
     XNamespace cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
-    foreach(var (label,rule) in new[]{("missing invoice ID","BR-02"),("invalid document currency","BR-CL-04"),("invalid amount currency","BR-CL-03"),("invalid tax currency","BR-CL-05"),("inconsistent payable amount","BR-CO-16")}) {
+    foreach(var (label,rule) in new[]{("missing invoice ID","BR-02"),("invalid document currency","BR-CL-04"),("invalid amount currency","BR-CL-03"),("invalid tax currency","BR-CL-05"),("invalid country code","BR-CL-14"),("invalid unit code","BR-CL-23"),("inconsistent payable amount","BR-CO-16")}) {
      using var input=new MemoryStream(bytes,false);
      using var reader=XmlReader.Create(input,new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null });
      var doc=XDocument.Load(reader);
@@ -65,6 +65,8 @@ internal static class Cases {
      else if(label=="invalid document currency") doc.Root!.Element(cbc+"DocumentCurrencyCode")!.Value="ZZZ";
      else if(label=="invalid amount currency") doc.Root!.Element(cac+"LegalMonetaryTotal")!.Element(cbc+"PayableAmount")!.SetAttributeValue("currencyID","ZZZ");
      else if(label=="invalid tax currency") doc.Root!.Element(cbc+"DocumentCurrencyCode")!.AddAfterSelf(new XElement(cbc+"TaxCurrencyCode","ZZZ"));
+     else if(label=="invalid country code") doc.Descendants(cac+"Country").First().Element(cbc+"IdentificationCode")!.Value="ZZ";
+     else if(label=="invalid unit code") doc.Descendants(cbc+"InvoicedQuantity").First().SetAttributeValue("unitCode","ZZZZ");
      else doc.Root!.Element(cac+"LegalMonetaryTotal")!.Element(cbc+"PayableAmount")!.Value="0.00";
      var mutated=engine.Evaluate(System.Text.Encoding.UTF8.GetBytes(doc.ToString()),Path.Combine(extracted,sheet));
      if(mutated.Root?.Name!=svrl+"schematron-output"||!mutated.Descendants(svrl+"failed-assert").Any(x=>(string?)x.Attribute("id")==rule&&!string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)))
