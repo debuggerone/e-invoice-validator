@@ -39,7 +39,7 @@ internal static class Cases {
    using(var reader=XmlReader.Create(new StringReader("""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="invoice" type="xs:decimal"/></xs:schema>"""))) localSchemas.Add(null,reader);
    localSchemas.Compile();
    var valid=i%2==0;
-   var bytes=Encoding.UTF8.GetBytes(valid?"<invoice>1</invoice>":"<invoice>abc</invoice>");
+   var bytes=System.Text.Encoding.UTF8.GetBytes(valid?"<invoice>1</invoice>":"<invoice>abc</invoice>");
    var actual=parallelValidator.Validate(bytes,localSchemas,["first"]);
    outcomes[i]=valid ? actual.IsValid && actual.Complete && actual.Issues.Count==0
                      : !actual.IsValid && !actual.Complete && actual.Issues.Any(x=>x.Stage=="xsd");
