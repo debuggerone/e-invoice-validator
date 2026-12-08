@@ -37,6 +37,25 @@ internal static class SchemaCases {
   try { VerifiedSchemaLoader.Load(root,Manifest("importing.xsd"),"importing.xsd",["signature.xsd"]); }
   catch(XmlException) { unlistedRejected=true; }
   check(unlistedRejected,"Verified schema rejects unlisted preload");
-  return 9;
+  const string dtdSignature="""<!DOCTYPE xs:schema [<!ENTITY type "xs:string">]><xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:test:signature"><xs:element name="Signature" type="&type;"/></xs:schema>""";
+  File.WriteAllText(Path.Combine(root,"signature.xsd"),dtdSignature);
+  var dtdManifest=Manifest("signature.xsd","importing.xsd");
+  bool dtdRejected=false;
+  try { VerifiedSchemaLoader.Load(root,dtdManifest,"importing.xsd",["signature.xsd"]); }
+  catch(XmlException) { dtdRejected=true; }
+  check(dtdRejected,"Verified schema DTD prohibited by default");
+  var withDtd=VerifiedSchemaLoader.Load(root,dtdManifest,"importing.xsd",["signature.xsd"],["signature.xsd"]);
+  check(withDtd.IsCompiled,"Verified schema explicit internal DTD");
+  bool entryRejected=false;
+  try { VerifiedSchemaLoader.Load(root,dtdManifest,"importing.xsd",["signature.xsd"],["importing.xsd"]); }
+  catch(ArgumentException) { entryRejected=true; }
+  check(entryRejected,"Verified schema DTD opt-in limited to preload");
+  File.WriteAllText(Path.Combine(root,"external.txt"),"xs:string");
+  File.WriteAllText(Path.Combine(root,"signature.xsd"),"""<!DOCTYPE xs:schema [<!ENTITY ext SYSTEM "external.txt">]><xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:test:signature"><xs:element name="Signature" type="&ext;"/></xs:schema>""");
+  bool externalRejected=false;
+  try { VerifiedSchemaLoader.Load(root,Manifest("signature.xsd","importing.xsd","external.txt"),"importing.xsd",["signature.xsd"],["signature.xsd"]); }
+  catch(Exception e) when(e is XmlException or XmlSchemaException) { externalRejected=true; }
+  check(externalRejected,"Verified schema external entity not expanded");
+  return 13;
  }
 }

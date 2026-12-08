@@ -7,7 +7,7 @@ namespace EInvoice.Validation;
 /// <summary>Loads schema dependencies only from checksum-verified files in a trusted local bundle.</summary>
 public static class VerifiedSchemaLoader
 {
- public static XmlSchemaSet Load(string directory, RuleAssetManifest manifest, string entry, IReadOnlyList<string>? preloadedSchemas = null)
+ public static XmlSchemaSet Load(string directory, RuleAssetManifest manifest, string entry, IReadOnlyList<string>? preloadedSchemas = null, IReadOnlyList<string>? trustedInternalDtdSchemas = null)
  {
   manifest.Verify(directory);
   var resolver=new BundleResolver(directory,manifest.Assets);
@@ -15,10 +15,12 @@ public static class VerifiedSchemaLoader
   // Some normative schemas import a namespace without schemaLocation.
   // Resolve those explicitly from the same verified bundle, never the network.
   schemas.ValidationEventHandler += (_,e) => throw e.Exception ?? new XmlSchemaException(e.Message);
+  var internalDtd = new HashSet<string>(trustedInternalDtdSchemas ?? Array.Empty<string>(),StringComparer.Ordinal);
+  if(internalDtd.Any(p=>!(preloadedSchemas ?? Array.Empty<string>()).Contains(p,StringComparer.Ordinal))) throw new ArgumentException("Internal DTD opt-in is restricted to explicitly preloaded schemas");
   void Add(string path) {
    var uri=resolver.ResolveUri(null,path);
    using var stream=(Stream)resolver.GetEntity(uri,null,typeof(Stream));
-   using var reader=XmlReader.Create(stream,new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit, XmlResolver=null, MaxCharactersInDocument=20_000_000 },uri.AbsoluteUri);
+   using var reader=XmlReader.Create(stream,new XmlReaderSettings { DtdProcessing=internalDtd.Contains(path)?DtdProcessing.Parse:DtdProcessing.Prohibit, XmlResolver=null, MaxCharactersFromEntities=100_000, MaxCharactersInDocument=20_000_000 },uri.AbsoluteUri);
    schemas.Add(null,reader);
   }
   foreach(var path in preloadedSchemas ?? Array.Empty<string>()) Add(path);
