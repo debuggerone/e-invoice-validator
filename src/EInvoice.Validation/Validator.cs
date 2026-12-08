@@ -12,11 +12,14 @@ public record Issue(string Stage, string Severity, string Message, string? Rule 
  public int? StylesheetIndex { get; init; }
 }
 public record Result(IReadOnlyList<Issue> Issues, bool Complete) {
- public bool IsValid => Complete && !Issues.Any(x => x.Severity != "warning");
+ public bool IsValid => Complete && !Issues.Any(x => x.Severity is not ("warning" or "information"));
 }
 public interface ISchematron { XDocument Evaluate(byte[] xml, string trustedStylesheet); }
 public sealed class Validator(ISchematron schematron) {
- public Result Validate(byte[] xml, XmlSchemaSet schemas, IReadOnlyList<string> stylesheets) {
+ public Result Validate(byte[] xml, XmlSchemaSet schemas, IReadOnlyList<string> stylesheets) => Validate(xml,schemas,stylesheets,null);
+ public Result Validate(byte[] xml, XmlSchemaSet schemas, IReadOnlyList<string> stylesheets, IReadOnlyDictionary<string,string>? severityOverrides) {
+  if(severityOverrides is not null && severityOverrides.Any(p=>string.IsNullOrWhiteSpace(p.Key) || p.Value is not ("error" or "fatal" or "warning" or "information")))
+   throw new ArgumentException("Invalid trusted severity override",nameof(severityOverrides));
   ArgumentNullException.ThrowIfNull(xml);
   var issues = new List<Issue>();
   if (xml.Length > 40_000_000) return new([new("xml","error","XML input exceeds byte limit")],false);
@@ -71,7 +74,10 @@ public sealed class Validator(ISchematron schematron) {
    if(report.Root?.Name != svrl+"schematron-output") { issues.Add(new Issue("schematron","error","Invalid SVRL output") { StylesheetIndex=index }); return new(issues,false); }
    foreach(var item in report.Descendants().Where(x=>x.Name==svrl+"failed-assert" || x.Name==svrl+"successful-report")) {
     var flag = ((string?)item.Attribute("flag") ?? (string?)item.Attribute("role") ?? "").ToLowerInvariant();
-    issues.Add(new Issue("schematron",flag=="warning"?"warning":"error",item.Element(svrl+"text")?.Value ?? item.Value,(string?)item.Attribute("id")) { Location=(string?)item.Attribute("location"), Test=(string?)item.Attribute("test"), StylesheetIndex=index });
+    var rule=(string?)item.Attribute("id");
+    var severity=flag=="warning"?"warning":"error";
+    if(rule is not null && severityOverrides is not null && severityOverrides.TryGetValue(rule,out var level)) severity=level=="fatal"?"error":level;
+    issues.Add(new Issue("schematron",severity,item.Element(svrl+"text")?.Value ?? item.Value,(string?)item.Attribute("id")) { Location=(string?)item.Attribute("location"), Test=(string?)item.Attribute("test"), StylesheetIndex=index });
    }
   }
   return new(issues,true);
