@@ -57,6 +57,23 @@ try {
  var unknownRoot = Run("<unknown xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:noNamespaceSchemaLocation='file:///nonexistent-schema.xsd'>10</unknown>");
  Check(!unknownRoot.IsValid && !unknownRoot.Complete && unknownRoot.Issues.Any(i=>i.Stage=="xsd") && !unknownRoot.Issues.Any(i=>i.Stage=="schematron"),"Untrusted schema hint cannot authorize unknown root");
 
+ // Deterministic amount mutations around the synthetic rule boundaries (#5).
+ foreach (var mutation in new (string Amount, bool Valid, string? Rule, string? Severity)[] {
+  ("-0.01", false, "TEST-001", "error"),
+  ("0.00", false, "TEST-001", "error"),
+  ("0.01", true, null, null),
+  ("99.99", true, null, null),
+  ("100.00", true, null, null),
+  ("100.01", true, "TEST-002", "warning")
+ }) {
+  var actual = Run("<invoice>" + mutation.Amount + "</invoice>");
+  var assertions = actual.Issues.Where(i => i.Stage == "schematron").ToArray();
+  Check(actual.Complete && actual.IsValid == mutation.Valid &&
+   (mutation.Rule is null ? assertions.Length == 0 :
+    assertions.Length == 1 && assertions[0].Rule == mutation.Rule && assertions[0].Severity == mutation.Severity),
+   "Amount mutation: " + mutation.Amount);
+ }
+
  // Independent lexical, structural, security and business-rule cases.
  (string Name,string Xml,bool Valid,string? Rule)[] cases = [
  .. SmokeCases.Amounts.Cases.All,
@@ -103,5 +120,5 @@ try {
  var portable=SmokeCases.Profiles.PortableCases.Run(Check);
  var assets=SmokeCases.Profiles.AssetCases.Run(Check,folder.FullName);
  var schemaCases=SmokeCases.Profiles.SchemaCases.Run(Check,folder.FullName);
- Console.WriteLine($"Executed {cases.Length+17+additional+diagnostics+profiles+registry+portable+assets+schemaCases} validation cases.");
+ Console.WriteLine($"Executed {cases.Length+23+additional+diagnostics+profiles+registry+portable+assets+schemaCases} validation cases.");
 } finally { folder.Delete(true); }
