@@ -8,6 +8,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - run: python3 scripts/fetch-peppol-rules.py "$RUNNER_TEMP/peppol-rules"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: peppol-source-checksums
+          path: ${{ runner.temp }}/peppol-rules/sha256-observed.json
       - run: python3 scripts/test-rule-extraction.py
       - run: python3 scripts/fetch-rule-packages.py
       - run: python3 scripts/extract-rule-packages.py
