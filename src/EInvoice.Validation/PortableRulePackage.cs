@@ -8,7 +8,7 @@ public static class PortableRulePackage
 {
  private sealed record Asset(string Path,string Sha256,string Source,string License,string Distribution,string? LicenseEvidence);
  private sealed record Step(string Id,string Type,string Artifact,string[]? Dependencies,string? ResultFormat,string? OnFailure,string? XsltVersion);
- private sealed record Profile(string Syntax,string[] DocumentIdentifiers,Step[] Steps);
+ private sealed record Profile(string Syntax,string[] DocumentIdentifiers,Step[] Steps,string[]? ProcessIdentifiers);
  private sealed record Manifest(int SchemaVersion,string Standard,string Version,Dictionary<string,Asset> Artifacts,Dictionary<string,Profile> Profiles);
  public static ProfileRuleRegistry Load(string packageRoot)
  {
@@ -34,9 +34,22 @@ public static class PortableRulePackage
   var bundles=new List<ProfileRuleBundle>();
   foreach(var profile in manifest.Profiles.Values)
   {
-   if(profile is null || profile.Syntax!="CrossIndustryInvoice" || profile.DocumentIdentifiers is null || profile.DocumentIdentifiers.Length==0 ||
+   if(profile is null || profile.DocumentIdentifiers is null || profile.DocumentIdentifiers.Length==0 ||
       profile.Steps is null || profile.Steps.Length<2)
-    throw new InvalidDataException("Unsupported profile; this adapter currently supports CII with no process identifier");
+    throw new InvalidDataException("Incomplete profile");
+   var syntax=profile.Syntax switch {
+    "CrossIndustryInvoice"=>InvoiceSyntax.CrossIndustryInvoice,
+    "UblInvoice"=>InvoiceSyntax.UblInvoice,
+    "UblCreditNote"=>InvoiceSyntax.UblCreditNote,
+    _=>throw new InvalidDataException("Unsupported invoice syntax")
+   };
+   var processes=profile.ProcessIdentifiers;
+   if(processes is not null && (processes.Length==0 || processes.Any(string.IsNullOrWhiteSpace)))
+    throw new InvalidDataException("Invalid process identifiers");
+   if(manifest.Standard=="zugferd" && (syntax!=InvoiceSyntax.CrossIndustryInvoice || processes is not null))
+    throw new InvalidDataException("ZUGFeRD requires CII with process-independent registration");
+   if(manifest.Standard=="peppol" && (syntax==InvoiceSyntax.CrossIndustryInvoice || processes is null))
+    throw new InvalidDataException("Peppol requires UBL and explicit process identifiers");
    var steps=profile.Steps;
    if(steps.Any(s=>s is null || string.IsNullOrWhiteSpace(s.Id)) || steps.Select(s=>s.Id).Distinct(StringComparer.Ordinal).Count()!=steps.Length ||
       steps[0].Type!="xsd" || steps[0].OnFailure!="stop" || steps[0].ResultFormat!="schema-diagnostics" ||
@@ -52,7 +65,8 @@ public static class PortableRulePackage
    foreach(var identity in profile.DocumentIdentifiers)
    {
     if(string.IsNullOrWhiteSpace(identity)) throw new InvalidDataException("Missing document identifier");
-    bundles.Add(new(new(InvoiceSyntax.CrossIndustryInvoice,identity,null),manifest.Version,schemas,sheets,IgnoreProcessId: manifest.Standard=="zugferd"));
+    foreach(var process in processes?.Cast<string?>() ?? new string?[]{null})
+     bundles.Add(new(new(syntax,identity,process),manifest.Version,schemas,sheets,IgnoreProcessId: manifest.Standard=="zugferd"));
    }
   }
   return new ProfileRuleRegistry(bundles);
