@@ -42,7 +42,11 @@ try {
   var actual=Run(item.Xml);
   Check(actual.IsValid==item.Valid && (item.Rule==null || actual.Issues.Any(i=>i.Rule==item.Rule)),item.Name);
  }
- if (cases.Length != 65) throw new Exception("Expected exactly 72 validation cases");
+ if (cases.Length != 65) throw new Exception("Expected exactly 65 validation cases");
+ var nested = Run("<invoice>" + string.Concat(Enumerable.Repeat("<a>",130)) + string.Concat(Enumerable.Repeat("</a>",130)) + "</invoice>");
+ Check(!nested.Complete && nested.Issues.Any(i=>i.Stage=="xml" && i.Message=="XML nesting exceeds depth limit"),"XML nesting limit");
+ var oversized=validator.Validate(new byte[40_000_001],schemas,[sheet]);
+ Check(!oversized.Complete && oversized.Issues.Any(i=>i.Stage=="xml" && i.Message=="XML input exceeds byte limit"),"XML input byte limit");
  var additional = SmokeCases.Dates.Cases.Run(Check,folder.FullName) + SmokeCases.Currencies.Cases.Run(Check,folder.FullName) + SmokeCases.Rounding.Cases.Run(Check,folder.FullName) + SmokeCases.Tax.Cases.Run(Check,folder.FullName);
  if(additional != 78) throw new Exception("Expected 78 additional cases");
  var diagnostics=SmokeCases.Diagnostics.Cases.Run(Check);
@@ -51,5 +55,5 @@ try {
  var portable=SmokeCases.Profiles.PortableCases.Run(Check);
  var assets=SmokeCases.Profiles.AssetCases.Run(Check,folder.FullName);
  var schemaCases=SmokeCases.Profiles.SchemaCases.Run(Check,folder.FullName);
- Console.WriteLine($"Executed {cases.Length+7+additional+diagnostics+profiles+registry+portable+assets+schemaCases} validation cases.");
+ Console.WriteLine($"Executed {cases.Length+9+additional+diagnostics+profiles+registry+portable+assets+schemaCases} validation cases.");
 } finally { folder.Delete(true); }
