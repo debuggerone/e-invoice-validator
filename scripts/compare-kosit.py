@@ -5,6 +5,7 @@ import json
 import pathlib
 import subprocess
 import sys
+import zipfile
 import xml.etree.ElementTree as ET
 
 REP = "{http://www.xoev.de/de/validator/varl/1}"
@@ -87,11 +88,35 @@ def fixtures(out):
             yield path
 
 def main():
-    jar, config, out = map(lambda p: pathlib.Path(p).resolve(), sys.argv[1:])
+    jar, config, out, suite = map(lambda p: pathlib.Path(p).resolve(), sys.argv[1:])
     out.mkdir(parents=True, exist_ok=True)
     subprocess.run(["dotnet", "build", "tests/Smoke"], check=True)
     summary = []
-    for fixture in fixtures(out):
+    official = []
+    with zipfile.ZipFile(suite) as archive:
+        for entry in archive.infolist():
+            parts = pathlib.PurePosixPath(entry.filename).parts
+            if not parts or parts[0] != "instances" or pathlib.PurePosixPath(entry.filename).suffix.lower() != ".xml":
+                continue
+            if entry.file_size > 40_000_000:
+                raise ValueError("Oversized fixture")
+            with archive.open(entry) as stream:
+                data = stream.read()
+            try:
+                root = ET.fromstring(data)
+            except ET.ParseError:
+                continue
+            if root.tag not in ("{urn:oasis:names:specification:ubl:schema:xsd:Invoice-2}Invoice",
+                                "{urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2}CreditNote",
+                                "{urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100}CrossIndustryInvoice"):
+                continue
+            target = out / ("official-%04d.xml" % len(official))
+            target.write_bytes(data)
+            official.append((target, entry.filename))
+    if not official:
+        raise ValueError("No official invoice fixtures found")
+    (out/"official-inventory.json").write_text(json.dumps({p.name: name for p, name in official}, indent=2))
+    for fixture in list(fixtures(out)) + [p for p, _ in official]:
         item = {"fixture": fixture.name}
         try:
             proc = subprocess.run(["java", "-jar", str(jar), "-s", str(config/"scenarios.xml"),
