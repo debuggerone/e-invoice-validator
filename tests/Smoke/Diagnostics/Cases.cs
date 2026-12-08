@@ -31,6 +31,20 @@ internal static class Cases {
   check(invalid.Issues.Any(i=>i.Stage=="xsd"&&i.Line>0&&i.Column>0),"Diagnostics schema coordinates");
   var broken=validator.Validate(System.Text.Encoding.UTF8.GetBytes("<invoice>"),schemas,["first"]);
   check(broken.Issues.Any(i=>i.Stage=="xml"&&i.Line>0&&i.Column>0),"Diagnostics XML coordinates");
-  return 10;
+  // Each parallel caller owns its schema set; the shared validator must not mix diagnostics.
+  var parallelValidator = new Validator(new Stub(_=>XDocument.Parse(empty)));
+  var outcomes = new bool[64];
+  Parallel.For(0,outcomes.Length,i=>{
+   var localSchemas=new XmlSchemaSet { XmlResolver=null };
+   using(var reader=XmlReader.Create(new StringReader("""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="invoice" type="xs:decimal"/></xs:schema>"""))) localSchemas.Add(null,reader);
+   localSchemas.Compile();
+   var valid=i%2==0;
+   var bytes=Encoding.UTF8.GetBytes(valid?"<invoice>1</invoice>":"<invoice>abc</invoice>");
+   var actual=parallelValidator.Validate(bytes,localSchemas,["first"]);
+   outcomes[i]=valid ? actual.IsValid && actual.Complete && actual.Issues.Count==0
+                     : !actual.IsValid && !actual.Complete && actual.Issues.Any(x=>x.Stage=="xsd");
+  });
+  check(outcomes.All(x=>x),"Parallel validation isolates per-document diagnostics");
+  return 11;
  }
 }
