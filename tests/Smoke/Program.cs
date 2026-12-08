@@ -5,6 +5,16 @@ using System.Text;
 static void Check(bool ok, string name) { if (!ok) throw new Exception("Failed: " + name); Console.WriteLine("Passed: " + name); }
 if(args.Length==2 && args[0]=="--official-assets") { SmokeCases.Official.Cases.Run(args[1]); return; }
 if(args.Length==3 && args[0]=="--zugferd") { SmokeCases.Official.ZugferdCases.Run(args[1],args[2]); return; }
+// Machine-readable native result for independent reference comparisons (#4).
+if(args.Length==3 && args[0]=="--compare-xrechnung") {
+ var registry=PortableRulePackage.Load(args[1]);
+ var result=registry.Validate(File.ReadAllBytes(args[2]),"2026-08-31",new Validator(new SaxonSchematron()));
+ Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new {
+  valid=result.IsValid, complete=result.Complete,
+  issues=result.Issues.Select(i=>new { stage=i.Stage, severity=i.Severity, rule=i.Rule })
+ }));
+ return;
+}
 var validator = new Validator(new SaxonSchematron());
 Check(!validator.Validate([],new XmlSchemaSet(),[]).IsValid,"Missing rules");
 var schemas = new XmlSchemaSet { XmlResolver = null };
