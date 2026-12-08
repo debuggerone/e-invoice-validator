@@ -41,13 +41,23 @@ for scenario in ET.parse(root / "scenarios.xml").getroot().findall("s:scenario",
         if key in overrides or level not in ("warning", "information", "error", "fatal"):
             raise ValueError("Invalid severity override: " + name)
         overrides[key] = level
+    if name in profiles:
+        raise ValueError("Duplicate XRechnung scenario: " + name)
     profiles[name] = dict(syntax=syntax, documentIdentifiers=ids,
         processIdentifiers=["urn:fdc:peppol.eu:2017:poacc:billing:01:1.0"],
         severityOverrides=overrides, steps=[step] + [
         dict(id="rules-" + str(i), type="xslt", artifact=k, resultFormat="svrl", onFailure="continue")
         for i,k in enumerate(sheets)])
-if not profiles:
-    raise ValueError("No XRechnung scenarios found")
+required = {"UblInvoice", "UblCreditNote", "CrossIndustryInvoice"}
+registered = {profile["syntax"] for profile in profiles.values()}
+if registered != required:
+    raise ValueError("Incomplete XRechnung profile registration: missing " + ", ".join(sorted(required - registered)))
+identities = [(profile["syntax"], identifier, process)
+              for profile in profiles.values()
+              for identifier in profile["documentIdentifiers"]
+              for process in profile["processIdentifiers"]]
+if len(identities) != len(set(identities)):
+    raise ValueError("Duplicate XRechnung profile identity")
 (root / "manifest.json").write_text(json.dumps(dict(schemaVersion=1, standard="xrechnung",
     version="2026-08-31", artifacts=artifacts, profiles=profiles), indent=2) + "\n")
 print("Prepared", len(profiles), "XRechnung scenarios")
