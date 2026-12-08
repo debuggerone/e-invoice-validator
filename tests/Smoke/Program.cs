@@ -21,6 +21,27 @@ try {
 </svrl:schematron-output></xsl:template></xsl:stylesheet>
 """);
  Result Run(string xml) => validator.Validate(Encoding.UTF8.GetBytes(xml),schemas,[sheet]);
+ if (args.Length == 1 && args[0] == "--benchmark") {
+  const int count = 100;
+  var payload = Encoding.UTF8.GetBytes("<invoice>10</invoice>");
+  void ValidateOne() {
+   if (!validator.Validate(payload,schemas,[sheet]).IsValid) throw new Exception("Benchmark validation failed");
+  }
+  for (int i=0;i<5;i++) ValidateOne();
+  foreach (int workers in new[] { 1, 4 }) {
+   GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
+   long allocated = GC.GetTotalAllocatedBytes(true);
+   using var process = System.Diagnostics.Process.GetCurrentProcess();
+   var elapsed = System.Diagnostics.Stopwatch.StartNew();
+   if (workers == 1) { for (int i=0;i<count;i++) ValidateOne(); }
+   else Parallel.For(0,count,new ParallelOptions { MaxDegreeOfParallelism=workers },_=>ValidateOne());
+   elapsed.Stop();
+   long bytes = GC.GetTotalAllocatedBytes(true)-allocated;
+   process.Refresh();
+   Console.WriteLine(System.FormattableString.Invariant($"workers={workers}; invoices={count}; elapsed_ms={elapsed.Elapsed.TotalMilliseconds:F2}; throughput_per_second={count/elapsed.Elapsed.TotalSeconds:F2}; amortized_ms_per_invoice={elapsed.Elapsed.TotalMilliseconds/count:F2}; managed_allocated_bytes_per_invoice={(double)bytes/count:F0}; process_peak_working_set_bytes={process.PeakWorkingSet64}"));
+  }
+  return;
+ }
  Check(Run("<invoice>10</invoice>").IsValid,"Valid document");
  var fatal=Run("<invoice>0</invoice>");
  Check(!fatal.IsValid && fatal.Complete && fatal.Issues.Any(i=>i.Rule=="TEST-001"),"Fatal assertion");
