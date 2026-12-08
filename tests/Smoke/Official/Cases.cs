@@ -107,12 +107,16 @@ internal static class Cases {
     File.AppendAllText(evidencePath,row+Environment.NewLine);
    }
 
-   // Opt-in batch 001: discover reproducible witnesses for 100 currently untargeted syntax/rule pairs.
+   // Opt-in discovery: derive all assertion IDs from the actual official stylesheet.
    // Discovery is not a targeted passing test; keep candidates separate from RULE_COVERAGE_EVIDENCE.
-   var discoveryPath=Environment.GetEnvironmentVariable("RULE_DISCOVERY_BATCH_001");
+   var discoveryPath=Environment.GetEnvironmentVariable("RULE_DISCOVERY_ALL") ?? Environment.GetEnvironmentVariable("RULE_DISCOVERY_BATCH_001");
    if(expected=="valid" && !string.IsNullOrWhiteSpace(discoveryPath)) {
-    string[] targets=syntax=="cii" ? ["BR-01","BR-12","BR-16","BR-17","BR-18","BR-19","BR-20","BR-26","BR-28","BR-29","BR-30","BR-31","BR-32","BR-33","BR-36","BR-37","BR-38","BR-41","BR-42","BR-43","BR-44","BR-45","BR-46","BR-47","BR-48","BR-49","BR-50","BR-51","BR-52","BR-53","BR-54","BR-55","BR-56","BR-57","BR-61","BR-62","BR-63","BR-64","BR-65","BR-AE-01","BR-AE-02","BR-AE-03","BR-AE-04","BR-AE-05","BR-AE-06","BR-AE-07","BR-AE-08","BR-AE-09","BR-AE-10","BR-B-01"] : ["BR-01","BR-09","BR-11","BR-12","BR-16","BR-17","BR-18","BR-19","BR-20","BR-26","BR-28","BR-41","BR-42","BR-43","BR-44","BR-45","BR-46","BR-47","BR-48","BR-49","BR-50","BR-51","BR-52","BR-53","BR-54","BR-55","BR-56","BR-57","BR-61","BR-62","BR-63","BR-64","BR-65","BR-AE-01","BR-AE-02","BR-AE-03","BR-AE-04","BR-AE-05","BR-AE-06","BR-AE-07","BR-AE-08","BR-AE-09","BR-AE-10","BR-B-01","BR-B-02","BR-CL-01","BR-CL-06","BR-CL-07","BR-CL-08","BR-CL-10"];
-    var pending=new HashSet<string>(targets,StringComparer.Ordinal);
+    var stylesheet=XDocument.Load(Path.Combine(extracted,sheet));
+    XNamespace xsl="http://www.w3.org/1999/XSL/Transform";
+    var targets=stylesheet.Descendants(svrl+"failed-assert").Select(a=>(string?)a.Attribute("id") ?? a.Elements(xsl+"attribute").FirstOrDefault(x=>(string?)x.Attribute("name")=="id" && !x.HasElements && x.Attribute("select")==null)?.Value.Trim()).ToArray();
+    if(targets.Length==0 || targets.Any(x=>string.IsNullOrWhiteSpace(x)||x.Contains("{")||x.Contains("}"))) throw new Exception("Unresolved official assertion IDs: "+sheet);
+    var ruleIds=targets.Select(x=>x!).Distinct(StringComparer.Ordinal).OrderBy(x=>x,StringComparer.Ordinal).ToArray();
+    var pending=new HashSet<string>(ruleIds,StringComparer.Ordinal);
     var sourcePath=Path.Combine(extracted,sheet);
     var sourceHash=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(sourcePath))).ToLowerInvariant();
     var fixtureHash=Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
@@ -154,12 +158,12 @@ internal static class Cases {
       foreach(var assertion in candidateReport.Descendants(svrl+"failed-assert")) {
        var id=(string?)assertion.Attribute("id");
        if(id==null || string.Equals((string?)assertion.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase) || !pending.Remove(id)) continue;
-       var record=System.Text.Json.JsonSerializer.Serialize(new { batch=1,syntax,fixture=name,fixture_sha256=fixtureHash,source=Path.GetFileName(sourcePath),sha256=sourceHash,rule_id=id,element_index=index,operation,mutated_xml_base64=Convert.ToBase64String(mutatedBytes),outcome="candidate-needs-review" });
+       var record=System.Text.Json.JsonSerializer.Serialize(new { syntax,fixture=name,fixture_sha256=fixtureHash,source=Path.GetFileName(sourcePath),sha256=sourceHash,rule_id=id,element_index=index,operation,mutated_xml_base64=Convert.ToBase64String(mutatedBytes),outcome="candidate-needs-review" });
        File.AppendAllText(discoveryPath,record+Environment.NewLine);
       }
      }
     }
-    Console.WriteLine("Batch 001 discovery "+name+": "+(targets.Length-pending.Count)+" candidate rules; unresolved: "+string.Join(",",pending.OrderBy(x=>x,StringComparer.Ordinal)));
+    Console.WriteLine("All-rule discovery "+name+": "+(ruleIds.Length-pending.Count)+" candidate rules; unresolved: "+string.Join(",",pending.OrderBy(x=>x,StringComparer.Ordinal)));
    }
 
    // Issue #5: use the pinned EN16931 stylesheet, not a synthetic tax formula.
