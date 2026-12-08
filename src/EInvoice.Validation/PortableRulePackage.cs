@@ -1,0 +1,60 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace EInvoice.Validation;
+
+/// <summary>Adapts a trusted local portable v1 package to the existing validation registry.</summary>
+public static class PortableRulePackage
+{
+ private sealed record Asset(string Path,string Sha256,string Source,string License,string Distribution,string? LicenseEvidence);
+ private sealed record Step(string Id,string Type,string Artifact,string[]? Dependencies,string? ResultFormat,string? OnFailure,string? XsltVersion);
+ private sealed record Profile(string Syntax,string[] DocumentIdentifiers,Step[] Steps);
+ private sealed record Manifest(int SchemaVersion,string Standard,string Version,Dictionary<string,Asset> Artifacts,Dictionary<string,Profile> Profiles);
+ public static ProfileRuleRegistry Load(string packageRoot)
+ {
+  var root=Path.GetFullPath(packageRoot);
+  var options=new JsonSerializerOptions { PropertyNamingPolicy=JsonNamingPolicy.CamelCase, UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow };
+  // licenseEvidence is optional upstream metadata and is accepted by the DTO below.
+  var manifest=JsonSerializer.Deserialize<Manifest>(File.ReadAllText(Path.Combine(root,"manifest.json")),options)
+   ?? throw new InvalidDataException("Missing manifest");
+  if(manifest.SchemaVersion!=1 || string.IsNullOrWhiteSpace(manifest.Standard) || string.IsNullOrWhiteSpace(manifest.Version) ||
+     manifest.Artifacts is null || manifest.Artifacts.Count==0 || manifest.Profiles is null || manifest.Profiles.Count==0)
+   throw new InvalidDataException("Incomplete or unsupported package");
+  var assets=new List<RuleAsset>();
+  foreach(var asset in manifest.Artifacts.Values)
+  {
+   if(asset is null || string.IsNullOrWhiteSpace(asset.License) || asset.Distribution is not ("bundled" or "download") ||
+      !Uri.TryCreate(asset.Source,UriKind.Absolute,out var source) || source.Scheme!=Uri.UriSchemeHttps)
+    throw new InvalidDataException("Invalid asset metadata");
+   assets.Add(new(asset.Path,asset.Sha256));
+  }
+  var verified=new RuleAssetManifest(manifest.Version,manifest.Artifacts.Values.First().Source,"See per-asset terms",assets);
+  verified.Verify(root);
+  string Resolve(string key) => manifest.Artifacts.TryGetValue(key,out var asset)?asset.Path:throw new InvalidDataException("Unknown artifact reference");
+  var bundles=new List<ProfileRuleBundle>();
+  foreach(var profile in manifest.Profiles.Values)
+  {
+   if(profile is null || profile.Syntax!="CrossIndustryInvoice" || profile.DocumentIdentifiers is null || profile.DocumentIdentifiers.Length==0 ||
+      profile.Steps is null || profile.Steps.Length<2)
+    throw new InvalidDataException("Unsupported profile; this adapter currently supports CII with no process identifier");
+   var steps=profile.Steps;
+   if(steps.Any(s=>s is null || string.IsNullOrWhiteSpace(s.Id)) || steps.Select(s=>s.Id).Distinct(StringComparer.Ordinal).Count()!=steps.Length ||
+      steps[0].Type!="xsd" || steps[0].OnFailure!="stop" || steps[0].ResultFormat!="schema-diagnostics" ||
+      steps.Skip(1).Any(s=>s.Type!="xslt" || s.OnFailure!="continue" || s.ResultFormat!="svrl" || s.XsltVersion is not (null or "1.0" or "2.0" or "3.0")))
+    throw new InvalidDataException("Unsupported validation sequence");
+   foreach(var step in steps)
+   {
+    Resolve(step.Artifact);
+    foreach(var dependency in step.Dependencies ?? []) Resolve(dependency);
+   }
+   var schemas=VerifiedSchemaLoader.Load(root,verified,Resolve(steps[0].Artifact));
+   var sheets=steps.Skip(1).Select(s=>Path.Combine(root,Resolve(s.Artifact))).ToArray();
+   foreach(var identity in profile.DocumentIdentifiers)
+   {
+    if(string.IsNullOrWhiteSpace(identity)) throw new InvalidDataException("Missing document identifier");
+    bundles.Add(new(new(InvoiceSyntax.CrossIndustryInvoice,identity,null),manifest.Version,schemas,sheets));
+   }
+  }
+  return new ProfileRuleRegistry(bundles);
+ }
+}
