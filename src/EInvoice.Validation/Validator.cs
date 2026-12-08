@@ -12,10 +12,15 @@ public sealed class Validator(ISchematron schematron) {
   ArgumentNullException.ThrowIfNull(xml);
   var issues = new List<Issue>();
   if (schemas.Count == 0 || stylesheets.Count == 0) return new([new("configuration","error","Missing rule bundle")],false);
+  schemas.Compile();
   var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 20_000_000, ValidationType = ValidationType.Schema, Schemas = schemas };
   settings.ValidationFlags |= XmlSchemaValidationFlags.ReportValidationWarnings;
   settings.ValidationEventHandler += (_, e) => issues.Add(new("xsd", e.Severity == XmlSeverityType.Error ? "error" : "warning", e.Message));
-  try { using var stream = new MemoryStream(xml); using var reader = XmlReader.Create(stream,settings); while(reader.Read()) {} }
+  try { using var stream = new MemoryStream(xml); using var reader = XmlReader.Create(stream,settings); while(reader.Read()) {
+   if (reader.NodeType == XmlNodeType.Element && reader.Depth == 0 && !schemas.GlobalElements.Contains(new XmlQualifiedName(reader.LocalName, reader.NamespaceURI))) {
+    issues.Add(new("xsd","error","Root element is not declared in the selected schema bundle"));
+   }
+  } }
   catch(XmlException e) { issues.Add(new("xml","error",e.Message)); }
   if(issues.Any(x=>x.Severity=="error")) return new(issues,false);
   XNamespace svrl = "http://purl.oclc.org/dsdl/svrl";
