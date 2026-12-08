@@ -31,7 +31,15 @@ internal static class Cases {
  ("<invoice><date>2026-01-01+14:01</date></invoice>",false),
  ("<invoice><date>2026-01-01T00:00:00</date></invoice>",false),
  ("<invoice><date>0001-01-01</date></invoice>",true),
- ("<invoice><date>9999-12-31</date></invoice>",true)
+ ("<invoice><date>9999-12-31</date></invoice>",true),
+ ("<invoice><date>2026-01-01-14:00</date></invoice>",true),
+ ("<invoice><date>2026-01-01-14:01</date></invoice>",false),
+ ("<invoice><date>2026-01-01+15:00</date></invoice>",false),
+ ("<invoice><date>2026-01-01-15:00</date></invoice>",false),
+ ("<invoice><date>2026-01-01+13:59</date></invoice>",true),
+ ("<invoice><date>2026-01-01-13:59</date></invoice>",true),
+ ("<invoice><date>2026-01-01+00:60</date></invoice>",false),
+ ("<invoice><date>2026-01-01+14:<![CDATA[01]]></date></invoice>",false)
  ];
  for(int i=0;i<cases.Length;i++) { var item=cases[i]; var actual=validator.Validate(System.Text.Encoding.UTF8.GetBytes(item.Xml),schemas,[sheet]); check(actual.IsValid==item.Valid,"Dates "+(i+1)); }
  return cases.Length;

@@ -42,6 +42,6 @@ try {
  }
  if (cases.Length != 65) throw new Exception("Expected exactly 72 validation cases");
  var additional = SmokeCases.Dates.Cases.Run(Check,folder.FullName) + SmokeCases.Currencies.Cases.Run(Check,folder.FullName) + SmokeCases.Rounding.Cases.Run(Check,folder.FullName) + SmokeCases.Tax.Cases.Run(Check,folder.FullName);
- if(additional != 70) throw new Exception("Expected 70 additional cases");
+ if(additional != 78) throw new Exception("Expected 78 additional cases");
  Console.WriteLine($"Executed {cases.Length+7+additional} validation cases.");
 } finally { folder.Delete(true); }
