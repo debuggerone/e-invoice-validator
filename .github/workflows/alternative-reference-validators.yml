@@ -1,0 +1,59 @@
+name: Alternative reference validators
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        validator: [mustang, rust, go]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - if: matrix.validator == 'mustang'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - if: matrix.validator == 'mustang'
+        run: |
+          base=https://repo.maven.apache.org/maven2/org/mustangproject/Mustang-CLI/2.26.0
+          jar=Mustang-CLI-2.26.0.jar
+          curl -fsSL --retry 3 "$base/$jar" -o "$RUNNER_TEMP/$jar"
+          curl -fsSL --retry 3 "$base/$jar.sha1" -o "$RUNNER_TEMP/$jar.sha1"
+          cd "$RUNNER_TEMP"
+          printf '%s  %s\n' "$(cat "$jar.sha1")" "$jar" | sha1sum --check
+      - if: matrix.validator == 'rust'
+        run: |
+          rustup toolchain install 1.99.0 --profile minimal
+          cargo +1.99.0 install --locked --version 0.4.0 einvoice-cli --root "$RUNNER_TEMP/rust-validator"
+          "$RUNNER_TEMP/rust-validator/bin/einvoice-validate" rules fetch xrechnung
+      - if: matrix.validator == 'go'
+        uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+          cache: false
+      - if: matrix.validator == 'go'
+        run: GOBIN="$RUNNER_TEMP/go-validator" go install github.com/worldiety/einvoice-validator/cmd/einvoice-validate@v0.0.0-20261202122946-b0d6dd55a919
+      - run: |
+          python3 scripts/fetch-rule-packages.py
+          python3 scripts/extract-rule-packages.py
+          python3 scripts/prepare-xrechnung-package.py resources/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31
+          python3 scripts/fetch-cen-fixtures.py
+          curl -fsSL --retry 3 https://github.com/itplr-kosit/xrechnung-testsuite/releases/download/v2026-08-31/xrechnung-3.0.2-testsuite-2026-08-31.zip -o "$RUNNER_TEMP/suite.zip"
+          echo "1e81ef7563e0fa04c0e0b0631318a7e0843a3c0beb57d83ef95ac0c4a095e3d7  $RUNNER_TEMP/suite.zip" | sha256sum --check
+          dotnet build tests/Smoke
+      - run: python3 scripts/compare-alternatives.py ${{ matrix.validator }} "$RUNNER_TEMP" resources/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: comparison-${{ matrix.validator }}
+          path: ${{ runner.temp }}/alternative-comparison/
