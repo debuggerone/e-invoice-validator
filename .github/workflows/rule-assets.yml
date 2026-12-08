@@ -48,4 +48,47 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - run: python3 scripts/fetch-cen-fixtures.py
+      - name: Download official KoSIT reference validator
+        run: |
+          set -euo pipefail
+          base=https://repo.maven.apache.org/maven2/org/kosit/validator/1.6.3
+          jar=validator-1.6.3-standalone.jar
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 "$base/$jar" -o "$jar"
+          curl --fail --location --retry 3 "$base/$jar.sha1" -o "$jar.sha1"
+          printf '%s  %s\n' "$(cat "$jar.sha1")" "$jar" | sha1sum --check
+      - name: Execute KoSIT reference validator and native validator
+        run: |
+          set -euo pipefail
+          config="$PWD/resources/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31"
+          out="$RUNNER_TEMP/kosit-comparison"
+          mkdir -p "$out"
+          python3 - "$out" <<'PY'
+          import pathlib, sys, xml.etree.ElementTree as ET
+          out = pathlib.Path(sys.argv[1])
+          source = pathlib.Path("tests/Conformance/downloads/BIS3_Invoice_positive.XML")
+          root = ET.parse(source).getroot()
+          cbc = "{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}"
+          root.find(cbc+"CustomizationID").text = "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0"
+          root.find(cbc+"ProfileID").text = "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0"
+          root.find(cbc+"DocumentCurrencyCode").text = "ZZZ"
+          ET.ElementTree(root).write(out/"invalid-ubl.xml", encoding="utf-8", xml_declaration=True)
+          PY
+          rc=0
+          java -jar "$RUNNER_TEMP/validator-1.6.3-standalone.jar" -s "$config/scenarios.xml" -r "$config" -o "$out" "$out/invalid-ubl.xml" || rc=$?
+          test "$rc" -eq 1
+          test -s "$out/invalid-ubl-report.xml"
+          dotnet run --project tests/Smoke -- --compare-xrechnung "$config" "$out/invalid-ubl.xml" > "$out/native.json"
+          python3 - "$out" <<'PY'
+          import json, pathlib, sys
+          out = pathlib.Path(sys.argv[1])
+          result = json.loads((out/"native.json").read_text())
+          assert result["valid"] is False, result
+          assert any(i["rule"] == "BR-CL-04" for i in result["issues"]), result
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kosit-reference-comparison
+          path: ${{ runner.temp }}/kosit-comparison/
       - run: dotnet run --project tests/Smoke -- --official-assets resources/extracted
