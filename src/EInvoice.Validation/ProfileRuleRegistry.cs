@@ -41,6 +41,6 @@ public sealed class ProfileRuleRegistry
   if(!bundles.TryGetValue((detected.Identity,version),out var bundle) &&
      !(detected.Identity.ProcessId is not null && bundles.TryGetValue((detected.Identity with { ProcessId=null },version),out bundle) && bundle.IgnoreProcessId))
    return new([new("profile","error","No registered rule bundle for exact syntax, profile, process and version")],false);
-  return validator.Validate(xml,bundle!.Schemas,bundle.Stylesheets);
+  return validator.Validate(xml,bundle!.Schemas,bundle.Stylesheets,bundle.SeverityOverrides);
  }
 }
