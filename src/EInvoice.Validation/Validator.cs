@@ -75,7 +75,7 @@ public sealed class Validator(ISchematron schematron) {
    foreach(var item in report.Descendants().Where(x=>x.Name==svrl+"failed-assert" || x.Name==svrl+"successful-report")) {
     var flag = ((string?)item.Attribute("flag") ?? (string?)item.Attribute("role") ?? "").ToLowerInvariant();
     var rule=(string?)item.Attribute("id");
-    var severity=flag=="warning"?"warning":"error";
+    var severity=flag switch { "warning" or "warn"=>"warning", "information" or "info"=>"information", _=>"error" };
     if(rule is not null && severityOverrides is not null && severityOverrides.TryGetValue(rule,out var level)) severity=level=="fatal"?"error":level;
     issues.Add(new Issue("schematron",severity,item.Element(svrl+"text")?.Value ?? item.Value,(string?)item.Attribute("id")) { Location=(string?)item.Attribute("location"), Test=(string?)item.Attribute("test"), StylesheetIndex=index });
    }
