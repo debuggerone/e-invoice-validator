@@ -250,6 +250,35 @@ internal static class Cases {
      Console.WriteLine("PASS CII business mutation: "+probe.Label);
     }
    }
+   // Mandatory header terms on every pinned valid fixture, including credit notes.
+   if(expected=="valid") {
+    XNamespace rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+    XNamespace ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+    XNamespace cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+    XNamespace cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+    bool cii=syntax=="cii";
+    foreach(var (rule,label) in new[]{("BR-05","invoice currency"),("BR-08","seller postal address"),("BR-10","buyer postal address")}) {
+     using var input=new MemoryStream(bytes,false);
+     using var reader=XmlReader.Create(input,new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null });
+     var doc=XDocument.Load(reader);
+     var root=doc.Root!;
+     XElement? term;
+     if(rule=="BR-05")
+      term=cii?root.Descendants(ram+"ApplicableHeaderTradeSettlement").Single().Element(ram+"InvoiceCurrencyCode"):root.Element(cbc+"DocumentCurrencyCode");
+     else {
+      bool seller=rule=="BR-08";
+      term=cii?root.Descendants(ram+"ApplicableHeaderTradeAgreement").Single().Element(ram+(seller?"SellerTradeParty":"BuyerTradeParty"))?.Element(ram+"PostalTradeAddress"):
+       root.Element(cac+(seller?"AccountingSupplierParty":"AccountingCustomerParty"))?.Element(cac+"Party")?.Element(cac+"PostalAddress");
+     }
+     if(term==null) throw new Exception("Missing baseline "+label+" in "+name);
+     term.Remove();
+     var mutated=engine.Evaluate(System.Text.Encoding.UTF8.GetBytes(doc.ToString()),Path.Combine(extracted,sheet));
+     if(mutated.Root?.Name!=svrl+"schematron-output" || !mutated.Descendants(svrl+"failed-assert").Any(x=>(string?)x.Attribute("id")==rule && !string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)))
+      throw new Exception("Expected "+rule+" for missing "+label+" in "+name);
+     Evidence(rule,"missing "+label);
+     Console.WriteLine("PASS mandatory header mutation: "+name+" / "+rule);
+    }
+   }
    // Test mandatory line terms on both invoice syntaxes and on UBL credit notes.
    if(expected=="valid") {
     XNamespace ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
