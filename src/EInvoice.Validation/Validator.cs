@@ -19,6 +19,7 @@ public sealed class Validator(ISchematron schematron) {
  public Result Validate(byte[] xml, XmlSchemaSet schemas, IReadOnlyList<string> stylesheets) {
   ArgumentNullException.ThrowIfNull(xml);
   var issues = new List<Issue>();
+  if (xml.Length > 40_000_000) return new([new("xml","error","XML input exceeds byte limit")],false);
   if (schemas.Count == 0 || stylesheets.Count == 0) return new([new("configuration","error","Missing rule bundle")],false);
   try { schemas.Compile(); }
   catch(XmlSchemaException e) { return new([new Issue("configuration","error","Schema compilation failed") { Line=e.LineNumber, Column=e.LinePosition }],false); }
@@ -39,6 +40,7 @@ public sealed class Validator(ISchematron schematron) {
     issues.Add(new("xsd","error","Timezone offset exceeds XML Schema limits"));
   }
   try { using var stream = new MemoryStream(xml); using var reader = XmlReader.Create(stream,settings); while(reader.Read()) {
+   if (reader.Depth > 128) { issues.Add(new("xml","error","XML nesting exceeds depth limit")); return new(issues,false); }
    if (reader.NodeType == XmlNodeType.Element && reader.Depth == 0 && !schemas.GlobalElements.Contains(new XmlQualifiedName(reader.LocalName, reader.NamespaceURI))) {
     issues.Add(new("xsd","error","Root element is not declared in the selected schema bundle"));
    }
