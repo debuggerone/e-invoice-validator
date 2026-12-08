@@ -58,7 +58,7 @@ internal static class PortableCases
    profiles["ubl"]=new JsonObject{["syntax"]=syntax,["documentIdentifiers"]=new JsonArray(JsonValue.Create(spec)),["processIdentifiers"]=new JsonArray(JsonValue.Create(process)),["steps"]=JsonNode.Parse("""[{"id":"schema","type":"xsd","artifact":"schema","resultFormat":"schema-diagnostics","onFailure":"stop"},{"id":"rules","type":"xslt","artifact":"rules","resultFormat":"svrl","onFailure":"continue"}]""")};
    Save();
    var ublRegistry=PortableRulePackage.Load(root);
-   byte[] Ubl(string? id)=>Encoding.UTF8.GetBytes($"<{element} xmlns='{ublNs}' xmlns:cbc='{cbc}'><cbc:CustomizationID>{spec}</cbc:CustomizationID>"+(id is null?"":$"<cbc:ProfileID>{id}</cbc:ProfileID>")+$"</{element}>");
+   byte[] Ubl(string? id)=>System.Text.Encoding.UTF8.GetBytes($"<{element} xmlns='{ublNs}' xmlns:cbc='{cbc}'><cbc:CustomizationID>{spec}</cbc:CustomizationID>"+(id is null?"":$"<cbc:ProfileID>{id}</cbc:ProfileID>")+$"</{element}>");
    check(ublRegistry.Validate(Ubl(process),"3.0.22",validator).IsValid,"Portable "+syntax+" exact process");
    check(!ublRegistry.Validate(Ubl("urn:wrong"),"3.0.22",validator).IsValid,"Portable "+syntax+" rejects wrong process");
    check(!ublRegistry.Validate(Ubl(null),"3.0.22",validator).IsValid,"Portable "+syntax+" rejects missing process");
