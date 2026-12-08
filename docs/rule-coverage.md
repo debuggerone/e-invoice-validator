@@ -8,3 +8,7 @@ Inventory: upstream release validation-1.3.17, preprocessed UBL and CII Schematr
 | CII | 810 | 18 | 792 |
 
 Full inventory: [rule-coverage.csv](../tests/Conformance/rule-coverage.csv). This is an implementation inventory, not measured execution coverage. Incidental failures and synthetic rules are not counted. CI status remains not-verified until the corresponding logs demonstrate the expected rule. This matrix does not inventory XRechnung CIUS, Peppol or Factur-X-specific assertions, XSD or profile routing; those must be tracked separately. No claim of complete EN 16931 test coverage is made.
+
+## Expanded profile inventory
+
+CI now generates a separate per-profile, per-source, per-rule CSV from the verified EN16931, XRechnung and Peppol assets. The authorized ZUGFeRD workflow generates its own inventory across all five profiles. SHA-256 identifies each rule source; unresolved assertion IDs fail the inventory step. The generated inventories intentionally mark execution coverage as not-assessed. They are not proof that each rule has a targeted passing test. ZUGFeRD requires its authorized archive workflow; XSD and routing checks are outside the Schematron assertion inventory. The static EN16931 CSV remains the targeted-test planning matrix until the execution evidence is integrated.

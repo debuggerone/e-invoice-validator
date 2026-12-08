@@ -33,5 +33,11 @@ jobs:
           python3 resources/validation-rules/scripts/import-zugferd.py "$RUNNER_TEMP/zugferd.zip" "$RUNNER_TEMP/zugferd-rules"
           python3 scripts/prepare-zugferd-fixtures.py "$RUNNER_TEMP/zugferd.zip" "$RUNNER_TEMP/zugferd-fixtures"
           python3 -c 'import json,sys; a,b=[json.load(open(p)) for p in sys.argv[1:]]; assert a==b, "Generated manifest differs from pinned manifest"' "$RUNNER_TEMP/zugferd-rules/manifest.json" resources/validation-rules/resources/validation-rules/zugferd/2.5.2/manifest.json
+      - name: Inventory all five ZUGFeRD rule profiles
+        run: python3 scripts/inventory-rule-coverage.py --zugferd "$RUNNER_TEMP/zugferd-rules" --output "$RUNNER_TEMP/zugferd-rule-coverage.csv"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zugferd-rule-coverage
+          path: ${{ runner.temp }}/zugferd-rule-coverage.csv
       - name: Execute XSD and Schematron conformance tests
         run: dotnet run --project tests/Smoke -- --zugferd "$RUNNER_TEMP/zugferd-rules" "$RUNNER_TEMP/zugferd-fixtures"

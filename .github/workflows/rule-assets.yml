@@ -44,6 +44,12 @@ jobs:
       - run: python3 scripts/fetch-rule-packages.py
       - run: python3 scripts/extract-rule-packages.py
       - run: python3 scripts/prepare-xrechnung-package.py resources/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31
+      - name: Inventory official rule coverage
+        run: python3 scripts/inventory-rule-coverage.py --extracted resources/extracted --peppol "$RUNNER_TEMP/peppol-rules" --output "$RUNNER_TEMP/rule-coverage.csv"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: official-rule-coverage
+          path: ${{ runner.temp }}/rule-coverage.csv
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
