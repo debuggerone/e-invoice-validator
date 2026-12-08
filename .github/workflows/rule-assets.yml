@@ -61,10 +61,10 @@ jobs:
         run: |
           set -euo pipefail
           asset=xrechnung-3.0.2-testsuite-2026-08-31.zip
-          release=https://api.github.com/repos/itplr-kosit/xrechnung-testsuite/releases/tags/v2026-08-31
-          curl --fail --location --retry 3 "$release" -o "$RUNNER_TEMP/xrechnung-release.json"
-          digest="$(python3 -c 'import json,sys,re; a=[x for x in json.load(open(sys.argv[1]))["assets"] if x["name"]==sys.argv[2]]; assert len(a)==1; d=a[0]["digest"]; assert re.fullmatch(r"sha256:[a-f0-9]{64}",d); print(d[7:])' "$RUNNER_TEMP/xrechnung-release.json" "$asset")"
+          # SHA-256 from upstream release asset 541266854.
+          digest=1e81ef7563e0fa04c0e0b0631318a7e0843a3c0beb57d83ef95ac0c4a095e3d7
           curl --fail --location --retry 3 "https://github.com/itplr-kosit/xrechnung-testsuite/releases/download/v2026-08-31/$asset" -o "$RUNNER_TEMP/xrechnung-testsuite.zip"
+          test "$(wc -c < "$RUNNER_TEMP/xrechnung-testsuite.zip")" -eq 5586900
           printf '%s  %s\n' "$digest" "$RUNNER_TEMP/xrechnung-testsuite.zip" | sha256sum --check
           printf '%s\n' "$digest" > "$RUNNER_TEMP/xrechnung-testsuite.sha256"
       - uses: actions/upload-artifact@v4
