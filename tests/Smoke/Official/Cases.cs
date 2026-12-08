@@ -82,6 +82,24 @@ internal static class Cases {
    var failed=report.Descendants(svrl+"failed-assert").Where(x=>!string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)).ToArray();
    if((failed.Length==0)!=(expected=="valid")) throw new Exception("Official fixture expectation mismatch: "+name+"; rules: "+string.Join(",",failed.Select(x=>(string?)x.Attribute("id"))));
    Console.WriteLine("Official fixture "+name+": "+expected);
+   // Negative conformance probes derived from the pinned official CII example.
+   // These are local mutations, not upstream negative fixtures.
+   if(name=="CII_example1.xml") {
+    XNamespace rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+    XNamespace ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+    foreach(var (label,rule) in new[]{("missing invoice ID","BR-02"),("invalid document currency","BR-CL-04"),("inconsistent payable amount","BR-CO-16")}) {
+     using var input=new MemoryStream(bytes,false);
+     using var reader=XmlReader.Create(input,new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null });
+     var doc=XDocument.Load(reader);
+     if(label=="missing invoice ID") doc.Root!.Element(rsm+"ExchangedDocument")!.Element(ram+"ID")!.Remove();
+     else if(label=="invalid document currency") doc.Descendants(ram+"InvoiceCurrencyCode").Single().Value="ZZZ";
+     else doc.Descendants(ram+"DuePayableAmount").Single().Value="0.00";
+     var mutated=engine.Evaluate(System.Text.Encoding.UTF8.GetBytes(doc.ToString()),Path.Combine(extracted,sheet));
+     if(mutated.Root?.Name!=svrl+"schematron-output"||!mutated.Descendants(svrl+"failed-assert").Any(x=>(string?)x.Attribute("id")==rule&&!string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)))
+      throw new Exception("Expected fatal CII rule "+rule+" for mutation "+label);
+     Console.WriteLine("CII conformance mutation "+label+": "+rule);
+    }
+   }
    if(name=="BIS3_Invoice_positive.XML") {
     XNamespace cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
     XNamespace cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
