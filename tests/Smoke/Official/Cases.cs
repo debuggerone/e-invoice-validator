@@ -305,6 +305,40 @@ internal static class Cases {
      Console.WriteLine("PASS official precision mutation: "+name+" / "+rule);
     }
    }
+   // Mandatory totals and quantity units, including credit notes.
+   if(expected=="valid") {
+    XNamespace ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+    XNamespace cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+    XNamespace cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+    foreach(var (ciiTerm,ublTerm,rule) in new[]{
+     ("TaxBasisTotalAmount","TaxExclusiveAmount","BR-13"),
+     ("GrandTotalAmount","TaxInclusiveAmount","BR-14"),
+     ("DuePayableAmount","PayableAmount","BR-15")
+    }) {
+     using var input=new MemoryStream(bytes,false);
+     using var reader=XmlReader.Create(input,new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null });
+     var doc=XDocument.Load(reader);
+     var terms=syntax=="cii"
+      ?doc.Descendants(ram+"SpecifiedTradeSettlementHeaderMonetarySummation").Single().Elements(ram+ciiTerm).ToArray()
+      :doc.Root!.Element(cac+"LegalMonetaryTotal")!.Elements(cbc+ublTerm).ToArray();
+     if(terms.Length==0) throw new Exception("Missing mandatory total in baseline: "+name+" / "+rule);
+     foreach(var term in terms) term.Remove();
+     var mutated=engine.Evaluate(System.Text.Encoding.UTF8.GetBytes(doc.ToString()),Path.Combine(extracted,sheet));
+     if(mutated.Root?.Name!=svrl+"schematron-output" || !mutated.Descendants(svrl+"failed-assert").Any(x=>(string?)x.Attribute("id")==rule && !string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)))
+      throw new Exception("Expected mandatory total rule "+rule+" / "+name);
+     Evidence(rule,"missing mandatory total");
+    }
+    using var unitInput=new MemoryStream(bytes,false);
+    using var unitReader=XmlReader.Create(unitInput,new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null });
+    var unitDoc=XDocument.Load(unitReader);
+    var quantity=syntax=="cii"?unitDoc.Descendants(ram+"BilledQuantity").First():unitDoc.Descendants().First(x=>x.Name==cbc+"InvoicedQuantity"||x.Name==cbc+"CreditedQuantity");
+    if(quantity.Attribute("unitCode")==null) throw new Exception("Missing baseline quantity unit: "+name);
+    quantity.Attribute("unitCode")!.Remove();
+    var unitReport=engine.Evaluate(System.Text.Encoding.UTF8.GetBytes(unitDoc.ToString()),Path.Combine(extracted,sheet));
+    if(unitReport.Root?.Name!=svrl+"schematron-output" || !unitReport.Descendants(svrl+"failed-assert").Any(x=>(string?)x.Attribute("id")=="BR-23" && !string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)))
+     throw new Exception("Expected BR-23 for missing quantity unit: "+name);
+    Evidence("BR-23","missing quantity unit");
+   }
    // Test mandatory line terms on both invoice syntaxes and on UBL credit notes.
    if(expected=="valid") {
     XNamespace ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
