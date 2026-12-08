@@ -249,6 +249,33 @@ internal static class Cases {
      Console.WriteLine("PASS official line mutation: "+name+" / "+rule);
     }
    }
+   // Monetary precision and reconciliation across all pinned valid fixtures (#5).
+   if(expected=="valid") {
+    XNamespace ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+    XNamespace cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+    XNamespace cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+    foreach(var (ciiTerm,ublTerm,rule) in new[]{
+     ("LineTotalAmount","LineExtensionAmount","BR-CO-10"),
+     ("GrandTotalAmount","TaxInclusiveAmount","BR-CO-15"),
+     ("DuePayableAmount","PayableAmount","BR-CO-16")
+    })
+    foreach(var delta in new[]{-2m,2m}) {
+     using var input=new MemoryStream(bytes,false);
+     using var reader=XmlReader.Create(input,new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null });
+     var doc=XDocument.Load(reader);
+     var amount=syntax=="cii"
+      ? doc.Descendants(ram+"SpecifiedTradeSettlementHeaderMonetarySummation").Single().Element(ram+ciiTerm)!
+      : doc.Root!.Element(cac+"LegalMonetaryTotal")!.Element(cbc+ublTerm)!;
+     amount.Value=XmlConvert.ToString(XmlConvert.ToDecimal(amount.Value)+delta);
+     Console.WriteLine("START reconciliation mutation: "+name+" / "+rule+" / "+delta);
+     var mutated=engine.Evaluate(System.Text.Encoding.UTF8.GetBytes(doc.ToString()),Path.Combine(extracted,sheet));
+     if(mutated.Root?.Name!=svrl+"schematron-output") throw new Exception("Invalid reconciliation SVRL");
+     var errors=mutated.Descendants(svrl+"failed-assert").Where(x=>!string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)).ToArray();
+     if(!errors.Any(x=>(string?)x.Attribute("id")==rule))
+      throw new Exception("Expected "+rule+" for "+name+"; actual: "+string.Join(",",errors.Select(x=>(string?)x.Attribute("id"))));
+     Console.WriteLine("PASS reconciliation mutation: "+name+" / "+rule+" / "+delta);
+    }
+   }
    // Negative conformance probes derived from the pinned official CII example.
    // These are local mutations, not upstream negative fixtures.
    if(name=="CII_example1.xml") {
