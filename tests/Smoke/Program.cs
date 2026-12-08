@@ -51,6 +51,12 @@ try {
  Check(!Run("<invoice>").IsValid,"Malformed XML");
  Check(!Run("<!DOCTYPE invoice [<!ENTITY x '10'>]><invoice>&x;</invoice>").IsValid,"DTD rejected");
 
+ // Untrusted instance schema hints must not override the selected local bundle.
+ var schemaHint = Run("<invoice xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:noNamespaceSchemaLocation='file:///nonexistent-schema.xsd'>10</invoice>");
+ Check(schemaHint.IsValid,"Schema hint must not load external schema");
+ var unknownRoot = Run("<unknown xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:noNamespaceSchemaLocation='file:///nonexistent-schema.xsd'>10</unknown>");
+ Check(!unknownRoot.IsValid && !unknownRoot.Complete && unknownRoot.Issues.Any(i=>i.Stage=="xsd") && !unknownRoot.Issues.Any(i=>i.Stage=="schematron"),"Untrusted schema hint cannot authorize unknown root");
+
  // Independent lexical, structural, security and business-rule cases.
  (string Name,string Xml,bool Valid,string? Rule)[] cases = [
  .. SmokeCases.Amounts.Cases.All,
@@ -97,5 +103,5 @@ try {
  var portable=SmokeCases.Profiles.PortableCases.Run(Check);
  var assets=SmokeCases.Profiles.AssetCases.Run(Check,folder.FullName);
  var schemaCases=SmokeCases.Profiles.SchemaCases.Run(Check,folder.FullName);
- Console.WriteLine($"Executed {cases.Length+15+additional+diagnostics+profiles+registry+portable+assets+schemaCases} validation cases.");
+ Console.WriteLine($"Executed {cases.Length+17+additional+diagnostics+profiles+registry+portable+assets+schemaCases} validation cases.");
 } finally { folder.Delete(true); }
