@@ -26,6 +26,8 @@ public sealed class SaxonSchematron : ISchematron
             });
             var input = processor.NewDocumentBuilder().Build(reader);
             var transformer = processor.NewXsltCompiler().Compile(new Uri(path)).Load30();
+            // ApplyTemplates does not set the global context used by stylesheet variables.
+            transformer.GlobalContextItem = input;
             using var output = new MemoryStream();
             var serializer = processor.NewSerializer();
             serializer.OutputStream = output;
