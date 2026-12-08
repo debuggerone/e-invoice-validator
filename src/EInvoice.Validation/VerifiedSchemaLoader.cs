@@ -21,7 +21,7 @@ public static class VerifiedSchemaLoader
   return schemas;
  }
 
- private sealed class BundleResolver : XmlResolver
+ private sealed class BundleResolver : System.Xml.XmlResolver
  {
   private readonly Uri root;
   private readonly Dictionary<string,string> allowed;
