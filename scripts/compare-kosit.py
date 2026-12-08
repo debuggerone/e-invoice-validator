@@ -135,7 +135,7 @@ def main():
             native.check_returncode()
             result = json.loads(native.stdout)
             if not result["complete"]:
-                raise ValueError("Native validation incomplete")
+                raise ValueError("Native validation incomplete: " + json.dumps(result["issues"], sort_keys=True))
             actual = collections.Counter((i["rule"] or "UNSPECIFIC", severity(i["severity"]))
                                          for i in result["issues"] if i["stage"] == "schematron")
             item.update(referenceValid=valid, nativeValid=result["valid"],
@@ -146,6 +146,13 @@ def main():
             item.update(match=False, error=str(exc))
         summary.append(item)
         print(f"{fixture.name}: {'match' if item['match'] else 'mismatch'}")
+        if not item["match"]:
+            if "error" in item:
+                print(f"  execution error: {item['error']}")
+            else:
+                print(f"  decision: reference={item['referenceValid']}, native={item['nativeValid']}")
+                print("  missing: " + json.dumps(item["missing"], sort_keys=True))
+                print("  extra: " + json.dumps(item["extra"], sort_keys=True))
     (out/"comparison.json").write_text(json.dumps(summary, indent=2) + "\n")
     if not summary or not all(item["match"] for item in summary):
         sys.exit(1)
