@@ -1,0 +1,2 @@
+# Official rule bundles
+Import version-pinned authoritative artifacts with provenance, checksums and license notices. No official rules are bundled yet. Validation must fail closed until the selected profile has complete verified assets.

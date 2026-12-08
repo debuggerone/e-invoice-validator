@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><ProjectReference Include="../Peppol.Core/Peppol.Core.csproj"/></ItemGroup></Project>

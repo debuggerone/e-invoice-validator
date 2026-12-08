@@ -1,0 +1,4 @@
+# Architecture and acceptance gates
+Independent .NET SDK. Modules must be separately testable. Implement document models/serialization, UBL/CII conversion, PDF embedding/extraction and PDF/A checks; native XSD validation and SaxonCS-HE Schematron; official versioned rules and conformance fixtures; Peppol discovery, signed SMP metadata, SML registration, SBDH, AS4/ebMS3/WS-Security, PKI, receipts, retry, deduplication, storage, reporting, API and CLI.
+Current implementation is only an initial slice: XSD/SVRL orchestration and injectable transport/discovery contracts. Saxon adapter, trusted rule resolver, official bundles and conformance tests are outstanding. Never treat incomplete validation as success. No production AS4 or SMP functionality yet.
+Compare results against official KoSIT fixtures before comparison with competing .NET libraries.

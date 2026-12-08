@@ -1,12 +1,4 @@
 # E-Invoicing SDK for .NET
-
-Independent C# implementation of invoice validation, document processing and Peppol connectivity. No King or Java runtime dependency is intended.
-
-## Status
-Development scaffold; not production-ready or Peppol-certified. XSD and Schematron validation, official rule bundles, conformance tests, AS4 and access-point functionality must pass their respective acceptance gates before release.
-
-## Architecture
-See [architecture](docs/architecture.md) and [Peppol onboarding](docs/peppol/access-point-onboarding.md).
-
-## Build
-Target: .NET 10 LTS. Run `dotnet test` against the test project once dependencies are restored.
+Independent C# SDK for invoice processing, validation and Peppol connectivity. Target .NET 10; SaxonCS-HE 13.1.0 dependency pinned.
+Initial implementation only; not production-ready. See [architecture](docs/architecture.md) and [onboarding](docs/peppol/access-point-onboarding.md).
+Build: dotnet build EInvoice.slnx. Smoke check: dotnet run --project tests/Smoke.
