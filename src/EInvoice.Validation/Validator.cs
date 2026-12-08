@@ -4,7 +4,13 @@ using System.Xml.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 namespace EInvoice.Validation;
-public record Issue(string Stage, string Severity, string Message, string? Rule = null);
+public record Issue(string Stage, string Severity, string Message, string? Rule = null) {
+ public int? Line { get; init; }
+ public int? Column { get; init; }
+ public string? Location { get; init; }
+ public string? Test { get; init; }
+ public int? StylesheetIndex { get; init; }
+}
 public record Result(IReadOnlyList<Issue> Issues, bool Complete) {
  public bool IsValid => Complete && !Issues.Any(x => x.Severity != "warning");
 }
@@ -14,10 +20,11 @@ public sealed class Validator(ISchematron schematron) {
   ArgumentNullException.ThrowIfNull(xml);
   var issues = new List<Issue>();
   if (schemas.Count == 0 || stylesheets.Count == 0) return new([new("configuration","error","Missing rule bundle")],false);
-  schemas.Compile();
+  try { schemas.Compile(); }
+  catch(XmlSchemaException e) { return new([new Issue("configuration","error","Schema compilation failed") { Line=e.LineNumber, Column=e.LinePosition }],false); }
   var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 20_000_000, ValidationType = ValidationType.Schema, Schemas = schemas };
   settings.ValidationFlags |= XmlSchemaValidationFlags.ReportValidationWarnings;
-  settings.ValidationEventHandler += (_, e) => issues.Add(new("xsd", e.Severity == XmlSeverityType.Error ? "error" : "warning", e.Message));
+  settings.ValidationEventHandler += (_, e) => issues.Add(new Issue("xsd", e.Severity == XmlSeverityType.Error ? "error" : "warning", e.Message) { Line=e.Exception?.LineNumber, Column=e.Exception?.LinePosition });
   // Some platform XSD parsers accept offsets beyond the XML Schema limit.
   // Check only schema-typed temporal values, never arbitrary invoice strings.
   var elementText = new Stack<StringBuilder>();
@@ -49,15 +56,20 @@ public sealed class Validator(ISchematron schematron) {
     elementText.Peek().Append(reader.Value);
    }
   } }
-  catch(XmlException e) { issues.Add(new("xml","error",e.Message)); }
+  catch(XmlException e) { issues.Add(new Issue("xml","error",e.Message) { Line=e.LineNumber, Column=e.LinePosition }); }
   if(issues.Any(x=>x.Severity=="error")) return new(issues,false);
   XNamespace svrl = "http://purl.oclc.org/dsdl/svrl";
-  foreach(var sheet in stylesheets) {
-   var report = schematron.Evaluate(xml,sheet);
-   if(report.Root?.Name != svrl+"schematron-output") { issues.Add(new("schematron","error","Invalid SVRL output")); return new(issues,false); }
+  for(int index=0; index<stylesheets.Count; index++) {
+   XDocument report;
+   try { report = schematron.Evaluate(xml,stylesheets[index]); }
+   catch(Exception e) when (e is not (OutOfMemoryException or OperationCanceledException or StackOverflowException)) {
+    issues.Add(new Issue("schematron","error","Rule execution failed (" + e.GetType().Name + ")") { StylesheetIndex=index });
+    return new(issues,false);
+   }
+   if(report.Root?.Name != svrl+"schematron-output") { issues.Add(new Issue("schematron","error","Invalid SVRL output") { StylesheetIndex=index }); return new(issues,false); }
    foreach(var item in report.Descendants().Where(x=>x.Name==svrl+"failed-assert" || x.Name==svrl+"successful-report")) {
     var flag = ((string?)item.Attribute("flag") ?? (string?)item.Attribute("role") ?? "").ToLowerInvariant();
-    issues.Add(new("schematron",flag=="warning"?"warning":"error",item.Element(svrl+"text")?.Value ?? item.Value,(string?)item.Attribute("id")));
+    issues.Add(new Issue("schematron",flag=="warning"?"warning":"error",item.Element(svrl+"text")?.Value ?? item.Value,(string?)item.Attribute("id")) { Location=(string?)item.Attribute("location"), Test=(string?)item.Attribute("test"), StylesheetIndex=index });
    }
   }
   return new(issues,true);
