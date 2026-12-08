@@ -1,0 +1,306 @@
+{
+  "status": "unverified candidates",
+  "source": "CEN-EN16931-UBL.xslt",
+  "cases": [
+    {
+      "path": "UBL-CR-402.xml",
+      "targetRule": "UBL-CR-402",
+      "expectedSeverity": "warning",
+      "xpath": "cac:Delivery/cac:DeliveryParty/cac:PowerOfAttorney"
+    },
+    {
+      "path": "UBL-CR-403.xml",
+      "targetRule": "UBL-CR-403",
+      "expectedSeverity": "warning",
+      "xpath": "cac:Delivery/cac:DeliveryParty/cac:FinancialAccount"
+    },
+    {
+      "path": "UBL-CR-404.xml",
+      "targetRule": "UBL-CR-404",
+      "expectedSeverity": "warning",
+      "xpath": "cac:Delivery/cac:NotifyParty"
+    },
+    {
+      "path": "UBL-CR-405.xml",
+      "targetRule": "UBL-CR-405",
+      "expectedSeverity": "warning",
+      "xpath": "cac:Delivery/cac:Despatch"
+    },
+    {
+      "path": "UBL-CR-406.xml",
+      "targetRule": "UBL-CR-406",
+      "expectedSeverity": "warning",
+      "xpath": "cac:Delivery/cac:DeliveryTerms"
+    },
+    {
+      "path": "UBL-CR-407.xml",
+      "targetRule": "UBL-CR-407",
+      "expectedSeverity": "warning",
+      "xpath": "cac:Delivery/cac:MinimumDeliveryUnit"
+    },
+    {
+      "path": "UBL-CR-408.xml",
+      "targetRule": "UBL-CR-408",
+      "expectedSeverity": "warning",
+      "xpath": "cac:Delivery/cac:MaximumDeliveryUnit"
+    },
+    {
+      "path": "UBL-CR-409.xml",
+      "targetRule": "UBL-CR-409",
+      "expectedSeverity": "warning",
+      "xpath": "cac:Delivery/cac:Shipment"
+    },
+    {
+      "path": "UBL-CR-410.xml",
+      "targetRule": "UBL-CR-410",
+      "expectedSeverity": "warning",
+      "xpath": "cac:DeliveryTerms"
+    },
+    {
+      "path": "UBL-CR-411.xml",
+      "targetRule": "UBL-CR-411",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cbc:ID"
+    },
+    {
+      "path": "UBL-CR-412.xml",
+      "targetRule": "UBL-CR-412",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cbc:PaymentDueDate"
+    },
+    {
+      "path": "UBL-CR-413.xml",
+      "targetRule": "UBL-CR-413",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cbc:PaymentChannelCode"
+    },
+    {
+      "path": "UBL-CR-414.xml",
+      "targetRule": "UBL-CR-414",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cbc:InstructionID"
+    },
+    {
+      "path": "UBL-CR-415.xml",
+      "targetRule": "UBL-CR-415",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:CardAccount/cbc:CardTypeCode"
+    },
+    {
+      "path": "UBL-CR-416.xml",
+      "targetRule": "UBL-CR-416",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:CardAccount/cbc:ValidityStartDate"
+    },
+    {
+      "path": "UBL-CR-417.xml",
+      "targetRule": "UBL-CR-417",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:CardAccount/cbc:ExpiryDate"
+    },
+    {
+      "path": "UBL-CR-418.xml",
+      "targetRule": "UBL-CR-418",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:CardAccount/cbc:IssuerID"
+    },
+    {
+      "path": "UBL-CR-419.xml",
+      "targetRule": "UBL-CR-419",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:CardAccount/cbc:IssueNumberID"
+    },
+    {
+      "path": "UBL-CR-421.xml",
+      "targetRule": "UBL-CR-421",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:CardAccount/cbc:CardChipCode"
+    },
+    {
+      "path": "UBL-CR-422.xml",
+      "targetRule": "UBL-CR-422",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:CardAccount/cbc:ChipApplicationID"
+    },
+    {
+      "path": "UBL-CR-424.xml",
+      "targetRule": "UBL-CR-424",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PayeeFinancialAccount/cbc:AliasName"
+    },
+    {
+      "path": "UBL-CR-425.xml",
+      "targetRule": "UBL-CR-425",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PayeeFinancialAccount/cbc:AccountTypeCode"
+    },
+    {
+      "path": "UBL-CR-426.xml",
+      "targetRule": "UBL-CR-426",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PayeeFinancialAccount/cbc:AccountFormatCode"
+    },
+    {
+      "path": "UBL-CR-427.xml",
+      "targetRule": "UBL-CR-427",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PayeeFinancialAccount/cbc:CurrencyCode"
+    },
+    {
+      "path": "UBL-CR-428.xml",
+      "targetRule": "UBL-CR-428",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PayeeFinancialAccount/cbc:PaymentNote"
+    },
+    {
+      "path": "UBL-CR-429.xml",
+      "targetRule": "UBL-CR-429",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PayeeFinancialAccount/cac:FinancialInstitutionBranch/cbc:Name"
+    },
+    {
+      "path": "UBL-CR-430.xml",
+      "targetRule": "UBL-CR-430",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PayeeFinancialAccount/cac:FinancialInstitutionBranch/cac:FinancialInstitution/cbc:Name"
+    },
+    {
+      "path": "UBL-CR-431.xml",
+      "targetRule": "UBL-CR-431",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PayeeFinancialAccount/cac:FinancialInstitutionBranch/cac:FinancialInstitution/cac:Address"
+    },
+    {
+      "path": "UBL-CR-432.xml",
+      "targetRule": "UBL-CR-432",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PayeeFinancialAccount/cac:FinancialInstitutionBranch/cac:Address"
+    },
+    {
+      "path": "UBL-CR-433.xml",
+      "targetRule": "UBL-CR-433",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PayeeFinancialAccount/cac:Country"
+    },
+    {
+      "path": "UBL-CR-434.xml",
+      "targetRule": "UBL-CR-434",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:CreditAccount"
+    },
+    {
+      "path": "UBL-CR-435.xml",
+      "targetRule": "UBL-CR-435",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PaymentMandate/cbc:MandateTypeCode"
+    },
+    {
+      "path": "UBL-CR-436.xml",
+      "targetRule": "UBL-CR-436",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PaymentMandate/cbc:MaximumPaymentInstructionsNumeric"
+    },
+    {
+      "path": "UBL-CR-437.xml",
+      "targetRule": "UBL-CR-437",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PaymentMandate/cbc:MaximumPaidAmount"
+    },
+    {
+      "path": "UBL-CR-438.xml",
+      "targetRule": "UBL-CR-438",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PaymentMandate/cbc:SignatureID"
+    },
+    {
+      "path": "UBL-CR-439.xml",
+      "targetRule": "UBL-CR-439",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PaymentMandate/cac:PayerParty"
+    },
+    {
+      "path": "UBL-CR-440.xml",
+      "targetRule": "UBL-CR-440",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PaymentMandate/cac:PayerFinancialAccount/cbc:Name"
+    },
+    {
+      "path": "UBL-CR-441.xml",
+      "targetRule": "UBL-CR-441",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PaymentMandate/cac:PayerFinancialAccount/cbc:AliasName"
+    },
+    {
+      "path": "UBL-CR-442.xml",
+      "targetRule": "UBL-CR-442",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PaymentMandate/cac:PayerFinancialAccount/cbc:AccountTypeCode"
+    },
+    {
+      "path": "UBL-CR-443.xml",
+      "targetRule": "UBL-CR-443",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PaymentMandate/cac:PayerFinancialAccount/cbc:AccountFormatCode"
+    },
+    {
+      "path": "UBL-CR-444.xml",
+      "targetRule": "UBL-CR-444",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PaymentMandate/cac:PayerFinancialAccount/cbc:CurrencyCode"
+    },
+    {
+      "path": "UBL-CR-445.xml",
+      "targetRule": "UBL-CR-445",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PaymentMandate/cac:PayerFinancialAccount/cbc:PaymentNote"
+    },
+    {
+      "path": "UBL-CR-446.xml",
+      "targetRule": "UBL-CR-446",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PaymentMandate/cac:PayerFinancialAccount/cac:FinancialInstitutionBranch"
+    },
+    {
+      "path": "UBL-CR-447.xml",
+      "targetRule": "UBL-CR-447",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PaymentMandate/cac:PayerFinancialAccount/cac:Country"
+    },
+    {
+      "path": "UBL-CR-448.xml",
+      "targetRule": "UBL-CR-448",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PaymentMandate/cac:ValidityPeriod"
+    },
+    {
+      "path": "UBL-CR-449.xml",
+      "targetRule": "UBL-CR-449",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PaymentMandate/cac:PaymentReversalPeriod"
+    },
+    {
+      "path": "UBL-CR-450.xml",
+      "targetRule": "UBL-CR-450",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:PaymentMandate/cac:Clause"
+    },
+    {
+      "path": "UBL-CR-451.xml",
+      "targetRule": "UBL-CR-451",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentMeans/cac:TradeFinancing"
+    },
+    {
+      "path": "UBL-CR-452.xml",
+      "targetRule": "UBL-CR-452",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentTerms/cbc:ID"
+    },
+    {
+      "path": "UBL-CR-453.xml",
+      "targetRule": "UBL-CR-453",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentTerms/cbc:PaymentMeansID"
+    }
+  ]
+}
