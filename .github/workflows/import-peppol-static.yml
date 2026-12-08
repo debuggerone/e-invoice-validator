@@ -1,0 +1,50 @@
+name: Import verified Peppol static fixtures
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-peppol-static.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: peppol-static-test-cases
+          run-id: 48181378834
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/peppol-static
+      - name: Verify and import static fixtures only
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, shutil, os, xml.etree.ElementTree as ET
+          source = pathlib.Path(os.environ["RUNNER_TEMP"]) / "peppol-static"
+          target = pathlib.Path("tests/Conformance/generated/peppol-bis-billing")
+          manifest = json.loads((source / "manifest.json").read_text())
+          assert manifest["standard"] == "Peppol BIS Billing"
+          assert len(manifest["cases"]) == 117
+          assert len(manifest["unresolved"]) == 1030
+          names = set()
+          for case in manifest["cases"]:
+              name = case["path"]
+              assert pathlib.Path(name).name == name and name.endswith(".xml") and name not in names
+              names.add(name)
+              data = (source / name).read_bytes()
+              assert hashlib.sha256(data).hexdigest() == case["sha256"]
+              ET.fromstring(data)
+          assert {p.name for p in source.iterdir()} == names | {"manifest.json"}
+          target.mkdir(parents=True, exist_ok=True)
+          for name in sorted(names | {"manifest.json"}):
+              shutil.copyfile(source / name, target / name)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- tests/Conformance/generated/peppol-bis-billing
+          git diff --cached --quiet && exit 0
+          git commit -m "Import 117 verified static Peppol Schematron fixtures (#5)"
+          git push origin HEAD:main
