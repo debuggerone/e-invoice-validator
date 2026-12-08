@@ -123,7 +123,7 @@ try {
  var forbiddenDtd = Run("<!DOCTYPE invoice [<!ENTITY x SYSTEM 'file:///nonexistent'>]><invoice>&x;</invoice>");
  Check(!forbiddenDtd.Complete && forbiddenDtd.Issues.Any(i=>i.Stage=="xml") && !forbiddenDtd.Issues.Any(i=>i.Stage=="schematron"),"External entity fails closed");
  var additional = SmokeCases.Dates.Cases.Run(Check,folder.FullName) + SmokeCases.Currencies.Cases.Run(Check,folder.FullName) + SmokeCases.Rounding.Cases.Run(Check,folder.FullName) + SmokeCases.Tax.Cases.Run(Check,folder.FullName);
- if(additional != 78) throw new Exception("Expected 78 additional cases");
+ if(additional != 141) throw new Exception("Expected 141 additional cases");
  var diagnostics=SmokeCases.Diagnostics.Cases.Run(Check);
  var profiles=SmokeCases.Profiles.Cases.Run(Check);
  var registry=SmokeCases.Profiles.RegistryCases.Run(Check);
