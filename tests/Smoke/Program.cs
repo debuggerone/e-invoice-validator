@@ -41,5 +41,7 @@ try {
   Check(actual.IsValid==item.Valid && (item.Rule==null || actual.Issues.Any(i=>i.Rule==item.Rule)),item.Name);
  }
  if (cases.Length != 65) throw new Exception("Expected exactly 72 validation cases");
- Console.WriteLine($"Executed {cases.Length+7} validation cases.");
+ var additional = SmokeCases.Dates.Cases.Run(Check,folder.FullName) + SmokeCases.Currencies.Cases.Run(Check,folder.FullName) + SmokeCases.Rounding.Cases.Run(Check,folder.FullName) + SmokeCases.Tax.Cases.Run(Check,folder.FullName);
+ if(additional != 70) throw new Exception("Expected 70 additional cases");
+ Console.WriteLine($"Executed {cases.Length+7+additional} validation cases.");
 } finally { folder.Delete(true); }
