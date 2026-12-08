@@ -42,7 +42,32 @@ internal static class PortableCases
   profiles["p0"]!["steps"]![1]!["dependencies"]=new JsonArray(JsonValue.Create("missing"));
   Save();
   check(Reject(),"Portable rejects unknown dependency");
-  return 11;
+  // Independent synthetic UBL packages exercise exact process matching without upstream downloads.
+  const string cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+  const string spec="urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0";
+  const string process="urn:fdc:peppol.eu:2017:poacc:billing:01:1.0";
+  int ublChecks=0;
+  foreach(var (syntax,element) in new[]{("UblInvoice","Invoice"),("UblCreditNote","CreditNote")})
+  {
+   var ublNs="urn:oasis:names:specification:ubl:schema:xsd:"+element+"-2";
+   File.WriteAllText(xsd,$"""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="{ublNs}" elementFormDefault="qualified"><xs:element name="{element}"><xs:complexType><xs:sequence><xs:any namespace="{cbc}" processContents="skip" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element></xs:schema>""");
+   manifest["standard"]="peppol";
+   manifest["version"]="3.0.22";
+   manifest["artifacts"]!["schema"]=Asset(xsd);
+   profiles.Clear();
+   profiles["ubl"]=new JsonObject{["syntax"]=syntax,["documentIdentifiers"]=new JsonArray(JsonValue.Create(spec)),["processIdentifiers"]=new JsonArray(JsonValue.Create(process)),["steps"]=JsonNode.Parse("""[{"id":"schema","type":"xsd","artifact":"schema","resultFormat":"schema-diagnostics","onFailure":"stop"},{"id":"rules","type":"xslt","artifact":"rules","resultFormat":"svrl","onFailure":"continue"}]""")};
+   Save();
+   var ublRegistry=PortableRulePackage.Load(root);
+   byte[] Ubl(string? id)=>Encoding.UTF8.GetBytes($"<{element} xmlns='{ublNs}' xmlns:cbc='{cbc}'><cbc:CustomizationID>{spec}</cbc:CustomizationID>"+(id is null?"":$"<cbc:ProfileID>{id}</cbc:ProfileID>")+$"</{element}>");
+   check(ublRegistry.Validate(Ubl(process),"3.0.22",validator).IsValid,"Portable "+syntax+" exact process");
+   check(!ublRegistry.Validate(Ubl("urn:wrong"),"3.0.22",validator).IsValid,"Portable "+syntax+" rejects wrong process");
+   check(!ublRegistry.Validate(Ubl(null),"3.0.22",validator).IsValid,"Portable "+syntax+" rejects missing process");
+   profiles["ubl"]!.AsObject().Remove("processIdentifiers");
+   Save();
+   check(Reject(),"Portable "+syntax+" rejects missing manifest process");
+   ublChecks+=4;
+  }
+  return 11+ublChecks;
  }
  private sealed class TemporaryPackage:IDisposable
  {
