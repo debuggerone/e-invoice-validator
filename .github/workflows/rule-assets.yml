@@ -43,6 +43,7 @@ jobs:
       - run: python3 scripts/test-rule-extraction.py
       - run: python3 scripts/fetch-rule-packages.py
       - run: python3 scripts/extract-rule-packages.py
+      - run: python3 scripts/prepare-xrechnung-package.py resources/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
