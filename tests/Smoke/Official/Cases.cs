@@ -107,6 +107,61 @@ internal static class Cases {
     File.AppendAllText(evidencePath,row+Environment.NewLine);
    }
 
+   // Opt-in batch 001: discover reproducible witnesses for 100 currently untargeted syntax/rule pairs.
+   // Discovery is not a targeted passing test; keep candidates separate from RULE_COVERAGE_EVIDENCE.
+   var discoveryPath=Environment.GetEnvironmentVariable("RULE_DISCOVERY_BATCH_001");
+   if(expected=="valid" && !string.IsNullOrWhiteSpace(discoveryPath)) {
+    string[] targets=syntax=="cii" ? ["BR-01","BR-12","BR-16","BR-17","BR-18","BR-19","BR-20","BR-26","BR-28","BR-29","BR-30","BR-31","BR-32","BR-33","BR-36","BR-37","BR-38","BR-41","BR-42","BR-43","BR-44","BR-45","BR-46","BR-47","BR-48","BR-49","BR-50","BR-51","BR-52","BR-53","BR-54","BR-55","BR-56","BR-57","BR-61","BR-62","BR-63","BR-64","BR-65","BR-AE-01","BR-AE-02","BR-AE-03","BR-AE-04","BR-AE-05","BR-AE-06","BR-AE-07","BR-AE-08","BR-AE-09","BR-AE-10","BR-B-01"] : ["BR-01","BR-09","BR-11","BR-12","BR-16","BR-17","BR-18","BR-19","BR-20","BR-26","BR-28","BR-41","BR-42","BR-43","BR-44","BR-45","BR-46","BR-47","BR-48","BR-49","BR-50","BR-51","BR-52","BR-53","BR-54","BR-55","BR-56","BR-57","BR-61","BR-62","BR-63","BR-64","BR-65","BR-AE-01","BR-AE-02","BR-AE-03","BR-AE-04","BR-AE-05","BR-AE-06","BR-AE-07","BR-AE-08","BR-AE-09","BR-AE-10","BR-B-01","BR-B-02","BR-CL-01","BR-CL-06","BR-CL-07","BR-CL-08","BR-CL-10"];
+    var pending=new HashSet<string>(targets,StringComparer.Ordinal);
+    var sourcePath=Path.Combine(extracted,sheet);
+    var sourceHash=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(sourcePath))).ToLowerInvariant();
+    var fixtureHash=Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+    using var discoveryInput=new MemoryStream(bytes,false);
+    using var discoveryReader=XmlReader.Create(discoveryInput,new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null });
+    var original=XDocument.Load(discoveryReader);
+    var elements=original.Root!.Descendants().ToArray();
+    for(int index=0;index<elements.Length && pending.Count>0;index++) {
+     var element=elements[index];
+     var operations=new List<string>{"remove","duplicate"};
+     if(!element.HasElements) operations.AddRange(new[]{"empty","invalid-code","zero","negative","fraction"});
+     for(int a=0;a<element.Attributes().Count(x=>!x.IsNamespaceDeclaration);a++) {
+      operations.Add("remove-attribute:"+a);
+      operations.Add("invalid-attribute:"+a);
+     }
+     foreach(var operation in operations) {
+      if(pending.Count==0) break;
+      var doc=new XDocument(original);
+      var node=doc.Root!.Descendants().ElementAt(index);
+      switch(operation) {
+       case "remove": node.Remove(); break;
+       case "duplicate": node.AddAfterSelf(new XElement(node)); break;
+       case "empty": node.Value=""; break;
+       case "invalid-code": node.Value="ZZZ"; break;
+       case "zero": node.Value="0"; break;
+       case "negative": node.Value="-1"; break;
+       case "fraction": node.Value="1.001"; break;
+       default:
+        var parts=operation.Split(':');
+        var attribute=node.Attributes().Where(x=>!x.IsNamespaceDeclaration).ElementAt(int.Parse(parts[1],System.Globalization.CultureInfo.InvariantCulture));
+        if(parts[0]=="remove-attribute") attribute.Remove(); else attribute.Value="ZZZ";
+        break;
+      }
+      var mutatedBytes=System.Text.Encoding.UTF8.GetBytes(doc.ToString());
+      XDocument candidateReport;
+      try { candidateReport=engine.Evaluate(mutatedBytes,sourcePath); }
+      catch(Exception ex) { Console.WriteLine("Discovery candidate not evaluable: "+name+" / "+index+" / "+operation+" / "+ex.GetType().Name); continue; }
+      if(candidateReport.Root?.Name!=svrl+"schematron-output") throw new Exception("Invalid discovery SVRL");
+      foreach(var assertion in candidateReport.Descendants(svrl+"failed-assert")) {
+       var id=(string?)assertion.Attribute("id");
+       if(id==null || string.Equals((string?)assertion.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase) || !pending.Remove(id)) continue;
+       var record=System.Text.Json.JsonSerializer.Serialize(new { batch=1,syntax,fixture=name,fixture_sha256=fixtureHash,source=Path.GetFileName(sourcePath),sha256=sourceHash,rule_id=id,element_index=index,operation,mutated_xml_base64=Convert.ToBase64String(mutatedBytes),outcome="candidate-needs-review" });
+       File.AppendAllText(discoveryPath,record+Environment.NewLine);
+      }
+     }
+    }
+    Console.WriteLine("Batch 001 discovery "+name+": "+(targets.Length-pending.Count)+" candidate rules; unresolved: "+string.Join(",",pending.OrderBy(x=>x,StringComparer.Ordinal)));
+   }
+
    // Issue #5: use the pinned EN16931 stylesheet, not a synthetic tax formula.
    if(expected=="valid" && (name=="CII_example1.xml" || name=="BIS3_Invoice_positive.XML")) {
     using var input=new MemoryStream(bytes,false);
