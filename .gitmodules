@@ -1,0 +1,3 @@
+[submodule "resources/validation-rules"]
+	path = resources/validation-rules
+	url = https://github.com/debuggerone/e-invoice-rules.git
