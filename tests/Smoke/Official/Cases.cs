@@ -30,6 +30,21 @@ internal static class Cases {
    if(result.IsValid||!result.Issues.Any(x=>x.Stage=="xsd"&&x.Severity=="error")) throw new Exception("Official schema accepted empty "+name);
    Console.WriteLine("Official schema compiled and rejected empty "+name);
   }
+  // Load the scenario-derived manifest through the production registry.
+  var registry=PortableRulePackage.Load(kosit);
+  const string xrId="urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0";
+  const string process="urn:fdc:peppol.eu:2017:poacc:billing:01:1.0";
+  foreach(var (name,ns) in new[]{("Invoice",entries[0].Item3),("CreditNote",entries[1].Item3),("CrossIndustryInvoice",entries[2].Item3)}) {
+   var xml=name=="CrossIndustryInvoice" ?
+    $"<r:CrossIndustryInvoice xmlns:r='{ns}' xmlns:a='urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100'><r:ExchangedDocumentContext><a:BusinessProcessSpecifiedDocumentContextParameter><a:ID>{process}</a:ID></a:BusinessProcessSpecifiedDocumentContextParameter><a:GuidelineSpecifiedDocumentContextParameter><a:ID>{xrId}</a:ID></a:GuidelineSpecifiedDocumentContextParameter></r:ExchangedDocumentContext></r:CrossIndustryInvoice>" :
+    $"<{name} xmlns='{ns}' xmlns:cbc='urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2'><cbc:CustomizationID>{xrId}</cbc:CustomizationID><cbc:ProfileID>{process}</cbc:ProfileID></{name}>";
+   var result=registry.Validate(System.Text.Encoding.UTF8.GetBytes(xml),"2026-08-31",validator);
+   if(result.IsValid || !result.Issues.Any(i=>i.Stage=="xsd" && i.Severity=="error") || result.Issues.Any(i=>i.Stage=="profile"))
+    throw new Exception("XRechnung registry failed to select expected schema: "+name);
+   var wrong=registry.Validate(System.Text.Encoding.UTF8.GetBytes(xml.Replace(process,"urn:unknown")),"2026-08-31",validator);
+   if(wrong.IsValid || !wrong.Issues.Any(i=>i.Stage=="profile")) throw new Exception("Unexpected XRechnung process accepted");
+   Console.WriteLine("XRechnung registry selected "+name+" and rejected unknown process");
+  }
   // Exercise both official CIUS stylesheets independently of the generic EN16931 rules.
   foreach(var (syntax,rootName,ns) in new[]{
    ("UBL","Invoice",entries[0].Item3),
