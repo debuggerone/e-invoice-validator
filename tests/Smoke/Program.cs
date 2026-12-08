@@ -68,6 +68,16 @@ try {
  Check(!nested.Complete && nested.Issues.Any(i=>i.Stage=="xml" && i.Message=="XML nesting exceeds depth limit"),"XML nesting limit");
  var oversized=validator.Validate(new byte[40_000_001],schemas,[sheet]);
  Check(!oversized.Complete && oversized.Issues.Any(i=>i.Stage=="xml" && i.Message=="XML input exceeds byte limit"),"XML input byte limit");
+ // Ensure concurrent validations cannot leak diagnostics between invoices.
+ var parallelFailures = new System.Collections.Concurrent.ConcurrentQueue<int>();
+ Parallel.For(0,64,new ParallelOptions { MaxDegreeOfParallelism=4 },i => {
+  bool valid = i % 2 == 0;
+  var result = Run(valid ? "<invoice>10</invoice>" : "<invoice>0</invoice>");
+  if (!result.Complete || result.IsValid != valid ||
+      result.Issues.Any(issue => issue.Rule == "TEST-001") == valid)
+   parallelFailures.Enqueue(i);
+ });
+ Check(parallelFailures.IsEmpty,"Parallel diagnostic isolation");
  // Exercise actual byte encodings and ensure malformed input never reaches Schematron.
  foreach (var encoding in new Encoding[] { new UTF8Encoding(true), Encoding.Unicode, Encoding.BigEndianUnicode }) {
   var document = $"<?xml version='1.0' encoding='{encoding.WebName}'?><invoice>10</invoice>";
@@ -87,5 +97,5 @@ try {
  var portable=SmokeCases.Profiles.PortableCases.Run(Check);
  var assets=SmokeCases.Profiles.AssetCases.Run(Check,folder.FullName);
  var schemaCases=SmokeCases.Profiles.SchemaCases.Run(Check,folder.FullName);
- Console.WriteLine($"Executed {cases.Length+14+additional+diagnostics+profiles+registry+portable+assets+schemaCases} validation cases.");
+ Console.WriteLine($"Executed {cases.Length+15+additional+diagnostics+profiles+registry+portable+assets+schemaCases} validation cases.");
 } finally { folder.Delete(true); }
