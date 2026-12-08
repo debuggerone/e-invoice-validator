@@ -82,6 +82,35 @@ internal static class Cases {
    var failed=report.Descendants(svrl+"failed-assert").Where(x=>!string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)).ToArray();
    if((failed.Length==0)!=(expected=="valid")) throw new Exception("Official fixture expectation mismatch: "+name+"; rules: "+string.Join(",",failed.Select(x=>(string?)x.Attribute("id"))));
    Console.WriteLine("Official fixture "+name+": "+expected);
+   // Issue #5: use the pinned EN16931 stylesheet, not a synthetic tax formula.
+   if(expected=="valid" && (name=="CII_example1.xml" || name=="BIS3_Invoice_positive.XML")) {
+    using var input=new MemoryStream(bytes,false);
+    using var reader=XmlReader.Create(input,new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null });
+    var original=XDocument.Load(reader);
+    XNamespace ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+    XNamespace cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+    XNamespace cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+    var isCii=syntax=="cii";
+    var taxAmounts=isCii
+     ? original.Descendants(ram+"ApplicableHeaderTradeSettlement").Elements(ram+"ApplicableTradeTax").Elements(ram+"CalculatedAmount").ToArray()
+     : original.Root!.Elements(cac+"TaxTotal").Elements(cac+"TaxSubtotal").Elements(cbc+"TaxAmount").ToArray();
+    if(taxAmounts.Length==0) throw new Exception("No VAT breakdown in official fixture: "+name);
+    for(int index=0;index<taxAmounts.Length;index++)
+    foreach(var delta in new[]{-1m,0m,1m}) {
+     var doc=new XDocument(original);
+     var amounts=isCii
+      ? doc.Descendants(ram+"ApplicableHeaderTradeSettlement").Elements(ram+"ApplicableTradeTax").Elements(ram+"CalculatedAmount").ToArray()
+      : doc.Root!.Elements(cac+"TaxTotal").Elements(cac+"TaxSubtotal").Elements(cbc+"TaxAmount").ToArray();
+     var amount=amounts[index];
+     amount.Value=System.Xml.XmlConvert.ToString(System.Xml.XmlConvert.ToDecimal(amount.Value)+delta);
+     var mutated=engine.Evaluate(System.Text.Encoding.UTF8.GetBytes(doc.ToString()),Path.Combine(extracted,sheet));
+     if(mutated.Root?.Name!=svrl+"schematron-output") throw new Exception("Invalid VAT mutation SVRL");
+     var errors=mutated.Descendants(svrl+"failed-assert").Where(x=>!string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)).ToArray();
+     if(delta==0m ? errors.Length!=0 : !errors.Any(x=>(string?)x.Attribute("id")=="BR-CO-14"))
+      throw new Exception("VAT mutation expectation failed: "+name+"; "+string.Join(",",errors.Select(x=>(string?)x.Attribute("id"))));
+     Console.WriteLine("Official VAT mutation "+name+": "+index+" / "+delta);
+    }
+   }
    // Negative conformance probes derived from the pinned official CII example.
    // These are local mutations, not upstream negative fixtures.
    if(name=="CII_example1.xml") {
