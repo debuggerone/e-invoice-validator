@@ -8,7 +8,7 @@ public static class PortableRulePackage
 {
  private sealed record Asset(string Path,string Sha256,string Source,string License,string Distribution,string? LicenseEvidence);
  private sealed record Step(string Id,string Type,string Artifact,string[]? Dependencies,string? ResultFormat,string? OnFailure,string? XsltVersion,string[]? PreloadedSchemas,string[]? TrustedInternalDtdSchemas);
- private sealed record Profile(string Syntax,string[] DocumentIdentifiers,Step[] Steps,string[]? ProcessIdentifiers);
+ private sealed record Profile(string Syntax,string[] DocumentIdentifiers,Step[] Steps,string[]? ProcessIdentifiers,Dictionary<string,string>? SeverityOverrides);
  private sealed record Manifest(int SchemaVersion,string Standard,string Version,Dictionary<string,Asset> Artifacts,Dictionary<string,Profile> Profiles);
  public static ProfileRuleRegistry Load(string packageRoot)
  {
@@ -79,7 +79,7 @@ public static class PortableRulePackage
    {
     if(string.IsNullOrWhiteSpace(identity)) throw new InvalidDataException("Missing document identifier");
     foreach(var process in processes?.Cast<string?>() ?? new string?[]{null})
-     bundles.Add(new(new(syntax,identity,process),manifest.Version,schemas,sheets,IgnoreProcessId: manifest.Standard=="zugferd"));
+     bundles.Add(new(new(syntax,identity,process),manifest.Version,schemas,sheets,IgnoreProcessId: manifest.Standard=="zugferd", SeverityOverrides: profile.SeverityOverrides));
    }
   }
   return new ProfileRuleRegistry(bundles);
