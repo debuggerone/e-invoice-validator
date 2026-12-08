@@ -47,6 +47,17 @@ try {
  Check(!nested.Complete && nested.Issues.Any(i=>i.Stage=="xml" && i.Message=="XML nesting exceeds depth limit"),"XML nesting limit");
  var oversized=validator.Validate(new byte[40_000_001],schemas,[sheet]);
  Check(!oversized.Complete && oversized.Issues.Any(i=>i.Stage=="xml" && i.Message=="XML input exceeds byte limit"),"XML input byte limit");
+ // Exercise actual byte encodings and ensure malformed input never reaches Schematron.
+ foreach (var encoding in new Encoding[] { new UTF8Encoding(true), Encoding.Unicode, Encoding.BigEndianUnicode }) {
+  var document = $"<?xml version='1.0' encoding='{encoding.WebName}'?><invoice>10</invoice>";
+  var bytes = encoding.GetPreamble().Concat(encoding.GetBytes(document)).ToArray();
+  Check(validator.Validate(bytes,schemas,[sheet]).IsValid,"Byte encoding " + encoding.WebName);
+ }
+ var invalidUtf8 = Encoding.UTF8.GetBytes("<invoice>").Concat(new byte[] { 0xC3, 0x28 }).Concat(Encoding.UTF8.GetBytes("</invoice>")).ToArray();
+ var malformedBytes = validator.Validate(invalidUtf8,schemas,[sheet]);
+ Check(!malformedBytes.IsValid && !malformedBytes.Complete && malformedBytes.Issues.Any(i=>i.Stage=="xml"),"Malformed UTF-8 rejected");
+ var forbiddenDtd = Run("<!DOCTYPE invoice [<!ENTITY x SYSTEM 'file:///nonexistent'>]><invoice>&x;</invoice>");
+ Check(!forbiddenDtd.Complete && forbiddenDtd.Issues.Any(i=>i.Stage=="xml") && !forbiddenDtd.Issues.Any(i=>i.Stage=="schematron"),"External entity fails closed");
  var additional = SmokeCases.Dates.Cases.Run(Check,folder.FullName) + SmokeCases.Currencies.Cases.Run(Check,folder.FullName) + SmokeCases.Rounding.Cases.Run(Check,folder.FullName) + SmokeCases.Tax.Cases.Run(Check,folder.FullName);
  if(additional != 78) throw new Exception("Expected 78 additional cases");
  var diagnostics=SmokeCases.Diagnostics.Cases.Run(Check);
@@ -55,5 +66,5 @@ try {
  var portable=SmokeCases.Profiles.PortableCases.Run(Check);
  var assets=SmokeCases.Profiles.AssetCases.Run(Check,folder.FullName);
  var schemaCases=SmokeCases.Profiles.SchemaCases.Run(Check,folder.FullName);
- Console.WriteLine($"Executed {cases.Length+9+additional+diagnostics+profiles+registry+portable+assets+schemaCases} validation cases.");
+ Console.WriteLine($"Executed {cases.Length+14+additional+diagnostics+profiles+registry+portable+assets+schemaCases} validation cases.");
 } finally { folder.Delete(true); }
