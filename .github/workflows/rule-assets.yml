@@ -11,3 +11,7 @@ jobs:
       - run: python3 scripts/test-rule-extraction.py
       - run: python3 scripts/fetch-rule-packages.py
       - run: python3 scripts/extract-rule-packages.py
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet run --project tests/Smoke -- --official-assets resources/extracted
