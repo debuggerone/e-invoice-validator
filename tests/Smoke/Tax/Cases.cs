@@ -28,7 +28,7 @@ internal static class Cases {
  ("<invoice><base>10</base><rate>0</rate><tax>0.01</tax></invoice>",false),
  ("<invoice><base>100</base><rate>7.5</rate><tax>7.50</tax></invoice>",true)
  ];
- for(int i=0;i<cases.Length;i++) { var item=cases[i]; var actual=validator.Validate(Encoding.UTF8.GetBytes(item.Xml),schemas,[sheet]); check(actual.IsValid==item.Valid,"Tax "+(i+1)); }
+ for(int i=0;i<cases.Length;i++) { var item=cases[i]; var actual=validator.Validate(System.Text.Encoding.UTF8.GetBytes(item.Xml),schemas,[sheet]); check(actual.IsValid==item.Valid,"Tax "+(i+1)); }
  return cases.Length;
  }
 }

@@ -33,7 +33,7 @@ internal static class Cases {
  ("<invoice><date>0001-01-01</date></invoice>",true),
  ("<invoice><date>9999-12-31</date></invoice>",true)
  ];
- for(int i=0;i<cases.Length;i++) { var item=cases[i]; var actual=validator.Validate(Encoding.UTF8.GetBytes(item.Xml),schemas,[sheet]); check(actual.IsValid==item.Valid,"Dates "+(i+1)); }
+ for(int i=0;i<cases.Length;i++) { var item=cases[i]; var actual=validator.Validate(System.Text.Encoding.UTF8.GetBytes(item.Xml),schemas,[sheet]); check(actual.IsValid==item.Valid,"Dates "+(i+1)); }
  return cases.Length;
  }
 }

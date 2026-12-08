@@ -28,7 +28,7 @@ internal static class Cases {
  ("<invoice><net>1</net><tax>0</tax><total>0.99</total></invoice>",false),
  ("<invoice><net>-0.01</net><tax>0.01</tax><total>0</total></invoice>",true)
  ];
- for(int i=0;i<cases.Length;i++) { var item=cases[i]; var actual=validator.Validate(Encoding.UTF8.GetBytes(item.Xml),schemas,[sheet]); check(actual.IsValid==item.Valid,"Rounding "+(i+1)); }
+ for(int i=0;i<cases.Length;i++) { var item=cases[i]; var actual=validator.Validate(System.Text.Encoding.UTF8.GetBytes(item.Xml),schemas,[sheet]); check(actual.IsValid==item.Valid,"Rounding "+(i+1)); }
  return cases.Length;
  }
 }
