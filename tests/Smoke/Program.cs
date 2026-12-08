@@ -45,5 +45,6 @@ try {
  if(additional != 78) throw new Exception("Expected 78 additional cases");
  var diagnostics=SmokeCases.Diagnostics.Cases.Run(Check);
  var profiles=SmokeCases.Profiles.Cases.Run(Check);
- Console.WriteLine($"Executed {cases.Length+7+additional+diagnostics+profiles} validation cases.");
+ var registry=SmokeCases.Profiles.RegistryCases.Run(Check);
+ Console.WriteLine($"Executed {cases.Length+7+additional+diagnostics+profiles+registry} validation cases.");
 } finally { folder.Delete(true); }
