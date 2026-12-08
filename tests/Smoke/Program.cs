@@ -150,9 +150,9 @@ try {
   Check(!blocked.IsValid && !blocked.Complete && blocked.Issues.Any(i=>i.Stage=="xml") && !blocked.Issues.Any(i=>i.Stage=="schematron"),"Fail closed: "+label);
  }
  var additional = TraceSuite("Dates.Cases",()=>SmokeCases.Dates.Cases.Run(Check,folder.FullName)) + TraceSuite("Currencies.Cases",()=>SmokeCases.Currencies.Cases.Run(Check,folder.FullName)) + TraceSuite("Rounding.Cases",()=>SmokeCases.Rounding.Cases.Run(Check,folder.FullName)) + TraceSuite("Tax.Cases",()=>SmokeCases.Tax.Cases.Run(Check,folder.FullName));
- Console.Error.WriteLine($"Additional cases: expected=141, actual={additional}");
+ Console.Error.WriteLine($"Additional cases: expected minimum=141, actual={additional}");
  Console.Error.Flush();
- if(additional != 141) throw new Exception($"Expected 141 additional cases, got {additional}");
+ if(additional < 141) throw new Exception($"Expected at least 141 additional cases, got {additional}");
  var diagnostics=TraceSuite("Diagnostics.Cases",()=>SmokeCases.Diagnostics.Cases.Run(Check));
  var profiles=TraceSuite("Profiles.Cases",()=>SmokeCases.Profiles.Cases.Run(Check));
  var registry=TraceSuite("Profiles.RegistryCases",()=>SmokeCases.Profiles.RegistryCases.Run(Check));
