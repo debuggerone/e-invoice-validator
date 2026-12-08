@@ -43,8 +43,9 @@ try {
  var sheet = Path.Combine(folder.FullName,"rules.xsl");
  File.WriteAllText(sheet,"""
 <xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+<xsl:param name="globalAmount" as="xs:decimal" select="xs:decimal(/invoice)"/>
 <xsl:template match="/"><svrl:schematron-output>
-<xsl:if test="xs:decimal(invoice) le 0"><svrl:failed-assert id="TEST-001" flag="fatal"><svrl:text>Positive amount required</svrl:text></svrl:failed-assert></xsl:if>
+<xsl:if test="$globalAmount le 0"><svrl:failed-assert id="TEST-001" flag="fatal"><svrl:text>Positive amount required</svrl:text></svrl:failed-assert></xsl:if>
 <xsl:if test="xs:decimal(invoice) gt 100"><svrl:failed-assert id="TEST-002" flag="warning"><svrl:text>Large amount</svrl:text></svrl:failed-assert></xsl:if>
 </svrl:schematron-output></xsl:template></xsl:stylesheet>
 """);
