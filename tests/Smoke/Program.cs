@@ -47,7 +47,8 @@ try {
  var diagnostics=SmokeCases.Diagnostics.Cases.Run(Check);
  var profiles=SmokeCases.Profiles.Cases.Run(Check);
  var registry=SmokeCases.Profiles.RegistryCases.Run(Check);
+ var portable=SmokeCases.Profiles.PortableCases.Run(Check);
  var assets=SmokeCases.Profiles.AssetCases.Run(Check,folder.FullName);
  var schemaCases=SmokeCases.Profiles.SchemaCases.Run(Check,folder.FullName);
- Console.WriteLine($"Executed {cases.Length+7+additional+diagnostics+profiles+registry+assets+schemaCases} validation cases.");
+ Console.WriteLine($"Executed {cases.Length+7+additional+diagnostics+profiles+registry+portable+assets+schemaCases} validation cases.");
 } finally { folder.Delete(true); }

@@ -1,0 +1,50 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json.Nodes;
+using EInvoice.Validation;
+
+namespace SmokeCases.Profiles;
+internal static class PortableCases
+{
+ internal static int Run(Action<bool,string> check)
+ {
+  using var cleanup = new TemporaryPackage();
+  var root=cleanup.Root;
+  const string ns="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+  const string ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+  var ids=new[]{"urn:factur-x.eu:1p0:minimum","urn:factur-x.eu:1p0:basicwl","urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic","urn:cen.eu:en16931:2017","urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended"};
+  var xsd=Path.Combine(root,"invoice.xsd");
+  var sheet=Path.Combine(root,"rules.xsl");
+  File.WriteAllText(xsd,$"""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="{ns}" elementFormDefault="qualified"><xs:element name="CrossIndustryInvoice"><xs:complexType><xs:sequence><xs:element name="ExchangedDocumentContext"><xs:complexType><xs:sequence><xs:any namespace="{ram}" processContents="skip"/></xs:sequence></xs:complexType></xs:element></xs:sequence></xs:complexType></xs:element></xs:schema>""");
+  File.WriteAllText(sheet,"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output/></xsl:template></xsl:stylesheet>""");
+  JsonObject Asset(string path)=>new(){["path"]=Path.GetFileName(path),["sha256"]=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))).ToLowerInvariant(),["source"]="https://example.org/test",["license"]="Test fixture",["distribution"]="download"};
+  var profiles=new JsonObject();
+  for(int i=0;i<ids.Length;i++) profiles["p"+i]=new JsonObject{["syntax"]="CrossIndustryInvoice",["documentIdentifiers"]=new JsonArray(JsonValue.Create(ids[i])),["steps"]=JsonNode.Parse("""[{"id":"schema","type":"xsd","artifact":"schema","resultFormat":"schema-diagnostics","onFailure":"stop"},{"id":"rules","type":"xslt","artifact":"rules","resultFormat":"svrl","onFailure":"continue"}]""")};
+  var manifest=new JsonObject{["schemaVersion"]=1,["standard"]="zugferd",["version"]="2.5.2",["artifacts"]=new JsonObject{["schema"]=Asset(xsd),["rules"]=Asset(sheet)},["profiles"]=profiles};
+  void Save()=>File.WriteAllText(Path.Combine(root,"manifest.json"),manifest.ToJsonString());
+  Save();
+  var registry=PortableRulePackage.Load(root);
+  var validator=new Validator(new SaxonSchematron());
+  byte[] Invoice(string id)=>Encoding.UTF8.GetBytes($"""<r:CrossIndustryInvoice xmlns:r="{ns}" xmlns:a="{ram}"><r:ExchangedDocumentContext><a:GuidelineSpecifiedDocumentContextParameter><a:ID>{id}</a:ID></a:GuidelineSpecifiedDocumentContextParameter></r:ExchangedDocumentContext></r:CrossIndustryInvoice>""");
+  foreach(var id in ids) check(registry.Validate(Invoice(id),"2.5.2",validator).IsValid,"Portable profile "+id);
+  check(!registry.Validate(Invoice(ids[0]),"unknown",validator).IsValid,"Portable unknown version");
+  check(!registry.Validate(Invoice("urn:unknown"),"2.5.2",validator).IsValid,"Portable unknown profile");
+  bool Reject(){try{PortableRulePackage.Load(root);return false;}catch(InvalidDataException){return true;}catch(FileNotFoundException){return true;}}
+  var original=File.ReadAllBytes(sheet);
+  File.AppendAllText(sheet," ");
+  check(Reject(),"Portable rejects modified rule");
+  File.WriteAllBytes(sheet,original);
+  File.Delete(sheet);
+  check(Reject(),"Portable rejects missing file");
+  File.WriteAllBytes(sheet,original);
+  profiles["p0"]!["steps"]![1]!["dependencies"]=new JsonArray(JsonValue.Create("missing"));
+  Save();
+  check(Reject(),"Portable rejects unknown dependency");
+  return 10;
+ }
+ private sealed class TemporaryPackage:IDisposable
+ {
+  public string Root {get;}=Directory.CreateTempSubdirectory("portable-rules-").FullName;
+  public void Dispose()=>Directory.Delete(Root,true);
+ }
+}
