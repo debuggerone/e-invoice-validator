@@ -44,5 +44,6 @@ try {
  var additional = SmokeCases.Dates.Cases.Run(Check,folder.FullName) + SmokeCases.Currencies.Cases.Run(Check,folder.FullName) + SmokeCases.Rounding.Cases.Run(Check,folder.FullName) + SmokeCases.Tax.Cases.Run(Check,folder.FullName);
  if(additional != 78) throw new Exception("Expected 78 additional cases");
  var diagnostics=SmokeCases.Diagnostics.Cases.Run(Check);
- Console.WriteLine($"Executed {cases.Length+7+additional+diagnostics} validation cases.");
+ var profiles=SmokeCases.Profiles.Cases.Run(Check);
+ Console.WriteLine($"Executed {cases.Length+7+additional+diagnostics+profiles} validation cases.");
 } finally { folder.Delete(true); }
