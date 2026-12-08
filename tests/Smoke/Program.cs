@@ -122,6 +122,15 @@ try {
  Check(!malformedBytes.IsValid && !malformedBytes.Complete && malformedBytes.Issues.Any(i=>i.Stage=="xml"),"Malformed UTF-8 rejected");
  var forbiddenDtd = Run("<!DOCTYPE invoice [<!ENTITY x SYSTEM 'file:///nonexistent'>]><invoice>&x;</invoice>");
  Check(!forbiddenDtd.Complete && forbiddenDtd.Issues.Any(i=>i.Stage=="xml") && !forbiddenDtd.Issues.Any(i=>i.Stage=="schematron"),"External entity fails closed");
+ // Issue #6: external resource declarations must fail before any Schematron evaluation.
+ foreach(var (label,xml) in new (string,string)[] {
+  ("external parameter entity","<!DOCTYPE invoice [<!ENTITY % ext SYSTEM 'file:///nonexistent'>%ext;]><invoice>10</invoice>"),
+  ("network external DTD","<!DOCTYPE invoice SYSTEM 'https://example.invalid/invoice.dtd'><invoice>10</invoice>"),
+  ("nested internal entities","<!DOCTYPE invoice [<!ENTITY a '10'><!ENTITY b '&a;&a;'>]><invoice>&b;</invoice>")
+ }) {
+  var blocked=Run(xml);
+  Check(!blocked.IsValid && !blocked.Complete && blocked.Issues.Any(i=>i.Stage=="xml") && !blocked.Issues.Any(i=>i.Stage=="schematron"),"Fail closed: "+label);
+ }
  var additional = SmokeCases.Dates.Cases.Run(Check,folder.FullName) + SmokeCases.Currencies.Cases.Run(Check,folder.FullName) + SmokeCases.Rounding.Cases.Run(Check,folder.FullName) + SmokeCases.Tax.Cases.Run(Check,folder.FullName);
  if(additional != 141) throw new Exception("Expected 141 additional cases");
  var diagnostics=SmokeCases.Diagnostics.Cases.Run(Check);
@@ -130,5 +139,5 @@ try {
  var portable=SmokeCases.Profiles.PortableCases.Run(Check);
  var assets=SmokeCases.Profiles.AssetCases.Run(Check,folder.FullName);
  var schemaCases=SmokeCases.Profiles.SchemaCases.Run(Check,folder.FullName);
- Console.WriteLine($"Executed {cases.Length+23+additional+diagnostics+profiles+registry+portable+assets+schemaCases} validation cases.");
+ Console.WriteLine($"Executed {cases.Length+26+additional+diagnostics+profiles+registry+portable+assets+schemaCases} validation cases.");
 } finally { folder.Delete(true); }
