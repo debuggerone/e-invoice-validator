@@ -15,7 +15,8 @@
       "gitBlob": "05c21d2bcb4d7d4527d806d2ee28e7f178e614f8",
       "size": 5958,
       "syntax": "ubl",
-      "expected": "invalid"
+      "expected": "valid",
+      "note": "Negative quantities and totals, not an invalid invoice; all amounts consistently negated while unit price remains positive."
     },
     {
       "path": "cii/examples/CII_example1.xml",
