@@ -276,6 +276,45 @@ internal static class Cases {
      Console.WriteLine("PASS reconciliation mutation: "+name+" / "+rule+" / "+delta);
     }
    }
+   // Document allowances, charges and billing periods (official EN16931 model rules).
+   if(name=="BIS3_Invoice_positive.XML" && expected=="valid") {
+    XNamespace cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+    XNamespace cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+    void CheckMutation(string label,string rule,Action<XElement> change) {
+     using var input=new MemoryStream(bytes,false);
+     using var reader=XmlReader.Create(input,new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null });
+     var doc=XDocument.Load(reader);
+     change(doc.Root!);
+     Console.WriteLine("START official edge mutation: "+label);
+     var mutated=engine.Evaluate(System.Text.Encoding.UTF8.GetBytes(doc.ToString()),Path.Combine(extracted,sheet));
+     if(mutated.Root?.Name!=svrl+"schematron-output") throw new Exception("Invalid edge mutation SVRL");
+     var errors=mutated.Descendants(svrl+"failed-assert").Where(x=>!string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)).ToArray();
+     if(!errors.Any(x=>(string?)x.Attribute("id")==rule))
+      throw new Exception("Expected "+rule+" for "+label+"; actual: "+string.Join(",",errors.Select(x=>(string?)x.Attribute("id"))));
+     Console.WriteLine("PASS official edge mutation: "+label+" / "+rule);
+    }
+    foreach(bool charge in new[]{false,true}) {
+     foreach(var (field,rule) in new[]{
+      ("amount",charge?"BR-36":"BR-31"),
+      ("category",charge?"BR-37":"BR-32"),
+      ("reason",charge?"BR-38":"BR-33")
+     }) {
+      CheckMutation((charge?"charge ":"allowance ")+field,rule,root=>{
+       var entry=new XElement(cac+"AllowanceCharge",new XElement(cbc+"ChargeIndicator",charge?"true":"false"));
+       if(field!="reason") entry.Add(new XElement(cbc+"AllowanceChargeReason","Test adjustment"));
+       if(field!="amount") entry.Add(new XElement(cbc+"Amount",new XAttribute("currencyID","DKK"),"10.00"));
+       if(field!="category") entry.Add(new XElement(cac+"TaxCategory",new XElement(cbc+"ID","S"),new XElement(cbc+"Percent","25"),new XElement(cac+"TaxScheme",new XElement(cbc+"ID","VAT"))));
+       root.Element(cac+"TaxTotal")!.AddBeforeSelf(entry);
+      });
+     }
+     CheckMutation(charge?"charge total mismatch":"allowance total mismatch",charge?"BR-CO-12":"BR-CO-11",root=>{
+      var total=root.Element(cac+"LegalMonetaryTotal")!;
+      total.Element(cbc+"TaxInclusiveAmount")!.AddAfterSelf(new XElement(cbc+(charge?"ChargeTotalAmount":"AllowanceTotalAmount"),new XAttribute("currencyID","DKK"),"10.00"));
+     });
+    }
+    CheckMutation("reversed document period","BR-29",root=>root.Element(cac+"InvoicePeriod")!.Element(cbc+"EndDate")!.Value="2018-08-31");
+    CheckMutation("reversed line period","BR-30",root=>root.Element(cac+"InvoiceLine")!.Element(cac+"InvoicePeriod")!.Element(cbc+"EndDate")!.Value="2018-08-31");
+   }
    // Negative conformance probes derived from the pinned official CII example.
    // These are local mutations, not upstream negative fixtures.
    if(name=="CII_example1.xml") {
