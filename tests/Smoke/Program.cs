@@ -3,6 +3,24 @@ using System.Xml;
 using System.Xml.Schema;
 using System.Text;
 static void Check(bool ok, string name) { if (!ok) throw new Exception("Failed: " + name); Console.WriteLine("Passed: " + name); }
+static int TraceSuite(string name, Func<int> run) {
+ Console.Error.WriteLine("START suite: " + name);
+ Console.Error.Flush();
+ try {
+  int count=run();
+  Console.Error.WriteLine($"END suite: {name}; count={count}");
+  Console.Error.Flush();
+  return count;
+ } catch(Exception ex) {
+  Console.Error.WriteLine($"FAILED suite: {name}: {ex}");
+  Console.Error.Flush();
+  throw;
+ }
+}
+AppDomain.CurrentDomain.UnhandledException += (_, e) => {
+ Console.Error.WriteLine("Unhandled smoke test exception: " + e.ExceptionObject);
+ Console.Error.Flush();
+};
 if(args.Length==2 && args[0]=="--official-assets") { SmokeCases.Official.Cases.Run(args[1]); return; }
 if(args.Length==3 && args[0]=="--zugferd") { SmokeCases.Official.ZugferdCases.Run(args[1],args[2]); return; }
 // Machine-readable native result for independent reference comparisons (#4).
@@ -131,13 +149,15 @@ try {
   var blocked=Run(xml);
   Check(!blocked.IsValid && !blocked.Complete && blocked.Issues.Any(i=>i.Stage=="xml") && !blocked.Issues.Any(i=>i.Stage=="schematron"),"Fail closed: "+label);
  }
- var additional = SmokeCases.Dates.Cases.Run(Check,folder.FullName) + SmokeCases.Currencies.Cases.Run(Check,folder.FullName) + SmokeCases.Rounding.Cases.Run(Check,folder.FullName) + SmokeCases.Tax.Cases.Run(Check,folder.FullName);
- if(additional != 141) throw new Exception("Expected 141 additional cases");
- var diagnostics=SmokeCases.Diagnostics.Cases.Run(Check);
- var profiles=SmokeCases.Profiles.Cases.Run(Check);
- var registry=SmokeCases.Profiles.RegistryCases.Run(Check);
- var portable=SmokeCases.Profiles.PortableCases.Run(Check);
- var assets=SmokeCases.Profiles.AssetCases.Run(Check,folder.FullName);
- var schemaCases=SmokeCases.Profiles.SchemaCases.Run(Check,folder.FullName);
+ var additional = TraceSuite("Dates.Cases",()=>SmokeCases.Dates.Cases.Run(Check,folder.FullName)) + TraceSuite("Currencies.Cases",()=>SmokeCases.Currencies.Cases.Run(Check,folder.FullName)) + TraceSuite("Rounding.Cases",()=>SmokeCases.Rounding.Cases.Run(Check,folder.FullName)) + TraceSuite("Tax.Cases",()=>SmokeCases.Tax.Cases.Run(Check,folder.FullName));
+ Console.Error.WriteLine($"Additional cases: expected=141, actual={additional}");
+ Console.Error.Flush();
+ if(additional != 141) throw new Exception($"Expected 141 additional cases, got {additional}");
+ var diagnostics=TraceSuite("Diagnostics.Cases",()=>SmokeCases.Diagnostics.Cases.Run(Check));
+ var profiles=TraceSuite("Profiles.Cases",()=>SmokeCases.Profiles.Cases.Run(Check));
+ var registry=TraceSuite("Profiles.RegistryCases",()=>SmokeCases.Profiles.RegistryCases.Run(Check));
+ var portable=TraceSuite("Profiles.PortableCases",()=>SmokeCases.Profiles.PortableCases.Run(Check));
+ var assets=TraceSuite("Profiles.AssetCases",()=>SmokeCases.Profiles.AssetCases.Run(Check,folder.FullName));
+ var schemaCases=TraceSuite("Profiles.SchemaCases",()=>SmokeCases.Profiles.SchemaCases.Run(Check,folder.FullName));
  Console.WriteLine($"Executed {cases.Length+26+additional+diagnostics+profiles+registry+portable+assets+schemaCases} validation cases.");
 } finally { folder.Delete(true); }
