@@ -189,6 +189,37 @@ internal static class Cases {
      Console.WriteLine("PASS credit note mutation: "+probe.Label);
     }
    }
+   // CII mandatory business terms: mirror the official UBL probes without synthetic rules.
+   if(name=="CII_example1.xml" && expected=="valid") {
+    XNamespace rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+    XNamespace ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+    XElement Header(XElement root)=>root.Element(rsm+"ExchangedDocument")!;
+    XElement Agreement(XElement root)=>root.Element(rsm+"SupplyChainTradeTransaction")!.Element(ram+"ApplicableHeaderTradeAgreement")!;
+    XElement Line(XElement root)=>root.Element(rsm+"SupplyChainTradeTransaction")!.Elements(ram+"IncludedSupplyChainTradeLineItem").First();
+    (string Label,string Rule,Action<XElement> Change)[] probes=[
+     ("missing CII issue date","BR-03",root=>Header(root).Element(ram+"IssueDateTime")!.Remove()),
+     ("missing CII invoice type","BR-04",root=>Header(root).Element(ram+"TypeCode")!.Remove()),
+     ("missing CII seller name","BR-06",root=>Agreement(root).Element(ram+"SellerTradeParty")!.Element(ram+"Name")!.Remove()),
+     ("missing CII buyer name","BR-07",root=>Agreement(root).Element(ram+"BuyerTradeParty")!.Element(ram+"Name")!.Remove()),
+     ("missing CII seller country","BR-09",root=>Agreement(root).Element(ram+"SellerTradeParty")!.Element(ram+"PostalTradeAddress")!.Element(ram+"CountryID")!.Remove()),
+     ("missing CII buyer country","BR-11",root=>Agreement(root).Element(ram+"BuyerTradeParty")!.Element(ram+"PostalTradeAddress")!.Element(ram+"CountryID")!.Remove()),
+     ("negative CII net price","BR-27",root=>Line(root).Element(ram+"SpecifiedLineTradeAgreement")!.Element(ram+"NetPriceProductTradePrice")!.Element(ram+"ChargeAmount")!.Value="-1"),
+     ("missing CII line quantity","BR-22",root=>Line(root).Element(ram+"SpecifiedLineTradeDelivery")!.Element(ram+"BilledQuantity")!.Remove())
+    ];
+    foreach(var probe in probes) {
+     using var input=new MemoryStream(bytes,false);
+     using var reader=XmlReader.Create(input,new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null });
+     var doc=XDocument.Load(reader);
+     probe.Change(doc.Root!);
+     Console.WriteLine("START CII business mutation: "+probe.Label);
+     var mutated=engine.Evaluate(System.Text.Encoding.UTF8.GetBytes(doc.ToString()),Path.Combine(extracted,sheet));
+     if(mutated.Root?.Name!=svrl+"schematron-output") throw new Exception("Invalid CII mutation SVRL");
+     var errors=mutated.Descendants(svrl+"failed-assert").Where(x=>!string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)).ToArray();
+     if(!errors.Any(x=>(string?)x.Attribute("id")==probe.Rule))
+      throw new Exception("Expected "+probe.Rule+" for "+probe.Label+"; actual: "+string.Join(",",errors.Select(x=>(string?)x.Attribute("id"))));
+     Console.WriteLine("PASS CII business mutation: "+probe.Label);
+    }
+   }
    // Negative conformance probes derived from the pinned official CII example.
    // These are local mutations, not upstream negative fixtures.
    if(name=="CII_example1.xml") {
