@@ -3,7 +3,7 @@ using System.Xml.Schema;
 namespace EInvoice.Validation;
 
 /// <summary>A trusted, explicitly versioned rule bundle. Versions are selected by the caller, never by invoice data.</summary>
-public sealed record ProfileRuleBundle(ProfileIdentity Identity, string Version, XmlSchemaSet Schemas, IReadOnlyList<string> Stylesheets, bool IgnoreProcessId = false);
+public sealed record ProfileRuleBundle(ProfileIdentity Identity, string Version, XmlSchemaSet Schemas, IReadOnlyList<string> Stylesheets, bool IgnoreProcessId = false, IReadOnlyDictionary<string,string>? SeverityOverrides = null);
 
 public sealed class ProfileRuleRegistry
 {
@@ -17,13 +17,15 @@ public sealed class ProfileRuleRegistry
    ArgumentNullException.ThrowIfNull(bundle);
    ArgumentNullException.ThrowIfNull(bundle.Identity);
    ArgumentNullException.ThrowIfNull(bundle.Schemas);
-   ArgumentNullException.ThrowIfNull(bundle.Stylesheets);
+   ArgumentNullException.ThrowIfNull(bundle.Stylesheets,bundle.SeverityOverrides);
    if(string.IsNullOrWhiteSpace(bundle.Version) || string.IsNullOrWhiteSpace(bundle.Identity.SpecificationId)
       || bundle.Schemas.Count==0 || bundle.Stylesheets.Count==0 || bundle.Stylesheets.Any(string.IsNullOrWhiteSpace))
     throw new ArgumentException("Incomplete profile rule registration",nameof(registrations));
    if(bundle.IgnoreProcessId && (bundle.Identity.Syntax!=InvoiceSyntax.CrossIndustryInvoice || bundle.Identity.ProcessId is not null))
     throw new ArgumentException("Process-independent registration requires CII and a null process ID");
-   if(!bundles.TryAdd((bundle.Identity,bundle.Version),bundle with { Stylesheets=Array.AsReadOnly(bundle.Stylesheets.ToArray()) }))
+   if(bundle.SeverityOverrides is not null && bundle.SeverityOverrides.Any(p=>string.IsNullOrWhiteSpace(p.Key) || p.Value is not ("error" or "fatal" or "warning" or "information")))
+    throw new ArgumentException("Invalid severity overrides",nameof(registrations));
+   if(!bundles.TryAdd((bundle.Identity,bundle.Version),bundle with { Stylesheets=Array.AsReadOnly(bundle.Stylesheets.ToArray()), SeverityOverrides=bundle.SeverityOverrides is null ? null : new System.Collections.ObjectModel.ReadOnlyDictionary<string,string>(bundle.SeverityOverrides.ToDictionary(p=>p.Key,p=>p.Value,StringComparer.Ordinal)) }))
     throw new ArgumentException("Duplicate profile rule registration",nameof(registrations));
   }
  }
