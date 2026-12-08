@@ -37,6 +37,7 @@ def main():
     ap.add_argument("--peppol", type=Path)
     ap.add_argument("--zugferd", type=Path)
     ap.add_argument("--output", required=True, type=Path)
+    ap.add_argument("--evidence", type=Path, help="JSONL of confirmed targeted negative cases")
     args = ap.parse_args()
     rows = []
     def add(standard, version, profile, syntax, root, rel):
@@ -73,6 +74,16 @@ def main():
                 add("peppol","38d693d71d28d813781323a6ca97324edcc4d239",syntax,syntax,args.peppol,rel)
     if args.zugferd:
         package(args.zugferd,"zugferd")
+    if args.evidence:
+        evidence = set()
+        for line in args.evidence.read_text(encoding="utf-8").splitlines():
+            event = json.loads(line)
+            if event["outcome"] == "expected-negative-confirmed":
+                evidence.add((event["standard"], event["version"], event["syntax"], event["source"], event["sha256"], event["rule_id"]))
+        known = {(r[0], r[1], r[3], Path(r[4]).name, r[5], r[6]) for r in rows}
+        if evidence - known:
+            raise ValueError("Evidence does not match current rule inventory")
+        rows = [r[:-1] + ("targeted-negative-confirmed",) if (r[0], r[1], r[3], Path(r[4]).name, r[5], r[6]) in evidence else r for r in rows]
     if not rows:
         raise ValueError("No rule assets selected")
     args.output.parent.mkdir(parents=True,exist_ok=True)

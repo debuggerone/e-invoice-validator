@@ -97,6 +97,16 @@ internal static class Cases {
    var failed=report.Descendants(svrl+"failed-assert").Where(x=>!string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)).ToArray();
    if((failed.Length==0)!=(expected=="valid")) throw new Exception("Official fixture expectation mismatch: "+name+"; rules: "+string.Join(",",failed.Select(x=>(string?)x.Attribute("id"))));
    Console.WriteLine("Official fixture "+name+": "+expected);
+   // Record only explicitly asserted, successful negative tests, not incidental diagnostics.
+   void Evidence(string rule,string test) {
+    var evidencePath=Environment.GetEnvironmentVariable("RULE_COVERAGE_EVIDENCE");
+    if(string.IsNullOrWhiteSpace(evidencePath)) return;
+    var source=Path.Combine(extracted,sheet);
+    var sha=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(source))).ToLowerInvariant();
+    var row=System.Text.Json.JsonSerializer.Serialize(new { standard="EN16931", version="1.3.17", syntax, fixture=name, source=Path.GetFileName(source), sha256=sha, rule_id=rule, test, outcome="expected-negative-confirmed" });
+    File.AppendAllText(evidencePath,row+Environment.NewLine);
+   }
+
    // Issue #5: use the pinned EN16931 stylesheet, not a synthetic tax formula.
    if(expected=="valid" && (name=="CII_example1.xml" || name=="BIS3_Invoice_positive.XML")) {
     using var input=new MemoryStream(bytes,false);
@@ -123,6 +133,7 @@ internal static class Cases {
      var errors=mutated.Descendants(svrl+"failed-assert").Where(x=>!string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)).ToArray();
      if(delta==0m ? errors.Length!=0 : !errors.Any(x=>(string?)x.Attribute("id")=="BR-CO-14"))
       throw new Exception("VAT mutation expectation failed: "+name+"; "+string.Join(",",errors.Select(x=>(string?)x.Attribute("id"))));
+     if(delta!=0m) Evidence("BR-CO-14","VAT breakdown "+index+" / "+delta);
      Console.WriteLine("Official VAT mutation "+name+": "+index+" / "+delta);
     }
    }
@@ -144,6 +155,7 @@ internal static class Cases {
      var mutated=engine.Evaluate(System.Text.Encoding.UTF8.GetBytes(doc.ToString()),Path.Combine(extracted,sheet));
      if(mutated.Root?.Name!=svrl+"schematron-output" || !mutated.Descendants(svrl+"failed-assert").Any(x=>(string?)x.Attribute("id")==rule && !string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)))
       throw new Exception("Expected official total rule "+rule+" for "+name);
+     Evidence(rule,"document total / "+delta);
      Console.WriteLine("Official total mutation "+name+": "+rule+" / "+delta);
     }
    }
@@ -170,6 +182,7 @@ internal static class Cases {
      var errors=mutated.Descendants(svrl+"failed-assert").Where(x=>!string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)).ToArray();
      if(!errors.Any(x=>(string?)x.Attribute("id")==probe.Rule))
       throw new Exception("Expected "+probe.Rule+" for "+probe.Label+"; actual: "+string.Join(",",errors.Select(x=>(string?)x.Attribute("id"))));
+     Evidence(probe.Rule,probe.Label);
      Console.WriteLine("PASS official mutation: "+probe.Label);
     }
    }
@@ -201,6 +214,7 @@ internal static class Cases {
      var errors=mutated.Descendants(svrl+"failed-assert").Where(x=>!string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)).ToArray();
      if(!errors.Any(x=>(string?)x.Attribute("id")==probe.Rule))
       throw new Exception("Expected "+probe.Rule+" for "+probe.Label+"; actual: "+string.Join(",",errors.Select(x=>(string?)x.Attribute("id"))));
+     Evidence(probe.Rule,probe.Label);
      Console.WriteLine("PASS credit note mutation: "+probe.Label);
     }
    }
@@ -232,6 +246,7 @@ internal static class Cases {
      var errors=mutated.Descendants(svrl+"failed-assert").Where(x=>!string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)).ToArray();
      if(!errors.Any(x=>(string?)x.Attribute("id")==probe.Rule))
       throw new Exception("Expected "+probe.Rule+" for "+probe.Label+"; actual: "+string.Join(",",errors.Select(x=>(string?)x.Attribute("id"))));
+     Evidence(probe.Rule,probe.Label);
      Console.WriteLine("PASS CII business mutation: "+probe.Label);
     }
    }
@@ -261,6 +276,7 @@ internal static class Cases {
      var errors=mutated.Descendants(svrl+"failed-assert").Where(x=>!string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)).ToArray();
      if(!errors.Any(x=>(string?)x.Attribute("id")==rule))
       throw new Exception("Expected "+rule+" for "+name+"; actual: "+string.Join(",",errors.Select(x=>(string?)x.Attribute("id"))));
+     Evidence(rule,"missing line term");
      Console.WriteLine("PASS official line mutation: "+name+" / "+rule);
     }
    }
@@ -288,6 +304,7 @@ internal static class Cases {
      var errors=mutated.Descendants(svrl+"failed-assert").Where(x=>!string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)).ToArray();
      if(!errors.Any(x=>(string?)x.Attribute("id")==rule))
       throw new Exception("Expected "+rule+" for "+name+"; actual: "+string.Join(",",errors.Select(x=>(string?)x.Attribute("id"))));
+     Evidence(rule,"reconciliation / "+delta);
      Console.WriteLine("PASS reconciliation mutation: "+name+" / "+rule+" / "+delta);
     }
    }
@@ -306,6 +323,7 @@ internal static class Cases {
      var errors=mutated.Descendants(svrl+"failed-assert").Where(x=>!string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)).ToArray();
      if(!errors.Any(x=>(string?)x.Attribute("id")==rule))
       throw new Exception("Expected "+rule+" for "+label+"; actual: "+string.Join(",",errors.Select(x=>(string?)x.Attribute("id"))));
+     Evidence(rule,label);
      Console.WriteLine("PASS official edge mutation: "+label+" / "+rule);
     }
     foreach(bool charge in new[]{false,true}) {
@@ -345,6 +363,7 @@ internal static class Cases {
      var mutated=engine.Evaluate(System.Text.Encoding.UTF8.GetBytes(doc.ToString()),Path.Combine(extracted,sheet));
      if(mutated.Root?.Name!=svrl+"schematron-output"||!mutated.Descendants(svrl+"failed-assert").Any(x=>(string?)x.Attribute("id")==rule&&!string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)))
       throw new Exception("Expected fatal CII rule "+rule+" for mutation "+label);
+     Evidence(rule,label);
      Console.WriteLine("CII conformance mutation "+label+": "+rule);
     }
    }
@@ -365,6 +384,7 @@ internal static class Cases {
      var mutated=engine.Evaluate(System.Text.Encoding.UTF8.GetBytes(doc.ToString()),Path.Combine(extracted,sheet));
      if(mutated.Root?.Name!=svrl+"schematron-output"||!mutated.Descendants(svrl+"failed-assert").Any(x=>(string?)x.Attribute("id")==rule&&!string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)))
       throw new Exception("Expected fatal rule "+rule+" for mutation "+label);
+     Evidence(rule,label);
      Console.WriteLine("Official mutation "+label+": "+rule);
     }
    }
