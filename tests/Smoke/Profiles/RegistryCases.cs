@@ -11,6 +11,9 @@ internal static class RegistryCases {
    return XDocument.Parse("""<svrl:schematron-output xmlns:svrl="http://purl.oclc.org/dsdl/svrl"/>""");
   }
  }
+ private sealed class LevelStub : ISchematron {
+  public XDocument Evaluate(byte[] xml,string sheet) => XDocument.Parse("""<svrl:schematron-output xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><svrl:failed-assert id="TEST-LEVEL" flag="fatal"><svrl:text>Test</svrl:text></svrl:failed-assert></svrl:schematron-output>""");
+ }
  internal static int Run(Action<bool,string> check) {
   const string ns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2";
   const string cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
@@ -48,6 +51,17 @@ internal static class RegistryCases {
   var isolated=new ProfileRuleRegistry([first with { Stylesheets=mutable }]);
   mutable[0]="changed";
   check(isolated.Validate(Xml(),"v1",validator).IsValid&&engine.Calls.SequenceEqual(["original"]),"Registry snapshots stylesheet list");
-  return 18;
+  var levels=new Dictionary<string,string>{{"TEST-LEVEL","warning"}};
+  var levelRegistry=new ProfileRuleRegistry([first with { SeverityOverrides=levels },second]);
+  levels["TEST-LEVEL"]="error";
+  var levelValidator=new Validator(new LevelStub());
+  var downgraded=levelRegistry.Validate(Xml(),"v1",levelValidator);
+  check(downgraded.IsValid && downgraded.Issues.Single().Severity=="warning","Registry snapshots profile severity overrides");
+  var originalLevel=levelRegistry.Validate(Xml(),"v2",levelValidator);
+  check(!originalLevel.IsValid && originalLevel.Issues.Single().Severity=="error","Registry severity does not leak to another version");
+  var infoRegistry=new ProfileRuleRegistry([first with { SeverityOverrides=new Dictionary<string,string>{{"TEST-LEVEL","information"}} }]);
+  check(infoRegistry.Validate(Xml(),"v1",levelValidator).IsValid,"Registry information is non-blocking");
+  check(Throws(()=>new ProfileRuleRegistry([first with { SeverityOverrides=new Dictionary<string,string>{{"TEST-LEVEL","unknown"}} }])), "Registry rejects unknown severity override");
+  return 22;
  }
 }
