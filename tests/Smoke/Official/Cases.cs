@@ -158,6 +158,37 @@ internal static class Cases {
      Console.WriteLine("PASS official mutation: "+probe.Label);
     }
    }
+   // Credit note and exemption probes based on the official EN16931 example (#5).
+   if(name=="ubl-tc434-creditnote1.xml" && expected=="valid") {
+    XNamespace cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+    XNamespace cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+    XElement Category(XElement root)=>root.Element(cac+"TaxTotal")!.Element(cac+"TaxSubtotal")!.Element(cac+"TaxCategory")!;
+    XElement Total(XElement root)=>root.Element(cac+"LegalMonetaryTotal")!;
+    XElement Line(XElement root)=>root.Element(cac+"CreditNoteLine")!;
+    (string Label,string Rule,Action<XElement> Change)[] probes=[
+     ("missing credit note identifier","BR-02",root=>root.Element(cbc+"ID")!.Remove()),
+     ("missing credit note type","BR-04",root=>root.Element(cbc+"CreditNoteTypeCode")!.Remove()),
+     ("missing exemption reason","BR-E-10",root=>Category(root).Element(cbc+"TaxExemptionReason")!.Remove()),
+     ("nonzero exempt VAT amount","BR-E-09",root=>root.Element(cac+"TaxTotal")!.Element(cac+"TaxSubtotal")!.Element(cbc+"TaxAmount")!.Value="1.00"),
+     ("inconsistent credit note line total","BR-CO-10",root=>Total(root).Element(cbc+"LineExtensionAmount")!.Value="102.11"),
+     ("missing credited quantity","BR-22",root=>Line(root).Element(cbc+"CreditedQuantity")!.Remove()),
+     ("negative credit note item price","BR-27",root=>Line(root).Element(cac+"Price")!.Element(cbc+"PriceAmount")!.Value="-1"),
+     ("inconsistent credit note payable amount","BR-CO-16",root=>Total(root).Element(cbc+"PayableAmount")!.Value="102.11")
+    ];
+    foreach(var probe in probes) {
+     using var input=new MemoryStream(bytes,false);
+     using var reader=XmlReader.Create(input,new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null });
+     var doc=XDocument.Load(reader);
+     probe.Change(doc.Root!);
+     Console.WriteLine("START credit note mutation: "+probe.Label);
+     var mutated=engine.Evaluate(System.Text.Encoding.UTF8.GetBytes(doc.ToString()),Path.Combine(extracted,sheet));
+     if(mutated.Root?.Name!=svrl+"schematron-output") throw new Exception("Invalid credit note SVRL");
+     var errors=mutated.Descendants(svrl+"failed-assert").Where(x=>!string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)).ToArray();
+     if(!errors.Any(x=>(string?)x.Attribute("id")==probe.Rule))
+      throw new Exception("Expected "+probe.Rule+" for "+probe.Label+"; actual: "+string.Join(",",errors.Select(x=>(string?)x.Attribute("id"))));
+     Console.WriteLine("PASS credit note mutation: "+probe.Label);
+    }
+   }
    // Negative conformance probes derived from the pinned official CII example.
    // These are local mutations, not upstream negative fixtures.
    if(name=="CII_example1.xml") {
