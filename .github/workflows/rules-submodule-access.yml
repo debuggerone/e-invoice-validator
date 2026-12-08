@@ -1,0 +1,33 @@
+name: Private rule submodule access
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require configured read token
+        env:
+          RULES_READ_TOKEN: ${{ secrets.RULES_READ_TOKEN }}
+        run: |
+          if [ -z "$RULES_READ_TOKEN" ]; then
+            echo '::error::RULES_READ_TOKEN is missing'
+            exit 1
+          fi
+      - name: Checkout repository and private rule submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.RULES_READ_TOKEN }}
+          persist-credentials: false
+      - name: Verify pinned rule commit
+        run: |
+          expected=$(git rev-parse HEAD:resources/validation-rules)
+          actual=$(git -C resources/validation-rules rev-parse HEAD)
+          test "$expected" = "$actual"
+          test -f resources/validation-rules/resources/validation-rules/zugferd/2.5.2/manifest.json
+          echo "Verified rule submodule commit: $actual"
