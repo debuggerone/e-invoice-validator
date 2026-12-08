@@ -29,6 +29,20 @@ internal static class Cases {
  ("<invoice><base>100</base><rate>7.5</rate><tax>7.50</tax></invoice>",true)
  ];
  for(int i=0;i<cases.Length;i++) { var item=cases[i]; var actual=validator.Validate(System.Text.Encoding.UTF8.GetBytes(item.Xml),schemas,[sheet]); check(actual.IsValid==item.Valid,"Tax "+(i+1)); }
- return cases.Length;
+ // Deterministic cent mutations exercise the synthetic tax rule at rounding boundaries.
+ int mutations=0;
+ foreach(decimal basis in new decimal[]{-100m,-0.5m,-0.03m,0m,0.02m,0.03m,0.5m,100m})
+ foreach(decimal rate in new decimal[]{0m,7m,19m})
+ {
+  decimal expected=decimal.Floor(basis*rate+0.5m)/100m;
+  foreach(decimal delta in new decimal[]{-0.01m,0m,0.01m})
+  {
+   var xml=FormattableString.Invariant($"<invoice><base>{basis}</base><rate>{rate}</rate><tax>{expected+delta}</tax></invoice>");
+   var actual=validator.Validate(System.Text.Encoding.UTF8.GetBytes(xml),schemas,[sheet]);
+   check(actual.IsValid==(delta==0m),"Tax mutation "+FormattableString.Invariant($"{basis}/{rate}/{delta}"));
+   mutations++;
+  }
+ }
+ return cases.Length+mutations;
  }
 }
