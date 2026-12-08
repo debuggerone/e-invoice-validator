@@ -17,7 +17,7 @@ public sealed class ProfileRuleRegistry
    ArgumentNullException.ThrowIfNull(bundle);
    ArgumentNullException.ThrowIfNull(bundle.Identity);
    ArgumentNullException.ThrowIfNull(bundle.Schemas);
-   ArgumentNullException.ThrowIfNull(bundle.Stylesheets,bundle.SeverityOverrides);
+   ArgumentNullException.ThrowIfNull(bundle.Stylesheets);
    if(string.IsNullOrWhiteSpace(bundle.Version) || string.IsNullOrWhiteSpace(bundle.Identity.SpecificationId)
       || bundle.Schemas.Count==0 || bundle.Stylesheets.Count==0 || bundle.Stylesheets.Any(string.IsNullOrWhiteSpace))
     throw new ArgumentException("Incomplete profile rule registration",nameof(registrations));
