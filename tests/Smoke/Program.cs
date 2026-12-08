@@ -1,7 +1,30 @@
 using EInvoice.Validation;
+using System.Xml;
 using System.Xml.Schema;
-using System.Xml.Linq;
-var result = new Validator(new Fake()).Validate([],new XmlSchemaSet(),[]);
-if(result.IsValid || result.Complete) throw new Exception("Missing rule bundle must fail closed");
-Console.WriteLine("Smoke test passed");
-sealed class Fake : ISchematron { public XDocument Evaluate(byte[] xml,string sheet)=>throw new NotSupportedException(); }
+using System.Text;
+static void Check(bool ok, string name) { if (!ok) throw new Exception("Failed: " + name); Console.WriteLine("Passed: " + name); }
+var validator = new Validator(new SaxonSchematron());
+Check(!validator.Validate([],new XmlSchemaSet(),[]).IsValid,"Missing rules");
+var schemas = new XmlSchemaSet { XmlResolver = null };
+using(var reader = XmlReader.Create(new StringReader("""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="invoice" type="xs:decimal"/></xs:schema>"""))) schemas.Add(null,reader);
+schemas.Compile();
+var folder = Directory.CreateTempSubdirectory("invoice-test-");
+try {
+ var sheet = Path.Combine(folder.FullName,"rules.xsl");
+ File.WriteAllText(sheet,"""
+<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+<xsl:template match="/"><svrl:schematron-output>
+<xsl:if test="xs:decimal(invoice) le 0"><svrl:failed-assert id="TEST-001" flag="fatal"><svrl:text>Positive amount required</svrl:text></svrl:failed-assert></xsl:if>
+<xsl:if test="xs:decimal(invoice) gt 100"><svrl:failed-assert id="TEST-002" flag="warning"><svrl:text>Large amount</svrl:text></svrl:failed-assert></xsl:if>
+</svrl:schematron-output></xsl:template></xsl:stylesheet>
+""");
+ Result Run(string xml) => validator.Validate(Encoding.UTF8.GetBytes(xml),schemas,[sheet]);
+ Check(Run("<invoice>10</invoice>").IsValid,"Valid document");
+ var fatal=Run("<invoice>0</invoice>");
+ Check(!fatal.IsValid && fatal.Complete && fatal.Issues.Any(i=>i.Rule=="TEST-001"),"Fatal assertion");
+ var warning=Run("<invoice>101</invoice>");
+ Check(warning.IsValid && warning.Issues.Any(i=>i.Rule=="TEST-002" && i.Severity=="warning"),"Warning");
+ Check(!Run("<invoice>abc</invoice>").IsValid,"Invalid datatype");
+ Check(!Run("<invoice>").IsValid,"Malformed XML");
+ Check(!Run("<!DOCTYPE invoice [<!ENTITY x '10'>]><invoice>&x;</invoice>").IsValid,"DTD rejected");
+} finally { folder.Delete(true); }
