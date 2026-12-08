@@ -5,7 +5,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/fetch-peppol-rules.py "$RUNNER_TEMP/peppol-rules"
@@ -57,9 +57,15 @@ jobs:
           curl --fail --location --retry 3 "$base/$jar" -o "$jar"
           curl --fail --location --retry 3 "$base/$jar.sha1" -o "$jar.sha1"
           printf '%s  %s\n' "$(cat "$jar.sha1")" "$jar" | sha1sum --check
+      - name: Download official XRechnung test suite
+        run: |
+          set -euo pipefail
+          url=https://projekte.kosit.org/api/v4/projects/356/packages/maven/de/xeinkauf/xrechnung-3.0-testsuite/2026-08-31/xrechnung-3.0-testsuite-2026-08-31.zip
+          curl --fail --location --retry 3 "$url" -o "$RUNNER_TEMP/xrechnung-testsuite.zip"
+          sha256sum "$RUNNER_TEMP/xrechnung-testsuite.zip"
       - name: Compare all emitted KoSIT and native diagnostics
         run: |
-          python3 scripts/compare-kosit.py "$RUNNER_TEMP/validator-1.6.3-standalone.jar" resources/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31 "$RUNNER_TEMP/kosit-comparison"
+          python3 scripts/compare-kosit.py "$RUNNER_TEMP/validator-1.6.3-standalone.jar" resources/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31 "$RUNNER_TEMP/kosit-comparison" "$RUNNER_TEMP/xrechnung-testsuite.zip"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
