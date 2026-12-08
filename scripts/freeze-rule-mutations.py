@@ -11,7 +11,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("candidates", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--source-map", type=Path, help="JSON list of approved syntax/source/sha256 triples for additional rulebooks")
     args = parser.parse_args()
+    approved = set()
+    if args.source_map:
+        for entry in json.loads(args.source_map.read_text(encoding="utf-8")):
+            approved.add((entry["syntax"], entry["source"], entry["sha256"]))
     if args.output.exists():
         raise SystemExit("Output must be a new directory; review before replacing a corpus")
     chosen = {}
@@ -25,11 +30,12 @@ def main():
         if not re.fullmatch(r"[a-f0-9]{64}", record["sha256"]):
             raise ValueError("Invalid stylesheet digest")
         expected_source = "EN16931-" + syntax.upper() + "-validation.xslt"
-        if record["source"] != expected_source:
-            raise ValueError("Unexpected stylesheet")
+        source = record["source"]
+        if source != expected_source and (syntax, source, record["sha256"]) not in approved:
+            raise ValueError("Unexpected or unpinned stylesheet")
         xml = base64.b64decode(record["mutated_xml_base64"], validate=True)
         xml_hash = hashlib.sha256(xml).hexdigest()
-        key = (syntax, rule, record["sha256"])
+        key = (syntax, source, rule, record["sha256"])
         rank = (len(xml), xml_hash, record["fixture"], record["operation"], record["element_index"])
         if key not in chosen or rank < chosen[key][0]:
             chosen[key] = (rank, xml, record)
@@ -37,8 +43,9 @@ def main():
         raise ValueError("No discovery witnesses supplied")
     args.output.mkdir(parents=True)
     manifest = []
-    for (syntax, rule, digest), (_, xml, record) in sorted(chosen.items()):
-        path = f"{syntax}-{rule}-{digest}.xml"
+    for (syntax, source, rule, digest), (_, xml, record) in sorted(chosen.items()):
+        source_id = hashlib.sha256(source.encode("utf-8")).hexdigest()
+        path = f"{syntax}-{rule}-{digest}-{source_id}.xml"
         (args.output / path).write_bytes(xml)
         manifest.append(dict(syntax=syntax, rule_id=rule, source=record["source"],
             sha256=digest, xml_sha256=hashlib.sha256(xml).hexdigest(), path=path,
