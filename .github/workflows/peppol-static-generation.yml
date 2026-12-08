@@ -1,0 +1,56 @@
+name: Peppol static test generation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/generate-peppol-static.py'
+      - '.github/workflows/peppol-static-generation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install generator dependencies
+        run: python -m pip install saxonche==12.9.0 lxml==5.4.0
+      - name: Fetch verified Peppol rules and fixtures
+        run: |
+          python scripts/fetch-peppol-rules.py "$RUNNER_TEMP/peppol-rules"
+          python scripts/fetch-cen-fixtures.py
+      - name: Retrieve pinned Schematron compiler
+        run: |
+          git init "$RUNNER_TEMP/schematron"
+          git -C "$RUNNER_TEMP/schematron" remote add origin https://github.com/Schematron/schematron.git
+          git -C "$RUNNER_TEMP/schematron" fetch --depth=1 origin 77dcd36c53d12ed786c144ece3b2af7694abdc56
+          git -C "$RUNNER_TEMP/schematron" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/schematron" rev-parse HEAD)" = 77dcd36c53d12ed786c144ece3b2af7694abdc56
+          sudo apt-get update
+          sudo apt-get install -y libsaxonhe-java
+      - name: Compile verified rule sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          compiler="$(find "$RUNNER_TEMP/schematron" -name iso_svrl_for_xslt2.xsl -print -quit)"
+          test -n "$compiler"
+          compiler="$(dirname "$compiler")"
+          for rule in CEN-EN16931-UBL PEPPOL-EN16931-UBL; do
+            dir="$RUNNER_TEMP/peppol-rules"
+            java -cp /usr/share/java/Saxon-HE.jar net.sf.saxon.Transform -s:"$dir/$rule.sch" -xsl:"$compiler/iso_dsdl_include.xsl" -o:"$dir/$rule.included.xml"
+            java -cp /usr/share/java/Saxon-HE.jar net.sf.saxon.Transform -s:"$dir/$rule.included.xml" -xsl:"$compiler/iso_abstract_expand.xsl" -o:"$dir/$rule.expanded.xml"
+            java -cp /usr/share/java/Saxon-HE.jar net.sf.saxon.Transform -s:"$dir/$rule.expanded.xml" -xsl:"$compiler/iso_svrl_for_xslt2.xsl" -o:"$dir/$rule.xslt"
+            test -s "$dir/$rule.xslt"
+          done
+      - name: Generate and replay static Peppol witnesses
+        run: python -u scripts/generate-peppol-static.py "$RUNNER_TEMP/peppol-rules" "$RUNNER_TEMP/peppol-static"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peppol-static-test-cases
+          path: ${{ runner.temp }}/peppol-static/
+          if-no-files-found: error
