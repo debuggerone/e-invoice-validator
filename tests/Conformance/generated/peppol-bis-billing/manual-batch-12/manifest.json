@@ -1,0 +1,355 @@
+{
+  "status": "unverified candidates",
+  "cases": [
+    {
+      "path": "UBL-CR-504.xml",
+      "source": "CEN-EN16931-UBL.xslt",
+      "targetRule": "UBL-CR-504",
+      "expectedSeverity": "warning",
+      "description": "cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory/cbc:Name"
+    },
+    {
+      "path": "UBL-CR-505.xml",
+      "source": "CEN-EN16931-UBL.xslt",
+      "targetRule": "UBL-CR-505",
+      "expectedSeverity": "warning",
+      "description": "cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory/cbc:BaseUnitMeasure"
+    },
+    {
+      "path": "UBL-CR-506.xml",
+      "source": "CEN-EN16931-UBL.xslt",
+      "targetRule": "UBL-CR-506",
+      "expectedSeverity": "warning",
+      "description": "cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory/cbc:PerUnitAmount"
+    },
+    {
+      "path": "UBL-CR-507.xml",
+      "source": "CEN-EN16931-UBL.xslt",
+      "targetRule": "UBL-CR-507",
+      "expectedSeverity": "warning",
+      "description": "cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory/cbc:TierRange"
+    },
+    {
+      "path": "UBL-CR-508.xml",
+      "source": "CEN-EN16931-UBL.xslt",
+      "targetRule": "UBL-CR-508",
+      "expectedSeverity": "warning",
+      "description": "cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory/cbc:TierRatePercent"
+    },
+    {
+      "path": "UBL-CR-509.xml",
+      "source": "CEN-EN16931-UBL.xslt",
+      "targetRule": "UBL-CR-509",
+      "expectedSeverity": "warning",
+      "description": "cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory/cac:TaxScheme/cbc:Name"
+    },
+    {
+      "path": "UBL-CR-510.xml",
+      "source": "CEN-EN16931-UBL.xslt",
+      "targetRule": "UBL-CR-510",
+      "expectedSeverity": "warning",
+      "description": "cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory/cac:TaxScheme/cbc:TaxTypeCode"
+    },
+    {
+      "path": "UBL-CR-511.xml",
+      "source": "CEN-EN16931-UBL.xslt",
+      "targetRule": "UBL-CR-511",
+      "expectedSeverity": "warning",
+      "description": "cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory/cac:TaxScheme/cbc:CurrencyCode"
+    },
+    {
+      "path": "UBL-CR-512.xml",
+      "source": "CEN-EN16931-UBL.xslt",
+      "targetRule": "UBL-CR-512",
+      "expectedSeverity": "warning",
+      "description": "cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory/cac:TaxScheme/cac:JurisdictionRegionAddress"
+    },
+    {
+      "path": "UBL-CR-513.xml",
+      "source": "CEN-EN16931-UBL.xslt",
+      "targetRule": "UBL-CR-513",
+      "expectedSeverity": "warning",
+      "description": "cac:WithholdingTaxTotal"
+    },
+    {
+      "path": "UBL-CR-514.xml",
+      "source": "CEN-EN16931-UBL.xslt",
+      "targetRule": "UBL-CR-514",
+      "expectedSeverity": "warning",
+      "description": "cac:LegalMonetaryTotal/cbc:PayableAlternativeAmount"
+    },
+    {
+      "path": "UBL-CR-681.xml",
+      "source": "CEN-EN16931-UBL.xslt",
+      "targetRule": "UBL-CR-681",
+      "expectedSeverity": "warning",
+      "description": "cac:PaymentMeans/cbc:InstructionNote"
+    },
+    {
+      "path": "UBL-CR-682.xml",
+      "source": "CEN-EN16931-UBL.xslt",
+      "targetRule": "UBL-CR-682",
+      "expectedSeverity": "warning",
+      "description": "cac:Delivery/cac:DeliveryAddress"
+    },
+    {
+      "path": "PEPPOL-EN16931-R005.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-EN16931-R005",
+      "expectedSeverity": "error",
+      "description": "Tax currency equals invoice currency"
+    },
+    {
+      "path": "PEPPOL-EN16931-R041.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-EN16931-R041",
+      "expectedSeverity": "error",
+      "description": "Multiplier without base"
+    },
+    {
+      "path": "PEPPOL-EN16931-R042.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-EN16931-R042",
+      "expectedSeverity": "error",
+      "description": "Base without multiplier"
+    },
+    {
+      "path": "PEPPOL-EN16931-R040.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-EN16931-R040",
+      "expectedSeverity": "error",
+      "description": "Incorrect allowance amount"
+    },
+    {
+      "path": "PEPPOL-EN16931-R043.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-EN16931-R043",
+      "expectedSeverity": "error",
+      "description": "Noncanonical boolean"
+    },
+    {
+      "path": "PEPPOL-EN16931-R061.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-EN16931-R061",
+      "expectedSeverity": "error",
+      "description": "Direct debit without mandate"
+    },
+    {
+      "path": "PEPPOL-EN16931-R110.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-EN16931-R110",
+      "expectedSeverity": "error",
+      "description": "Line starts before invoice period"
+    },
+    {
+      "path": "PEPPOL-EN16931-R111.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-EN16931-R111",
+      "expectedSeverity": "error",
+      "description": "Line ends after invoice period"
+    },
+    {
+      "path": "PEPPOL-EN16931-R121.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-EN16931-R121",
+      "expectedSeverity": "error",
+      "description": "Zero base quantity"
+    },
+    {
+      "path": "PEPPOL-EN16931-R130.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-EN16931-R130",
+      "expectedSeverity": "error",
+      "description": "Mismatched quantity unit"
+    },
+    {
+      "path": "PEPPOL-EN16931-R100.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-EN16931-R100",
+      "expectedSeverity": "error",
+      "description": "Duplicate line references"
+    },
+    {
+      "path": "PEPPOL-EN16931-R101.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-EN16931-R101",
+      "expectedSeverity": "error",
+      "description": "Wrong reference type"
+    },
+    {
+      "path": "PEPPOL-EN16931-R044.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-EN16931-R044",
+      "expectedSeverity": "error",
+      "description": "Price charge"
+    },
+    {
+      "path": "PEPPOL-EN16931-R046.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-EN16931-R046",
+      "expectedSeverity": "error",
+      "description": "Inconsistent price discount"
+    },
+    {
+      "path": "PEPPOL-COMMON-R040.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-COMMON-R040",
+      "expectedSeverity": "error",
+      "description": "Invalid identifier for scheme 0088"
+    },
+    {
+      "path": "PEPPOL-COMMON-R041.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-COMMON-R041",
+      "expectedSeverity": "error",
+      "description": "Invalid identifier for scheme 0192"
+    },
+    {
+      "path": "PEPPOL-COMMON-R052.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-COMMON-R052",
+      "expectedSeverity": "error",
+      "description": "Invalid identifier for scheme 0096"
+    },
+    {
+      "path": "PEPPOL-COMMON-R053.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-COMMON-R053",
+      "expectedSeverity": "error",
+      "description": "Invalid identifier for scheme 0198"
+    },
+    {
+      "path": "PEPPOL-COMMON-R043.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-COMMON-R043",
+      "expectedSeverity": "error",
+      "description": "Invalid identifier for scheme 0208"
+    },
+    {
+      "path": "PEPPOL-COMMON-R044.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-COMMON-R044",
+      "expectedSeverity": "warning",
+      "description": "Invalid identifier for scheme 0201"
+    },
+    {
+      "path": "PEPPOL-COMMON-R045.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-COMMON-R045",
+      "expectedSeverity": "warning",
+      "description": "Invalid identifier for scheme 0210"
+    },
+    {
+      "path": "PEPPOL-COMMON-R046.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-COMMON-R046",
+      "expectedSeverity": "warning",
+      "description": "Invalid identifier for scheme 9907"
+    },
+    {
+      "path": "PEPPOL-COMMON-R047.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-COMMON-R047",
+      "expectedSeverity": "warning",
+      "description": "Invalid identifier for scheme 0211"
+    },
+    {
+      "path": "PEPPOL-COMMON-R049.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-COMMON-R049",
+      "expectedSeverity": "error",
+      "description": "Invalid identifier for scheme 0007"
+    },
+    {
+      "path": "PEPPOL-COMMON-R050.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-COMMON-R050",
+      "expectedSeverity": "error",
+      "description": "Invalid identifier for scheme 0151"
+    },
+    {
+      "path": "PEPPOL-COMMON-R054.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-COMMON-R054",
+      "expectedSeverity": "warning",
+      "description": "Invalid identifier for scheme 0106"
+    },
+    {
+      "path": "PEPPOL-COMMON-R055.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-COMMON-R055",
+      "expectedSeverity": "warning",
+      "description": "Invalid identifier for scheme 0190"
+    },
+    {
+      "path": "PEPPOL-COMMON-R056-1.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-COMMON-R056-1",
+      "expectedSeverity": "warning",
+      "description": "Invalid identifier for scheme 9944"
+    },
+    {
+      "path": "PEPPOL-COMMON-R057.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-COMMON-R057",
+      "expectedSeverity": "warning",
+      "description": "Invalid identifier for scheme 0217"
+    },
+    {
+      "path": "PEPPOL-COMMON-R056-2.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "PEPPOL-COMMON-R056-2",
+      "expectedSeverity": "warning",
+      "description": "Invalid Dutch VAT identifier"
+    },
+    {
+      "path": "DK-R-006.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "DK-R-006",
+      "expectedSeverity": "error",
+      "description": "Missing required payment data"
+    },
+    {
+      "path": "DK-R-007.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "DK-R-007",
+      "expectedSeverity": "error",
+      "description": "Missing required payment data"
+    },
+    {
+      "path": "DK-R-008.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "DK-R-008",
+      "expectedSeverity": "error",
+      "description": "Missing required payment data"
+    },
+    {
+      "path": "DK-R-010.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "DK-R-010",
+      "expectedSeverity": "error",
+      "description": "Missing required payment data"
+    },
+    {
+      "path": "DK-R-009.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "DK-R-009",
+      "expectedSeverity": "error",
+      "description": "Wrong payment ID length"
+    },
+    {
+      "path": "DK-R-011.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "DK-R-011",
+      "expectedSeverity": "error",
+      "description": "Wrong payment ID length"
+    },
+    {
+      "path": "IT-R-002.xml",
+      "source": "PEPPOL-EN16931-UBL.xslt",
+      "targetRule": "IT-R-002",
+      "expectedSeverity": "error",
+      "description": "Missing Italian address field"
+    }
+  ]
+}
