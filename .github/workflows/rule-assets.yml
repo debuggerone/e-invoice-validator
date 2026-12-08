@@ -13,6 +13,33 @@ jobs:
         with:
           name: peppol-source-checksums
           path: ${{ runner.temp }}/peppol-rules/sha256-observed.json
+      - name: Retrieve pinned Schematron compiler on CI runner
+        run: |
+          git init "$RUNNER_TEMP/schematron"
+          git -C "$RUNNER_TEMP/schematron" remote add origin https://github.com/Schematron/schematron.git
+          git -C "$RUNNER_TEMP/schematron" fetch --depth=1 origin 77dcd36c53d12ed786c144ece3b2af7694abdc56
+          git -C "$RUNNER_TEMP/schematron" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/schematron" rev-parse HEAD)" = 77dcd36c53d12ed786c144ece3b2af7694abdc56
+          sudo apt-get update
+          sudo apt-get install -y libsaxonhe-java
+      - name: Compile official Peppol Schematron rules to SVRL XSLT
+        shell: bash
+        run: |
+          set -euo pipefail
+          compiler="$(find "$RUNNER_TEMP/schematron" -name iso_svrl_for_xslt2.xsl -print -quit)"
+          test -n "$compiler"
+          compiler="$(dirname "$compiler")"
+          for stage in iso_dsdl_include iso_abstract_expand iso_svrl_for_xslt2; do
+            test -f "$compiler/$stage.xsl"
+          done
+          for rule in CEN-EN16931-UBL PEPPOL-EN16931-UBL; do
+            dir="$RUNNER_TEMP/peppol-rules"
+            java -cp /usr/share/java/Saxon-HE.jar net.sf.saxon.Transform -s:"$dir/$rule.sch" -xsl:"$compiler/iso_dsdl_include.xsl" -o:"$dir/$rule.included.xml"
+            java -cp /usr/share/java/Saxon-HE.jar net.sf.saxon.Transform -s:"$dir/$rule.included.xml" -xsl:"$compiler/iso_abstract_expand.xsl" -o:"$dir/$rule.expanded.xml"
+            java -cp /usr/share/java/Saxon-HE.jar net.sf.saxon.Transform -s:"$dir/$rule.expanded.xml" -xsl:"$compiler/iso_svrl_for_xslt2.xsl" -o:"$dir/$rule.xslt"
+            test -s "$dir/$rule.xslt"
+          done
+          sha256sum "$RUNNER_TEMP/peppol-rules/"*.xslt
       - run: python3 scripts/test-rule-extraction.py
       - run: python3 scripts/fetch-rule-packages.py
       - run: python3 scripts/extract-rule-packages.py
