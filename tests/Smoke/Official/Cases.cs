@@ -279,6 +279,32 @@ internal static class Cases {
      Console.WriteLine("PASS mandatory header mutation: "+name+" / "+rule);
     }
    }
+   // Decimal precision: deliberately exceed the two-decimal limit without rounding.
+   if(expected=="valid") {
+    XNamespace ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+    XNamespace cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+    XNamespace cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+    foreach(var (ciiTerm,ublTerm,rule) in new[]{
+     ("LineTotalAmount","LineExtensionAmount","BR-DEC-09"),
+     ("TaxBasisTotalAmount","TaxExclusiveAmount","BR-DEC-12"),
+     ("GrandTotalAmount","TaxInclusiveAmount","BR-DEC-14"),
+     ("DuePayableAmount","PayableAmount","BR-DEC-18")
+    }) {
+     using var input=new MemoryStream(bytes,false);
+     using var reader=XmlReader.Create(input,new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null });
+     var doc=XDocument.Load(reader);
+     var amount=syntax=="cii"
+      ?doc.Descendants(ram+"SpecifiedTradeSettlementHeaderMonetarySummation").Single().Element(ram+ciiTerm)
+      :doc.Root!.Element(cac+"LegalMonetaryTotal")!.Element(cbc+ublTerm);
+     if(amount==null) throw new Exception("Missing decimal baseline "+rule+" / "+name);
+     amount.Value=XmlConvert.ToString(decimal.Round(XmlConvert.ToDecimal(amount.Value),2)+0.001m);
+     var mutated=engine.Evaluate(System.Text.Encoding.UTF8.GetBytes(doc.ToString()),Path.Combine(extracted,sheet));
+     if(mutated.Root?.Name!=svrl+"schematron-output" || !mutated.Descendants(svrl+"failed-assert").Any(x=>(string?)x.Attribute("id")==rule && !string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)))
+      throw new Exception("Expected precision rule "+rule+" / "+name);
+     Evidence(rule,"three decimal places");
+     Console.WriteLine("PASS official precision mutation: "+name+" / "+rule);
+    }
+   }
    // Test mandatory line terms on both invoice syntaxes and on UBL credit notes.
    if(expected=="valid") {
     XNamespace ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
