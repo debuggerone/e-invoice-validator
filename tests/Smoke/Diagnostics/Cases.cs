@@ -11,7 +11,7 @@ internal static class Cases {
  internal static int Run(Action<bool,string> check) {
   var schemas=new XmlSchemaSet { XmlResolver=null };
   using(var r=XmlReader.Create(new StringReader("""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="invoice" type="xs:decimal"/></xs:schema>"""))) schemas.Add(null,r);
-  var xml=Encoding.UTF8.GetBytes("<invoice>1</invoice>");
+  var xml=System.Text.Encoding.UTF8.GetBytes("<invoice>1</invoice>");
   const string empty="""<svrl:schematron-output xmlns:svrl="http://purl.oclc.org/dsdl/svrl"/>""";
   const string report="""<svrl:schematron-output xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><svrl:failed-assert id="R1" location="/invoice" test="false()" flag="warning"><svrl:text>Warning</svrl:text></svrl:failed-assert></svrl:schematron-output>""";
   var validator=new Validator(new Stub(s=>XDocument.Parse(s=="first"?empty:report)));
@@ -27,9 +27,9 @@ internal static class Cases {
   check(bad.Issues.Single().StylesheetIndex==0&&!bad.Issues.Single().Message.Contains("private path"),"Diagnostics execution context without path");
   var malformed=new Validator(new Stub(_=>XDocument.Parse("<wrong/>"))).Validate(xml,schemas,["first"]);
   check(!malformed.Complete&&malformed.Issues.Single().StylesheetIndex==0,"Diagnostics invalid SVRL");
-  var invalid=validator.Validate(Encoding.UTF8.GetBytes("<invoice>abc</invoice>"),schemas,["first"]);
+  var invalid=validator.Validate(System.Text.Encoding.UTF8.GetBytes("<invoice>abc</invoice>"),schemas,["first"]);
   check(invalid.Issues.Any(i=>i.Stage=="xsd"&&i.Line>0&&i.Column>0),"Diagnostics schema coordinates");
-  var broken=validator.Validate(Encoding.UTF8.GetBytes("<invoice>"),schemas,["first"]);
+  var broken=validator.Validate(System.Text.Encoding.UTF8.GetBytes("<invoice>"),schemas,["first"]);
   check(broken.Issues.Any(i=>i.Stage=="xml"&&i.Line>0&&i.Column>0),"Diagnostics XML coordinates");
   return 10;
  }
