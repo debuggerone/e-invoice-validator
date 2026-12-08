@@ -7,7 +7,7 @@ namespace EInvoice.Validation;
 public static class PortableRulePackage
 {
  private sealed record Asset(string Path,string Sha256,string Source,string License,string Distribution,string? LicenseEvidence);
- private sealed record Step(string Id,string Type,string Artifact,string[]? Dependencies,string? ResultFormat,string? OnFailure,string? XsltVersion);
+ private sealed record Step(string Id,string Type,string Artifact,string[]? Dependencies,string? ResultFormat,string? OnFailure,string? XsltVersion,string[]? PreloadedSchemas,string[]? TrustedInternalDtdSchemas);
  private sealed record Profile(string Syntax,string[] DocumentIdentifiers,Step[] Steps,string[]? ProcessIdentifiers);
  private sealed record Manifest(int SchemaVersion,string Standard,string Version,Dictionary<string,Asset> Artifacts,Dictionary<string,Profile> Profiles);
  public static ProfileRuleRegistry Load(string packageRoot)
@@ -60,7 +60,20 @@ public static class PortableRulePackage
     Resolve(step.Artifact);
     foreach(var dependency in step.Dependencies ?? []) Resolve(dependency);
    }
-   var schemas=VerifiedSchemaLoader.Load(root,verified,Resolve(steps[0].Artifact));
+   if(steps.Skip(1).Any(s=>s.PreloadedSchemas is not null || s.TrustedInternalDtdSchemas is not null))
+    throw new InvalidDataException("Schema preload options are restricted to the XSD step");
+   var dependencies=new HashSet<string>(steps[0].Dependencies ?? [],StringComparer.Ordinal);
+   string[] ResolveSchemaOptions(string[]? keys) {
+    if(keys is null) return [];
+    if(keys.Any(k=>!dependencies.Contains(k)) || keys.Distinct(StringComparer.Ordinal).Count()!=keys.Length)
+     throw new InvalidDataException("Schema preload must reference declared dependencies exactly once");
+    return keys.Select(Resolve).ToArray();
+   }
+   var preloaded=ResolveSchemaOptions(steps[0].PreloadedSchemas);
+   var internalDtd=ResolveSchemaOptions(steps[0].TrustedInternalDtdSchemas);
+   if(internalDtd.Any(p=>!preloaded.Contains(p,StringComparer.Ordinal)))
+    throw new InvalidDataException("Internal DTD schemas must be explicitly preloaded");
+   var schemas=VerifiedSchemaLoader.Load(root,verified,Resolve(steps[0].Artifact),preloaded,internalDtd);
    var sheets=steps.Skip(1).Select(s=>Path.Combine(root,Resolve(s.Artifact))).ToArray();
    foreach(var identity in profile.DocumentIdentifiers)
    {
