@@ -25,7 +25,7 @@ internal static class PortableCases
   Save();
   var registry=PortableRulePackage.Load(root);
   var validator=new Validator(new SaxonSchematron());
-  byte[] Invoice(string id)=>Encoding.UTF8.GetBytes($"""<r:CrossIndustryInvoice xmlns:r="{ns}" xmlns:a="{ram}"><r:ExchangedDocumentContext><a:GuidelineSpecifiedDocumentContextParameter><a:ID>{id}</a:ID></a:GuidelineSpecifiedDocumentContextParameter></r:ExchangedDocumentContext></r:CrossIndustryInvoice>""");
+  byte[] Invoice(string id)=>System.Text.Encoding.UTF8.GetBytes($"""<r:CrossIndustryInvoice xmlns:r="{ns}" xmlns:a="{ram}"><r:ExchangedDocumentContext><a:GuidelineSpecifiedDocumentContextParameter><a:ID>{id}</a:ID></a:GuidelineSpecifiedDocumentContextParameter></r:ExchangedDocumentContext></r:CrossIndustryInvoice>""");
   foreach(var id in ids) check(registry.Validate(Invoice(id),"2.5.2",validator).IsValid,"Portable profile "+id);
   check(!registry.Validate(Invoice(ids[0]),"unknown",validator).IsValid,"Portable unknown version");
   check(!registry.Validate(Invoice("urn:unknown"),"2.5.2",validator).IsValid,"Portable unknown profile");
