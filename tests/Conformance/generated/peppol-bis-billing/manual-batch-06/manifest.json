@@ -1,0 +1,306 @@
+{
+  "status": "unverified candidates",
+  "source": "CEN-EN16931-UBL.xslt",
+  "cases": [
+    {
+      "path": "UBL-CR-202.xml",
+      "targetRule": "UBL-CR-202",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cbc:SupplierAssignedAccountID"
+    },
+    {
+      "path": "UBL-CR-203.xml",
+      "targetRule": "UBL-CR-203",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cbc:AdditionalAccountID"
+    },
+    {
+      "path": "UBL-CR-204.xml",
+      "targetRule": "UBL-CR-204",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cbc:MarkCareIndicator"
+    },
+    {
+      "path": "UBL-CR-205.xml",
+      "targetRule": "UBL-CR-205",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cbc:MarkAttentionIndicator"
+    },
+    {
+      "path": "UBL-CR-206.xml",
+      "targetRule": "UBL-CR-206",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cbc:WebsiteURI"
+    },
+    {
+      "path": "UBL-CR-207.xml",
+      "targetRule": "UBL-CR-207",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cbc:LogoReferenceID"
+    },
+    {
+      "path": "UBL-CR-208.xml",
+      "targetRule": "UBL-CR-208",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cbc:IndustryClassificationCode"
+    },
+    {
+      "path": "UBL-CR-209.xml",
+      "targetRule": "UBL-CR-209",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:Language"
+    },
+    {
+      "path": "UBL-CR-210.xml",
+      "targetRule": "UBL-CR-210",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:ID"
+    },
+    {
+      "path": "UBL-CR-211.xml",
+      "targetRule": "UBL-CR-211",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:AddressTypeCode"
+    },
+    {
+      "path": "UBL-CR-212.xml",
+      "targetRule": "UBL-CR-212",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:AddressFormatCode"
+    },
+    {
+      "path": "UBL-CR-213.xml",
+      "targetRule": "UBL-CR-213",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:Postbox"
+    },
+    {
+      "path": "UBL-CR-214.xml",
+      "targetRule": "UBL-CR-214",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:Floor"
+    },
+    {
+      "path": "UBL-CR-215.xml",
+      "targetRule": "UBL-CR-215",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:Room"
+    },
+    {
+      "path": "UBL-CR-216.xml",
+      "targetRule": "UBL-CR-216",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:BlockName"
+    },
+    {
+      "path": "UBL-CR-217.xml",
+      "targetRule": "UBL-CR-217",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:BuildingName"
+    },
+    {
+      "path": "UBL-CR-218.xml",
+      "targetRule": "UBL-CR-218",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:BuildingNumber"
+    },
+    {
+      "path": "UBL-CR-219.xml",
+      "targetRule": "UBL-CR-219",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:InhouseMail"
+    },
+    {
+      "path": "UBL-CR-220.xml",
+      "targetRule": "UBL-CR-220",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:Department"
+    },
+    {
+      "path": "UBL-CR-221.xml",
+      "targetRule": "UBL-CR-221",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:MarkAttention"
+    },
+    {
+      "path": "UBL-CR-222.xml",
+      "targetRule": "UBL-CR-222",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:MarkCare"
+    },
+    {
+      "path": "UBL-CR-223.xml",
+      "targetRule": "UBL-CR-223",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:PlotIdentification"
+    },
+    {
+      "path": "UBL-CR-224.xml",
+      "targetRule": "UBL-CR-224",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:CitySubdivisionName"
+    },
+    {
+      "path": "UBL-CR-225.xml",
+      "targetRule": "UBL-CR-225",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:CountrySubentityCode"
+    },
+    {
+      "path": "UBL-CR-226.xml",
+      "targetRule": "UBL-CR-226",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:Region"
+    },
+    {
+      "path": "UBL-CR-227.xml",
+      "targetRule": "UBL-CR-227",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:District"
+    },
+    {
+      "path": "UBL-CR-228.xml",
+      "targetRule": "UBL-CR-228",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:TimezoneOffset"
+    },
+    {
+      "path": "UBL-CR-229.xml",
+      "targetRule": "UBL-CR-229",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cac:Country/cbc:Name"
+    },
+    {
+      "path": "UBL-CR-230.xml",
+      "targetRule": "UBL-CR-230",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cac:LocationCoordinate"
+    },
+    {
+      "path": "UBL-CR-231.xml",
+      "targetRule": "UBL-CR-231",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PhysicalLocation"
+    },
+    {
+      "path": "UBL-CR-232.xml",
+      "targetRule": "UBL-CR-232",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cbc:RegistrationName"
+    },
+    {
+      "path": "UBL-CR-233.xml",
+      "targetRule": "UBL-CR-233",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cbc:TaxLevelCode"
+    },
+    {
+      "path": "UBL-CR-234.xml",
+      "targetRule": "UBL-CR-234",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cbc:ExemptionReasonCode"
+    },
+    {
+      "path": "UBL-CR-235.xml",
+      "targetRule": "UBL-CR-235",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cbc:ExemptionReason"
+    },
+    {
+      "path": "UBL-CR-236.xml",
+      "targetRule": "UBL-CR-236",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cac:RegistrationAddress"
+    },
+    {
+      "path": "UBL-CR-237.xml",
+      "targetRule": "UBL-CR-237",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cac:TaxScheme/cbc:Name"
+    },
+    {
+      "path": "UBL-CR-238.xml",
+      "targetRule": "UBL-CR-238",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cac:TaxScheme/cbc:TaxTypeCode"
+    },
+    {
+      "path": "UBL-CR-239.xml",
+      "targetRule": "UBL-CR-239",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cac:TaxScheme/cbc:CurrencyCode"
+    },
+    {
+      "path": "UBL-CR-240.xml",
+      "targetRule": "UBL-CR-240",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cac:TaxScheme/cac:JurisdictionRegionAddress"
+    },
+    {
+      "path": "UBL-CR-241.xml",
+      "targetRule": "UBL-CR-241",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationDate"
+    },
+    {
+      "path": "UBL-CR-242.xml",
+      "targetRule": "UBL-CR-242",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationExpirationDate"
+    },
+    {
+      "path": "UBL-CR-243.xml",
+      "targetRule": "UBL-CR-243",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:CompanyLegalFormCode"
+    },
+    {
+      "path": "UBL-CR-244.xml",
+      "targetRule": "UBL-CR-244",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:CompanyLegalForm"
+    },
+    {
+      "path": "UBL-CR-245.xml",
+      "targetRule": "UBL-CR-245",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:SoleProprietorshipIndicator"
+    },
+    {
+      "path": "UBL-CR-246.xml",
+      "targetRule": "UBL-CR-246",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:CompanyLiquidationStatusCode"
+    },
+    {
+      "path": "UBL-CR-247.xml",
+      "targetRule": "UBL-CR-247",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:CorporateStockAmount"
+    },
+    {
+      "path": "UBL-CR-248.xml",
+      "targetRule": "UBL-CR-248",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:FullyPaidSharesIndicator"
+    },
+    {
+      "path": "UBL-CR-249.xml",
+      "targetRule": "UBL-CR-249",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cac:RegistrationAddress"
+    },
+    {
+      "path": "UBL-CR-250.xml",
+      "targetRule": "UBL-CR-250",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cac:CorporateRegistrationScheme"
+    },
+    {
+      "path": "UBL-CR-251.xml",
+      "targetRule": "UBL-CR-251",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cac:HeadOfficeParty"
+    }
+  ]
+}
