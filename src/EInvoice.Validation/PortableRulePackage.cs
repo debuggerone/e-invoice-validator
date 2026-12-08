@@ -52,7 +52,7 @@ public static class PortableRulePackage
    foreach(var identity in profile.DocumentIdentifiers)
    {
     if(string.IsNullOrWhiteSpace(identity)) throw new InvalidDataException("Missing document identifier");
-    bundles.Add(new(new(InvoiceSyntax.CrossIndustryInvoice,identity,null),manifest.Version,schemas,sheets));
+    bundles.Add(new(new(InvoiceSyntax.CrossIndustryInvoice,identity,null),manifest.Version,schemas,sheets,IgnoreProcessId: manifest.Standard=="zugferd"));
    }
   }
   return new ProfileRuleRegistry(bundles);

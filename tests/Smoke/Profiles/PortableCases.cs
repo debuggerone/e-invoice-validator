@@ -15,7 +15,7 @@ internal static class PortableCases
   var ids=new[]{"urn:factur-x.eu:1p0:minimum","urn:factur-x.eu:1p0:basicwl","urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic","urn:cen.eu:en16931:2017","urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended"};
   var xsd=Path.Combine(root,"invoice.xsd");
   var sheet=Path.Combine(root,"rules.xsl");
-  File.WriteAllText(xsd,$"""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="{ns}" elementFormDefault="qualified"><xs:element name="CrossIndustryInvoice"><xs:complexType><xs:sequence><xs:element name="ExchangedDocumentContext"><xs:complexType><xs:sequence><xs:any namespace="{ram}" processContents="skip"/></xs:sequence></xs:complexType></xs:element></xs:sequence></xs:complexType></xs:element></xs:schema>""");
+  File.WriteAllText(xsd,$"""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="{ns}" elementFormDefault="qualified"><xs:element name="CrossIndustryInvoice"><xs:complexType><xs:sequence><xs:element name="ExchangedDocumentContext"><xs:complexType><xs:sequence><xs:any namespace="{ram}" processContents="skip" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element></xs:sequence></xs:complexType></xs:element></xs:schema>""");
   File.WriteAllText(sheet,"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output/></xsl:template></xsl:stylesheet>""");
   JsonObject Asset(string path)=>new(){["path"]=Path.GetFileName(path),["sha256"]=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))).ToLowerInvariant(),["source"]="https://example.org/test",["license"]="Test fixture",["distribution"]="download"};
   var profiles=new JsonObject();
@@ -27,6 +27,8 @@ internal static class PortableCases
   var validator=new Validator(new SaxonSchematron());
   byte[] Invoice(string id)=>System.Text.Encoding.UTF8.GetBytes($"""<r:CrossIndustryInvoice xmlns:r="{ns}" xmlns:a="{ram}"><r:ExchangedDocumentContext><a:GuidelineSpecifiedDocumentContextParameter><a:ID>{id}</a:ID></a:GuidelineSpecifiedDocumentContextParameter></r:ExchangedDocumentContext></r:CrossIndustryInvoice>""");
   foreach(var id in ids) check(registry.Validate(Invoice(id),"2.5.2",validator).IsValid,"Portable profile "+id);
+  var processXml=System.Text.Encoding.UTF8.GetBytes(System.Text.Encoding.UTF8.GetString(Invoice(ids[0])).Replace("<a:GuidelineSpecifiedDocumentContextParameter>","<a:BusinessProcessSpecifiedDocumentContextParameter><a:ID>urn:test:process</a:ID></a:BusinessProcessSpecifiedDocumentContextParameter><a:GuidelineSpecifiedDocumentContextParameter>"));
+  check(registry.Validate(processXml,"2.5.2",validator).IsValid,"ZUGFeRD optional process ID");
   check(!registry.Validate(Invoice(ids[0]),"unknown",validator).IsValid,"Portable unknown version");
   check(!registry.Validate(Invoice("urn:unknown"),"2.5.2",validator).IsValid,"Portable unknown profile");
   bool Reject(){try{PortableRulePackage.Load(root);return false;}catch(InvalidDataException){return true;}catch(FileNotFoundException){return true;}}
@@ -40,7 +42,7 @@ internal static class PortableCases
   profiles["p0"]!["steps"]![1]!["dependencies"]=new JsonArray(JsonValue.Create("missing"));
   Save();
   check(Reject(),"Portable rejects unknown dependency");
-  return 10;
+  return 11;
  }
  private sealed class TemporaryPackage:IDisposable
  {
