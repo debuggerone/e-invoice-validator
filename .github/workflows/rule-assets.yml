@@ -57,12 +57,20 @@ jobs:
           curl --fail --location --retry 3 "$base/$jar" -o "$jar"
           curl --fail --location --retry 3 "$base/$jar.sha1" -o "$jar.sha1"
           printf '%s  %s\n' "$(cat "$jar.sha1")" "$jar" | sha1sum --check
-      - name: Download official XRechnung test suite
+      - name: Download and verify official XRechnung test suite
         run: |
           set -euo pipefail
-          url=https://projekte.kosit.org/api/v4/projects/356/packages/maven/de/xeinkauf/xrechnung-3.0-testsuite/2026-08-31/xrechnung-3.0-testsuite-2026-08-31.zip
-          curl --fail --location --retry 3 "$url" -o "$RUNNER_TEMP/xrechnung-testsuite.zip"
-          sha256sum "$RUNNER_TEMP/xrechnung-testsuite.zip"
+          asset=xrechnung-3.0.2-testsuite-2026-08-31.zip
+          release=https://api.github.com/repos/itplr-kosit/xrechnung-testsuite/releases/tags/v2026-08-31
+          curl --fail --location --retry 3 "$release" -o "$RUNNER_TEMP/xrechnung-release.json"
+          digest="$(python3 -c 'import json,sys,re; a=[x for x in json.load(open(sys.argv[1]))["assets"] if x["name"]==sys.argv[2]]; assert len(a)==1; d=a[0]["digest"]; assert re.fullmatch(r"sha256:[a-f0-9]{64}",d); print(d[7:])' "$RUNNER_TEMP/xrechnung-release.json" "$asset")"
+          curl --fail --location --retry 3 "https://github.com/itplr-kosit/xrechnung-testsuite/releases/download/v2026-08-31/$asset" -o "$RUNNER_TEMP/xrechnung-testsuite.zip"
+          printf '%s  %s\n' "$digest" "$RUNNER_TEMP/xrechnung-testsuite.zip" | sha256sum --check
+          printf '%s\n' "$digest" > "$RUNNER_TEMP/xrechnung-testsuite.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xrechnung-testsuite-checksum
+          path: ${{ runner.temp }}/xrechnung-testsuite.sha256
       - name: Compare all emitted KoSIT and native diagnostics
         run: |
           python3 scripts/compare-kosit.py "$RUNNER_TEMP/validator-1.6.3-standalone.jar" resources/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31 "$RUNNER_TEMP/kosit-comparison" "$RUNNER_TEMP/xrechnung-testsuite.zip"
