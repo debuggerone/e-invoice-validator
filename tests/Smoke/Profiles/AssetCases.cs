@@ -10,7 +10,7 @@ internal static class AssetCases {
   var hash=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file)));
   var asset=new RuleAsset("nested/rule.xsl",hash);
   var manifest=new RuleAssetManifest("v1","https://example.org/rules","fixture-license",[asset]);
-  bool Valid(RuleAssetManifest m) { try { m.Verify(root); return true; } catch(IOException) { return false; } catch(UnauthorizedAccessException) { return false; } }
+  bool Valid(RuleAssetManifest m) { try { m.Verify(root); return true; } catch(InvalidDataException) { return false; } catch(IOException) { return false; } catch(UnauthorizedAccessException) { return false; } }
   check(Valid(manifest),"Assets valid checksum");
   check(Valid(manifest with { Assets=[asset with { Sha256=hash.ToLowerInvariant() }] }),"Assets lowercase hash");
   check(!Valid(manifest with { Version="" }),"Assets missing version");
