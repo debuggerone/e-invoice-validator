@@ -220,6 +220,35 @@ internal static class Cases {
      Console.WriteLine("PASS CII business mutation: "+probe.Label);
     }
    }
+   // Test mandatory line terms on both invoice syntaxes and on UBL credit notes.
+   if(expected=="valid") {
+    XNamespace ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+    XNamespace cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+    XNamespace cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+    bool cii=syntax=="cii";
+    foreach(var (ciiParent,ciiTerm,ublParent,ublTerm,rule) in new[]{
+     ("AssociatedDocumentLineDocument","LineID","","ID","BR-21"),
+     ("SpecifiedTradeProduct","Name","Item","Name","BR-25"),
+     ("SpecifiedTradeSettlementLineMonetarySummation","LineTotalAmount","","LineExtensionAmount","BR-24")
+    }) {
+     using var input=new MemoryStream(bytes,false);
+     using var reader=XmlReader.Create(input,new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null });
+     var doc=XDocument.Load(reader);
+     var line=cii?doc.Descendants(ram+"IncludedSupplyChainTradeLineItem").First():
+      doc.Root!.Elements().First(x=>x.Name==cac+"InvoiceLine"||x.Name==cac+"CreditNoteLine");
+     var term=cii?line.Descendants(ram+ciiParent).Single().Element(ram+ciiTerm):
+      (ublParent==""?line:line.Element(cac+ublParent)!).Element(cbc+ublTerm);
+     if(term==null) throw new Exception("Missing baseline term "+rule+" in "+name);
+     term.Remove();
+     Console.WriteLine("START official line mutation: "+name+" / "+rule);
+     var mutated=engine.Evaluate(System.Text.Encoding.UTF8.GetBytes(doc.ToString()),Path.Combine(extracted,sheet));
+     if(mutated.Root?.Name!=svrl+"schematron-output") throw new Exception("Invalid line mutation SVRL");
+     var errors=mutated.Descendants(svrl+"failed-assert").Where(x=>!string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)).ToArray();
+     if(!errors.Any(x=>(string?)x.Attribute("id")==rule))
+      throw new Exception("Expected "+rule+" for "+name+"; actual: "+string.Join(",",errors.Select(x=>(string?)x.Attribute("id"))));
+     Console.WriteLine("PASS official line mutation: "+name+" / "+rule);
+    }
+   }
    // Negative conformance probes derived from the pinned official CII example.
    // These are local mutations, not upstream negative fixtures.
    if(name=="CII_example1.xml") {
