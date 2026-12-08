@@ -7,15 +7,22 @@ namespace EInvoice.Validation;
 /// <summary>Loads schema dependencies only from checksum-verified files in a trusted local bundle.</summary>
 public static class VerifiedSchemaLoader
 {
- public static XmlSchemaSet Load(string directory, RuleAssetManifest manifest, string entry)
+ public static XmlSchemaSet Load(string directory, RuleAssetManifest manifest, string entry, IReadOnlyList<string>? preloadedSchemas = null)
  {
   manifest.Verify(directory);
   var resolver=new BundleResolver(directory,manifest.Assets);
-  var uri=resolver.ResolveUri(null,entry);
   var schemas=new XmlSchemaSet { XmlResolver=resolver };
-  using(var stream=(Stream)resolver.GetEntity(uri,null,typeof(Stream)))
-  using(var reader=XmlReader.Create(stream,new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit, XmlResolver=null, MaxCharactersInDocument=20_000_000 },uri.AbsoluteUri))
+  // Some normative schemas import a namespace without schemaLocation.
+  // Resolve those explicitly from the same verified bundle, never the network.
+  schemas.ValidationEventHandler += (_,e) => throw e.Exception ?? new XmlSchemaException(e.Message);
+  void Add(string path) {
+   var uri=resolver.ResolveUri(null,path);
+   using var stream=(Stream)resolver.GetEntity(uri,null,typeof(Stream));
+   using var reader=XmlReader.Create(stream,new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit, XmlResolver=null, MaxCharactersInDocument=20_000_000 },uri.AbsoluteUri);
    schemas.Add(null,reader);
+  }
+  foreach(var path in preloadedSchemas ?? Array.Empty<string>()) Add(path);
+  Add(entry);
   schemas.Compile();
   schemas.XmlResolver=null;
   return schemas;

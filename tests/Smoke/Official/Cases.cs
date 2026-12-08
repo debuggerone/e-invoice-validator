@@ -20,7 +20,8 @@ internal static class Cases {
   var engine=new SaxonSchematron();
   var validator=new Validator(engine);
   foreach(var (entry,name,ns) in entries) {
-   var schemas=VerifiedSchemaLoader.Load(kosit,manifest,entry);
+   var schemas=VerifiedSchemaLoader.Load(kosit,manifest,entry,name=="CrossIndustryInvoice" ? null :
+    ["resources/ubl/2.1/xsd/common/UBL-xmldsig-core-schema-2.1.xsd"]);
    if(!schemas.IsCompiled||!schemas.GlobalElements.Contains(new XmlQualifiedName(name,ns))) throw new Exception("Official schema root missing: "+name);
    var bytes=System.Text.Encoding.UTF8.GetBytes($"<{name} xmlns='{ns}'/>");
    var sheet=Path.Combine(kosit,name=="CrossIndustryInvoice"?"resources/cii/16b/xsl/EN16931-CII-validation.xsl":"resources/ubl/2.1/xsl/EN16931-UBL-validation.xsl");

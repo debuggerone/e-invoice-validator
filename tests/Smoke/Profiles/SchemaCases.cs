@@ -25,6 +25,18 @@ internal static class SchemaCases {
   var pinned=Manifest("main.xsd","child.xsd");
   File.AppendAllText(Path.Combine(root,"child.xsd")," ");
   check(Reject(pinned,"main.xsd"),"Verified schema rejects changed dependency");
-  return 6;
+  const string signature="""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:test:signature"><xs:element name="Signature" type="xs:string"/></xs:schema>""";
+  const string importing="""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:sig="urn:test:signature"><xs:import namespace="urn:test:signature"/><xs:element name="invoice"><xs:complexType><xs:sequence><xs:element ref="sig:Signature"/></xs:sequence></xs:complexType></xs:element></xs:schema>""";
+  File.WriteAllText(Path.Combine(root,"signature.xsd"),signature);
+  File.WriteAllText(Path.Combine(root,"importing.xsd"),importing);
+  var imports=Manifest("signature.xsd","importing.xsd");
+  check(Reject(imports,"importing.xsd"),"Verified schema rejects unresolved namespace import");
+  var withPreload=VerifiedSchemaLoader.Load(root,imports,"importing.xsd",["signature.xsd"]);
+  check(withPreload.IsCompiled&&withPreload.GlobalElements.Contains(new XmlQualifiedName("Signature","urn:test:signature")),"Verified schema preloads namespace import");
+  bool unlistedRejected=false;
+  try { VerifiedSchemaLoader.Load(root,Manifest("importing.xsd"),"importing.xsd",["signature.xsd"]); }
+  catch(XmlException) { unlistedRejected=true; }
+  check(unlistedRejected,"Verified schema rejects unlisted preload");
+  return 9;
  }
 }
