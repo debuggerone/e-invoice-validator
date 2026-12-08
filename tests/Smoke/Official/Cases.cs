@@ -111,6 +111,27 @@ internal static class Cases {
      Console.WriteLine("Official VAT mutation "+name+": "+index+" / "+delta);
     }
    }
+   // Document totals: perturb BT-109 and BT-112 independently on valid upstream invoices.
+   if(expected=="valid" && (name=="CII_example1.xml" || name=="BIS3_Invoice_positive.XML")) {
+    using var input=new MemoryStream(bytes,false);
+    using var reader=XmlReader.Create(input,new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null });
+    var original=XDocument.Load(reader);
+    XNamespace ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+    XNamespace cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+    XNamespace cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+    foreach(var (ciiName,ublName,rule) in new[]{("TaxBasisTotalAmount","TaxExclusiveAmount","BR-CO-13"),("GrandTotalAmount","TaxInclusiveAmount","BR-CO-15")})
+    foreach(var delta in new[]{-1m,1m}) {
+     var doc=new XDocument(original);
+     var amount=syntax=="cii"
+      ? doc.Descendants(ram+"SpecifiedTradeSettlementHeaderMonetarySummation").Elements(ram+ciiName).Single()
+      : doc.Root!.Element(cac+"LegalMonetaryTotal")!.Element(cbc+ublName)!;
+     amount.Value=XmlConvert.ToString(XmlConvert.ToDecimal(amount.Value)+delta);
+     var mutated=engine.Evaluate(System.Text.Encoding.UTF8.GetBytes(doc.ToString()),Path.Combine(extracted,sheet));
+     if(mutated.Root?.Name!=svrl+"schematron-output" || !mutated.Descendants(svrl+"failed-assert").Any(x=>(string?)x.Attribute("id")==rule && !string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)))
+      throw new Exception("Expected official total rule "+rule+" for "+name);
+     Console.WriteLine("Official total mutation "+name+": "+rule+" / "+delta);
+    }
+   }
    // Negative conformance probes derived from the pinned official CII example.
    // These are local mutations, not upstream negative fixtures.
    if(name=="CII_example1.xml") {
