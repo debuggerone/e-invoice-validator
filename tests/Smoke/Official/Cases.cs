@@ -40,5 +40,20 @@ internal static class Cases {
    if(report.Root?.Name!=svrl+"schematron-output"||!report.Descendants(svrl+"failed-assert").Any()) throw new Exception("Official Schematron did not reject empty "+name);
    Console.WriteLine("Official Schematron emitted failed assertions for "+name);
   }
+  // The fixture files are downloaded from a pinned upstream release and verified before execution.
+  var fixtureRoot=Path.GetFullPath("tests/Conformance/downloads");
+  var fixtureLock=System.Text.Json.JsonDocument.Parse(File.ReadAllText("tests/Conformance/cen-fixtures.lock.json"));
+  foreach(var fixture in fixtureLock.RootElement.GetProperty("fixtures").EnumerateArray()) {
+   var name=Path.GetFileName(fixture.GetProperty("path").GetString())!;
+   var syntax=fixture.GetProperty("syntax").GetString();
+   var expected=fixture.GetProperty("expected").GetString();
+   var bytes=File.ReadAllBytes(Path.Combine(fixtureRoot,name));
+   var sheet=syntax=="cii"?"en16931-cii-1.3.17/xslt/EN16931-CII-validation.xslt":"en16931-ubl-1.3.17/xslt/EN16931-UBL-validation.xslt";
+   var report=engine.Evaluate(bytes,Path.Combine(extracted,sheet));
+   if(report.Root?.Name!=svrl+"schematron-output") throw new Exception("Invalid official SVRL: "+name);
+   var failed=report.Descendants(svrl+"failed-assert").Where(x=>!string.Equals((string?)x.Attribute("flag"),"warning",StringComparison.OrdinalIgnoreCase)).ToArray();
+   if((failed.Length==0)!=(expected=="valid")) throw new Exception("Official fixture expectation mismatch: "+name+"; rules: "+string.Join(",",failed.Select(x=>(string?)x.Attribute("id"))));
+   Console.WriteLine("Official fixture "+name+": "+expected);
+  }
  }
 }

@@ -14,4 +14,5 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+      - run: python3 scripts/fetch-cen-fixtures.py
       - run: dotnet run --project tests/Smoke -- --official-assets resources/extracted
