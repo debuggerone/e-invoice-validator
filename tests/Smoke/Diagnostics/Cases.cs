@@ -22,6 +22,16 @@ internal static class Cases {
   check(issue.Location=="/invoice","Diagnostics XPath");
   check(issue.Test=="false()","Diagnostics expression");
   check(issue.StylesheetIndex==1,"Diagnostics stylesheet index");
+  // Official XRechnung uses information for non-blocking business-rule messages.
+  foreach(var (attribute, level, expected, valid) in new (string,string,string,bool)[] {
+   ("flag","information","information",true), ("flag","info","information",true),
+   ("role","information","information",true), ("flag","warn","warning",true),
+   ("flag","fatal","error",false), ("flag","unknown","error",false)
+  }) {
+   var severityReport = $"<svrl:schematron-output xmlns:svrl='http://purl.oclc.org/dsdl/svrl'><svrl:failed-assert id='R2' {attribute}='{level}'><svrl:text>Diagnostic</svrl:text></svrl:failed-assert></svrl:schematron-output>";
+   var actual = new Validator(new Stub(_=>XDocument.Parse(severityReport))).Validate(xml,schemas,["first"]);
+   check(actual.Complete && actual.IsValid==valid && actual.Issues.Single().Severity==expected,"Diagnostics severity "+attribute+"="+level);
+  }
   var bad=new Validator(new Stub(_=>throw new IOException("private path"))).Validate(xml,schemas,["first"]);
   check(!bad.IsValid&&!bad.Complete,"Diagnostics failed execution incomplete");
   check(bad.Issues.Single().StylesheetIndex==0&&!bad.Issues.Single().Message.Contains("private path"),"Diagnostics execution context without path");
@@ -45,6 +55,6 @@ internal static class Cases {
                      : !actual.IsValid && !actual.Complete && actual.Issues.Any(x=>x.Stage=="xsd");
   });
   check(outcomes.All(x=>x),"Parallel validation isolates per-document diagnostics");
-  return 11;
+  return 17;
  }
 }
