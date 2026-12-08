@@ -30,6 +30,19 @@ internal static class Cases {
    if(result.IsValid||!result.Issues.Any(x=>x.Stage=="xsd"&&x.Severity=="error")) throw new Exception("Official schema accepted empty "+name);
    Console.WriteLine("Official schema compiled and rejected empty "+name);
   }
+  // Exercise both official CIUS stylesheets independently of the generic EN16931 rules.
+  foreach(var (syntax,rootName,ns) in new[]{
+   ("UBL","Invoice",entries[0].Item3),
+   ("UBL","CreditNote",entries[1].Item3),
+   ("CII","CrossIndustryInvoice",entries[2].Item3)
+  }) {
+   var sheet=Path.Combine(kosit,"resources/xrechnung/3.0.2/xsl/XRechnung-"+syntax+"-validation.xsl");
+   var report=engine.Evaluate(System.Text.Encoding.UTF8.GetBytes($"<{rootName} xmlns='{ns}'/>"),sheet);
+   XNamespace xrSvrl="http://purl.oclc.org/dsdl/svrl";
+   if(report.Root?.Name!=xrSvrl+"schematron-output" || !report.Descendants(xrSvrl+"failed-assert").Any())
+    throw new Exception("XRechnung CIUS did not report missing mandatory data: "+rootName);
+   Console.WriteLine("Official XRechnung CIUS executed for "+rootName);
+  }
   XNamespace svrl="http://purl.oclc.org/dsdl/svrl";
   foreach(var (folder,sheet,name,ns) in new[]{
     ("en16931-ubl-1.3.17","xslt/EN16931-UBL-validation.xslt","Invoice",entries[0].Item3),
