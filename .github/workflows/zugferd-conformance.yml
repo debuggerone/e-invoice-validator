@@ -54,6 +54,26 @@ jobs:
       - name: Prepare hash-pinned technical assets without original ZIP
         if: ${{ inputs.archive_url == '' }}
         run: python3 scripts/prepare-zugferd-mirror-package.py "$GITHUB_WORKSPACE/var/ci/zugferd-rules"
+      - name: Restore private official examples from the protected test environment
+        if: ${{ inputs.archive_url == '' }}
+        env:
+          ZUGFERD_EXAMPLES_PARTS: ${{ secrets.ZUGFERD_EXAMPLES_PARTS }}
+          ZUGFERD_EXAMPLES_1: ${{ secrets.ZUGFERD_EXAMPLES_1 }}
+          ZUGFERD_EXAMPLES_2: ${{ secrets.ZUGFERD_EXAMPLES_2 }}
+          ZUGFERD_EXAMPLES_3: ${{ secrets.ZUGFERD_EXAMPLES_3 }}
+          ZUGFERD_EXAMPLES_4: ${{ secrets.ZUGFERD_EXAMPLES_4 }}
+          ZUGFERD_EXAMPLES_5: ${{ secrets.ZUGFERD_EXAMPLES_5 }}
+          ZUGFERD_EXAMPLES_6: ${{ secrets.ZUGFERD_EXAMPLES_6 }}
+          ZUGFERD_EXAMPLES_7: ${{ secrets.ZUGFERD_EXAMPLES_7 }}
+          ZUGFERD_EXAMPLES_8: ${{ secrets.ZUGFERD_EXAMPLES_8 }}
+          ZUGFERD_EXAMPLES_9: ${{ secrets.ZUGFERD_EXAMPLES_9 }}
+          ZUGFERD_EXAMPLES_10: ${{ secrets.ZUGFERD_EXAMPLES_10 }}
+          ZUGFERD_EXAMPLES_11: ${{ secrets.ZUGFERD_EXAMPLES_11 }}
+          ZUGFERD_EXAMPLES_12: ${{ secrets.ZUGFERD_EXAMPLES_12 }}
+        run: |
+          if [ -n "$ZUGFERD_EXAMPLES_PARTS" ]; then
+            python3 scripts/zugferd-ci-examples.py restore "$GITHUB_WORKSPACE/var/ci/zugferd-fixtures"
+          fi
       - name: Inventory all five ZUGFeRD rule profiles
         run: python3 scripts/inventory-rule-coverage.py --zugferd "$GITHUB_WORKSPACE/var/ci/zugferd-rules" --output "$GITHUB_WORKSPACE/var/ci/zugferd-rule-coverage.csv"
       - uses: actions/upload-artifact@v4
@@ -66,7 +86,7 @@ jobs:
           ZUGFERD_OFFICIAL_REPORT: ${{ github.workspace }}/var/ci/zugferd-official-results.json
           ARCHIVE_URL: ${{ inputs.archive_url }}
         run: |
-          if [ -n "$ARCHIVE_URL" ]; then fixtures="$GITHUB_WORKSPACE/var/ci/zugferd-fixtures"; else fixtures="-"; fi
+          if [ -d "$GITHUB_WORKSPACE/var/ci/zugferd-fixtures" ]; then fixtures="$GITHUB_WORKSPACE/var/ci/zugferd-fixtures"; else fixtures="-"; fi
           dotnet run --project tests/Smoke -- --zugferd "$GITHUB_WORKSPACE/var/ci/zugferd-rules" "$fixtures"
       - name: Retain candidate diagnostics
         if: always()
