@@ -1,0 +1,18 @@
+{
+  "profile": "EN16931-CII",
+  "issue": 29,
+  "status": "unverified",
+  "fixtures": [
+    {
+      "file": "missing-context.xml",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": false,
+        "validationValid": false
+      },
+      "purpose": "Missing ExchangedDocumentContext and SupplyChainTradeTransaction",
+      "ruleIds": [],
+      "ruleIdsVerified": false
+    }
+  ]
+}
