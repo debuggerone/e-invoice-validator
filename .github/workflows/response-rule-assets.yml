@@ -32,7 +32,7 @@ jobs:
           git -C "$GITHUB_WORKSPACE/var/ci/schematron" remote add origin https://github.com/Schematron/schematron.git
           git -C "$GITHUB_WORKSPACE/var/ci/schematron" fetch --depth=1 origin 77dcd36c53d12ed786c144ece3b2af7694abdc56
           git -C "$GITHUB_WORKSPACE/var/ci/schematron" checkout --detach FETCH_HEAD
-          curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-max-time 180 --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize 5754909 --output "$GITHUB_WORKSPACE/var/ci/Saxon-HE-10.9.jar" https://repo.maven.apache.org/maven2/net/sf/saxon/Saxon-HE/10.9/Saxon-HE-10.9.jar
+          python3 scripts/fetch-public-maven.py saxon "$GITHUB_WORKSPACE/var/ci/Saxon-HE-10.9.jar"
           printf '%s  %s\n' 491d8edf4ec811d15c2b2417b007218b9b938f15e4dfbad004025beb4e70e960 "$GITHUB_WORKSPACE/var/ci/Saxon-HE-10.9.jar" | sha256sum --check --status
       - name: Generate and compile response rules
         shell: bash

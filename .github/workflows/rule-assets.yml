@@ -49,7 +49,7 @@ jobs:
           git -C "$GITHUB_WORKSPACE/var/ci/schematron" fetch --depth=1 origin 77dcd36c53d12ed786c144ece3b2af7694abdc56
           git -C "$GITHUB_WORKSPACE/var/ci/schematron" checkout --detach FETCH_HEAD
           test "$(git -C "$GITHUB_WORKSPACE/var/ci/schematron" rev-parse HEAD)" = 77dcd36c53d12ed786c144ece3b2af7694abdc56
-          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize 5754909 --output "$GITHUB_WORKSPACE/var/ci/Saxon-HE-10.9.jar" https://repo.maven.apache.org/maven2/net/sf/saxon/Saxon-HE/10.9/Saxon-HE-10.9.jar
+          python3 scripts/fetch-public-maven.py saxon "$GITHUB_WORKSPACE/var/ci/Saxon-HE-10.9.jar"
           printf '%s  %s\n' 491d8edf4ec811d15c2b2417b007218b9b938f15e4dfbad004025beb4e70e960 "$GITHUB_WORKSPACE/var/ci/Saxon-HE-10.9.jar" | sha256sum --check --status
       - name: Compile official Peppol Schematron rules to SVRL XSLT
         shell: bash
@@ -99,12 +99,7 @@ jobs:
       - name: Download official KoSIT reference validator
         run: |
           set -euo pipefail
-          base=https://repo.maven.apache.org/maven2/org/kosit/validator/1.6.3
-          jar=validator-1.6.3-standalone.jar
-          cd "$GITHUB_WORKSPACE/var/ci"
-          curl --fail --location --retry 3 "$base/$jar" -o "$jar"
-          curl --fail --location --retry 3 "$base/$jar.sha1" -o "$jar.sha1"
-          printf '%s  %s\n' "$(cat "$jar.sha1")" "$jar" | sha1sum --check
+          python3 scripts/fetch-public-maven.py kosit "$GITHUB_WORKSPACE/var/ci/validator-1.6.3-standalone.jar"
       - name: Download and verify official XRechnung test suite
         run: |
           set -euo pipefail

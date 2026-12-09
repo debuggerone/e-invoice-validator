@@ -103,7 +103,7 @@ jobs:
           git -C var/discovery/schematron remote add origin https://github.com/Schematron/schematron.git
           git -C var/discovery/schematron fetch --depth=1 origin 77dcd36c53d12ed786c144ece3b2af7694abdc56
           git -C var/discovery/schematron checkout --detach FETCH_HEAD
-          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize 5754909 --output var/discovery/Saxon-HE-10.9.jar https://repo.maven.apache.org/maven2/net/sf/saxon/Saxon-HE/10.9/Saxon-HE-10.9.jar
+          python3 scripts/fetch-public-maven.py saxon var/discovery/Saxon-HE-10.9.jar
           scripts/compile-peppol-rules.sh var/discovery/peppol-rules var/discovery/schematron var/discovery/Saxon-HE-10.9.jar
           python3 scripts/prepare-peppol-package.py var/ci/extracted var/discovery/peppol-rules var/discovery/peppol --codelists var/discovery/peppol-codelists --cen-source var/discovery/en16931-uncl4451-source
       - name: Inventory pinned rule IDs before discovery

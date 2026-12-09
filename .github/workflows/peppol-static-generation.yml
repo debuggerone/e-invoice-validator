@@ -34,7 +34,7 @@ jobs:
           git -C "$GITHUB_WORKSPACE/var/ci/schematron" remote add origin https://github.com/Schematron/schematron.git
           git -C "$GITHUB_WORKSPACE/var/ci/schematron" fetch --depth=1 origin 77dcd36c53d12ed786c144ece3b2af7694abdc56
           git -C "$GITHUB_WORKSPACE/var/ci/schematron" checkout --detach FETCH_HEAD
-          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-filesize 5754909 --output "$GITHUB_WORKSPACE/var/ci/Saxon-HE-10.9.jar" https://repo.maven.apache.org/maven2/net/sf/saxon/Saxon-HE/10.9/Saxon-HE-10.9.jar
+          python3 scripts/fetch-public-maven.py saxon "$GITHUB_WORKSPACE/var/ci/Saxon-HE-10.9.jar"
       - name: Compile verified rule sources
         shell: bash
         run: |

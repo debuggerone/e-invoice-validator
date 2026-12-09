@@ -1,5 +1,4 @@
 using System.Security.Cryptography;
-using System.Text;
 using System.Xml.Linq;
 using EInvoice.Validation;
 
@@ -74,7 +73,7 @@ internal sealed class SyntaxPatternProbe
         }
         wrapper.Add(new XElement(Xsl+"import",new XAttribute("href",originalUri)),
             new XElement(Xsl+"template",new XAttribute("match","/"),new XElement(Svrl+"schematron-output",apply)));
-        var bytes=Encoding.UTF8.GetBytes(wrapper.ToString(SaveOptions.DisableFormatting));
+        var bytes=System.Text.Encoding.UTF8.GetBytes(wrapper.ToString(SaveOptions.DisableFormatting));
         var hash=Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
         var directory=Path.GetFullPath(Path.Combine("var","ci","syntax-pattern-probes"));
         Directory.CreateDirectory(directory);

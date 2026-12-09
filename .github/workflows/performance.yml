@@ -139,24 +139,14 @@ jobs:
       - if: matrix.engine == 'kosit'
         run: |
           set -euo pipefail
-          base=https://repo.maven.apache.org/maven2/org/kosit/validator/1.6.3
-          jar=validator-1.6.3-standalone.jar
-          curl -fsSL "$base/$jar" -o "var/ci/external/$jar"
-          curl -fsSL "$base/$jar.sha1" -o "var/ci/external/$jar.sha1"
-          (cd var/ci/external && printf '%s  %s\n' "$(cat "$jar.sha1")" "$jar" | sha1sum --check)
+          python scripts/fetch-public-maven.py kosit var/ci/external/validator-1.6.3-standalone.jar
       - if: matrix.engine == 'mustang'
-        run: |
-          set -euo pipefail
-          base=https://repo.maven.apache.org/maven2/org/mustangproject/Mustang-CLI/2.26.0
-          jar=Mustang-CLI-2.26.0.jar
-          curl -fsSL "$base/$jar" -o "var/ci/external/$jar"
-          curl -fsSL "$base/$jar.sha1" -o "var/ci/external/$jar.sha1"
-          (cd var/ci/external && printf '%s  %s\n' "$(cat "$jar.sha1")" "$jar" | sha1sum --check)
+        run: python scripts/fetch-public-maven.py mustang var/ci/external/Mustang-CLI-2.26.0.jar
       - if: matrix.engine == 'phive'
         run: |
           cp -a benchmarks/phive var/ci/external/phive
-          mvn -B -C -f var/ci/external/phive/pom.xml -Dmaven.repo.local="$GITHUB_WORKSPACE/var/ci/m2" package -DskipTests
-          mvn -B -C -f var/ci/external/phive/pom.xml -Dmaven.repo.local="$GITHUB_WORKSPACE/var/ci/m2" dependency:tree -DoutputFile="$GITHUB_WORKSPACE/var/ci/external/phive-dependencies.txt"
+          bash scripts/maven-central-retry.sh -f var/ci/external/phive/pom.xml package -DskipTests
+          bash scripts/maven-central-retry.sh -f var/ci/external/phive/pom.xml dependency:tree -DoutputFile="$GITHUB_WORKSPACE/var/ci/external/phive-dependencies.txt"
       - if: matrix.engine == 'rust'
         run: |
           rustup toolchain install 1.99.0 --profile minimal
@@ -175,7 +165,7 @@ jobs:
         run: |
           python scripts/benchmark-external-validators.py '${{ matrix.engine }}' var/ci/external var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31 benchmarks/Performance/workload.json --native var/ci/native-performance/candidate-1.json
       - name: Measure persistent PHIVE JVM
-        if: ${{ !cancelled() && matrix.engine == 'phive' }}
+        if: ${{ success() && matrix.engine == 'phive' }}
         run: |
           python scripts/benchmark-phive-warm.py "$GITHUB_WORKSPACE/var/ci/external/phive/target/phive-benchmark-adapter-1.0.0.jar" benchmarks/Performance/workload.json var/ci/native-performance/candidate-1.json var/ci/external
       - uses: actions/upload-artifact@v4

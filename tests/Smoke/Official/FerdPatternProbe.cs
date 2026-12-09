@@ -1,5 +1,4 @@
 using System.Security.Cryptography;
-using System.Text;
 using System.Xml.Linq;
 using EInvoice.Validation;
 
@@ -59,7 +58,7 @@ internal sealed class FerdPatternProbe
         wrapper.Add(new XElement(Xsl+"import",new XAttribute("href",uri)),
             new XElement(Xsl+"template",new XAttribute("match","/"),new XElement(Svrl+"schematron-output",
                 new XElement(Xsl+"apply-templates",new XAttribute("select",context),new XAttribute("mode",mode)))));
-        var bytes=Encoding.UTF8.GetBytes(wrapper.ToString(SaveOptions.DisableFormatting));
+        var bytes=System.Text.Encoding.UTF8.GetBytes(wrapper.ToString(SaveOptions.DisableFormatting));
         var digest=Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
         var directory=Path.GetFullPath(Path.Combine("var","ci","ferd-pattern-probes"));
         Directory.CreateDirectory(directory);
