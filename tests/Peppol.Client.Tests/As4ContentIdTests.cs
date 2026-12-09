@@ -36,8 +36,23 @@ public sealed class As4ContentIdTests
     [InlineData("payload/example@example.org")]
     [InlineData("payload@example:org")]
     [InlineData("payload@example[org]")]
+    [InlineData("-payload@example.org")]
+    [InlineData("payload-@example.org")]
+    [InlineData("+payload@example.org")]
+    [InlineData("payload+@example.org")]
+    [InlineData("payload@-example.org")]
+    [InlineData("payload@example-.org")]
     public void RejectsMalformedContentId(string input) =>
         Assert.Throws<ArgumentException>(() => As4ContentId.Normalize(input));
+
+    [Fact]
+    public void RejectsOverlongAddressComponents()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            As4ContentId.Normalize(new string('a', 65) + "@example.org"));
+        Assert.Throws<ArgumentException>(() =>
+            As4ContentId.Normalize("payload@" + new string('a', 64) + ".org"));
+    }
 
     [Fact]
     public void RejectsDuplicateIdsAcrossBracketedAndBareForms() =>
