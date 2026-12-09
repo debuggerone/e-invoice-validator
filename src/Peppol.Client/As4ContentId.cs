@@ -104,12 +104,13 @@ public static class As4ContentId
         ArgumentNullException.ThrowIfNull(contentIds);
         var requested = FromCidUri(cidUri);
         var found = false;
+        var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var id in contentIds)
         {
             var candidate = Normalize(id);
-            if (!string.Equals(candidate, requested, StringComparison.Ordinal)) continue;
-            if (found) throw new CryptographicException("Ambiguous AS4 MIME attachment reference");
-            found = true;
+            if (!seen.Add(candidate))
+                throw new CryptographicException("Duplicate AS4 MIME Content-ID");
+            if (string.Equals(candidate, requested, StringComparison.Ordinal)) found = true;
         }
         if (!found) throw new CryptographicException("Unresolved AS4 MIME attachment reference");
         return requested;
