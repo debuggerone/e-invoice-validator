@@ -38,6 +38,7 @@ jobs:
           python scripts/extract-rule-packages.py
           python scripts/prepare-xrechnung-package.py var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31
       - name: Build identical harness against baseline and candidate
+        id: harness_build
         run: |
           set -euo pipefail
           mkdir -p var/ci/perf-baseline/benchmarks/Performance
@@ -60,7 +61,7 @@ jobs:
           done
           exit "$result"
       - name: Measure synthetic many-line invoice separately
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.harness_build.outcome == 'success' }}
         run: |
           set -euo pipefail
           python scripts/materialize-performance-large-invoice.py
@@ -70,7 +71,7 @@ jobs:
           dotnet var/ci/performance/candidate-bin/Performance.dll "$package" 2026-08-31 "$workload" 5 1 var/ci/performance/large-candidate.json
           python scripts/evaluate-performance.py var/ci/performance/large-baseline.json var/ci/performance/large-candidate.json --output var/ci/performance/large-comparison.json
       - name: Compare end-to-end HTTP validation
-        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        if: ${{ !cancelled() && steps.harness_build.outcome == 'success' && runner.os == 'Linux' }}
         run: |
           python scripts/benchmark-http.py "$GITHUB_WORKSPACE/var/ci/performance/baseline-api/EInvoice.Api.dll" "$GITHUB_WORKSPACE/var/ci/performance/candidate-api/EInvoice.Api.dll" "$GITHUB_WORKSPACE/var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31" benchmarks/Performance/workload.json var/ci/performance
       - uses: actions/upload-artifact@v4
@@ -108,6 +109,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
           name: performance-native-raw-${{ matrix.os }}
           path: var/ci/native-performance

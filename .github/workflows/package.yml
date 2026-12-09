@@ -64,7 +64,7 @@ jobs:
           done
           dotnet publish src/EInvoice.Validation.Worker/EInvoice.Validation.Worker.csproj -c Release -o "$GITHUB_WORKSPACE/var/ci/validation-worker" /p:Version="$PACKAGE_VERSION"
           python3 scripts/inventory-nuget-licenses.py --publish "$GITHUB_WORKSPACE/var/ci/validation-worker" --notices "$GITHUB_WORKSPACE/var/ci/validation-worker/licenses"
-          cp LICENSE NOTICE "$GITHUB_WORKSPACE/var/ci/validation-worker/"
+          cp LICENSE NOTICE COMMERCIAL-LICENSING.md "$GITHUB_WORKSPACE/var/ci/validation-worker/"
           cp docs/licensing.md "$GITHUB_WORKSPACE/var/ci/validation-worker/licenses/third-party.md"
           cp resources/zugferd/2.5.2/NOTICE.md "$GITHUB_WORKSPACE/var/ci/validation-worker/licenses/zugferd-2.5.2.md"
           tar --sort=name --mtime="@$(git log -1 --format=%ct)" --owner=0 --group=0 --numeric-owner -C "$GITHUB_WORKSPACE/var/ci/validation-worker" -czf "$GITHUB_WORKSPACE/var/ci/packages/validation-worker-linux-x64.tar.gz" .

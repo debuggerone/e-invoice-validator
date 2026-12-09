@@ -3,6 +3,8 @@ Copyright 2026 e-invoice-validator contributors
 
 The project's original code is provided under the GNU Affero General Public
 License, version 3 only (AGPL-3.0-only); see LICENSE.
+Separate paid terms for original contributions are available from the project
+maintainer. See COMMERCIAL-LICENSING.md in this distribution.
 Third-party software, standards, rule artifacts and other materials retain their
 own copyright, licensing and notice requirements. See docs/licensing.md and
 the upstream notices for each separately distributed component.

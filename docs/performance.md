@@ -54,5 +54,8 @@ missed. Maven checksum validation and the resolved PHIVE
 dependency tree are retained with the observations. No results exist until the
 batch runs. Persistent warm measurements for the other external engines,
 stable hardware budgets and verified equal-scope throughput comparisons remain open.
+When a native report is unavailable, the external run can still record its own
+observations; it records `nativeReferenceAvailable=false` and leaves decision
+matches unset instead of manufacturing a comparison.
 PHIVE's [upstream registry and rule-module documentation](https://github.com/phax/phive-rules/tree/0f6050b613195bcc07dcd9107290164e8ffc4c51)
 describes the registered XRechnung sets and their separate rule-asset notices.

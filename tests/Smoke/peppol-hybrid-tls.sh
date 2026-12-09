@@ -18,6 +18,17 @@ tar xf curl.tar.xz
 (cd openssl-4.1.1 && ./Configure --prefix="$prefix" --libdir=lib no-tests shared && make -j"$(nproc)" && make install_sw) >build-openssl.log 2>&1 || { tail -60 build-openssl.log; exit 1; }
 export LD_LIBRARY_PATH="$prefix/lib" PKG_CONFIG_PATH="$prefix/lib/pkgconfig"
 (cd curl-8.23.0 && ./configure --prefix="$prefix" --with-openssl="$prefix" --disable-manual --without-libpsl --without-libidn2 && make -j"$(nproc)" && make install) >build-curl.log 2>&1 || { tail -60 build-curl.log; exit 1; }
+# install_sw installs the binaries and libraries. Supply the certificate
+# request configuration explicitly so the test uses its own private test CA.
+export OPENSSL_CONF="$work/openssl.cnf"
+cat > "$OPENSSL_CONF" <<'CONFIG'
+[req]
+distinguished_name = local_subject
+prompt = no
+
+[local_subject]
+CN = local-test
+CONFIG
 ssl="$prefix/bin/openssl"
 client="$prefix/bin/curl"
 "$ssl" req -x509 -newkey ML-DSA-65 -nodes -subj /CN=Local-Test-CA -keyout ca.key -out ca.pem -days 1 -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign

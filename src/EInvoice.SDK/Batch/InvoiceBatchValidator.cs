@@ -125,19 +125,20 @@ public sealed class InvoiceBatchValidator
                 {
                     if (!await read.ConfigureAwait(false)) { ended = true; read = null; continue; }
                     var document = iterator.Current; read = null; var current = index++;
+                    var xml = document?.Xml;
                     string? error = document is null ? "Document is null." :
                         string.IsNullOrWhiteSpace(document.CorrelationId) || document.CorrelationId.Length > 256 ? "Invalid correlation identifier." :
                         string.IsNullOrWhiteSpace(document.TenantId) || document.TenantId.Length > 256 ? "Invalid tenant identifier." :
                         string.IsNullOrWhiteSpace(document.RuleVersion) || document.RuleVersion.Length > 256 ? "Invalid rule version." :
-                        document.Xml is null || document.Xml.Length > options.MaximumDocumentBytes ? "Document exceeds the input limit or is null." : null;
+                        xml is null || xml.Length > options.MaximumDocumentBytes ? "Document exceeds the input limit or is null." : null;
                     if (error is null && document is not null && !queues.ContainsKey(document.TenantId) &&
                         !activePerTenant.ContainsKey(document.TenantId) && queues.Keys.Union(activePerTenant.Keys, StringComparer.Ordinal).Count() >= options.MaximumTenants)
                         error = "Tenant limit reached.";
                     if (error is null && document is not null && queues.TryGetValue(document.TenantId, out var existing) && existing.Count >= options.MaximumQueuedPerTenant)
                         error = "Tenant queue limit reached.";
-                    if (error is null && document is not null && document.Xml.Length > options.MaximumQueuedBytes - queuedBytes)
+                    if (error is null && xml is not null && xml.Length > options.MaximumQueuedBytes - queuedBytes)
                         error = "Batch queue byte limit reached.";
-                    if (error is not null || document is null)
+                    if (error is not null || document is null || xml is null)
                     {
                         await output.WriteAsync(new(current, document?.CorrelationId is { Length: <= 256 } id ? id : null,
                             document?.TenantId is { Length: <= 256 } tenant ? tenant : null, BatchDocumentStatus.Rejected, null, error), token).ConfigureAwait(false);
@@ -146,7 +147,7 @@ public sealed class InvoiceBatchValidator
                     if (!queues.TryGetValue(document.TenantId, out var target))
                     { target = new Queue<Pending>(); queues.Add(document.TenantId, target); tenantOrder.Enqueue(document.TenantId); }
                     // Snapshot only after all count and size admission checks.
-                    target.Enqueue(new Pending(current, document with { Xml = (byte[])document.Xml.Clone() })); queued++; queuedBytes += document.Xml.Length;
+                    target.Enqueue(new Pending(current, document with { Xml = (byte[])xml.Clone() })); queued++; queuedBytes += xml.Length;
                     continue;
                 }
                 var waits = active.Select(x => (Task)x.Task).ToList();

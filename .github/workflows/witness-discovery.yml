@@ -101,8 +101,6 @@ jobs:
           curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize 5754909 --output var/discovery/Saxon-HE-10.9.jar https://repo.maven.apache.org/maven2/net/sf/saxon/Saxon-HE/10.9/Saxon-HE-10.9.jar
           scripts/compile-peppol-rules.sh var/discovery/peppol-rules var/discovery/schematron var/discovery/Saxon-HE-10.9.jar
           python3 scripts/prepare-peppol-package.py var/ci/extracted var/discovery/peppol-rules var/discovery/peppol --codelists var/discovery/peppol-codelists --cen-source var/discovery/en16931-uncl4451-source
-      - name: Build discovery runner
-        run: dotnet build tests/Smoke
       - name: Inventory pinned rule IDs before discovery
         env:
           STANDARD: ${{ inputs.standard }}
@@ -115,13 +113,17 @@ jobs:
           else
             python3 scripts/inventory-rule-coverage.py --extracted var/ci/extracted --output var/discovery/results/inventory.csv --gaps-output var/discovery/results/unresolved.csv
           fi
-      - name: Stage project-authored profile seeds
+      - name: Stage redistributable profile seeds
+        id: seeds
         env:
           STANDARD: ${{ inputs.standard }}
         run: python3 scripts/stage-native-discovery-seeds.py --standard "$STANDARD" --output var/discovery/seeds
       - name: Select mutation targets that still lack a static rule pair
         run: |
           python3 scripts/build-conformance-rule-corpus.py --seeds var/discovery/seeds --native var/discovery/integration --output var/discovery/static-corpus --write-discovery-targets
+      - name: Build discovery runner
+        id: runner_build
+        run: dotnet build tests/Smoke
       - name: Discover native rule witnesses by profile
         env:
           STANDARD: ${{ inputs.standard }}
@@ -146,14 +148,15 @@ jobs:
           done
           exit "$failed"
       - name: Package per-ID synthetic witness pairs and gaps
-        if: always()
+        if: ${{ !cancelled() && steps.seeds.outcome == 'success' }}
         run: python3 scripts/package-native-discovery-results.py --seeds var/discovery/seeds --results var/discovery/results --output var/discovery/integration
       - name: Assemble static and native rule candidates into the conformance corpus
-        if: always()
+        id: assembly
+        if: ${{ !cancelled() && steps.seeds.outcome == 'success' }}
         run: |
           python3 scripts/build-conformance-rule-corpus.py --seeds var/discovery/seeds --native var/discovery/integration --output var/discovery/corpus --require-complete
       - name: Replay assembled conformance corpus
-        if: always()
+        if: ${{ !cancelled() && steps.runner_build.outcome == 'success' && steps.assembly.outcome != 'skipped' }}
         env:
           STANDARD: ${{ inputs.standard }}
           RULE_CORPUS_REPLAY_REPORT: ${{ github.workspace }}/var/discovery/corpus-replay.json

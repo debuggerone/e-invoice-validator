@@ -13,6 +13,8 @@ if not packages:
 for package in packages:
     with zipfile.ZipFile(package) as archive:
         names = archive.namelist()
+        if not any(name.lower() == "commercial-licensing.md" for name in names):
+            raise SystemExit(f"Commercial licensing contact missing from {package.name}")
         if not any(name.lower() == "notice" for name in names):
             raise SystemExit(f"NOTICE missing from {package.name}")
         if not any(name.lower() == "license" for name in names) or not any(name.lower() == "licenses/third-party.md" for name in names):

@@ -15,7 +15,7 @@ WORKDIR /app
 COPY --from=build /out/ ./
 COPY --from=build /worker/ /worker/
 COPY --from=notices /licenses/ ./licenses/
-COPY LICENSE NOTICE ./
+COPY LICENSE NOTICE COMMERCIAL-LICENSING.md ./
 COPY docs/licensing.md ./licenses/third-party.md
 ENV EINVOICE_VALIDATION_WORKER=/worker/EInvoice.Validation.Worker
 USER $APP_UID
