@@ -44,6 +44,8 @@ public sealed class As4SoapBodySignerTests
     [InlineData("<soap:Envelope xmlns:soap='http://www.w3.org/2003/05/soap-envelope'><soap:Header><soap:Header/></soap:Header><soap:Body/></soap:Envelope>")]
     [InlineData("<soap:Envelope xmlns:soap='http://www.w3.org/2003/05/soap-envelope' xmlns:wsu='http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd'><soap:Header/><soap:Body wsu:Id='existing'/></soap:Envelope>")]
     [InlineData("<soap:Envelope xmlns:soap='http://www.w3.org/2003/05/soap-envelope' xmlns:wsse='http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd'><soap:Header><wsse:Security/></soap:Header><soap:Body/></soap:Envelope>")]
+    [InlineData("<soap:Envelope xmlns:soap='http://www.w3.org/2003/05/soap-envelope'><soap:Header/><soap:Body Id='legacy'/></soap:Envelope>")]
+    [InlineData("<soap:Envelope xmlns:soap='http://www.w3.org/2003/05/soap-envelope' xmlns:other='urn:other'><soap:Header/><soap:Body other:Id='legacy'/></soap:Envelope>")]
     [InlineData("<Envelope><Header/><Body/></Envelope>")]
     public void RejectsAmbiguousOrPresecuredEnvelopes(string input)
     {
