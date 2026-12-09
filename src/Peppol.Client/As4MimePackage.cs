@@ -47,7 +47,9 @@ public static class As4MimePackage
         soap.Headers.TryAddWithoutValidation("Content-Transfer-Encoding", "binary");
         soap.Headers.TryAddWithoutValidation("Content-ID", As4ContentId.ToHeaderValue(rootId));
         multipart.Add(soap);
-        var attachment = new ByteArrayContent(payload);
+        // The caller may reuse or clear its buffer after this method returns.
+        // Freeze the bytes included in the MIME message.
+        var attachment = new ByteArrayContent((byte[])payload.Clone());
         attachment.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
         attachment.Headers.TryAddWithoutValidation("Content-Transfer-Encoding", "binary");
         attachment.Headers.TryAddWithoutValidation("Content-ID", As4ContentId.ToHeaderValue(payloadId));
