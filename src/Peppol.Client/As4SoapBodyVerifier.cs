@@ -32,6 +32,8 @@ public static class As4SoapBodyVerifier
         if (signatures?.Count != 1 || signatures[0] is not XmlElement signature ||
             document.GetElementsByTagName("Signature", SignedXml.XmlDsigNamespaceUrl).Count != 1)
             throw new CryptographicException("Exactly one WS-Security signature required");
+        if (document.DocumentElement?.NamespaceURI != Soap || document.DocumentElement.LocalName != "Envelope")
+            throw new CryptographicException("Invalid SOAP envelope");
         var bodyId = body.GetAttribute("Id", Wsu);
         if (string.IsNullOrWhiteSpace(bodyId))
             throw new CryptographicException("Unsigned SOAP Body");
