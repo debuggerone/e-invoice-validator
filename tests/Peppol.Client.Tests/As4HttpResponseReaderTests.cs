@@ -47,12 +47,11 @@ public sealed class As4HttpResponseReaderTests
     }
 
     [Fact]
-    public async Task RejectsNonSuccessStatus()
+    public async Task PreservesSoapErrorBodyForEbmsErrorParsing()
     {
         using var response = Response(new byte[] { 1 });
         response.StatusCode = HttpStatusCode.BadGateway;
-        await Assert.ThrowsAsync<InvalidDataException>(() =>
-            As4HttpResponseReader.ReadAsync(response));
+        Assert.Equal(new byte[] { 1 }, await As4HttpResponseReader.ReadAsync(response));
     }
 
     [Fact]
