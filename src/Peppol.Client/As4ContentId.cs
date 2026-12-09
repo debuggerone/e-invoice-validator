@@ -40,6 +40,8 @@ public static class As4ContentId
         var at = value.IndexOf('@');
         var local = value[..at];
         var domain = value[(at + 1)..];
+        if (local.Length > 64 || domain.Length > 253)
+            throw new ArgumentException("Content-ID address component exceeds length limit", nameof(contentId));
         // Reject characters that would require quoted local-parts or domain literals.
         // Those forms are deliberately unsupported by this restricted AS4 token policy.
         foreach (var ch in value)
