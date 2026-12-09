@@ -25,3 +25,5 @@ dotnet run --project src/EInvoice.Cli -- validate /path/to/trusted/rule-package 
 ```
 
 `convert` returns an error when the source includes fields the model cannot preserve. Add `--allow-lossy` only when the printed loss list is acceptable. A successful parse or conversion does not establish EN 16931, XRechnung or Peppol conformance; use a complete, hash-verified profile package for validation.
+
+The initial versioned HTTP service is documented in [docs/api.md](docs/api.md).
