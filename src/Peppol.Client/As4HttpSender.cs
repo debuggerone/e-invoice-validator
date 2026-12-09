@@ -13,6 +13,16 @@ namespace Peppol.Client;
 /// </summary>
 public static class As4HttpSender
 {
+    public static HttpClient CreateClient(HttpMessageHandler? handler = null)
+    {
+        if (handler is not null) return new HttpClient(handler, disposeHandler: true);
+        return new HttpClient(new HttpClientHandler
+        {
+            AllowAutoRedirect = false,
+            UseCookies = false
+        });
+    }
+
     public static async Task<HttpResponseMessage> SendAsync(
         HttpClient client, Uri endpoint, HttpContent message,
         CancellationToken cancellationToken = default)
@@ -31,8 +41,8 @@ public static class As4HttpSender
             VersionPolicy = HttpVersionPolicy.RequestVersionOrLower
         };
         request.Headers.ExpectContinue = false;
-        // Never follow redirects with a signed or sensitive AS4 payload.
-        // HttpClient handlers must have AllowAutoRedirect=false configured by the caller.
+        // Use CreateClient() for redirect-safe defaults. An externally supplied
+        // HttpClient must also disable automatic redirects at handler level.
         var response = await client.SendAsync(request,
             HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
         if ((int)response.StatusCode is >= 300 and < 400)
