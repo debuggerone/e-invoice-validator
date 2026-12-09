@@ -38,7 +38,7 @@ internal static class En16931Candidates
     Console.WriteLine($"{(matched is null ? "UNASSESSED" : matched.Value ? "PASS" : "FAIL")} {folder}/{file}: valid={actual.IsValid} complete={actual.Complete}");
     foreach(var issue in actual.Issues) Console.WriteLine($"  {issue.Stage}: {issue.Severity}: {issue.Rule} {issue.Message}");
    }
-   foreach(var corpus in new[]{"vefa-adapted","rule-direct"})
+   foreach(var corpus in new[]{"vefa-adapted","rule-direct","rule-complex"})
    {
    var adaptedRoot=Path.Combine("tests","Conformance","generated",folder,corpus);
    var adaptedManifest=Path.Combine(adaptedRoot,"manifest.json");

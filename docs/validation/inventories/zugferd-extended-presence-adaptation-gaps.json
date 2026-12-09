@@ -1,0 +1,6599 @@
+{
+  "profile": "zugferd-extended",
+  "sourceInventory": "docs/validation/inventories/zugferd-extended-2.5.2.json",
+  "rules": [
+    {
+      "id": "BR-01",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-02",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-03",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-04",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-05",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-06",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-07",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-08",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-09",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-10",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-11",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-12",
+      "status": "pair_materialized_unverified",
+      "sourceContext_sha256": "2e5cb7b19fea5905d9149df7acd289785c948e0b636d3806b999ca404e5ac21a",
+      "presenceChild_sha256": "29f8c24a0f428c157478e41b100518687cadedfbd5d242846d4f399f420ca81c"
+    },
+    {
+      "id": "BR-13",
+      "status": "pair_materialized_unverified",
+      "sourceContext_sha256": "2e5cb7b19fea5905d9149df7acd289785c948e0b636d3806b999ca404e5ac21a",
+      "presenceChild_sha256": "9d72cee5f92e4510f056902c97192f6e4df29b8ec73f1b57572a919c5734a71e"
+    },
+    {
+      "id": "BR-14",
+      "status": "pair_materialized_unverified",
+      "sourceContext_sha256": "2e5cb7b19fea5905d9149df7acd289785c948e0b636d3806b999ca404e5ac21a",
+      "presenceChild_sha256": "70ca15b6ce14f6bcd81d9d8d98b00a341aed66dc458a98ce8be0dc3597a689c5"
+    },
+    {
+      "id": "BR-15",
+      "status": "pair_materialized_unverified",
+      "sourceContext_sha256": "2e5cb7b19fea5905d9149df7acd289785c948e0b636d3806b999ca404e5ac21a",
+      "presenceChild_sha256": "05bc46a7e43dbcb4b38102b2f35de2050bb15f2fa9ea6ee6a3a0f30f4137572a"
+    },
+    {
+      "id": "BR-16",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-17",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-18",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-19",
+      "status": "not_materialized",
+      "reasons": [
+        "seed has 0 matching rule-context nodes"
+      ]
+    },
+    {
+      "id": "BR-20",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-21",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-25",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-29",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-30",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-31",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-32",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-33",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-36",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-37",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-41",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-42",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-43",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-45",
+      "status": "pair_materialized_unverified",
+      "sourceContext_sha256": "ebbb0d46d87e69ea4e6909c5f727518c7278bf39ed5f6ceb6b5ef7ae8d8f39ab",
+      "presenceChild_sha256": "155cb4ca0ba459b9ae4e86608515fc78e54058e19616cdb3b902576fd721549c"
+    },
+    {
+      "id": "BR-46",
+      "status": "pair_materialized_unverified",
+      "sourceContext_sha256": "ebbb0d46d87e69ea4e6909c5f727518c7278bf39ed5f6ceb6b5ef7ae8d8f39ab",
+      "presenceChild_sha256": "cc677b4288c4e8cd897149c6e4803ae60201348b8c6c1a28c24939bd629d6898"
+    },
+    {
+      "id": "BR-47",
+      "status": "pair_materialized_unverified",
+      "sourceContext_sha256": "ebbb0d46d87e69ea4e6909c5f727518c7278bf39ed5f6ceb6b5ef7ae8d8f39ab",
+      "presenceChild_sha256": "99d6f460c7ce52cdd0de376aaf3911b18fbdb24fc49fbbcc6a82639aa312c582"
+    },
+    {
+      "id": "BR-48",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-49",
+      "status": "not_materialized",
+      "reasons": [
+        "seed has 0 matching rule-context nodes"
+      ]
+    },
+    {
+      "id": "BR-50",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-51",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-52",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-53",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-55",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-56",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-57",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-61",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-62",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-63",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-64",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-65",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-AE-02",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-AE-03",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-AE-04",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-AE-05",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-AE-06",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-AE-07",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-AE-09",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-AE-10",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-AF-02",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-AF-03",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-AF-04",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-AF-05",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-AF-06",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-AF-07",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-AF-09",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-AG-02",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-AG-03",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-AG-04",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-AG-05",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-AG-06",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-AG-07",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-AG-09",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-B-01",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-B-02",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-CO-03",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-CO-05",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-CO-07",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-CO-09",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-CO-14",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-CO-18",
+      "status": "pair_materialized_unverified",
+      "sourceContext_sha256": "9e0d04942bd3ed5eabbfea5da55b49fceb278b1fde016aec452392b3c39f0499",
+      "presenceChild_sha256": "bde0a2ddaa24f0ca57e987ae940769dcbecdd7f568e38b6e477a86d0d84d1de7"
+    },
+    {
+      "id": "BR-CO-19",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-CO-20",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-CO-21",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-CO-23",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-CO-25",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-CO-26",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-DEC-01",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-DEC-02",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-DEC-05",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-DEC-06",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-DEC-09",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-DEC-10",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-DEC-11",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-DEC-12",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-DEC-13",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-DEC-14",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-DEC-15",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-DEC-16",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-DEC-17",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-DEC-18",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-DEC-19",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-DEC-20",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-DEC-23",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-DEC-24",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-DEC-25",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-DEC-27",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-DEC-28",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-E-02",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-E-03",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-E-04",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-E-05",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-E-06",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-E-07",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-E-09",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-E-10",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-01",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-02",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-03",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-04",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-06",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-08",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-11",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-12",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-AE-01",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-AE-08b",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-AE-08ini",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-AE-08rev",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-AF-01",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-AF-08b",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-AF-08ini",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-AF-08rev",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-AG-01",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-AG-08b",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-AG-08ini",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-AG-08rev",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-BR-22",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-BR-23",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-BR-24",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-BR-26",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-BR-38",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-BR-44",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-BR-54-1",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-BR-54-2",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-CII-DT-097a",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-CO-04",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-CO-10",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-CO-11",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-CO-12",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-CO-13",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-CO-15",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-CO-16",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-E-01",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-E-08b",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-E-08ini",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-E-08rev",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-G-01",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-G-08b",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-G-08ini",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-G-08rev",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-IC-01",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-IC-08b",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-IC-08ini",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-IC-08rev",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-O-01",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-O-08b",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-O-08ini",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-O-08rev",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-S-01",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-S-08ini",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-S-08rev",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-S-09b",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-S08b",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-Z-01",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-Z-08b",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-Z-08ini",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-FXEXT-Z-08rev",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-G-02",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-G-03",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-G-04",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-G-05",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-G-06",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-G-07",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-G-09",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-G-10",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-IC-02",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-IC-03",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-IC-04",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-IC-05",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-IC-06",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-IC-07",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-IC-09",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-IC-10",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-IC-11",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-IC-12",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-O-05",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-O-06",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-O-07",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-O-09",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-O-10",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-S-02",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-S-03",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-S-04",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-S-05",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-S-06",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-S-07",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-Z-02",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-Z-03",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-Z-04",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-Z-05",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-Z-06",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-Z-07",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "BR-Z-09",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "CII-DT-097",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "CII-SR-463",
+      "status": "not_materialized",
+      "reasons": [
+        "seed has 0 matching rule-context nodes"
+      ]
+    },
+    {
+      "id": "CII-SR-464",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "CII-SR-465",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "CII-SR-466",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "CII-SR-467",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "CII-SR-468",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "CII-SR-469",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "CII-SR-471",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "CII-SR-472",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "CII-SR-473",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "CII-SR-475",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "CII-SR-476",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000019",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000020",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000021",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000024",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000025",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000027",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000028",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000029",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000030",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000032",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000033",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000034",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000035",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000037",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000038",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000039",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000041",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000042",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000043",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000044",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000161",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000163",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000165",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000166",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000167",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000168",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000169",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000171",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000172",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000173",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000176",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000177",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000178",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000183",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000184",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000185",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000187",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000188",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000189",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000190",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000191",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000192",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000193",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000194",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000195",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000265",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000266",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000267",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000270",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000273",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000277",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000283",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000284",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000285",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000286",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000289",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000290",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000291",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000292",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000296",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000315",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000316",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000317",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000319",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000320",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000321",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000322",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000323",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000324",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000325",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000326",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000327",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000328",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000329",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000330",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000331",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000332",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000333",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000334",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000335",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000336",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000337",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000338",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000340",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000341",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000342",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000343",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000344",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000346",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000382",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000383",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000384",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000385",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000386",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000387",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000388",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000389",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000390",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000406",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000407",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000409",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000411",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000412",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000413",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000415",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000419",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000420",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000422",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000425",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000426",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000428",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000430",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000431",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000432",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000433",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000434",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000436",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000437",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000439",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000440",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000442",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000445",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000446",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000448",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000450",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000451",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000453",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000455",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000456",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000458",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000460",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000462",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000465",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000467",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000469",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000470",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000473",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000474",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000477",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000478",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000479",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000480",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000481",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000484",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000488",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000530",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000531",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000532",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000539",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000541",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000543",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000544",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000546",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000547",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000550",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000551",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000557",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000558",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000560",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000561",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000563",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000564",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000566",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000572",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000575",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000577",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000578",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000584",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000590",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000608",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000615",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000616",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000625",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000627",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000630",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000631",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000632",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000633",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000634",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000635",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000636",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000637",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000638",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000639",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000640",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000641",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000642",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000643",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000644",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000645",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000646",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000647",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000648",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000649",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000650",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000651",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000652",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000653",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000654",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000655",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000656",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000657",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000658",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000659",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000660",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000661",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000662",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000663",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000664",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000665",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000666",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000667",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000668",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000669",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000670",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000671",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000672",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000673",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000674",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000675",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000676",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000677",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000678",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000679",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000680",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000681",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000682",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000683",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000684",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000685",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000686",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000687",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000688",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000689",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000690",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000691",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000692",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000693",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000694",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000695",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000696",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000697",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000698",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000699",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000700",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000701",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000702",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000703",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000704",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000705",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000706",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000707",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000708",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000709",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000710",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000711",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000712",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000713",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000714",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000715",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000716",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000717",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000718",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000719",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000720",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000721",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000722",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000723",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000724",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000725",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000726",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000727",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000728",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000729",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000730",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000731",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000732",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000733",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000734",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000735",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000736",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000737",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000738",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000739",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000740",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000741",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000742",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000743",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000744",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000745",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000746",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000747",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000748",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000749",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000750",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000751",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000752",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000753",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000754",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000755",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000756",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000757",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000758",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000759",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000760",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000761",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000762",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000763",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000764",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000765",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000766",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000767",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000768",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000769",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000770",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000771",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000772",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000773",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000774",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000775",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000776",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000777",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000778",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000779",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000780",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000781",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000782",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000783",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000784",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000785",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000786",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000787",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000788",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000789",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000790",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000791",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000792",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000793",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000794",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000795",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000796",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000797",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000798",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000799",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000800",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000801",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000802",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000803",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000804",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000805",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000806",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000807",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000808",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000809",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000810",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000811",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000812",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000813",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000814",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000815",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000816",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000817",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000818",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000819",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000820",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000821",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000822",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000823",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000824",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000825",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000826",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000827",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000828",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000829",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000830",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000831",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000832",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000833",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000834",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000835",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000836",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000837",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000838",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000839",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000840",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000841",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000842",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000843",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000844",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000845",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000846",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000847",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000848",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000849",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000850",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000851",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000852",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000853",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000854",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000855",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000856",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000857",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000858",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000859",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000860",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000861",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000862",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000863",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000864",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000865",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000866",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000867",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000868",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000869",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000870",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000871",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000872",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000873",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000874",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000875",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000876",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000877",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000878",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000879",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000880",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000881",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000882",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000883",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000884",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000885",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000886",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000887",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000888",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000889",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000890",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000891",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000892",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000893",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000894",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000895",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000896",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000897",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000898",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000899",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000900",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000901",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000902",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000903",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000904",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000905",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000906",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000907",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000908",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000909",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000910",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000911",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000912",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000913",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000914",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000915",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000916",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000917",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000918",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000919",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000920",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000921",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000922",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000923",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000924",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000925",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000926",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000927",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000928",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000929",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000930",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000931",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000932",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000933",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000934",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000935",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000936",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000937",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000938",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000939",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000940",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000941",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000942",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000943",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000944",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000945",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000946",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000947",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000948",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000949",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000950",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000951",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000952",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000953",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000954",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000955",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000956",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000957",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000958",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000959",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000960",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000961",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000962",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000963",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000964",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000965",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000966",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000967",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000968",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000969",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000970",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000971",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000972",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000973",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000974",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000975",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000976",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000977",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000978",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000979",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000980",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000981",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000982",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000983",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000984",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000985",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000986",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000987",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000988",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000989",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000990",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000991",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000992",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000993",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000994",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000995",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000996",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000997",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000998",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000999",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001000",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001001",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001002",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001003",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001004",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001005",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001006",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001007",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001008",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001009",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001010",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001011",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001012",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001013",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001014",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001015",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001016",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001017",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001018",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001019",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001020",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001021",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001022",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001023",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001024",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001025",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001026",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001027",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001028",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001029",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001030",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001031",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001032",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001033",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001034",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001035",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001036",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001037",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001038",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001039",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001040",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001041",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001042",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001043",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001044",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001045",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001046",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001047",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001048",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001049",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001050",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001051",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001052",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001053",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001054",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001055",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001056",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001057",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001058",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001059",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001060",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001061",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001062",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001063",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001064",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001065",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001066",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001067",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001068",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001069",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001070",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001071",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001072",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001073",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001074",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001075",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001076",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001077",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001078",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001079",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001080",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001081",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001082",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001083",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001084",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001085",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001086",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001087",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001088",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001089",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001090",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001091",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001092",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001093",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001094",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001095",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001096",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001097",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001098",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001099",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001100",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001101",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001102",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001103",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001104",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001105",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001106",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001107",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001108",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001109",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001110",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001111",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001112",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001113",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001114",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001115",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001116",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001117",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001118",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001119",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001120",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001121",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001122",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001123",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001124",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001125",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001126",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001127",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001128",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001129",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001130",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001131",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001132",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001133",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001134",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001135",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001136",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001137",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001138",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001139",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001140",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001141",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001142",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001143",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001144",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001145",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001146",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001147",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001148",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001149",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001150",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001151",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001152",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001153",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001154",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001155",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001156",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001157",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001158",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001159",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001160",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001161",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001162",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001163",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001164",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001165",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001166",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001167",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001168",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001169",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001170",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001171",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001172",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "FX-SCH-A-001173",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    },
+    {
+      "id": "PEPPOL-EN16931-R008",
+      "status": "not_materialized",
+      "reasons": [
+        "assertion is not a simple relative element-presence predicate"
+      ]
+    }
+  ]
+}

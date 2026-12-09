@@ -74,12 +74,13 @@ internal static class ZugferdCases
     Console.WriteLine($"{(matched ? "PASS" : "FAIL")} candidate {folder}/{file}: valid={actual.IsValid} complete={actual.Complete}");
     foreach(var issue in actual.Issues) Console.WriteLine($"  {issue.Stage}: {issue.Severity}: {issue.Rule} {issue.Message}");
    }
-   var presenceRoot=Path.Combine(root,"rule-presence");
-   var presenceManifest=Path.Combine(presenceRoot,"manifest.json");
    if(folder!="zugferd-minimum")
+   foreach(var corpus in new[]{"rule-presence","rule-complex"})
    {
+    var presenceRoot=Path.Combine(root,corpus);
+    var presenceManifest=Path.Combine(presenceRoot,"manifest.json");
     using var presence=JsonDocument.Parse(File.ReadAllText(presenceManifest));
-    if(presence.RootElement.GetProperty("profile").GetString()!=folder || presence.RootElement.GetProperty("version").GetString()!="2.5.2") throw new InvalidDataException("Invalid presence corpus: "+folder);
+    if(presence.RootElement.GetProperty("profile").GetString()!=folder || (presence.RootElement.TryGetProperty("version",out var corpusVersion) && corpusVersion.GetString()!="2.5.2")) throw new InvalidDataException("Invalid presence corpus: "+folder);
     foreach(var item in presence.RootElement.GetProperty("cases").EnumerateArray())
     {
      var file=item.GetProperty("path").GetString() ?? throw new InvalidDataException("Missing presence fixture path");
@@ -99,8 +100,8 @@ internal static class ZugferdCases
      var found=actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule);
      var matched=correctProfile && !executionFailed && (outcome=="success" ? !found : actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule && i.Severity==expectedSeverity));
      if(!matched) candidateFailures++;
-     results.Add(new { profile=folder, fixture="rule-presence/"+file, sha256=hash, expectedRule, expectedRuleOutcome=outcome, expectedSeverity, actualValid=actual.IsValid, actualComplete=actual.Complete, matched, issues=actual.Issues });
-     Console.WriteLine($"{(matched ? "PASS" : "FAIL")} {folder}/rule-presence/{file}: rule={expectedRule} outcome={outcome} complete={actual.Complete}");
+     results.Add(new { profile=folder, fixture=corpus+"/"+file, sha256=hash, expectedRule, expectedRuleOutcome=outcome, expectedSeverity, actualValid=actual.IsValid, actualComplete=actual.Complete, matched, issues=actual.Issues });
+     Console.WriteLine($"{(matched ? "PASS" : "FAIL")} {folder}/{corpus}/{file}: rule={expectedRule} outcome={outcome} complete={actual.Complete}");
     }
    }
   }

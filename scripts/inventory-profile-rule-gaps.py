@@ -3,6 +3,7 @@
 
 This records metadata only: it does not execute rules or validate XML documents.
 """
+from inventory_metadata import publish, load, compact
 import collections, json
 from pathlib import Path
 
@@ -23,7 +24,7 @@ profiles=[
  (32,'xrechnung-cii','xrechnung-cii-2026-08-31.json'),
 ]
 for issue,profile,source_name in profiles:
- source=json.loads((inv/source_name).read_text())
+ source=load(inv/source_name)
  manifest_path=(root/'tests/fixtures/en16931-cii/manifest.json' if issue==29 else root/'tests/Conformance/generated'/profile/'manifest.json')
  manifest=json.loads(manifest_path.read_text())
  cases=manifest.get('cases',manifest.get('fixtures',[])); targeted=collections.defaultdict(list); unassigned=[]; baselines=[]
@@ -44,9 +45,30 @@ for issue,profile,source_name in profiles:
    path=extra.parent/case['path']
    entry={'path':str(path),'declared_sha256':case['sha256'],'file_present':path.is_file(),'expected_valid':case['expectedRuleOutcome']=='success','expected_severity':case.get('expectedSeverity'),'verified':False,'qualification':'Rule-specific expectation only; overall document validity is unknown. Adapted from VEFA, not a byte-copy.','upstream_source':case['upstreamSourcePath'],'upstream_test_ordinal':case['upstreamTestOrdinal']}
    targeted[case['expectedRule']].append(entry)
+ presence=root/'tests/Conformance/generated'/profile/'rule-presence'/'manifest.json'
+ if presence.exists():
+  for case in json.loads(presence.read_text())['cases']:
+   path=presence.parent/case['path']
+   entry={'path':str(path),'declared_sha256':case['sha256'],'file_present':path.is_file(),'expected_valid':case['expectedRuleOutcome']=='success','expected_severity':case.get('expectedSeverity'),'verified':False,'qualification':'Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.','source_xsl_sha256':case['sourceXslSha256']}
+   targeted[case['expectedRule']].append(entry)
+ for corpus in ('rule-direct','rule-complex','codelist-static'):
+  direct=root/'tests/Conformance/generated'/profile/corpus/'manifest.json'
+  if direct.exists():
+   for case in json.loads(direct.read_text())['cases']:
+    path=direct.parent/case['path']
+    entry={'path':str(path),'declared_sha256':case['sha256'],'file_present':path.is_file(),'expected_valid':case['expectedRuleOutcome']=='success','expected_severity':case.get('expectedSeverity'),'verified':False,'qualification':'Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.','source_sha256':case.get('sourceSha256') or case.get('sourceRuntimeSha256') or case.get('sourceRuleSha256')}
+    targeted[case['expectedRule']].append(entry)
  grouped=collections.defaultdict(list)
  reports=[]
- for a in source['assertions']:
+ source_assertions=list(source['assertions'])
+ if issue in (27,28,29):
+  release=inv/f'{profile}-source-runtime-1.3.17.json'
+  if release.exists():
+   runtime=load(release);known={a['id'] for a in source_assertions}
+   for a in runtime['rule_ids']:
+    if a['id'] and a['id'] not in known:
+     source_assertions.append({'id':a['id'],'kind':'assert','severity':a['runtime'][0]['severity'] if a['runtime'] else None,'template_match':None,'source_asset':str(release),'constant_true':False})
+ for a in source_assertions:
   if a.get('id'):grouped[a['id']].append(a)
   else:reports.append({k:a.get(k) for k in ('kind','template_match','template_mode')})
  result=[]
@@ -91,4 +113,4 @@ for issue,profile,source_name in profiles:
   if fragments:work.append('Assess whether the upstream VEFA rule snippets can be adapted into full profile XML cases; their declarations are not observed outcomes.')
   result.append({'id':id,'source_occurrences':len(occurrences),'contexts':contexts,'source_severities':sorted({a.get('severity') or 'unspecified' for a in occurrences}),'applicability':applicability,'reachability':reach,'local_full_positive':pos,'local_full_negative':neg,'unverified_other_local_targets':[c for c in static if c not in pos and c not in neg],'upstream_rule_fragments':fragments,'local_pair_status':'both_declared_unverified' if pos and neg else 'positive_missing' if neg else 'negative_missing' if pos else 'positive_and_negative_missing','needed_work':work})
  doc={'schema_version':1,'issue':issue,'profile':profile,'source_inventory':str(inv/source_name),'fixture_manifest':str(manifest_path),'method':'Declared target IDs are taken only from the manifest, not inferred from filenames. Presence and target declarations do not establish valid full documents, applicability, reachability, observed outcomes or coverage. An untargeted positive baseline is not assigned to every rule. VEFA expectations are separately identified rule fragments.','unassigned_local_fixtures':unassigned,'unassigned_positive_baselines':baselines,'unmapped_local_rule_targets':[{'id':k,'fixtures':v} for k,v in sorted(targeted.items()) if k not in grouped],'idless_source_reports':reports,'rules':result}
- (inv/f'{profile}-rule-gaps.json').write_text(json.dumps(doc,indent=2,ensure_ascii=False)+'\n')
+ publish(inv/f'{profile}-rule-gaps.json',doc)

@@ -1,0 +1,35 @@
+{
+  "profile": "zugferd-extended",
+  "rules": [
+    {
+      "id": "BR-FXEXT-CO-10",
+      "status": "pair_materialized_unverified",
+      "source_semantic_case": "BR-CO-10"
+    },
+    {
+      "id": "BR-FXEXT-CO-15",
+      "status": "pair_materialized_unverified",
+      "source_semantic_case": "BR-CO-15"
+    },
+    {
+      "id": "BR-FXEXT-CO-16",
+      "status": "pair_materialized_unverified",
+      "source_semantic_case": "BR-CO-16"
+    },
+    {
+      "id": "BR-CO-17",
+      "status": "not_materialized",
+      "reason": "target ID not emitted by this profile runtime"
+    },
+    {
+      "id": "BR-S-08",
+      "status": "not_materialized",
+      "reason": "target ID not emitted by this profile runtime"
+    },
+    {
+      "id": "BR-FXEXT-S-09b",
+      "status": "pair_materialized_unverified",
+      "source_semantic_case": "BR-S-09"
+    }
+  ]
+}

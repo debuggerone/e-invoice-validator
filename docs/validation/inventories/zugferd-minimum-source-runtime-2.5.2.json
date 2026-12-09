@@ -1,0 +1,1166 @@
+{
+  "profile": "minimum",
+  "archive_sha256": "4d35c28b486de495b9db58581b1e5b5e38eeaf83b409e813bd8fe1ace7f7d72e",
+  "license": "Apache-2.0 for FeRD technical schema and Schematron; other package contents may have different rights",
+  "source_asset": {
+    "path": "Schema/0_Factur-X_1.09.2_MINIMUM/FACTUR-X_MINIMUM.sch",
+    "sha256": "c570a628498e0b633a3dd66dd745653a8a2bc66fc6ee346b1971b9dc2d5f6778"
+  },
+  "runtime_asset": {
+    "key": "MINIMUM-4",
+    "path": "MINIMUM/_XSLT_MINIMUM/FACTUR-X_MINIMUM.xslt",
+    "sha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+    "official_source": "https://www.ferd-net.de/publikationen-produkte/publikationen/detailseite/zugferd-252-deutsch",
+    "mirror_path": "Schema/factur-x-1.09.2/0_Factur-X_1.09.2_MINIMUM/_XSLT_MINIMUM/FACTUR-X_MINIMUM.xslt"
+  },
+  "source_named_codelist_variables": [
+    "codeValue1",
+    "codeValue2",
+    "codeValue3",
+    "codeValue4",
+    "codeValue5",
+    "codeValue6",
+    "codeValue7",
+    "codeValue8"
+  ],
+  "anonymous_svrl_nodes": 11,
+  "dynamic_ids": 0,
+  "rule_ids": [
+    {
+      "id": "BR-01",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "BR-02",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "BR-03",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "BR-04",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "BR-05",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "BR-06",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "BR-07",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "BR-08",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "BR-09",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "BR-13",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "BR-14",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "BR-15",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "BR-CO-09",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "BR-CO-26",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "BR-DEC-12",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "BR-DEC-13",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "BR-DEC-14",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "BR-DEC-18",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000019",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000020",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000021",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000022",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [
+            "codeValue3"
+          ],
+          "code_list_ids": [
+            "3"
+          ],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000023",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [
+            "codeValue2"
+          ],
+          "code_list_ids": [
+            "2"
+          ],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000024",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000025",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000026",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [
+            "codeValue1"
+          ],
+          "code_list_ids": [
+            "1"
+          ],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000027",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000028",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000029",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000030",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000031",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [
+            "codeValue4"
+          ],
+          "code_list_ids": [
+            "4"
+          ],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000032",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000033",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000034",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000035",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000036",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [
+            "codeValue5"
+          ],
+          "code_list_ids": [
+            "5"
+          ],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000037",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000038",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000039",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000040",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [
+            "codeValue6"
+          ],
+          "code_list_ids": [
+            "6"
+          ],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000041",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000042",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000043",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000044",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000045",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [
+            "codeValue7"
+          ],
+          "code_list_ids": [
+            "7"
+          ],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000192",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000406",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000407",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000408",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000409",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000410",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [
+            "codeValue4"
+          ],
+          "code_list_ids": [
+            "4"
+          ],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000411",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000412",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000413",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [],
+          "code_list_ids": [],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    },
+    {
+      "id": "FX-SCH-A-000414",
+      "source": [
+        {
+          "severity": null,
+          "constant_true": false,
+          "variables": [
+            "codeValue8"
+          ],
+          "code_list_ids": [
+            "8"
+          ],
+          "pattern": null
+        }
+      ],
+      "runtime": [
+        {
+          "severity": null,
+          "kind": "failed-assert",
+          "constant_true": false
+        }
+      ],
+      "status": "both"
+    }
+  ]
+}

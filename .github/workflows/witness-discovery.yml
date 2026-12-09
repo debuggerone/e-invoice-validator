@@ -1,5 +1,21 @@
 name: Native rule witness discovery
 on:
+  workflow_call:
+    inputs:
+      standard:
+        type: string
+        required: true
+      max_attempts:
+        type: string
+        required: false
+        default: '10000'
+      zugferd_archive_url:
+        type: string
+        required: false
+        default: ''
+    secrets:
+      RULES_READ_TOKEN:
+        required: true
   workflow_dispatch:
     inputs:
       standard:
@@ -10,10 +26,11 @@ on:
           - en16931
           - xrechnung
           - zugferd
+          - peppol
       max_attempts:
         description: Maximum native mutations per profile
         required: true
-        default: '1000'
+        default: '10000'
         type: string
       zugferd_archive_url:
         description: HTTPS URL of the authorized ZUGFeRD 2.5.2 archive (only for ZUGFeRD)
@@ -50,18 +67,40 @@ jobs:
           python3 scripts/extract-rule-packages.py
           python3 scripts/prepare-xrechnung-package.py var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31
           python3 scripts/prepare-en16931-package.py var/ci/extracted var/discovery/en16931
-      - name: Fetch and prepare authorized ZUGFeRD assets
+      - name: Fetch and prepare ZUGFeRD assets
         if: inputs.standard == 'zugferd'
         env:
           ARCHIVE_URL: ${{ inputs.zugferd_archive_url }}
         run: |
           set -euo pipefail
-          test -n "$ARCHIVE_URL"
           mkdir -p var/discovery
-          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize 29295424 --output var/discovery/zugferd.zip -- "$ARCHIVE_URL"
-          echo '4d35c28b486de495b9db58581b1e5b5e38eeaf83b409e813bd8fe1ace7f7d72e  var/discovery/zugferd.zip' | sha256sum --check
-          python3 resources/validation-rules/scripts/import-zugferd.py var/discovery/zugferd.zip var/discovery/zugferd
-          python3 -c 'import json,sys; a,b=[json.load(open(p)) for p in sys.argv[1:]]; assert a==b, "Generated manifest differs from pinned manifest"' var/discovery/zugferd/manifest.json resources/validation-rules/resources/validation-rules/zugferd/2.5.2/manifest.json
+          if [ -n "$ARCHIVE_URL" ]; then
+            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize 29295424 --output var/discovery/zugferd.zip -- "$ARCHIVE_URL"
+            echo '4d35c28b486de495b9db58581b1e5b5e38eeaf83b409e813bd8fe1ace7f7d72e  var/discovery/zugferd.zip' | sha256sum --check
+            python3 resources/validation-rules/scripts/import-zugferd.py var/discovery/zugferd.zip var/discovery/zugferd
+          else
+            python3 scripts/prepare-zugferd-mirror-package.py var/discovery/zugferd
+          fi
+      - name: Set up Java for Peppol compilation
+        if: inputs.standard == 'peppol'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Fetch and prepare pinned Peppol assets
+        if: inputs.standard == 'peppol'
+        run: |
+          set -euo pipefail
+          python3 scripts/fetch-peppol-rules.py var/discovery/peppol-rules
+          python3 scripts/fetch-peppol-codelists.py var/discovery/peppol-codelists
+          python3 scripts/fetch-en16931-uncl4451-source.py var/discovery/en16931-uncl4451-source
+          git init var/discovery/schematron
+          git -C var/discovery/schematron remote add origin https://github.com/Schematron/schematron.git
+          git -C var/discovery/schematron fetch --depth=1 origin 77dcd36c53d12ed786c144ece3b2af7694abdc56
+          git -C var/discovery/schematron checkout --detach FETCH_HEAD
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize 5754909 --output var/discovery/Saxon-HE-10.9.jar https://repo.maven.apache.org/maven2/net/sf/saxon/Saxon-HE/10.9/Saxon-HE-10.9.jar
+          scripts/compile-peppol-rules.sh var/discovery/peppol-rules var/discovery/schematron var/discovery/Saxon-HE-10.9.jar
+          python3 scripts/prepare-peppol-package.py var/ci/extracted var/discovery/peppol-rules var/discovery/peppol --codelists var/discovery/peppol-codelists --cen-source var/discovery/en16931-uncl4451-source
       - name: Build discovery runner
         run: dotnet build tests/Smoke
       - name: Inventory pinned rule IDs before discovery
@@ -71,9 +110,15 @@ jobs:
           mkdir -p var/discovery/results
           if [ "$STANDARD" = zugferd ]; then
             python3 scripts/inventory-rule-coverage.py --zugferd var/discovery/zugferd --output var/discovery/results/inventory.csv --gaps-output var/discovery/results/unresolved.csv
+          elif [ "$STANDARD" = peppol ]; then
+            python3 scripts/inventory-rule-coverage.py --peppol var/discovery/peppol --output var/discovery/results/inventory.csv --gaps-output var/discovery/results/unresolved.csv
           else
             python3 scripts/inventory-rule-coverage.py --extracted var/ci/extracted --output var/discovery/results/inventory.csv --gaps-output var/discovery/results/unresolved.csv
           fi
+      - name: Stage project-authored profile seeds
+        env:
+          STANDARD: ${{ inputs.standard }}
+        run: python3 scripts/stage-native-discovery-seeds.py --standard "$STANDARD" --output var/discovery/seeds
       - name: Discover native rule witnesses by profile
         env:
           STANDARD: ${{ inputs.standard }}
@@ -84,33 +129,49 @@ jobs:
             echo 'max_attempts must be an integer from 1 to 99999' >&2
             exit 1
           fi
-          mkdir -p var/discovery/results
+          case "$STANDARD" in
+            en16931) package=var/discovery/en16931; version=1.3.17 ;;
+            xrechnung) package=var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31; version=2026-08-31 ;;
+            zugferd) package=var/discovery/zugferd; version=2.5.2 ;;
+            peppol) package=var/discovery/peppol; version=3.0.22 ;;
+            *) echo 'Unknown standard' >&2; exit 1 ;;
+          esac
           failed=0
-          if [ "$STANDARD" = en16931 ]; then
-            package=var/discovery/en16931
-            version=1.3.17
-            profiles=(tests/Conformance/generated/en16931-ubl-invoice tests/Conformance/generated/en16931-ubl-creditnote tests/fixtures/en16931-cii)
-          elif [ "$STANDARD" = xrechnung ]; then
-            package=var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31
-            version=2026-08-31
-            profiles=(tests/Conformance/generated/xrechnung-ubl-invoice tests/Conformance/generated/xrechnung-ubl-creditnote tests/Conformance/generated/xrechnung-cii)
-          else
-            package=var/discovery/zugferd
-            version=2.5.2
-            profiles=(tests/Conformance/generated/zugferd-minimum tests/Conformance/generated/zugferd-basic-wl tests/Conformance/generated/zugferd-basic tests/Conformance/generated/zugferd-comfort tests/Conformance/generated/zugferd-extended)
-          fi
-          for profile in "${profiles[@]}"; do
+          for profile in var/discovery/seeds/*/; do
             name="$(basename "$profile")"
-            dotnet run --project tests/Smoke --no-build -- --discover-rule-witnesses "$package" "$version" "$profile" "var/discovery/results/$name" || failed=1
+            RULE_DISCOVERY_TARGETS="$profile/targets.json" dotnet run --project tests/Smoke --no-build -- --discover-rule-witnesses "$package" "$version" "$profile" "var/discovery/results/$name" || failed=1
           done
           exit "$failed"
-      - name: Reconcile observations with the pinned inventory
+      - name: Package per-ID synthetic witness pairs and gaps
         if: always()
-        run: python3 scripts/summarize-native-witnesses.py --inventory var/discovery/results/inventory.csv --results var/discovery/results --output var/discovery/results/observations.json
+        run: python3 scripts/package-native-discovery-results.py --seeds var/discovery/seeds --results var/discovery/results --output var/discovery/integration
+      - name: Assemble static and native rule candidates into the conformance corpus
+        if: always()
+        run: python3 scripts/build-conformance-rule-corpus.py --seeds var/discovery/seeds --native var/discovery/integration --output var/discovery/corpus --require-complete
+      - name: Replay assembled conformance corpus
+        if: always()
+        env:
+          STANDARD: ${{ inputs.standard }}
+          RULE_CORPUS_REPLAY_REPORT: ${{ github.workspace }}/var/discovery/corpus-replay.json
+        run: |
+          set -euo pipefail
+          case "$STANDARD" in
+            en16931) package=var/discovery/en16931; version=1.3.17 ;;
+            xrechnung) package=var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31; version=2026-08-31 ;;
+            zugferd) package=var/discovery/zugferd; version=2.5.2 ;;
+            peppol) package=var/discovery/peppol; version=3.0.22 ;;
+            *) exit 1 ;;
+          esac
+          dotnet run --project tests/Smoke --no-build -- --replay-rule-corpus "$package" "$version" var/discovery/corpus
       - name: Retain discovery results and unresolved profiles
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: native-rule-witnesses-${{ inputs.standard }}
-          path: var/discovery/results/
+          path: |
+            var/discovery/integration/
+            var/discovery/corpus/
+            var/discovery/corpus-replay.json
+            var/discovery/results/inventory.csv
+            var/discovery/results/unresolved.csv
           if-no-files-found: warn

@@ -21,7 +21,11 @@ internal static class Integration
         var veraWork = Path.Combine(privateRoot, "verapdf");
         var embedding = new QpdfHybridWriter(qpdf, qpdfWork);
         var output = embedding.Embed(template, invoice, profile, limits);
-        var reader = new HybridInvoiceReader(new QpdfHybridBackend(qpdf, qpdfWork), new VeraPdfValidator(veraPdf, veraWork));
+        var level = (Environment.GetEnvironmentVariable("EINVOICE_HYBRID_PDFA_LEVEL") ?? "3b") switch
+        { "3a" => PdfA3Level.A, "3b" => PdfA3Level.B, "3u" => PdfA3Level.U, _ => throw new ArgumentException("Unsupported PDF/A level.") };
+        var jurisdiction = (Environment.GetEnvironmentVariable("EINVOICE_HYBRID_JURISDICTION") ?? "factur-x") switch
+        { "factur-x" => HybridInvoiceJurisdiction.FacturX, "germany" => HybridInvoiceJurisdiction.Germany, _ => throw new ArgumentException("Unsupported jurisdiction.") };
+        var reader = new HybridInvoiceReader(new QpdfHybridBackend(qpdf, qpdfWork), new VeraPdfValidator(veraPdf, veraWork, level: level), limits, jurisdiction);
         var extracted = reader.Read(output);
         if (!extracted.Succeeded || extracted.Xml is null || !invoice.AsSpan().SequenceEqual(extracted.Xml))
             throw new InvalidDataException("Hybrid writer/reader or PDF/A validation failed: " + string.Join("; ", extracted.Issues.Select(i => i.Message)));

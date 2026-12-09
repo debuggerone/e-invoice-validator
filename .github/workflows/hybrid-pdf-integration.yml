@@ -11,6 +11,8 @@ on:
       template_url: { description: 'HTTPS URL of the PDF/A-3 template with Factur-X XMP extension placeholders', required: false, type: string }
       template_sha256: { description: 'SHA-256 of that template or licensed hybrid sample', required: false, type: string }
       template_is_hybrid: { description: 'Derive the template from a licensed hybrid sample', required: false, default: false, type: boolean }
+      pdfa_level: { description: 'PDF/A-3 level: 3a, 3b or 3u', required: false, default: '3b', type: string }
+      jurisdiction: { description: 'Hybrid association rules: factur-x or germany', required: false, default: 'factur-x', type: string }
   workflow_call:
     inputs:
       bundle_url: { required: false, type: string }
@@ -22,6 +24,8 @@ on:
       template_url: { required: false, type: string }
       template_sha256: { required: false, type: string }
       template_is_hybrid: { required: false, default: false, type: boolean }
+      pdfa_level: { required: false, default: '3b', type: string }
+      jurisdiction: { required: false, default: 'factur-x', type: string }
 permissions:
   contents: read
 jobs:
@@ -44,6 +48,8 @@ jobs:
       TEMPLATE_URL: ${{ inputs.template_url }}
       TEMPLATE_HASH: ${{ inputs.template_sha256 }}
       TEMPLATE_IS_HYBRID: ${{ inputs.template_is_hybrid }}
+      EINVOICE_HYBRID_PDFA_LEVEL: ${{ inputs.pdfa_level || '3b' }}
+      EINVOICE_HYBRID_JURISDICTION: ${{ inputs.jurisdiction || 'factur-x' }}
     steps:
       - uses: actions/checkout@v4
       - name: Prepare project-local runtime
@@ -90,6 +96,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          [[ "$EINVOICE_HYBRID_PDFA_LEVEL" =~ ^3[abu]$ && "$EINVOICE_HYBRID_JURISDICTION" =~ ^(factur-x|germany)$ ]]
+          if [[ -z "$BUNDLE_URL" && "$EINVOICE_HYBRID_PDFA_LEVEL" != 3b ]]; then
+            echo 'PDF/A-3a and 3u require a custom bundle with a matching template' >&2
+            exit 1
+          fi
           export JAVA_HOME="$GITHUB_WORKSPACE/var/dependencies/hybrid/jre"
           export PATH="$JAVA_HOME/bin:$PATH"
           export _JAVA_OPTIONS='-Xmx512m'

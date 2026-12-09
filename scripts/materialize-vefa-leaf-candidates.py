@@ -3,6 +3,7 @@
 
 Data extraction only; does not execute schemas, rules, a build or a test.
 """
+from inventory_metadata import publish, load, compact
 import collections,copy,hashlib,json,zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -73,4 +74,4 @@ with zipfile.ZipFile('var/upstream/cen/source.zip') as archive:
    if c['expectedRuleOutcome']=='error' and c.get('expectedSeverity')=='fatal':c['expectedSeverity']='error'
   manifest['cases']=cases;manifest_path.write_text(json.dumps(manifest,indent=2)+'\n')
   report={'profile':profile,'source_commit':'d0dea7300c2ad60d50af4a4f31e122fdbf7c0ed3','policy':'Project only unique matching element paths with the same fragment structure for both declared outcomes; all other source cases remain explicit. Source declarations and generated full documents are unverified.','cases':records}
-  Path('docs/validation/inventories',profile+'-vefa-adaptation-gaps.json').write_text(json.dumps(report,indent=2)+'\n')
+  publish(Path('docs/validation/inventories',profile+'-vefa-adaptation-gaps.json'),report)

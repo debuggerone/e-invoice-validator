@@ -1,0 +1,35 @@
+{
+  "profile": "xrechnung-ubl-creditnote",
+  "rules": [
+    {
+      "id": "BR-CO-10",
+      "status": "pair_materialized_unverified",
+      "source_semantic_case": "BR-CO-10"
+    },
+    {
+      "id": "BR-CO-15",
+      "status": "pair_materialized_unverified",
+      "source_semantic_case": "BR-CO-15"
+    },
+    {
+      "id": "BR-CO-16",
+      "status": "pair_materialized_unverified",
+      "source_semantic_case": "BR-CO-16"
+    },
+    {
+      "id": "BR-CO-17",
+      "status": "pair_materialized_unverified",
+      "source_semantic_case": "BR-CO-17"
+    },
+    {
+      "id": "BR-S-08",
+      "status": "pair_materialized_unverified",
+      "source_semantic_case": "BR-S-08"
+    },
+    {
+      "id": "BR-S-09",
+      "status": "pair_materialized_unverified",
+      "source_semantic_case": "BR-S-09"
+    }
+  ]
+}

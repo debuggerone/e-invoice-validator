@@ -25,6 +25,10 @@ def inventory(path):
                     ident = (child.text or "").strip()
         if ident and "{" not in ident and "}" not in ident:
             ids.add(ident)
+        elif el.tag in (SVRL+"successful-report", SCH+"report") and not any(child.get("name")=="id" for child in el.findall(XSL+"attribute")):
+            # Some official FeRD stylesheets emit informational reports without IDs.
+            # A dynamic ID is still unresolved and must not be silently discarded.
+            continue
         else:
             unresolved += 1
     if not ids or unresolved:
@@ -71,9 +75,12 @@ def main():
             add("EN16931","1.3.17",syntax,syntax,args.extracted/folder,f"xslt/EN16931-{syntax.upper()}-validation.xslt")
         package(args.extracted/"xrechnung-3.0.2-validator-configuration-2026-08-31","xrechnung")
     if args.peppol:
-        for syntax in ("UblInvoice","UblCreditNote"):
-            for rel in ("CEN-EN16931-UBL.sch","PEPPOL-EN16931-UBL.sch"):
-                add("peppol","38d693d71d28d813781323a6ca97324edcc4d239",syntax,syntax,args.peppol,rel)
+        if (args.peppol/"manifest.json").is_file():
+            package(args.peppol,"peppol")
+        else:
+            for syntax in ("UblInvoice","UblCreditNote"):
+                for rel in ("CEN-EN16931-UBL.sch","PEPPOL-EN16931-UBL.sch"):
+                    add("peppol","38d693d71d28d813781323a6ca97324edcc4d239",syntax,syntax,args.peppol,rel)
     if args.zugferd:
         package(args.zugferd,"zugferd")
     if args.evidence:

@@ -52,6 +52,15 @@ jobs:
           set -euo pipefail
           scripts/compile-peppol-rules.sh "$GITHUB_WORKSPACE/var/ci/peppol-rules" "$GITHUB_WORKSPACE/var/ci/schematron" "$GITHUB_WORKSPACE/var/ci/Saxon-HE-10.9.jar"
           sha256sum "$GITHUB_WORKSPACE/var/ci/peppol-rules/"*.xslt
+      - name: Reconcile pinned Peppol source and compiled rule IDs
+        run: python3 scripts/reconcile-peppol-compiled-ids.py --rules "$GITHUB_WORKSPACE/var/ci/peppol-rules" --output "$GITHUB_WORKSPACE/var/ci/peppol-rule-id-reconciliation.json"
+      - name: Retain Peppol rule ID reconciliation
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: peppol-rule-id-reconciliation
+          path: ${{ github.workspace }}/var/ci/peppol-rule-id-reconciliation.json
+          if-no-files-found: warn
       - run: python3 scripts/test-rule-extraction.py
       - run: python3 scripts/fetch-rule-packages.py
       - run: python3 scripts/extract-rule-packages.py
@@ -165,6 +174,23 @@ jobs:
         with:
           name: shared-peppol-fixtures
           path: ${{ github.workspace }}/var/ci/shared-peppol-fixtures.json
+          if-no-files-found: warn
+      - name: Compare all pinned Peppol code-list sources and rule literals
+        if: always()
+        run: python3 scripts/reconcile-all-peppol-codelists.py --rules "$GITHUB_WORKSPACE/var/ci/peppol-rules" --codelists "$GITHUB_WORKSPACE/var/ci/peppol-codelists" --output "$GITHUB_WORKSPACE/var/ci/peppol-all-codelists.json"
+      - name: Replay Peppol code-list candidate documents
+        if: always()
+        env:
+          PEPPOL_CODE_PARITY_REPORT: ${{ github.workspace }}/var/ci/peppol-code-parity.json
+        run: dotnet run --project tests/Smoke -- --peppol-code-parity "$GITHUB_WORKSPACE/var/ci/peppol-portable" "$GITHUB_WORKSPACE/var/ci/peppol-codelists"
+      - name: Retain Peppol code-list evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: peppol-all-codelist-evidence
+          path: |
+            ${{ github.workspace }}/var/ci/peppol-all-codelists.json
+            ${{ github.workspace }}/var/ci/peppol-code-parity.json
           if-no-files-found: warn
       - name: Reconcile pinned currency lists and rules
         if: always()

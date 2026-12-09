@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Capture FeRD profile metadata from independently obtained hash-matching assets."""
+from inventory_metadata import publish, load, compact
 import hashlib,json
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -34,4 +35,4 @@ for profile,issue,label in [('MINIMUM',22,'minimum'),('BASICWL',23,'basic-wl'),(
  code_root=ET.fromstring(codes_data)
  lists=[{'id':node.get('id'),'entry_count':len(node.findall('enumeration'))} for node in code_root.findall('cl')]
  doc={'schema_version':1,'issue':issue,'profile':profile,'profile_label':label,'version':'ZUGFeRD 2.5.2 / Factur-X 1.09.2','profile_identity':manifest['profiles'][profile]['documentIdentifiers'],'official_manifest':'resources/validation-rules/resources/validation-rules/zugferd/2.5.2/manifest.json','mirror_repository':'https://github.com/LandrixSoftware/validator-configuration-zugferd','mirror_commit':commit,'asset_provenance':'Each mirrored asset was accepted only when its byte SHA-256 equalled the official archive-derived manifest entry.','selection':'Literal SVRL output nodes in this profile XSLT; no runtime execution or witness coverage asserted. Missing flags are null rather than an assumed severity.','rule_asset':rules_path,'codelist_asset':codes_path,'assets':assets,'code_lists':lists,'assertions':rules}
- (out/f'zugferd-{label}-2.5.2.json').write_text(json.dumps(doc,indent=2,ensure_ascii=False)+'\n')
+ publish(out/f'zugferd-{label}-2.5.2.json',doc)

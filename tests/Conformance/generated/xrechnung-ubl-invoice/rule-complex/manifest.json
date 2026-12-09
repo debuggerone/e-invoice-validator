@@ -1,0 +1,149 @@
+{
+  "profile": "xrechnung-ubl-invoice",
+  "cases": [
+    {
+      "path": "BR-CO-10-success.xml",
+      "sha256": "9fcb200efbbcf0563edecafcf9e1fa4fbca131ec3d1af5f848e9d52d6d6b87bf",
+      "expectedRule": "BR-CO-10",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/xrechnung-ubl-invoice-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698",
+      "seed": "project-authored UBL seed from materialize-peppol-codelist-documents.py",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-CO-10-error.xml",
+      "sha256": "f3ac16ff9ee981ce7ba96fa8e1825af2412731b7e355ad1c655da8b2d269e8f9",
+      "expectedRule": "BR-CO-10",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/xrechnung-ubl-invoice-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698",
+      "seed": "project-authored UBL seed from materialize-peppol-codelist-documents.py",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-CO-15-success.xml",
+      "sha256": "9fcb200efbbcf0563edecafcf9e1fa4fbca131ec3d1af5f848e9d52d6d6b87bf",
+      "expectedRule": "BR-CO-15",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/xrechnung-ubl-invoice-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698",
+      "seed": "project-authored UBL seed from materialize-peppol-codelist-documents.py",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-CO-15-error.xml",
+      "sha256": "fc4e5552bdccec412849b3bb684e3b056b6917fc128c37c64471d09c9f5ab9bb",
+      "expectedRule": "BR-CO-15",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/xrechnung-ubl-invoice-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698",
+      "seed": "project-authored UBL seed from materialize-peppol-codelist-documents.py",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-CO-16-success.xml",
+      "sha256": "9fcb200efbbcf0563edecafcf9e1fa4fbca131ec3d1af5f848e9d52d6d6b87bf",
+      "expectedRule": "BR-CO-16",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/xrechnung-ubl-invoice-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698",
+      "seed": "project-authored UBL seed from materialize-peppol-codelist-documents.py",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-CO-16-error.xml",
+      "sha256": "c8f374c87caefbac0aa5d03cd6f828262015a4dfa151e10a265b16db710457d7",
+      "expectedRule": "BR-CO-16",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/xrechnung-ubl-invoice-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698",
+      "seed": "project-authored UBL seed from materialize-peppol-codelist-documents.py",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-CO-17-success.xml",
+      "sha256": "9fcb200efbbcf0563edecafcf9e1fa4fbca131ec3d1af5f848e9d52d6d6b87bf",
+      "expectedRule": "BR-CO-17",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/xrechnung-ubl-invoice-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698",
+      "seed": "project-authored UBL seed from materialize-peppol-codelist-documents.py",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-CO-17-error.xml",
+      "sha256": "530d283fa165a1553dac7477dac1767d84eb6d716c319243d15291b89932ce0c",
+      "expectedRule": "BR-CO-17",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/xrechnung-ubl-invoice-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698",
+      "seed": "project-authored UBL seed from materialize-peppol-codelist-documents.py",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-S-08-success.xml",
+      "sha256": "9fcb200efbbcf0563edecafcf9e1fa4fbca131ec3d1af5f848e9d52d6d6b87bf",
+      "expectedRule": "BR-S-08",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/xrechnung-ubl-invoice-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698",
+      "seed": "project-authored UBL seed from materialize-peppol-codelist-documents.py",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-S-08-error.xml",
+      "sha256": "c3c013bc9f01cfbfa44fb2f12ff3e3f54c2fff78bdbe95b0fc78aa829b3b8cdf",
+      "expectedRule": "BR-S-08",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/xrechnung-ubl-invoice-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698",
+      "seed": "project-authored UBL seed from materialize-peppol-codelist-documents.py",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-S-09-success.xml",
+      "sha256": "9fcb200efbbcf0563edecafcf9e1fa4fbca131ec3d1af5f848e9d52d6d6b87bf",
+      "expectedRule": "BR-S-09",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/xrechnung-ubl-invoice-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698",
+      "seed": "project-authored UBL seed from materialize-peppol-codelist-documents.py",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-S-09-error.xml",
+      "sha256": "530d283fa165a1553dac7477dac1767d84eb6d716c319243d15291b89932ce0c",
+      "expectedRule": "BR-S-09",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/xrechnung-ubl-invoice-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698",
+      "seed": "project-authored UBL seed from materialize-peppol-codelist-documents.py",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    }
+  ]
+}

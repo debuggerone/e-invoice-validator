@@ -4,6 +4,8 @@ namespace EInvoice.SDK.Invoices;
 public sealed partial record InvoiceParty
 {
     public string? TaxRegistrationId { get; init; }
+    public string? TaxRegistrationScheme { get; init; }
+    public IReadOnlyList<InvoiceIdentifier> AdditionalIdentifiers { get; init; } = Array.Empty<InvoiceIdentifier>();
     public InvoiceParty(
         string? Name,
         string? EndpointId,

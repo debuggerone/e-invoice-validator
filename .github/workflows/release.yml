@@ -54,6 +54,18 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           python3 scripts/verify-release-artifacts.py var/ci/release-input "$RELEASE_VERSION"
           python3 scripts/check-package-contents.py var/ci/release-input
+      - name: Retrieve and verify exact conformance corpora
+        shell: bash
+        run: |
+          set -euo pipefail
+          corpus_root="$GITHUB_WORKSPACE/var/ci/release-corpora"
+          mkdir -p "$corpus_root"
+          for standard in en16931 xrechnung zugferd peppol; do
+            gh run download "$RELEASE_RUN" --name "native-rule-witnesses-$standard" --dir "$corpus_root/$standard"
+            python3 scripts/verify-release-rule-corpus.py "$corpus_root/$standard/corpus" "$standard"
+          done
+          mkdir -p "$GITHUB_WORKSPACE/var/ci/release-output"
+          tar --sort=name --mtime="@$(git log -1 --format=%ct)" --owner=0 --group=0 --numeric-owner -C "$corpus_root" -czf "$GITHUB_WORKSPACE/var/ci/release-output/conformance-rule-corpora.tar.gz" en16931/corpus xrechnung/corpus zugferd/corpus peppol/corpus
       - name: Sign validated packages
         shell: bash
         env:

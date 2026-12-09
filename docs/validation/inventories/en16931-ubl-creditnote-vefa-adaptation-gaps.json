@@ -1,0 +1,3125 @@
+{
+  "profile": "en16931-ubl-creditnote",
+  "source_commit": "d0dea7300c2ad60d50af4a4f31e122fdbf7c0ed3",
+  "policy": "Project only unique matching element paths with the same fragment structure for both declared outcomes; all other source cases remain explicit. Source declarations and generated full documents are unverified.",
+  "cases": [
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-01.xml",
+      "source_sha256": "b105649c55a2b451788029206a712c4a580a50e5369760a59e7a62ddcdd7dbd4",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-01"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-01",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-01.xml",
+      "source_sha256": "b105649c55a2b451788029206a712c4a580a50e5369760a59e7a62ddcdd7dbd4",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-01"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-01",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-02.xml",
+      "source_sha256": "81040b9f22fcdded4e441b6b7ac5fe3f6743e0db78b6637b2a769fb07c4d5a70",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-02"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-02",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-02.xml",
+      "source_sha256": "81040b9f22fcdded4e441b6b7ac5fe3f6743e0db78b6637b2a769fb07c4d5a70",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-02"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-02",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-03.xml",
+      "source_sha256": "e9824739e8ac5584b8dd95a1494fbc5c6cbf19ca563a8fd416a1d76d29c16c32",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-03"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-03",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-03.xml",
+      "source_sha256": "e9824739e8ac5584b8dd95a1494fbc5c6cbf19ca563a8fd416a1d76d29c16c32",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-03"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-03",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-04.xml",
+      "source_sha256": "2d0af16aed11438939acb336e52bced97849503bbc22f5ac4a097d469579014d",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-04"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-04",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-04.xml",
+      "source_sha256": "2d0af16aed11438939acb336e52bced97849503bbc22f5ac4a097d469579014d",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-04"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-04",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-05.xml",
+      "source_sha256": "a0135e6c6a091428f624b0e82505635694d8c95bfae7ced21d684d1037d4f2d3",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-05"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-05",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-05.xml",
+      "source_sha256": "a0135e6c6a091428f624b0e82505635694d8c95bfae7ced21d684d1037d4f2d3",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-05"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-05",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-06.xml",
+      "source_sha256": "aae485e5f48edc74e64aba6a1832c63873d550ef7f70047fbcdc0b11d399d97d",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-06"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-06",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-06.xml",
+      "source_sha256": "aae485e5f48edc74e64aba6a1832c63873d550ef7f70047fbcdc0b11d399d97d",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-06"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-06",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-06.xml",
+      "source_sha256": "aae485e5f48edc74e64aba6a1832c63873d550ef7f70047fbcdc0b11d399d97d",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-06"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-06",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-06.xml",
+      "source_sha256": "aae485e5f48edc74e64aba6a1832c63873d550ef7f70047fbcdc0b11d399d97d",
+      "test_ordinal": 4,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-06"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-06",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-06.xml",
+      "source_sha256": "aae485e5f48edc74e64aba6a1832c63873d550ef7f70047fbcdc0b11d399d97d",
+      "test_ordinal": 5,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-06"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-06",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-07.xml",
+      "source_sha256": "290f42c61c2f782acf473c80447073a61b5b7e15a22baa3c0661bd25dc8ed3d8",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-07"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-07",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-07.xml",
+      "source_sha256": "290f42c61c2f782acf473c80447073a61b5b7e15a22baa3c0661bd25dc8ed3d8",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-07"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-07",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-07.xml",
+      "source_sha256": "290f42c61c2f782acf473c80447073a61b5b7e15a22baa3c0661bd25dc8ed3d8",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-07"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-07",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-07.xml",
+      "source_sha256": "290f42c61c2f782acf473c80447073a61b5b7e15a22baa3c0661bd25dc8ed3d8",
+      "test_ordinal": 4,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-07"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-07",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-07.xml",
+      "source_sha256": "290f42c61c2f782acf473c80447073a61b5b7e15a22baa3c0661bd25dc8ed3d8",
+      "test_ordinal": 5,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-07"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-07",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-08.xml",
+      "source_sha256": "a0a0b94c3fecea04f1ab8e2fa0063cd00a6c553f6732daf8e156e7b62f52cb9f",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-08"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "a6f2a9ffb88f35ba3b4f1a3bccd98085228f1ffd73553a55d259901219e65746"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-08.xml",
+      "source_sha256": "a0a0b94c3fecea04f1ab8e2fa0063cd00a6c553f6732daf8e156e7b62f52cb9f",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-08"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-08",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-08.xml",
+      "source_sha256": "a0a0b94c3fecea04f1ab8e2fa0063cd00a6c553f6732daf8e156e7b62f52cb9f",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-08"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-08",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-08.xml",
+      "source_sha256": "a0a0b94c3fecea04f1ab8e2fa0063cd00a6c553f6732daf8e156e7b62f52cb9f",
+      "test_ordinal": 4,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-08"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-08",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-08.xml",
+      "source_sha256": "a0a0b94c3fecea04f1ab8e2fa0063cd00a6c553f6732daf8e156e7b62f52cb9f",
+      "test_ordinal": 5,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-08"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-08",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-09.xml",
+      "source_sha256": "8163fb47afb90989c5ab9736891a1ab8ac1a7734add4c049d905014f9d48fb7d",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-09"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-09",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-09.xml",
+      "source_sha256": "8163fb47afb90989c5ab9736891a1ab8ac1a7734add4c049d905014f9d48fb7d",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-09"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-09",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-09.xml",
+      "source_sha256": "8163fb47afb90989c5ab9736891a1ab8ac1a7734add4c049d905014f9d48fb7d",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-09"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-09",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-10.xml",
+      "source_sha256": "18a3cfbb40cd8bc871ce223b16c709911ea6c8130daa00c4b457dd9a12aaa486",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-10"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "4167928c4f6dd833e7c24ff3b807dd8bc42e7a45838b9c4e05396aea533ba468"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-10.xml",
+      "source_sha256": "18a3cfbb40cd8bc871ce223b16c709911ea6c8130daa00c4b457dd9a12aaa486",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-10"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-10",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-10.xml",
+      "source_sha256": "18a3cfbb40cd8bc871ce223b16c709911ea6c8130daa00c4b457dd9a12aaa486",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-10"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-10",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-10.xml",
+      "source_sha256": "18a3cfbb40cd8bc871ce223b16c709911ea6c8130daa00c4b457dd9a12aaa486",
+      "test_ordinal": 4,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-10"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-10",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-10.xml",
+      "source_sha256": "18a3cfbb40cd8bc871ce223b16c709911ea6c8130daa00c4b457dd9a12aaa486",
+      "test_ordinal": 5,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-10"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-10",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-11.xml",
+      "source_sha256": "08bf270969df4c58a91d3651f3da6d2ea82f649f9231e25be1eb62bd8569a83f",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-11"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-11",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-11.xml",
+      "source_sha256": "08bf270969df4c58a91d3651f3da6d2ea82f649f9231e25be1eb62bd8569a83f",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-11"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-11",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-11.xml",
+      "source_sha256": "08bf270969df4c58a91d3651f3da6d2ea82f649f9231e25be1eb62bd8569a83f",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-11"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-11",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-12.xml",
+      "source_sha256": "5a2ce12e3d3a31f14d0f23785119ad503827d17cd2ca1cd2d98cc1be4654c63c",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-12"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-12",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-12.xml",
+      "source_sha256": "5a2ce12e3d3a31f14d0f23785119ad503827d17cd2ca1cd2d98cc1be4654c63c",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-12"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-12",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-13.xml",
+      "source_sha256": "c4e2d5c64ce63a690602ba242402034e4e81a2b6cf83adebed359c1cbd9b8b6f",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-13"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-13",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-13.xml",
+      "source_sha256": "c4e2d5c64ce63a690602ba242402034e4e81a2b6cf83adebed359c1cbd9b8b6f",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-13"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-13",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-14.xml",
+      "source_sha256": "9d9d079a2c13b695f8ecf37fe4fe2f9832de166b2f8dfca69cebddc52bc99651",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-14"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-14",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-14.xml",
+      "source_sha256": "9d9d079a2c13b695f8ecf37fe4fe2f9832de166b2f8dfca69cebddc52bc99651",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-14"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-14",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-15.xml",
+      "source_sha256": "3fe458b075c0f93d090041eae3d74913775d4b6654c084059116d062ed8748fd",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-15"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-15",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-15.xml",
+      "source_sha256": "3fe458b075c0f93d090041eae3d74913775d4b6654c084059116d062ed8748fd",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-15"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-15",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-16.xml",
+      "source_sha256": "3cb30f7d8b6e46b8e602ad9a7b9ddacbe9fee2936100c169f46d30167f61ed09",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-16"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-16",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-16.xml",
+      "source_sha256": "3cb30f7d8b6e46b8e602ad9a7b9ddacbe9fee2936100c169f46d30167f61ed09",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-16"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-16",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-17.xml",
+      "source_sha256": "efe960c2dd26b2daf24ba260908e71a8dba8e4a6a7cd774933cd9e497351386f",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-17"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "453da3ccd948506867febef0def369df806f4b7f1b746317710886198cc99af5"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-17.xml",
+      "source_sha256": "efe960c2dd26b2daf24ba260908e71a8dba8e4a6a7cd774933cd9e497351386f",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-17"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "453da3ccd948506867febef0def369df806f4b7f1b746317710886198cc99af5"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-18.xml",
+      "source_sha256": "0a77a2d70b016bb9343324e091e051711dd8341deb378899110ca24f352ea93b",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-18"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "179b2abfce3a013f43e16e7aa747532cb160ba2106767ffa77e6cf254a5f25b6"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-18.xml",
+      "source_sha256": "0a77a2d70b016bb9343324e091e051711dd8341deb378899110ca24f352ea93b",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-18"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "179b2abfce3a013f43e16e7aa747532cb160ba2106767ffa77e6cf254a5f25b6"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-19.xml",
+      "source_sha256": "d16ee2d8be0e59b36999af3e90e542a786f2f87f72e656feba1b86e6f465a263",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-19"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "179b2abfce3a013f43e16e7aa747532cb160ba2106767ffa77e6cf254a5f25b6"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-19.xml",
+      "source_sha256": "d16ee2d8be0e59b36999af3e90e542a786f2f87f72e656feba1b86e6f465a263",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-19"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "179b2abfce3a013f43e16e7aa747532cb160ba2106767ffa77e6cf254a5f25b6"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-19.xml",
+      "source_sha256": "d16ee2d8be0e59b36999af3e90e542a786f2f87f72e656feba1b86e6f465a263",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-19"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "179b2abfce3a013f43e16e7aa747532cb160ba2106767ffa77e6cf254a5f25b6"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-20.xml",
+      "source_sha256": "4843ec2e8004b1695fc963a96248b5bf419fbbae98fe60ef31bd2363d9a0dd7a",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-20"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "179b2abfce3a013f43e16e7aa747532cb160ba2106767ffa77e6cf254a5f25b6"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-20.xml",
+      "source_sha256": "4843ec2e8004b1695fc963a96248b5bf419fbbae98fe60ef31bd2363d9a0dd7a",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-20"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "179b2abfce3a013f43e16e7aa747532cb160ba2106767ffa77e6cf254a5f25b6"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-20.xml",
+      "source_sha256": "4843ec2e8004b1695fc963a96248b5bf419fbbae98fe60ef31bd2363d9a0dd7a",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-20"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "179b2abfce3a013f43e16e7aa747532cb160ba2106767ffa77e6cf254a5f25b6"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-21.xml",
+      "source_sha256": "536e786dc773e893e45ca1ad2f19b779cc345eae112de452be4dfb6387854d38",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-21"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-21",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-21.xml",
+      "source_sha256": "536e786dc773e893e45ca1ad2f19b779cc345eae112de452be4dfb6387854d38",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-21"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-21",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-22.xml",
+      "source_sha256": "c55c22204ee173be9b83a07a538f204313395a39a7da53e504bfb8ac578cf49b",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-22"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-22",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-22.xml",
+      "source_sha256": "c55c22204ee173be9b83a07a538f204313395a39a7da53e504bfb8ac578cf49b",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-22"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-22",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-23.xml",
+      "source_sha256": "579a495432db256411e7baa3e35abd98dcddef0a3e37ebd4171f03b748bfb029",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-23"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-23",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-23.xml",
+      "source_sha256": "579a495432db256411e7baa3e35abd98dcddef0a3e37ebd4171f03b748bfb029",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-23"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-23",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-24.xml",
+      "source_sha256": "6d8d06e7292ccfae88a66d04e1712c91ae6b64159e50462bd6c6e52561ec680e",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-24"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-24",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-24.xml",
+      "source_sha256": "6d8d06e7292ccfae88a66d04e1712c91ae6b64159e50462bd6c6e52561ec680e",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-24"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-24",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-25.xml",
+      "source_sha256": "9594113f974fadb7d8d0e9ae8f086a7db1e21e3d68d8ac9cba9acf6383c40323",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-25"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-25",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-25.xml",
+      "source_sha256": "9594113f974fadb7d8d0e9ae8f086a7db1e21e3d68d8ac9cba9acf6383c40323",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-25"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-25",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-26.xml",
+      "source_sha256": "ad7bf755800a1601fb84befe950b8de086cbfccc4d76a20d829598d73e66b44d",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-26"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-26",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-26.xml",
+      "source_sha256": "ad7bf755800a1601fb84befe950b8de086cbfccc4d76a20d829598d73e66b44d",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-26"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-26",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-27.xml",
+      "source_sha256": "2b7a5c721ea7f97f410d38c4e5d7ba298c82a349953b8b715fda5398cf9824ff",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-27"
+        }
+      ],
+      "status": "materialized",
+      "rule_id": "BR-27",
+      "outcome": "success",
+      "candidate": "tests/Conformance/generated/en16931-ubl-creditnote/vefa-adapted/BR-27-success-19d7824b46388acb.xml",
+      "candidate_sha256": "60cd521e1667a0544a48854a41a9a7fad5b090256034739c3bca30aff2e21ed4"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-27.xml",
+      "source_sha256": "2b7a5c721ea7f97f410d38c4e5d7ba298c82a349953b8b715fda5398cf9824ff",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-27"
+        }
+      ],
+      "status": "materialized",
+      "rule_id": "BR-27",
+      "outcome": "success",
+      "candidate": "tests/Conformance/generated/en16931-ubl-creditnote/vefa-adapted/BR-27-success-dfea0c5ae0e4fdde.xml",
+      "candidate_sha256": "71ed9d1a35ebfbd4323d8c0d283e9d66f1c281375019fa5a0475d1dd44641315"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-27.xml",
+      "source_sha256": "2b7a5c721ea7f97f410d38c4e5d7ba298c82a349953b8b715fda5398cf9824ff",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-27"
+        }
+      ],
+      "status": "materialized",
+      "rule_id": "BR-27",
+      "outcome": "error",
+      "candidate": "tests/Conformance/generated/en16931-ubl-creditnote/vefa-adapted/BR-27-error-cc8195e88b387d52.xml",
+      "candidate_sha256": "1ed6d4a1ddec39ea58221770a78a7c8fb3829e0e15b1950c0f808c0af774df2e"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-28.xml",
+      "source_sha256": "8203f10a78bffc82968611fc1e2e0b9307261dd5f1c431aef58c5e7ee22c94dd",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-28"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "7f8ca702e4f6d956f3669dd9fb1e060f3ea4ddaf2ce9756eba8b4835e1de285c"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-28.xml",
+      "source_sha256": "8203f10a78bffc82968611fc1e2e0b9307261dd5f1c431aef58c5e7ee22c94dd",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-28"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "7f8ca702e4f6d956f3669dd9fb1e060f3ea4ddaf2ce9756eba8b4835e1de285c"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-28.xml",
+      "source_sha256": "8203f10a78bffc82968611fc1e2e0b9307261dd5f1c431aef58c5e7ee22c94dd",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-28"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "7f8ca702e4f6d956f3669dd9fb1e060f3ea4ddaf2ce9756eba8b4835e1de285c"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-29.xml",
+      "source_sha256": "9467af2059cb605291638223917849d92162e6b44a38f3a5a21f556e420c951b",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-29"
+        }
+      ],
+      "status": "materialized",
+      "rule_id": "BR-29",
+      "outcome": "success",
+      "candidate": "tests/Conformance/generated/en16931-ubl-creditnote/vefa-adapted/BR-29-success-0cb19347749f8564.xml",
+      "candidate_sha256": "b50880de1682959a2675d3f5b1e4364ed77f4d8ad7b1ad6ba683a82f38aa4ad8"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-29.xml",
+      "source_sha256": "9467af2059cb605291638223917849d92162e6b44a38f3a5a21f556e420c951b",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-29"
+        }
+      ],
+      "status": "materialized",
+      "rule_id": "BR-29",
+      "outcome": "success",
+      "candidate": "tests/Conformance/generated/en16931-ubl-creditnote/vefa-adapted/BR-29-success-44ef1f9e5173d363.xml",
+      "candidate_sha256": "60255bcce1e11b4967c091b369945f84fb3056a03f5e1fef8571ec7c689824a8"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-29.xml",
+      "source_sha256": "9467af2059cb605291638223917849d92162e6b44a38f3a5a21f556e420c951b",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-29"
+        }
+      ],
+      "status": "materialized",
+      "rule_id": "BR-29",
+      "outcome": "error",
+      "candidate": "tests/Conformance/generated/en16931-ubl-creditnote/vefa-adapted/BR-29-error-77af49a1ee9467d0.xml",
+      "candidate_sha256": "5d8ace98dbefe81559e738dd94cecc70030f08e64d0fd784b4abf27aa7ba94cf"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-30.xml",
+      "source_sha256": "25111a19e20cee80c38429d874929ce1c2eae6076096c88e30b53430ae2227b0",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-30"
+        }
+      ],
+      "status": "materialized",
+      "rule_id": "BR-30",
+      "outcome": "success",
+      "candidate": "tests/Conformance/generated/en16931-ubl-creditnote/vefa-adapted/BR-30-success-e86cc391826e5a80.xml",
+      "candidate_sha256": "178a5993546f3ce00b408eb1dca52d925926ab8f815d1acdaa35045002e30976"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-30.xml",
+      "source_sha256": "25111a19e20cee80c38429d874929ce1c2eae6076096c88e30b53430ae2227b0",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-30"
+        }
+      ],
+      "status": "materialized",
+      "rule_id": "BR-30",
+      "outcome": "success",
+      "candidate": "tests/Conformance/generated/en16931-ubl-creditnote/vefa-adapted/BR-30-success-30984428fdf03a07.xml",
+      "candidate_sha256": "b94711e153334c7fa010dda5b5b223b6a8672d1af72ceff425a6e0bf27bd9c45"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-30.xml",
+      "source_sha256": "25111a19e20cee80c38429d874929ce1c2eae6076096c88e30b53430ae2227b0",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-30"
+        }
+      ],
+      "status": "materialized",
+      "rule_id": "BR-30",
+      "outcome": "error",
+      "candidate": "tests/Conformance/generated/en16931-ubl-creditnote/vefa-adapted/BR-30-error-e6df4a77f0e4f812.xml",
+      "candidate_sha256": "e4f00654a3718140a590e9e4b4b1894766122cd37ae95ca7e403d71232145536"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-31.xml",
+      "source_sha256": "37c1964d00fe0e5acef196e139dea0ead4ea68880de2cd253d2a07256b039694",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-31"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "16bd9480aa46a860a9ea4709470a86fa5d171de11c1aff16bc016a76faf655e0"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-31.xml",
+      "source_sha256": "37c1964d00fe0e5acef196e139dea0ead4ea68880de2cd253d2a07256b039694",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-31"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "16bd9480aa46a860a9ea4709470a86fa5d171de11c1aff16bc016a76faf655e0"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-32.xml",
+      "source_sha256": "f2880e902ca26730d60e24d62518f708eabda7a6d1771461cc7ab2d54cb54fc9",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-32"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "16bd9480aa46a860a9ea4709470a86fa5d171de11c1aff16bc016a76faf655e0"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-32.xml",
+      "source_sha256": "f2880e902ca26730d60e24d62518f708eabda7a6d1771461cc7ab2d54cb54fc9",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-32"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "16bd9480aa46a860a9ea4709470a86fa5d171de11c1aff16bc016a76faf655e0"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-32.xml",
+      "source_sha256": "f2880e902ca26730d60e24d62518f708eabda7a6d1771461cc7ab2d54cb54fc9",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-32"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "16bd9480aa46a860a9ea4709470a86fa5d171de11c1aff16bc016a76faf655e0"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-33.xml",
+      "source_sha256": "6d85dcc074c2a902bc34ec7feb30318f7dd0c9eaa9524938dd87e7eaac025826",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-33"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "16bd9480aa46a860a9ea4709470a86fa5d171de11c1aff16bc016a76faf655e0"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-33.xml",
+      "source_sha256": "6d85dcc074c2a902bc34ec7feb30318f7dd0c9eaa9524938dd87e7eaac025826",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-33"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "16bd9480aa46a860a9ea4709470a86fa5d171de11c1aff16bc016a76faf655e0"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-33.xml",
+      "source_sha256": "6d85dcc074c2a902bc34ec7feb30318f7dd0c9eaa9524938dd87e7eaac025826",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-33"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "16bd9480aa46a860a9ea4709470a86fa5d171de11c1aff16bc016a76faf655e0"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-36.xml",
+      "source_sha256": "ab5de09a9fdf314fad962e8c271d6e1c4a6be23f2459a8662bf791605cdd84cb",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-36"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "16bd9480aa46a860a9ea4709470a86fa5d171de11c1aff16bc016a76faf655e0"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-36.xml",
+      "source_sha256": "ab5de09a9fdf314fad962e8c271d6e1c4a6be23f2459a8662bf791605cdd84cb",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-36"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "16bd9480aa46a860a9ea4709470a86fa5d171de11c1aff16bc016a76faf655e0"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-37.xml",
+      "source_sha256": "1b38c6cd1f5bfcce96221fa561132f72d80996bcbd592792d23995650f415e93",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-37"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "16bd9480aa46a860a9ea4709470a86fa5d171de11c1aff16bc016a76faf655e0"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-37.xml",
+      "source_sha256": "1b38c6cd1f5bfcce96221fa561132f72d80996bcbd592792d23995650f415e93",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-37"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "16bd9480aa46a860a9ea4709470a86fa5d171de11c1aff16bc016a76faf655e0"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-37.xml",
+      "source_sha256": "1b38c6cd1f5bfcce96221fa561132f72d80996bcbd592792d23995650f415e93",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-37"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "16bd9480aa46a860a9ea4709470a86fa5d171de11c1aff16bc016a76faf655e0"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-38.xml",
+      "source_sha256": "e4d95e478bb686ed0450c0bec037322ea92d43a08e3a20a39f7857f1b7422841",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-38"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "16bd9480aa46a860a9ea4709470a86fa5d171de11c1aff16bc016a76faf655e0"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-38.xml",
+      "source_sha256": "e4d95e478bb686ed0450c0bec037322ea92d43a08e3a20a39f7857f1b7422841",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-38"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "16bd9480aa46a860a9ea4709470a86fa5d171de11c1aff16bc016a76faf655e0"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-38.xml",
+      "source_sha256": "e4d95e478bb686ed0450c0bec037322ea92d43a08e3a20a39f7857f1b7422841",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-38"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "16bd9480aa46a860a9ea4709470a86fa5d171de11c1aff16bc016a76faf655e0"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-41.xml",
+      "source_sha256": "82c0861ff2a46424b28e219c0137381690c3872996efe070c090fadfeb09f49e",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-41"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "22a0fe82507c0baf8e8ed78b79d3f3fdb118d4d1c1f2b87bc4afda8617de5a97"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-41.xml",
+      "source_sha256": "82c0861ff2a46424b28e219c0137381690c3872996efe070c090fadfeb09f49e",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-41"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "22a0fe82507c0baf8e8ed78b79d3f3fdb118d4d1c1f2b87bc4afda8617de5a97"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-42.xml",
+      "source_sha256": "338de897bb6d97ad7384eb264e54ca94d2aab11bc9b34cf81dbe59df71cea844",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-42"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "22a0fe82507c0baf8e8ed78b79d3f3fdb118d4d1c1f2b87bc4afda8617de5a97"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-42.xml",
+      "source_sha256": "338de897bb6d97ad7384eb264e54ca94d2aab11bc9b34cf81dbe59df71cea844",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-42"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "22a0fe82507c0baf8e8ed78b79d3f3fdb118d4d1c1f2b87bc4afda8617de5a97"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-42.xml",
+      "source_sha256": "338de897bb6d97ad7384eb264e54ca94d2aab11bc9b34cf81dbe59df71cea844",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-42"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "22a0fe82507c0baf8e8ed78b79d3f3fdb118d4d1c1f2b87bc4afda8617de5a97"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-43.xml",
+      "source_sha256": "bd4b3dde5aa38d5bb9a1a9e81dd39ddfe2bbbe80345fb5684a20b801224d5d5d",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-43"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "22a0fe82507c0baf8e8ed78b79d3f3fdb118d4d1c1f2b87bc4afda8617de5a97"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-43.xml",
+      "source_sha256": "bd4b3dde5aa38d5bb9a1a9e81dd39ddfe2bbbe80345fb5684a20b801224d5d5d",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-43"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "22a0fe82507c0baf8e8ed78b79d3f3fdb118d4d1c1f2b87bc4afda8617de5a97"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-44.xml",
+      "source_sha256": "92ef9997eb42579ec2413da942d22c47300af911b2670c55c21b0052c7ac98f7",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-44"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "22a0fe82507c0baf8e8ed78b79d3f3fdb118d4d1c1f2b87bc4afda8617de5a97"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-44.xml",
+      "source_sha256": "92ef9997eb42579ec2413da942d22c47300af911b2670c55c21b0052c7ac98f7",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-44"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "22a0fe82507c0baf8e8ed78b79d3f3fdb118d4d1c1f2b87bc4afda8617de5a97"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-44.xml",
+      "source_sha256": "92ef9997eb42579ec2413da942d22c47300af911b2670c55c21b0052c7ac98f7",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-44"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "22a0fe82507c0baf8e8ed78b79d3f3fdb118d4d1c1f2b87bc4afda8617de5a97"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-45.xml",
+      "source_sha256": "b64bdb65671cac73505c362d2b43d1db0ad2363185d427851bc4fa2a3f06ff1d",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-45"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-45",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-45.xml",
+      "source_sha256": "b64bdb65671cac73505c362d2b43d1db0ad2363185d427851bc4fa2a3f06ff1d",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-45"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-45",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-46.xml",
+      "source_sha256": "32cd2db927c4c72387ed5b819bc6929a9b34749de90af3ef0cc5781270d91389",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-46"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-46",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-46.xml",
+      "source_sha256": "32cd2db927c4c72387ed5b819bc6929a9b34749de90af3ef0cc5781270d91389",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-46"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-46",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-47.xml",
+      "source_sha256": "9cdba71a80ddc41c89fb35c8b326b2e7d97bb805a5b3901e01ac8d4805a0846a",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-47"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-47",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-47.xml",
+      "source_sha256": "9cdba71a80ddc41c89fb35c8b326b2e7d97bb805a5b3901e01ac8d4805a0846a",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-47"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-47",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-47.xml",
+      "source_sha256": "9cdba71a80ddc41c89fb35c8b326b2e7d97bb805a5b3901e01ac8d4805a0846a",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-47"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-47",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-48.xml",
+      "source_sha256": "1bd6c2d854cbc64266d7e59bfff72c65e9abf713fc12648e3824ca6a88838918",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-48"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-48",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-48.xml",
+      "source_sha256": "1bd6c2d854cbc64266d7e59bfff72c65e9abf713fc12648e3824ca6a88838918",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-48"
+        }
+      ],
+      "status": "materialized",
+      "rule_id": "BR-48",
+      "outcome": "success",
+      "candidate": "tests/Conformance/generated/en16931-ubl-creditnote/vefa-adapted/BR-48-success-185ac5f5855ecaef.xml",
+      "candidate_sha256": "897fc8f3065d552ccbd43cd6b57846d5da43a8bb5f0f53048341747f1688a44e"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-48.xml",
+      "source_sha256": "1bd6c2d854cbc64266d7e59bfff72c65e9abf713fc12648e3824ca6a88838918",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-48"
+        }
+      ],
+      "status": "materialized",
+      "rule_id": "BR-48",
+      "outcome": "error",
+      "candidate": "tests/Conformance/generated/en16931-ubl-creditnote/vefa-adapted/BR-48-error-5b005b8fbcf364bb.xml",
+      "candidate_sha256": "dee85451da78a4fbd247b0493cd1406a944e70143cd5b3a620576aeac65180d8"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-49.xml",
+      "source_sha256": "3f25eef504577b412d839cc6a534a7160fe4433f816f88ab8561bd7310e6c32b",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-49"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-49",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-49.xml",
+      "source_sha256": "3f25eef504577b412d839cc6a534a7160fe4433f816f88ab8561bd7310e6c32b",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-49"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-49",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-50.xml",
+      "source_sha256": "11f9cb15988f26ce27ba504a17f6130b385ff62fe7f07bb4e3ca77d940f59f78",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-50"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-50",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-50.xml",
+      "source_sha256": "11f9cb15988f26ce27ba504a17f6130b385ff62fe7f07bb4e3ca77d940f59f78",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-50"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-50",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-50.xml",
+      "source_sha256": "11f9cb15988f26ce27ba504a17f6130b385ff62fe7f07bb4e3ca77d940f59f78",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-50"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-50",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-50.xml",
+      "source_sha256": "11f9cb15988f26ce27ba504a17f6130b385ff62fe7f07bb4e3ca77d940f59f78",
+      "test_ordinal": 4,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-50"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-50",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-50.xml",
+      "source_sha256": "11f9cb15988f26ce27ba504a17f6130b385ff62fe7f07bb4e3ca77d940f59f78",
+      "test_ordinal": 5,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-50"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-50",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-51.xml",
+      "source_sha256": "f6282ab8bc78b91992e1d6f23faa1db43fb3a64447046a40166c011dd14cbd95",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-51"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "a194e7c4622264b61eb6b9cb6769cf2f34e0d6849a3fb0623909ea655d09df35"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-51.xml",
+      "source_sha256": "f6282ab8bc78b91992e1d6f23faa1db43fb3a64447046a40166c011dd14cbd95",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "warning",
+          "rule_id": "BR-51"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "requires exactly one success or error expectation"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-52.xml",
+      "source_sha256": "1e1fe13ccad75a448545c49233d59fc7d72c7e0420afdf24b3cfbb7f5087fd70",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-52"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "a152ec2079131924571286365211225cf76f9ed0087d51fcd586efe208c21895"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-52.xml",
+      "source_sha256": "1e1fe13ccad75a448545c49233d59fc7d72c7e0420afdf24b3cfbb7f5087fd70",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-52"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "a152ec2079131924571286365211225cf76f9ed0087d51fcd586efe208c21895"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-53.xml",
+      "source_sha256": "6fcce07b2dd55945aaa99d89ec9ea3daf282b1639acd79f8fa8155ce18976ba1",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-53"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "fragment repeats an element path; no unique seed mapping"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-53.xml",
+      "source_sha256": "6fcce07b2dd55945aaa99d89ec9ea3daf282b1639acd79f8fa8155ce18976ba1",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-53"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "1957f60c546654b6e29202b058a4f5db8cc21b79486d2896a4585b356fc47687"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-54.xml",
+      "source_sha256": "bb08d08b821c77f6988aba656c268838635c60546dd475a5d93a2636daa0c1ca",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-54"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "b7705edce80664145f023ecd00fec6415ee7bd6ae7585624e7c62d98aa0f5bf4"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-54.xml",
+      "source_sha256": "bb08d08b821c77f6988aba656c268838635c60546dd475a5d93a2636daa0c1ca",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-54"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "b7705edce80664145f023ecd00fec6415ee7bd6ae7585624e7c62d98aa0f5bf4"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-54.xml",
+      "source_sha256": "bb08d08b821c77f6988aba656c268838635c60546dd475a5d93a2636daa0c1ca",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-54"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "b7705edce80664145f023ecd00fec6415ee7bd6ae7585624e7c62d98aa0f5bf4"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-54.xml",
+      "source_sha256": "bb08d08b821c77f6988aba656c268838635c60546dd475a5d93a2636daa0c1ca",
+      "test_ordinal": 4,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-54"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "b7705edce80664145f023ecd00fec6415ee7bd6ae7585624e7c62d98aa0f5bf4"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-55.xml",
+      "source_sha256": "b5b4cecbed3395a4e6757ef8534ab69b1b5c15085ac7e4fe8d0dc8dea64282d7",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-55"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "c305e1b8d4651f92723c7034c9358fa73ffa55dcc2729721c47ba150aea6f3da"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-55.xml",
+      "source_sha256": "b5b4cecbed3395a4e6757ef8534ab69b1b5c15085ac7e4fe8d0dc8dea64282d7",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-55"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "c305e1b8d4651f92723c7034c9358fa73ffa55dcc2729721c47ba150aea6f3da"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-55.xml",
+      "source_sha256": "b5b4cecbed3395a4e6757ef8534ab69b1b5c15085ac7e4fe8d0dc8dea64282d7",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-55"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "c305e1b8d4651f92723c7034c9358fa73ffa55dcc2729721c47ba150aea6f3da"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-56.xml",
+      "source_sha256": "afa8822339009f2daa9cd7088a6759abc79511126247387b43f6f0de2defabfc",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-56"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "179b2abfce3a013f43e16e7aa747532cb160ba2106767ffa77e6cf254a5f25b6"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-56.xml",
+      "source_sha256": "afa8822339009f2daa9cd7088a6759abc79511126247387b43f6f0de2defabfc",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-56"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "179b2abfce3a013f43e16e7aa747532cb160ba2106767ffa77e6cf254a5f25b6"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-56.xml",
+      "source_sha256": "afa8822339009f2daa9cd7088a6759abc79511126247387b43f6f0de2defabfc",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-56"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "179b2abfce3a013f43e16e7aa747532cb160ba2106767ffa77e6cf254a5f25b6"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-57.xml",
+      "source_sha256": "e714bd22929b2eed0628756c6b1ce6285c0cc6d32844a74a4aea182e021887e0",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-57"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "seed lacks source attributes listID at {urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2}CreditNote/{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}Delivery/{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}DeliveryLocation/{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}Address/{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}Country/{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}IdentificationCode"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-57.xml",
+      "source_sha256": "e714bd22929b2eed0628756c6b1ce6285c0cc6d32844a74a4aea182e021887e0",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-57"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-57",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-57.xml",
+      "source_sha256": "e714bd22929b2eed0628756c6b1ce6285c0cc6d32844a74a4aea182e021887e0",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-57"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-57",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-61.xml",
+      "source_sha256": "225e6cb1764cb5ebd6ccf06860c6e8efa1cccd64ffd7c571f0172971ff546baf",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-61"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "fragment does not contain exactly one matching document root"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-61.xml",
+      "source_sha256": "225e6cb1764cb5ebd6ccf06860c6e8efa1cccd64ffd7c571f0172971ff546baf",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-61"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "fragment does not contain exactly one matching document root"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-61.xml",
+      "source_sha256": "225e6cb1764cb5ebd6ccf06860c6e8efa1cccd64ffd7c571f0172971ff546baf",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-61"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "fragment does not contain exactly one matching document root"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-61.xml",
+      "source_sha256": "225e6cb1764cb5ebd6ccf06860c6e8efa1cccd64ffd7c571f0172971ff546baf",
+      "test_ordinal": 4,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-61"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "fragment does not contain exactly one matching document root"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-61.xml",
+      "source_sha256": "225e6cb1764cb5ebd6ccf06860c6e8efa1cccd64ffd7c571f0172971ff546baf",
+      "test_ordinal": 5,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-61"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "fragment does not contain exactly one matching document root"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-62.xml",
+      "source_sha256": "18beff0287acc1fc8e93b9c62c095ae8aafda2826fa8b70e677d01aad965ea68",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-62"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-62",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-62.xml",
+      "source_sha256": "18beff0287acc1fc8e93b9c62c095ae8aafda2826fa8b70e677d01aad965ea68",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-62"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-62",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-63.xml",
+      "source_sha256": "81d42c2dbf434be8757ef3a9a83bcecbd50a4c19a462bfe3f6691e9fb73161f9",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-63"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-63",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-63.xml",
+      "source_sha256": "81d42c2dbf434be8757ef3a9a83bcecbd50a4c19a462bfe3f6691e9fb73161f9",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-63"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-63",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-64.xml",
+      "source_sha256": "958436220a3fc6dff38536314d67f4ca64b5f061aac076462aae7d2c97e69dd4",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-64"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "88a87682aef91cd9457d596f8268f578c1c7db27b3bf4039bd077f89f5c8ea4b"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-64.xml",
+      "source_sha256": "958436220a3fc6dff38536314d67f4ca64b5f061aac076462aae7d2c97e69dd4",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-64"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "88a87682aef91cd9457d596f8268f578c1c7db27b3bf4039bd077f89f5c8ea4b"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-65.xml",
+      "source_sha256": "b8acf2719190daa109d6bd838b4307a76c4cc4d1e01660c2f843f154fad2bb7c",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-65"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "0d5a8773b9ef2cdd0d5828de5ca9bbdfbb883eb3e74d88ba7425868ab6fc1313"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-65.xml",
+      "source_sha256": "b8acf2719190daa109d6bd838b4307a76c4cc4d1e01660c2f843f154fad2bb7c",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-65"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "0d5a8773b9ef2cdd0d5828de5ca9bbdfbb883eb3e74d88ba7425868ab6fc1313"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CL-16.xml",
+      "source_sha256": "2c6297a45558be467b730722b3b260d8ac7b8cfcdab34a31a4a6d47026102dfa",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CL-16"
+        }
+      ],
+      "status": "materialized",
+      "rule_id": "BR-CL-16",
+      "outcome": "success",
+      "candidate": "tests/Conformance/generated/en16931-ubl-creditnote/vefa-adapted/BR-CL-16-success-726298ff86b4f481.xml",
+      "candidate_sha256": "bd10f21bdff923ce0161588e09b684c97752e401bbdd614b563789f4c60a6406"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CL-16.xml",
+      "source_sha256": "2c6297a45558be467b730722b3b260d8ac7b8cfcdab34a31a4a6d47026102dfa",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-CL-16"
+        }
+      ],
+      "status": "materialized",
+      "rule_id": "BR-CL-16",
+      "outcome": "error",
+      "candidate": "tests/Conformance/generated/en16931-ubl-creditnote/vefa-adapted/BR-CL-16-error-a0144f0bf1f83ddb.xml",
+      "candidate_sha256": "23abaa2a1c13dfe66a52959880d9138e9ddc484cf13faecfcc9e7eabb92c5f56"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CL-18.xml",
+      "source_sha256": "96a243422247953df14a738ce8cfadd9c65f82a5fcca5b5e072ecb6dfbdbb8e1",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CL-18"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "31e45385fa7040d2f163bbeb72cdbe78902ecbf89c203f06e9774175178b4026"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CL-18.xml",
+      "source_sha256": "96a243422247953df14a738ce8cfadd9c65f82a5fcca5b5e072ecb6dfbdbb8e1",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-CL-18"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "31e45385fa7040d2f163bbeb72cdbe78902ecbf89c203f06e9774175178b4026"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CL-24.xml",
+      "source_sha256": "6766c9139a9757d2c6e9408233470a930b742adb8c76123b6baa0e7b52c47634",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CL-24"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "a152ec2079131924571286365211225cf76f9ed0087d51fcd586efe208c21895"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CL-24.xml",
+      "source_sha256": "6766c9139a9757d2c6e9408233470a930b742adb8c76123b6baa0e7b52c47634",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-CL-24"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "a152ec2079131924571286365211225cf76f9ed0087d51fcd586efe208c21895"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-13.xml",
+      "source_sha256": "0707107afb7366fa7aef1811ee32187e028d4bdae9c8573e2d234338dbc30b74",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CO-13"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "30e5faa0efc62183b375e1c1deee26530559f47e33322952a87881ce3d191e69"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-13.xml",
+      "source_sha256": "0707107afb7366fa7aef1811ee32187e028d4bdae9c8573e2d234338dbc30b74",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CO-13"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "30e5faa0efc62183b375e1c1deee26530559f47e33322952a87881ce3d191e69"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-13.xml",
+      "source_sha256": "0707107afb7366fa7aef1811ee32187e028d4bdae9c8573e2d234338dbc30b74",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CO-13"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "8489cd8f2dd0d8761031ebeb95a6bb431fe9426f2768e22f21fb231e92d99567"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-13.xml",
+      "source_sha256": "0707107afb7366fa7aef1811ee32187e028d4bdae9c8573e2d234338dbc30b74",
+      "test_ordinal": 4,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CO-13"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-CO-13",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-13.xml",
+      "source_sha256": "0707107afb7366fa7aef1811ee32187e028d4bdae9c8573e2d234338dbc30b74",
+      "test_ordinal": 5,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CO-13"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "8489cd8f2dd0d8761031ebeb95a6bb431fe9426f2768e22f21fb231e92d99567"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-13.xml",
+      "source_sha256": "0707107afb7366fa7aef1811ee32187e028d4bdae9c8573e2d234338dbc30b74",
+      "test_ordinal": 6,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CO-13"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "30e5faa0efc62183b375e1c1deee26530559f47e33322952a87881ce3d191e69"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-13.xml",
+      "source_sha256": "0707107afb7366fa7aef1811ee32187e028d4bdae9c8573e2d234338dbc30b74",
+      "test_ordinal": 7,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CO-13"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "30e5faa0efc62183b375e1c1deee26530559f47e33322952a87881ce3d191e69"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-13.xml",
+      "source_sha256": "0707107afb7366fa7aef1811ee32187e028d4bdae9c8573e2d234338dbc30b74",
+      "test_ordinal": 8,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CO-13"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "30e5faa0efc62183b375e1c1deee26530559f47e33322952a87881ce3d191e69"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-13.xml",
+      "source_sha256": "0707107afb7366fa7aef1811ee32187e028d4bdae9c8573e2d234338dbc30b74",
+      "test_ordinal": 9,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-CO-13"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "30e5faa0efc62183b375e1c1deee26530559f47e33322952a87881ce3d191e69"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-13.xml",
+      "source_sha256": "0707107afb7366fa7aef1811ee32187e028d4bdae9c8573e2d234338dbc30b74",
+      "test_ordinal": 10,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-CO-13"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "30e5faa0efc62183b375e1c1deee26530559f47e33322952a87881ce3d191e69"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-13.xml",
+      "source_sha256": "0707107afb7366fa7aef1811ee32187e028d4bdae9c8573e2d234338dbc30b74",
+      "test_ordinal": 11,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-CO-13"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "30e5faa0efc62183b375e1c1deee26530559f47e33322952a87881ce3d191e69"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-13.xml",
+      "source_sha256": "0707107afb7366fa7aef1811ee32187e028d4bdae9c8573e2d234338dbc30b74",
+      "test_ordinal": 12,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-CO-13"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "30e5faa0efc62183b375e1c1deee26530559f47e33322952a87881ce3d191e69"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-13.xml",
+      "source_sha256": "0707107afb7366fa7aef1811ee32187e028d4bdae9c8573e2d234338dbc30b74",
+      "test_ordinal": 13,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-CO-13"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "30e5faa0efc62183b375e1c1deee26530559f47e33322952a87881ce3d191e69"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-15-2.xml",
+      "source_sha256": "f1246f5ac122a8a9ced4a1b4b322d8cf2cad28b64c61d52e90af396965dd1b68",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CO-15"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "fragment repeats an element path; no unique seed mapping"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-15-2.xml",
+      "source_sha256": "f1246f5ac122a8a9ced4a1b4b322d8cf2cad28b64c61d52e90af396965dd1b68",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CO-15"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "fragment repeats an element path; no unique seed mapping"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-15-2.xml",
+      "source_sha256": "f1246f5ac122a8a9ced4a1b4b322d8cf2cad28b64c61d52e90af396965dd1b68",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-CO-15"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "fragment repeats an element path; no unique seed mapping"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-15.xml",
+      "source_sha256": "e5f2757405ddeeaada95cbc2e27e4b0273b604a145f63f5f78c336f28dd264f3",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CO-15"
+        }
+      ],
+      "status": "materialized",
+      "rule_id": "BR-CO-15",
+      "outcome": "success",
+      "candidate": "tests/Conformance/generated/en16931-ubl-creditnote/vefa-adapted/BR-CO-15-success-f406d685c4793772.xml",
+      "candidate_sha256": "d1955cd27db31a49f3fdd01264d98f8d358dd02d2a7547c06449f321011c0ce7"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-15.xml",
+      "source_sha256": "e5f2757405ddeeaada95cbc2e27e4b0273b604a145f63f5f78c336f28dd264f3",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CO-15"
+        }
+      ],
+      "status": "materialized",
+      "rule_id": "BR-CO-15",
+      "outcome": "success",
+      "candidate": "tests/Conformance/generated/en16931-ubl-creditnote/vefa-adapted/BR-CO-15-success-f29290b6196865ee.xml",
+      "candidate_sha256": "f557dd82ab5b96082a16fbb26d0cbc2bf93e80c8e639439d7141287899f8ee5b"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-15.xml",
+      "source_sha256": "e5f2757405ddeeaada95cbc2e27e4b0273b604a145f63f5f78c336f28dd264f3",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CO-15"
+        }
+      ],
+      "status": "materialized",
+      "rule_id": "BR-CO-15",
+      "outcome": "success",
+      "candidate": "tests/Conformance/generated/en16931-ubl-creditnote/vefa-adapted/BR-CO-15-success-bd37336d9e0331e1.xml",
+      "candidate_sha256": "2b27b1cb6803f78fe7df74ffa0dbddc2524ea08fb28cdb5667ce5eff7ac8503d"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-15.xml",
+      "source_sha256": "e5f2757405ddeeaada95cbc2e27e4b0273b604a145f63f5f78c336f28dd264f3",
+      "test_ordinal": 4,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CO-15"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "1957f60c546654b6e29202b058a4f5db8cc21b79486d2896a4585b356fc47687"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-15.xml",
+      "source_sha256": "e5f2757405ddeeaada95cbc2e27e4b0273b604a145f63f5f78c336f28dd264f3",
+      "test_ordinal": 5,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-CO-15"
+        }
+      ],
+      "status": "materialized",
+      "rule_id": "BR-CO-15",
+      "outcome": "error",
+      "candidate": "tests/Conformance/generated/en16931-ubl-creditnote/vefa-adapted/BR-CO-15-error-76541a8282f3f074.xml",
+      "candidate_sha256": "b88101b29c90c97efdf78c54889129b0e4b3c2c5c0cb356cd41138f98ce12101"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-15.xml",
+      "source_sha256": "e5f2757405ddeeaada95cbc2e27e4b0273b604a145f63f5f78c336f28dd264f3",
+      "test_ordinal": 6,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-CO-15"
+        }
+      ],
+      "status": "materialized",
+      "rule_id": "BR-CO-15",
+      "outcome": "error",
+      "candidate": "tests/Conformance/generated/en16931-ubl-creditnote/vefa-adapted/BR-CO-15-error-951c87d5cc1ac6bc.xml",
+      "candidate_sha256": "6be81b6541172a5f7e14dbe5fbba89e39edcf1e3f4cd43ca2dd08ef8dae297c6"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-15.xml",
+      "source_sha256": "e5f2757405ddeeaada95cbc2e27e4b0273b604a145f63f5f78c336f28dd264f3",
+      "test_ordinal": 7,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-CO-15"
+        }
+      ],
+      "status": "materialized",
+      "rule_id": "BR-CO-15",
+      "outcome": "error",
+      "candidate": "tests/Conformance/generated/en16931-ubl-creditnote/vefa-adapted/BR-CO-15-error-37954e3f4617f5e6.xml",
+      "candidate_sha256": "0fe421407655f78346f4c7b6ce0804ae24a9d23a62d7e14011b7e90d933362c2"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-15.xml",
+      "source_sha256": "e5f2757405ddeeaada95cbc2e27e4b0273b604a145f63f5f78c336f28dd264f3",
+      "test_ordinal": 8,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-CO-15"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "fragment repeats an element path; no unique seed mapping"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-25.xml",
+      "source_sha256": "d808c780c6615aded23dd64bc23df209be1b72a0688bcb5ee2ac23407ff4b277",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CO-25"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "declared rule ID not present in the selected source assertion inventory"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-25.xml",
+      "source_sha256": "d808c780c6615aded23dd64bc23df209be1b72a0688bcb5ee2ac23407ff4b277",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CO-25"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "declared rule ID not present in the selected source assertion inventory"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-25.xml",
+      "source_sha256": "d808c780c6615aded23dd64bc23df209be1b72a0688bcb5ee2ac23407ff4b277",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CO-25"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "declared rule ID not present in the selected source assertion inventory"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-25.xml",
+      "source_sha256": "d808c780c6615aded23dd64bc23df209be1b72a0688bcb5ee2ac23407ff4b277",
+      "test_ordinal": 4,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CO-25"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "declared rule ID not present in the selected source assertion inventory"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-25.xml",
+      "source_sha256": "d808c780c6615aded23dd64bc23df209be1b72a0688bcb5ee2ac23407ff4b277",
+      "test_ordinal": 5,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CO-25"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "declared rule ID not present in the selected source assertion inventory"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-CO-25.xml",
+      "source_sha256": "d808c780c6615aded23dd64bc23df209be1b72a0688bcb5ee2ac23407ff4b277",
+      "test_ordinal": 6,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CO-25"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "declared rule ID not present in the selected source assertion inventory"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-E-01.xml",
+      "source_sha256": "f5fd65f60d0670308243f3126b7b0591a7de684aa2e9819b34d78d8ecf971d60",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-E-01"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "fragment repeats an element path; no unique seed mapping"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-E-01.xml",
+      "source_sha256": "f5fd65f60d0670308243f3126b7b0591a7de684aa2e9819b34d78d8ecf971d60",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-E-01"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-E-01",
+      "outcome": "success",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-E-01.xml",
+      "source_sha256": "f5fd65f60d0670308243f3126b7b0591a7de684aa2e9819b34d78d8ecf971d60",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-E-01"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "16bd9480aa46a860a9ea4709470a86fa5d171de11c1aff16bc016a76faf655e0"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-E-01.xml",
+      "source_sha256": "f5fd65f60d0670308243f3126b7b0591a7de684aa2e9819b34d78d8ecf971d60",
+      "test_ordinal": 4,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-E-01"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "16bd9480aa46a860a9ea4709470a86fa5d171de11c1aff16bc016a76faf655e0"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-E-01.xml",
+      "source_sha256": "f5fd65f60d0670308243f3126b7b0591a7de684aa2e9819b34d78d8ecf971d60",
+      "test_ordinal": 5,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-E-01"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-E-01",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-E-01.xml",
+      "source_sha256": "f5fd65f60d0670308243f3126b7b0591a7de684aa2e9819b34d78d8ecf971d60",
+      "test_ordinal": 6,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-E-01"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "fragment repeats an element path; no unique seed mapping"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-E-01.xml",
+      "source_sha256": "f5fd65f60d0670308243f3126b7b0591a7de684aa2e9819b34d78d8ecf971d60",
+      "test_ordinal": 7,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-E-01"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "16bd9480aa46a860a9ea4709470a86fa5d171de11c1aff16bc016a76faf655e0"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-E-01.xml",
+      "source_sha256": "f5fd65f60d0670308243f3126b7b0591a7de684aa2e9819b34d78d8ecf971d60",
+      "test_ordinal": 8,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-E-01"
+        }
+      ],
+      "status": "not_adapted",
+      "rule_id": "BR-E-01",
+      "outcome": "error",
+      "reason": "no opposite outcome with the same fragment structure and attribute names maps to the seed"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-E-01.xml",
+      "source_sha256": "f5fd65f60d0670308243f3126b7b0591a7de684aa2e9819b34d78d8ecf971d60",
+      "test_ordinal": 9,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-E-01"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "16bd9480aa46a860a9ea4709470a86fa5d171de11c1aff16bc016a76faf655e0"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-S-09.xml",
+      "source_sha256": "b06f57f116186a87ff88f4e498a7ea281b35e44b871f16805be6f057ccfddf24",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-S-09"
+        }
+      ],
+      "status": "materialized",
+      "rule_id": "BR-S-09",
+      "outcome": "success",
+      "candidate": "tests/Conformance/generated/en16931-ubl-creditnote/vefa-adapted/BR-S-09-success-2d81ae4b8f9ce09d.xml",
+      "candidate_sha256": "e0c1514343795f219b96bfc4ac2f97a00ce3c41ba3cac9ae0a5449e0aa1e3e62"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-S-09.xml",
+      "source_sha256": "b06f57f116186a87ff88f4e498a7ea281b35e44b871f16805be6f057ccfddf24",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-S-09"
+        }
+      ],
+      "status": "materialized",
+      "rule_id": "BR-S-09",
+      "outcome": "success",
+      "candidate": "tests/Conformance/generated/en16931-ubl-creditnote/vefa-adapted/BR-S-09-success-3613d75d7d7fd7c1.xml",
+      "candidate_sha256": "d180aeb1763298a60ccd25e5144b93b4a6d7b2935a152cae7d7c4c8f24056f9d"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-S-09.xml",
+      "source_sha256": "b06f57f116186a87ff88f4e498a7ea281b35e44b871f16805be6f057ccfddf24",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-S-09"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "fragment repeats an element path; no unique seed mapping"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/BR-S-09.xml",
+      "source_sha256": "b06f57f116186a87ff88f4e498a7ea281b35e44b871f16805be6f057ccfddf24",
+      "test_ordinal": 4,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-S-09"
+        }
+      ],
+      "status": "materialized",
+      "rule_id": "BR-S-09",
+      "outcome": "error",
+      "candidate": "tests/Conformance/generated/en16931-ubl-creditnote/vefa-adapted/BR-S-09-error-aeab4a4dd3c3cb35.xml",
+      "candidate_sha256": "efb3cdb1cbc189a1478046082d34d6aefc7ea01c809b1dc6072153b8f5e08122"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/UBL-SR-42.xml",
+      "source_sha256": "5a7c5a44e54a465240576a137d65ae0cd1e83ea15f057f73c892ee9b304d68cb",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "UBL-SR-42"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "fragment repeats an element path; no unique seed mapping"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/UBL-SR-42.xml",
+      "source_sha256": "5a7c5a44e54a465240576a137d65ae0cd1e83ea15f057f73c892ee9b304d68cb",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "UBL-SR-42"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "fragment repeats an element path; no unique seed mapping"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/UBL-SR-43.xml",
+      "source_sha256": "b4233620af25b194bb2357dfb8eeaf0b613b9b5a78175f19226d87d2be945366",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "UBL-SR-43"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "a152ec2079131924571286365211225cf76f9ed0087d51fcd586efe208c21895"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/UBL-SR-43.xml",
+      "source_sha256": "b4233620af25b194bb2357dfb8eeaf0b613b9b5a78175f19226d87d2be945366",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "UBL-SR-43"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "a152ec2079131924571286365211225cf76f9ed0087d51fcd586efe208c21895"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/UBL-SR-44.xml",
+      "source_sha256": "febd6008788d65dbb6c2aa7d3e4bc50bc34fc918df0cc5fe019a1b7f8566e1ad",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "UBL-SR-44"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "seed lacks source attributes name at {urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2}CreditNote/{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}PaymentMeans/{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}PaymentMeansCode"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/UBL-SR-44.xml",
+      "source_sha256": "febd6008788d65dbb6c2aa7d3e4bc50bc34fc918df0cc5fe019a1b7f8566e1ad",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "UBL-SR-44"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "fragment repeats an element path; no unique seed mapping"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/UBL-SR-44.xml",
+      "source_sha256": "febd6008788d65dbb6c2aa7d3e4bc50bc34fc918df0cc5fe019a1b7f8566e1ad",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "UBL-SR-44"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "fragment repeats an element path; no unique seed mapping"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/UBL-SR-44.xml",
+      "source_sha256": "febd6008788d65dbb6c2aa7d3e4bc50bc34fc918df0cc5fe019a1b7f8566e1ad",
+      "test_ordinal": 4,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "UBL-SR-44"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "fragment repeats an element path; no unique seed mapping"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/UBL-SR-47.xml",
+      "source_sha256": "74fde87c7961aa5e59278fb8381ca3963dee937789fdc3af401ac94372b4ea41",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "UBL-SR-47"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "seed lacks source attributes name at {urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2}CreditNote/{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}PaymentMeans/{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}PaymentMeansCode"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/UBL-SR-47.xml",
+      "source_sha256": "74fde87c7961aa5e59278fb8381ca3963dee937789fdc3af401ac94372b4ea41",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "UBL-SR-47"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "fragment repeats an element path; no unique seed mapping"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/UBL-SR-47.xml",
+      "source_sha256": "74fde87c7961aa5e59278fb8381ca3963dee937789fdc3af401ac94372b4ea41",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "UBL-SR-47"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "fragment repeats an element path; no unique seed mapping"
+    },
+    {
+      "source_path": "test/CreditNote-unit-UBL/UBL-SR-47.xml",
+      "source_sha256": "74fde87c7961aa5e59278fb8381ca3963dee937789fdc3af401ac94372b4ea41",
+      "test_ordinal": 4,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "UBL-SR-47"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "fragment repeats an element path; no unique seed mapping"
+    }
+  ]
+}

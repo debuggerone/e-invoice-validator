@@ -7,47 +7,56 @@
     {
       "path": "positive.xml",
       "expectedValid": true,
-      "expectedRule": null
+      "expectedRule": null,
+      "xmlSha256": "905fbabf22e9fc9f183099fc86ca39d15aa2a889c4b51707ed473dfcf9b3671c"
     },
     {
       "path": "missing-invoice-id.xml",
       "expectedValid": false,
-      "expectedRule": null
+      "expectedRule": null,
+      "xmlSha256": "f9ea52d151ada6b84188984fdc2ed3a1ca7dd9c1d3b4bbdcbfd86496a26540ed"
     },
     {
       "path": "invalid-type-code.xml",
       "expectedValid": false,
-      "expectedRule": null
+      "expectedRule": null,
+      "xmlSha256": "8c8e06ed3f50e4ca8bc4989dc782ccaa38eb399721ddafd5a824d41485f81da7"
     },
     {
       "path": "invalid-currency.xml",
       "expectedValid": false,
-      "expectedRule": null
+      "expectedRule": null,
+      "xmlSha256": "3093108861dea519b67cceddcec59559dde728b9843201bba0da3f8201f576c7"
     },
     {
       "path": "missing-seller-name.xml",
       "expectedValid": false,
-      "expectedRule": null
+      "expectedRule": null,
+      "xmlSha256": "e27e87cad1b2926422c80dfb76474a64341be76a57e41f9759e77e50a9f0a41f"
     },
     {
       "path": "invalid-country.xml",
       "expectedValid": false,
-      "expectedRule": null
+      "expectedRule": null,
+      "xmlSha256": "f74a9d4df09f54c544e29d2f393f00a84408cd16724c1d14d36e2a17162a42f5"
     },
     {
       "path": "missing-grand-total.xml",
       "expectedValid": false,
-      "expectedRule": null
+      "expectedRule": null,
+      "xmlSha256": "5c715cae1656678424f308fd216bcd7ebce211e8768532e8235b119b2cfc59ee"
     },
     {
       "path": "invalid-date.xml",
       "expectedValid": false,
-      "expectedRule": null
+      "expectedRule": null,
+      "xmlSha256": "825f9a62fc4ff578c46a7af3ce01f27b87ed04c849fc9aacc6b8cf25a5f9d9ef"
     },
     {
       "path": "missing-due-payable.xml",
       "expectedValid": false,
-      "expectedRule": null
+      "expectedRule": null,
+      "xmlSha256": "3530d34c600a62def8edc82a63a7c0bf1682b6ee6b73bd24af9170497222e203"
     }
   ]
 }

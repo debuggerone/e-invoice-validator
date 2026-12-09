@@ -1,0 +1,439 @@
+{
+  "source_url": "https://github.com/itplr-kosit/validator-configuration-xrechnung/releases/tag/v2026-08-31",
+  "archive_sha256": "2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf01221a8",
+  "scenario_asset_sha256": "3e8161a39dfaa6aea4d990b279aab848be4f4c6169e820f354a159bda7693fb0",
+  "scenarios": [
+    {
+      "name": "EN16931 XRechnung (UBL Invoice)",
+      "syntax": "ubl-invoice",
+      "document_identifiers": [
+        "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0"
+      ],
+      "selector_sha256": "af781b2a76fd4cce02d997f7998aaac958f1ad062675b20205c4d0d10ae0e27e",
+      "schema": {
+        "path": "resources/ubl/2.1/xsd/maindoc/UBL-Invoice-2.1.xsd",
+        "sha256": "3a5aacd823f0e5b8f25ae7b5191c2002d5333ba351d87de9371ed62dca2b2b0c"
+      },
+      "rule_assets": [
+        {
+          "path": "resources/ubl/2.1/xsl/EN16931-UBL-validation.xsl",
+          "sha256": "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+        },
+        {
+          "path": "resources/xrechnung/3.0.2/xsl/XRechnung-UBL-validation.xsl",
+          "sha256": "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+        }
+      ],
+      "severity_overrides": [
+        {
+          "rule_id": "BR-CL-23",
+          "level": "warning"
+        },
+        {
+          "rule_id": "BR-CL-21",
+          "level": "warning"
+        },
+        {
+          "rule_id": "UBL-CR-646",
+          "level": "error"
+        }
+      ],
+      "standard_inventory": "xrechnung-ubl-invoice-source-runtime-2026-08-31.json",
+      "limitations": "Same asset IDs do not prove equal rule activation across distinct scenario selectors."
+    },
+    {
+      "name": "EN16931 XRechnung Extension (UBL Invoice)",
+      "syntax": "ubl-invoice",
+      "document_identifiers": [
+        "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0"
+      ],
+      "selector_sha256": "47e862373b61966c6085c21fce331115c27b0b37b7608dcaca8a3f24b51717df",
+      "schema": {
+        "path": "resources/ubl/2.1/xsd/maindoc/UBL-Invoice-2.1.xsd",
+        "sha256": "3a5aacd823f0e5b8f25ae7b5191c2002d5333ba351d87de9371ed62dca2b2b0c"
+      },
+      "rule_assets": [
+        {
+          "path": "resources/ubl/2.1/xsl/EN16931-UBL-validation.xsl",
+          "sha256": "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+        },
+        {
+          "path": "resources/xrechnung/3.0.2/xsl/XRechnung-UBL-validation.xsl",
+          "sha256": "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+        }
+      ],
+      "severity_overrides": [
+        {
+          "rule_id": "BR-CL-21",
+          "level": "information"
+        },
+        {
+          "rule_id": "BR-CL-23",
+          "level": "warning"
+        },
+        {
+          "rule_id": "BR-CL-24",
+          "level": "information"
+        },
+        {
+          "rule_id": "BR-CL-10",
+          "level": "information"
+        },
+        {
+          "rule_id": "BR-CL-11",
+          "level": "information"
+        },
+        {
+          "rule_id": "BR-CL-25",
+          "level": "information"
+        },
+        {
+          "rule_id": "BR-CL-26",
+          "level": "information"
+        },
+        {
+          "rule_id": "BR-CO-16",
+          "level": "information"
+        },
+        {
+          "rule_id": "UBL-CR-470",
+          "level": "information"
+        },
+        {
+          "rule_id": "UBL-CR-646",
+          "level": "information"
+        }
+      ],
+      "standard_inventory": "xrechnung-ubl-invoice-source-runtime-2026-08-31.json",
+      "limitations": "Same asset IDs do not prove equal rule activation across distinct scenario selectors."
+    },
+    {
+      "name": "EN16931 XRechnung CVD (UBL Invoice)",
+      "syntax": "ubl-invoice",
+      "document_identifiers": [
+        "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9"
+      ],
+      "selector_sha256": "67b5a1faae7dcb5781f6a3e373064796d8e289a7d9c9adbeb13a5a4898a33d39",
+      "schema": {
+        "path": "resources/ubl/2.1/xsd/maindoc/UBL-Invoice-2.1.xsd",
+        "sha256": "3a5aacd823f0e5b8f25ae7b5191c2002d5333ba351d87de9371ed62dca2b2b0c"
+      },
+      "rule_assets": [
+        {
+          "path": "resources/ubl/2.1/xsl/EN16931-UBL-validation.xsl",
+          "sha256": "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+        },
+        {
+          "path": "resources/xrechnung/3.0.2/xsl/XRechnung-UBL-validation.xsl",
+          "sha256": "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+        }
+      ],
+      "severity_overrides": [
+        {
+          "rule_id": "BR-CL-13",
+          "level": "information"
+        },
+        {
+          "rule_id": "BR-CL-23",
+          "level": "warning"
+        },
+        {
+          "rule_id": "BR-CL-21",
+          "level": "warning"
+        },
+        {
+          "rule_id": "UBL-CR-646",
+          "level": "error"
+        }
+      ],
+      "standard_inventory": "xrechnung-ubl-invoice-source-runtime-2026-08-31.json",
+      "limitations": "Same asset IDs do not prove equal rule activation across distinct scenario selectors."
+    },
+    {
+      "name": "EN16931 XRechnung (UBL CreditNote)",
+      "syntax": "ubl-creditnote",
+      "document_identifiers": [
+        "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0"
+      ],
+      "selector_sha256": "ca7305cd9fd240294cfe6faccf400fa934bd5808f3886cdb355cc211b1c8ea3d",
+      "schema": {
+        "path": "resources/ubl/2.1/xsd/maindoc/UBL-CreditNote-2.1.xsd",
+        "sha256": "1e117b6c1ab713604b29b0d685442a81a0c78a82575445ee8c43e6050cda7454"
+      },
+      "rule_assets": [
+        {
+          "path": "resources/ubl/2.1/xsl/EN16931-UBL-validation.xsl",
+          "sha256": "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+        },
+        {
+          "path": "resources/xrechnung/3.0.2/xsl/XRechnung-UBL-validation.xsl",
+          "sha256": "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+        }
+      ],
+      "severity_overrides": [
+        {
+          "rule_id": "BR-CL-23",
+          "level": "warning"
+        },
+        {
+          "rule_id": "BR-CL-21",
+          "level": "warning"
+        }
+      ],
+      "standard_inventory": "xrechnung-ubl-creditnote-source-runtime-2026-08-31.json",
+      "limitations": "Same asset IDs do not prove equal rule activation across distinct scenario selectors."
+    },
+    {
+      "name": "EN16931 XRechnung CVD (UBL CreditNote)",
+      "syntax": "ubl-creditnote",
+      "document_identifiers": [
+        "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9"
+      ],
+      "selector_sha256": "4098ca07613725e0835f0b5cf70ddf7e112d42627bb2184d962720a9d1fdd929",
+      "schema": {
+        "path": "resources/ubl/2.1/xsd/maindoc/UBL-CreditNote-2.1.xsd",
+        "sha256": "1e117b6c1ab713604b29b0d685442a81a0c78a82575445ee8c43e6050cda7454"
+      },
+      "rule_assets": [
+        {
+          "path": "resources/ubl/2.1/xsl/EN16931-UBL-validation.xsl",
+          "sha256": "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+        },
+        {
+          "path": "resources/xrechnung/3.0.2/xsl/XRechnung-UBL-validation.xsl",
+          "sha256": "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+        }
+      ],
+      "severity_overrides": [
+        {
+          "rule_id": "BR-CL-13",
+          "level": "information"
+        },
+        {
+          "rule_id": "BR-CL-23",
+          "level": "warning"
+        },
+        {
+          "rule_id": "BR-CL-21",
+          "level": "warning"
+        },
+        {
+          "rule_id": "UBL-CR-646",
+          "level": "error"
+        }
+      ],
+      "standard_inventory": "xrechnung-ubl-creditnote-source-runtime-2026-08-31.json",
+      "limitations": "Same asset IDs do not prove equal rule activation across distinct scenario selectors."
+    },
+    {
+      "name": "EN16931 XRechnung (CII)",
+      "syntax": "cii",
+      "document_identifiers": [
+        "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0"
+      ],
+      "selector_sha256": "da4611c60c17ac9a24c1539c537c5fc93afed7b98f5b22ea4ecc3f483a08c841",
+      "schema": {
+        "path": "resources/cii/16b/xsd/CrossIndustryInvoice_100pD16B.xsd",
+        "sha256": "3baf143b90f289d62c5dfb086aa51fa183490a2d0b38a40c6b31dcae0760f2ba"
+      },
+      "rule_assets": [
+        {
+          "path": "resources/cii/16b/xsl/EN16931-CII-validation.xsl",
+          "sha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199"
+        },
+        {
+          "path": "resources/xrechnung/3.0.2/xsl/XRechnung-CII-validation.xsl",
+          "sha256": "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+        }
+      ],
+      "severity_overrides": [
+        {
+          "rule_id": "BR-CL-23",
+          "level": "warning"
+        },
+        {
+          "rule_id": "BR-CL-21",
+          "level": "warning"
+        },
+        {
+          "rule_id": "CII-SR-452",
+          "level": "error"
+        },
+        {
+          "rule_id": "CII-SR-453",
+          "level": "error"
+        },
+        {
+          "rule_id": "CII-SR-454",
+          "level": "error"
+        },
+        {
+          "rule_id": "CII-SR-465",
+          "level": "error"
+        },
+        {
+          "rule_id": "CII-SR-466",
+          "level": "error"
+        },
+        {
+          "rule_id": "CII-SR-475",
+          "level": "information"
+        },
+        {
+          "rule_id": "CII-SR-476",
+          "level": "information"
+        }
+      ],
+      "standard_inventory": "xrechnung-cii-source-runtime-2026-08-31.json",
+      "limitations": "Same asset IDs do not prove equal rule activation across distinct scenario selectors."
+    },
+    {
+      "name": "EN16931 XRechnung Extension (CII)",
+      "syntax": "cii",
+      "document_identifiers": [
+        "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0"
+      ],
+      "selector_sha256": "9dba788b90b0449bb6075d3abb6e33f455e4440bd5b2b901244c4fa1093fac66",
+      "schema": {
+        "path": "resources/cii/16b/xsd/CrossIndustryInvoice_100pD16B.xsd",
+        "sha256": "3baf143b90f289d62c5dfb086aa51fa183490a2d0b38a40c6b31dcae0760f2ba"
+      },
+      "rule_assets": [
+        {
+          "path": "resources/cii/16b/xsl/EN16931-CII-validation.xsl",
+          "sha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199"
+        },
+        {
+          "path": "resources/xrechnung/3.0.2/xsl/XRechnung-CII-validation.xsl",
+          "sha256": "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+        }
+      ],
+      "severity_overrides": [
+        {
+          "rule_id": "BR-CL-23",
+          "level": "warning"
+        },
+        {
+          "rule_id": "BR-CL-21",
+          "level": "information"
+        },
+        {
+          "rule_id": "BR-CL-11",
+          "level": "information"
+        },
+        {
+          "rule_id": "BR-CL-10",
+          "level": "information"
+        },
+        {
+          "rule_id": "BR-CL-24",
+          "level": "information"
+        },
+        {
+          "rule_id": "BR-CL-25",
+          "level": "information"
+        },
+        {
+          "rule_id": "BR-CL-26",
+          "level": "information"
+        },
+        {
+          "rule_id": "CII-SR-452",
+          "level": "error"
+        },
+        {
+          "rule_id": "CII-SR-453",
+          "level": "error"
+        },
+        {
+          "rule_id": "CII-SR-454",
+          "level": "error"
+        },
+        {
+          "rule_id": "CII-SR-465",
+          "level": "error"
+        },
+        {
+          "rule_id": "CII-SR-466",
+          "level": "error"
+        },
+        {
+          "rule_id": "CII-SR-475",
+          "level": "information"
+        },
+        {
+          "rule_id": "CII-SR-476",
+          "level": "information"
+        }
+      ],
+      "standard_inventory": "xrechnung-cii-source-runtime-2026-08-31.json",
+      "limitations": "Same asset IDs do not prove equal rule activation across distinct scenario selectors."
+    },
+    {
+      "name": "EN16931 XRechnung CVD (CII)",
+      "syntax": "cii",
+      "document_identifiers": [
+        "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9"
+      ],
+      "selector_sha256": "8e7ec670cc60f8b3f6d247de8aa9901a4042aafcc115fc4067725ae7b3d92c9d",
+      "schema": {
+        "path": "resources/cii/16b/xsd/CrossIndustryInvoice_100pD16B.xsd",
+        "sha256": "3baf143b90f289d62c5dfb086aa51fa183490a2d0b38a40c6b31dcae0760f2ba"
+      },
+      "rule_assets": [
+        {
+          "path": "resources/cii/16b/xsl/EN16931-CII-validation.xsl",
+          "sha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199"
+        },
+        {
+          "path": "resources/xrechnung/3.0.2/xsl/XRechnung-CII-validation.xsl",
+          "sha256": "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+        }
+      ],
+      "severity_overrides": [
+        {
+          "rule_id": "BR-CL-13",
+          "level": "information"
+        },
+        {
+          "rule_id": "BR-CL-23",
+          "level": "warning"
+        },
+        {
+          "rule_id": "BR-CL-21",
+          "level": "warning"
+        },
+        {
+          "rule_id": "CII-SR-452",
+          "level": "error"
+        },
+        {
+          "rule_id": "CII-SR-453",
+          "level": "error"
+        },
+        {
+          "rule_id": "CII-SR-454",
+          "level": "error"
+        },
+        {
+          "rule_id": "CII-SR-465",
+          "level": "error"
+        },
+        {
+          "rule_id": "CII-SR-466",
+          "level": "error"
+        },
+        {
+          "rule_id": "CII-SR-475",
+          "level": "information"
+        },
+        {
+          "rule_id": "CII-SR-476",
+          "level": "information"
+        }
+      ],
+      "standard_inventory": "xrechnung-cii-source-runtime-2026-08-31.json",
+      "limitations": "Same asset IDs do not prove equal rule activation across distinct scenario selectors."
+    }
+  ]
+}

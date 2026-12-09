@@ -30,6 +30,7 @@ if(args.Length==2 && args[0]=="--xrechnung-candidates") { SmokeCases.Official.Xr
 if(args.Length==2 && args[0]=="--en16931-candidates") { SmokeCases.Official.En16931Candidates.Run(args[1]); return; }
 if(args.Length==3 && args[0]=="--peppol-code-parity") { SmokeCases.Official.PeppolCodeListParity.Run(args[1],args[2]); return; }
 if(args.Length==2 && args[0]=="--peppol-package") { SmokeCases.Official.PeppolPackageCases.Run(args[1]); return; }
+if(args.Length==4 && args[0]=="--replay-rule-corpus") { SmokeCases.Official.ConformanceCorpusReplay.Run(args[1],args[2],args[3]); return; }
 if(args.Length==5 && args[0]=="--discover-rule-witnesses") { SmokeCases.Official.RuleWitnessDiscovery.Run(args[1],args[2],args[3],args[4]); return; }
 if(args.Length==4 && args[0]=="--compare-xrechnung-batch") { SmokeCases.Official.XrechnungBatch.Run(args[1],args[2],args[3]); return; }
 // Machine-readable native result for independent reference comparisons (#4).

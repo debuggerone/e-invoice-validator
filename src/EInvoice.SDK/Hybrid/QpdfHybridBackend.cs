@@ -35,6 +35,7 @@ public sealed class QpdfHybridBackend : IHybridPdfBackend
         ArgumentNullException.ThrowIfNull(pdf);
         ArgumentNullException.ThrowIfNull(limits);
         if (pdf.Length > limits.MaxPdfBytes) throw new InvalidDataException("PDF exceeds the configured byte limit.");
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         var snapshot = (byte[])pdf.Clone();
         var extractor = new QpdfAttachmentExtractor(executable, workDirectory, limits, timeout);
         var extracted = extractor.Extract(snapshot);
@@ -47,7 +48,7 @@ public sealed class QpdfHybridBackend : IHybridPdfBackend
             var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.None };
             if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
             using (var file = new FileStream(path, options)) file.Write(snapshot);
-            var bytes = extractor.Run(["--json", "--json-key=attachments", "--json-key=qpdf", path], 8_000_000);
+            var bytes = extractor.Run(["--json", "--json-key=attachments", "--json-key=qpdf", path], 8_000_000, HybridPdfProcess.Remaining(clock, timeout));
             using var index = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 128 });
             var root = index.RootElement;
             var attachments = root.GetProperty("attachments").EnumerateObject().Where(e =>
@@ -64,17 +65,31 @@ public sealed class QpdfHybridBackend : IHybridPdfBackend
             var trailer = objects.GetProperty("trailer").GetProperty("value");
             var catalog = Resolve(objects, trailer.GetProperty("/Root"));
             var associated = Resolve(objects, catalog.GetProperty("/AF"));
-            if (associated.ValueKind != JsonValueKind.Array || associated.EnumerateArray().Count(x => x.ValueKind == JsonValueKind.String && x.GetString() == fileSpec) != 1)
-                throw new InvalidDataException("Invoice file must be associated with the PDF catalog exactly once.");
+            if (associated.ValueKind != JsonValueKind.Array) throw new InvalidDataException("Invalid associated-file array.");
+            var fileSpecObject = Resolve(objects, JsonSerializer.SerializeToElement(fileSpec));
+            var invoiceEmbedded = Resolve(objects, fileSpecObject.GetProperty("/EF"));
+            var invoiceRefs = invoiceEmbedded.EnumerateObject().Select(x => x.Value.GetString()).Distinct(StringComparer.Ordinal).ToArray();
+            if (invoiceRefs.Length != 1 || invoiceRefs[0] is null || !IsReference(invoiceRefs[0]!))
+                throw new InvalidDataException("Invoice file specification refers to different attachment streams.");
+            var associationCount = 0;
             foreach (var other in associated.EnumerateArray())
             {
-                if (other.ValueKind == JsonValueKind.String && other.GetString() == fileSpec) continue;
                 var spec = Resolve(objects, other);
-                foreach (var key in new[] { "/F", "/UF" })
-                    if (spec.TryGetProperty(key, out var item) && PdfFileName(item) is string otherName && HybridProfiles.IsInvoiceName(otherName))
-                        throw new InvalidDataException("A second invoice file is associated with the catalog.");
+                if (spec.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Invalid associated-file specification.");
+                var matchingName = new[] { "/F", "/UF" }.Any(key => spec.TryGetProperty(key, out var item) &&
+                    PdfFileName(ResolveScalar(objects, item)) is string otherName && HybridProfiles.IsInvoiceName(otherName));
+                if (!matchingName) continue;
+                if (!spec.TryGetProperty("/F", out var associatedName) || PdfFileName(ResolveScalar(objects, associatedName)) != name ||
+                    spec.TryGetProperty("/UF", out var associatedUnicodeName) && PdfFileName(ResolveScalar(objects, associatedUnicodeName)) != name ||
+                    !spec.TryGetProperty("/AFRelationship", out var associatedRelationship) ||
+                    associatedRelationship.GetString() != fileSpecObject.GetProperty("/AFRelationship").GetString())
+                    throw new InvalidDataException("Associated invoice file specification is inconsistent.");
+                if (!spec.TryGetProperty("/EF", out var otherEmbedded)) throw new InvalidDataException("Associated invoice stream is missing.");
+                var refs = Resolve(objects, otherEmbedded).EnumerateObject().Select(x => x.Value.GetString()).Distinct(StringComparer.Ordinal).ToArray();
+                if (refs.Length != 1 || refs[0] != invoiceRefs[0]) throw new InvalidDataException("A second invoice file is associated with the catalog.");
+                associationCount++;
             }
-            var fileSpecObject = Resolve(objects, JsonSerializer.SerializeToElement(fileSpec));
+            if (associationCount != 1) throw new InvalidDataException("Invoice file must be associated with the PDF catalog exactly once.");
             var relationship = fileSpecObject.GetProperty("/AFRelationship").GetString();
             if (relationship is not ("/Alternative" or "/Source" or "/Data")) throw new InvalidDataException("Unsupported associated-file relationship.");
             var streams = attachment.GetProperty("streams").EnumerateObject().ToArray();
@@ -84,17 +99,36 @@ public sealed class QpdfHybridBackend : IHybridPdfBackend
             var metadataReference = catalog.GetProperty("/Metadata").GetString() ?? throw new InvalidDataException("Missing XMP reference.");
             if (!IsReference(metadataReference)) throw new InvalidDataException("Invalid XMP reference.");
             var numbers = metadataReference.Split(' ');
-            var xmp = extractor.Run(["--show-object=" + numbers[0] + "," + numbers[1], "--filtered-stream-data", path], 1_000_000);
+            var xmp = extractor.Run(["--show-object=" + numbers[0] + "," + numbers[1], "--filtered-stream-data", path], 1_000_000, HybridPdfProcess.Remaining(clock, timeout));
             var metadata = ReadMetadata(xmp, requireExtension: true);
             // The invoice's PDF file specification, name tree and all EF keys must identify the same bytes.
-            var f = PdfFileName(fileSpecObject.GetProperty("/F"));
-            if (f != name || (fileSpecObject.TryGetProperty("/UF", out var unicodeName) && PdfFileName(unicodeName) != f))
+            var f = PdfFileName(ResolveScalar(objects, fileSpecObject.GetProperty("/F")));
+            if (f != name || (fileSpecObject.TryGetProperty("/UF", out var unicodeName) && PdfFileName(ResolveScalar(objects, unicodeName)) != f))
                 throw new InvalidDataException("Invoice file specification has inconsistent names.");
-            var embedded = Resolve(objects, fileSpecObject.GetProperty("/EF"));
-            var refs = embedded.EnumerateObject().Select(x => x.Value.GetString()).Distinct(StringComparer.Ordinal).ToArray();
-            if (refs.Length != 1 || refs[0] is null || !IsReference(refs[0]!))
-                throw new InvalidDataException("Invoice file specification refers to different attachment streams.");
-            return new HybridPdfContents([new PdfAttachment(name, mediaTypes[0], relationship[1..], extracted.Xml)], metadata);
+            var all = new List<PdfAttachment> { new(name, mediaTypes[0], relationship[1..], extracted.Xml) };
+            long total = extracted.Xml.Length;
+            foreach (var entry in root.GetProperty("attachments").EnumerateObject())
+            {
+                if (entry.Name == attachments[0].Name) continue;
+                if (entry.Name.Length > 1024 || entry.Name.Contains('\0')) throw new InvalidDataException("Invalid attachment key.");
+                var otherName = entry.Value.GetProperty("preferredname").GetString() ?? throw new InvalidDataException("Missing attachment name.");
+                if (string.IsNullOrEmpty(otherName) || otherName.Contains('/') || otherName.Contains('\\') || otherName.Contains('\0'))
+                    throw new InvalidDataException("Unsafe attachment name.");
+                var remaining = limits.MaxTotalAttachmentBytes - total;
+                if (remaining < 0) throw new InvalidDataException("Total attachment limit exceeded.");
+                var otherBytes = extractor.Run(["--show-attachment=" + entry.Name, path], (int)Math.Min(limits.MaxAttachmentBytes, remaining), HybridPdfProcess.Remaining(clock, timeout));
+                total += otherBytes.Length;
+                RejectNestedPdf(otherBytes, extractor, clock);
+                var specRef = entry.Value.GetProperty("filespec").GetString() ?? throw new InvalidDataException("Missing attachment specification.");
+                var spec = Resolve(objects, JsonSerializer.SerializeToElement(specRef));
+                var otherRelationship = spec.TryGetProperty("/AFRelationship", out var rel) ? rel.GetString()?.TrimStart('/') : null;
+                var streamMetadata = entry.Value.GetProperty("streams").EnumerateObject().Select(x => x.Value.GetProperty("mimetype").GetString())
+                    .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+                if (streamMetadata.Length > 1) throw new InvalidDataException("Ambiguous attachment media type.");
+                all.Add(new PdfAttachment(otherName, streamMetadata.FirstOrDefault(), otherRelationship, otherBytes));
+            }
+            if (all.Count > limits.MaxAttachments || total > limits.MaxTotalAttachmentBytes) throw new InvalidDataException("Attachment limits exceeded.");
+            return new HybridPdfContents(all.AsReadOnly(), metadata);
         }
         finally
         {
@@ -102,7 +136,40 @@ public sealed class QpdfHybridBackend : IHybridPdfBackend
         }
     }
 
-    private static string? PdfFileName(JsonElement value)
+    private void RejectNestedPdf(byte[] bytes, QpdfAttachmentExtractor extractor, System.Diagnostics.Stopwatch clock)
+    {
+        if (bytes.AsSpan(0, Math.Min(bytes.Length, 1024)).IndexOf("%PDF-"u8) < 0) return;
+        var path = Path.Combine(workDirectory, Guid.NewGuid().ToString("N") + "-attachment.pdf");
+        try
+        {
+            var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.None };
+            if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+            using (var stream = new FileStream(path, options)) stream.Write(bytes);
+            var json = extractor.Run(["--json", "--json-key=attachments", "--json-key=encrypt", "--json-key=qpdf", path], 8_000_000, HybridPdfProcess.Remaining(clock, timeout));
+            using var index = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 128 });
+            if (index.RootElement.GetProperty("encrypt").GetProperty("encrypted").ValueKind != JsonValueKind.False ||
+                index.RootElement.GetProperty("attachments").EnumerateObject().Any() ||
+                HasNestedFile(index.RootElement.GetProperty("qpdf")[1]))
+                throw new InvalidDataException("Encrypted or recursively embedded PDF attachments are not accepted.");
+        }
+        finally { try { File.Delete(path); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+    }
+
+    private static bool HasNestedFile(JsonElement value)
+    {
+        if (value.ValueKind == JsonValueKind.Object)
+        {
+            if (value.TryGetProperty("/Type", out var type) && type.ValueKind == JsonValueKind.String && type.GetString() == "/EmbeddedFile") return true;
+            foreach (var property in value.EnumerateObject())
+                if (property.Name == "/EmbeddedFiles" || property.Name == "/AF" && property.Value.ValueKind != JsonValueKind.Null &&
+                    (property.Value.ValueKind != JsonValueKind.Array || property.Value.GetArrayLength() != 0) || HasNestedFile(property.Value)) return true;
+        }
+        else if (value.ValueKind == JsonValueKind.Array)
+            foreach (var item in value.EnumerateArray()) if (HasNestedFile(item)) return true;
+        return false;
+    }
+
+    internal static string? PdfFileName(JsonElement value)
     {
         if (value.ValueKind != JsonValueKind.String || value.GetString() is not string text) return null;
         if (text.StartsWith("u:", StringComparison.Ordinal)) return text[2..];
@@ -114,6 +181,21 @@ public sealed class QpdfHybridBackend : IHybridPdfBackend
     }
 
     private static bool IsReference(string value) => Regex.IsMatch(value, @"^[0-9]{1,10} [0-9]{1,5} R$", RegexOptions.CultureInvariant);
+
+    private static JsonElement ResolveScalar(JsonElement objects, JsonElement value)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        for (var depth = 0; depth < 16 && value.ValueKind == JsonValueKind.String; depth++)
+        {
+            var reference = value.GetString();
+            if (reference is null || !IsReference(reference)) return value;
+            if (!seen.Add(reference)) throw new InvalidDataException("Cyclic PDF scalar reference.");
+            value = objects.GetProperty("obj:" + reference).GetProperty("value");
+        }
+        if (value.ValueKind != JsonValueKind.String || value.GetString() is string unresolved && IsReference(unresolved))
+            throw new InvalidDataException("Invalid or overly nested PDF string reference.");
+        return value;
+    }
 
     private static JsonElement Resolve(JsonElement objects, JsonElement value)
     {

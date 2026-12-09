@@ -1,0 +1,149 @@
+{
+  "profile": "zugferd-basic",
+  "cases": [
+    {
+      "path": "BR-CO-10-success.xml",
+      "sha256": "025c1224bd39269b07d53ea3d35b0933add09d30004b91331a9fbfda2ecab6ff",
+      "expectedRule": "BR-CO-10",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/zugferd-basic-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
+      "seed": "tests/Conformance/generated/zugferd-basic/positive.xml",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-CO-10-error.xml",
+      "sha256": "dfb60ba7d9dfa846b9deae7aba9b421c6827bd6140998c9850152c16032888d4",
+      "expectedRule": "BR-CO-10",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/zugferd-basic-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
+      "seed": "tests/Conformance/generated/zugferd-basic/positive.xml",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-CO-15-success.xml",
+      "sha256": "025c1224bd39269b07d53ea3d35b0933add09d30004b91331a9fbfda2ecab6ff",
+      "expectedRule": "BR-CO-15",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/zugferd-basic-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
+      "seed": "tests/Conformance/generated/zugferd-basic/positive.xml",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-CO-15-error.xml",
+      "sha256": "b07516cff0a0ea62c068fb911046d9cc0466303d71c19a07a8b82367f8818dc5",
+      "expectedRule": "BR-CO-15",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/zugferd-basic-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
+      "seed": "tests/Conformance/generated/zugferd-basic/positive.xml",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-CO-16-success.xml",
+      "sha256": "025c1224bd39269b07d53ea3d35b0933add09d30004b91331a9fbfda2ecab6ff",
+      "expectedRule": "BR-CO-16",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/zugferd-basic-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
+      "seed": "tests/Conformance/generated/zugferd-basic/positive.xml",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-CO-16-error.xml",
+      "sha256": "9c4dad99aa457bcfac9a3f7a935b6f0b6adab5d3d0ce2556c7ede3fd28071dc7",
+      "expectedRule": "BR-CO-16",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/zugferd-basic-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
+      "seed": "tests/Conformance/generated/zugferd-basic/positive.xml",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-CO-17-success.xml",
+      "sha256": "025c1224bd39269b07d53ea3d35b0933add09d30004b91331a9fbfda2ecab6ff",
+      "expectedRule": "BR-CO-17",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/zugferd-basic-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
+      "seed": "tests/Conformance/generated/zugferd-basic/positive.xml",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-CO-17-error.xml",
+      "sha256": "74ab34c40a312f628956de7732502e9a3119c478cd4d380a5cd07a7b06719a6b",
+      "expectedRule": "BR-CO-17",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/zugferd-basic-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
+      "seed": "tests/Conformance/generated/zugferd-basic/positive.xml",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-S-08-success.xml",
+      "sha256": "025c1224bd39269b07d53ea3d35b0933add09d30004b91331a9fbfda2ecab6ff",
+      "expectedRule": "BR-S-08",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/zugferd-basic-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
+      "seed": "tests/Conformance/generated/zugferd-basic/positive.xml",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-S-08-error.xml",
+      "sha256": "3a7e00ffd2222feaddef9165647d923816f40db8dc323f932d22d79048930e8b",
+      "expectedRule": "BR-S-08",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/zugferd-basic-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
+      "seed": "tests/Conformance/generated/zugferd-basic/positive.xml",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-S-09-success.xml",
+      "sha256": "025c1224bd39269b07d53ea3d35b0933add09d30004b91331a9fbfda2ecab6ff",
+      "expectedRule": "BR-S-09",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/zugferd-basic-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
+      "seed": "tests/Conformance/generated/zugferd-basic/positive.xml",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-S-09-error.xml",
+      "sha256": "74ab34c40a312f628956de7732502e9a3119c478cd4d380a5cd07a7b06719a6b",
+      "expectedRule": "BR-S-09",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/zugferd-basic-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
+      "seed": "tests/Conformance/generated/zugferd-basic/positive.xml",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    }
+  ]
+}

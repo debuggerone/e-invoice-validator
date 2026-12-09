@@ -1,0 +1,189 @@
+{
+  "version": "3.0.22",
+  "source_commit": "38d693d71d28d813781323a6ca97324edcc4d239",
+  "license": "See upstream license terms; download-only pending redistribution review",
+  "rule_mapping_source": "resources/peppol-codelist-rule-map.json",
+  "lists": [
+    {
+      "path": "structure/codelist/ISO3166-1_Alpha2.xml",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/38d693d71d28d813781323a6ca97324edcc4d239/structure/codelist/ISO3166-1_Alpha2.xml",
+      "sha256": "c4f2f980f5e143894e76ab9f6412b4780fb5b313ca66cfa955967acf73135603",
+      "mapped_rule_ids": [
+        "BR-CL-14",
+        "BR-CL-15"
+      ],
+      "mapping_status": "declared association; semantic parity requires separate analysis",
+      "literal_reference_rule_ids": []
+    },
+    {
+      "path": "structure/codelist/ISO4217_2015.xml",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/38d693d71d28d813781323a6ca97324edcc4d239/structure/codelist/ISO4217_2015.xml",
+      "sha256": "c349388cb3c474d13db4fd6ec6c8e44dd6d8d366c7664790a0f5a4a679bb392d",
+      "mapped_rule_ids": [
+        "BR-CL-03",
+        "BR-CL-04",
+        "BR-CL-05"
+      ],
+      "mapping_status": "declared association; semantic parity requires separate analysis",
+      "literal_reference_rule_ids": []
+    },
+    {
+      "path": "structure/codelist/MimeCode.xml",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/38d693d71d28d813781323a6ca97324edcc4d239/structure/codelist/MimeCode.xml",
+      "sha256": "51c999f79dac76d6ea50f71e5ed3d4d3be0788245e7dd9e46f80dd70ef13c968",
+      "mapped_rule_ids": [
+        "BR-CL-24"
+      ],
+      "mapping_status": "declared association; semantic parity requires separate analysis",
+      "literal_reference_rule_ids": []
+    },
+    {
+      "path": "structure/codelist/SEPA.xml",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/38d693d71d28d813781323a6ca97324edcc4d239/structure/codelist/SEPA.xml",
+      "sha256": "91f2cc3f5d2b56a482d9e4bdf730c5ec5dea08ce029a7adb5d1b47a10f4b5c3a",
+      "mapped_rule_ids": [],
+      "mapping_status": "exact SEPA literal referenced by listed rules; assess semantic parity",
+      "literal_reference_rule_ids": [
+        "BR-CO-26",
+        "DE-R-030",
+        "UBL-SR-20",
+        "UBL-SR-29"
+      ]
+    },
+    {
+      "path": "structure/codelist/UNCL1001-cn.xml",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/38d693d71d28d813781323a6ca97324edcc4d239/structure/codelist/UNCL1001-cn.xml",
+      "sha256": "106747b9464c9d4b43984a1c2a3d8255ad7326fbe44a0149ab9cb3e03679b5e9",
+      "mapped_rule_ids": [
+        "BR-CL-01"
+      ],
+      "mapping_status": "declared association; semantic parity requires separate analysis",
+      "literal_reference_rule_ids": []
+    },
+    {
+      "path": "structure/codelist/UNCL1001-inv.xml",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/38d693d71d28d813781323a6ca97324edcc4d239/structure/codelist/UNCL1001-inv.xml",
+      "sha256": "fb1393fbac9526c5e7bb0b64d4b8f6f4e632fecf28f29c6e6a772bd8bbbb33c6",
+      "mapped_rule_ids": [
+        "BR-CL-01"
+      ],
+      "mapping_status": "declared association; semantic parity requires separate analysis",
+      "literal_reference_rule_ids": []
+    },
+    {
+      "path": "structure/codelist/UNCL1153.xml",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/38d693d71d28d813781323a6ca97324edcc4d239/structure/codelist/UNCL1153.xml",
+      "sha256": "9aa4447f1010652f1ef3ba8b2e369956c7bbeab01bf7d662df6d657aa919efd1",
+      "mapped_rule_ids": [
+        "BR-CL-07"
+      ],
+      "mapping_status": "declared association; semantic parity requires separate analysis",
+      "literal_reference_rule_ids": []
+    },
+    {
+      "path": "structure/codelist/UNCL2005.xml",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/38d693d71d28d813781323a6ca97324edcc4d239/structure/codelist/UNCL2005.xml",
+      "sha256": "46a995c8d9057963d0ffa3ea55c6fc9840ba6269aae9b813ab800ea96ad951df",
+      "mapped_rule_ids": [
+        "BR-CL-06"
+      ],
+      "mapping_status": "declared association; semantic parity requires separate analysis",
+      "literal_reference_rule_ids": []
+    },
+    {
+      "path": "structure/codelist/UNCL4461.xml",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/38d693d71d28d813781323a6ca97324edcc4d239/structure/codelist/UNCL4461.xml",
+      "sha256": "44ff6da99db0237bba41de3abf02e3ad53ac488a77b1b4a1871f3895b960192e",
+      "mapped_rule_ids": [
+        "BR-CL-16"
+      ],
+      "mapping_status": "declared association; semantic parity requires separate analysis",
+      "literal_reference_rule_ids": []
+    },
+    {
+      "path": "structure/codelist/UNCL5189.xml",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/38d693d71d28d813781323a6ca97324edcc4d239/structure/codelist/UNCL5189.xml",
+      "sha256": "2701a9e4fd3b78142e8a73daafb1d258f1bbe9f3660a9f7c4dc9b3a09c12e44e",
+      "mapped_rule_ids": [
+        "BR-CL-19"
+      ],
+      "mapping_status": "declared association; semantic parity requires separate analysis",
+      "literal_reference_rule_ids": []
+    },
+    {
+      "path": "structure/codelist/UNCL5305.xml",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/38d693d71d28d813781323a6ca97324edcc4d239/structure/codelist/UNCL5305.xml",
+      "sha256": "42c711bc62a51babd88b4707be2c111f3ec6e747faec62bca0170b2a42f259af",
+      "mapped_rule_ids": [
+        "BR-CL-17",
+        "BR-CL-18"
+      ],
+      "mapping_status": "declared association; semantic parity requires separate analysis",
+      "literal_reference_rule_ids": []
+    },
+    {
+      "path": "structure/codelist/UNCL7143.xml",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/38d693d71d28d813781323a6ca97324edcc4d239/structure/codelist/UNCL7143.xml",
+      "sha256": "deb41879f0ad102cb2f00ec1dcf938023582a19ad9f82ed713124f8d0c5752a9",
+      "mapped_rule_ids": [
+        "BR-CL-13"
+      ],
+      "mapping_status": "declared association; semantic parity requires separate analysis",
+      "literal_reference_rule_ids": []
+    },
+    {
+      "path": "structure/codelist/UNCL7161.xml",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/38d693d71d28d813781323a6ca97324edcc4d239/structure/codelist/UNCL7161.xml",
+      "sha256": "252395527c1841bce692d5487cc9a3794032ebe8b0dccb92804a83ea645b89f9",
+      "mapped_rule_ids": [
+        "BR-CL-20"
+      ],
+      "mapping_status": "declared association; semantic parity requires separate analysis",
+      "literal_reference_rule_ids": []
+    },
+    {
+      "path": "structure/codelist/UNECERec20-11e.xml",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/38d693d71d28d813781323a6ca97324edcc4d239/structure/codelist/UNECERec20-11e.xml",
+      "sha256": "4a15a2b6312819fecdda6610796586fcfc81d4909497e4b7600bdf050accbf94",
+      "mapped_rule_ids": [
+        "BR-CL-23"
+      ],
+      "mapping_status": "declared association; semantic parity requires separate analysis",
+      "literal_reference_rule_ids": []
+    },
+    {
+      "path": "structure/codelist/VATEX.xml",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/38d693d71d28d813781323a6ca97324edcc4d239/structure/codelist/VATEX.xml",
+      "sha256": "9cd183cd6041a91e0cf870f640ad627bedac770830300e20323e885d596dc209",
+      "mapped_rule_ids": [
+        "BR-CL-22"
+      ],
+      "mapping_status": "declared association; semantic parity requires separate analysis",
+      "literal_reference_rule_ids": []
+    },
+    {
+      "path": "structure/codelist/eas.xml",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/38d693d71d28d813781323a6ca97324edcc4d239/structure/codelist/eas.xml",
+      "sha256": "fa78d9bf0aeeffa38add1e4dd9b723aff17a124a31997f694f507ef0f803ad02",
+      "mapped_rule_ids": [
+        "BR-CL-25"
+      ],
+      "mapping_status": "declared association; semantic parity requires separate analysis",
+      "literal_reference_rule_ids": []
+    },
+    {
+      "path": "structure/codelist/icd.xml",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/38d693d71d28d813781323a6ca97324edcc4d239/structure/codelist/icd.xml",
+      "sha256": "5c4346f81e24f44f2444baa823f865e921c6b28d6dd6c06ab285b3cd5ab04717",
+      "mapped_rule_ids": [
+        "BR-CL-10",
+        "BR-CL-11",
+        "BR-CL-21",
+        "BR-CL-26"
+      ],
+      "mapping_status": "declared association; semantic parity requires separate analysis",
+      "literal_reference_rule_ids": []
+    }
+  ],
+  "limitation": "List contents and source expressions are not redistributed. Code-list identity does not establish semantic parity or runtime coverage."
+}

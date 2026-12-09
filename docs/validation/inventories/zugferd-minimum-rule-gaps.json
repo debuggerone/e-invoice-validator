@@ -1,0 +1,1582 @@
+{
+  "schema_version": 1,
+  "issue": 22,
+  "profile": "zugferd-minimum",
+  "source_inventory": "docs/validation/inventories/zugferd-minimum-2.5.2.json",
+  "fixture_manifest": "tests/Conformance/generated/zugferd-minimum/manifest.json",
+  "method": "Declared target IDs are taken only from the manifest, not inferred from filenames. Presence and target declarations do not establish valid full documents, applicability, reachability, observed outcomes or coverage. An untargeted positive baseline is not assigned to every rule. VEFA expectations are separately identified rule fragments.",
+  "unassigned_local_fixtures": [
+    {
+      "path": "tests/Conformance/generated/zugferd-minimum/positive.xml",
+      "declared_sha256": "905fbabf22e9fc9f183099fc86ca39d15aa2a889c4b51707ed473dfcf9b3671c",
+      "file_present": true,
+      "expected_valid": true,
+      "expected_severity": null,
+      "verified": false
+    },
+    {
+      "path": "tests/Conformance/generated/zugferd-minimum/missing-invoice-id.xml",
+      "declared_sha256": "f9ea52d151ada6b84188984fdc2ed3a1ca7dd9c1d3b4bbdcbfd86496a26540ed",
+      "file_present": true,
+      "expected_valid": false,
+      "expected_severity": null,
+      "verified": false
+    },
+    {
+      "path": "tests/Conformance/generated/zugferd-minimum/invalid-type-code.xml",
+      "declared_sha256": "8c8e06ed3f50e4ca8bc4989dc782ccaa38eb399721ddafd5a824d41485f81da7",
+      "file_present": true,
+      "expected_valid": false,
+      "expected_severity": null,
+      "verified": false
+    },
+    {
+      "path": "tests/Conformance/generated/zugferd-minimum/invalid-currency.xml",
+      "declared_sha256": "3093108861dea519b67cceddcec59559dde728b9843201bba0da3f8201f576c7",
+      "file_present": true,
+      "expected_valid": false,
+      "expected_severity": null,
+      "verified": false
+    },
+    {
+      "path": "tests/Conformance/generated/zugferd-minimum/missing-seller-name.xml",
+      "declared_sha256": "e27e87cad1b2926422c80dfb76474a64341be76a57e41f9759e77e50a9f0a41f",
+      "file_present": true,
+      "expected_valid": false,
+      "expected_severity": null,
+      "verified": false
+    },
+    {
+      "path": "tests/Conformance/generated/zugferd-minimum/invalid-country.xml",
+      "declared_sha256": "f74a9d4df09f54c544e29d2f393f00a84408cd16724c1d14d36e2a17162a42f5",
+      "file_present": true,
+      "expected_valid": false,
+      "expected_severity": null,
+      "verified": false
+    },
+    {
+      "path": "tests/Conformance/generated/zugferd-minimum/missing-grand-total.xml",
+      "declared_sha256": "5c715cae1656678424f308fd216bcd7ebce211e8768532e8235b119b2cfc59ee",
+      "file_present": true,
+      "expected_valid": false,
+      "expected_severity": null,
+      "verified": false
+    },
+    {
+      "path": "tests/Conformance/generated/zugferd-minimum/invalid-date.xml",
+      "declared_sha256": "825f9a62fc4ff578c46a7af3ce01f27b87ed04c849fc9aacc6b8cf25a5f9d9ef",
+      "file_present": true,
+      "expected_valid": false,
+      "expected_severity": null,
+      "verified": false
+    },
+    {
+      "path": "tests/Conformance/generated/zugferd-minimum/missing-due-payable.xml",
+      "declared_sha256": "3530d34c600a62def8edc82a63a7c0bf1682b6ee6b73bd24af9170497222e203",
+      "file_present": true,
+      "expected_valid": false,
+      "expected_severity": null,
+      "verified": false
+    }
+  ],
+  "unassigned_positive_baselines": [
+    {
+      "path": "tests/Conformance/generated/zugferd-minimum/positive.xml",
+      "declared_sha256": "905fbabf22e9fc9f183099fc86ca39d15aa2a889c4b51707ed473dfcf9b3671c",
+      "file_present": true,
+      "expected_valid": true,
+      "expected_severity": null,
+      "verified": false
+    }
+  ],
+  "unmapped_local_rule_targets": [],
+  "idless_source_reports": [
+    {
+      "kind": "successful-report",
+      "template_match_sha256": "7d3f1d1ebc7c910c252ef9f80e6cedff3e8a5fe92d761833583b4667505f562c",
+      "template_mode": "M9"
+    },
+    {
+      "kind": "successful-report",
+      "template_match_sha256": "73ef11509a59162cbc56f6ea6763aef8975d8230573497bf2b3e9ced4a0b58aa",
+      "template_mode": "M9"
+    },
+    {
+      "kind": "successful-report",
+      "template_match_sha256": "fa7e6ff65a3740c45ff1e90ac4ff923c8c977f564de684a87a3b30bb2cc92d3f",
+      "template_mode": "M9"
+    },
+    {
+      "kind": "successful-report",
+      "template_match_sha256": "27d5b5de1e1bce6eaa241070f1c5328ad21bdf8aefb6615b42dc66a1690d98eb",
+      "template_mode": "M9"
+    },
+    {
+      "kind": "successful-report",
+      "template_match_sha256": "48feaf4bb3a8c71baed9bc36f7b89cb05802ebab3f0352852c70fd80c445395d",
+      "template_mode": "M9"
+    },
+    {
+      "kind": "successful-report",
+      "template_match_sha256": "0892f65d296729894c777f35d8b4f8c48d8eb2fd8f1f6f74635f31efca54ff8a",
+      "template_mode": "M9"
+    },
+    {
+      "kind": "successful-report",
+      "template_match_sha256": "9955c4bd6946fd485215b177f79eebc8a0f690cbaf03d6fe65345995b8ae1ee4",
+      "template_mode": "M9"
+    },
+    {
+      "kind": "successful-report",
+      "template_match_sha256": "841b59fc22c781ff4b35f186a4bc3f699e5e95a3822cfdcf77be5d734650ffc7",
+      "template_mode": "M9"
+    },
+    {
+      "kind": "successful-report",
+      "template_match_sha256": "c3ef04bd600039d5fba97e66dc10eb3df78d4ee027f8ea6733f8f03d1179c8b8",
+      "template_mode": "M9"
+    },
+    {
+      "kind": "successful-report",
+      "template_match_sha256": "6211cce7c19229be62a6c6bc550916ce70d9792725657918ffb49dd1c6b4364b",
+      "template_mode": "M9"
+    },
+    {
+      "kind": "successful-report",
+      "template_match_sha256": "a6185417556361c09837e9fa95d277979e3e1c71bff205bee8e1ef56046b2048",
+      "template_mode": "M9"
+    }
+  ],
+  "rules": [
+    {
+      "id": "BR-01",
+      "source_occurrences": 1,
+      "contexts_sha256": "cdc629cebf0bff7d72971d12538d136178a37c141225a7970e3a6131c7cf6c20",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "BR-02",
+      "source_occurrences": 1,
+      "contexts_sha256": "cdc629cebf0bff7d72971d12538d136178a37c141225a7970e3a6131c7cf6c20",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "BR-03",
+      "source_occurrences": 1,
+      "contexts_sha256": "cdc629cebf0bff7d72971d12538d136178a37c141225a7970e3a6131c7cf6c20",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "BR-04",
+      "source_occurrences": 1,
+      "contexts_sha256": "cdc629cebf0bff7d72971d12538d136178a37c141225a7970e3a6131c7cf6c20",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "BR-05",
+      "source_occurrences": 1,
+      "contexts_sha256": "cdc629cebf0bff7d72971d12538d136178a37c141225a7970e3a6131c7cf6c20",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "BR-06",
+      "source_occurrences": 1,
+      "contexts_sha256": "cdc629cebf0bff7d72971d12538d136178a37c141225a7970e3a6131c7cf6c20",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "BR-07",
+      "source_occurrences": 1,
+      "contexts_sha256": "cdc629cebf0bff7d72971d12538d136178a37c141225a7970e3a6131c7cf6c20",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "BR-08",
+      "source_occurrences": 1,
+      "contexts_sha256": "cdc629cebf0bff7d72971d12538d136178a37c141225a7970e3a6131c7cf6c20",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "BR-09",
+      "source_occurrences": 1,
+      "contexts_sha256": "cdc629cebf0bff7d72971d12538d136178a37c141225a7970e3a6131c7cf6c20",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "BR-13",
+      "source_occurrences": 1,
+      "contexts_sha256": "89a709a4f7d5501d51e13769c8a21f548c44776c460a06f0adc8488ae1bdd054",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "BR-14",
+      "source_occurrences": 1,
+      "contexts_sha256": "89a709a4f7d5501d51e13769c8a21f548c44776c460a06f0adc8488ae1bdd054",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "BR-15",
+      "source_occurrences": 1,
+      "contexts_sha256": "89a709a4f7d5501d51e13769c8a21f548c44776c460a06f0adc8488ae1bdd054",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "BR-CO-09",
+      "source_occurrences": 1,
+      "contexts_sha256": "c35b6cdfd3f516f50e228e6d8e1171ede17130119c63765978aaa64e8c8bdfde",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "BR-CO-26",
+      "source_occurrences": 1,
+      "contexts_sha256": "8175e2a8a4162d841fd999234ef3922455963b91879a9b7797a274eebb756558",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "BR-DEC-12",
+      "source_occurrences": 1,
+      "contexts_sha256": "89a709a4f7d5501d51e13769c8a21f548c44776c460a06f0adc8488ae1bdd054",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "BR-DEC-13",
+      "source_occurrences": 1,
+      "contexts_sha256": "89a709a4f7d5501d51e13769c8a21f548c44776c460a06f0adc8488ae1bdd054",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "BR-DEC-14",
+      "source_occurrences": 1,
+      "contexts_sha256": "89a709a4f7d5501d51e13769c8a21f548c44776c460a06f0adc8488ae1bdd054",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "BR-DEC-18",
+      "source_occurrences": 1,
+      "contexts_sha256": "89a709a4f7d5501d51e13769c8a21f548c44776c460a06f0adc8488ae1bdd054",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000019",
+      "source_occurrences": 1,
+      "contexts_sha256": "bba6709c4a60cb8454406af88e989021b9428f39d590aaf2e0594a5d937bfac0",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000020",
+      "source_occurrences": 1,
+      "contexts_sha256": "bba6709c4a60cb8454406af88e989021b9428f39d590aaf2e0594a5d937bfac0",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000021",
+      "source_occurrences": 1,
+      "contexts_sha256": "254993f40955b0274427b71190a284fc52de3adb5d9b895d0b191ae20e8b0d33",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000022",
+      "source_occurrences": 1,
+      "contexts_sha256": "254993f40955b0274427b71190a284fc52de3adb5d9b895d0b191ae20e8b0d33",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000023",
+      "source_occurrences": 1,
+      "contexts_sha256": "21131e727cb1e689e8be3880d84915667524e839f41e00b100d32498e517e41f",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000024",
+      "source_occurrences": 1,
+      "contexts_sha256": "e9f646349b003c4ecee7b0768fc8ddb2468203a71ce7fc584a4f982048dd5d0e",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000025",
+      "source_occurrences": 1,
+      "contexts_sha256": "e9f646349b003c4ecee7b0768fc8ddb2468203a71ce7fc584a4f982048dd5d0e",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000026",
+      "source_occurrences": 1,
+      "contexts_sha256": "de47ba5c17ac2f28118427b5584f53ee4fd71311b4b4c7997415494c8e26bbd2",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000027",
+      "source_occurrences": 1,
+      "contexts_sha256": "718ee71f35f13a77d92f1f4dd504da75dfad88daaac08edeadb5300edf9020a3",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000028",
+      "source_occurrences": 1,
+      "contexts_sha256": "718ee71f35f13a77d92f1f4dd504da75dfad88daaac08edeadb5300edf9020a3",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000029",
+      "source_occurrences": 1,
+      "contexts_sha256": "689364a90721ff99cf1eafaa9cc6554f7a4baa58ce23883ceac9e3ad75586a33",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000030",
+      "source_occurrences": 1,
+      "contexts_sha256": "a1d5cdd1f1d02b56e932f9d2ebb7a384964c5ca64910176d11571b769263fbe3",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000031",
+      "source_occurrences": 1,
+      "contexts_sha256": "0a01cdac30195fa634217b493c16bfa80796812775e280068518a6899edf43a5",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000032",
+      "source_occurrences": 1,
+      "contexts_sha256": "20fb05026a726196ca8e6a8f86721b0547b5a130bbe2ed92a5068e0ba29a85b7",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000033",
+      "source_occurrences": 1,
+      "contexts_sha256": "20fb05026a726196ca8e6a8f86721b0547b5a130bbe2ed92a5068e0ba29a85b7",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000034",
+      "source_occurrences": 1,
+      "contexts_sha256": "20fb05026a726196ca8e6a8f86721b0547b5a130bbe2ed92a5068e0ba29a85b7",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000035",
+      "source_occurrences": 1,
+      "contexts_sha256": "ba81ef8479d5a1406451a0ee27ab4087cff6e41af5f9a76d7d4ce632b606b3e5",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000036",
+      "source_occurrences": 1,
+      "contexts_sha256": "4f7ec781b9a3b1f4e6e8301cdbc3729a06b7787d9eb2c615fb19e57a51bd39ce",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000037",
+      "source_occurrences": 1,
+      "contexts_sha256": "a6e2dfb44b2434d14322e5ffc542421929db981eb42cfae19e1d11a342f218f0",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000038",
+      "source_occurrences": 1,
+      "contexts_sha256": "e4221010c4a118fbec80de4170883f4d183ca9999a2f82bd8d3c2b1784cdbc63",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000039",
+      "source_occurrences": 1,
+      "contexts_sha256": "e4221010c4a118fbec80de4170883f4d183ca9999a2f82bd8d3c2b1784cdbc63",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000040",
+      "source_occurrences": 1,
+      "contexts_sha256": "06f3ae051e4edad184534c7be8b6ff1da2ab20c0cbe8a2cbf6530a4c0d9cec33",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000041",
+      "source_occurrences": 1,
+      "contexts_sha256": "8559fef975c71049860eb18f84193f5b5483f52e3eebe4e4b5f7fd3d54330abf",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000042",
+      "source_occurrences": 1,
+      "contexts_sha256": "8559fef975c71049860eb18f84193f5b5483f52e3eebe4e4b5f7fd3d54330abf",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000043",
+      "source_occurrences": 1,
+      "contexts_sha256": "8559fef975c71049860eb18f84193f5b5483f52e3eebe4e4b5f7fd3d54330abf",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000044",
+      "source_occurrences": 1,
+      "contexts_sha256": "8559fef975c71049860eb18f84193f5b5483f52e3eebe4e4b5f7fd3d54330abf",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000045",
+      "source_occurrences": 1,
+      "contexts_sha256": "355f5d98bc1368905cde508aba0614e5e8e853f41b3620d3a538a1c9d4754003",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000192",
+      "source_occurrences": 1,
+      "contexts_sha256": "8559fef975c71049860eb18f84193f5b5483f52e3eebe4e4b5f7fd3d54330abf",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000406",
+      "source_occurrences": 1,
+      "contexts_sha256": "b4cd5a261f205611ad93a7c93639c38657d0a1c88cb6fef3f95e96c16d518343",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000407",
+      "source_occurrences": 1,
+      "contexts_sha256": "43b9c292f2a90465170a6533c7ed4869af948e86c61db404dbbc0a645bfbfed8",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000408",
+      "source_occurrences": 1,
+      "contexts_sha256": "52831283f11a6787b6889304189dca589b3195127b5ef033cc08d8bb6f1e6a02",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000409",
+      "source_occurrences": 1,
+      "contexts_sha256": "20fb05026a726196ca8e6a8f86721b0547b5a130bbe2ed92a5068e0ba29a85b7",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000410",
+      "source_occurrences": 1,
+      "contexts_sha256": "390271ec5f6ed560e5da68d1ffac8692e2f03439ec3419b6e8f7de0cb2440470",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000411",
+      "source_occurrences": 1,
+      "contexts_sha256": "cc8d53d1f662f97212afae8b5c2e0fbfa496ee26ae38876fa1bb0abaf417ad0d",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000412",
+      "source_occurrences": 1,
+      "contexts_sha256": "e62ad024db66d18241f9f565f57ea60cafb0b9e15188155dedbbe0387ff7fe34",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000413",
+      "source_occurrences": 1,
+      "contexts_sha256": "88d4d7b4416e96a74a53ee5bf87606602f42100193482d72bc3d744ad839ee5a",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    },
+    {
+      "id": "FX-SCH-A-000414",
+      "source_occurrences": 1,
+      "contexts_sha256": "331fd286feef924d8107dcfa63fe9ba8d3d136466942ac1e6c8d01752771478d",
+      "source_severities": [
+        "unspecified"
+      ],
+      "applicability": {
+        "status": "profile_transform",
+        "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
+      },
+      "reachability": {
+        "status": "not_established",
+        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+      },
+      "local_full_positive": [],
+      "local_full_negative": [],
+      "unverified_other_local_targets": [],
+      "upstream_rule_fragments": [],
+      "local_pair_status": "positive_and_negative_missing",
+      "needed_work": [
+        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+      ]
+    }
+  ]
+}

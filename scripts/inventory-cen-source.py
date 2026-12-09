@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Capture EN 16931 source metadata; does not execute or validate rules."""
+from inventory_metadata import publish, load, compact
 import hashlib, json, zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -31,4 +32,4 @@ with zipfile.ZipFile(archive) as z:
                 assets.append({'path': rel, 'sha256': sha(z.read(name))})
         for profile, issue in profiles:
             result = {'schema_version': 1, 'issue': issue, 'profile': profile, 'family': 'EN 16931', 'version': 'validation-1.3.17', 'source_repository': 'https://github.com/ConnectingEurope/eInvoicing-EN16931', 'source_commit': commit, 'source_archive_sha256': sha(archive.read_bytes()), 'rule_asset': source, 'rule_asset_sha256': sha(data), 'selection': 'All preprocessed assertions are candidates; syntax-specific applicability and runtime activation require reconciliation. No fixture coverage is asserted.', 'assets_scope': 'Source Schematron and schema XSD files under this syntax; code-list assertions are part of the preprocessed Schematron. Release bundles and external lists are not inventoried here.', 'assets': assets, 'assertions': assertions}
-            (out / f'{profile}-1.3.17.json').write_text(json.dumps(result, indent=2, ensure_ascii=False) + '\n')
+            publish(out / f'{profile}-1.3.17.json',result)

@@ -4,6 +4,7 @@ using EInvoice.SDK;
 using EInvoice.SDK.Invoices;
 using EInvoice.Validation;
 using EInvoice.SDK.Webhooks;
+using EInvoice.SDK.Hybrid;
 
 var apiKey = Environment.GetEnvironmentVariable("EINVOICE_API_KEY");
 var packageRoot = Environment.GetEnvironmentVariable("EINVOICE_RULE_PACKAGE_PATH");
@@ -23,6 +24,15 @@ if (!string.IsNullOrWhiteSpace(workerPath))
 }
 else if (cgroupRoot is not null) throw new InvalidOperationException("EINVOICE_VALIDATION_CGROUP_ROOT requires a validation worker.");
 var expectedKey = Encoding.UTF8.GetBytes(apiKey);
+var qpdfPath = Environment.GetEnvironmentVariable("EINVOICE_QPDF_PATH");
+var veraPdfPath = Environment.GetEnvironmentVariable("EINVOICE_VERAPDF_PATH");
+var hybridWorkPath = Environment.GetEnvironmentVariable("EINVOICE_HYBRID_WORK_PATH");
+if (qpdfPath is not null || veraPdfPath is not null || hybridWorkPath is not null)
+{
+    if (string.IsNullOrWhiteSpace(qpdfPath) || string.IsNullOrWhiteSpace(veraPdfPath) || string.IsNullOrWhiteSpace(hybridWorkPath) ||
+        !Path.IsPathFullyQualified(qpdfPath) || !Path.IsPathFullyQualified(veraPdfPath) || !Path.IsPathFullyQualified(hybridWorkPath))
+        throw new InvalidOperationException("EINVOICE_QPDF_PATH, EINVOICE_VERAPDF_PATH and EINVOICE_HYBRID_WORK_PATH must all be absolute paths.");
+}
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = ApiLimits.MaxRequestBytes);
 FileWebhookOutbox? webhookOutbox = null;
@@ -74,6 +84,28 @@ var invoices = app.MapGroup("/v1/invoices").AddEndpointFilter(async (context, ne
 });
 
 invoices.MapGet("/metrics", () => Results.Text(metrics.Render(), "text/plain; version=0.0.4; charset=utf-8"));
+
+invoices.MapPost("/hybrid/extract", async (HttpRequest request, string? level, string? jurisdiction, CancellationToken cancellationToken) =>
+{
+    if (qpdfPath is null || veraPdfPath is null || hybridWorkPath is null)
+        return Results.Problem(statusCode: StatusCodes.Status503ServiceUnavailable, title: "Hybrid invoice processing is not configured.");
+    if (!string.Equals(request.ContentType?.Split(';', 2)[0].Trim(), "application/pdf", StringComparison.OrdinalIgnoreCase))
+        return Results.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, title: "Expected a PDF document.");
+    var selectedLevel = (level ?? "3b").ToLowerInvariant() switch { "3a" => PdfA3Level.A, "3b" => PdfA3Level.B, "3u" => PdfA3Level.U, _ => (PdfA3Level?)null };
+    var selectedJurisdiction = (jurisdiction ?? "factur-x").ToLowerInvariant() switch
+    { "factur-x" => HybridInvoiceJurisdiction.FacturX, "germany" => HybridInvoiceJurisdiction.Germany, _ => (HybridInvoiceJurisdiction?)null };
+    if (selectedLevel is null || selectedJurisdiction is null)
+        return Results.Problem(statusCode: StatusCodes.Status400BadRequest, title: "Unknown PDF/A level or jurisdiction.");
+    var input = await ReadBoundedAsync(request, cancellationToken);
+    if (input.Error is not null) return ProblemFor(input.Error);
+    var work = Path.Combine(hybridWorkPath, "qpdf");
+    var validatorWork = Path.Combine(hybridWorkPath, "verapdf");
+    var hybrid = new HybridInvoiceReader(new QpdfHybridBackend(qpdfPath, work),
+        new VeraPdfValidator(veraPdfPath, validatorWork, level: selectedLevel.Value), null, selectedJurisdiction.Value);
+    var result = hybrid.Read(input.Bytes!);
+    if (!result.Succeeded) return Results.UnprocessableEntity(new { result.Issues, result.PdfA });
+    return Results.File(result.Xml!, "application/xml; charset=utf-8", "invoice.xml");
+});
 
 invoices.MapPost("/inspect", async (HttpRequest request, CancellationToken cancellationToken) =>
 {

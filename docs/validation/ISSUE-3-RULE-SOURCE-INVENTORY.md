@@ -1,40 +1,18 @@
-# Issue #3 — official rule-source inventory
+# Rule-source inventory — #3
 
-Snapshot: 2026-12-09. This inventory documents declared metadata; it does **not** attest that downloaded bytes have been independently hash-verified or that rule coverage is complete.
+This inventory records source and package identities. Native validation and independent replay evidence are tracked in #81; the complete upstream licensing review is tracked in #96. Metadata capture does not establish semantic equivalence, rule reachability or fixture coverage.
 
-## Locked official archives
+| Family | Rule release and source | Runtime/schema association | License and limitations |
+|---|---|---|---|
+| EN 16931 | Official CEN `validation-1.3.17`, UBL and CII ZIPs in `resources/rule-packages.lock.json`; preprocessed Schematron and released XSLT inventoried by ID and SHA-256. | Separate Invoice, CreditNote and CII inventories map the CEN rule XSLT to the KoSIT-bundled UBL 2.1 or CII 16B schema entrypoint and asset hashes. | CEN rules EUPL-1.2; KoSIT distribution also contains third-party schema components. |
+| XRechnung | KoSIT configuration `v2026-08-31`, XRechnung Schematron 2.6.0 and CEN 1.3.16, as named in `scenarios.xml`. | Standard Invoice, CreditNote and CII scenarios, ordered transforms, severity overrides, schema assets and source/runtime ID reconciliation are recorded separately. | XRechnung Schematron source archive contains Apache-2.0; configuration contains mixed third-party components. Bundled XSLT differs bytewise from separate official source releases; matching IDs alone do not prove equivalence. |
+| ZUGFeRD / Factur-X | FeRD 2.5.2 / 1.09.2: 30 technical assets from five profiles, plus original Schematron, source/runtime IDs and profile code databases. | Each profile is tied to four XSDs, one XSLT and one code database by official manifest SHA-256. | FeRD states Apache-2.0 for technical schema and Schematron; other package contents may have different rights. Original ZIP and vendor examples remain under ignored `var/`. |
+| Peppol BIS Billing | OpenPeppol 3.0.22, pinned commit `38d693d71d28d813781323a6ca97324edcc4d239`; two official source Schematrons and 17 code-list files. | Profile contract identifies Invoice and CreditNote schema entrypoints and two rule steps; code-list identity and declared rule mappings are recorded. Compiled output is generated later by the pinned compiler. | Review each upstream license and notice before redistribution; locally generated XSLT/source ID and code-list semantic parity are not yet established. |
 
-Source: [`resources/rule-packages.lock.json`](../../resources/rule-packages.lock.json).
+The CEN 1.3.17 release archives, KoSIT configuration, FeRD original archive and all 30 technical profile files were captured against their stated SHA-256 locks. The two Peppol Schematrons and all 17 locked code-list files were likewise captured against the lock. The 1.3.16 and XRechnung 2.6.0 source archive hashes in the reconciliation records identify the downloaded source bytes, not a separately pre-existing lock.
 
-| Family | Version | Archive | Declared SHA-256 | Bytes | License declaration |
-| --- | --- | --- | --- | ---: | --- |
-| EN 16931 CII | validation-1.3.17 | en16931-cii-1.3.17.zip | `e5f3235824b6b38454b1d54cf3f14e01efb5b33971fbefc4e64997d0ef619e89` | 227817 | EUPL-1.2 |
-| EN 16931 UBL | validation-1.3.17 | en16931-ubl-1.3.17.zip | `bf02a0e3f6cbe692a4a28e70be7bdcaded5612b4169b543e13d6cb4f33c29e92` | 2651001 | EUPL-1.2 |
-| XRechnung | v2026-08-31 | xrechnung-3.0.2-validator-configuration-2026-08-31.zip | `2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf01221a8` | 499607 | Mixed; review bundled notices |
+[`inventories/cross-profile-rule-gaps.json`](inventories/cross-profile-rule-gaps.json) indexes the profile inventories. `*-source-runtime-*.json` records source and compiled ID sets, asset hashes, schema references and code-list IDs without redistributing expressions or lists. Compact context fingerprints refer to private capture data under ignored `var/validation/private-inventories/`. The captured profile set is not proof that arbitrary external portable packages or every supported optional rulebook have been inventoried.
 
-Canonical download URLs are retained in the JSON lock, not duplicated here.
+The source checkout ZIP for CEN 1.3.17 and the released UBL Schematron differ: the release includes UBL-SR-59, absent from the source-checkout inventory. The release's UBL source and XSLT both contain 982 IDs; its CII source and XSLT both contain 810. Review source provenance and applicability rather than treating checkout and release as byte-equivalent.
 
-## Other known inputs
-
-- ZUGFeRD/Factur-X 2.5.2: 30 declared profile assets across MINIMUM, BASIC WL, BASIC, EN 16931, EXTENDED, in `debuggerone/e-invoice-rules`; separate original archive metadata in `resources/zugferd/2.5.2/NOTICE.md`.
-- Peppol BIS 3.0.22: two pinned Schematron sources in `debuggerone/e-invoice-rules`, with upstream Git commit and blob IDs; SHA-256 of those source bytes not established in the current inventory.
-- Peppol 2026-Q4: `resources/CodeLists/Peppol/2026-Q4/ISO4217.txt` exists; official list parity is not established.
-- Validator submodule `resources/validation-rules` points to `e1594ccd6eea36dbe12928b8e3ca8db53aa83c5f` in the previously inspected main-tree snapshot.
-
-## Outstanding verification
-
-- [ ] Fetch each locked archive and verify SHA-256 and size against the lock.
-- [ ] Extract complete per-profile XSD, XSLT, Schematron and code-list inventories with source provenance and rule IDs.
-- [ ] Verify Peppol source-byte SHA-256 and official code-list parity.
-- [ ] Review upstream license notices, especially mixed-license XRechnung components.
-- [ ] Prove offline reproducibility and CI fixture replay.
-
-Package count, asset count, and rule count are different units and must not be added together as if they were distinct rules.
-
-## Evidence and verification gates
-
-The archive SHA-256 values above are *expected* hashes, not measured results. The workflow [Verify official rule package hashes](../../.github/workflows/verify-rule-package-hashes.yml) downloads the locked packages and produces `rule-package-hash-report`; mark the first outstanding checkbox only after its successful run and inspection of all three `PASS` lines. Workflow dispatch or a queued run is not proof.
-
-For each profile, a future rule-level inventory must record: `family`, `version`, `profile`, `syntax`, `asset path`, `upstream source`, `SHA-256`, `rule ID`, `severity`, and `test fixture reference`. This table must distinguish missing, implemented, and verified coverage; a package lock alone is not rule-level coverage.
-
-As of the latest check, workflow run [48210278922](https://github.com/debuggerone/e-invoice-validator/actions/runs/48210278922) was `queued`. No package-byte verification is claimed.
+The remaining #3 work includes full upstream license retention and review (#96), Peppol compiler output reconciliation, code-list semantic parity and remaining profile/syntax assignments. Verification, replay, code-list testing and CI are centralized in #81. The update procedure is documented in [`rule-package-updates.md`](../rule-package-updates.md).

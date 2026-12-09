@@ -51,9 +51,11 @@ jobs:
       - name: Validate generated monthly reports against pinned rules
         env:
           PEPPOL_REPORT_RULE_PACKAGE: ${{ github.workspace }}/var/ci/report-portable
+          PEPPOL_RESPONSE_RULE_PACKAGE: ${{ github.workspace }}/var/ci/response-portable
+          PEPPOL_RESPONSE_UPSTREAM_ROOT: ${{ github.workspace }}/var/ci/poacc
           NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
           DOTNET_CLI_HOME: ${{ github.workspace }}/var/ci/dotnet-home
-        run: dotnet test tests/Peppol.Client.Tests --filter FullyQualifiedName~ReportingRulePackageTests
+        run: dotnet test tests/Peppol.Client.Tests --filter FullyQualifiedName~RulePackageTests
       - name: Retain package fingerprint metadata
         run: |
           mkdir -p "$GITHUB_WORKSPACE/var/ci/package-metadata"

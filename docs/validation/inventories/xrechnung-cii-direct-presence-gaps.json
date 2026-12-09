@@ -1,0 +1,6154 @@
+{
+  "profile": "xrechnung-cii",
+  "rules": [
+    {
+      "id": "BR-01",
+      "status": "not_materialized",
+      "reasons": [
+        "seed does not have exactly one matching context"
+      ]
+    },
+    {
+      "id": "BR-02",
+      "status": "not_materialized",
+      "reasons": [
+        "seed does not have exactly one matching context"
+      ]
+    },
+    {
+      "id": "BR-03",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-04",
+      "status": "not_materialized",
+      "reasons": [
+        "seed does not have exactly one matching context"
+      ]
+    },
+    {
+      "id": "BR-05",
+      "status": "not_materialized",
+      "reasons": [
+        "seed does not have exactly one matching context"
+      ]
+    },
+    {
+      "id": "BR-06",
+      "status": "not_materialized",
+      "reasons": [
+        "seed does not have exactly one matching context"
+      ]
+    },
+    {
+      "id": "BR-07",
+      "status": "not_materialized",
+      "reasons": [
+        "seed does not have exactly one matching context"
+      ]
+    },
+    {
+      "id": "BR-08",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-09",
+      "status": "not_materialized",
+      "reasons": [
+        "seed does not have exactly one matching context"
+      ]
+    },
+    {
+      "id": "BR-10",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-11",
+      "status": "not_materialized",
+      "reasons": [
+        "seed does not have exactly one matching context"
+      ]
+    },
+    {
+      "id": "BR-12",
+      "status": "pair_materialized_unverified",
+      "sourceSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+      "contextSha256": "e0906cdf54922414b57272cd21ec9a2d45da2383614a3c1eb44244eea663ed2d"
+    },
+    {
+      "id": "BR-13",
+      "status": "pair_materialized_unverified",
+      "sourceSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+      "contextSha256": "e0906cdf54922414b57272cd21ec9a2d45da2383614a3c1eb44244eea663ed2d"
+    },
+    {
+      "id": "BR-14",
+      "status": "pair_materialized_unverified",
+      "sourceSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+      "contextSha256": "e0906cdf54922414b57272cd21ec9a2d45da2383614a3c1eb44244eea663ed2d"
+    },
+    {
+      "id": "BR-15",
+      "status": "pair_materialized_unverified",
+      "sourceSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+      "contextSha256": "e0906cdf54922414b57272cd21ec9a2d45da2383614a3c1eb44244eea663ed2d"
+    },
+    {
+      "id": "BR-16",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-17",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-18",
+      "status": "not_materialized",
+      "reasons": [
+        "seed does not have exactly one matching context"
+      ]
+    },
+    {
+      "id": "BR-19",
+      "status": "not_materialized",
+      "reasons": [
+        "seed does not have exactly one matching context"
+      ]
+    },
+    {
+      "id": "BR-20",
+      "status": "not_materialized",
+      "reasons": [
+        "seed does not have exactly one matching context"
+      ]
+    },
+    {
+      "id": "BR-21",
+      "status": "pair_materialized_unverified",
+      "sourceSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+      "contextSha256": "419d41a8ee7c339fffc5507cf6cb383eb5bbd029de2e32883f350a9c48139a24"
+    },
+    {
+      "id": "BR-22",
+      "status": "pair_materialized_unverified",
+      "sourceSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+      "contextSha256": "419d41a8ee7c339fffc5507cf6cb383eb5bbd029de2e32883f350a9c48139a24"
+    },
+    {
+      "id": "BR-23",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-24",
+      "status": "pair_materialized_unverified",
+      "sourceSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+      "contextSha256": "419d41a8ee7c339fffc5507cf6cb383eb5bbd029de2e32883f350a9c48139a24"
+    },
+    {
+      "id": "BR-25",
+      "status": "pair_materialized_unverified",
+      "sourceSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+      "contextSha256": "419d41a8ee7c339fffc5507cf6cb383eb5bbd029de2e32883f350a9c48139a24"
+    },
+    {
+      "id": "BR-26",
+      "status": "pair_materialized_unverified",
+      "sourceSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+      "contextSha256": "419d41a8ee7c339fffc5507cf6cb383eb5bbd029de2e32883f350a9c48139a24"
+    },
+    {
+      "id": "BR-27",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-28",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-29",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-30",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-31",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-32",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-33",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-36",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-37",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-38",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-41",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-42",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-43",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-44",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-45",
+      "status": "pair_materialized_unverified",
+      "sourceSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+      "contextSha256": "a75a561685465a2d6a9a9b06e0782168c77dab5aa9c4f40a1a6f806e55a749f0"
+    },
+    {
+      "id": "BR-46",
+      "status": "pair_materialized_unverified",
+      "sourceSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+      "contextSha256": "a75a561685465a2d6a9a9b06e0782168c77dab5aa9c4f40a1a6f806e55a749f0"
+    },
+    {
+      "id": "BR-47",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-48",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-49",
+      "status": "not_materialized",
+      "reasons": [
+        "seed does not have exactly one matching context"
+      ]
+    },
+    {
+      "id": "BR-50",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-51",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-52",
+      "status": "not_materialized",
+      "reasons": [
+        "seed does not have exactly one matching context"
+      ]
+    },
+    {
+      "id": "BR-53",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-54",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-55",
+      "status": "not_materialized",
+      "reasons": [
+        "seed does not have exactly one matching context"
+      ]
+    },
+    {
+      "id": "BR-56",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-57",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-61",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-62",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-63",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-64",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-65",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-AE-01",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-AE-02",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AE-03",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AE-04",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AE-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AE-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AE-07",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AE-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AE-09",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AE-10",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AF-01",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-AF-02",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AF-03",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AF-04",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AF-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AF-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AF-07",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AF-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AF-09",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AF-10",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AG-01",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-AG-02",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AG-03",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AG-04",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AG-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AG-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AG-07",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AG-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AG-09",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AG-10",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-B-01",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-B-02",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CL-01",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CL-03",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CL-04",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CL-05",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CL-06",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CL-07",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CL-08",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CL-10",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CL-11",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CL-13",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CL-14",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CL-15",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CL-16",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CL-17",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CL-18",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CL-19",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CL-20",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CL-21",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CL-22",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CL-23",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CL-24",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CL-25",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CL-26",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-03",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CO-04",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CO-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-07",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-09",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-10",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CO-11",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CO-12",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CO-13",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CO-14",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-15",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CO-16",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CO-17",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CO-18",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CO-19",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CO-20",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CO-21",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-22",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-23",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-24",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-26",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DE-1",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DE-10",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DE-11",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DE-14",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DE-15",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DE-16",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DE-17",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DE-18",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DE-19",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DE-2",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DE-20",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DE-21",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DE-22",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DE-23-a",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DE-23-b",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DE-24-a",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DE-24-b",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DE-25-a",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DE-25-b",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DE-26",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DE-27",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DE-28",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DE-3",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DE-30",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DE-31",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DE-4",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DE-5",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DE-6",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DE-7",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DE-8",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DE-9",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DE-CVD-01",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DE-CVD-02",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DE-CVD-03",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DE-CVD-04",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DE-CVD-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DE-CVD-06-a",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DE-CVD-06-b",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DE-TMP-32",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-01",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DEC-02",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DEC-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DEC-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DEC-09",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-10",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-11",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-12",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-13",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-14",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-15",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-16",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-17",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-18",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-19",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-20",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-23",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-24",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DEC-25",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DEC-27",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DEC-28",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DEX-01",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DEX-04",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DEX-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DEX-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DEX-07",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DEX-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DEX-15",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-E-01",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-E-02",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-E-03",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-E-04",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-E-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-E-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-E-07",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-E-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-E-09",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-E-10",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-G-01",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-G-02",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-G-03",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-G-04",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-G-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-G-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-G-07",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-G-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-G-09",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-G-10",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IC-01",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-IC-02",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IC-03",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IC-04",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IC-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IC-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IC-07",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IC-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IC-09",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IC-10",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IC-11",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IC-12",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-01",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-O-02",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-03",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-04",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-07",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-09",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-10",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-11",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-12",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-13",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-14",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-S-01",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-S-02",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-S-03",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-S-04",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-S-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-S-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-S-07",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-S-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-S-09",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-S-10",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-TMP-2",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-TMP-3",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-TMP-4",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-TMP-5",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-TMP-7",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-TMP-CVD-01",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-Z-01",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-Z-02",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-Z-03",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-Z-04",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-Z-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-Z-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-Z-07",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-Z-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-Z-09",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-Z-10",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-001",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-002",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-003",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-004",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-005",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-006",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-007",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-008",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-009",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-010",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-011",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-012",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-013",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-014",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-015",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-016",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-017",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-018",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-019",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-020",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-021",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-022",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-023",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-024",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-025",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-026",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-027",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-028",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-029",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-030",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-031",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-032",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-033",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-034",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-035",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-036",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-037",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-038",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-039",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-040",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-041",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-042",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-043",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-044",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-045",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-046",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-047",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-048",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-049",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-050",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-051",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-052",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-053",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-054",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-055",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-056",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-057",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-058",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-059",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-060",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-061",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-062",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-063",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-064",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-065",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-066",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-067",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-068",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-069",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-070",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-071",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-072",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-073",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-074",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-075",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-076",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-077",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-078",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-079",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-080",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-081",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-082",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-083",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-084",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-086",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-087",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-088",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-089",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-090",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-091",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-092",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-093",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-094",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-095",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-096",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-DT-097",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-098",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-101",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-102",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-103",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-DT-104",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-SR-001",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-002",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-003",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-006",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-007",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-008",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-009",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-010",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-011",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-012",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-013",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-014",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-015",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-016",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-017",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-018",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-019",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-020",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-021",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-022",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-023",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-024",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-025",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-026",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-027",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-028",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-030",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-032",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-033",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-034",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-035",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-036",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-037",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-038",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-039",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-04",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-SR-040",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-041",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-042",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-043",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-044",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-045",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-046",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-048",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-049",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "CII-SR-050",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-051",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-052",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-053",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-054",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-055",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-056",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-057",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-058",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-059",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-060",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-061",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-062",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-063",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-064",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-065",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-066",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-067",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-068",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-069",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-070",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-071",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-072",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-073",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-074",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-075",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-076",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-077",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-078",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-079",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-080",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-081",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-082",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-083",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-084",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-085",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-086",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-087",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-088",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-089",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-090",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-091",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-092",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-093",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-094",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-095",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-096",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-097",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-098",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-099",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-100",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-101",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-102",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-103",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-104",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-105",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-106",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-107",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-108",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-109",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-110",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-111",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-112",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-113",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-114",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-115",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-116",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-117",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-118",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-119",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-120",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-121",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-122",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-123",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-124",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-125",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-126",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-127",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-128",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-129",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-130",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-131",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-132",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-133",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-134",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-135",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-136",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-138",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-139",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-140",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-141",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-142",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-143",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-144",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-145",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-146",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-147",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-148",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-149",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-150",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-151",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-152",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-153",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-154",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-155",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-156",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-157",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-158",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-159",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-160",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-161",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-162",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-163",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-164",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-165",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-166",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-167",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-168",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-169",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-170",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-171",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-172",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-173",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-174",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-175",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-176",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-177",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-178",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-179",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-180",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-181",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-182",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-183",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-184",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-185",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-186",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-187",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-188",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-189",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-190",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-191",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-192",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-193",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-194",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-195",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-196",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-197",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-198",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-199",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-200",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-201",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-202",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-203",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-204",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-205",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-206",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-207",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-208",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-209",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-210",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-212",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-213",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-214",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-215",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-216",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-217",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-218",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-219",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-220",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-221",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-222",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-223",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-224",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-225",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-226",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-227",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-228",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-229",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-230",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-231",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-232",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-233",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-234",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-235",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-236",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-237",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-238",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-239",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-240",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-241",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-242",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-243",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-244",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-245",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-246",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-247",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-248",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-249",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-250",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-251",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-252",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-254",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-255",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-256",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-257",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-258",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-259",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-260",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-261",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-262",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-263",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-264",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-265",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-266",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-267",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-268",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-269",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-270",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-271",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-272",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-273",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-274",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-275",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-276",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-277",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-278",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-279",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-280",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-281",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-282",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-283",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-284",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-285",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-286",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-287",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-288",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-289",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-290",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-291",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-292",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-293",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-294",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-295",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-296",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-297",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-298",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-299",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-300",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-301",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-302",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-303",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-304",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-305",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-306",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-307",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-308",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-309",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-310",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-311",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-312",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-313",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-314",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-315",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-316",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-317",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-318",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-319",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-320",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-321",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-322",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-323",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-324",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-325",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-326",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-327",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-328",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-329",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-330",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-331",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-332",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-333",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-334",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-335",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-336",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-337",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-338",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-339",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-340",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-341",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-342",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-344",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-345",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-346",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-347",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-348",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-349",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-350",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-351",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-352",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-353",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-354",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-355",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-356",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-357",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-358",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-359",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-360",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-361",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-362",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-363",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-364",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-365",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-366",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-367",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-368",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-369",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-370",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-371",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-372",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-373",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-375",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-376",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-377",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-378",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-379",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-380",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-381",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-382",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-384",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-385",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-386",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-388",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-389",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-390",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-391",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-392",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-393",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-394",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-395",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-396",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-397",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-398",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-399",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-400",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-401",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-402",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-404",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-405",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-406",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-407",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-408",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-409",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-411",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-412",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-413",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-414",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-415",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-416",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-417",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-418",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-419",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-420",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-421",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-422",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-423",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-424",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-425",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-426",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-427",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-428",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-429",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-430",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-431",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-432",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-433",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-434",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-435",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-436",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-437",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-438",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-439",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-440",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-441",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-442",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-443",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-444",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-445",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-446",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-447",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-448",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-449",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-450",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-451",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-452",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-453",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-454",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-455",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-456",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-457",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-458",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-459",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-460",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-461",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-462",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-463",
+      "status": "not_materialized",
+      "reasons": [
+        "seed does not have exactly one matching context"
+      ]
+    },
+    {
+      "id": "CII-SR-464",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-465",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-466",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-467",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-468",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-469",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-470",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-471",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-472",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-473",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-474",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-475",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-476",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-477",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-478",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-479",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-480",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-481",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-482",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-483",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-484",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-485",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-486",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-487",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-488",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-489",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-490",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-491",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-492",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-493",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "CII-SR-494",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "PEPPOL-EN16931-R001",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "PEPPOL-EN16931-R005",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "PEPPOL-EN16931-R008",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "PEPPOL-EN16931-R010",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "PEPPOL-EN16931-R020",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "PEPPOL-EN16931-R040",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "PEPPOL-EN16931-R041",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "PEPPOL-EN16931-R042",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "PEPPOL-EN16931-R043-1",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "PEPPOL-EN16931-R043-2",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "PEPPOL-EN16931-R044",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "PEPPOL-EN16931-R046",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "PEPPOL-EN16931-R053",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "PEPPOL-EN16931-R054",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "PEPPOL-EN16931-R055",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "PEPPOL-EN16931-R061",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "PEPPOL-EN16931-R101",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "PEPPOL-EN16931-R110",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "PEPPOL-EN16931-R111",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "PEPPOL-EN16931-R120",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "PEPPOL-EN16931-R121",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "PEPPOL-EN16931-R130",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    }
+  ]
+}

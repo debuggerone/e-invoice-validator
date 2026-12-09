@@ -12,7 +12,8 @@
       },
       "purpose": "Missing ExchangedDocumentContext and SupplyChainTradeTransaction",
       "ruleIds": [],
-      "ruleIdsVerified": false
+      "ruleIdsVerified": false,
+      "xmlSha256": "3173b2226a770e5e0ca872740bd21c6db0066c6c4d4f4b39cc2bdece828e214d"
     },
     {
       "file": "missing-document.xml",
@@ -23,7 +24,8 @@
         "validationValid": false
       },
       "ruleIds": [],
-      "ruleIdsVerified": false
+      "ruleIdsVerified": false,
+      "xmlSha256": "ff43202e6c4cacad7eab5ec6d09af83f90db77593a16ecad5b16d5163b959852"
     },
     {
       "file": "missing-transaction.xml",
@@ -34,7 +36,8 @@
         "validationValid": false
       },
       "ruleIds": [],
-      "ruleIdsVerified": false
+      "ruleIdsVerified": false,
+      "xmlSha256": "1b524424674fb9ef47687973b54cacadbc56eea39da38d7d59a916cbc254280b"
     },
     {
       "file": "wrong-root.xml",
@@ -45,7 +48,8 @@
         "validationValid": false
       },
       "ruleIds": [],
-      "ruleIdsVerified": false
+      "ruleIdsVerified": false,
+      "xmlSha256": "89d53ee2e63784da57826d24c212390a632ff6580d06167bddb7b126938e9225"
     },
     {
       "file": "wrong-namespace.xml",
@@ -56,7 +60,8 @@
         "validationValid": false
       },
       "ruleIds": [],
-      "ruleIdsVerified": false
+      "ruleIdsVerified": false,
+      "xmlSha256": "51e549c9adf168179603ae37519c302d09499875b2449e3f20bdd5d66a0f932f"
     },
     {
       "file": "reference-candidate.xml",
@@ -67,7 +72,8 @@
         "validationValid": null
       },
       "ruleIds": [],
-      "ruleIdsVerified": false
+      "ruleIdsVerified": false,
+      "xmlSha256": "5110f71fb4ab989f3ac5582f7a4c33ef88f8212319ce78ed0ca3060ebe8cc774"
     },
     {
       "file": "missing-invoice-id.xml",
@@ -78,7 +84,8 @@
         "validationValid": false
       },
       "ruleIds": [],
-      "ruleIdsVerified": false
+      "ruleIdsVerified": false,
+      "xmlSha256": "6cd93133075edbf9dea4158762469f2853c8a2135952559ba0c4c7342151f5df"
     },
     {
       "file": "missing-currency.xml",
@@ -89,7 +96,8 @@
         "validationValid": false
       },
       "ruleIds": [],
-      "ruleIdsVerified": false
+      "ruleIdsVerified": false,
+      "xmlSha256": "c9dc23dd1092bbaf675df6adf31084cdc66bab5f3acb5d30ec2390c58e6b1247"
     },
     {
       "file": "negative-payable.xml",
@@ -100,7 +108,10 @@
         "validationValid": false
       },
       "ruleIds": [],
-      "ruleIdsVerified": false
+      "ruleIdsVerified": false,
+      "xmlSha256": "228099f994a8c72d4634d4b54cd946af48eb3c6b1c2d666c31f9bb2a1e5b2150",
+      "expectedRule": "BR-CO-16",
+      "expectedSeverity": "error"
     },
     {
       "file": "incorrect-tax-total.xml",
@@ -111,7 +122,10 @@
         "validationValid": false
       },
       "ruleIds": [],
-      "ruleIdsVerified": false
+      "ruleIdsVerified": false,
+      "xmlSha256": "4cf236bb3e0ab639ee5a35a5e4890b1aae6ead8ee4695e4a8118336f57328f63",
+      "expectedRule": "BR-CO-14",
+      "expectedSeverity": "error"
     },
     {
       "file": "missing-seller-name.xml",
@@ -122,7 +136,10 @@
         "validationValid": false
       },
       "ruleIds": [],
-      "ruleIdsVerified": false
+      "ruleIdsVerified": false,
+      "xmlSha256": "92c52ca2aac0c9eb948451e80b428307dd504f17c3475e99ea5436dc3f18e776",
+      "expectedRule": "BR-06",
+      "expectedSeverity": "error"
     },
     {
       "file": "missing-buyer-name.xml",
@@ -133,7 +150,10 @@
         "validationValid": false
       },
       "ruleIds": [],
-      "ruleIdsVerified": false
+      "ruleIdsVerified": false,
+      "xmlSha256": "b97bd2f997932305a43c8b7c17aaca02442ee59d51a49fa6f714caca4d5c5d53",
+      "expectedRule": "BR-07",
+      "expectedSeverity": "error"
     },
     {
       "file": "missing-issue-date.xml",
@@ -144,7 +164,8 @@
         "validationValid": false
       },
       "ruleIds": [],
-      "ruleIdsVerified": false
+      "ruleIdsVerified": false,
+      "xmlSha256": "d2efb2b2fc571fc28a0c07f25cf28fe9fdcca490b56cc559793a19edffb656d4"
     },
     {
       "file": "wrong-line-total.xml",
@@ -155,7 +176,58 @@
         "validationValid": false
       },
       "ruleIds": [],
-      "ruleIdsVerified": false
+      "ruleIdsVerified": false,
+      "xmlSha256": "363ee2bc07584e7197bcd014cdf00c710601e29b8774065be218ea6203236f99",
+      "expectedRule": "BR-CO-10",
+      "expectedSeverity": "error"
+    },
+    {
+      "file": "invalid-currency.xml",
+      "purpose": "Invalid invoice currency code",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": null,
+        "validationValid": false
+      },
+      "ruleIds": [
+        "BR-CL-04"
+      ],
+      "ruleIdsVerified": false,
+      "expectedRule": "BR-CL-04",
+      "expectedSeverity": "error",
+      "xmlSha256": "66a7f007e755766ee2131fb5f00b6191f59f3ffbd89e18d73fee2cadae1e6aa9"
+    },
+    {
+      "file": "invalid-country.xml",
+      "purpose": "Invalid code list value",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": null,
+        "validationValid": false
+      },
+      "ruleIds": [
+        "BR-CL-14"
+      ],
+      "ruleIdsVerified": false,
+      "expectedRule": "BR-CL-14",
+      "expectedSeverity": "error",
+      "xmlSha256": "ac5ee5db37c6bef22f2b4d1dd9d5fa2ecfed5b17d0d118c25c027fc705fa1c22"
+    },
+    {
+      "file": "invalid-unit.xml",
+      "purpose": "Invalid code list value",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": null,
+        "validationValid": false
+      },
+      "ruleIds": [
+        "BR-CL-23"
+      ],
+      "ruleIdsVerified": false,
+      "expectedRule": "BR-CL-23",
+      "expectedSeverity": "error",
+      "xmlSha256": "a01380405e6464be6aec875ccee745b2321a01d52ecd2d1f77ed094d9579cf5c"
     }
   ]
 }

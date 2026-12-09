@@ -1,0 +1,101 @@
+{
+  "profile": "zugferd-basic-wl",
+  "cases": [
+    {
+      "path": "BR-CO-15-success.xml",
+      "sha256": "b3b6cc8c99c71478fc618c45599108eeeb72c6f82fb35aabb84ff62175dc5b3d",
+      "expectedRule": "BR-CO-15",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/zugferd-basic-wl-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "e71093e4ac9e582ce7166cd7318cbef47743af5d16741c140fee862ef28986bf",
+      "seed": "tests/Conformance/generated/zugferd-basic-wl/positive.xml",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-CO-15-error.xml",
+      "sha256": "bcec44b51e7156f6c7b04f1d1707d2d93153c27e4b3c1210ab50d51d4b022f3c",
+      "expectedRule": "BR-CO-15",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/zugferd-basic-wl-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "e71093e4ac9e582ce7166cd7318cbef47743af5d16741c140fee862ef28986bf",
+      "seed": "tests/Conformance/generated/zugferd-basic-wl/positive.xml",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-CO-16-success.xml",
+      "sha256": "b3b6cc8c99c71478fc618c45599108eeeb72c6f82fb35aabb84ff62175dc5b3d",
+      "expectedRule": "BR-CO-16",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/zugferd-basic-wl-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "e71093e4ac9e582ce7166cd7318cbef47743af5d16741c140fee862ef28986bf",
+      "seed": "tests/Conformance/generated/zugferd-basic-wl/positive.xml",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-CO-16-error.xml",
+      "sha256": "b0994066cba9cc8c3a4c8f05357788bd0114628b6a161e427f5769f7d60d4002",
+      "expectedRule": "BR-CO-16",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/zugferd-basic-wl-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "e71093e4ac9e582ce7166cd7318cbef47743af5d16741c140fee862ef28986bf",
+      "seed": "tests/Conformance/generated/zugferd-basic-wl/positive.xml",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-CO-17-success.xml",
+      "sha256": "b3b6cc8c99c71478fc618c45599108eeeb72c6f82fb35aabb84ff62175dc5b3d",
+      "expectedRule": "BR-CO-17",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/zugferd-basic-wl-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "e71093e4ac9e582ce7166cd7318cbef47743af5d16741c140fee862ef28986bf",
+      "seed": "tests/Conformance/generated/zugferd-basic-wl/positive.xml",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-CO-17-error.xml",
+      "sha256": "4cfb2869774c18b1350ebbc409ee31f1616900f07648c8772654a32ffb4a6091",
+      "expectedRule": "BR-CO-17",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/zugferd-basic-wl-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "e71093e4ac9e582ce7166cd7318cbef47743af5d16741c140fee862ef28986bf",
+      "seed": "tests/Conformance/generated/zugferd-basic-wl/positive.xml",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-S-09-success.xml",
+      "sha256": "b3b6cc8c99c71478fc618c45599108eeeb72c6f82fb35aabb84ff62175dc5b3d",
+      "expectedRule": "BR-S-09",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/zugferd-basic-wl-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "e71093e4ac9e582ce7166cd7318cbef47743af5d16741c140fee862ef28986bf",
+      "seed": "tests/Conformance/generated/zugferd-basic-wl/positive.xml",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-S-09-error.xml",
+      "sha256": "4cfb2869774c18b1350ebbc409ee31f1616900f07648c8772654a32ffb4a6091",
+      "expectedRule": "BR-S-09",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/zugferd-basic-wl-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "e71093e4ac9e582ce7166cd7318cbef47743af5d16741c140fee862ef28986bf",
+      "seed": "tests/Conformance/generated/zugferd-basic-wl/positive.xml",
+      "verified": false,
+      "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "profile": "en16931-cii",
+  "source_commit": "d0dea7300c2ad60d50af4a4f31e122fdbf7c0ed3",
+  "policy": "Project only unique matching element paths with the same fragment structure for both declared outcomes; all other source cases remain explicit. Source declarations and generated full documents are unverified.",
+  "cases": [
+    {
+      "source_path": "test/cii/BR-CO-15-2.xml",
+      "source_sha256": "063ef4bcee16e407e09a89b4200065d15c095cbee6e8d0fad760045fe46202d9",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CO-15"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "fragment repeats an element path; no unique seed mapping"
+    },
+    {
+      "source_path": "test/cii/BR-CO-15-2.xml",
+      "source_sha256": "063ef4bcee16e407e09a89b4200065d15c095cbee6e8d0fad760045fe46202d9",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-CO-15"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "fragment repeats an element path; no unique seed mapping"
+    },
+    {
+      "source_path": "test/cii/BR-CO-15-2.xml",
+      "source_sha256": "063ef4bcee16e407e09a89b4200065d15c095cbee6e8d0fad760045fe46202d9",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-CO-15"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "seed lacks source attributes currencyID at {urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100}CrossIndustryInvoice/{urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100}SupplyChainTradeTransaction/{urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100}ApplicableHeaderTradeSettlement/{urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100}SpecifiedTradeSettlementHeaderMonetarySummation/{urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100}TaxBasisTotalAmount"
+    },
+    {
+      "source_path": "test/cii/BR-CO-15-2.xml",
+      "source_sha256": "063ef4bcee16e407e09a89b4200065d15c095cbee6e8d0fad760045fe46202d9",
+      "test_ordinal": 4,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-CO-15"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "fragment repeats an element path; no unique seed mapping"
+    },
+    {
+      "source_path": "test/cii/BR-CO-17.xml",
+      "source_sha256": "d061a56577b1f260c62b3d7ba30bb106970e7ee9dff0674851dc54d98ca05e01",
+      "test_ordinal": 1,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CO-17"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "8986a9c365700c322f7380e578a122973045311b10fe2e27ac8252528f562607"
+    },
+    {
+      "source_path": "test/cii/BR-CO-17.xml",
+      "source_sha256": "d061a56577b1f260c62b3d7ba30bb106970e7ee9dff0674851dc54d98ca05e01",
+      "test_ordinal": 2,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CO-17"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "8986a9c365700c322f7380e578a122973045311b10fe2e27ac8252528f562607"
+    },
+    {
+      "source_path": "test/cii/BR-CO-17.xml",
+      "source_sha256": "d061a56577b1f260c62b3d7ba30bb106970e7ee9dff0674851dc54d98ca05e01",
+      "test_ordinal": 3,
+      "declared_expectations": [
+        {
+          "outcome": "success",
+          "rule_id": "BR-CO-17"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "8986a9c365700c322f7380e578a122973045311b10fe2e27ac8252528f562607"
+    },
+    {
+      "source_path": "test/cii/BR-CO-17.xml",
+      "source_sha256": "d061a56577b1f260c62b3d7ba30bb106970e7ee9dff0674851dc54d98ca05e01",
+      "test_ordinal": 4,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-CO-17"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "8986a9c365700c322f7380e578a122973045311b10fe2e27ac8252528f562607"
+    },
+    {
+      "source_path": "test/cii/BR-CO-17.xml",
+      "source_sha256": "d061a56577b1f260c62b3d7ba30bb106970e7ee9dff0674851dc54d98ca05e01",
+      "test_ordinal": 5,
+      "declared_expectations": [
+        {
+          "outcome": "error",
+          "rule_id": "BR-CO-17"
+        }
+      ],
+      "status": "not_adapted",
+      "reason": "no corresponding seed path",
+      "detail_sha256": "8986a9c365700c322f7380e578a122973045311b10fe2e27ac8252528f562607"
+    }
+  ]
+}

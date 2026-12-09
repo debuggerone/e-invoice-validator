@@ -48,7 +48,9 @@ internal static class XrechnungCandidates
     Console.WriteLine($"{(matched ? "PASS" : "FAIL")} {folder}/{file}: valid={result.IsValid} complete={result.Complete}");
     foreach (var issue in result.Issues) Console.WriteLine($"  {issue.Stage}: {issue.Severity}: {issue.Rule} {issue.Message}");
    }
-   var directRoot=Path.Combine(root,"rule-direct");
+   foreach(var corpus in new[]{"rule-direct","rule-complex"})
+   {
+   var directRoot=Path.Combine(root,corpus);
    using var direct=JsonDocument.Parse(File.ReadAllText(Path.Combine(directRoot,"manifest.json")));
    if(direct.RootElement.GetProperty("profile").GetString()!=folder) throw new InvalidDataException("Wrong direct corpus profile: "+folder);
    foreach(var item in direct.RootElement.GetProperty("cases").EnumerateArray())
@@ -67,8 +69,9 @@ internal static class XrechnungCandidates
     var found=actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule);
     var matched=!failed && identity?.Syntax==syntax && identity.SpecificationId==profile && (outcome=="success" ? !found : actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule && i.Severity==severity));
     if(!matched)mismatches++;
-    output.Add(new { profile=folder,fixture="rule-direct/"+file,sha256=hash,expectedRule,expectedRuleOutcome=outcome,expectedSeverity=severity,actualValid=actual.IsValid,actualComplete=actual.Complete,matched,issues=actual.Issues });
-    Console.WriteLine($"{(matched ? "PASS" : "FAIL")} {folder}/rule-direct/{file}: rule={expectedRule} outcome={outcome} complete={actual.Complete}");
+    output.Add(new { profile=folder,fixture=corpus+"/"+file,sha256=hash,expectedRule,expectedRuleOutcome=outcome,expectedSeverity=severity,actualValid=actual.IsValid,actualComplete=actual.Complete,matched,issues=actual.Issues });
+    Console.WriteLine($"{(matched ? "PASS" : "FAIL")} {folder}/{corpus}/{file}: rule={expectedRule} outcome={outcome} complete={actual.Complete}");
+   }
    }
   }
   var report = Environment.GetEnvironmentVariable("XRECHNUNG_CANDIDATE_REPORT");

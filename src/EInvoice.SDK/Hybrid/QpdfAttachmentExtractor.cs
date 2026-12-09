@@ -39,6 +39,7 @@ public sealed class QpdfAttachmentExtractor
     {
         ArgumentNullException.ThrowIfNull(pdf);
         if (pdf.Length > limits.MaxPdfBytes) return Failed("PDF exceeds the configured byte limit.");
+        var clock = Stopwatch.StartNew();
         string? path = null;
         try
         {
@@ -53,7 +54,7 @@ public sealed class QpdfAttachmentExtractor
             var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.None };
             if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
             using (var file = new FileStream(path, options)) file.Write(pdf);
-            var json = Run(["--json", "--json-key=attachments", "--json-key=encrypt", path], 2_000_000);
+            var json = Run(["--json", "--json-key=attachments", "--json-key=encrypt", path], 2_000_000, HybridPdfProcess.Remaining(clock, timeout));
             using var index = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 32 });
             var root = index.RootElement;
             if (!root.TryGetProperty("encrypt", out var encryption) || !encryption.TryGetProperty("encrypted", out var encrypted) || encrypted.ValueKind != JsonValueKind.False)
@@ -67,7 +68,7 @@ public sealed class QpdfAttachmentExtractor
             if (matches.Length != 1) return Failed("Expected exactly one recognized invoice attachment.");
             var key = matches[0].Name;
             if (key.Length > 1024 || key.Contains('\0')) return Failed("Invalid attachment key.");
-            var xml = Run(["--show-attachment=" + key, path], Math.Min(limits.MaxAttachmentBytes, limits.MaxTotalAttachmentBytes));
+            var xml = Run(["--show-attachment=" + key, path], Math.Min(limits.MaxAttachmentBytes, limits.MaxTotalAttachmentBytes), HybridPdfProcess.Remaining(clock, timeout));
             var parsed = InvoiceXml.Read(xml);
             if (!parsed.Succeeded || parsed.Document?.Syntax != InvoiceSyntax.CrossIndustryInvoice) return Failed("Attachment is not readable CII invoice XML.");
             return new(xml, Array.Empty<Issue>());
@@ -82,12 +83,14 @@ public sealed class QpdfAttachmentExtractor
         }
     }
 
-    internal byte[] Run(string[] arguments, int maxBytes)
+    internal byte[] Run(string[] arguments, int maxBytes, TimeSpan? budget = null)
     {
-        var start = HybridPdfProcess.Command(executable, timeout, limits.MaxPdfBytes);
+        var effective = budget ?? timeout;
+        if (effective <= TimeSpan.Zero || effective > timeout) throw new ArgumentOutOfRangeException(nameof(budget));
+        var start = HybridPdfProcess.Command(executable, effective, limits.MaxPdfBytes);
         foreach (var arg in arguments) start.ArgumentList.Add(arg);
         using var process = Process.Start(start) ?? throw new InvalidOperationException("Could not start qpdf.");
-        using var cancellation = new CancellationTokenSource(timeout);
+        using var cancellation = new CancellationTokenSource(effective);
         try
         {
             var stdout = ReadLimitedAsync(process.StandardOutput.BaseStream, maxBytes, cancellation.Token);

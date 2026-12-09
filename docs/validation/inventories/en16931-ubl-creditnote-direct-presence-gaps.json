@@ -1,0 +1,6869 @@
+{
+  "profile": "en16931-ubl-creditnote",
+  "rules": [
+    {
+      "id": "BR-01",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-02",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-03",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-04",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-07",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-09",
+      "status": "pair_materialized_unverified",
+      "sourceSha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95",
+      "contextSha256": "e8e93bb079183d1c2f2955d96ebb63c6f32d9b376c8f2b75dc57632a828c8eaf"
+    },
+    {
+      "id": "BR-10",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-11",
+      "status": "pair_materialized_unverified",
+      "sourceSha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95",
+      "contextSha256": "475cf2881e70ef4538193c9d6562e2d5f998348d0f6bcac39de17bc33aa1904c"
+    },
+    {
+      "id": "BR-12",
+      "status": "pair_materialized_unverified",
+      "sourceSha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95",
+      "contextSha256": "f9197a7f76b4cb322a5658766abb5d7e43f6ef47f22d504e50dbc988470bd9d8"
+    },
+    {
+      "id": "BR-13",
+      "status": "pair_materialized_unverified",
+      "sourceSha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95",
+      "contextSha256": "f9197a7f76b4cb322a5658766abb5d7e43f6ef47f22d504e50dbc988470bd9d8"
+    },
+    {
+      "id": "BR-14",
+      "status": "pair_materialized_unverified",
+      "sourceSha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95",
+      "contextSha256": "f9197a7f76b4cb322a5658766abb5d7e43f6ef47f22d504e50dbc988470bd9d8"
+    },
+    {
+      "id": "BR-15",
+      "status": "pair_materialized_unverified",
+      "sourceSha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95",
+      "contextSha256": "f9197a7f76b4cb322a5658766abb5d7e43f6ef47f22d504e50dbc988470bd9d8"
+    },
+    {
+      "id": "BR-16",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-17",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-18",
+      "status": "not_materialized",
+      "reasons": [
+        "seed does not have exactly one matching context"
+      ]
+    },
+    {
+      "id": "BR-19",
+      "status": "not_materialized",
+      "reasons": [
+        "seed does not have exactly one matching context"
+      ]
+    },
+    {
+      "id": "BR-20",
+      "status": "not_materialized",
+      "reasons": [
+        "seed does not have exactly one matching context"
+      ]
+    },
+    {
+      "id": "BR-21",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-22",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-23",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-24",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-25",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-26",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-27",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-28",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-29",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-30",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-31",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-32",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-33",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-36",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-37",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-38",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-41",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-42",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-43",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-44",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-45",
+      "status": "pair_materialized_unverified",
+      "sourceSha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95",
+      "contextSha256": "11404fd6880a2c8c0e3b22daae3e226a956d2e65957b25ab84ae3a044fefe65a"
+    },
+    {
+      "id": "BR-46",
+      "status": "pair_materialized_unverified",
+      "sourceSha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95",
+      "contextSha256": "11404fd6880a2c8c0e3b22daae3e226a956d2e65957b25ab84ae3a044fefe65a"
+    },
+    {
+      "id": "BR-47",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-48",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-49",
+      "status": "pair_materialized_unverified",
+      "sourceSha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95",
+      "contextSha256": "d6d0b3868b18affc99c2c10fd2388a60b6f3571d6b9bdae269cc2418c405d52a"
+    },
+    {
+      "id": "BR-50",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-51",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-52",
+      "status": "not_materialized",
+      "reasons": [
+        "seed does not have exactly one matching context"
+      ]
+    },
+    {
+      "id": "BR-53",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-54",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-55",
+      "status": "not_materialized",
+      "reasons": [
+        "seed does not have exactly one matching context"
+      ]
+    },
+    {
+      "id": "BR-56",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-57",
+      "status": "pair_materialized_unverified",
+      "sourceSha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95",
+      "contextSha256": "ccbe36dc798fb8e217e96647abd4b0e03d88578951367b642dd9444ed15e23bd"
+    },
+    {
+      "id": "BR-61",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-62",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-63",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-64",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-65",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AE-01",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AE-02",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AE-03",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AE-04",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AE-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AE-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AE-07",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AE-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AE-09",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-AE-10",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-B-01",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-B-02",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CL-01",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CL-03",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CL-04",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CL-05",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CL-06",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CL-07",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CL-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CL-10",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CL-11",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CL-13",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CL-14",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CL-15",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CL-16",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CL-17",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CL-18",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CL-19",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CL-20",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CL-21",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CL-22",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CL-23",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CL-24",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CL-25",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CL-26",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-03",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-04",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-07",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-09",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-10",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CO-11",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CO-12",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CO-13",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CO-14",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-15",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-16",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CO-17",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CO-18",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-19",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-CO-20",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-21",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-22",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-23",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-24",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-CO-26",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-01",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DEC-02",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DEC-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DEC-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DEC-09",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-10",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-11",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-12",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-13",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DEC-14",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-15",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DEC-16",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-17",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-18",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-19",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-20",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "BR-DEC-23",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DEC-24",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DEC-25",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DEC-27",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-DEC-28",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-E-01",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-E-02",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-E-03",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-E-04",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-E-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-E-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-E-07",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-E-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-E-09",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-E-10",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-G-01",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-G-02",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-G-03",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-G-04",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-G-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-G-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-G-07",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-G-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-G-09",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-G-10",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IC-01",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IC-02",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IC-03",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IC-04",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IC-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IC-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IC-07",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IC-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IC-09",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IC-10",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IC-11",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IC-12",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IG-01",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IG-02",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IG-03",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IG-04",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IG-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IG-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IG-07",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IG-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IG-09",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IG-10",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IP-01",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IP-02",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IP-03",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IP-04",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IP-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IP-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IP-07",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IP-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IP-09",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-IP-10",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-01",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-02",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-03",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-04",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-07",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-09",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-10",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-11",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-12",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-13",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-O-14",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-S-01",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-S-02",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-S-03",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-S-04",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-S-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-S-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-S-07",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-S-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-S-09",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-S-10",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-Z-01",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-Z-02",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-Z-03",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-Z-04",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-Z-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-Z-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-Z-07",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-Z-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-Z-09",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "BR-Z-10",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-001",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-002",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-003",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-004",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-005",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-006",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-007",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-008",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-009",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-010",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-011",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-012",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-013",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-014",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-015",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-016",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-017",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-018",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-019",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-020",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-021",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-022",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-023",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-024",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-025",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-026",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-027",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-028",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-029",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-030",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-031",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-032",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-033",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-034",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-035",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-036",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-037",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-038",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-039",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-040",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-041",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-042",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-043",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-044",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-045",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-046",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-047",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-048",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-049",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-050",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-051",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-052",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-053",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-054",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-055",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-056",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-057",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-058",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-059",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-060",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-061",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-062",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-063",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-064",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-065",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-066",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-067",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-068",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-069",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-070",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-071",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-072",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-073",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-074",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-075",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-076",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-077",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-078",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-079",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-080",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-081",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-082",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-083",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-084",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-085",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-086",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-087",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-088",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-089",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-090",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-091",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-092",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-093",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-094",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-095",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-096",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-097",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-098",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-099",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-100",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-101",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-102",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-103",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-104",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-105",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-106",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-107",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-108",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-109",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-110",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-111",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-112",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-113",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-114",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-115",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-116",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-117",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-118",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-119",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-121",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-122",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-123",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-124",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-125",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-126",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-127",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-128",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-129",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-130",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-131",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-132",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-133",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-134",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-135",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-136",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-137",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-138",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-139",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-140",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-141",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-142",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-143",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-144",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-145",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-146",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-147",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-148",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-149",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-150",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-151",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-152",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-153",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-154",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-155",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-156",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-157",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-158",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-159",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-160",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-161",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-162",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-163",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-164",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-165",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-166",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-167",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-168",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-169",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-170",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-171",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-172",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-173",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-174",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-175",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-176",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-177",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-178",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-179",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-180",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-181",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-182",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-183",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-184",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-185",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-186",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-187",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-188",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-189",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-190",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-191",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-192",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-193",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-194",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-195",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-196",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-197",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-198",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-199",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-200",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-201",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-202",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-203",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-204",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-205",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-206",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-207",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-208",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-209",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-210",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-211",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-212",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-213",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-214",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-215",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-216",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-217",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-218",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-219",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-220",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-221",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-222",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-223",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-224",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-225",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-226",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-227",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-228",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-229",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-230",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-231",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-232",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-233",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-234",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-235",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-236",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-237",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-238",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-239",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-240",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-241",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-242",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-243",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-244",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-245",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-246",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-247",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-248",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-249",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-250",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-251",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-252",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-253",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-254",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-255",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-256",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-257",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-258",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-259",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-260",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-261",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-262",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-263",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-264",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-265",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-266",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-267",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-268",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-269",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-270",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-271",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-272",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-273",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-274",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-275",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-276",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-277",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-278",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-279",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-280",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-281",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-282",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-283",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-284",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-285",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-286",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-287",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-288",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-289",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-290",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-291",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-292",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-293",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-294",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-295",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-296",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-297",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-298",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-299",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-300",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-301",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-302",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-303",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-304",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-305",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-306",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-307",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-308",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-309",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-310",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-311",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-312",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-313",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-314",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-315",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-316",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-317",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-318",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-319",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-320",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-321",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-322",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-323",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-324",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-325",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-326",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-327",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-328",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-329",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-330",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-331",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-332",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-333",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-334",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-335",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-336",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-337",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-338",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-339",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-340",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-341",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-342",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-343",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-344",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-345",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-346",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-347",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-348",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-349",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-350",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-351",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-352",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-353",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-354",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-355",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-356",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-357",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-358",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-359",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-360",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-361",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-362",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-363",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-364",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-365",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-366",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-367",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-368",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-369",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-370",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-371",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-372",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-373",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-374",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-375",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-376",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-377",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-378",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-379",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-380",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-381",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-382",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-383",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-384",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-385",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-386",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-387",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-388",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-389",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-390",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-391",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-392",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-393",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-394",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-395",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-396",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-397",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-398",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-399",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-400",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-401",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-402",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-403",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-404",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-405",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-406",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-407",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-408",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-409",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-410",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-411",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-412",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-413",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-414",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-415",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-416",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-417",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-418",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-419",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-420",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-421",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-422",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-424",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-425",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-426",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-427",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-428",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-429",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-430",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-431",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-432",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-433",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-434",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-435",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-436",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-437",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-438",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-439",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-440",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-441",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-442",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-443",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-444",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-445",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-446",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-447",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-448",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-449",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-450",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-451",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-452",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-453",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-454",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-455",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-456",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-457",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-458",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-459",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-460",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-461",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-462",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-463",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-464",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-465",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-466",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-467",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-468",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-469",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-470",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-471",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-472",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-473",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-474",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-475",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-476",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-477",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-478",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-479",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-480",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-481",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-482",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-483",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-484",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-485",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-486",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-487",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-488",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-489",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-490",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-491",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-492",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-493",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-494",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-495",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-496",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-497",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-498",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-499",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-500",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-501",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-502",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-503",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-504",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-505",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-506",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-507",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-508",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-509",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-510",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-511",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-512",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-513",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-514",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-515",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-516",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-517",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-518",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-519",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-520",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-521",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-522",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-523",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-524",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-525",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-526",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-527",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-528",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-529",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-530",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-531",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-532",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-533",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-534",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-535",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-537",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-538",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-539",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-540",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-541",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-542",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-543",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-544",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-545",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-546",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-547",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-548",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-549",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-550",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-551",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-552",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-553",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-554",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-555",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-556",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-557",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-558",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-559",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-560",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-561",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-562",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-563",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-564",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-565",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-566",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-567",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-568",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-569",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-570",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-571",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-572",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-573",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-574",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-575",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-576",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-577",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-578",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-579",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-580",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-581",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-582",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-583",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-584",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-585",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-586",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-587",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-588",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-589",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-590",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-591",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-592",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-593",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-594",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-595",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-596",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-597",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-598",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-599",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-600",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-601",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-602",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-603",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-604",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-605",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-606",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-607",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-608",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-609",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-610",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-611",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-612",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-613",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-614",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-615",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-616",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-617",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-618",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-619",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-620",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-621",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-622",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-623",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-624",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-625",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-626",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-627",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-628",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-629",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-630",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-632",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-633",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-634",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-635",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-636",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-637",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-638",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-639",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-640",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-641",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-642",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-643",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-644",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-645",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-646",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-647",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-648",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-649",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-650",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-651",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-652",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-653",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-654",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-655",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-656",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-657",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-658",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-659",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-660",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-661",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-662",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-663",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-664",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-665",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-666",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-667",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-668",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-669",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-670",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-671",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-672",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-673",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-674",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-675",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-676",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-677",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-678",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-679",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-680",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-681",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-CR-682",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-DT-01",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-DT-06",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-DT-07",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-DT-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-DT-09",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-DT-10",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-DT-11",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-DT-12",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-DT-13",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-DT-14",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-DT-15",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-DT-16",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-DT-17",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-DT-18",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-DT-19",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-DT-20",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-DT-21",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-DT-22",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-DT-23",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-DT-24",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-DT-25",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-DT-26",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-DT-27",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-DT-28",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-01",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-02",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-03",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-04",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-05",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-06",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "UBL-SR-07",
+      "status": "not_materialized",
+      "reasons": [
+        "seed does not have exactly one matching context"
+      ]
+    },
+    {
+      "id": "UBL-SR-08",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-09",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-10",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-11",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-12",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-13",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-14",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-15",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-16",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-17",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-18",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-19",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "UBL-SR-20",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "UBL-SR-21",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "UBL-SR-22",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "UBL-SR-23",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "UBL-SR-24",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-25",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "UBL-SR-26",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "UBL-SR-27",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "UBL-SR-28",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "UBL-SR-29",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-30",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-31",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-32",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "UBL-SR-33",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "UBL-SR-34",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-35",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-36",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-37",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-39",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-40",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-42",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "UBL-SR-43",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "UBL-SR-44",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-45",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-46",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-47",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-48",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-49",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-50",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-51",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-52",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-53",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "UBL-SR-54",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-55",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-56",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-57",
+      "status": "not_materialized",
+      "reasons": [
+        "context requires union, root selection, predicates, or functions"
+      ]
+    },
+    {
+      "id": "UBL-SR-58",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    },
+    {
+      "id": "UBL-SR-59",
+      "status": "not_materialized",
+      "reasons": [
+        "predicate is not direct element existence or nonempty text"
+      ]
+    }
+  ]
+}

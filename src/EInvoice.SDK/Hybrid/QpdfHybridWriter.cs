@@ -34,6 +34,7 @@ public sealed class QpdfHybridWriter : IHybridPdfWriter
         if (HybridProfiles.Guideline(conformanceLevel) is null) throw new ArgumentException("Unsupported Factur-X profile.", nameof(conformanceLevel));
         if (sourcePdf.Length > limits.MaxPdfBytes || invoiceXml.Length > limits.MaxAttachmentBytes || invoiceXml.Length > limits.MaxTotalAttachmentBytes)
             throw new InvalidDataException("Input exceeds configured limits.");
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         EnsurePrivateDirectory();
         var name = Guid.NewGuid().ToString("N");
         var source = Path.Combine(workDirectory, name + "-source.pdf");
@@ -46,7 +47,7 @@ public sealed class QpdfHybridWriter : IHybridPdfWriter
             WritePrivate(source, sourcePdf);
             WritePrivate(xml, invoiceXml);
             var qpdf = new QpdfAttachmentExtractor(executable, workDirectory, limits, timeout);
-            var initialJson = qpdf.Run(["--json", "--json-key=attachments", "--json-key=encrypt", "--json-key=qpdf", source], 8_000_000);
+            var initialJson = qpdf.Run(["--json", "--json-key=attachments", "--json-key=encrypt", "--json-key=qpdf", source], 8_000_000, HybridPdfProcess.Remaining(clock, timeout));
             var initial = JsonNode.Parse(initialJson) ?? throw new InvalidDataException("Missing template index.");
             if (initial["encrypt"]?["encrypted"]?.GetValue<bool>() != false) throw new InvalidDataException("Encrypted template is not accepted.");
             var existing = initial["attachments"]?.AsObject() ?? throw new InvalidDataException("Missing attachment index.");
@@ -61,9 +62,9 @@ public sealed class QpdfHybridWriter : IHybridPdfWriter
             var initialCatalog = initialObjects["obj:" + initialCatalogRef]?["value"]?.AsObject() ?? throw new InvalidDataException("Invalid template catalog.");
             if (initialCatalog.ContainsKey("/Perms")) throw new InvalidDataException("Associated-file or certified templates are not supported.");
             // qpdf refuses an existing attachment with this key; no attachment is silently replaced.
-            qpdf.Run([source, "--add-attachment", xml, "--key=" + invoiceName, "--filename=" + invoiceName, "--mimetype=text/xml", "--", intermediate], 100_000);
+            qpdf.Run([source, "--add-attachment", xml, "--key=" + invoiceName, "--filename=" + invoiceName, "--mimetype=text/xml", "--", intermediate], 100_000, HybridPdfProcess.Remaining(clock, timeout));
             if (new FileInfo(intermediate).Length > limits.MaxPdfBytes) throw new InvalidDataException("Intermediate PDF exceeds the configured limit.");
-            var json = qpdf.Run(["--json", "--json-key=attachments", "--json-key=encrypt", "--json-key=qpdf", intermediate], 8_000_000);
+            var json = qpdf.Run(["--json", "--json-key=attachments", "--json-key=encrypt", "--json-key=qpdf", intermediate], 8_000_000, HybridPdfProcess.Remaining(clock, timeout));
             var document = JsonNode.Parse(json) ?? throw new InvalidDataException("Missing qpdf object index.");
             if (document["encrypt"]?["encrypted"]?.GetValue<bool>() != false) throw new InvalidDataException("Encrypted PDF is not accepted.");
             var attachmentIndex = document["attachments"]?.AsObject() ?? throw new InvalidDataException("Missing attachment index.");
@@ -81,14 +82,19 @@ public sealed class QpdfHybridWriter : IHybridPdfWriter
             if (catalog.ContainsKey("/Perms")) throw new InvalidDataException("Certified templates cannot be modified.");
             // Preserve all existing associations, including arrays stored as indirect objects.
             var prior = catalog["/AF"];
-            if (prior is JsonValue pointer && pointer.TryGetValue<string>(out var arrayReference) && Reference(arrayReference))
-                prior = objects["obj:" + arrayReference]?["value"] ?? throw new InvalidDataException("Missing associated-file array.");
+            if (prior is not null) prior = ResolveObject(objects, prior);
             var associated = prior is null ? new JsonArray() :
                 prior.DeepClone() as JsonArray ?? throw new InvalidDataException("Invalid associated-file array.");
-            if (associated.Count >= limits.MaxAttachments ||
-                associated.Any(item => item is not JsonValue id || !id.TryGetValue<string>(out var reference) ||
-                    !Reference(reference) || reference == fileSpec || objects["obj:" + reference]?["value"] is not JsonObject))
-                throw new InvalidDataException("Invalid existing associated-file reference.");
+            if (associated.Count >= limits.MaxAttachments) throw new InvalidDataException("Too many existing associated files.");
+            foreach (var item in associated)
+            {
+                if (item is null || ResolveObject(objects, item) is not JsonObject spec)
+                    throw new InvalidDataException("Invalid existing associated-file specification.");
+                foreach (var key in new[] { "/F", "/UF" })
+                    if (spec[key] is JsonNode value &&
+                        HybridProfiles.IsInvoiceName(QpdfHybridBackend.PdfFileName(System.Text.Json.JsonSerializer.SerializeToElement(ResolveString(objects, value)))))
+                        throw new InvalidDataException("Template already contains an associated invoice.");
+            }
             associated.Add(JsonValue.Create(fileSpec));
             catalog["/AF"] = associated;
             var fileEntry = objects["obj:" + fileSpec]?.DeepClone() ?? throw new InvalidDataException("Missing file specification object.");
@@ -97,7 +103,7 @@ public sealed class QpdfHybridWriter : IHybridPdfWriter
             var metadataReference = catalog["/Metadata"]?.GetValue<string>() ?? throw new InvalidDataException("Template XMP is missing.");
             if (!Reference(metadataReference)) throw new InvalidDataException("Invalid template XMP reference.");
             var numbers = metadataReference.Split(' ');
-            var sourceXmp = qpdf.Run(["--show-object=" + numbers[0] + "," + numbers[1], "--filtered-stream-data", intermediate], 1_000_000);
+            var sourceXmp = qpdf.Run(["--show-object=" + numbers[0] + "," + numbers[1], "--filtered-stream-data", intermediate], 1_000_000, HybridPdfProcess.Remaining(clock, timeout));
             var targetXmp = UpdateMetadata(sourceXmp, conformanceLevel);
             var metadataEntry = objects["obj:" + metadataReference]?.DeepClone() ?? throw new InvalidDataException("Missing XMP object.");
             var metadataStream = metadataEntry["stream"]?.AsObject() ?? throw new InvalidDataException("XMP is not a PDF stream.");
@@ -109,7 +115,7 @@ public sealed class QpdfHybridWriter : IHybridPdfWriter
             var updates = new JsonObject { ["obj:" + catalogReference] = catalogEntry, ["obj:" + fileSpec] = fileEntry, ["obj:" + metadataReference] = metadataEntry };
             var update = new JsonObject { ["qpdf"] = new JsonArray(qpdfData[0]!.DeepClone(), updates) };
             WritePrivate(patch, System.Text.Encoding.UTF8.GetBytes(update.ToJsonString()));
-            qpdf.Run([intermediate, output, "--update-from-json=" + patch], 100_000);
+            qpdf.Run([intermediate, output, "--update-from-json=" + patch], 100_000, HybridPdfProcess.Remaining(clock, timeout));
             var outputInfo = new FileInfo(output);
             if (!outputInfo.Exists || outputInfo.Length > limits.MaxPdfBytes) throw new InvalidDataException("Generated PDF exceeds configured limit or is missing.");
             return File.ReadAllBytes(output);
@@ -205,6 +211,33 @@ public sealed class QpdfHybridWriter : IHybridPdfWriter
     }
 
     private static bool Reference(string value) => Regex.IsMatch(value, @"^[0-9]{1,10} [0-9]{1,5} R$", RegexOptions.CultureInvariant);
+
+    private static JsonNode ResolveObject(JsonObject objects, JsonNode node)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        for (var depth = 0; depth < 16 && node is JsonValue pointer; depth++)
+        {
+            if (!pointer.TryGetValue<string>(out var reference) || !Reference(reference) || !seen.Add(reference))
+                throw new InvalidDataException("Invalid or cyclic PDF object reference.");
+            node = objects["obj:" + reference]?["value"] ?? throw new InvalidDataException("Missing referenced PDF object.");
+        }
+        if (node is not (JsonObject or JsonArray)) throw new InvalidDataException("Invalid or overly nested PDF object.");
+        return node;
+    }
+
+    private static string ResolveString(JsonObject objects, JsonNode node)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        for (var depth = 0; depth < 16; depth++)
+        {
+            if (node is not JsonValue value || !value.TryGetValue<string>(out var text))
+                throw new InvalidDataException("Invalid PDF filename value.");
+            if (!Reference(text)) return text;
+            if (!seen.Add(text)) throw new InvalidDataException("Cyclic PDF filename reference.");
+            node = objects["obj:" + text]?["value"] ?? throw new InvalidDataException("Missing PDF filename object.");
+        }
+        throw new InvalidDataException("Overly nested PDF filename reference.");
+    }
 
     private void EnsurePrivateDirectory()
     {

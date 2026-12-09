@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Capture XRechnung release metadata without running its rules."""
+from inventory_metadata import publish, load, compact
 import hashlib,json,zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -28,4 +29,4 @@ with zipfile.ZipFile(p) as z:
       scenario=next(x for x in scenario_tree.findall(scenario_ns+'scenario') if x.findtext(scenario_ns+'name')==scenario_name)
       scenario_metadata={'name':scenario_name,'match':scenario.findtext(scenario_ns+'match').strip(),'schema':[n.text for n in scenario.findall('.//'+scenario_ns+'validateWithXmlSchema/'+scenario_ns+'resource/'+scenario_ns+'location')],'schematron':[n.text for n in scenario.findall('.//'+scenario_ns+'validateWithSchematron/'+scenario_ns+'resource/'+scenario_ns+'location')],'report_level_overrides':[{'rule_id':n.text,'level':n.get('level')} for n in scenario.findall('.//'+scenario_ns+'customLevel')]}
       doc={'scenario':scenario_metadata,'schema_version':1,'issue':issue,'profile':profile,'version':'v2026-08-31','source_url':'https://github.com/itplr-kosit/validator-configuration-xrechnung/releases/download/v2026-08-31/xrechnung-3.0.2-validator-configuration-2026-08-31.zip','source_archive_sha256':sha(p.read_bytes()),'selection':'All literal SVRL assertion/report nodes from the syntax-specific EN16931 and XRechnung XSLT are candidates; scenario activation, profile applicability, dynamic IDs and code-list parity require reconciliation. No coverage is asserted.','assets':assets,'assertions':rules}
-      (out / f'{profile}-2026-08-31.json').write_text(json.dumps(doc,indent=2,ensure_ascii=False)+'\n')
+      publish(out / f'{profile}-2026-08-31.json',doc)

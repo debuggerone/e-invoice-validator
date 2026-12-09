@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Index upstream VEFA expectations as static metadata, without replay."""
+from inventory_metadata import publish, load, compact
 import hashlib,json,zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -8,7 +9,7 @@ sha=lambda b:hashlib.sha256(b).hexdigest()
 with zipfile.ZipFile(archive) as z:
  root=z.namelist()[0]
  for profile,folder in [('en16931-ubl-invoice','Invoice-unit-UBL'),('en16931-ubl-creditnote','CreditNote-unit-UBL'),('en16931-cii','cii')]:
-  p=out/f'{profile}-1.3.17.json';doc=json.loads(p.read_text()); cases=[]
+  p=out/f'{profile}-1.3.17.json';doc=load(p); cases=[]
   for name in sorted(z.namelist()):
    if not name.startswith(root+'test/'+folder+'/') or not name.endswith('.xml'):continue
    data=z.read(name); tree=ET.fromstring(data)
@@ -28,4 +29,4 @@ with zipfile.ZipFile(archive) as z:
    rule['upstream_declared_cases']=by_id.get(rule['id'],[])
   doc['upstream_witness_source']={'path':'test/'+folder,'commit':doc['source_commit'],'source_archive_sha256':sha(archive.read_bytes()),'qualification':'Upstream-declared targeted expectations, not observed replay; snippets may not be full XSD-valid documents. No XRechnung equivalence is inferred.'}
   doc['upstream_unmapped_expectations']=[{'rule_id':id,'cases':matches} for id,matches in sorted(by_id.items()) if id not in {r['id'] for r in doc['assertions']}]
-  p.write_text(json.dumps(doc,indent=2,ensure_ascii=False)+'\n')
+  publish(p,doc)
