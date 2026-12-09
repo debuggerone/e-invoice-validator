@@ -29,6 +29,10 @@ internal static class Cases
     {
         var parsed = InvoiceXml.Read(Bytes(UblInvoice));
         check(parsed.Succeeded && parsed.Document?.Syntax == InvoiceSyntax.UblInvoice, "Invoice model reads UBL Invoice");
+        check(!InvoiceXml.Read(Bytes(UblInvoice.Replace("20.00", "20,00", StringComparison.Ordinal))).Succeeded,
+            "Invoice model rejects locale-formatted XML decimal values");
+        check(!InvoiceXml.Read(Bytes(UblInvoice.Replace("2026-12-09", "12/09/2026", StringComparison.Ordinal))).Succeeded,
+            "Invoice model rejects non-lexical UBL date values");
         var document = parsed.Document!;
         check(document.Seller?.Name == "Seller" && document.Buyer?.Name == "Buyer", "Invoice model maps supplier and customer");
         check(document.Lines is [{ Quantity: 2m, UnitPrice: 10m, NetAmount: 20m }], "Invoice model maps line values");
@@ -44,6 +48,11 @@ internal static class Cases
         var withExtension = UblInvoice.Replace("<cbc:ID>INV-1</cbc:ID>", "<cbc:ID>INV-1</cbc:ID><cbc:DocumentDescription>keep me</cbc:DocumentDescription>", StringComparison.Ordinal);
         var extensionRead = InvoiceXml.Read(Bytes(withExtension));
         check(extensionRead.UnsupportedPaths.Contains("/Invoice/DocumentDescription"), "Reader reports unsupported UBL fields");
+        var foreignAmountCurrency = InvoiceXml.Read(Bytes(UblInvoice.Replace(
+            "<cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>",
+            "<cbc:DocumentCurrencyCode>USD</cbc:DocumentCurrencyCode>", StringComparison.Ordinal)));
+        check(foreignAmountCurrency.UnsupportedPaths.Contains("/Invoice/InvoiceLine/LineExtensionAmount/@currencyID"),
+            "Reader reports amount currencies that differ from the document currency");
         var refused = InvoiceConverter.Convert(Bytes(withExtension), InvoiceSyntax.CrossIndustryInvoice);
         check(!refused.Succeeded && refused.Xml is null && refused.Losses.Count == 1, "Converter refuses silent data loss");
         var explicitlyLossy = InvoiceConverter.Convert(Bytes(withExtension), InvoiceSyntax.CrossIndustryInvoice, allowLossy: true);
