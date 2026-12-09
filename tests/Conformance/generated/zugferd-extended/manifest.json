@@ -1,0 +1,63 @@
+{
+  "profile": "EXTENDED",
+  "version": "2.5.2",
+  "provenance": "Synthetic exploratory candidates adapted from MINIMUM; no official XML redistributed",
+  "status": "unverified",
+  "warning": "Baseline is a structural seed, not confirmed EXTENDED-conformant; no native validation or rule coverage asserted.",
+  "cases": [
+    {
+      "path": "positive.xml",
+      "expectedValid": true,
+      "expectedRule": null,
+      "verified": false
+    },
+    {
+      "path": "missing-invoice-id.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "verified": false
+    },
+    {
+      "path": "invalid-type-code.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "verified": false
+    },
+    {
+      "path": "invalid-currency.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "verified": false
+    },
+    {
+      "path": "missing-seller-name.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "verified": false
+    },
+    {
+      "path": "invalid-country.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "verified": false
+    },
+    {
+      "path": "missing-grand-total.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "verified": false
+    },
+    {
+      "path": "invalid-date.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "verified": false
+    },
+    {
+      "path": "missing-due-payable.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "verified": false
+    }
+  ]
+}
