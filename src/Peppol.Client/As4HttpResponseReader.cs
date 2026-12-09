@@ -23,7 +23,9 @@ public static class As4HttpResponseReader
         var mediaType = response.Content.Headers.ContentType?.MediaType;
         if (mediaType is not ("application/soap+xml" or "multipart/related"))
             throw new InvalidDataException("Unexpected AS4 response Content-Type");
-        if (response.Content.Headers.ContentLength is long declared && declared > maxBytes)
+        if (response.Content.Headers.ContentLength is long declared && declared < 0)
+            throw new InvalidDataException("Invalid negative AS4 Content-Length");
+        if (response.Content.Headers.ContentLength is long declaredSize && declaredSize > maxBytes)
             throw new InvalidDataException("AS4 response exceeds configured size limit");
         if (response.Content.Headers.ContentEncoding.Count > 0)
             throw new InvalidDataException("Encoded AS4 response requires explicit decoding policy");
