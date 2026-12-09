@@ -34,6 +34,12 @@ public static class As4ContentId
         if (!value.Contains('@') || value.StartsWith('@') ||
             value.EndsWith('@') || value.IndexOf('@') != value.LastIndexOf('@'))
             throw new ArgumentException("Content-ID must contain one address separator", nameof(contentId));
+        var at = value.IndexOf('@');
+        var local = value[..at];
+        var domain = value[(at + 1)..];
+        if (local.StartsWith('.') || local.EndsWith('.') || local.Contains("..", StringComparison.Ordinal) ||
+            domain.StartsWith('.') || domain.EndsWith('.') || domain.Contains("..", StringComparison.Ordinal))
+            throw new ArgumentException("Content-ID address contains invalid dot placement", nameof(contentId));
         return value;
     }
 
