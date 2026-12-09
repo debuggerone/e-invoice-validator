@@ -1,4 +1,5 @@
 using System.Net.Http.Headers;
+using System.Linq;
 using System.Text;
 using System.Xml.Linq;
 
@@ -18,6 +19,10 @@ public static class As4MimePackage
         ArgumentNullException.ThrowIfNull(soapEnvelope);
         ArgumentNullException.ThrowIfNull(payload);
         if (payload.Length == 0) throw new ArgumentException("Payload is empty", nameof(payload));
+        if (soapEnvelope.Root?.Name != XName.Get("Envelope", "http://www.w3.org/2003/05/soap-envelope") ||
+            soapEnvelope.Root.Elements(XName.Get("Header", "http://www.w3.org/2003/05/soap-envelope")).Count() != 1 ||
+            soapEnvelope.Root.Elements(XName.Get("Body", "http://www.w3.org/2003/05/soap-envelope")).Count() != 1)
+            throw new ArgumentException("SOAP 1.2 Envelope with exactly one Header and Body required", nameof(soapEnvelope));
         var rootId = As4ContentId.Normalize(rootContentId);
         var payloadId = As4ContentId.Normalize(payloadContentId);
         As4ContentId.EnsureUnique(new[] { rootId, payloadId });
