@@ -19,7 +19,8 @@ public static class As4HttpSender
         return new HttpClient(new HttpClientHandler
         {
             AllowAutoRedirect = false,
-            UseCookies = false
+            UseCookies = false,
+            AutomaticDecompression = DecompressionMethods.None
         });
     }
 
