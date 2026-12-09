@@ -42,6 +42,8 @@ public sealed class As4ContentIdTests
     [InlineData("payload+@example.org")]
     [InlineData("payload@-example.org")]
     [InlineData("payload@example-.org")]
+    [InlineData("payload@exam_ple.org")]
+    [InlineData("payload@example+org")]
     public void RejectsMalformedContentId(string input) =>
         Assert.Throws<ArgumentException>(() => As4ContentId.Normalize(input));
 
@@ -85,6 +87,17 @@ public sealed class As4ContentIdTests
     [InlineData("<payload@example.org >")]
     public void RejectsBracketedWhitespace(string value) =>
         Assert.Throws<ArgumentException>(() => As4ContentId.Normalize(value));
+
+    [Fact]
+    public void RejectsDuplicateUnrelatedAttachmentsDuringResolution()
+    {
+        var uri = As4ContentId.ToCidUri("payload@example.org");
+        Assert.Throws<System.Security.Cryptography.CryptographicException>(() =>
+            As4ContentId.ResolveReference(uri, new[]
+            {
+                "payload@example.org", "other@example.org", "<other@example.org>"
+            }));
+    }
 
     [Fact]
     public void RejectsUnresolvedOrAmbiguousAttachmentReference()
