@@ -26,6 +26,12 @@ public sealed class As4ContentIdTests
     [InlineData("<payload@example.org")]
     [InlineData("payload@example.org>")]
     [InlineData("payload @example.org")]
+    [InlineData(".payload@example.org")]
+    [InlineData("payload.@example.org")]
+    [InlineData("pay..load@example.org")]
+    [InlineData("payload@.example.org")]
+    [InlineData("payload@example.org.")]
+    [InlineData("payload@example..org")]
     public void RejectsMalformedContentId(string input) =>
         Assert.Throws<ArgumentException>(() => As4ContentId.Normalize(input));
 
