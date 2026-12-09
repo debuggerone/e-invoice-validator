@@ -29,6 +29,25 @@ public sealed class As4MimePackageTests
         Assert.Equal("<invoice@example.org>", multipart.Skip(1).Single().Headers.GetValues("Content-ID").Single());
     }
 
+    [Theory]
+    [InlineData("<s:Envelope xmlns:s='http://www.w3.org/2003/05/soap-envelope'><s:Header/><s:Body><s:Body/></s:Body></s:Envelope>")]
+    [InlineData("<s:Envelope xmlns:s='http://www.w3.org/2003/05/soap-envelope'><s:Header><s:Header/></s:Header><s:Body/></s:Envelope>")]
+    [InlineData("<s:Envelope xmlns:s='http://www.w3.org/2003/05/soap-envelope'><s:Body/><s:Header/></s:Envelope>")]
+    [InlineData("<s:Envelope xmlns:s='http://www.w3.org/2003/05/soap-envelope'><s:Header/><s:Body/><Extra/></s:Envelope>")]
+    public void RejectsAmbiguousOrOutOfOrderSoapStructure(string xml) =>
+        Assert.Throws<ArgumentException>(() =>
+            As4MimePackage.Create(XDocument.Parse(xml), new byte[] { 1 }));
+
+    [Fact]
+    public void SnapshotsAttachmentBytes()
+    {
+        var bytes = new byte[] { 1, 2, 3 };
+        using var multipart = As4MimePackage.Create(Envelope(), bytes);
+        bytes[0] = 99;
+        Assert.Equal(new byte[] { 1, 2, 3 },
+            multipart.Skip(1).Single().ReadAsByteArrayAsync().GetAwaiter().GetResult());
+    }
+
     [Fact]
     public void RejectsDuplicateContentIds() =>
         Assert.Throws<System.Security.Cryptography.CryptographicException>(() =>
