@@ -206,11 +206,6 @@
           "qualification": "Project-authored full UBL documents with a targeted source context and mutation; XSD validity, context activation and actual diagnostics require #81 replay."
         },
         {
-          "id": "PEPPOL-EN16931-P0101",
-          "status": "not_materialized",
-          "reason": "rule is restricted to the other UBL document syntax"
-        },
-        {
           "id": "PEPPOL-EN16931-P0104",
           "status": "pair_materialized_unverified",
           "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
@@ -2918,6 +2913,44 @@
             "severity": "warning"
           },
           "qualification": "Project-authored targeted candidate; profile/schema selection and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-EN16931-P0101",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "bbafcc5c65c4a96f24e637ee8d4e9c38a0293e8b391c9b1855044f95094207a8",
+          "predicate_sha256": "c8f37f78c77628112d4b10fc02c1bc53d95eaab419f4b81928eeb6e6019710e7",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/b47212afd6adb431b38a4b55601d5f699d26fbe4c568aff9b24f8e7d2f87d0f0.xml",
+            "sha256": "b47212afd6adb431b38a4b55601d5f699d26fbe4c568aff9b24f8e7d2f87d0f0"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/0f8f9d8ae5b227d4014ca195cabd2710c3ba67c74465b2817df98d7911739bdf.xml",
+            "sha256": "0f8f9d8ae5b227d4014ca195cabd2710c3ba67c74465b2817df98d7911739bdf",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          },
+          "qualification": "Project-authored opposite-root leaf in UBL ExtensionContent; wildcard schema acceptance, context firing and outcome require central replay (#81). P0112 uses non-DE parties."
+        },
+        {
+          "id": "NL-R-001",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "6063567e790cc1e34fbb9fac401bebee1c816e423b29ee954891a27072594e23",
+          "predicate_sha256": "4679ad2a4af3fa0e7489b632435622e498eaa6e48b5db380b95d4885d08c0559",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/20bd5428847e4a37cdae5ca3b6766badfafc89d17a7a7e67ad7a6f9a306dea5b.xml",
+            "sha256": "20bd5428847e4a37cdae5ca3b6766badfafc89d17a7a7e67ad7a6f9a306dea5b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/3307376cdd538bf14a96bf0424037af220093f029f110a4b8caad004f25dd8c9.xml",
+            "sha256": "3307376cdd538bf14a96bf0424037af220093f029f110a4b8caad004f25dd8c9",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          },
+          "qualification": "Project-authored Invoice with CreditNoteTypeCode leaf in UBL ExtensionContent and Dutch supplier; schema wildcard and selector activation await #81."
         }
       ]
     },
@@ -3106,11 +3139,6 @@
             "severity": "error"
           },
           "qualification": "Project-authored full UBL documents with a targeted source context and mutation; XSD validity, context activation and actual diagnostics require #81 replay."
-        },
-        {
-          "id": "PEPPOL-EN16931-P0100",
-          "status": "not_materialized",
-          "reason": "rule is restricted to the other UBL document syntax"
         },
         {
           "id": "PEPPOL-EN16931-P0101",
@@ -3939,11 +3967,6 @@
             "severity": "warning"
           },
           "qualification": "Project-authored full UBL documents with a targeted source context and mutation; XSD validity, context activation and actual diagnostics require #81 replay."
-        },
-        {
-          "id": "PEPPOL-EN16931-P0112",
-          "status": "not_materialized",
-          "reason": "rule is restricted to the other UBL document syntax"
         },
         {
           "id": "PEPPOL-EN16931-R040",
@@ -5748,6 +5771,44 @@
             "severity": "warning"
           },
           "qualification": "Project-authored targeted candidate; profile/schema selection and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-EN16931-P0100",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "25256842cb42dd4ec3803a688c5d32d36d7476cb23c867f006e853c6dca23cb4",
+          "predicate_sha256": "8a67d827c1321183948633f104facbe03bae45b6cbc343b25377a6eda2c88fd8",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/92da207ce67b1c7b9bbbce14941b907afe5506348cf146465051162a485a6bbb.xml",
+            "sha256": "92da207ce67b1c7b9bbbce14941b907afe5506348cf146465051162a485a6bbb"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/2935cf4da8fd532f662f5725d789522c6e0549e97ea50c0e73a805c34d2ba837.xml",
+            "sha256": "2935cf4da8fd532f662f5725d789522c6e0549e97ea50c0e73a805c34d2ba837",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          },
+          "qualification": "Project-authored opposite-root leaf in UBL ExtensionContent; wildcard schema acceptance, context firing and outcome require central replay (#81). P0112 uses non-DE parties."
+        },
+        {
+          "id": "PEPPOL-EN16931-P0112",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "25256842cb42dd4ec3803a688c5d32d36d7476cb23c867f006e853c6dca23cb4",
+          "predicate_sha256": "a699ad8913f7f57c026d80a44a26ef8d63d6f013cf491a1a27d9950351123161",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/287fc765d6a1270025b5e0931a8d21cdaace8bfb6aa50e7c33a3dbb0beb698b6.xml",
+            "sha256": "287fc765d6a1270025b5e0931a8d21cdaace8bfb6aa50e7c33a3dbb0beb698b6"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/64aa875696014bbbbff9ae3645c3f1115a02d0c64e998209e5d83ea528d64c5f.xml",
+            "sha256": "64aa875696014bbbbff9ae3645c3f1115a02d0c64e998209e5d83ea528d64c5f",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          },
+          "qualification": "Project-authored opposite-root leaf in UBL ExtensionContent; wildcard schema acceptance, context firing and outcome require central replay (#81). P0112 uses non-DE parties."
         }
       ]
     }

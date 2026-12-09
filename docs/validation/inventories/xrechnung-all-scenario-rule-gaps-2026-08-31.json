@@ -50,8 +50,18 @@
               "verified": false
             }
           ],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_negative": [
+            {
+              "manifest": "docs/validation/inventories/business-field-static-candidates.json",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/fbf42458396b90f94d5ace60387248d56ae99b2f95badbe0f0d3d14727447c14.xml",
+              "sha256": "fbf42458396b90f94d5ace60387248d56ae99b2f95badbe0f0d3d14727447c14",
+              "expected_stage": "profile",
+              "severity": "error",
+              "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -28990,7 +29000,7 @@
           "selected_for_syntax": true,
           "local_positive": [
             {
-              "manifest": "docs/validation/inventories/xrechnung-ubl-invoice-rule-gaps.json",
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
               "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/9fcb200efbbcf0563edecafcf9e1fa4fbca131ec3d1af5f848e9d52d6d6b87bf.xml",
               "sha256": "9fcb200efbbcf0563edecafcf9e1fa4fbca131ec3d1af5f848e9d52d6d6b87bf",
               "expected_stage": "schematron",
@@ -29001,7 +29011,7 @@
           ],
           "local_negative": [
             {
-              "manifest": "docs/validation/inventories/xrechnung-ubl-invoice-rule-gaps.json",
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
               "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/7a501504bfec50e4d7f06a9cb6c2cd3796f1505f42c170ae44561884c7863e5e.xml",
               "sha256": "7a501504bfec50e4d7f06a9cb6c2cd3796f1505f42c170ae44561884c7863e5e",
               "expected_stage": "xsd",
@@ -29021,7 +29031,7 @@
           "selected_for_syntax": true,
           "local_positive": [
             {
-              "manifest": "docs/validation/inventories/xrechnung-ubl-invoice-rule-gaps.json",
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
               "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/9fcb200efbbcf0563edecafcf9e1fa4fbca131ec3d1af5f848e9d52d6d6b87bf.xml",
               "sha256": "9fcb200efbbcf0563edecafcf9e1fa4fbca131ec3d1af5f848e9d52d6d6b87bf",
               "expected_stage": "schematron",
@@ -29032,7 +29042,7 @@
           ],
           "local_negative": [
             {
-              "manifest": "docs/validation/inventories/xrechnung-ubl-invoice-rule-gaps.json",
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
               "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/207ab651bf346a404062f148556a4626fa6a1b6f7ffc3af1950f9bb788ba5041.xml",
               "sha256": "207ab651bf346a404062f148556a4626fa6a1b6f7ffc3af1950f9bb788ba5041",
               "expected_stage": "xsd",
@@ -31505,8 +31515,18 @@
               "verified": false
             }
           ],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_negative": [
+            {
+              "manifest": "tests/Conformance/generated/xrechnung-ubl-invoice/rule-kosit/manifest.json",
+              "path": "tests/Conformance/generated/xrechnung-ubl-invoice/rule-kosit/cius-BR-DE-21-error.xml",
+              "sha256": "8860d025acec6193fd8081fcf36e01165058745e52d457b566f4a5440d002e29",
+              "expected_stage": "profile",
+              "severity": "warning",
+              "source_sha256": "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -33305,10 +33325,7 @@
           "proof": null
         }
       ],
-      "not_fully_declared_ids": [
-        "BR-01",
-        "BR-DE-21"
-      ]
+      "not_fully_declared_ids": []
     },
     {
       "name": "EN16931 XRechnung Extension (UBL Invoice)",
@@ -33387,8 +33404,18 @@
               "verified": false
             }
           ],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_negative": [
+            {
+              "manifest": "docs/validation/inventories/business-field-static-candidates.json",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/fbf42458396b90f94d5ace60387248d56ae99b2f95badbe0f0d3d14727447c14.xml",
+              "sha256": "fbf42458396b90f94d5ace60387248d56ae99b2f95badbe0f0d3d14727447c14",
+              "expected_stage": "profile",
+              "severity": "error",
+              "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -61920,9 +61947,29 @@
           "source_runtime_status": "both",
           "applicability": "shared_invoice_creditnote",
           "selected_for_syntax": true,
-          "local_positive": [],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_positive": [
+            {
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
+              "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/062c0d050e0c9ce792e6ead97e5abe3050deb21c0aabd9e99787b9f3602552e5.xml",
+              "sha256": "062c0d050e0c9ce792e6ead97e5abe3050deb21c0aabd9e99787b9f3602552e5",
+              "expected_stage": "schematron",
+              "severity": null,
+              "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+              "verified": false
+            }
+          ],
+          "local_negative": [
+            {
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
+              "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/55cd3844b93b0781fbb4f7a7f87a30e3a99b1bcf7e1f7abd91579175e6afeea8.xml",
+              "sha256": "55cd3844b93b0781fbb4f7a7f87a30e3a99b1bcf7e1f7abd91579175e6afeea8",
+              "expected_stage": "xsd",
+              "severity": "warning",
+              "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -61931,9 +61978,29 @@
           "source_runtime_status": "both",
           "applicability": "shared_invoice_creditnote",
           "selected_for_syntax": true,
-          "local_positive": [],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_positive": [
+            {
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
+              "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/062c0d050e0c9ce792e6ead97e5abe3050deb21c0aabd9e99787b9f3602552e5.xml",
+              "sha256": "062c0d050e0c9ce792e6ead97e5abe3050deb21c0aabd9e99787b9f3602552e5",
+              "expected_stage": "schematron",
+              "severity": null,
+              "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+              "verified": false
+            }
+          ],
+          "local_negative": [
+            {
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
+              "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/1d4d5fce249e84b1a774a54b1ae53a6913a6670a8064f00b907c6301614835ef.xml",
+              "sha256": "1d4d5fce249e84b1a774a54b1ae53a6913a6670a8064f00b907c6301614835ef",
+              "expected_stage": "xsd",
+              "severity": "warning",
+              "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -64397,8 +64464,18 @@
               "verified": false
             }
           ],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_negative": [
+            {
+              "manifest": "tests/Conformance/generated/xrechnung-ubl-invoice/rule-kosit/manifest.json",
+              "path": "tests/Conformance/generated/xrechnung-ubl-invoice/rule-kosit/extension-BR-DE-21-error.xml",
+              "sha256": "e28c1ce19ebfa87232342675cf7afc085f3f0d6104b5e344336706803995b4a5",
+              "expected_stage": "profile",
+              "severity": "warning",
+              "source_sha256": "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -66337,12 +66414,7 @@
           "proof": null
         }
       ],
-      "not_fully_declared_ids": [
-        "BR-01",
-        "BR-DE-21",
-        "UBL-DT-13",
-        "UBL-DT-14"
-      ]
+      "not_fully_declared_ids": []
     },
     {
       "name": "EN16931 XRechnung CVD (UBL Invoice)",
@@ -66397,8 +66469,18 @@
               "verified": false
             }
           ],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_negative": [
+            {
+              "manifest": "docs/validation/inventories/business-field-static-candidates.json",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/fbf42458396b90f94d5ace60387248d56ae99b2f95badbe0f0d3d14727447c14.xml",
+              "sha256": "fbf42458396b90f94d5ace60387248d56ae99b2f95badbe0f0d3d14727447c14",
+              "expected_stage": "profile",
+              "severity": "error",
+              "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -94957,9 +95039,29 @@
           "source_runtime_status": "both",
           "applicability": "shared_invoice_creditnote",
           "selected_for_syntax": true,
-          "local_positive": [],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_positive": [
+            {
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
+              "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/4009037f468337a32f0da6863cfb53a34b93c88f4ad9faca2074d29acad90bb2.xml",
+              "sha256": "4009037f468337a32f0da6863cfb53a34b93c88f4ad9faca2074d29acad90bb2",
+              "expected_stage": "schematron",
+              "severity": null,
+              "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+              "verified": false
+            }
+          ],
+          "local_negative": [
+            {
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
+              "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/de001086ffbe29393d9c4319277a6c02457d00a9d087ce80020d40803857e9e9.xml",
+              "sha256": "de001086ffbe29393d9c4319277a6c02457d00a9d087ce80020d40803857e9e9",
+              "expected_stage": "xsd",
+              "severity": "warning",
+              "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -94968,9 +95070,29 @@
           "source_runtime_status": "both",
           "applicability": "shared_invoice_creditnote",
           "selected_for_syntax": true,
-          "local_positive": [],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_positive": [
+            {
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
+              "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/4009037f468337a32f0da6863cfb53a34b93c88f4ad9faca2074d29acad90bb2.xml",
+              "sha256": "4009037f468337a32f0da6863cfb53a34b93c88f4ad9faca2074d29acad90bb2",
+              "expected_stage": "schematron",
+              "severity": null,
+              "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+              "verified": false
+            }
+          ],
+          "local_negative": [
+            {
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
+              "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/d8e1e08b5e8b1364ab3019b989747c3a81221262474acf8a9e36176f4da4ed38.xml",
+              "sha256": "d8e1e08b5e8b1364ab3019b989747c3a81221262474acf8a9e36176f4da4ed38",
+              "expected_stage": "xsd",
+              "severity": "warning",
+              "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -97434,8 +97556,18 @@
               "verified": false
             }
           ],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_negative": [
+            {
+              "manifest": "tests/Conformance/generated/xrechnung-ubl-invoice/rule-kosit/manifest.json",
+              "path": "tests/Conformance/generated/xrechnung-ubl-invoice/rule-kosit/cvd-BR-DE-21-error.xml",
+              "sha256": "0b1114a676976286003f1a6f6587816ae7288bf75047ddb689e5a7cc27a315c5",
+              "expected_stage": "profile",
+              "severity": "warning",
+              "source_sha256": "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -99314,12 +99446,7 @@
           "proof": null
         }
       ],
-      "not_fully_declared_ids": [
-        "BR-01",
-        "BR-DE-21",
-        "UBL-DT-13",
-        "UBL-DT-14"
-      ]
+      "not_fully_declared_ids": []
     },
     {
       "name": "EN16931 XRechnung (UBL CreditNote)",
@@ -99366,8 +99493,18 @@
               "verified": false
             }
           ],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_negative": [
+            {
+              "manifest": "docs/validation/inventories/business-field-static-candidates.json",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/2ab24069cd9db3dbe9b55248bae209bb7460a65e901e0c948a9833cc463c6d08.xml",
+              "sha256": "2ab24069cd9db3dbe9b55248bae209bb7460a65e901e0c948a9833cc463c6d08",
+              "expected_stage": "profile",
+              "severity": "error",
+              "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -128293,7 +128430,7 @@
           "selected_for_syntax": true,
           "local_positive": [
             {
-              "manifest": "docs/validation/inventories/xrechnung-ubl-creditnote-rule-gaps.json",
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
               "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/26e907ee1e16566557654a91d0f09f888d0561335149160f1651b10c87d02a6b.xml",
               "sha256": "26e907ee1e16566557654a91d0f09f888d0561335149160f1651b10c87d02a6b",
               "expected_stage": "schematron",
@@ -128304,7 +128441,7 @@
           ],
           "local_negative": [
             {
-              "manifest": "docs/validation/inventories/xrechnung-ubl-creditnote-rule-gaps.json",
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
               "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/fe093f0c01acf27186d893a57c2f7f724b61392e79a5e08b81ba3e47f0667220.xml",
               "sha256": "fe093f0c01acf27186d893a57c2f7f724b61392e79a5e08b81ba3e47f0667220",
               "expected_stage": "xsd",
@@ -128324,7 +128461,7 @@
           "selected_for_syntax": true,
           "local_positive": [
             {
-              "manifest": "docs/validation/inventories/xrechnung-ubl-creditnote-rule-gaps.json",
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
               "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/26e907ee1e16566557654a91d0f09f888d0561335149160f1651b10c87d02a6b.xml",
               "sha256": "26e907ee1e16566557654a91d0f09f888d0561335149160f1651b10c87d02a6b",
               "expected_stage": "schematron",
@@ -128335,7 +128472,7 @@
           ],
           "local_negative": [
             {
-              "manifest": "docs/validation/inventories/xrechnung-ubl-creditnote-rule-gaps.json",
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
               "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/0f495220b52403d85acb2f6530e8e1c2d7978ebce9186ccb0b001dcdca5c9d75.xml",
               "sha256": "0f495220b52403d85acb2f6530e8e1c2d7978ebce9186ccb0b001dcdca5c9d75",
               "expected_stage": "xsd",
@@ -130800,8 +130937,18 @@
               "verified": false
             }
           ],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_negative": [
+            {
+              "manifest": "tests/Conformance/generated/xrechnung-ubl-creditnote/rule-kosit/manifest.json",
+              "path": "tests/Conformance/generated/xrechnung-ubl-creditnote/rule-kosit/cius-BR-DE-21-error.xml",
+              "sha256": "7dbc04f32c7a6a60f6147cdac495e0351a3c549b02080df4ef79e86977f450c3",
+              "expected_stage": "profile",
+              "severity": "warning",
+              "source_sha256": "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -132600,10 +132747,7 @@
           "proof": null
         }
       ],
-      "not_fully_declared_ids": [
-        "BR-01",
-        "BR-DE-21"
-      ]
+      "not_fully_declared_ids": []
     },
     {
       "name": "EN16931 XRechnung CVD (UBL CreditNote)",
@@ -132658,8 +132802,18 @@
               "verified": false
             }
           ],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_negative": [
+            {
+              "manifest": "docs/validation/inventories/business-field-static-candidates.json",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/2ab24069cd9db3dbe9b55248bae209bb7460a65e901e0c948a9833cc463c6d08.xml",
+              "sha256": "2ab24069cd9db3dbe9b55248bae209bb7460a65e901e0c948a9833cc463c6d08",
+              "expected_stage": "profile",
+              "severity": "error",
+              "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -161205,9 +161359,29 @@
           "source_runtime_status": "both",
           "applicability": "shared_invoice_creditnote",
           "selected_for_syntax": true,
-          "local_positive": [],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_positive": [
+            {
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
+              "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/06606d201d9c052dd9071ad880875d8dba1b6dbc1ab99baac0c77ead851b856a.xml",
+              "sha256": "06606d201d9c052dd9071ad880875d8dba1b6dbc1ab99baac0c77ead851b856a",
+              "expected_stage": "schematron",
+              "severity": null,
+              "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+              "verified": false
+            }
+          ],
+          "local_negative": [
+            {
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
+              "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/89f4b7b7cc28be1d388de1c778e6385fbec5bafcc443c488d6923d672611aa88.xml",
+              "sha256": "89f4b7b7cc28be1d388de1c778e6385fbec5bafcc443c488d6923d672611aa88",
+              "expected_stage": "xsd",
+              "severity": "warning",
+              "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -161216,9 +161390,29 @@
           "source_runtime_status": "both",
           "applicability": "shared_invoice_creditnote",
           "selected_for_syntax": true,
-          "local_positive": [],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_positive": [
+            {
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
+              "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/06606d201d9c052dd9071ad880875d8dba1b6dbc1ab99baac0c77ead851b856a.xml",
+              "sha256": "06606d201d9c052dd9071ad880875d8dba1b6dbc1ab99baac0c77ead851b856a",
+              "expected_stage": "schematron",
+              "severity": null,
+              "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+              "verified": false
+            }
+          ],
+          "local_negative": [
+            {
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
+              "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/96b2d5a36c6e967bfa7a611efda242837c894ed5cf0c022bfeabe4c91ef20301.xml",
+              "sha256": "96b2d5a36c6e967bfa7a611efda242837c894ed5cf0c022bfeabe4c91ef20301",
+              "expected_stage": "xsd",
+              "severity": "warning",
+              "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -163674,8 +163868,18 @@
               "verified": false
             }
           ],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_negative": [
+            {
+              "manifest": "tests/Conformance/generated/xrechnung-ubl-creditnote/rule-kosit/manifest.json",
+              "path": "tests/Conformance/generated/xrechnung-ubl-creditnote/rule-kosit/cvd-BR-DE-21-error.xml",
+              "sha256": "26bfc6028c486f95a4942e39e63650958260450c5c0f8f679845795219f349e1",
+              "expected_stage": "profile",
+              "severity": "warning",
+              "source_sha256": "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -165554,12 +165758,7 @@
           "proof": null
         }
       ],
-      "not_fully_declared_ids": [
-        "BR-01",
-        "BR-DE-21",
-        "UBL-DT-13",
-        "UBL-DT-14"
-      ]
+      "not_fully_declared_ids": []
     },
     {
       "name": "EN16931 XRechnung (CII)",
@@ -165634,8 +165833,18 @@
               "verified": false
             }
           ],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_negative": [
+            {
+              "manifest": "docs/validation/inventories/business-field-static-candidates.json",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/eb60e6afedb4c52613804e956df29703b086568da7dd3babd133cf941699051b.xml",
+              "sha256": "eb60e6afedb4c52613804e956df29703b086568da7dd3babd133cf941699051b",
+              "expected_stage": "profile",
+              "severity": "error",
+              "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -175577,7 +175786,7 @@
           "selected_for_syntax": true,
           "local_positive": [
             {
-              "manifest": "docs/validation/inventories/xrechnung-cii-rule-gaps.json",
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
               "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
               "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03",
               "expected_stage": "schematron",
@@ -175588,7 +175797,7 @@
           ],
           "local_negative": [
             {
-              "manifest": "docs/validation/inventories/xrechnung-cii-rule-gaps.json",
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
               "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/647f8ebe4fb784164fe176337b6c75b06463ca4b369afb77aad8b67b1e5e0aa0.xml",
               "sha256": "647f8ebe4fb784164fe176337b6c75b06463ca4b369afb77aad8b67b1e5e0aa0",
               "expected_stage": "xsd",
@@ -175608,7 +175817,7 @@
           "selected_for_syntax": true,
           "local_positive": [
             {
-              "manifest": "docs/validation/inventories/xrechnung-cii-rule-gaps.json",
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
               "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
               "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03",
               "expected_stage": "schematron",
@@ -175619,7 +175828,7 @@
           ],
           "local_negative": [
             {
-              "manifest": "docs/validation/inventories/xrechnung-cii-rule-gaps.json",
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
               "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/02bd4281bb82212afa04b1a1df0d5fb7f89e1ccb0db5bc61c2ce111696ada61b.xml",
               "sha256": "02bd4281bb82212afa04b1a1df0d5fb7f89e1ccb0db5bc61c2ce111696ada61b",
               "expected_stage": "xsd",
@@ -178531,8 +178740,18 @@
               "verified": false
             }
           ],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_negative": [
+            {
+              "manifest": "docs/validation/inventories/cii-cardinality-static-candidates.json",
+              "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/45f870bfa23531baf5f51377152a4f6f521cfcfb17157fced3f5a5e8f69dadba.xml",
+              "sha256": "45f870bfa23531baf5f51377152a4f6f521cfcfb17157fced3f5a5e8f69dadba",
+              "expected_stage": "profile",
+              "severity": "error",
+              "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -178552,8 +178771,18 @@
               "verified": false
             }
           ],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_negative": [
+            {
+              "manifest": "docs/validation/inventories/cii-cardinality-static-candidates.json",
+              "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/cd780b8422f325f0f8b2f999c466d2009c1e72d52ae4f906b7f1282b6673e12a.xml",
+              "sha256": "cd780b8422f325f0f8b2f999c466d2009c1e72d52ae4f906b7f1282b6673e12a",
+              "expected_stage": "profile",
+              "severity": "error",
+              "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -193644,8 +193873,18 @@
               "verified": false
             }
           ],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_negative": [
+            {
+              "manifest": "tests/Conformance/generated/xrechnung-cii/rule-kosit/manifest.json",
+              "path": "tests/Conformance/generated/xrechnung-cii/rule-kosit/cius-BR-DE-21-error.xml",
+              "sha256": "afe52b24a60a92ea503ce16ee6a5f3a50d371c6d341722104c42a68d9d5e415c",
+              "expected_stage": "profile",
+              "severity": "warning",
+              "source_sha256": "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -195421,12 +195660,7 @@
           "proof": null
         }
       ],
-      "not_fully_declared_ids": [
-        "BR-01",
-        "BR-DE-21",
-        "CII-SR-009",
-        "CII-SR-010"
-      ]
+      "not_fully_declared_ids": []
     },
     {
       "name": "EN16931 XRechnung Extension (CII)",
@@ -195521,8 +195755,18 @@
               "verified": false
             }
           ],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_negative": [
+            {
+              "manifest": "docs/validation/inventories/business-field-static-candidates.json",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/eb60e6afedb4c52613804e956df29703b086568da7dd3babd133cf941699051b.xml",
+              "sha256": "eb60e6afedb4c52613804e956df29703b086568da7dd3babd133cf941699051b",
+              "expected_stage": "profile",
+              "severity": "error",
+              "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -202789,9 +203033,29 @@
           "source_runtime_status": "both",
           "applicability": "cii_syntax",
           "selected_for_syntax": true,
-          "local_positive": [],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_positive": [
+            {
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
+              "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+              "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1",
+              "expected_stage": "schematron",
+              "severity": null,
+              "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+              "verified": false
+            }
+          ],
+          "local_negative": [
+            {
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
+              "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/09a4776e8fda0754aac6a222593267241b5acfc65c6a923c45e627737a54fd21.xml",
+              "sha256": "09a4776e8fda0754aac6a222593267241b5acfc65c6a923c45e627737a54fd21",
+              "expected_stage": "xsd",
+              "severity": "error",
+              "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -202800,9 +203064,29 @@
           "source_runtime_status": "both",
           "applicability": "cii_syntax",
           "selected_for_syntax": true,
-          "local_positive": [],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_positive": [
+            {
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
+              "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+              "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1",
+              "expected_stage": "schematron",
+              "severity": null,
+              "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+              "verified": false
+            }
+          ],
+          "local_negative": [
+            {
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
+              "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/56c3f268550b735da2e9d2b87e63d57d9e9fc997c1eebf43a1c2973852a646c0.xml",
+              "sha256": "56c3f268550b735da2e9d2b87e63d57d9e9fc997c1eebf43a1c2973852a646c0",
+              "expected_stage": "xsd",
+              "severity": "error",
+              "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -205705,8 +205989,18 @@
               "verified": false
             }
           ],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_negative": [
+            {
+              "manifest": "docs/validation/inventories/cii-cardinality-static-candidates.json",
+              "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/45f870bfa23531baf5f51377152a4f6f521cfcfb17157fced3f5a5e8f69dadba.xml",
+              "sha256": "45f870bfa23531baf5f51377152a4f6f521cfcfb17157fced3f5a5e8f69dadba",
+              "expected_stage": "profile",
+              "severity": "error",
+              "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -205726,8 +206020,18 @@
               "verified": false
             }
           ],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_negative": [
+            {
+              "manifest": "docs/validation/inventories/cii-cardinality-static-candidates.json",
+              "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/cd780b8422f325f0f8b2f999c466d2009c1e72d52ae4f906b7f1282b6673e12a.xml",
+              "sha256": "cd780b8422f325f0f8b2f999c466d2009c1e72d52ae4f906b7f1282b6673e12a",
+              "expected_stage": "profile",
+              "severity": "error",
+              "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -220818,8 +221122,18 @@
               "verified": false
             }
           ],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_negative": [
+            {
+              "manifest": "tests/Conformance/generated/xrechnung-cii/rule-kosit/manifest.json",
+              "path": "tests/Conformance/generated/xrechnung-cii/rule-kosit/extension-BR-DE-21-error.xml",
+              "sha256": "e9457680e7ac8f12ff1227dd258fa22dcebc408fd43b946f43d2b91b95aefac2",
+              "expected_stage": "profile",
+              "severity": "warning",
+              "source_sha256": "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -222665,14 +222979,7 @@
           "proof": null
         }
       ],
-      "not_fully_declared_ids": [
-        "BR-01",
-        "BR-DE-21",
-        "CII-DT-013",
-        "CII-DT-014",
-        "CII-SR-009",
-        "CII-SR-010"
-      ]
+      "not_fully_declared_ids": []
     },
     {
       "name": "EN16931 XRechnung CVD (CII)",
@@ -222751,8 +223058,18 @@
               "verified": false
             }
           ],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_negative": [
+            {
+              "manifest": "docs/validation/inventories/business-field-static-candidates.json",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/eb60e6afedb4c52613804e956df29703b086568da7dd3babd133cf941699051b.xml",
+              "sha256": "eb60e6afedb4c52613804e956df29703b086568da7dd3babd133cf941699051b",
+              "expected_stage": "profile",
+              "severity": "error",
+              "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -230019,9 +230336,29 @@
           "source_runtime_status": "both",
           "applicability": "cii_syntax",
           "selected_for_syntax": true,
-          "local_positive": [],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_positive": [
+            {
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
+              "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+              "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765",
+              "expected_stage": "schematron",
+              "severity": null,
+              "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+              "verified": false
+            }
+          ],
+          "local_negative": [
+            {
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
+              "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/49ad38cc7138c275affff50c8a931f077b9e8dbeea934d3d091a5c136bfad732.xml",
+              "sha256": "49ad38cc7138c275affff50c8a931f077b9e8dbeea934d3d091a5c136bfad732",
+              "expected_stage": "xsd",
+              "severity": "error",
+              "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -230030,9 +230367,29 @@
           "source_runtime_status": "both",
           "applicability": "cii_syntax",
           "selected_for_syntax": true,
-          "local_positive": [],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_positive": [
+            {
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
+              "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+              "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765",
+              "expected_stage": "schematron",
+              "severity": null,
+              "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+              "verified": false
+            }
+          ],
+          "local_negative": [
+            {
+              "manifest": "docs/validation/inventories/datatype-xsd-first-static-candidates.json",
+              "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/cc4e811b89e2621e0a1462e8b4b4314c77df94b84a958de23f7f5d95fa5bd789.xml",
+              "sha256": "cc4e811b89e2621e0a1462e8b4b4314c77df94b84a958de23f7f5d95fa5bd789",
+              "expected_stage": "xsd",
+              "severity": "error",
+              "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -232935,8 +233292,18 @@
               "verified": false
             }
           ],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_negative": [
+            {
+              "manifest": "docs/validation/inventories/cii-cardinality-static-candidates.json",
+              "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/45f870bfa23531baf5f51377152a4f6f521cfcfb17157fced3f5a5e8f69dadba.xml",
+              "sha256": "45f870bfa23531baf5f51377152a4f6f521cfcfb17157fced3f5a5e8f69dadba",
+              "expected_stage": "profile",
+              "severity": "error",
+              "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -232956,8 +233323,18 @@
               "verified": false
             }
           ],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_negative": [
+            {
+              "manifest": "docs/validation/inventories/cii-cardinality-static-candidates.json",
+              "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/cd780b8422f325f0f8b2f999c466d2009c1e72d52ae4f906b7f1282b6673e12a.xml",
+              "sha256": "cd780b8422f325f0f8b2f999c466d2009c1e72d52ae4f906b7f1282b6673e12a",
+              "expected_stage": "profile",
+              "severity": "error",
+              "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -248048,8 +248425,18 @@
               "verified": false
             }
           ],
-          "local_negative": [],
-          "witness_status": "not_fully_declared",
+          "local_negative": [
+            {
+              "manifest": "tests/Conformance/generated/xrechnung-cii/rule-kosit/manifest.json",
+              "path": "tests/Conformance/generated/xrechnung-cii/rule-kosit/cvd-BR-DE-21-error.xml",
+              "sha256": "47673208c1d9f5a79a62916e40da1f9cfec2672c26121730be2d37aa7800844c",
+              "expected_stage": "profile",
+              "severity": "warning",
+              "source_sha256": "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40",
+              "verified": false
+            }
+          ],
+          "witness_status": "pair_declared_unverified",
           "proof": null
         },
         {
@@ -249905,14 +250292,7 @@
           "proof": null
         }
       ],
-      "not_fully_declared_ids": [
-        "BR-01",
-        "BR-DE-21",
-        "CII-DT-013",
-        "CII-DT-014",
-        "CII-SR-009",
-        "CII-SR-010"
-      ]
+      "not_fully_declared_ids": []
     }
   ]
 }

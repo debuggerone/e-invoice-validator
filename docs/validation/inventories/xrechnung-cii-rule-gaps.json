@@ -22561,7 +22561,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
-          "expected_stage": "schematron",
+          "expected_stage": "profile",
           "verified": false,
           "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
           "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
@@ -22610,7 +22610,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
-          "expected_stage": "schematron",
+          "expected_stage": "profile",
           "verified": false,
           "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
           "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"

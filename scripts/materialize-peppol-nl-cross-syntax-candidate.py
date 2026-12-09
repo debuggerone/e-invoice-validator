@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+"""Generate the Dutch credit-note type-code leaf in a UBL Invoice extension."""
+import json,hashlib,copy,importlib.util,xml.etree.ElementTree as ET
+from pathlib import Path
+sha=lambda x:hashlib.sha256(x).hexdigest();spec=importlib.util.spec_from_file_location('ubl',Path('scripts/materialize-peppol-codelist-documents.py'));ubl=importlib.util.module_from_spec(spec);spec.loader.exec_module(ubl);s='{http://purl.oclc.org/dsdl/schematron}';data=Path('var/upstream/peppol/PEPPOL-EN16931-UBL.sch').read_bytes();lock=json.loads(Path('resources/validation-rules/resources/validation-rules/peppol/3.0.22/source-lock.json').read_text());source=next(x for x in lock['files'] if x['path'].endswith('/PEPPOL-EN16931-UBL.sch'))
+if sha(data)!=source['sha256']:raise ValueError('Pinned source hash mismatch')
+for node in ET.fromstring(data).iter(s+'rule'):
+ for x in node.findall(s+'assert'):
+  if x.get('id')=='NL-R-001':context=node;assertion=x
+C=ubl.C;B=ubl.B;cac=lambda x:ubl.q(C,x);cbc=lambda x:ubl.q(B,x);ext='{urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2}';pos=ubl.seed('invoice');supplier=pos.find(cac('AccountingSupplierParty')+'/'+cac('Party'));supplier.find(cac('PostalAddress')+'/'+cac('Country')+'/'+cbc('IdentificationCode')).text='NL';extensions=ET.Element(ext+'UBLExtensions');wrapper=ET.SubElement(extensions,ext+'UBLExtension');content=ET.SubElement(wrapper,ext+'ExtensionContent');ET.SubElement(content,cbc('CreditNoteTypeCode')).text='381';pos.insert(0,extensions);reference=ET.Element(cac('BillingReference'));ubl.add(ubl.add(reference,C,'InvoiceDocumentReference'),B,'ID','ORIGINAL-1');ubl.insert_before(pos,reference,cac('AccountingSupplierParty'));neg=copy.deepcopy(pos);neg.remove(neg.find(cac('BillingReference')))
+xml_dir=Path('tests/Conformance/generated/peppol-national-rule-corpus/xml');refs=[]
+for doc in (pos,neg):
+ payload=ET.tostring(doc,encoding='utf-8',xml_declaration=True);digest=sha(payload);target=xml_dir/(digest+'.xml');target.write_bytes(payload);refs.append({'path':str(target),'sha256':digest})
+refs[1].update(severity='warning' if assertion.get('flag')=='warning' else 'error',expected_stage='rule-or-schema');row={'id':'NL-R-001','status':'pair_materialized_unverified','source_path':source['path'],'source_sha256':source['sha256'],'context_sha256':sha(context.get('context','').encode()),'predicate_sha256':sha(assertion.get('test','').encode()),'positive':refs[0],'negative':refs[1],'qualification':'Project-authored Invoice with CreditNoteTypeCode leaf in UBL ExtensionContent and Dutch supplier; schema wildcard and selector activation await #81.'};path=Path('docs/validation/inventories/peppol-national-static-candidates.json');report=json.loads(path.read_text());group=next(g for g in report['profiles'] if g['kind']=='invoice');group['rules']=[r for r in group['rules'] if r['id']!='NL-R-001'];group['rules'].append(row);path.write_text(json.dumps(report,indent=2)+'\n')

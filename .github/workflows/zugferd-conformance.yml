@@ -59,7 +59,7 @@ jobs:
       - name: Prepare hash-pinned technical assets without original ZIP
         if: ${{ inputs.archive_url == '' }}
         run: python3 scripts/prepare-zugferd-mirror-package.py "$GITHUB_WORKSPACE/var/ci/zugferd-rules"
-      - name: Restore private official examples from the protected test environment
+      - name: Restore private official examples from the test environment
         if: ${{ inputs.archive_url == '' }}
         env:
           ZUGFERD_EXAMPLES_PARTS: ${{ secrets.ZUGFERD_EXAMPLES_PARTS }}

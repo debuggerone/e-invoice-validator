@@ -1,5 +1,7 @@
 # Cross-profile validation corpus gap inventory — Issues #21–33
 
+This file preserves the initial inventory snapshot. The [current cross-profile index](ISSUE-33-CROSS-PROFILE-INVENTORY.md) links the integrated manifests and per-scenario rule declarations. Test results are tracked in [#81](https://github.com/debuggerone/e-invoice-validator/issues/81).
+
 Snapshot: 2026-12-09. Sources: issue tracker, open PR list, previously reported fixture counts; these counts are **not independently re-counted from each PR tree**. This inventory deliberately does not infer successful validation from the existence of XML.
 
 | Issue | Scope | PR | Reported XML candidates | Rule-by-rule coverage verified | Native replay verified | Status |

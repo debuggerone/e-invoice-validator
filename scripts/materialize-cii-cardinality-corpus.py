@@ -52,6 +52,8 @@ for scenario in scenarios:
    except (ValueError,KeyError,AttributeError,TypeError,IndexError) as error:reasons.append(str(error))
   if chosen is None:rows.append({'id':rid,'status':'not_materialized','reasons':sorted(set(reasons))});continue
   row,pos,neg=chosen;ph=sha(pos);nh=sha(neg);(xml_dir/(ph+'.xml')).write_bytes(pos);(xml_dir/(nh+'.xml')).write_bytes(neg);severity=scenario.get('overrides',{}).get(rid,'warning' if row['severity']=='warning' else 'error').replace('fatal','error')
-  rows.append({'id':rid,'status':'pair_materialized_unverified','source_path':source_path,'source_sha256':sha(source_data),'context_sha256':sha(row['context'].encode()),'predicate_sha256':sha(row['test'].encode()),'positive':{'path':str(xml_dir/(ph+'.xml')),'sha256':ph},'negative':{'path':str(xml_dir/(nh+'.xml')),'sha256':nh,'severity':severity},'qualification':'Synthetic full-document count-rule candidates using schema occurrence metadata; actual schema validity and rule outcomes require #81 replay.'})
+  negative={'path':str(xml_dir/(nh+'.xml')),'sha256':nh,'severity':severity}
+  if rid in ('CII-SR-009','CII-SR-010'):negative['expected_stage']='profile'
+  rows.append({'id':rid,'status':'pair_materialized_unverified','source_path':source_path,'source_sha256':sha(source_data),'context_sha256':sha(row['context'].encode()),'predicate_sha256':sha(row['test'].encode()),'positive':{'path':str(xml_dir/(ph+'.xml')),'sha256':ph},'negative':negative,'qualification':'Synthetic full-document count-rule candidates using schema occurrence metadata; actual schema validity and rule outcomes require #81 replay.'})
  results.append({'profile':scenario['folder'],'inventory_profile':profile,'document_identifier':scenario['identity'],'schema_assets':model.asset_hashes,'rules':rows})
 Path('docs/validation/inventories/cii-cardinality-static-candidates.json').write_text(json.dumps({'schema_version':1,'profiles':results},indent=2)+'\n')

@@ -2727,8 +2727,8 @@
           "applicability": "needs_context_reconciliation",
           "reachability": "not_established",
           "pair_status": "both_declared_unverified",
-          "declared_positive_count": 1,
-          "declared_negative_count": 1,
+          "declared_positive_count": 2,
+          "declared_negative_count": 2,
           "upstream_fragment_count": 0
         },
         {
@@ -3042,8 +3042,8 @@
           "applicability": "needs_context_reconciliation",
           "reachability": "not_established",
           "pair_status": "both_declared_unverified",
-          "declared_positive_count": 1,
-          "declared_negative_count": 2,
+          "declared_positive_count": 2,
+          "declared_negative_count": 3,
           "upstream_fragment_count": 0
         },
         {
@@ -3051,8 +3051,8 @@
           "applicability": "needs_context_reconciliation",
           "reachability": "not_established",
           "pair_status": "both_declared_unverified",
-          "declared_positive_count": 1,
-          "declared_negative_count": 2,
+          "declared_positive_count": 2,
+          "declared_negative_count": 3,
           "upstream_fragment_count": 0
         },
         {
@@ -3132,8 +3132,8 @@
           "applicability": "needs_context_reconciliation",
           "reachability": "not_established",
           "pair_status": "both_declared_unverified",
-          "declared_positive_count": 1,
-          "declared_negative_count": 1,
+          "declared_positive_count": 2,
+          "declared_negative_count": 2,
           "upstream_fragment_count": 0
         },
         {

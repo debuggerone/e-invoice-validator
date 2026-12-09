@@ -1,5 +1,7 @@
 # Rule-source extraction and open witness work: #23–33
 
+This file preserves the initial inventory snapshot. The [current cross-profile index](ISSUE-33-CROSS-PROFILE-INVENTORY.md) links the integrated manifests and per-scenario rule declarations. Test results are tracked in [#81](https://github.com/debuggerone/e-invoice-validator/issues/81).
+
 This is static source metadata, not conformance evidence. The inventories under `inventories/` contain every extracted assertion occurrence and mark witness status `not established`. UBL Invoice and CreditNote have separate files but include the same conservative syntax-wide candidate set: a context may apply only to one document type. Counts below are occurrences, not demonstrated applicable rules or coverage. Run no rule or XML validator to obtain these inventories.
 
 | Issue | Rule source and current gap | Concrete next work |

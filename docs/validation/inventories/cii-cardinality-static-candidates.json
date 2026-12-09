@@ -2373,7 +2373,8 @@
           "negative": {
             "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/7a2a08a826da96f0a2c46fc11234459a32f1451b7df1c695542c4cff4f676d85.xml",
             "sha256": "7a2a08a826da96f0a2c46fc11234459a32f1451b7df1c695542c4cff4f676d85",
-            "severity": "error"
+            "severity": "error",
+            "expected_stage": "profile"
           },
           "qualification": "Synthetic full-document count-rule candidates using schema occurrence metadata; actual schema validity and rule outcomes require #81 replay."
         },
@@ -2391,7 +2392,8 @@
           "negative": {
             "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/c2ff9db1cc69f5e55cf4f0813ec512c6c79f66a6ca8d42450bdb3a8a82df1132.xml",
             "sha256": "c2ff9db1cc69f5e55cf4f0813ec512c6c79f66a6ca8d42450bdb3a8a82df1132",
-            "severity": "error"
+            "severity": "error",
+            "expected_stage": "profile"
           },
           "qualification": "Synthetic full-document count-rule candidates using schema occurrence metadata; actual schema validity and rule outcomes require #81 replay."
         },
@@ -5655,7 +5657,7 @@
           "id": "CII-SR-461",
           "status": "not_materialized",
           "reasons": [
-            "XSD content type requires manual construction"
+            "profile XSD does not permit the count-changing negative mutation"
           ]
         },
         {
@@ -25254,7 +25256,8 @@
           "negative": {
             "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/45f870bfa23531baf5f51377152a4f6f521cfcfb17157fced3f5a5e8f69dadba.xml",
             "sha256": "45f870bfa23531baf5f51377152a4f6f521cfcfb17157fced3f5a5e8f69dadba",
-            "severity": "error"
+            "severity": "error",
+            "expected_stage": "profile"
           },
           "qualification": "Synthetic full-document count-rule candidates using schema occurrence metadata; actual schema validity and rule outcomes require #81 replay."
         },
@@ -25272,7 +25275,8 @@
           "negative": {
             "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/cd780b8422f325f0f8b2f999c466d2009c1e72d52ae4f906b7f1282b6673e12a.xml",
             "sha256": "cd780b8422f325f0f8b2f999c466d2009c1e72d52ae4f906b7f1282b6673e12a",
-            "severity": "error"
+            "severity": "error",
+            "expected_stage": "profile"
           },
           "qualification": "Synthetic full-document count-rule candidates using schema occurrence metadata; actual schema validity and rule outcomes require #81 replay."
         },
@@ -28536,7 +28540,7 @@
           "id": "CII-SR-461",
           "status": "not_materialized",
           "reasons": [
-            "XSD content type requires manual construction"
+            "profile XSD does not permit the count-changing negative mutation"
           ]
         },
         {
@@ -31350,7 +31354,8 @@
           "negative": {
             "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/45f870bfa23531baf5f51377152a4f6f521cfcfb17157fced3f5a5e8f69dadba.xml",
             "sha256": "45f870bfa23531baf5f51377152a4f6f521cfcfb17157fced3f5a5e8f69dadba",
-            "severity": "error"
+            "severity": "error",
+            "expected_stage": "profile"
           },
           "qualification": "Synthetic full-document count-rule candidates using schema occurrence metadata; actual schema validity and rule outcomes require #81 replay."
         },
@@ -31368,7 +31373,8 @@
           "negative": {
             "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/cd780b8422f325f0f8b2f999c466d2009c1e72d52ae4f906b7f1282b6673e12a.xml",
             "sha256": "cd780b8422f325f0f8b2f999c466d2009c1e72d52ae4f906b7f1282b6673e12a",
-            "severity": "error"
+            "severity": "error",
+            "expected_stage": "profile"
           },
           "qualification": "Synthetic full-document count-rule candidates using schema occurrence metadata; actual schema validity and rule outcomes require #81 replay."
         },
@@ -34632,7 +34638,7 @@
           "id": "CII-SR-461",
           "status": "not_materialized",
           "reasons": [
-            "XSD content type requires manual construction"
+            "profile XSD does not permit the count-changing negative mutation"
           ]
         },
         {
@@ -37446,7 +37452,8 @@
           "negative": {
             "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/45f870bfa23531baf5f51377152a4f6f521cfcfb17157fced3f5a5e8f69dadba.xml",
             "sha256": "45f870bfa23531baf5f51377152a4f6f521cfcfb17157fced3f5a5e8f69dadba",
-            "severity": "error"
+            "severity": "error",
+            "expected_stage": "profile"
           },
           "qualification": "Synthetic full-document count-rule candidates using schema occurrence metadata; actual schema validity and rule outcomes require #81 replay."
         },
@@ -37464,7 +37471,8 @@
           "negative": {
             "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/cd780b8422f325f0f8b2f999c466d2009c1e72d52ae4f906b7f1282b6673e12a.xml",
             "sha256": "cd780b8422f325f0f8b2f999c466d2009c1e72d52ae4f906b7f1282b6673e12a",
-            "severity": "error"
+            "severity": "error",
+            "expected_stage": "profile"
           },
           "qualification": "Synthetic full-document count-rule candidates using schema occurrence metadata; actual schema validity and rule outcomes require #81 replay."
         },
@@ -40728,7 +40736,7 @@
           "id": "CII-SR-461",
           "status": "not_materialized",
           "reasons": [
-            "XSD content type requires manual construction"
+            "profile XSD does not permit the count-changing negative mutation"
           ]
         },
         {

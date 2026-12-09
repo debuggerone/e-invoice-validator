@@ -1557,6 +1557,13 @@
       ],
       "status": "unreachable_as_source_failure"
     },
+    "DK-R-016": {
+      "reason": "The negative condition requires an absolute CreditNote document root. A type code inside an Invoice cannot satisfy this condition.",
+      "source_sha256": [
+        "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
     "PEPPOL-EN16931-R080": {
       "reason": "Every recorded source occurrence selects the other document root.",
       "source_sha256": [

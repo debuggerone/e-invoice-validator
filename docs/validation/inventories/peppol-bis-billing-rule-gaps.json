@@ -22160,6 +22160,17 @@
       },
       "local_full_positive": [
         {
+          "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/20bd5428847e4a37cdae5ca3b6766badfafc89d17a7a7e67ad7a6f9a306dea5b.xml",
+          "declared_sha256": "20bd5428847e4a37cdae5ca3b6766badfafc89d17a7a7e67ad7a6f9a306dea5b",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148"
+        },
+        {
           "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/5d0a19abb9c0114bd52e0663c0d9653d8b0f833ca1d8d3bbc01f0a17d5fa3fa9.xml",
           "declared_sha256": "5d0a19abb9c0114bd52e0663c0d9653d8b0f833ca1d8d3bbc01f0a17d5fa3fa9",
           "file_present": true,
@@ -22172,6 +22183,17 @@
         }
       ],
       "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/3307376cdd538bf14a96bf0424037af220093f029f110a4b8caad004f25dd8c9.xml",
+          "declared_sha256": "3307376cdd538bf14a96bf0424037af220093f029f110a4b8caad004f25dd8c9",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148"
+        },
         {
           "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/f36ab6f53bdca55f45523d94924760b2cb8a8eb06da38748069733705c153bd4.xml",
           "declared_sha256": "f36ab6f53bdca55f45523d94924760b2cb8a8eb06da38748069733705c153bd4",
@@ -24664,6 +24686,17 @@
           "verified": false,
           "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
           "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148"
+        },
+        {
+          "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/92da207ce67b1c7b9bbbce14941b907afe5506348cf146465051162a485a6bbb.xml",
+          "declared_sha256": "92da207ce67b1c7b9bbbce14941b907afe5506348cf146465051162a485a6bbb",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148"
         }
       ],
       "local_full_negative": [
@@ -24682,6 +24715,17 @@
           "expected_valid": false,
           "expected_severity": "error",
           "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148"
+        },
+        {
+          "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/2935cf4da8fd532f662f5725d789522c6e0549e97ea50c0e73a805c34d2ba837.xml",
+          "declared_sha256": "2935cf4da8fd532f662f5725d789522c6e0549e97ea50c0e73a805c34d2ba837",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "expected_stage": "rule-or-schema",
           "verified": false,
           "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
           "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148"
@@ -24712,6 +24756,17 @@
       },
       "local_full_positive": [
         {
+          "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/b47212afd6adb431b38a4b55601d5f699d26fbe4c568aff9b24f8e7d2f87d0f0.xml",
+          "declared_sha256": "b47212afd6adb431b38a4b55601d5f699d26fbe4c568aff9b24f8e7d2f87d0f0",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148"
+        },
+        {
           "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/222832ba2fbc1169f501975eb3157a839f1bd78e4c26d6dd9d62ff98975a0cea.xml",
           "declared_sha256": "222832ba2fbc1169f501975eb3157a839f1bd78e4c26d6dd9d62ff98975a0cea",
           "file_present": true,
@@ -24731,6 +24786,17 @@
           "expected_valid": false,
           "expected_severity": "error",
           "verified": false
+        },
+        {
+          "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/0f8f9d8ae5b227d4014ca195cabd2710c3ba67c74465b2817df98d7911739bdf.xml",
+          "declared_sha256": "0f8f9d8ae5b227d4014ca195cabd2710c3ba67c74465b2817df98d7911739bdf",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148"
         },
         {
           "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/38ecaeb068e6ed181b9814c7e36b5df54c044c20cd92703ae5a8d7e34f4f0df3.xml",
@@ -25346,6 +25412,17 @@
           "verified": false,
           "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
           "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148"
+        },
+        {
+          "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/287fc765d6a1270025b5e0931a8d21cdaace8bfb6aa50e7c33a3dbb0beb698b6.xml",
+          "declared_sha256": "287fc765d6a1270025b5e0931a8d21cdaace8bfb6aa50e7c33a3dbb0beb698b6",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148"
         }
       ],
       "local_full_negative": [
@@ -25356,6 +25433,17 @@
           "expected_valid": false,
           "expected_severity": "error",
           "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148"
+        },
+        {
+          "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/64aa875696014bbbbff9ae3645c3f1115a02d0c64e998209e5d83ea528d64c5f.xml",
+          "declared_sha256": "64aa875696014bbbbff9ae3645c3f1115a02d0c64e998209e5d83ea528d64c5f",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "expected_stage": "rule-or-schema",
           "verified": false,
           "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
           "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148"

@@ -102,6 +102,13 @@ for syntax in ("invoice", "creditnote"):
         if all(r["kind"] == "assert" and r.get("constant_true") for r in rows):
             result[rid] = source_reason("Every occurrence in the pinned Schematron inputs compiled by the Peppol package is an unconditional true assertion.",
                                         "unreachable_as_source_failure", [r["source_sha256"] for r in rows])
+    if syntax == "invoice":
+        for assertion in assertions["DK-R-016"]:
+            if assertion["source_sha256"] != "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148":
+                raise ValueError("Review DK-R-016 before updating its release pin.")
+            result["DK-R-016"] = source_reason(
+                "The negative condition requires an absolute CreditNote document root. A type code inside an Invoice cannot satisfy this condition.",
+                "unreachable_as_source_failure", [assertion["source_sha256"]])
     profiles[folder] = result
 
 for name in ("ubl-cr-static-candidates.json", "cii-structural-static-candidates.json"):
