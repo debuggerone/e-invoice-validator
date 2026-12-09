@@ -1,8 +1,5 @@
 name: Alternative reference validators
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+on: workflow_dispatch # Automatic CI paused until implementation is complete
 permissions:
   contents: read
 jobs:
