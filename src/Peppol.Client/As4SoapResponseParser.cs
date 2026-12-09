@@ -38,6 +38,14 @@ public static class As4SoapResponseParser
             document.GetElementsByTagName("Header", Soap).Count != 1 ||
             document.GetElementsByTagName("Body", Soap).Count != 1)
             throw new InvalidDataException("Exactly one SOAP Header and Body required");
+        var children = document.DocumentElement.ChildNodes;
+        var elements = new System.Collections.Generic.List<XmlElement>();
+        foreach (XmlNode child in children)
+            if (child is XmlElement element) elements.Add(element);
+        if (elements.Count != 2 || elements[0].LocalName != "Header" ||
+            elements[0].NamespaceURI != Soap || elements[1].LocalName != "Body" ||
+            elements[1].NamespaceURI != Soap)
+            throw new InvalidDataException("SOAP Header must precede Body without extra elements");
         return document;
     }
 }
