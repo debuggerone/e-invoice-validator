@@ -47,4 +47,39 @@ public sealed class As4ContentIdTests
     [Fact]
     public void AcceptsDistinctIds() =>
         As4ContentId.EnsureUnique(new[] { "one@example.org", "two@example.org" });
+    [Fact]
+    public void HeaderAndCidReferenceRoundTrip()
+    {
+        Assert.Equal("<payload@example.org>", As4ContentId.ToHeaderValue("payload@example.org"));
+        var uri = As4ContentId.ToCidUri("<payload@example.org>");
+        Assert.Equal("payload@example.org", As4ContentId.FromCidUri(uri));
+        Assert.Equal("payload@example.org", As4ContentId.ResolveReference(uri,
+            new[] { "<payload@example.org>", "other@example.org" }));
+    }
+
+    [Theory]
+    [InlineData("cid:payload%")]
+    [InlineData("cid:payload%ZZ@example.org")]
+    [InlineData("cid:payload%2540example.org")]
+    [InlineData("cid:payload@example.org")]
+    public void RejectsNonCanonicalCidUris(string uri) =>
+        Assert.Throws<ArgumentException>(() => As4ContentId.FromCidUri(uri));
+
+    [Theory]
+    [InlineData("< payload@example.org>")]
+    [InlineData("<payload@example.org >")]
+    public void RejectsBracketedWhitespace(string value) =>
+        Assert.Throws<ArgumentException>(() => As4ContentId.Normalize(value));
+
+    [Fact]
+    public void RejectsUnresolvedOrAmbiguousAttachmentReference()
+    {
+        var uri = As4ContentId.ToCidUri("payload@example.org");
+        Assert.Throws<System.Security.Cryptography.CryptographicException>(() =>
+            As4ContentId.ResolveReference(uri, new[] { "other@example.org" }));
+        Assert.Throws<System.Security.Cryptography.CryptographicException>(() =>
+            As4ContentId.ResolveReference(uri,
+                new[] { "payload@example.org", "<payload@example.org>" }));
+    }
 }
+
