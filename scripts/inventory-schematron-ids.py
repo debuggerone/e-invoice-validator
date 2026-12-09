@@ -19,6 +19,7 @@ spec.loader.exec_module(module)
 inventory, ROOT = module.inventory, module.ROOT
 
 SCHEMATRON = "http://purl.oclc.org/dsdl/schematron"
+XSLT = "http://www.w3.org/1999/XSL/Transform"
 MAX_XML = 20_000_000
 
 def main():
@@ -42,13 +43,18 @@ def main():
         except ET.ParseError as exc:
             raise ValueError(f"Malformed XML: {asset['path']}") from exc
         for element in root.iter():
-            if element.tag not in (f"{{{SCHEMATRON}}}assert", f"{{{SCHEMATRON}}}report"):
+            if element.tag in (f"{{{SCHEMATRON}}}assert", f"{{{SCHEMATRON}}}report"):
+                rule_id = element.get("id")
+                kind = element.tag.split("}")[-1]
+            elif element.tag == f"{{{XSLT}}}template":
+                # XSLT templates are not equivalent to Schematron rule assertions.
                 continue
-            rule_id = element.get("id")
+            else:
+                continue
             if rule_id:
                 records.append({"family": asset["family"], "version": asset["version"],
                                 "archive": asset["archive"], "path": asset["path"],
-                                "rule_id": rule_id, "kind": element.tag.split("}")[-1],
+                                "rule_id": rule_id, "kind": kind,
                                 "verified_executable": False})
     records.sort(key=lambda r: (r["archive"], r["path"], r["rule_id"], r["kind"]))
     args.output.write_text(json.dumps({"schemaVersion": 1, "declarations": records},
