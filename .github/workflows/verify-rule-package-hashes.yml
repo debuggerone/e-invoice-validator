@@ -7,6 +7,7 @@ on:
       - 'resources/rule-packages.lock.json'
       - 'scripts/fetch-rule-packages.py'
       - 'scripts/inventory-rule-archives.py'
+      - 'scripts/inventory-schematron-ids.py'
       - '.github/workflows/verify-rule-package-hashes.yml'
   pull_request:
     paths:
@@ -27,6 +28,8 @@ jobs:
         run: python3 scripts/fetch-rule-packages.py
       - name: Inventory verified archive members
         run: python3 scripts/inventory-rule-archives.py --output rule-asset-inventory.json
+      - name: Inventory declared Schematron IDs
+        run: python3 scripts/inventory-schematron-ids.py --output schematron-rule-ids.json
       - name: Publish verified hashes and sizes
         run: |
           python3 - <<'PY' > rule-package-verification.txt
@@ -46,5 +49,6 @@ jobs:
           path: |
             rule-package-verification.txt
             rule-asset-inventory.json
+            schematron-rule-ids.json
           if-no-files-found: warn
           retention-days: 30
