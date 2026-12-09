@@ -25,6 +25,11 @@ for package in packages:
         if len(nuspecs) != 1:
             raise SystemExit(f"Missing or ambiguous nuspec in {package.name}")
         root = ET.fromstring(archive.read(nuspecs[0]))
+        readme = root.findtext("{*}metadata/{*}readme")
+        if readme != "README.md" or names.count(readme) != 1:
+            raise SystemExit(f"NuGet readme missing or incorrectly declared in {package.name}")
+        if archive.read(readme) != (Path(__file__).resolve().parents[1] / "docs" / "nuget-readme.md").read_bytes():
+            raise SystemExit(f"Packaged readme differs from the published documentation in {package.name}")
         if root.findtext("{*}metadata/{*}authors") != "jochenschultz":
             raise SystemExit(f"Incorrect NuGet author in {package.name}")
         licenses = [e for e in root.iter() if e.tag.rsplit("}", 1)[-1] == "license"]

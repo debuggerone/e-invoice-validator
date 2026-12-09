@@ -1,0 +1,17 @@
+# e-invoice-validator for .NET
+
+.NET libraries for electronic invoice validation, invoice models and Peppol integration. The packages target .NET 10.
+
+Install the package that fits your application:
+
+| Package | Purpose | Installation |
+| --- | --- | --- |
+| `EInvoice.Validation` | Validate electronic invoices using configured rule packages. | `dotnet add package EInvoice.Validation` |
+| `EInvoice.Validator.SDK` | Use the invoice SDK, models and conversion APIs. | `dotnet add package EInvoice.Validator.SDK` |
+| `Peppol.Core` | Use shared Peppol types. | `dotnet add package Peppol.Core` |
+| `Peppol.Discovery` | Discover Peppol participants and services. | `dotnet add package Peppol.Discovery` |
+| `Peppol.Client` | Integrate with Peppol services. | `dotnet add package Peppol.Client` |
+
+The SDK package retains the `EInvoice.SDK` namespace. Package dependencies are restored by NuGet. Invoice validation also requires separately provisioned validation rule assets; see the [validation documentation](https://github.com/debuggerone/e-invoice-validator/tree/main/docs/validation) and [repository documentation](https://github.com/debuggerone/e-invoice-validator).
+
+The project is licensed under [AGPL-3.0-only](https://github.com/debuggerone/e-invoice-validator/blob/main/LICENSE). See [licensing information](https://github.com/debuggerone/e-invoice-validator/blob/main/docs/licensing.md) for third-party terms and commercial licensing.
