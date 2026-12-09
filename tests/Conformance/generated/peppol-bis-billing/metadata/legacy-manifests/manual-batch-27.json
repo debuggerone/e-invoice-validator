@@ -1,0 +1,269 @@
+{
+  "scope": "Draft rule-targeted XML candidates; no validation executed. Schema-invalid cases may not reach business-rule validation.",
+  "cases": [
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-11/manual-batch-27--UBL-SR-11.xml",
+      "targetRule": "UBL-SR-11",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-12/manual-batch-27--UBL-SR-12.xml",
+      "targetRule": "UBL-SR-12",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-13/manual-batch-27--UBL-SR-13.xml",
+      "targetRule": "UBL-SR-13",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-14/manual-batch-27--UBL-SR-14.xml",
+      "targetRule": "UBL-SR-14",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-15/manual-batch-27--UBL-SR-15.xml",
+      "targetRule": "UBL-SR-15",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-16/manual-batch-27--UBL-SR-16.xml",
+      "targetRule": "UBL-SR-16",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-17/manual-batch-27--UBL-SR-17.xml",
+      "targetRule": "UBL-SR-17",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-18/manual-batch-27--UBL-SR-18.xml",
+      "targetRule": "UBL-SR-18",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-19/manual-batch-27--UBL-SR-19.xml",
+      "targetRule": "UBL-SR-19",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-20/manual-batch-27--UBL-SR-20.xml",
+      "targetRule": "UBL-SR-20",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-21/manual-batch-27--UBL-SR-21.xml",
+      "targetRule": "UBL-SR-21",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-22/manual-batch-27--UBL-SR-22.xml",
+      "targetRule": "UBL-SR-22",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-23/manual-batch-27--UBL-SR-23.xml",
+      "targetRule": "UBL-SR-23",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-24/manual-batch-27--UBL-SR-24.xml",
+      "targetRule": "UBL-SR-24",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-25/manual-batch-27--UBL-SR-25.xml",
+      "targetRule": "UBL-SR-25",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-26/manual-batch-27--UBL-SR-26.xml",
+      "targetRule": "UBL-SR-26",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-27/manual-batch-27--UBL-SR-27.xml",
+      "targetRule": "UBL-SR-27",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-28/manual-batch-27--UBL-SR-28.xml",
+      "targetRule": "UBL-SR-28",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-29/manual-batch-27--UBL-SR-29.xml",
+      "targetRule": "UBL-SR-29",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-30/manual-batch-27--UBL-SR-30.xml",
+      "targetRule": "UBL-SR-30",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-31/manual-batch-27--UBL-SR-31.xml",
+      "targetRule": "UBL-SR-31",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-32/manual-batch-27--UBL-SR-32.xml",
+      "targetRule": "UBL-SR-32",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-33/manual-batch-27--UBL-SR-33.xml",
+      "targetRule": "UBL-SR-33",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-34/manual-batch-27--UBL-SR-34.xml",
+      "targetRule": "UBL-SR-34",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-35/manual-batch-27--UBL-SR-35.xml",
+      "targetRule": "UBL-SR-35",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-36/manual-batch-27--UBL-SR-36.xml",
+      "targetRule": "UBL-SR-36",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-37/manual-batch-27--UBL-SR-37.xml",
+      "targetRule": "UBL-SR-37",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-39/manual-batch-27--UBL-SR-39.xml",
+      "targetRule": "UBL-SR-39",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-40/manual-batch-27--UBL-SR-40.xml",
+      "targetRule": "UBL-SR-40",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-42/manual-batch-27--UBL-SR-42.xml",
+      "targetRule": "UBL-SR-42",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-43/manual-batch-27--UBL-SR-43.xml",
+      "targetRule": "UBL-SR-43",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-44/manual-batch-27--UBL-SR-44.xml",
+      "targetRule": "UBL-SR-44",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-45/manual-batch-27--UBL-SR-45.xml",
+      "targetRule": "UBL-SR-45",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-46/manual-batch-27--UBL-SR-46.xml",
+      "targetRule": "UBL-SR-46",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-47/manual-batch-27--UBL-SR-47.xml",
+      "targetRule": "UBL-SR-47",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-48/manual-batch-27--UBL-SR-48.xml",
+      "targetRule": "UBL-SR-48",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-49/manual-batch-27--UBL-SR-49.xml",
+      "targetRule": "UBL-SR-49",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-50/manual-batch-27--UBL-SR-50.xml",
+      "targetRule": "UBL-SR-50",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-51/manual-batch-27--UBL-SR-51.xml",
+      "targetRule": "UBL-SR-51",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-52/manual-batch-27--UBL-SR-52.xml",
+      "targetRule": "UBL-SR-52",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-53/manual-batch-27--UBL-SR-53.xml",
+      "targetRule": "UBL-SR-53",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-54/manual-batch-27--UBL-SR-54.xml",
+      "targetRule": "UBL-SR-54",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-55/manual-batch-27--UBL-SR-55.xml",
+      "targetRule": "UBL-SR-55",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    },
+    {
+      "path": "../../rules/ubl-sr/UBL-SR-56/manual-batch-27--UBL-SR-56.xml",
+      "targetRule": "UBL-SR-56",
+      "expectedSeverity": "error",
+      "status": "unverified"
+    }
+  ]
+}

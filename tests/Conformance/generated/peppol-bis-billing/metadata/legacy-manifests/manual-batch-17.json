@@ -1,0 +1,307 @@
+{
+  "status": "unverified variants of existing rule candidates",
+  "source": "manual-batch-16",
+  "cases": [
+    {
+      "path": "../../rules/peppol/PEPPOL-EN16931-R080/manual-batch-17--PEPPOL-EN16931-R080.xml",
+      "targetRule": "PEPPOL-EN16931-R080",
+      "expectedSeverity": "error",
+      "description": "Duplicate project reference on credit note"
+    },
+    {
+      "path": "../../rules/peppol/PEPPOL-EN16931-R055/manual-batch-17--PEPPOL-EN16931-R055.xml",
+      "targetRule": "PEPPOL-EN16931-R055",
+      "expectedSeverity": "error",
+      "description": "Opposite tax amount signs"
+    },
+    {
+      "path": "../../rules/other-rules/NO-R-002/manual-batch-17--NO-R-002.xml",
+      "targetRule": "NO-R-002",
+      "expectedSeverity": "warning",
+      "description": "Norwegian registration wording"
+    },
+    {
+      "path": "../../rules/other-rules/NO-R-001/manual-batch-17--NO-R-001.xml",
+      "targetRule": "NO-R-001",
+      "expectedSeverity": "error",
+      "description": "Invalid Norwegian VAT identifier"
+    },
+    {
+      "path": "../../rules/other-rules/DK-R-016/manual-batch-17--DK-R-016.xml",
+      "targetRule": "DK-R-016",
+      "expectedSeverity": "error",
+      "description": "Negative Danish credit note"
+    },
+    {
+      "path": "../../rules/other-rules/DK-R-003/manual-batch-17--DK-R-003.xml",
+      "targetRule": "DK-R-003",
+      "expectedSeverity": "error",
+      "description": "Invalid TST version"
+    },
+    {
+      "path": "../../rules/other-rules/DK-R-004/manual-batch-17--DK-R-004.xml",
+      "targetRule": "DK-R-004",
+      "expectedSeverity": "error",
+      "description": "Invalid Danish allowance reason"
+    },
+    {
+      "path": "../../rules/other-rules/IT-R-001/manual-batch-17--IT-R-001.xml",
+      "targetRule": "IT-R-001",
+      "expectedSeverity": "error",
+      "description": "Italian fiscal code too short"
+    },
+    {
+      "path": "../../rules/other-rules/IT-R-003/manual-batch-17--IT-R-003.xml",
+      "targetRule": "IT-R-003",
+      "expectedSeverity": "error",
+      "description": "Missing Italian address CityName"
+    },
+    {
+      "path": "../../rules/other-rules/IT-R-004/manual-batch-17--IT-R-004.xml",
+      "targetRule": "IT-R-004",
+      "expectedSeverity": "error",
+      "description": "Missing Italian address PostalZone"
+    },
+    {
+      "path": "../../rules/country-specific/SE-R-001/manual-batch-17--SE-R-001.xml",
+      "targetRule": "SE-R-001",
+      "expectedSeverity": "error",
+      "description": "Swedish VAT identifier length"
+    },
+    {
+      "path": "../../rules/country-specific/SE-R-002/manual-batch-17--SE-R-002.xml",
+      "targetRule": "SE-R-002",
+      "expectedSeverity": "error",
+      "description": "Nonnumeric Swedish VAT identifier"
+    },
+    {
+      "path": "../../rules/country-specific/SE-R-003/manual-batch-17--SE-R-003.xml",
+      "targetRule": "SE-R-003",
+      "expectedSeverity": "error",
+      "description": "Nonnumeric Swedish company ID"
+    },
+    {
+      "path": "../../rules/country-specific/SE-R-004/manual-batch-17--SE-R-004.xml",
+      "targetRule": "SE-R-004",
+      "expectedSeverity": "error",
+      "description": "Swedish company ID length"
+    },
+    {
+      "path": "../../rules/country-specific/SE-R-013/manual-batch-17--SE-R-013.xml",
+      "targetRule": "SE-R-013",
+      "expectedSeverity": "error",
+      "description": "Invalid Swedish organisation checksum"
+    },
+    {
+      "path": "../../rules/country-specific/SE-R-005/manual-batch-17--SE-R-005.xml",
+      "targetRule": "SE-R-005",
+      "expectedSeverity": "error",
+      "description": "Invalid F-tax designation"
+    },
+    {
+      "path": "../../rules/country-specific/SE-R-006/manual-batch-17--SE-R-006.xml",
+      "targetRule": "SE-R-006",
+      "expectedSeverity": "error",
+      "description": "Invalid Swedish standard VAT rate"
+    },
+    {
+      "path": "../../rules/country-specific/SE-R-007/manual-batch-17--SE-R-007.xml",
+      "targetRule": "SE-R-007",
+      "expectedSeverity": "warning",
+      "description": "Invalid Swedish account 007"
+    },
+    {
+      "path": "../../rules/country-specific/SE-R-010/manual-batch-17--SE-R-010.xml",
+      "targetRule": "SE-R-010",
+      "expectedSeverity": "warning",
+      "description": "Invalid Swedish account 010"
+    },
+    {
+      "path": "../../rules/country-specific/SE-R-008/manual-batch-17--SE-R-008.xml",
+      "targetRule": "SE-R-008",
+      "expectedSeverity": "warning",
+      "description": "Invalid Swedish account 008"
+    },
+    {
+      "path": "../../rules/country-specific/SE-R-009/manual-batch-17--SE-R-009.xml",
+      "targetRule": "SE-R-009",
+      "expectedSeverity": "warning",
+      "description": "Invalid Swedish account 009"
+    },
+    {
+      "path": "../../rules/country-specific/SE-R-011/manual-batch-17--SE-R-011.xml",
+      "targetRule": "SE-R-011",
+      "expectedSeverity": "warning",
+      "description": "Disallowed Swedish payment means"
+    },
+    {
+      "path": "../../rules/country-specific/SE-R-012/manual-batch-17--SE-R-012.xml",
+      "targetRule": "SE-R-012",
+      "expectedSeverity": "warning",
+      "description": "Disallowed domestic Swedish payment means"
+    },
+    {
+      "path": "../../rules/other-rules/GR-R-001-1/manual-batch-17--GR-R-001-1.xml",
+      "targetRule": "GR-R-001-1",
+      "expectedSeverity": "error",
+      "description": "Invalid Greek invoice ID segment 1"
+    },
+    {
+      "path": "../../rules/other-rules/GR-R-001-2/manual-batch-17--GR-R-001-2.xml",
+      "targetRule": "GR-R-001-2",
+      "expectedSeverity": "error",
+      "description": "Invalid Greek invoice ID segment 2"
+    },
+    {
+      "path": "../../rules/other-rules/GR-R-001-3/manual-batch-17--GR-R-001-3.xml",
+      "targetRule": "GR-R-001-3",
+      "expectedSeverity": "error",
+      "description": "Invalid Greek invoice ID segment 3"
+    },
+    {
+      "path": "../../rules/other-rules/GR-R-001-4/manual-batch-17--GR-R-001-4.xml",
+      "targetRule": "GR-R-001-4",
+      "expectedSeverity": "error",
+      "description": "Invalid Greek invoice ID segment 4"
+    },
+    {
+      "path": "../../rules/other-rules/GR-R-001-5/manual-batch-17--GR-R-001-5.xml",
+      "targetRule": "GR-R-001-5",
+      "expectedSeverity": "error",
+      "description": "Invalid Greek invoice ID segment 5"
+    },
+    {
+      "path": "../../rules/other-rules/GR-R-001-6/manual-batch-17--GR-R-001-6.xml",
+      "targetRule": "GR-R-001-6",
+      "expectedSeverity": "error",
+      "description": "Invalid Greek invoice ID segment 6"
+    },
+    {
+      "path": "../../rules/other-rules/GR-R-001-7/manual-batch-17--GR-R-001-7.xml",
+      "targetRule": "GR-R-001-7",
+      "expectedSeverity": "error",
+      "description": "Invalid Greek invoice ID segment 7"
+    },
+    {
+      "path": "../../rules/other-rules/GR-R-002/manual-batch-17--GR-R-002.xml",
+      "targetRule": "GR-R-002",
+      "expectedSeverity": "error",
+      "description": "Missing Greek supplier trading name"
+    },
+    {
+      "path": "../../rules/other-rules/GR-S-011/manual-batch-17--GR-S-011.xml",
+      "targetRule": "GR-S-011",
+      "expectedSeverity": "warning",
+      "description": "Invalid Greek VAT warning"
+    },
+    {
+      "path": "../../rules/other-rules/GR-R-003/manual-batch-17--GR-R-003.xml",
+      "targetRule": "GR-R-003",
+      "expectedSeverity": "error",
+      "description": "Invalid Greek VAT checksum"
+    },
+    {
+      "path": "../../rules/other-rules/GR-R-004-1/manual-batch-17--GR-R-004-1.xml",
+      "targetRule": "GR-R-004-1",
+      "expectedSeverity": "error",
+      "description": "Missing Greek MARK"
+    },
+    {
+      "path": "../../rules/other-rules/GR-S-008-1/manual-batch-17--GR-S-008-1.xml",
+      "targetRule": "GR-S-008-1",
+      "expectedSeverity": "warning",
+      "description": "Missing Greek invoice URL"
+    },
+    {
+      "path": "../../rules/other-rules/GR-R-008-2/manual-batch-17--GR-R-008-2.xml",
+      "targetRule": "GR-R-008-2",
+      "expectedSeverity": "error",
+      "description": "Duplicate Greek invoice URL"
+    },
+    {
+      "path": "../../rules/other-rules/GR-R-004-2/manual-batch-17--GR-R-004-2.xml",
+      "targetRule": "GR-R-004-2",
+      "expectedSeverity": "error",
+      "description": "Invalid Greek MARK"
+    },
+    {
+      "path": "../../rules/other-rules/GR-R-008-3/manual-batch-17--GR-R-008-3.xml",
+      "targetRule": "GR-R-008-3",
+      "expectedSeverity": "error",
+      "description": "Missing Greek URL attachment"
+    },
+    {
+      "path": "../../rules/other-rules/GR-R-005/manual-batch-17--GR-R-005.xml",
+      "targetRule": "GR-R-005",
+      "expectedSeverity": "error",
+      "description": "Missing Greek buyer name"
+    },
+    {
+      "path": "../../rules/other-rules/GR-R-009/manual-batch-17--GR-R-009.xml",
+      "targetRule": "GR-R-009",
+      "expectedSeverity": "error",
+      "description": "Invalid Greek supplier endpoint"
+    },
+    {
+      "path": "../../rules/other-rules/GR-R-006/manual-batch-17--GR-R-006.xml",
+      "targetRule": "GR-R-006",
+      "expectedSeverity": "error",
+      "description": "Invalid Greek buyer VAT"
+    },
+    {
+      "path": "../../rules/other-rules/GR-R-010/manual-batch-17--GR-R-010.xml",
+      "targetRule": "GR-R-010",
+      "expectedSeverity": "error",
+      "description": "Invalid Greek buyer endpoint"
+    },
+    {
+      "path": "../../rules/other-rules/IS-R-001/manual-batch-17--IS-R-001.xml",
+      "targetRule": "IS-R-001",
+      "expectedSeverity": "warning",
+      "description": "Unsupported Icelandic invoice type"
+    },
+    {
+      "path": "../../rules/other-rules/IS-R-002/manual-batch-17--IS-R-002.xml",
+      "targetRule": "IS-R-002",
+      "expectedSeverity": "error",
+      "description": "Missing Icelandic company scheme"
+    },
+    {
+      "path": "../../rules/other-rules/IS-R-003/manual-batch-17--IS-R-003.xml",
+      "targetRule": "IS-R-003",
+      "expectedSeverity": "error",
+      "description": "Missing Icelandic street"
+    },
+    {
+      "path": "../../rules/other-rules/IS-R-006/manual-batch-17--IS-R-006.xml",
+      "targetRule": "IS-R-006",
+      "expectedSeverity": "error",
+      "description": "Invalid Icelandic account for payment 9"
+    },
+    {
+      "path": "../../rules/other-rules/IS-R-007/manual-batch-17--IS-R-007.xml",
+      "targetRule": "IS-R-007",
+      "expectedSeverity": "error",
+      "description": "Invalid Icelandic account for payment 42"
+    },
+    {
+      "path": "../../rules/other-rules/IS-R-008/manual-batch-17--IS-R-008.xml",
+      "targetRule": "IS-R-008",
+      "expectedSeverity": "error",
+      "description": "Invalid Icelandic due-date reference"
+    },
+    {
+      "path": "../../rules/other-rules/IS-R-009/manual-batch-17--IS-R-009.xml",
+      "targetRule": "IS-R-009",
+      "expectedSeverity": "error",
+      "description": "Missing Icelandic due date"
+    },
+    {
+      "path": "../../rules/other-rules/IS-R-010/manual-batch-17--IS-R-010.xml",
+      "targetRule": "IS-R-010",
+      "expectedSeverity": "error",
+      "description": "Due date after Icelandic final date"
+    }
+  ],
+  "note": "50 further invoice-ID variants; no new distinct rule coverage claimed."
+}

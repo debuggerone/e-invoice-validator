@@ -1,0 +1,306 @@
+{
+  "status": "unverified candidates",
+  "source": "CEN-EN16931-UBL.xslt",
+  "cases": [
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-454/manual-batch-11--UBL-CR-454.xml",
+      "targetRule": "UBL-CR-454",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentTerms/cbc:PrepaidPaymentReferenceID"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-455/manual-batch-11--UBL-CR-455.xml",
+      "targetRule": "UBL-CR-455",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentTerms/cbc:ReferenceEventCode"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-456/manual-batch-11--UBL-CR-456.xml",
+      "targetRule": "UBL-CR-456",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentTerms/cbc:SettlementDiscountPercent"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-457/manual-batch-11--UBL-CR-457.xml",
+      "targetRule": "UBL-CR-457",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentTerms/cbc:PenaltySurchargePercent"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-458/manual-batch-11--UBL-CR-458.xml",
+      "targetRule": "UBL-CR-458",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentTerms/cbc:PaymentPercent"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-459/manual-batch-11--UBL-CR-459.xml",
+      "targetRule": "UBL-CR-459",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentTerms/cbc:Amount"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-460/manual-batch-11--UBL-CR-460.xml",
+      "targetRule": "UBL-CR-460",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentTerms/cbc:SettlementDiscountAmount"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-461/manual-batch-11--UBL-CR-461.xml",
+      "targetRule": "UBL-CR-461",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentTerms/cbc:PenaltyAmount"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-462/manual-batch-11--UBL-CR-462.xml",
+      "targetRule": "UBL-CR-462",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentTerms/cbc:PaymentTermsDetailsURI"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-463/manual-batch-11--UBL-CR-463.xml",
+      "targetRule": "UBL-CR-463",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentTerms/cbc:PaymentDueDate"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-464/manual-batch-11--UBL-CR-464.xml",
+      "targetRule": "UBL-CR-464",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentTerms/cbc:InstallmentDueDate"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-465/manual-batch-11--UBL-CR-465.xml",
+      "targetRule": "UBL-CR-465",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentTerms/cbc:InvoicingPartyReference"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-466/manual-batch-11--UBL-CR-466.xml",
+      "targetRule": "UBL-CR-466",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentTerms/cac:SettlementPeriod"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-467/manual-batch-11--UBL-CR-467.xml",
+      "targetRule": "UBL-CR-467",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentTerms/cac:PenaltyPeriod"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-468/manual-batch-11--UBL-CR-468.xml",
+      "targetRule": "UBL-CR-468",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentTerms/cac:ExchangeRate"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-469/manual-batch-11--UBL-CR-469.xml",
+      "targetRule": "UBL-CR-469",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentTerms/cac:ValidityPeriod"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-470/manual-batch-11--UBL-CR-470.xml",
+      "targetRule": "UBL-CR-470",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PrepaidPayment"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-471/manual-batch-11--UBL-CR-471.xml",
+      "targetRule": "UBL-CR-471",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AllowanceCharge/cbc:ID"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-472/manual-batch-11--UBL-CR-472.xml",
+      "targetRule": "UBL-CR-472",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AllowanceCharge/cbc:PrepaidIndicator"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-473/manual-batch-11--UBL-CR-473.xml",
+      "targetRule": "UBL-CR-473",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AllowanceCharge/cbc:SequenceNumeric"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-474/manual-batch-11--UBL-CR-474.xml",
+      "targetRule": "UBL-CR-474",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AllowanceCharge/cbc:AccountingCostCode"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-475/manual-batch-11--UBL-CR-475.xml",
+      "targetRule": "UBL-CR-475",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AllowanceCharge/cbc:AccountingCost"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-476/manual-batch-11--UBL-CR-476.xml",
+      "targetRule": "UBL-CR-476",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AllowanceCharge/cbc:PerUnitAmount"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-477/manual-batch-11--UBL-CR-477.xml",
+      "targetRule": "UBL-CR-477",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AllowanceCharge/cac:TaxCategory/cbc:Name"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-478/manual-batch-11--UBL-CR-478.xml",
+      "targetRule": "UBL-CR-478",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AllowanceCharge/cac:TaxCategory/cbc:BaseUnitMeasure"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-479/manual-batch-11--UBL-CR-479.xml",
+      "targetRule": "UBL-CR-479",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AllowanceCharge/cac:TaxCategory/cbc:PerUnitAmount"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-480/manual-batch-11--UBL-CR-480.xml",
+      "targetRule": "UBL-CR-480",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AllowanceCharge/cac:TaxCategory/cbc:TaxExemptionReasonCode"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-481/manual-batch-11--UBL-CR-481.xml",
+      "targetRule": "UBL-CR-481",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AllowanceCharge/cac:TaxCategory/cbc:TaxExemptionReason"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-482/manual-batch-11--UBL-CR-482.xml",
+      "targetRule": "UBL-CR-482",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AllowanceCharge/cac:TaxCategory/cbc:TierRange"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-483/manual-batch-11--UBL-CR-483.xml",
+      "targetRule": "UBL-CR-483",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AllowanceCharge/cac:TaxCategory/cbc:TierRatePercent"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-484/manual-batch-11--UBL-CR-484.xml",
+      "targetRule": "UBL-CR-484",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AllowanceCharge/cac:TaxCategory/cac:TaxScheme/cbc:Name"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-485/manual-batch-11--UBL-CR-485.xml",
+      "targetRule": "UBL-CR-485",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AllowanceCharge/cac:TaxCategory/cac:TaxScheme/cbc:TaxTypeCode"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-486/manual-batch-11--UBL-CR-486.xml",
+      "targetRule": "UBL-CR-486",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AllowanceCharge/cac:TaxCategory/cac:TaxScheme/cbc:CurrencyCode"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-487/manual-batch-11--UBL-CR-487.xml",
+      "targetRule": "UBL-CR-487",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AllowanceCharge/cac:TaxCategory/cac:TaxScheme/cac:JurisdictionRegionAddress"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-488/manual-batch-11--UBL-CR-488.xml",
+      "targetRule": "UBL-CR-488",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AllowanceCharge/cac:TaxTotal"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-489/manual-batch-11--UBL-CR-489.xml",
+      "targetRule": "UBL-CR-489",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AllowanceCharge/cac:PaymentMeans"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-490/manual-batch-11--UBL-CR-490.xml",
+      "targetRule": "UBL-CR-490",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxExchangeRate"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-491/manual-batch-11--UBL-CR-491.xml",
+      "targetRule": "UBL-CR-491",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PricingExchangeRate"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-492/manual-batch-11--UBL-CR-492.xml",
+      "targetRule": "UBL-CR-492",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentExchangeRate"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-493/manual-batch-11--UBL-CR-493.xml",
+      "targetRule": "UBL-CR-493",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PaymentAlternativeExchangeRate"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-494/manual-batch-11--UBL-CR-494.xml",
+      "targetRule": "UBL-CR-494",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxTotal/cbc:RoundingAmount"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-495/manual-batch-11--UBL-CR-495.xml",
+      "targetRule": "UBL-CR-495",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxTotal/cbc:TaxEvidenceIndicator"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-496/manual-batch-11--UBL-CR-496.xml",
+      "targetRule": "UBL-CR-496",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxTotal/cbc:TaxIncludedIndicator"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-497/manual-batch-11--UBL-CR-497.xml",
+      "targetRule": "UBL-CR-497",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxTotal/cac:TaxSubtotal/cbc:CalculationSequenceNumeric"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-498/manual-batch-11--UBL-CR-498.xml",
+      "targetRule": "UBL-CR-498",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxTotal/cac:TaxSubtotal/cbc:TransactionCurrencyTaxAmount"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-499/manual-batch-11--UBL-CR-499.xml",
+      "targetRule": "UBL-CR-499",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxTotal/cac:TaxSubtotal/cbc:Percent"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-500/manual-batch-11--UBL-CR-500.xml",
+      "targetRule": "UBL-CR-500",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxTotal/cac:TaxSubtotal/cbc:BaseUnitMeasure"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-501/manual-batch-11--UBL-CR-501.xml",
+      "targetRule": "UBL-CR-501",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxTotal/cac:TaxSubtotal/cbc:PerUnitAmount"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-502/manual-batch-11--UBL-CR-502.xml",
+      "targetRule": "UBL-CR-502",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxTotal/cac:TaxSubtotal/cbc:TierRange"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-503/manual-batch-11--UBL-CR-503.xml",
+      "targetRule": "UBL-CR-503",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxTotal/cac:TaxSubtotal/cbc:TierRatePercent"
+    }
+  ]
+}
