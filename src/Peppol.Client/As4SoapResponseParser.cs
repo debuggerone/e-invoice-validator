@@ -31,6 +31,13 @@ public static class As4SoapResponseParser
         if (document.DocumentElement?.LocalName != "Envelope" ||
             document.DocumentElement.NamespaceURI != Soap)
             throw new InvalidDataException("SOAP 1.2 Envelope required");
+        var ns = new XmlNamespaceManager(document.NameTable);
+        ns.AddNamespace("s", Soap);
+        if (document.SelectNodes("/s:Envelope/s:Header", ns)?.Count != 1 ||
+            document.SelectNodes("/s:Envelope/s:Body", ns)?.Count != 1 ||
+            document.GetElementsByTagName("Header", Soap).Count != 1 ||
+            document.GetElementsByTagName("Body", Soap).Count != 1)
+            throw new InvalidDataException("Exactly one SOAP Header and Body required");
         return document;
     }
 }
