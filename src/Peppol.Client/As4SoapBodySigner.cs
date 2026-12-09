@@ -23,6 +23,8 @@ public static class As4SoapBodySigner
             throw new CryptographicException("Signing certificate requires a private key");
         var result = (XmlDocument)envelope.CloneNode(true);
         result.PreserveWhitespace = true;
+        if (result.DocumentElement?.NamespaceURI != SoapNs || result.DocumentElement.LocalName != "Envelope")
+            throw new CryptographicException("Invalid SOAP envelope");
         var ns = new XmlNamespaceManager(result.NameTable);
         ns.AddNamespace("soap", SoapNs);
         var body = result.SelectSingleNode("/soap:Envelope/soap:Body", ns) as XmlElement
@@ -31,6 +33,8 @@ public static class As4SoapBodySigner
             throw new CryptographicException("Ambiguous SOAP Body");
         var header = result.SelectSingleNode("/soap:Envelope/soap:Header", ns) as XmlElement
             ?? throw new CryptographicException("SOAP Header is missing");
+        if (result.GetElementsByTagName("Security", WsseNs).Count != 0)
+            throw new CryptographicException("Envelope already contains WS-Security");
         if (result.GetElementsByTagName("Signature", SignedXml.XmlDsigNamespaceUrl).Count != 0)
             throw new CryptographicException("Envelope already contains an XML signature");
         const string bodyId = "as4-body";
