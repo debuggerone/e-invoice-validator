@@ -27,6 +27,9 @@ public static class As4HttpResponseReader
             throw new InvalidDataException("AS4 response exceeds configured size limit");
         if (response.Content.Headers.ContentEncoding.Count > 0)
             throw new InvalidDataException("Encoded AS4 response requires explicit decoding policy");
+        if (response.Headers.TransferEncodingChunked == true &&
+            response.Content.Headers.ContentLength.HasValue)
+            throw new InvalidDataException("Conflicting AS4 HTTP response framing");
         await using var source = await response.Content.ReadAsStreamAsync(cancellationToken)
             .ConfigureAwait(false);
         using var buffer = new MemoryStream();
