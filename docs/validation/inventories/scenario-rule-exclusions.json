@@ -62,6 +62,60 @@
         "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2"
       ],
       "status": "unreachable_as_source_failure"
+    },
+    "CII-SR-039": {
+      "reason": "The same source pattern contains an earlier rule with exactly the same line-document context. In the pinned compiled stylesheet that earlier template has higher priority in the same mode, so this assertion is shadowed for every document.",
+      "source_sha256": [
+        "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "CII-SR-040": {
+      "reason": "The same source pattern contains an earlier rule with exactly the same line-document context. In the pinned compiled stylesheet that earlier template has higher priority in the same mode, so this assertion is shadowed for every document.",
+      "source_sha256": [
+        "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "CII-SR-041": {
+      "reason": "The same source pattern contains an earlier rule with exactly the same line-document context. In the pinned compiled stylesheet that earlier template has higher priority in the same mode, so this assertion is shadowed for every document.",
+      "source_sha256": [
+        "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "CII-SR-042": {
+      "reason": "The same source pattern contains an earlier rule with exactly the same line-document context. In the pinned compiled stylesheet that earlier template has higher priority in the same mode, so this assertion is shadowed for every document.",
+      "source_sha256": [
+        "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "CII-SR-043": {
+      "reason": "The same source pattern contains an earlier rule with exactly the same line-document context. In the pinned compiled stylesheet that earlier template has higher priority in the same mode, so this assertion is shadowed for every document.",
+      "source_sha256": [
+        "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "CII-SR-044": {
+      "reason": "The same source pattern contains an earlier rule with exactly the same line-document context. In the pinned compiled stylesheet that earlier template has higher priority in the same mode, so this assertion is shadowed for every document.",
+      "source_sha256": [
+        "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2"
+      ],
+      "status": "unreachable_as_source_failure"
     }
   },
   "en16931-ubl-creditnote": {

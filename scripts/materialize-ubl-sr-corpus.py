@@ -46,6 +46,14 @@ for scenario in scenarios:
     if not nodes and simple_context.fullmatch(context):
      tags=[schema.expand(x) for x in context.split('/')];schema.put_path(positive,tags);nodes=locate(positive)
     if not nodes:raise ValueError('selected context missing or unsupported in synthetic seed')
+    if rid in ('UBL-SR-22','UBL-SR-23'):
+     # This count context also activates the tax-representative business
+     # requirements. Populate all mandatory parties before duplicating one.
+     representative=nodes[0]
+     for route,value in [('cac:PartyName/cbc:Name','Example tax representative'),('cac:PostalAddress/cac:Country/cbc:IdentificationCode','DE'),('cac:PartyTaxScheme/cbc:CompanyID','DE123456789'),('cac:PartyTaxScheme/cac:TaxScheme/cbc:ID','VAT')]:
+      tags=[schema.expand(v) for v in route.split('/')];path='./'+'/'.join(tags)
+      if representative.find(path) is None:schema.put_path(representative,tags)
+      representative.find(path).text=value
     if any(len(n.findall('./'+'/'.join(steps)))>1 for n in nodes):raise ValueError('positive seed already exceeds count rule')
     active=nodes[0]
     if not active.findall('./'+'/'.join(steps)):schema.put_path(active,steps)

@@ -59,7 +59,7 @@
       "expectedValid": true,
       "expectedRule": null,
       "verified": false,
-      "xmlSha256": "c640a0df523768f648b156ac170aefe8c237ce4e930833d4fae37ece441c99c4",
+      "xmlSha256": "25d0c7a96f13d641ed1a7a42aff9676674934a777d28902cbfe36b09ce641be1",
       "qualification": "Pinned FeRD 2.5.2 release limitation: this impossible calendar value was accepted, not asserted to be a valid calendar date. Separate invalid-format candidate checks BR-03.",
       "observation": {
         "run": "48255831671",

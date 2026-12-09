@@ -86,6 +86,30 @@
       "CII-DT-012": {
         "status": "unreachable_as_source_failure",
         "reason": "The earlier //ram:TypeCode rule in EN16931-CII-Syntax also matches this document TypeCode. Its compiled template has higher priority in the same mode, shadowing the more specific assertion."
+      },
+      "CII-SR-039": {
+        "status": "unreachable_as_source_failure",
+        "reason": "The same source pattern contains an earlier rule with exactly the same line-document context. In the pinned compiled stylesheet that earlier template has higher priority in the same mode, so this assertion is shadowed for every document."
+      },
+      "CII-SR-040": {
+        "status": "unreachable_as_source_failure",
+        "reason": "The same source pattern contains an earlier rule with exactly the same line-document context. In the pinned compiled stylesheet that earlier template has higher priority in the same mode, so this assertion is shadowed for every document."
+      },
+      "CII-SR-041": {
+        "status": "unreachable_as_source_failure",
+        "reason": "The same source pattern contains an earlier rule with exactly the same line-document context. In the pinned compiled stylesheet that earlier template has higher priority in the same mode, so this assertion is shadowed for every document."
+      },
+      "CII-SR-042": {
+        "status": "unreachable_as_source_failure",
+        "reason": "The same source pattern contains an earlier rule with exactly the same line-document context. In the pinned compiled stylesheet that earlier template has higher priority in the same mode, so this assertion is shadowed for every document."
+      },
+      "CII-SR-043": {
+        "status": "unreachable_as_source_failure",
+        "reason": "The same source pattern contains an earlier rule with exactly the same line-document context. In the pinned compiled stylesheet that earlier template has higher priority in the same mode, so this assertion is shadowed for every document."
+      },
+      "CII-SR-044": {
+        "status": "unreachable_as_source_failure",
+        "reason": "The same source pattern contains an earlier rule with exactly the same line-document context. In the pinned compiled stylesheet that earlier template has higher priority in the same mode, so this assertion is shadowed for every document."
       }
     }
   }

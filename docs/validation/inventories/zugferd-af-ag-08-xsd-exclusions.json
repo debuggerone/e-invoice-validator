@@ -1,0 +1,40 @@
+{
+  "cases": [
+    {
+      "profile": "zugferd-basic",
+      "rule": "BR-AF-08",
+      "runtimeSha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
+      "schemaSha256": "2ca9ab167afd99ae0455db1d7119007ab1de27941752dcc55e9e24bec0511c61",
+      "context": "//rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax[ram:CategoryCode = 'L']",
+      "predicateSha256": "8cedfaac0386f9feea4dd1eaf16e7e3856d392495bae7b63f5f1958ca91b196a",
+      "reason": "The assertion context is ApplicableTradeTax and its every-expression selects ../ram:RateApplicablePercent on HeaderTradeSettlementType. The pinned profile XSD contains no such child there, so the sequence is empty and every is true."
+    },
+    {
+      "profile": "zugferd-basic",
+      "rule": "BR-AG-08",
+      "runtimeSha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
+      "schemaSha256": "2ca9ab167afd99ae0455db1d7119007ab1de27941752dcc55e9e24bec0511c61",
+      "context": "//rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax[ram:CategoryCode = 'M']",
+      "predicateSha256": "81926207dcbd0916eb49f1d859b7ea3d3f718b82e70c2b39393aa7e2d406e531",
+      "reason": "The assertion context is ApplicableTradeTax and its every-expression selects ../ram:RateApplicablePercent on HeaderTradeSettlementType. The pinned profile XSD contains no such child there, so the sequence is empty and every is true."
+    },
+    {
+      "profile": "zugferd-comfort",
+      "rule": "BR-AF-08",
+      "runtimeSha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb",
+      "schemaSha256": "d6bf8e38c3d5595c670655ccb7ee89655ae244943aaf09a31758160caabc7894",
+      "context": "//rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax[ram:CategoryCode = 'L']",
+      "predicateSha256": "8cedfaac0386f9feea4dd1eaf16e7e3856d392495bae7b63f5f1958ca91b196a",
+      "reason": "The assertion context is ApplicableTradeTax and its every-expression selects ../ram:RateApplicablePercent on HeaderTradeSettlementType. The pinned profile XSD contains no such child there, so the sequence is empty and every is true."
+    },
+    {
+      "profile": "zugferd-comfort",
+      "rule": "BR-AG-08",
+      "runtimeSha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb",
+      "schemaSha256": "d6bf8e38c3d5595c670655ccb7ee89655ae244943aaf09a31758160caabc7894",
+      "context": "//rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax[ram:CategoryCode = 'M']",
+      "predicateSha256": "81926207dcbd0916eb49f1d859b7ea3d3f718b82e70c2b39393aa7e2d406e531",
+      "reason": "The assertion context is ApplicableTradeTax and its every-expression selects ../ram:RateApplicablePercent on HeaderTradeSettlementType. The pinned profile XSD contains no such child there, so the sequence is empty and every is true."
+    }
+  ]
+}

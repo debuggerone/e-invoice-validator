@@ -26,6 +26,32 @@ def repaired(ref,rule=None):
     else:ident.text='5790000435968';changed=True
   if role=='AccountingSupplierParty' and party.find('./'+a+'Contact') is None:
    contact=ET.Element(a+'Contact');ET.SubElement(contact,b+'Name').text='Example contact';ET.SubElement(contact,b+'Telephone').text='+49 30 1234567';ET.SubElement(contact,b+'ElectronicMail').text='contact@example.invalid';party.append(contact);changed=True
+ # Six observed K-category contexts require a complete destination country.
+ if rule in ('BR-IC-05','BR-IC-06','BR-IC-07','BR-IC-08','BR-IC-09','BR-IC-10','PEPPOL-EN16931-P0106'):
+  delivery=tree.find('./'+a+'Delivery')
+  if delivery is None:
+   delivery=ET.Element(a+'Delivery');before={'PaymentMeans','PaymentTerms','AllowanceCharge','TaxTotal','LegalMonetaryTotal'};idx=next((i for i,n in enumerate(tree) if n.tag.startswith(a) and n.tag[len(a):] in before),len(tree));tree.insert(idx,delivery);changed=True
+  location=delivery.find('./'+a+'DeliveryLocation')
+  if location is None:location=ET.SubElement(delivery,a+'DeliveryLocation');changed=True
+  address=location.find('./'+a+'Address')
+  if address is None:address=ET.SubElement(location,a+'Address');changed=True
+  country=address.find('./'+a+'Country')
+  if country is None:country=ET.SubElement(address,a+'Country');changed=True
+  if country.find('./'+b+'IdentificationCode') is None:ET.SubElement(country,b+'IdentificationCode').text='FR';changed=True
+ # O-category cannot require German VAT rate when it is explicitly absent.
+ if rule in ('BR-O-05','BR-O-06','BR-O-07','BR-O-08','BR-O-09','BR-O-10','PEPPOL-EN16931-P0105'):
+  country=tree.find('./'+a+'AccountingCustomerParty/'+a+'Party/'+a+'PostalAddress/'+a+'Country/'+b+'IdentificationCode')
+  if country is not None and country.text=='DE':country.text='FR';changed=True
+ if rule=='PEPPOL-EN16931-P0105':
+  for role in ('AccountingSupplierParty','AccountingCustomerParty'):
+   party=tree.find('./'+a+role+'/'+a+'Party')
+   if party is not None:
+    for tax in party.findall('./'+a+'PartyTaxScheme'):
+     if tax.find('./'+a+'TaxScheme/'+b+'ID') is not None and tax.find('./'+a+'TaxScheme/'+b+'ID').text=='VAT':party.remove(tax);changed=True
+  for category in tree.findall('.//'+a+'ClassifiedTaxCategory'):
+   if category.find('./'+b+'ID') is not None and category.find('./'+b+'ID').text=='O':
+    rate=category.find('./'+b+'Percent')
+    if rate is not None:category.remove(rate);changed=True
  # German direct debit requires a creditor identifier alongside the mandate.
  if tree.find('./'+a+'PaymentMeans/'+a+'PaymentMandate') is not None:
   supplier=tree.find('./'+a+'AccountingSupplierParty/'+a+'Party')
@@ -37,13 +63,21 @@ def repaired(ref,rule=None):
    index=next((i for i,n in enumerate(supplier) if n.tag.startswith(a) and n.tag[len(a):] in after),len(supplier));supplier.insert(index,identification);changed=True
  # Zero-value document adjustments still require a reason, VAT category and
  # corresponding monetary total. Restrict this to their six field witnesses.
- if rule in ('BR-31','BR-32','BR-33','BR-36','BR-37','BR-38'):
+ if rule in ('BR-31','BR-32','BR-33','BR-36','BR-37','BR-38','BR-CL-19','PEPPOL-EN16931-CL002','PEPPOL-EN16931-R041','PEPPOL-EN16931-R042'):
   adjustments=tree.findall('./'+a+'AllowanceCharge');total=tree.find('./'+a+'LegalMonetaryTotal')
   for adjustment in adjustments:
    amount=adjustment.find('./'+b+'Amount');indicator=adjustment.find('./'+b+'ChargeIndicator')
    if amount is None or (amount.text or '').strip() not in ('0','0.0','0.00') or indicator is None or total is None:continue
+   if rule in ('PEPPOL-EN16931-R041','PEPPOL-EN16931-R042'):
+    code=adjustment.find('./'+b+'AllowanceChargeReasonCode')
+    if code is not None and not (code.text or '').strip():code.text='41';changed=True
+    multiplier=adjustment.find('./'+b+'MultiplierFactorNumeric')
+    if multiplier is not None and multiplier.text!='0':multiplier.text='0';changed=True
    reason=adjustment.find('./'+b+'AllowanceChargeReason')
-   if reason is None:reason=ET.Element(b+'AllowanceChargeReason');reason.text='Adjustment';adjustment.insert(list(adjustment).index(amount),reason);changed=True
+   if reason is None:
+    reason=ET.Element(b+'AllowanceChargeReason');reason.text='Adjustment';multiplier=adjustment.find('./'+b+'MultiplierFactorNumeric');adjustment.insert(list(adjustment).index(multiplier if multiplier is not None else amount),reason);changed=True
+   multiplier=adjustment.find('./'+b+'MultiplierFactorNumeric')
+   if multiplier is not None and list(adjustment).index(reason)>list(adjustment).index(multiplier):adjustment.remove(reason);adjustment.insert(list(adjustment).index(multiplier),reason);changed=True
    category=adjustment.find('./'+a+'TaxCategory')
    if category is None:
     category=ET.SubElement(adjustment,a+'TaxCategory');ET.SubElement(category,b+'ID').text='S';ET.SubElement(category,b+'Percent').text='19';scheme=ET.SubElement(category,a+'TaxScheme');ET.SubElement(scheme,b+'ID').text='VAT';changed=True

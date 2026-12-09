@@ -70,6 +70,17 @@ def generate(kosit):
             if generic.get("match") != "//ram:TypeCode" or t.get("match") != DOCTYPE or t.get("mode") != generic.get("mode") or int(generic.get("priority")) <= int(t.get("priority")):
                 raise ValueError("CII compiled rule priority changed")
             proofs[rule] = {"status":"unreachable_as_source_failure","reason":"The earlier //ram:TypeCode rule in EN16931-CII-Syntax also matches this document TypeCode. Its compiled template has higher priority in the same mode, shadowing the more specific assertion."}
+        if not xr:
+            # Two identical source contexts in one pattern compile into same-
+            # mode templates. Only the earlier, higher-priority one can fire.
+            first = source_rows['CII-SR-035']
+            first_template,_ = rules['CII-SR-035']
+            for rule in ('CII-SR-039','CII-SR-040','CII-SR-041','CII-SR-042','CII-SR-043','CII-SR-044'):
+                pattern,index,source_rule,_=source_rows[rule]
+                template,_=rules[rule]
+                if pattern is not first[0] or first[1]>=index or source_rule.get('context')!=first[2].get('context') or template.get('match')!=first_template.get('match') or template.get('mode')!=first_template.get('mode') or int(first_template.get('priority'))<=int(template.get('priority')):
+                    raise ValueError('CII line-note rule ordering changed: '+rule)
+                proofs[rule]={'status':'unreachable_as_source_failure','reason':'The same source pattern contains an earlier rule with exactly the same line-document context. In the pinned compiled stylesheet that earlier template has higher priority in the same mode, so this assertion is shadowed for every document.'}
         releases.append({"edition":"xrechnung" if xr else "en16931","source":original,"runtime":compiled,"schema":schema,"rules":proofs})
     (INV/"cii-pinned-rule-reachability.json").write_text(json.dumps(releases,indent=2)+"\n")
 

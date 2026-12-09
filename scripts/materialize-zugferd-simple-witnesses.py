@@ -43,6 +43,7 @@ for profile,label in [('zugferd-basic-wl','basic-wl'),('zugferd-basic','basic'),
     context_node=doc.findall('.'+context,ns)[0];child_parent,_,child_name=child.rpartition('/');parent=context_node.find(child_parent,ns) if child_parent else context_node;parent.remove(parent.findall(child_name,ns)[0])
    payload=ET.tostring(doc,encoding='utf-8',xml_declaration=True);filename=rid+'-'+outcome+'.xml';(dest/filename).write_bytes(payload)
    cases.append({'path':filename,'sha256':sha(payload),'expectedRule':rid,'expectedRuleOutcome':outcome,'expectedSeverity':severity if outcome=='error' else None,'sourceXslPath':artifact['path'],'sourceXslSha256':artifact['sha256'],'sourceContext':context,'presenceChild':child,'seedPath':str(seed_path),'seedSha256':sha(seed_data),'verified':False,'qualification':'Static presence-predicate adaptation; seed profile/XSD validity, context firing, severity and overlapping failures require CI replay. Removing the element may fail XSD before Schematron.'})
+   if rid=='BR-CO-18' and outcome=='error':cases[-1]['expectedStage']='xsd'
   gaps.append({'id':rid,'status':'pair_materialized_unverified','sourceContext':context,'presenceChild':child})
  (dest/'manifest.json').write_text(json.dumps(compact({'profile':profile,'version':'2.5.2','cases':cases}),indent=2)+'\n')
  publish(Path('docs/validation/inventories')/f'{profile}-presence-adaptation-gaps.json',{'profile':profile,'sourceInventory':str(invpath),'rules':gaps})

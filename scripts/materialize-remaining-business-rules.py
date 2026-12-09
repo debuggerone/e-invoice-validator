@@ -74,6 +74,7 @@ def main():
             for outcome in ('success','error'):
                 xml=ET.tostring(construct(seed,syntax,n,outcome),encoding='utf-8',xml_declaration=True); name=rule+'-active-business-'+outcome+'.xml'; (folder/name).write_bytes(xml)
                 cases.append({'path':name,'sha256':hashlib.sha256(xml).hexdigest(),'expectedRule':rule,'expectedRuleOutcome':outcome,'expectedSeverity':severity if outcome=='error' else None,'sourceInventory':str(source_file),'sourceRuntimeSha256':source.get('runtime_asset',source.get('cen_bundled_runtime',{})).get('sha256'),'seed':str(seed_file),'verified':False,'qualification':'Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified.'})
+                if profile.startswith('zugferd-') and rule=='BR-CO-18' and outcome=='error':cases[-1]['expectedStage']='xsd'
         paths={x['path'] for x in cases}; manifest['cases']=[x for x in manifest['cases'] if x['path'] not in paths]+cases; manifest_path.write_text(json.dumps(manifest,indent=2)+'\n')
 
 if __name__=='__main__': main()

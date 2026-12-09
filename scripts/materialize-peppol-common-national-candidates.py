@@ -15,7 +15,7 @@ for group in report['profiles']:
  for rid,(scheme,valid,invalid) in cases.items():
   rule='PEPPOL-COMMON-R'+rid;context,assertion=rules[rule];pos=ubl.seed(kind);party=pos.find(ubl.q(ubl.C,'AccountingSupplierParty')+'/'+ubl.q(ubl.C,'Party'));endpoint=party.find(ubl.q(ubl.B,'EndpointID'));
   if rid=='057':
-   identification=ET.Element(ubl.q(ubl.C,'PartyIdentification'));ubl.add(identification,ubl.B,'ID',valid,schemeID=scheme);ubl.insert_before(party,identification,ubl.q(ubl.C,'PartyName'));neg=copy.deepcopy(pos);neg.find(ubl.q(ubl.C,'AccountingSupplierParty')+'/'+ubl.q(ubl.C,'Party')+'/'+ubl.q(ubl.C,'PartyIdentification')+'/'+ubl.q(ubl.B,'ID')).text=invalid
+   identification=ET.Element(ubl.q(ubl.C,'PartyIdentification'));ubl.add(identification,ubl.B,'ID',valid,schemeID=scheme);ubl.insert_before(party,identification,ubl.q(ubl.C,'PartyName'));neg=copy.deepcopy(pos);next(n for n in neg.findall(ubl.q(ubl.C,'AccountingSupplierParty')+'/'+ubl.q(ubl.C,'Party')+'/'+ubl.q(ubl.C,'PartyIdentification')+'/'+ubl.q(ubl.B,'ID')) if n.get('schemeID')==scheme).text=invalid
   else:
    endpoint.set('schemeID',scheme);endpoint.text=valid;neg=copy.deepcopy(pos);neg.find(ubl.q(ubl.C,'AccountingSupplierParty')+'/'+ubl.q(ubl.C,'Party')+'/'+ubl.q(ubl.B,'EndpointID')).text=invalid
   refs=[]

@@ -64,7 +64,7 @@
     },
     {
       "path": "tests/Conformance/generated/zugferd-basic/invalid-date.xml",
-      "declared_sha256": "096fc7410f6f0c7b3930c7910f14f9e86417b6022e25da91d2d0b9fc0b38c52b",
+      "declared_sha256": "0c07f812aeb013c9472230649ef941af52c9139cf98c8ad540d75419eb017301",
       "file_present": true,
       "expected_valid": true,
       "expected_severity": null,
@@ -122,7 +122,7 @@
     },
     {
       "path": "tests/Conformance/generated/zugferd-basic/invalid-date.xml",
-      "declared_sha256": "096fc7410f6f0c7b3930c7910f14f9e86417b6022e25da91d2d0b9fc0b38c52b",
+      "declared_sha256": "0c07f812aeb013c9472230649ef941af52c9139cf98c8ad540d75419eb017301",
       "file_present": true,
       "expected_valid": true,
       "expected_severity": null,
@@ -585,8 +585,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -598,8 +598,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/714f6db8db510b1ab93ee16be3cf83616ec74a2cf7692d9ea86733c6942eb674.xml",
-          "declared_sha256": "714f6db8db510b1ab93ee16be3cf83616ec74a2cf7692d9ea86733c6942eb674",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/de64978b829889c102cb0db41527fb1b09ee98e50b766ceea170e45ec4c665c6.xml",
+          "declared_sha256": "de64978b829889c102cb0db41527fb1b09ee98e50b766ceea170e45ec4c665c6",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -634,8 +634,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -647,8 +647,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/823277615220df13f7db30959b441a462105164c10904570b070f0dc94c76aa3.xml",
-          "declared_sha256": "823277615220df13f7db30959b441a462105164c10904570b070f0dc94c76aa3",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/2ab55cd60f252798c90ee3a193e3d40f7428f671480459087aee128d1a038c54.xml",
+          "declared_sha256": "2ab55cd60f252798c90ee3a193e3d40f7428f671480459087aee128d1a038c54",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -683,8 +683,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -704,8 +704,8 @@
           "verified": false
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/ba452cceaaccc39d39a9f7f85f643600b29d4eaf2ad789b5f982072e9c8f44d9.xml",
-          "declared_sha256": "ba452cceaaccc39d39a9f7f85f643600b29d4eaf2ad789b5f982072e9c8f44d9",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/c4cc368142f94f8c47998a4e9ca79e1b869f4c2f770f60b94df6080f2f22e104.xml",
+          "declared_sha256": "c4cc368142f94f8c47998a4e9ca79e1b869f4c2f770f60b94df6080f2f22e104",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -740,8 +740,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -753,8 +753,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/0714256577aa744e8a039841309664d98d9da8ecf4050e9be9fdc8777594bd38.xml",
-          "declared_sha256": "0714256577aa744e8a039841309664d98d9da8ecf4050e9be9fdc8777594bd38",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/ce2891df0b7e04e2872266cb86dc22231c0de83662d3345b194a8e8ded623d05.xml",
+          "declared_sha256": "ce2891df0b7e04e2872266cb86dc22231c0de83662d3345b194a8e8ded623d05",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -789,8 +789,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -802,8 +802,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/bfc327d55fbe6db93641323832727fa833c8285482e58a1b111710f22c02dac6.xml",
-          "declared_sha256": "bfc327d55fbe6db93641323832727fa833c8285482e58a1b111710f22c02dac6",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/1131287dbe5a94bb3fdcfc30921ce86b7ac692c4904153733c33c0da80ef676c.xml",
+          "declared_sha256": "1131287dbe5a94bb3fdcfc30921ce86b7ac692c4904153733c33c0da80ef676c",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -838,8 +838,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -851,8 +851,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/7866b77bacf89141a114df3dff8f30719d612df9d6d22196a1b5f32b5777316b.xml",
-          "declared_sha256": "7866b77bacf89141a114df3dff8f30719d612df9d6d22196a1b5f32b5777316b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/ca72df4abf17b2075c49a3edc7d16a7b59d2a54592773f6fae4ba7bdc65da818.xml",
+          "declared_sha256": "ca72df4abf17b2075c49a3edc7d16a7b59d2a54592773f6fae4ba7bdc65da818",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -887,8 +887,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -900,8 +900,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/7b0299bac81a662dcacc4ec6fc13564682e3c4030175164240bbe87bdeeeabe3.xml",
-          "declared_sha256": "7b0299bac81a662dcacc4ec6fc13564682e3c4030175164240bbe87bdeeeabe3",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/736ac465af582d44f9c916ca0e0ce1322c1a407a54357cc7666b12bb7c12b0e6.xml",
+          "declared_sha256": "736ac465af582d44f9c916ca0e0ce1322c1a407a54357cc7666b12bb7c12b0e6",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -936,8 +936,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -949,8 +949,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/1b5fb9cffed60288c7244268dc9ae7900edb80abb59d5f548dd34c72663cf474.xml",
-          "declared_sha256": "1b5fb9cffed60288c7244268dc9ae7900edb80abb59d5f548dd34c72663cf474",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/5f6032d5901c13655cb8a86e5cf0fdb18038a99d41ce915ea4d4df570d9adce7.xml",
+          "declared_sha256": "5f6032d5901c13655cb8a86e5cf0fdb18038a99d41ce915ea4d4df570d9adce7",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -985,8 +985,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -998,8 +998,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/17e1b5ff5c541410d9cc9900cd66c239e69b781e128b0c29cf5eef2fca8bd4ea.xml",
-          "declared_sha256": "17e1b5ff5c541410d9cc9900cd66c239e69b781e128b0c29cf5eef2fca8bd4ea",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/dfabdde57e765fa3f4e1a14db0d6966fa4da1dbb04ac127b49429c65924ea6ca.xml",
+          "declared_sha256": "dfabdde57e765fa3f4e1a14db0d6966fa4da1dbb04ac127b49429c65924ea6ca",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -1034,8 +1034,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -1047,8 +1047,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/ac42fcc2eea1a900adb2390e66efc81dab7d2911f33a2301637e874a558c0ea7.xml",
-          "declared_sha256": "ac42fcc2eea1a900adb2390e66efc81dab7d2911f33a2301637e874a558c0ea7",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/2c47de59769da0c13346449cc1ee0cf83e53d085a27116492441b1f7afebb07a.xml",
+          "declared_sha256": "2c47de59769da0c13346449cc1ee0cf83e53d085a27116492441b1f7afebb07a",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -1083,8 +1083,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -1096,8 +1096,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/1bf5b0033932936506bc6440fbd5fc5a5d83c52fbdda897d46a2ea4e5845ac2e.xml",
-          "declared_sha256": "1bf5b0033932936506bc6440fbd5fc5a5d83c52fbdda897d46a2ea4e5845ac2e",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/6f6ed0be7b526b1e970e89f4e376fb1deceb770d731cfa4a4350d8f3b356e175.xml",
+          "declared_sha256": "6f6ed0be7b526b1e970e89f4e376fb1deceb770d731cfa4a4350d8f3b356e175",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -1137,13 +1137,14 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.",
           "source_xsl_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -1160,13 +1161,14 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
+          "expected_stage": "xsd",
           "verified": false,
           "qualification": "Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.",
           "source_xsl_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/388c22d03b3f9a94aaebb140504b92a2a412b9ffb59eb3303d9eecb80427a6bb.xml",
-          "declared_sha256": "388c22d03b3f9a94aaebb140504b92a2a412b9ffb59eb3303d9eecb80427a6bb",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/b612cce00284e4ecc2fe39f95854509148d95a472e5f4bbe7c6e7d051e63f0d5.xml",
+          "declared_sha256": "b612cce00284e4ecc2fe39f95854509148d95a472e5f4bbe7c6e7d051e63f0d5",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -1206,13 +1208,14 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.",
           "source_xsl_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -1229,13 +1232,14 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
+          "expected_stage": "xsd",
           "verified": false,
           "qualification": "Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.",
           "source_xsl_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/e5883dcbf73ed683971fecdec27b981708c2b509bb740c15fa336e90f46128b1.xml",
-          "declared_sha256": "e5883dcbf73ed683971fecdec27b981708c2b509bb740c15fa336e90f46128b1",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/a779b07ce28f87ce3e6ee9737178cdd9da3318da1196f29e7551ce26ec7f18fa.xml",
+          "declared_sha256": "a779b07ce28f87ce3e6ee9737178cdd9da3318da1196f29e7551ce26ec7f18fa",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -1275,13 +1279,14 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.",
           "source_xsl_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -1298,13 +1303,14 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
+          "expected_stage": "xsd",
           "verified": false,
           "qualification": "Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.",
           "source_xsl_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/709ca9595008354a5d84d0f8a4598a9cac4984e11b773f7a5476388ce9908f6a.xml",
-          "declared_sha256": "709ca9595008354a5d84d0f8a4598a9cac4984e11b773f7a5476388ce9908f6a",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/6aede1a3143ed898be76ae5571c60bc253e87d7b0c3ad4019022daf0f9cf9cda.xml",
+          "declared_sha256": "6aede1a3143ed898be76ae5571c60bc253e87d7b0c3ad4019022daf0f9cf9cda",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -1344,13 +1350,14 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.",
           "source_xsl_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -1367,13 +1374,14 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
+          "expected_stage": "xsd",
           "verified": false,
           "qualification": "Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.",
           "source_xsl_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/720f7603e0630aae8f60e89c773ffb22bd7c221b5d5d389e469eebfa8a9e24e3.xml",
-          "declared_sha256": "720f7603e0630aae8f60e89c773ffb22bd7c221b5d5d389e469eebfa8a9e24e3",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/194581e32fc20f735c87d6039a3d8bdced43bce957d20cc4b31494b05c63e596.xml",
+          "declared_sha256": "194581e32fc20f735c87d6039a3d8bdced43bce957d20cc4b31494b05c63e596",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -1408,8 +1416,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -1421,8 +1429,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/1ee5609af654d768f9ca9978618ab41a6196c1b74aeb8241e14a10c60a0e0a8c.xml",
-          "declared_sha256": "1ee5609af654d768f9ca9978618ab41a6196c1b74aeb8241e14a10c60a0e0a8c",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/4d168c0f3c50e1819245c07b265f4ec828b00e932e169d2c3cf4b40e64d0446a.xml",
+          "declared_sha256": "4d168c0f3c50e1819245c07b265f4ec828b00e932e169d2c3cf4b40e64d0446a",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -1457,8 +1465,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/672d9772a4b2b483c7fa52130b79bf3344f295f17ae0fc850e489367f00d0e5c.xml",
-          "declared_sha256": "672d9772a4b2b483c7fa52130b79bf3344f295f17ae0fc850e489367f00d0e5c",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/666bdf246f0edfa58c709c9020d74debe99a6edfb3bb7e88a7ddad17cc529044.xml",
+          "declared_sha256": "666bdf246f0edfa58c709c9020d74debe99a6edfb3bb7e88a7ddad17cc529044",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -1470,8 +1478,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/98027df57e91afa027f1b5cc5b7040e196623a8ec9c1452c7f9fc53c91d6a1d5.xml",
-          "declared_sha256": "98027df57e91afa027f1b5cc5b7040e196623a8ec9c1452c7f9fc53c91d6a1d5",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/731c7cf688be5eb335de7c366ff7bd3dbd1bc44358a2d2aa09de4f1e5b4288be.xml",
+          "declared_sha256": "731c7cf688be5eb335de7c366ff7bd3dbd1bc44358a2d2aa09de4f1e5b4288be",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -1506,8 +1514,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/aa1ea3627d2f74feea580f7d6ed8fe267c7e6b749a88613eda14b251e68e2855.xml",
-          "declared_sha256": "aa1ea3627d2f74feea580f7d6ed8fe267c7e6b749a88613eda14b251e68e2855",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/30075384d6e6d5cc93b4ca0232fa02f79e2ace6ab95c2cc7e5c5cf2f7e02cd79.xml",
+          "declared_sha256": "30075384d6e6d5cc93b4ca0232fa02f79e2ace6ab95c2cc7e5c5cf2f7e02cd79",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -1519,8 +1527,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/d9f27ff96c0cc1578e36fd747168f1973943b96cc140866f1a9df82988b98885.xml",
-          "declared_sha256": "d9f27ff96c0cc1578e36fd747168f1973943b96cc140866f1a9df82988b98885",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/69a698c29881833a9d9afc9a1d519636b7b9f19d3edfec68a6cdf699eb7df77e.xml",
+          "declared_sha256": "69a698c29881833a9d9afc9a1d519636b7b9f19d3edfec68a6cdf699eb7df77e",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -1555,8 +1563,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/b168beb4937c5c8ab6f32dad8d38b99f65cfa43bbb83dfed93256607c6741509.xml",
-          "declared_sha256": "b168beb4937c5c8ab6f32dad8d38b99f65cfa43bbb83dfed93256607c6741509",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/30075384d6e6d5cc93b4ca0232fa02f79e2ace6ab95c2cc7e5c5cf2f7e02cd79.xml",
+          "declared_sha256": "30075384d6e6d5cc93b4ca0232fa02f79e2ace6ab95c2cc7e5c5cf2f7e02cd79",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -1568,8 +1576,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/1aa2418f6352e068a0b7b9d15399a27725ae5d084fc2a736d03d724935162d71.xml",
-          "declared_sha256": "1aa2418f6352e068a0b7b9d15399a27725ae5d084fc2a736d03d724935162d71",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3fb4d4e47cfd6890486e7892d18afcc1cf92c3ea5e9a1fe1d0f55bae4683a798.xml",
+          "declared_sha256": "3fb4d4e47cfd6890486e7892d18afcc1cf92c3ea5e9a1fe1d0f55bae4683a798",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -1604,8 +1612,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/b168beb4937c5c8ab6f32dad8d38b99f65cfa43bbb83dfed93256607c6741509.xml",
-          "declared_sha256": "b168beb4937c5c8ab6f32dad8d38b99f65cfa43bbb83dfed93256607c6741509",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/30075384d6e6d5cc93b4ca0232fa02f79e2ace6ab95c2cc7e5c5cf2f7e02cd79.xml",
+          "declared_sha256": "30075384d6e6d5cc93b4ca0232fa02f79e2ace6ab95c2cc7e5c5cf2f7e02cd79",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -1617,8 +1625,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/8fa9b36059546b6473636f327226946a46dd2910db34113c98740c4a10319201.xml",
-          "declared_sha256": "8fa9b36059546b6473636f327226946a46dd2910db34113c98740c4a10319201",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/eb5942586880b7a73f6bff8528093b71756b5042644ebfa31f78fa3153a30028.xml",
+          "declared_sha256": "eb5942586880b7a73f6bff8528093b71756b5042644ebfa31f78fa3153a30028",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -1653,8 +1661,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -1666,8 +1674,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/8add4f4e9c300822cbf723c99f02f0c078159fcd4f3d653eae188d70a107c826.xml",
-          "declared_sha256": "8add4f4e9c300822cbf723c99f02f0c078159fcd4f3d653eae188d70a107c826",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/d5d3d05d5e82098de9bb81725423bf218ea637020b10b8ee9632bd9ba8151148.xml",
+          "declared_sha256": "d5d3d05d5e82098de9bb81725423bf218ea637020b10b8ee9632bd9ba8151148",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -1707,13 +1715,14 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.",
           "source_xsl_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -1730,13 +1739,14 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
+          "expected_stage": "xsd",
           "verified": false,
           "qualification": "Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.",
           "source_xsl_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/63c401da087179f692bff0f1ff483fe161ce143a122b5de6822d16baa260381f.xml",
-          "declared_sha256": "63c401da087179f692bff0f1ff483fe161ce143a122b5de6822d16baa260381f",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/197e653404d6dd516fe8aa062e36c1a29070a7918bc2337308726c1d637a6882.xml",
+          "declared_sha256": "197e653404d6dd516fe8aa062e36c1a29070a7918bc2337308726c1d637a6882",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -1771,8 +1781,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -1784,8 +1794,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/7005e510817ff6ebaaa83d3ef3e3b30974d43c22e74c62a8d4ef1d838444c87c.xml",
-          "declared_sha256": "7005e510817ff6ebaaa83d3ef3e3b30974d43c22e74c62a8d4ef1d838444c87c",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/6be356405324311883a37c098ef77cb9ca90c0cd597d629f1b39ab1a09380a7a.xml",
+          "declared_sha256": "6be356405324311883a37c098ef77cb9ca90c0cd597d629f1b39ab1a09380a7a",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -1825,13 +1835,14 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.",
           "source_xsl_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -1848,13 +1859,14 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
+          "expected_stage": "xsd",
           "verified": false,
           "qualification": "Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.",
           "source_xsl_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/4dceeabe16575a133b9f338c833ac71ed22354fc160839966499c08f3a59a4fd.xml",
-          "declared_sha256": "4dceeabe16575a133b9f338c833ac71ed22354fc160839966499c08f3a59a4fd",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/e601e2d84eeddd2ef49362ba8c500a4ce65011abc164671ebd1ae2928288c251.xml",
+          "declared_sha256": "e601e2d84eeddd2ef49362ba8c500a4ce65011abc164671ebd1ae2928288c251",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -1889,8 +1901,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -1902,8 +1914,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/cffe1338f951d96a87ee7f6aa58b6e51c0296ae4ec8bb1bc9784a09f084b989d.xml",
-          "declared_sha256": "cffe1338f951d96a87ee7f6aa58b6e51c0296ae4ec8bb1bc9784a09f084b989d",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/04bfafe42daad797de4f381bbe1ed82391378d1779c33862aac85245bb0a32ab.xml",
+          "declared_sha256": "04bfafe42daad797de4f381bbe1ed82391378d1779c33862aac85245bb0a32ab",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -1943,13 +1955,14 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.",
           "source_xsl_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -1966,13 +1979,14 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
+          "expected_stage": "xsd",
           "verified": false,
           "qualification": "Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.",
           "source_xsl_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/23a6e0d19a75e1bffa505c8ed75b5e2a6ec79e94540992343d107bad9f278552.xml",
-          "declared_sha256": "23a6e0d19a75e1bffa505c8ed75b5e2a6ec79e94540992343d107bad9f278552",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/4ea852636a619fddf32b95d909411bf3a5429ee0532a6806ef8fdd8061a19aa7.xml",
+          "declared_sha256": "4ea852636a619fddf32b95d909411bf3a5429ee0532a6806ef8fdd8061a19aa7",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -2007,8 +2021,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -2020,8 +2034,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/804e4b217fe3c983d63eb593dfdaf8b45e8779884ddd0aeb42b7fcaf0e22041f.xml",
-          "declared_sha256": "804e4b217fe3c983d63eb593dfdaf8b45e8779884ddd0aeb42b7fcaf0e22041f",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/8fe833d960fb99e0f644b85675c9ca3e75378f8d63a8ea33905aaa0336a108b9.xml",
+          "declared_sha256": "8fe833d960fb99e0f644b85675c9ca3e75378f8d63a8ea33905aaa0336a108b9",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -2056,8 +2070,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/a9f772eca07f35d7065eb6fe6db6221dc75eb2d1097528faebf41324fcd2fb55.xml",
-          "declared_sha256": "a9f772eca07f35d7065eb6fe6db6221dc75eb2d1097528faebf41324fcd2fb55",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/c287e8c923cb93dbff40169b614b9cb17b180fa1953fbae9905e0a19dc9953ce.xml",
+          "declared_sha256": "c287e8c923cb93dbff40169b614b9cb17b180fa1953fbae9905e0a19dc9953ce",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -2069,8 +2083,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/8f68f7093471c55253d16ea3da0ab2c0ec30100a45759a49cebea7267b1ca752.xml",
-          "declared_sha256": "8f68f7093471c55253d16ea3da0ab2c0ec30100a45759a49cebea7267b1ca752",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/b872cc6c1b18a665c0716e635a3d411782b7985166647025b061a4f9f32aa8e0.xml",
+          "declared_sha256": "b872cc6c1b18a665c0716e635a3d411782b7985166647025b061a4f9f32aa8e0",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -2105,8 +2119,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/0ec530ee9cd7edc51472296bcd104ad3b8a147dd7bf1f7ebd4fbbd42edc2f50e.xml",
-          "declared_sha256": "0ec530ee9cd7edc51472296bcd104ad3b8a147dd7bf1f7ebd4fbbd42edc2f50e",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/7d9d47ee0a1868c88ac89d849b076da6fc43ba4c60c92f1d3c151ad2e65faa92.xml",
+          "declared_sha256": "7d9d47ee0a1868c88ac89d849b076da6fc43ba4c60c92f1d3c151ad2e65faa92",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -2118,8 +2132,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/b5b5651f6f206f40af5a0799b1be713d02f69a6d97428954324d286739b84432.xml",
-          "declared_sha256": "b5b5651f6f206f40af5a0799b1be713d02f69a6d97428954324d286739b84432",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/a825a158d32d7ae90ba3a7335d9bcbc67b2331a7a477b82b54d44c00de8f5617.xml",
+          "declared_sha256": "a825a158d32d7ae90ba3a7335d9bcbc67b2331a7a477b82b54d44c00de8f5617",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -2154,8 +2168,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/2ed9a49b6b3a752b1c5f16f686985d203b9baad7339d67c62875413b572d884c.xml",
-          "declared_sha256": "2ed9a49b6b3a752b1c5f16f686985d203b9baad7339d67c62875413b572d884c",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/64e6fb94a2d985739fe70f4ecb5fe800a8c73569630ae9223331c8e62066067d.xml",
+          "declared_sha256": "64e6fb94a2d985739fe70f4ecb5fe800a8c73569630ae9223331c8e62066067d",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -2167,8 +2181,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/8116c1d8d200c264111b363286c8571456fe71762a0842ceed54dab27a068a30.xml",
-          "declared_sha256": "8116c1d8d200c264111b363286c8571456fe71762a0842ceed54dab27a068a30",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/6d54a2d44b5969a54c1a4b9726668c202e25cabd33733d4240a2f0269fd19c53.xml",
+          "declared_sha256": "6d54a2d44b5969a54c1a4b9726668c202e25cabd33733d4240a2f0269fd19c53",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -2203,8 +2217,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/00cc2f1f85f73aeaec3576110ca697092c74f880c6aa4de3ca5c1d73c2987f10.xml",
-          "declared_sha256": "00cc2f1f85f73aeaec3576110ca697092c74f880c6aa4de3ca5c1d73c2987f10",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/1fb96c8c594869b1921b3f37e00093304f76d70a07bce885ef837aaa5fb67cc0.xml",
+          "declared_sha256": "1fb96c8c594869b1921b3f37e00093304f76d70a07bce885ef837aaa5fb67cc0",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -2216,8 +2230,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/60ee727b3415389660d8859f46567cb7ac20bfbff9374ac785355435fe13a368.xml",
-          "declared_sha256": "60ee727b3415389660d8859f46567cb7ac20bfbff9374ac785355435fe13a368",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/cbf39c7479c0f6ec8100a74d658d9ed8e1008f5d559d9ca01b8e6bc4d4abad06.xml",
+          "declared_sha256": "cbf39c7479c0f6ec8100a74d658d9ed8e1008f5d559d9ca01b8e6bc4d4abad06",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -2252,8 +2266,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/157e6b42a5a76ab53f20d63d46f0a1da73a4f23c1a93b20d17458af19b2a64b3.xml",
-          "declared_sha256": "157e6b42a5a76ab53f20d63d46f0a1da73a4f23c1a93b20d17458af19b2a64b3",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/a9625f5edd8eed8a1044ff2780654bc84839390f08051dce5206df5b56df2ba2.xml",
+          "declared_sha256": "a9625f5edd8eed8a1044ff2780654bc84839390f08051dce5206df5b56df2ba2",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -2265,8 +2279,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/7999b97d8c05f7f06303a68b967422918181c17ff7d7bc6450fce7371c973884.xml",
-          "declared_sha256": "7999b97d8c05f7f06303a68b967422918181c17ff7d7bc6450fce7371c973884",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/51bc11ed86e5e7392624dfc9916e45380cb703af92425a42bea2bf2ff2a8cc11.xml",
+          "declared_sha256": "51bc11ed86e5e7392624dfc9916e45380cb703af92425a42bea2bf2ff2a8cc11",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -2301,8 +2315,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/5809c57aee0ac9aeb06edd94f0fb84b6110fe5eb10023dac6e27a0dd001ea787.xml",
-          "declared_sha256": "5809c57aee0ac9aeb06edd94f0fb84b6110fe5eb10023dac6e27a0dd001ea787",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/7985fd6561e73ba1ce938ac34b71b9060bd2ca8587ff776e8d8857c8cdf0d809.xml",
+          "declared_sha256": "7985fd6561e73ba1ce938ac34b71b9060bd2ca8587ff776e8d8857c8cdf0d809",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -2314,8 +2328,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/00cc2f1f85f73aeaec3576110ca697092c74f880c6aa4de3ca5c1d73c2987f10.xml",
-          "declared_sha256": "00cc2f1f85f73aeaec3576110ca697092c74f880c6aa4de3ca5c1d73c2987f10",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/1fb96c8c594869b1921b3f37e00093304f76d70a07bce885ef837aaa5fb67cc0.xml",
+          "declared_sha256": "1fb96c8c594869b1921b3f37e00093304f76d70a07bce885ef837aaa5fb67cc0",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -2350,8 +2364,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/737c4051ed5b5055d08e1a89549514f7a8013fb3e6418c1264fb30c48b76a1f8.xml",
-          "declared_sha256": "737c4051ed5b5055d08e1a89549514f7a8013fb3e6418c1264fb30c48b76a1f8",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/37558303bac050f86332514a396de16f8aa5995b668838c788d167a8fa4149ea.xml",
+          "declared_sha256": "37558303bac050f86332514a396de16f8aa5995b668838c788d167a8fa4149ea",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -2363,8 +2377,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/3c91565a31df63af0e6f443d3d3e942e6addafab1094a03ec314416d7fc00689.xml",
-          "declared_sha256": "3c91565a31df63af0e6f443d3d3e942e6addafab1094a03ec314416d7fc00689",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/c07602898806ca2863bd8650d4eeb7139aae6ae6998f220110bed45e9aa4db03.xml",
+          "declared_sha256": "c07602898806ca2863bd8650d4eeb7139aae6ae6998f220110bed45e9aa4db03",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -2399,8 +2413,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/9cf2c00a53019f2c66307838fc8a18a7531cf93aa1baf1022407f82667c6dc19.xml",
-          "declared_sha256": "9cf2c00a53019f2c66307838fc8a18a7531cf93aa1baf1022407f82667c6dc19",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/5c41c6069dd910c609086a8f58f05557a582c6e91ef9df3f5e10c191e3e29941.xml",
+          "declared_sha256": "5c41c6069dd910c609086a8f58f05557a582c6e91ef9df3f5e10c191e3e29941",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -2412,8 +2426,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/f9c4120cbc59ee7f545a8bef9f80c03a99ee82aa25809d1cbb38ececad785f07.xml",
-          "declared_sha256": "f9c4120cbc59ee7f545a8bef9f80c03a99ee82aa25809d1cbb38ececad785f07",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/c2e0ccbf02862356d94179c29893d898182bd59777ad6c6ad56cdac14adec295.xml",
+          "declared_sha256": "c2e0ccbf02862356d94179c29893d898182bd59777ad6c6ad56cdac14adec295",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -2448,8 +2462,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/bcb01ac5fd98c178f0b2b4097d67e929b1e0db6f7c7ef17a7e52d0cd28c1cecc.xml",
-          "declared_sha256": "bcb01ac5fd98c178f0b2b4097d67e929b1e0db6f7c7ef17a7e52d0cd28c1cecc",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/299209f8adea1e7cdc5a55218d899a48c2d12e6e5c8409eb9cdb0b926929b8a3.xml",
+          "declared_sha256": "299209f8adea1e7cdc5a55218d899a48c2d12e6e5c8409eb9cdb0b926929b8a3",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -2461,8 +2475,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/737c4051ed5b5055d08e1a89549514f7a8013fb3e6418c1264fb30c48b76a1f8.xml",
-          "declared_sha256": "737c4051ed5b5055d08e1a89549514f7a8013fb3e6418c1264fb30c48b76a1f8",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/37558303bac050f86332514a396de16f8aa5995b668838c788d167a8fa4149ea.xml",
+          "declared_sha256": "37558303bac050f86332514a396de16f8aa5995b668838c788d167a8fa4149ea",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -2497,8 +2511,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/c427baf7af341c82efd7ca9a4976b5e59375e1d2ce7cd129680d7621fe3830d8.xml",
-          "declared_sha256": "c427baf7af341c82efd7ca9a4976b5e59375e1d2ce7cd129680d7621fe3830d8",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/873240f693458a5998590a4c3cc065bdf2f8f0b507d071721d229628ca0b6ca1.xml",
+          "declared_sha256": "873240f693458a5998590a4c3cc065bdf2f8f0b507d071721d229628ca0b6ca1",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -2510,8 +2524,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/09d67744fedc6eeffd7a84468af0a52f323dc112065d6a802e9a1f7850047db7.xml",
-          "declared_sha256": "09d67744fedc6eeffd7a84468af0a52f323dc112065d6a802e9a1f7850047db7",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/dab0bfd288845e8e667595e981f444c4cc684debc3e1cc27bfa9358acfea11c9.xml",
+          "declared_sha256": "dab0bfd288845e8e667595e981f444c4cc684debc3e1cc27bfa9358acfea11c9",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -2546,8 +2560,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/99a9d62a0eceeb859b26923388ad1f6a670a52cfb22cf5983d163d7edb3fd983.xml",
-          "declared_sha256": "99a9d62a0eceeb859b26923388ad1f6a670a52cfb22cf5983d163d7edb3fd983",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/8f4c15486f4574f382a5c331b9af355498b5b30232c72d1576e885a590bae1f3.xml",
+          "declared_sha256": "8f4c15486f4574f382a5c331b9af355498b5b30232c72d1576e885a590bae1f3",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -2559,8 +2573,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/c427baf7af341c82efd7ca9a4976b5e59375e1d2ce7cd129680d7621fe3830d8.xml",
-          "declared_sha256": "c427baf7af341c82efd7ca9a4976b5e59375e1d2ce7cd129680d7621fe3830d8",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/873240f693458a5998590a4c3cc065bdf2f8f0b507d071721d229628ca0b6ca1.xml",
+          "declared_sha256": "873240f693458a5998590a4c3cc065bdf2f8f0b507d071721d229628ca0b6ca1",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -2595,8 +2609,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/d5adab2eabe23a95048a08c4fdf013cef30d2494cef5bb3ca82fd11f888c4879.xml",
-          "declared_sha256": "d5adab2eabe23a95048a08c4fdf013cef30d2494cef5bb3ca82fd11f888c4879",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/5462aed905c96e69d2b634f7db7f0984d1f69f3a709d865e726c374e5aaf7852.xml",
+          "declared_sha256": "5462aed905c96e69d2b634f7db7f0984d1f69f3a709d865e726c374e5aaf7852",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -2608,8 +2622,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/07af821ea21c8881d35063c217fcfd65407d8119c6f8b113a8181ef890457baf.xml",
-          "declared_sha256": "07af821ea21c8881d35063c217fcfd65407d8119c6f8b113a8181ef890457baf",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/edff47085fa0890ad18934b6fa8af5575db9429bb3f2f242a7ba0c15252be119.xml",
+          "declared_sha256": "edff47085fa0890ad18934b6fa8af5575db9429bb3f2f242a7ba0c15252be119",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -2644,8 +2658,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/3c64f99921a40035d1bd63b4b09f04a4bc03cba7295da427a0e6360fb1c12e78.xml",
-          "declared_sha256": "3c64f99921a40035d1bd63b4b09f04a4bc03cba7295da427a0e6360fb1c12e78",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/24c325c321b427031bc72d8959f559976d93174b5e9b57239d45d41c9c88e16f.xml",
+          "declared_sha256": "24c325c321b427031bc72d8959f559976d93174b5e9b57239d45d41c9c88e16f",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -2657,8 +2671,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/d5adab2eabe23a95048a08c4fdf013cef30d2494cef5bb3ca82fd11f888c4879.xml",
-          "declared_sha256": "d5adab2eabe23a95048a08c4fdf013cef30d2494cef5bb3ca82fd11f888c4879",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/5462aed905c96e69d2b634f7db7f0984d1f69f3a709d865e726c374e5aaf7852.xml",
+          "declared_sha256": "5462aed905c96e69d2b634f7db7f0984d1f69f3a709d865e726c374e5aaf7852",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -2698,13 +2712,14 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.",
           "source_xsl_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -2721,13 +2736,14 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.",
           "source_xsl_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/6305a91988caa0f44cf7d60c8f98ca1cd4382eeb4fe5c66695866599ea149a32.xml",
-          "declared_sha256": "6305a91988caa0f44cf7d60c8f98ca1cd4382eeb4fe5c66695866599ea149a32",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/e6894b3e5919e389ae03b3da44d546774d50be42bcf81443d49e6908b59f9432.xml",
+          "declared_sha256": "e6894b3e5919e389ae03b3da44d546774d50be42bcf81443d49e6908b59f9432",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -2767,13 +2783,14 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.",
           "source_xsl_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -2790,13 +2807,14 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.",
           "source_xsl_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/5e0a3f5af310b9442ab89a485ef3fb5d9101769ed9aa57b1131be551f151a8e6.xml",
-          "declared_sha256": "5e0a3f5af310b9442ab89a485ef3fb5d9101769ed9aa57b1131be551f151a8e6",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/bae9ab6514bbad0fa159691246659cabcb868af1b66272c396750711ce0683a2.xml",
+          "declared_sha256": "bae9ab6514bbad0fa159691246659cabcb868af1b66272c396750711ce0683a2",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -2836,13 +2854,14 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.",
           "source_xsl_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -2859,13 +2878,14 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
+          "expected_stage": "xsd",
           "verified": false,
           "qualification": "Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.",
           "source_xsl_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/3f2f9fa7c177195b4615baf1ae791e2750d4aaf912e6cf8cd15a097934bce13c.xml",
-          "declared_sha256": "3f2f9fa7c177195b4615baf1ae791e2750d4aaf912e6cf8cd15a097934bce13c",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/fea605aaf4f8f60a7a859791e535def39187b82d5b1e2bc6f1e96ea058967584.xml",
+          "declared_sha256": "fea605aaf4f8f60a7a859791e535def39187b82d5b1e2bc6f1e96ea058967584",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -2900,8 +2920,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b.xml",
-          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284.xml",
+          "declared_sha256": "3d74d48338a96e1e3c7fb5af055c31d60a1772215432a201b92cc9f30b0d6284",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -2913,8 +2933,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/dbebe468e323fbd08329800cdcfb8c41563a50b42753dc89c90bd0337bcc2b9c.xml",
-          "declared_sha256": "dbebe468e323fbd08329800cdcfb8c41563a50b42753dc89c90bd0337bcc2b9c",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/d7996f21f01dee11e3ebadad00194c893a4342720dad1b239859e4002dc838f5.xml",
+          "declared_sha256": "d7996f21f01dee11e3ebadad00194c893a4342720dad1b239859e4002dc838f5",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -2949,8 +2969,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/2621ea4d6f6a6a276e6c808b44a689aa58bb032b595a35bb79d002dd171511a0.xml",
-          "declared_sha256": "2621ea4d6f6a6a276e6c808b44a689aa58bb032b595a35bb79d002dd171511a0",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/eb73fb79b14818e84eace06f85b1d4fc1f9dde8888a3edf580548881aab66caa.xml",
+          "declared_sha256": "eb73fb79b14818e84eace06f85b1d4fc1f9dde8888a3edf580548881aab66caa",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -2962,8 +2982,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/d0de8d0cf01146f85e9bb0b0f235d0eec0577dcd0292e664365f508228565e5b.xml",
-          "declared_sha256": "d0de8d0cf01146f85e9bb0b0f235d0eec0577dcd0292e664365f508228565e5b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/b606af88d378c50644e439797d6dc0328373393000300edc8be9401cb236072f.xml",
+          "declared_sha256": "b606af88d378c50644e439797d6dc0328373393000300edc8be9401cb236072f",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -2998,8 +3018,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/324287db4015c4949ae08bb8c1c4dd21f856784eef0128615127f0895fd922ec.xml",
-          "declared_sha256": "324287db4015c4949ae08bb8c1c4dd21f856784eef0128615127f0895fd922ec",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/160dcf447818012b62426e9ec74c89e0d17bd580ec724c90a7a0f75bc5bd287a.xml",
+          "declared_sha256": "160dcf447818012b62426e9ec74c89e0d17bd580ec724c90a7a0f75bc5bd287a",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -3011,8 +3031,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/efcdaacdbe65108658f9acce801fb25fe5257a0fc75be9c9a94a6a0d985813b5.xml",
-          "declared_sha256": "efcdaacdbe65108658f9acce801fb25fe5257a0fc75be9c9a94a6a0d985813b5",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/29fee9844738b5c1efa51980d3addbf56655e5fa807b767340b55e57540fa2ff.xml",
+          "declared_sha256": "29fee9844738b5c1efa51980d3addbf56655e5fa807b767340b55e57540fa2ff",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -3047,8 +3067,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/3638d8daf1f7ac66773834026a973a7e23a1a3d01a34b6dfed60af54fd2feda1.xml",
-          "declared_sha256": "3638d8daf1f7ac66773834026a973a7e23a1a3d01a34b6dfed60af54fd2feda1",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/3bb838025a1d1c269313dc75b913d82527b6d2f6d821769cc9fb0cb1e805c13c.xml",
+          "declared_sha256": "3bb838025a1d1c269313dc75b913d82527b6d2f6d821769cc9fb0cb1e805c13c",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -3060,8 +3080,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/c8094d61ebf94bd10ae316ae7f90fccbeac7db058c675587762c20cd1331315b.xml",
-          "declared_sha256": "c8094d61ebf94bd10ae316ae7f90fccbeac7db058c675587762c20cd1331315b",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/9d31490a4f4d28c2940eedf25ab1183fb2daf9d804eab3a92ac15ac5ba17287f.xml",
+          "declared_sha256": "9d31490a4f4d28c2940eedf25ab1183fb2daf9d804eab3a92ac15ac5ba17287f",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -3157,8 +3177,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/d5254ad2af6db8f043ab242ea72ed4be0070f3f007a5a4f5c78c88c22238e15f.xml",
-          "declared_sha256": "d5254ad2af6db8f043ab242ea72ed4be0070f3f007a5a4f5c78c88c22238e15f",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/7c126903d2187b149e89bcc0fe28b7e2366fd0899d2aed02b6f3b89fe2fad6c1.xml",
+          "declared_sha256": "7c126903d2187b149e89bcc0fe28b7e2366fd0899d2aed02b6f3b89fe2fad6c1",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -3170,8 +3190,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/b66527ceb76942d2ce3fe576a1432b3aee502981a29777821009518ef8eb4974.xml",
-          "declared_sha256": "b66527ceb76942d2ce3fe576a1432b3aee502981a29777821009518ef8eb4974",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/04bb3d79158eb2cbf2d4edcd8c43366c1597b530f4b4ea8c2973269a43bf347b.xml",
+          "declared_sha256": "04bb3d79158eb2cbf2d4edcd8c43366c1597b530f4b4ea8c2973269a43bf347b",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -3206,8 +3226,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/ff06b5c2ccfdc85156f2a8868dd5a3f8567258b3dc453bf506b0ea6476e91953.xml",
-          "declared_sha256": "ff06b5c2ccfdc85156f2a8868dd5a3f8567258b3dc453bf506b0ea6476e91953",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/30075384d6e6d5cc93b4ca0232fa02f79e2ace6ab95c2cc7e5c5cf2f7e02cd79.xml",
+          "declared_sha256": "30075384d6e6d5cc93b4ca0232fa02f79e2ace6ab95c2cc7e5c5cf2f7e02cd79",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -3219,8 +3239,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/3f02f70246694dd9d6ea860ca77681b817d9f47e29638ad74ab1e63af2979611.xml",
-          "declared_sha256": "3f02f70246694dd9d6ea860ca77681b817d9f47e29638ad74ab1e63af2979611",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/b167910a783814296b7b1a04a3439bbbef94ce7697ceaa00956ba082126f7093.xml",
+          "declared_sha256": "b167910a783814296b7b1a04a3439bbbef94ce7697ceaa00956ba082126f7093",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -3255,8 +3275,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/a9e2711bff9a6e7dd01201d57ce077d46c9fb52f4a2f58023c263a0870ce13d4.xml",
-          "declared_sha256": "a9e2711bff9a6e7dd01201d57ce077d46c9fb52f4a2f58023c263a0870ce13d4",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/57ec50c7eb8b7e5b6690fd56a0eba58856b69eb8c3f83efd0d011fdc46df243d.xml",
+          "declared_sha256": "57ec50c7eb8b7e5b6690fd56a0eba58856b69eb8c3f83efd0d011fdc46df243d",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -3268,8 +3288,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/44d8454257dec92c684dce89bae97c76d68bb4f5c4f2e6ec7a2d4e57ff93c6fd.xml",
-          "declared_sha256": "44d8454257dec92c684dce89bae97c76d68bb4f5c4f2e6ec7a2d4e57ff93c6fd",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/9c4b8f6cab297c87b019333e9503778b8eb5afddb86e61af745500ea776a259a.xml",
+          "declared_sha256": "9c4b8f6cab297c87b019333e9503778b8eb5afddb86e61af745500ea776a259a",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -3304,8 +3324,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/324287db4015c4949ae08bb8c1c4dd21f856784eef0128615127f0895fd922ec.xml",
-          "declared_sha256": "324287db4015c4949ae08bb8c1c4dd21f856784eef0128615127f0895fd922ec",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/160dcf447818012b62426e9ec74c89e0d17bd580ec724c90a7a0f75bc5bd287a.xml",
+          "declared_sha256": "160dcf447818012b62426e9ec74c89e0d17bd580ec724c90a7a0f75bc5bd287a",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -3317,8 +3337,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/efcdaacdbe65108658f9acce801fb25fe5257a0fc75be9c9a94a6a0d985813b5.xml",
-          "declared_sha256": "efcdaacdbe65108658f9acce801fb25fe5257a0fc75be9c9a94a6a0d985813b5",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/29fee9844738b5c1efa51980d3addbf56655e5fa807b767340b55e57540fa2ff.xml",
+          "declared_sha256": "29fee9844738b5c1efa51980d3addbf56655e5fa807b767340b55e57540fa2ff",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -3353,8 +3373,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/6a8d84b123d784766e4dc34aec98c000d297cf35256aaa901dfc1fe8f959a8e8.xml",
-          "declared_sha256": "6a8d84b123d784766e4dc34aec98c000d297cf35256aaa901dfc1fe8f959a8e8",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/c8c26f71e4b6e5a888bf603c6a0f1daa1ff8d53ae722c57403764002b7c64704.xml",
+          "declared_sha256": "c8c26f71e4b6e5a888bf603c6a0f1daa1ff8d53ae722c57403764002b7c64704",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -3366,8 +3386,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/7d18abdfb1d441b2d1a86ac1dd20c9917568296a5c7a63ed186e1986d3fe41e9.xml",
-          "declared_sha256": "7d18abdfb1d441b2d1a86ac1dd20c9917568296a5c7a63ed186e1986d3fe41e9",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/87976a10516b6e8dc451bb1081dbde55a33986e031e786fbab3de7d8f9a73113.xml",
+          "declared_sha256": "87976a10516b6e8dc451bb1081dbde55a33986e031e786fbab3de7d8f9a73113",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -3402,8 +3422,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/2da1862ca37ad3561af9aeb4bf7c6c367b0e920d39e24c4a2e17621dd1074aa2.xml",
-          "declared_sha256": "2da1862ca37ad3561af9aeb4bf7c6c367b0e920d39e24c4a2e17621dd1074aa2",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/e0cdc844f85420e4e173a8b63f5ef0b6aff1ca174dcab2f7b06a930b3f056c16.xml",
+          "declared_sha256": "e0cdc844f85420e4e173a8b63f5ef0b6aff1ca174dcab2f7b06a930b3f056c16",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -3415,8 +3435,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/0cbd11210eb2b83e5216ef496df6453f760dd1df017a5ad28ea028dff3b771c3.xml",
-          "declared_sha256": "0cbd11210eb2b83e5216ef496df6453f760dd1df017a5ad28ea028dff3b771c3",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/bcc58f72a5f7c4f8825287bae3dfb95a6225fbe8b1620a43d3671d8eb3ce4bcf.xml",
+          "declared_sha256": "bcc58f72a5f7c4f8825287bae3dfb95a6225fbe8b1620a43d3671d8eb3ce4bcf",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -3451,8 +3471,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/fa8cf8e3c032754fb5c59852cadf4dfc4918e4736c2753173359773bb504581c.xml",
-          "declared_sha256": "fa8cf8e3c032754fb5c59852cadf4dfc4918e4736c2753173359773bb504581c",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/7b5b792c486fbe0c3cca757b8d2a8c39b643c1988ae3ddc835483def3bd19606.xml",
+          "declared_sha256": "7b5b792c486fbe0c3cca757b8d2a8c39b643c1988ae3ddc835483def3bd19606",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -3464,8 +3484,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/c09045fc3af35c01109a5637eda42cb68eaa6629cea38ac1bf3805b4c9e292c5.xml",
-          "declared_sha256": "c09045fc3af35c01109a5637eda42cb68eaa6629cea38ac1bf3805b4c9e292c5",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/5b033bb1c8cbe747a8d5552c45748e54a35dc012d9fa7fd6899bad52ab5888c0.xml",
+          "declared_sha256": "5b033bb1c8cbe747a8d5552c45748e54a35dc012d9fa7fd6899bad52ab5888c0",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -3586,7 +3606,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-AE-01-category-error.xml",
-          "declared_sha256": "bef9404729a5c41afe450c6fa7723a159489077c6059019346436b8d17e6f8be",
+          "declared_sha256": "b868e94f31feca3585fb3c8e7b2701abe357bb88b82f67c3b333d1e8b1bee98a",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -3597,7 +3617,7 @@
         },
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-AE-01-active-error.xml",
-          "declared_sha256": "6b4e3d037c95dff2131104a13d654418a82cf66b42c5ada2dda683c60e19b33e",
+          "declared_sha256": "7628cbe98b4e0a6347e8c81eda0c03ec45fd5618e9d685714cc2775cd1bf1553",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -4175,7 +4195,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-AF-01-active-error.xml",
-          "declared_sha256": "98a859bd0967daa2746c71507c1fdc379dd96d546dcab4e0a395adddc672cf91",
+          "declared_sha256": "dde76d275d334b9f3e43d4746b1a88297bd3e746306a29ba4a2deea4cd3eda26",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -4260,7 +4280,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-AF-03-active-success.xml",
-          "declared_sha256": "f288ae0d0a4ad8734c1523a82133eeb6a7a9cb4b06709f24fb1f58c8794eb624",
+          "declared_sha256": "9407d2dd2d6114db97cab4e38c6138919d7f0bdce048cc12d58801d1d79122e5",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -4309,7 +4329,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-AF-04-active-success.xml",
-          "declared_sha256": "7b5486bc3557d6d8651e9f181cab529a3f216b5fe16eda8231a3b7c1f3147e77",
+          "declared_sha256": "83fc5c4efbc0e94fac5a903d550aa1df83c63a04fb277244dd0a5d08ef19927e",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -4407,7 +4427,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-AF-06-active-success.xml",
-          "declared_sha256": "f288ae0d0a4ad8734c1523a82133eeb6a7a9cb4b06709f24fb1f58c8794eb624",
+          "declared_sha256": "9407d2dd2d6114db97cab4e38c6138919d7f0bdce048cc12d58801d1d79122e5",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -4456,7 +4476,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-AF-07-active-success.xml",
-          "declared_sha256": "7b5486bc3557d6d8651e9f181cab529a3f216b5fe16eda8231a3b7c1f3147e77",
+          "declared_sha256": "83fc5c4efbc0e94fac5a903d550aa1df83c63a04fb277244dd0a5d08ef19927e",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -4669,7 +4689,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-AG-01-active-error.xml",
-          "declared_sha256": "783ac7d1464d793e0b01f3c6f9e2f96ef56771d12d409cd66d7e91f0f3e25a35",
+          "declared_sha256": "30db8661ec9b5012c4fbc47c758148d35967bd35d7ee595f8ce8d2c0c530e0b1",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -5160,8 +5180,8 @@
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/1eba90a761ca0b9875bda6362425376089ec5837938a6d4bad4a1c79941c1bda.xml",
-          "declared_sha256": "1eba90a761ca0b9875bda6362425376089ec5837938a6d4bad4a1c79941c1bda",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/4c3c2ed88d4ac399f0b511f94816bd72fda88a816af4ab893a19432350b04a9e.xml",
+          "declared_sha256": "4c3c2ed88d4ac399f0b511f94816bd72fda88a816af4ab893a19432350b04a9e",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -5184,8 +5204,8 @@
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/54601440cb4411c600cdefffece97036793a5662c6a55abe1d25e396d064e38d.xml",
-          "declared_sha256": "54601440cb4411c600cdefffece97036793a5662c6a55abe1d25e396d064e38d",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/a539488fa88a33ea2100ff0c7d7e9982bb2081103399572dc3fffd3bd8eeb4dc.xml",
+          "declared_sha256": "a539488fa88a33ea2100ff0c7d7e9982bb2081103399572dc3fffd3bd8eeb4dc",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -5231,8 +5251,8 @@
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/1eba90a761ca0b9875bda6362425376089ec5837938a6d4bad4a1c79941c1bda.xml",
-          "declared_sha256": "1eba90a761ca0b9875bda6362425376089ec5837938a6d4bad4a1c79941c1bda",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/4c3c2ed88d4ac399f0b511f94816bd72fda88a816af4ab893a19432350b04a9e.xml",
+          "declared_sha256": "4c3c2ed88d4ac399f0b511f94816bd72fda88a816af4ab893a19432350b04a9e",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -5255,8 +5275,8 @@
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/ff6f290e8e042c34061d0e956ec54ba422ffcb1911ed7e67bcc60c63df34aa8e.xml",
-          "declared_sha256": "ff6f290e8e042c34061d0e956ec54ba422ffcb1911ed7e67bcc60c63df34aa8e",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/4a9258933702af56b6875c9572ad3b64f1471f8e9c9197fbfc1a25e9d1771273.xml",
+          "declared_sha256": "4a9258933702af56b6875c9572ad3b64f1471f8e9c9197fbfc1a25e9d1771273",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -5959,6 +5979,7 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.",
           "source_xsl_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
@@ -5982,6 +6003,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
+          "expected_stage": "xsd",
           "verified": false,
           "qualification": "Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.",
           "source_xsl_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
@@ -5994,7 +6016,7 @@
           "expected_severity": "error",
           "verified": false,
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
-          "expected_stage": "schematron",
+          "expected_stage": "xsd",
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         }
       ],
@@ -7432,7 +7454,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-E-01-category-error.xml",
-          "declared_sha256": "d26bcc5a4aeb30951994052e2a9df8805e13bfcfd45d09b7385908366a05cf2d",
+          "declared_sha256": "dc177e46f11e8efde4d85762c60fd0d00273fcd6224fe331d8c7373a91f3dda9",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -7443,7 +7465,7 @@
         },
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-E-01-active-error.xml",
-          "declared_sha256": "d26bcc5a4aeb30951994052e2a9df8805e13bfcfd45d09b7385908366a05cf2d",
+          "declared_sha256": "dc177e46f11e8efde4d85762c60fd0d00273fcd6224fe331d8c7373a91f3dda9",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -8021,7 +8043,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-G-01-active-error.xml",
-          "declared_sha256": "4475a5c020b54eb0964cc65c2f1d9cfeb97439fe462809bba5f89334ef516ef5",
+          "declared_sha256": "af9d1e79e808a0b1ceade4733c889fb1d7cd0038fee32d68f80ab9eb12682838",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -8498,7 +8520,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-IC-01-active-success.xml",
-          "declared_sha256": "75ebc08b47f9188496857bd482c2a010ad0012fb3748ca8fac843991732bb660",
+          "declared_sha256": "f1dbe8f1d4fb9f19a8348d1278e4f7ce54a3ef971407eb5c4a606044e0cfd230",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -8511,7 +8533,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-IC-01-active-error.xml",
-          "declared_sha256": "65bbdaad3046f5ad45d6692e9b057122816de67327837e287e1eaa8b1b141682",
+          "declared_sha256": "17f94130ba65abc93cdb0fe5b5bfcbeff9da3cc6c69acd103f0e6bf3ed2ff169",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -8547,7 +8569,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-IC-02-active-success.xml",
-          "declared_sha256": "75ebc08b47f9188496857bd482c2a010ad0012fb3748ca8fac843991732bb660",
+          "declared_sha256": "f1dbe8f1d4fb9f19a8348d1278e4f7ce54a3ef971407eb5c4a606044e0cfd230",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -8596,7 +8618,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-IC-03-active-success.xml",
-          "declared_sha256": "ae89efc3ee3610370572c7d36af1602ef5a31f1cb973b68611792361b5485fca",
+          "declared_sha256": "383ca6685f906eefa5bc41c740ce7640a841b4fa504e12c58b868ed9d92bd390",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -8645,7 +8667,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-IC-04-active-success.xml",
-          "declared_sha256": "62852b160d1a8e0cb10ed024b09247a957b8f7a238b14a8793fa3051204f3467",
+          "declared_sha256": "3079bf46ed3f99e62902eea12f6ccca48e51189c95c9aba3f5136d177baaedc8",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -8694,7 +8716,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-IC-05-active-success.xml",
-          "declared_sha256": "75ebc08b47f9188496857bd482c2a010ad0012fb3748ca8fac843991732bb660",
+          "declared_sha256": "f1dbe8f1d4fb9f19a8348d1278e4f7ce54a3ef971407eb5c4a606044e0cfd230",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -8743,7 +8765,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-IC-06-active-success.xml",
-          "declared_sha256": "ae89efc3ee3610370572c7d36af1602ef5a31f1cb973b68611792361b5485fca",
+          "declared_sha256": "383ca6685f906eefa5bc41c740ce7640a841b4fa504e12c58b868ed9d92bd390",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -8792,7 +8814,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-IC-07-active-success.xml",
-          "declared_sha256": "62852b160d1a8e0cb10ed024b09247a957b8f7a238b14a8793fa3051204f3467",
+          "declared_sha256": "3079bf46ed3f99e62902eea12f6ccca48e51189c95c9aba3f5136d177baaedc8",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -8841,7 +8863,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-IC-08-active-success.xml",
-          "declared_sha256": "75ebc08b47f9188496857bd482c2a010ad0012fb3748ca8fac843991732bb660",
+          "declared_sha256": "f1dbe8f1d4fb9f19a8348d1278e4f7ce54a3ef971407eb5c4a606044e0cfd230",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -8890,7 +8912,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-IC-09-active-success.xml",
-          "declared_sha256": "75ebc08b47f9188496857bd482c2a010ad0012fb3748ca8fac843991732bb660",
+          "declared_sha256": "f1dbe8f1d4fb9f19a8348d1278e4f7ce54a3ef971407eb5c4a606044e0cfd230",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -8939,7 +8961,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-IC-10-active-success.xml",
-          "declared_sha256": "75ebc08b47f9188496857bd482c2a010ad0012fb3748ca8fac843991732bb660",
+          "declared_sha256": "f1dbe8f1d4fb9f19a8348d1278e4f7ce54a3ef971407eb5c4a606044e0cfd230",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -8988,7 +9010,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-IC-11-active-success.xml",
-          "declared_sha256": "109dd3783741f45ca83d972c2ecc4d9f30fe37ba47279ae384ed7e0deb022c2c",
+          "declared_sha256": "20abaa72638d89f8a634c88dda9cbbea61600a84bf4d939b5b60ce617726e917",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -9001,7 +9023,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-IC-11-active-error.xml",
-          "declared_sha256": "75ebc08b47f9188496857bd482c2a010ad0012fb3748ca8fac843991732bb660",
+          "declared_sha256": "cd2a4616b7ca4931677a8d02e57b83c03957068373e348752f1d1a139241aaea",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -9037,7 +9059,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-IC-12-active-success.xml",
-          "declared_sha256": "75ebc08b47f9188496857bd482c2a010ad0012fb3748ca8fac843991732bb660",
+          "declared_sha256": "f1dbe8f1d4fb9f19a8348d1278e4f7ce54a3ef971407eb5c4a606044e0cfd230",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -9050,7 +9072,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-IC-12-active-error.xml",
-          "declared_sha256": "de4465c59bfc4573520a32371d2d25d9f71368173aa491581d06f06202dab856",
+          "declared_sha256": "c12c04b0e0aff96f59f37da4432ced6da55b916dda7454f02380216d2a6b0966",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -9785,7 +9807,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-S-01-active-error.xml",
-          "declared_sha256": "2731afcac25344e973e5124dd10bdb8d44643e3ded0fe41ade2086607c945f4d",
+          "declared_sha256": "6be44eaf45e57909ed31f9e23d80807e0c292e3ef665d6cdfccc56a8dd253d81",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -10308,7 +10330,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-Z-01-category-error.xml",
-          "declared_sha256": "0d0922ae9f0b6a7b62c3193a3f26622c44c9599ac1d9dda5474d849e04c53625",
+          "declared_sha256": "a3a64b1a2e2dd8ad13bd3772f093e3ad4f53bb5eb5272bb177f865e1b03a4691",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -10319,7 +10341,7 @@
         },
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-Z-01-active-error.xml",
-          "declared_sha256": "0d0922ae9f0b6a7b62c3193a3f26622c44c9599ac1d9dda5474d849e04c53625",
+          "declared_sha256": "a3a64b1a2e2dd8ad13bd3772f093e3ad4f53bb5eb5272bb177f865e1b03a4691",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -10872,8 +10894,8 @@
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/0d8c1efb6802a2585b4ba4cbec841c4d29e8076c67d7b999166e09471c3d3984.xml",
-          "declared_sha256": "0d8c1efb6802a2585b4ba4cbec841c4d29e8076c67d7b999166e09471c3d3984",
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e17a1a97186b5cf1b1018490f53fb03cd3359b8988649e215bb9f62a109fb1ac.xml",
+          "declared_sha256": "e17a1a97186b5cf1b1018490f53fb03cd3359b8988649e215bb9f62a109fb1ac",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -10896,8 +10918,8 @@
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4aed7721f40270f479e9e5975dbc7cdce17b79bcd0a0ae666a62bffb2aaa2c06.xml",
-          "declared_sha256": "4aed7721f40270f479e9e5975dbc7cdce17b79bcd0a0ae666a62bffb2aaa2c06",
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/cc159e9d8fb5cb772b59a5af57b83f557e9fe2e3632a9fc6bd010f9576e528af.xml",
+          "declared_sha256": "cc159e9d8fb5cb772b59a5af57b83f557e9fe2e3632a9fc6bd010f9576e528af",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -10970,8 +10992,8 @@
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/623a40c11ea96fbe9d8620fc40b0320fe4af8861072fb888a0c860c7a2911505.xml",
-          "declared_sha256": "623a40c11ea96fbe9d8620fc40b0320fe4af8861072fb888a0c860c7a2911505",
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/d5d5e98150ea0c79ef0a03900bf6f187a52e15f6177d1ad7d448677f7d10f555.xml",
+          "declared_sha256": "d5d5e98150ea0c79ef0a03900bf6f187a52e15f6177d1ad7d448677f7d10f555",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -10994,8 +11016,8 @@
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/0511919d59ab427cb9c74fa0ddb71df02a545e41adb59298e09c31d4434dd12e.xml",
-          "declared_sha256": "0511919d59ab427cb9c74fa0ddb71df02a545e41adb59298e09c31d4434dd12e",
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/cbdcb139147b39a3957adbc83f791cede764acd0ede83ad263d69778eccb4a48.xml",
+          "declared_sha256": "cbdcb139147b39a3957adbc83f791cede764acd0ede83ad263d69778eccb4a48",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -11041,8 +11063,8 @@
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/309dd549885789dcff0b01553b4f6f58eca48693a14af0cf859bdc77e28c70f5.xml",
-          "declared_sha256": "309dd549885789dcff0b01553b4f6f58eca48693a14af0cf859bdc77e28c70f5",
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/973b40523d27ca9fa549af29a15b515631d6e9e4def650abe85ffefb87fe4e12.xml",
+          "declared_sha256": "973b40523d27ca9fa549af29a15b515631d6e9e4def650abe85ffefb87fe4e12",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -11065,8 +11087,8 @@
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/c1fec775e26d4f3e79d31f9b42a7428f67202f211c57800bd966998667e96d04.xml",
-          "declared_sha256": "c1fec775e26d4f3e79d31f9b42a7428f67202f211c57800bd966998667e96d04",
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/3641a816a67b11fc8b5bc8dda35b082842f623d1aa98c4d73dc37ad1010c4022.xml",
+          "declared_sha256": "3641a816a67b11fc8b5bc8dda35b082842f623d1aa98c4d73dc37ad1010c4022",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -11112,8 +11134,8 @@
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/82345fe0bb69310fc05bf0a225eb511b2f0e46d07a2f81c6a29982cc9935070c.xml",
-          "declared_sha256": "82345fe0bb69310fc05bf0a225eb511b2f0e46d07a2f81c6a29982cc9935070c",
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b2297e6619743ece8cec342a943c16775cbd5362820f96b22be20b772082bab4.xml",
+          "declared_sha256": "b2297e6619743ece8cec342a943c16775cbd5362820f96b22be20b772082bab4",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -11136,8 +11158,8 @@
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/3b13cca498979978b1d07102c5aa789c3bd8750590cc4914fd24a84a7f79ce4e.xml",
-          "declared_sha256": "3b13cca498979978b1d07102c5aa789c3bd8750590cc4914fd24a84a7f79ce4e",
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/2b3697720f1c5b2753af21f681881130ae8ce2fadf1b5a3abca0ee9fb1061168.xml",
+          "declared_sha256": "2b3697720f1c5b2753af21f681881130ae8ce2fadf1b5a3abca0ee9fb1061168",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -11183,8 +11205,8 @@
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/714c0a5c36096c8655eecc9385e34297ae2c5fab293064dc23d83511d1584a09.xml",
-          "declared_sha256": "714c0a5c36096c8655eecc9385e34297ae2c5fab293064dc23d83511d1584a09",
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/83174e41575fc6a25301cca0b70d3c71937d3ee653595e5b73d83740afcd34ab.xml",
+          "declared_sha256": "83174e41575fc6a25301cca0b70d3c71937d3ee653595e5b73d83740afcd34ab",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -11207,8 +11229,8 @@
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/cb485cdc9f30d289f6c46d754e79cac31596470818ebad087c73176ccb5c5098.xml",
-          "declared_sha256": "cb485cdc9f30d289f6c46d754e79cac31596470818ebad087c73176ccb5c5098",
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/858037e97581ca1cd096ee95f84e09a281998a50fd765214901b20f99d0c5a86.xml",
+          "declared_sha256": "858037e97581ca1cd096ee95f84e09a281998a50fd765214901b20f99d0c5a86",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -11254,8 +11276,8 @@
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/cf3cfdb7c21bcf9d1acc37ead4de4248234087760c79896b213a61bca3e88f40.xml",
-          "declared_sha256": "cf3cfdb7c21bcf9d1acc37ead4de4248234087760c79896b213a61bca3e88f40",
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/45f849f012c3a8147556bea143b80641033eb0fcdecb1217b149abb05c39456f.xml",
+          "declared_sha256": "45f849f012c3a8147556bea143b80641033eb0fcdecb1217b149abb05c39456f",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -11278,8 +11300,8 @@
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/206a2523b19308099624d8066511952dde4902799dd92d7335f8cc88d9acd965.xml",
-          "declared_sha256": "206a2523b19308099624d8066511952dde4902799dd92d7335f8cc88d9acd965",
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/c0a62d876401676c39db065e67237e383befc26f02342b0e229a92d36d394843.xml",
+          "declared_sha256": "c0a62d876401676c39db065e67237e383befc26f02342b0e229a92d36d394843",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -11325,8 +11347,8 @@
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/82345fe0bb69310fc05bf0a225eb511b2f0e46d07a2f81c6a29982cc9935070c.xml",
-          "declared_sha256": "82345fe0bb69310fc05bf0a225eb511b2f0e46d07a2f81c6a29982cc9935070c",
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b2297e6619743ece8cec342a943c16775cbd5362820f96b22be20b772082bab4.xml",
+          "declared_sha256": "b2297e6619743ece8cec342a943c16775cbd5362820f96b22be20b772082bab4",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -11349,8 +11371,8 @@
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/36a5d5e4f9d2e99a2fe2d54c7926ee90c24c8fb2fe04332317cbc8a8cb2f5719.xml",
-          "declared_sha256": "36a5d5e4f9d2e99a2fe2d54c7926ee90c24c8fb2fe04332317cbc8a8cb2f5719",
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/a3b671a039e9788b7f9214b3212e0ea68122d44a060658faf9a8971e67b57e23.xml",
+          "declared_sha256": "a3b671a039e9788b7f9214b3212e0ea68122d44a060658faf9a8971e67b57e23",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -11396,8 +11418,8 @@
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b9d72916f55663096e9c18a8e13be31e70b4f50e947304ee49ea101b79adefe6.xml",
-          "declared_sha256": "b9d72916f55663096e9c18a8e13be31e70b4f50e947304ee49ea101b79adefe6",
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/9cc7bc40dc7d8c37fec42e43632f7e532bb020f82d949160ce630f9f4cf92bbe.xml",
+          "declared_sha256": "9cc7bc40dc7d8c37fec42e43632f7e532bb020f82d949160ce630f9f4cf92bbe",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -11420,8 +11442,8 @@
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4012c1f44833c3d18b44d75ce6699bab39887a3c8cb07f4c78e6c0363a00b64b.xml",
-          "declared_sha256": "4012c1f44833c3d18b44d75ce6699bab39887a3c8cb07f4c78e6c0363a00b64b",
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/cf87271e450017c9ec3bdeb9194ad95b403b27b83b8edd787815cec03f53cdf5.xml",
+          "declared_sha256": "cf87271e450017c9ec3bdeb9194ad95b403b27b83b8edd787815cec03f53cdf5",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -11467,8 +11489,8 @@
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/610b6cf54b1b570348c467264699f245fdb43b2b2057122b914ea7bde2721603.xml",
-          "declared_sha256": "610b6cf54b1b570348c467264699f245fdb43b2b2057122b914ea7bde2721603",
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/425c653864395cc039e1dcdcc66df438cb5080e26e661cce3928750ff6cbc881.xml",
+          "declared_sha256": "425c653864395cc039e1dcdcc66df438cb5080e26e661cce3928750ff6cbc881",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -11491,8 +11513,8 @@
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/2af293db05d094b73bd15cbb350bd99f50a277fd5dc160d82276c4280b32d76a.xml",
-          "declared_sha256": "2af293db05d094b73bd15cbb350bd99f50a277fd5dc160d82276c4280b32d76a",
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4d469c428a666db7a2d576e16896ef4d1ead727ba429d54d258a9281b0d4eaa7.xml",
+          "declared_sha256": "4d469c428a666db7a2d576e16896ef4d1ead727ba429d54d258a9281b0d4eaa7",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -11538,8 +11560,8 @@
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/0d8c1efb6802a2585b4ba4cbec841c4d29e8076c67d7b999166e09471c3d3984.xml",
-          "declared_sha256": "0d8c1efb6802a2585b4ba4cbec841c4d29e8076c67d7b999166e09471c3d3984",
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e17a1a97186b5cf1b1018490f53fb03cd3359b8988649e215bb9f62a109fb1ac.xml",
+          "declared_sha256": "e17a1a97186b5cf1b1018490f53fb03cd3359b8988649e215bb9f62a109fb1ac",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -11562,8 +11584,8 @@
           "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
         },
         {
-          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e54eadd78dcce1b0e664738ff1be4d4d38729f72ed96f1ba62e8035cdb7dc417.xml",
-          "declared_sha256": "e54eadd78dcce1b0e664738ff1be4d4d38729f72ed96f1ba62e8035cdb7dc417",
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/ef9e74ffe56c5fe75372794580caebb6848c870879191deb9ed6a40ef1645b05.xml",
+          "declared_sha256": "ef9e74ffe56c5fe75372794580caebb6848c870879191deb9ed6a40ef1645b05",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -14127,7 +14149,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-structure/FX-SCH-A-000195-success.xml",
-          "declared_sha256": "beed1d126714ffd3be5361f54dd9fbad695f75c208bb4e4fe2ab74ec2764d810",
+          "declared_sha256": "2ff1fd123d7a4736ecf75bd2ab5a3a9e7f172b03bed85c87571ffcff16f72124",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -16273,7 +16295,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-structure/FX-SCH-A-000451-success.xml",
-          "declared_sha256": "d7cf154d09bc51b92a7d14044746dc935c66acc69124062591c2369c0d3bac68",
+          "declared_sha256": "58d675ae83d9d587999468f85d842398d56da12d3f315bffc3eaaf3ac607aa41",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -16344,7 +16366,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-structure/FX-SCH-A-000452-success.xml",
-          "declared_sha256": "154e16b64ba5ea1bbc52f426c27bec4512822d3f732f03b7e97636926c03132b",
+          "declared_sha256": "3ff799d3d444b4546a9f4b968711cc840acb04b4fd205d62f7c7aa288560341e",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -16415,7 +16437,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-structure/FX-SCH-A-000453-success.xml",
-          "declared_sha256": "c96081cfc736530239e5d960c9514d84657aaee5a78f52168d802aca65b3c5d1",
+          "declared_sha256": "a178629297f6386c6b83c1b7a46245adf087ae31c98111148e68a4e7f5d91e37",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -16464,7 +16486,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-structure/FX-SCH-A-000455-success.xml",
-          "declared_sha256": "a9e2711bff9a6e7dd01201d57ce077d46c9fb52f4a2f58023c263a0870ce13d4",
+          "declared_sha256": "6008efc31699642f056c19d04b424e8a44fbff41e4feeb0a98767a8592060caa",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -16513,7 +16535,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/rule-structure/FX-SCH-A-000456-success.xml",
-          "declared_sha256": "f5d3a7c0f650fba8b94e070a03db81c3abd16c7bbee153f6d94ebea5e96f620b",
+          "declared_sha256": "dd2abcf37778c3c748bb8ed15e874a4ca8f82f0557f7541ff614cbdfe3608088",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -18245,7 +18267,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000506-success.xml",
-          "declared_sha256": "c96081cfc736530239e5d960c9514d84657aaee5a78f52168d802aca65b3c5d1",
+          "declared_sha256": "a178629297f6386c6b83c1b7a46245adf087ae31c98111148e68a4e7f5d91e37",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -18294,7 +18316,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000507-success.xml",
-          "declared_sha256": "a9e2711bff9a6e7dd01201d57ce077d46c9fb52f4a2f58023c263a0870ce13d4",
+          "declared_sha256": "6008efc31699642f056c19d04b424e8a44fbff41e4feeb0a98767a8592060caa",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -18441,7 +18463,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000510-success.xml",
-          "declared_sha256": "a373f1631be28efc72acab320571801e54e65ff06ac630dbf285549ad9817c3a",
+          "declared_sha256": "cdb7eb265fb4560d1d70067a18508307eecf4f5b9522e768572ecd59469edda1",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -18931,7 +18953,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000520-success.xml",
-          "declared_sha256": "e24050d32f9eccea6a9f161846bbda0f2affc67a725a2c6ae0c7aa1a8f92846a",
+          "declared_sha256": "a61d9dab5fbc9587108a8ce36b9b1f90dc370d027013ed613f7e3a80885d3b2e",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -19078,7 +19100,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000523-success.xml",
-          "declared_sha256": "ceb683a8229d8cc18cc0c03e030f0431e0fc050f449864f03bb815d466106611",
+          "declared_sha256": "dee3023ca418726135914c1e49713d642f185dac12e793ed70ddf9842c4599a4",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,

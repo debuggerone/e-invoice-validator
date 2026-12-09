@@ -63,7 +63,7 @@ public sealed class QpdfHybridWriter : IHybridPdfWriter
             var initialCatalog = initialObjects["obj:" + initialCatalogRef]?["value"]?.AsObject() ?? throw new InvalidDataException("Invalid template catalog.");
             if (initialCatalog.ContainsKey("/Perms")) throw new InvalidDataException("Associated-file or certified templates are not supported.");
             // qpdf refuses an existing attachment with this key; no attachment is silently replaced.
-            qpdf.Run([source, "--add-attachment", xml, "--key=" + invoiceName, "--filename=" + invoiceName, "--mimetype=text/xml", "--", intermediate], 100_000, HybridPdfProcess.Remaining(clock, timeout));
+            qpdf.Run([source, "--add-attachment", xml, "--key=" + invoiceName, "--filename=" + invoiceName, "--mimetype=text/xml", "--", "--newline-before-endstream", intermediate], 100_000, HybridPdfProcess.Remaining(clock, timeout));
             if (new FileInfo(intermediate).Length > limits.MaxPdfBytes) throw new InvalidDataException("Intermediate PDF exceeds the configured limit.");
             var json = qpdf.Run(["--json", "--json-key=attachments", "--json-key=encrypt", "--json-key=qpdf", intermediate], 8_000_000, HybridPdfProcess.Remaining(clock, timeout));
             var document = JsonNode.Parse(json) ?? throw new InvalidDataException("Missing qpdf object index.");
@@ -119,7 +119,7 @@ public sealed class QpdfHybridWriter : IHybridPdfWriter
             var updates = new JsonObject { ["obj:" + catalogReference] = catalogEntry, ["obj:" + fileSpec] = fileEntry, ["obj:" + metadataReference] = metadataEntry };
             var update = new JsonObject { ["qpdf"] = new JsonArray(qpdfData[0]!.DeepClone(), updates) };
             WritePrivate(patch, System.Text.Encoding.UTF8.GetBytes(update.ToJsonString()));
-            qpdf.Run([intermediate, output, "--update-from-json=" + patch], 100_000, HybridPdfProcess.Remaining(clock, timeout));
+            qpdf.Run([intermediate, output, "--newline-before-endstream", "--update-from-json=" + patch], 100_000, HybridPdfProcess.Remaining(clock, timeout));
             var outputInfo = new FileInfo(output);
             if (!outputInfo.Exists || outputInfo.Length > limits.MaxPdfBytes) throw new InvalidDataException("Generated PDF exceeds configured limit or is missing.");
             return File.ReadAllBytes(output);

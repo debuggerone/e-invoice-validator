@@ -50,7 +50,7 @@ def make_case(seed, syntax, category, number, outcome):
             tax.insert(list(tax).index(tax.find(RAM+'BasisAmount')), ET.Element(RAM+'ExemptionReason'))
             tax.find(RAM+'ExemptionReason').text = 'Example exemption reason'
         if outcome == 'error':
-            if number == '01': settlement.remove(tax)
+            if number == '01': tax.find(RAM+'CategoryCode').text = 'E' if category != 'E' else 'Z'
             elif number == '05': line_tax.find(RAM+'RateApplicablePercent').text = '5'
             elif number == '08': tax.find(RAM+'BasisAmount').text = '102.00'
             elif number == '09': tax.find(RAM+'CalculatedAmount').text = '1.00'

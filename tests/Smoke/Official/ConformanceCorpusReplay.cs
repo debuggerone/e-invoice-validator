@@ -53,8 +53,16 @@ internal static class ConformanceCorpusReplay
    foreach(var rule in profile.GetProperty("rules").EnumerateArray())
    {
     var id=rule.GetProperty("id").GetString();var status=rule.GetProperty("status").GetString();
+    if(status=="unreachable_by_schema" && label is ("zugferd-basic" or "zugferd-comfort") && id is ("BR-AF-08" or "BR-AG-08"))
+    {
+     using var proofFile=JsonDocument.Parse(File.ReadAllText(Path.Combine("docs","validation","inventories","zugferd-af-ag-08-xsd-exclusions.json")));
+     var proofs=proofFile.RootElement.GetProperty("cases").EnumerateArray().Where(p=>p.GetProperty("profile").GetString()==label && p.GetProperty("rule").GetString()==id).ToArray();
+     using var package=JsonDocument.Parse(File.ReadAllText(Path.Combine(packageRoot,"manifest.json")));
+     bool verified=proofs.Length==1 && ZugferdCases.EmptyFerdTaxRatePath(package.RootElement,Path.GetFullPath(packageRoot),proofs[0],id!);
+     if(!verified)failures++;results.Add(new {profile=label,rule=id,status,matched=verified?(bool?)null:false,sourceProofVerified=verified});continue;
+    }
     if(status is "not_applicable_to_syntax" or "not_applicable_to_profile" or "unreachable_as_source_failure" or "unreachable_by_schema") { results.Add(new {profile=label,rule=id,status,matched=(bool?)null});continue; }
-    bool positive=false,negative=false;object? reusedPositive=null;object? partialNegative=null;
+    bool positive=false,negative=false;object? reusedPositive=null;object? partialNegative=null;object? constrainedPositive=null;object? cvdPositive=null;object? cvdNegative=null;
     var positiveProcesses=new HashSet<string?>(StringComparer.Ordinal);
     var observed = new List<object>();
     foreach(var field in new[]{"positive","negative"}) foreach(var item in rule.GetProperty(field).EnumerateArray())
@@ -123,23 +131,44 @@ internal static class ConformanceCorpusReplay
      }
      if (!actual.Complete || detectedIdentity is null || detectedIdentity.Syntax!=expectedSyntax || detectedIdentity.SpecificationId!=identity)continue;
      var findings=actual.Issues.Where(i=>i.Stage=="schematron" && i.Rule==id).ToArray();
-     if(field=="positive" && actual.IsValid && findings.Length==0)positive=true;
+     bool cvdClassification=id=="BR-CL-13" && label is not null && label.Contains("-cvd-",StringComparison.Ordinal) && version=="2026-08-31";
+     if(cvdClassification && field=="positive" && actual.IsValid && !positive)
+     {
+      cvdPositive=CvdClassificationEvidence.Observe(File.ReadAllBytes(Path.Combine(corpusRoot,"xml",parts[1])),expectedHash,detectedIdentity,actual,false);
+      if(cvdPositive is not null)positive=true;
+     }
+     if(field=="positive" && actual.IsValid && findings.Length==0 && !cvdClassification)positive=true;
+     if(field=="positive" && !positive && id=="PEPPOL-COMMON-R046" && version=="3.0.22" && findings.Length==0)
+     {
+      try { constrainedPositive=PeppolR046ConflictProof.Observe(File.ReadAllBytes(Path.Combine(corpusRoot,"xml",parts[1])),expectedHash,detectedIdentity,actual,positiveTrace);positive=constrainedPositive is not null; }
+      catch(Exception e) when(e is not (OutOfMemoryException or OperationCanceledException or StackOverflowException)) { observed.Add(new {field,sha256=expectedHash,conflictProofError=e.GetType().FullName,detail=e.Message}); }
+     }
      if(field=="negative")
      {
       var severity=item.TryGetProperty("severity",out var sev) && sev.ValueKind==JsonValueKind.String ? sev.GetString() : null;
-      if(severity is not null && findings.Any(i=>i.Severity==severity))negative=true;
+      if(cvdClassification)
+      {
+       if(item.TryGetProperty("kind",out var kind) && kind.GetString()=="cvd-separated-classification-negative")
+       {
+        cvdNegative=CvdClassificationEvidence.Observe(File.ReadAllBytes(Path.Combine(corpusRoot,"xml",parts[1])),expectedHash,detectedIdentity,actual,true);
+        if(cvdNegative is not null)negative=true;
+       }
+      }
+      else if(severity is not null && findings.Any(i=>i.Severity==severity))negative=true;
      }
     }
-    if(!positive && id is not null && positiveProcesses.Count==1)
+    if(!positive && id is not null && positiveProcesses.Count>0 &&
+       !(id=="BR-CL-13" && label is not null && label.Contains("-cvd-",StringComparison.Ordinal) && version=="2026-08-31"))
      foreach(var candidate in reusable)
      {
-      if(!positiveProcesses.Contains(candidate.Value.Identity.ProcessId))continue;
+      if(!positiveProcesses.All(process=>positiveTrace.SameBinding(
+           new ProfileIdentity(expectedProfileSyntax,identity!,process),candidate.Value.Identity)))continue;
       if(candidate.Value.Result.Issues.Any(i=>i.Rule==id))continue;
       reusedPositive=positiveTrace.Find(candidate.Value.Bytes,candidate.Key,candidate.Value.Identity,id);
       if(reusedPositive is not null){positive=true;break;}
      }
     var matched=positive && negative;if(!matched)failures++;
-    results.Add(new {profile=label,rule=id,status,positiveWithoutDiagnostic=positive,negativeDiagnostic=negative,matched,reusedPositive,partialNegative,observations=observed});
+    results.Add(new {profile=label,rule=id,status,positiveWithoutDiagnostic=positive && constrainedPositive is null && cvdPositive is null,negativeDiagnostic=negative,matched,reusedPositive,partialNegative,constrainedPositive,cvdPositive,cvdNegative,observations=observed});
    }
   }
   var report=Environment.GetEnvironmentVariable("RULE_CORPUS_REPLAY_REPORT");

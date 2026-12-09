@@ -42,11 +42,11 @@ dotnet add package EInvoice.Validation --version "$version" --no-restore
 dotnet restore --source ./var/nuget-feed --source https://api.nuget.org/v3/index.json
 ```
 
-For the higher-level invoice SDK in the next example, download all five packages from the same release into that feed and reference `EInvoice.SDK`. Each release links its validation run and provides the package checksums. [GitHub Releases](https://github.com/debuggerone/e-invoice-validator/releases)
+For the higher-level invoice SDK, download all five packages from the same release into that feed and reference `EInvoice.SDK`. Each release links its validation run and provides the package checksums. [GitHub Releases](https://github.com/debuggerone/e-invoice-validator/releases)
 
 | Package | Purpose |
 | --- | --- |
-| `EInvoice.Validation` | Standalone XML Schema and Schematron validation engine; depends on SaxonCS-HE. |
+| `EInvoice.Validation` | Standalone XML Schema and Schematron validation engine; depends on SaxonCS-HE, which transitively brings ASP.NET Core libraries (no web application or server is required). |
 | `EInvoice.SDK` | Invoice SDK, profile selection, models and conversion; depends on the validation and Peppol packages. |
 | `Peppol.Core` | Shared Peppol types. |
 | `Peppol.Discovery` | Peppol service and participant discovery. |
@@ -56,14 +56,15 @@ Install and configure trusted rule assets separately; a NuGet package alone does
 
 ## Use it in C#
 
-Load the trusted package once and reuse the SDK instance across invoices. The version below selects the same KoSIT configuration as the CLI example.
+With just `EInvoice.Validation`, load the prepared rules once and reuse the validator across invoices. The registry selects the rules for the document's syntax, profile, process and requested version.
 
 ```csharp
-using EInvoice.SDK;
+using EInvoice.Validation;
 
-var sdk = EInvoiceSdk.FromRulePackage(
+var rules = PortableRulePackage.Load(
     "var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31");
-var result = sdk.Validate(File.ReadAllBytes("invoice.xml"), "2026-08-31");
+var validator = new Validator(SaxonSchematron.ForVerifiedBatch());
+var result = rules.Validate(File.ReadAllBytes("invoice.xml"), "2026-08-31", validator);
 
 foreach (var issue in result.Issues)
     Console.WriteLine($"{issue.Severity} {issue.Rule ?? issue.Stage}  {issue.Message}");

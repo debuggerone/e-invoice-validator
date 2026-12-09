@@ -12,7 +12,7 @@ internal sealed class PositiveRuleTrace
     private static readonly XNamespace Svrl="http://purl.oclc.org/dsdl/svrl";
     private static readonly XNamespace SchXslt="https://doi.org/10.5281/zenodo.1495494";
     private sealed record Step(string Path,string Hash,Dictionary<string,string> Assets,Dictionary<string,(string Pattern,string Context)> Rules);
-    private sealed record Binding(string? Process,List<Step> Steps);
+    private sealed record Binding(string? Process,bool IgnoreProcess,List<Step> Steps);
     private readonly Dictionary<(InvoiceSyntax,string),List<Binding>> profiles=new();
     private readonly SaxonSchematron engine=SaxonSchematron.ForVerifiedBatch();
     private readonly Dictionary<(string,string),HashSet<(string Pattern,string Context)>> traces=new();
@@ -23,6 +23,7 @@ internal sealed class PositiveRuleTrace
         string root=Path.GetFullPath(packageRoot);
         using var manifest=JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"manifest.json")));
         var assets=manifest.RootElement.GetProperty("artifacts");
+        string? standard=manifest.RootElement.GetProperty("standard").GetString();
         foreach(var profile in manifest.RootElement.GetProperty("profiles").EnumerateObject())
         {
             var steps=new List<Step>();
@@ -117,18 +118,15 @@ internal sealed class PositiveRuleTrace
             foreach(var identity in profile.Value.GetProperty("documentIdentifiers").EnumerateArray())
             {
                 var key=(syntax,identity.GetString()!);if(!profiles.TryGetValue(key,out var list))profiles[key]=list=[];
-                foreach(var process in processes)list.Add(new Binding(process,steps));
+                foreach(var process in processes)list.Add(new Binding(process,process is null && standard is ("zugferd" or "xrechnung" or "en16931"),steps));
             }
         }
     }
 
     internal object? Find(byte[] xml,string hash,ProfileIdentity identity,string rule)
     {
-        if(!profiles.TryGetValue((identity.Syntax,identity.SpecificationId),out var bindings))return null;
-        var matches=bindings.Where(x=>x.Process==identity.ProcessId).ToArray();
-        if(matches.Length==0)matches=bindings.Where(x=>x.Process is null).ToArray();
-        if(matches.Length!=1)return null;
-        var binding=matches[0];
+        var binding=Resolve(identity);
+        if(binding is null)return null;
         var options=binding.Steps.Where(x=>x.Rules.ContainsKey(rule)).ToArray();
         if(options.Length!=1)return null;
         var step=options[0];var expected=step.Rules[rule];var key=(step.Hash,hash);
@@ -155,5 +153,22 @@ internal sealed class PositiveRuleTrace
         }
         if(!fired.Contains(expected))return null;
         return new {documentSha256=hash,stylesheetSha256=step.Hash,activePattern=expected.Pattern,firedRuleContext=expected.Context};
+    }
+
+    // Process-independent registrations deliberately accept different process
+    // identifiers, but both identities must resolve to the very same binding.
+    internal bool SameBinding(ProfileIdentity expected,ProfileIdentity candidate)
+    {
+        if(expected.Syntax!=candidate.Syntax || expected.SpecificationId!=candidate.SpecificationId)return false;
+        var left=Resolve(expected);var right=Resolve(candidate);
+        return left is not null && ReferenceEquals(left,right);
+    }
+
+    private Binding? Resolve(ProfileIdentity identity)
+    {
+        if(!profiles.TryGetValue((identity.Syntax,identity.SpecificationId),out var bindings))return null;
+        var matches=bindings.Where(x=>x.Process==identity.ProcessId).ToArray();
+        if(matches.Length==0)matches=bindings.Where(x=>x.Process is null && x.IgnoreProcess).ToArray();
+        return matches.Length==1 ? matches[0] : null;
     }
 }

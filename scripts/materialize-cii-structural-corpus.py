@@ -319,14 +319,20 @@ def main():
      positive=copy.deepcopy(seed);matches=locate(positive)
      if not matches:
       if wild:
-       name={'ReferencedDocument':'AdditionalReferencedDocument','TradeTax':'ApplicableTradeTax'}.get(wild.group(1))
+       name={'ReferencedDocument':'InvoiceReferencedDocument','TradeTax':'ApplicableTradeTax'}.get(wild.group(1))
        if not name:raise ValueError('wildcard context has no supported synthetic anchor')
        if wild.group(1)=='ReferencedDocument':
-        route=('{'+NS['rsm']+'}SupplyChainTradeTransaction','{'+NS['ram']+'}ApplicableHeaderTradeAgreement','{'+NS['ram']+'}AdditionalReferencedDocument')
+        route=('{'+NS['rsm']+'}SupplyChainTradeTransaction','{'+NS['ram']+'}ApplicableHeaderTradeSettlement','{'+NS['ram']+'}InvoiceReferencedDocument')
        else:route=model.route(('{'+NS['ram']+'}'+name,))
       else:route=model.route(context) if descendant else (context[1:] if context and context[0]==positive.tag else context)
       model.ensure(positive,route);matches=locate(positive)
      if not matches:raise ValueError('context could not be activated in synthetic seed')
+     if wild and wild.group(1)=='ReferencedDocument':
+      # The generic wildcard is shadowed on header AdditionalReferencedDocument
+      # by a higher-priority template. An invoice reference is not shadowed.
+      for ref in matches:
+       if ref.tag.endswith('}InvoiceReferencedDocument') and ref.find('{'+NS['ram']+'}IssuerAssignedID') is None:
+        ref_type=model.type_for(positive,ref);child,_=model.insert(ref,ref_type,'{'+NS['ram']+'}IssuerAssignedID');child.text='REFERENCE-1'
      if any(n.findall('./'+'/'.join(target)) for n in matches):raise ValueError('prohibited target already occurs in a positive context')
      active=matches[0];active_type=model.type_for(positive,active);negative=copy.deepcopy(positive);negative_matches=locate(negative);node=negative_matches[0];typ=active_type
      for tag in target:

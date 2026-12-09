@@ -1,0 +1,429 @@
+{
+  "run": "48259993065",
+  "job": "zugferd / verify",
+  "cases": [
+    {
+      "profile": "zugferd-basic-wl",
+      "fixture": "rule-presence/BR-13-error.xml",
+      "sha256": "e7cc8def2847886c33e11bef569bbc33ca79a9e382a573fc192e80fc83fd88ff",
+      "rule": "BR-13",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-basic-wl",
+      "fixture": "rule-presence/BR-14-error.xml",
+      "sha256": "d86db199b7a8e51b057caef2f44645af3ccbf6f7ec1b2801975ffd26442ce892",
+      "rule": "BR-14",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-basic-wl",
+      "fixture": "rule-presence/BR-15-error.xml",
+      "sha256": "c51ed00e59b2af0af144a1a0c0710d771db3526f362a820662fbdb728784299a",
+      "rule": "BR-15",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-basic-wl",
+      "fixture": "rule-complex/BR-CO-03-summary-error.xml",
+      "sha256": "c72acce9a0be19363ba12333c7cab3c08e5a4a76daabce47fb9eef30cade7450",
+      "rule": "BR-CO-03",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-basic-wl",
+      "fixture": "rule-complex/BR-CO-18-summary-error.xml",
+      "sha256": "9477ffa12564acffea7a71898511f3ceb20ee704875d81eb6b8d7ae6ebc3ac0b",
+      "rule": "BR-CO-18",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-basic-wl",
+      "fixture": "rule-complex/BR-DEC-17-summary-error.xml",
+      "sha256": "5d756eb1bc761ac84346747247c404b3c9e317c935e035b59f029e92978d3dab",
+      "rule": "BR-DEC-17",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-basic-wl",
+      "fixture": "rule-complex/BR-IC-12-active-error.xml",
+      "sha256": "ed121f00bfd3bcf598e3c44a5bbf0f16033d38c1fa0b487980cd2e7223e0d1bc",
+      "rule": "BR-IC-12",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-basic",
+      "fixture": "rule-complex/BR-AE-01-category-error.xml",
+      "sha256": "bef9404729a5c41afe450c6fa7723a159489077c6059019346436b8d17e6f8be",
+      "rule": "BR-AE-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-basic",
+      "fixture": "rule-complex/BR-E-01-category-error.xml",
+      "sha256": "d26bcc5a4aeb30951994052e2a9df8805e13bfcfd45d09b7385908366a05cf2d",
+      "rule": "BR-E-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-basic",
+      "fixture": "rule-complex/BR-Z-01-category-error.xml",
+      "sha256": "0d0922ae9f0b6a7b62c3193a3f26622c44c9599ac1d9dda5474d849e04c53625",
+      "rule": "BR-Z-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-basic",
+      "fixture": "rule-complex/BR-CO-04-active-business-error.xml",
+      "sha256": "f7f2505f4010ae4f8718c5dabf3f5ea675a52f60a111dcf9193adc49eaa3bd52",
+      "rule": "BR-CO-04",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-basic",
+      "fixture": "rule-complex/BR-CO-18-active-business-error.xml",
+      "sha256": "2731afcac25344e973e5124dd10bdb8d44643e3ded0fe41ade2086607c945f4d",
+      "rule": "BR-CO-18",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-basic",
+      "fixture": "rule-complex/BR-S-01-active-error.xml",
+      "sha256": "2731afcac25344e973e5124dd10bdb8d44643e3ded0fe41ade2086607c945f4d",
+      "rule": "BR-S-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-basic",
+      "fixture": "rule-complex/BR-AE-01-active-error.xml",
+      "sha256": "6b4e3d037c95dff2131104a13d654418a82cf66b42c5ada2dda683c60e19b33e",
+      "rule": "BR-AE-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-basic",
+      "fixture": "rule-complex/BR-E-01-active-error.xml",
+      "sha256": "d26bcc5a4aeb30951994052e2a9df8805e13bfcfd45d09b7385908366a05cf2d",
+      "rule": "BR-E-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-basic",
+      "fixture": "rule-complex/BR-Z-01-active-error.xml",
+      "sha256": "0d0922ae9f0b6a7b62c3193a3f26622c44c9599ac1d9dda5474d849e04c53625",
+      "rule": "BR-Z-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-basic",
+      "fixture": "rule-complex/BR-G-01-active-error.xml",
+      "sha256": "4475a5c020b54eb0964cc65c2f1d9cfeb97439fe462809bba5f89334ef516ef5",
+      "rule": "BR-G-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-basic",
+      "fixture": "rule-complex/BR-IC-01-active-error.xml",
+      "sha256": "65bbdaad3046f5ad45d6692e9b057122816de67327837e287e1eaa8b1b141682",
+      "rule": "BR-IC-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-basic",
+      "fixture": "rule-complex/BR-IC-12-active-error.xml",
+      "sha256": "de4465c59bfc4573520a32371d2d25d9f71368173aa491581d06f06202dab856",
+      "rule": "BR-IC-12",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-basic",
+      "fixture": "rule-complex/BR-AF-01-active-error.xml",
+      "sha256": "98a859bd0967daa2746c71507c1fdc379dd96d546dcab4e0a395adddc672cf91",
+      "rule": "BR-AF-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-basic",
+      "fixture": "rule-complex/BR-AG-01-active-error.xml",
+      "sha256": "783ac7d1464d793e0b01f3c6f9e2f96ef56771d12d409cd66d7e91f0f3e25a35",
+      "rule": "BR-AG-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-comfort",
+      "fixture": "rule-complex/BR-AE-01-category-error.xml",
+      "sha256": "3bff273eee6831f1bc3a6778df70b69de9b4f1fe30490ea28fe0abd39d92479f",
+      "rule": "BR-AE-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-comfort",
+      "fixture": "rule-complex/BR-E-01-category-error.xml",
+      "sha256": "81d3613646bcdbb47d6565cd6be1e8ba951330b403c75152a16c2e2021be5a46",
+      "rule": "BR-E-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-comfort",
+      "fixture": "rule-complex/BR-Z-01-category-error.xml",
+      "sha256": "ad5472ad0ceaaa3facf84f6cc800e5051fbc7b3c8748e4db4a33c36f07269ac5",
+      "rule": "BR-Z-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-comfort",
+      "fixture": "rule-complex/BR-CO-04-active-business-error.xml",
+      "sha256": "76edfaeaf17d3892cbe5426460c16d97eaf231d51601aaf659a63dc88dbb5e70",
+      "rule": "BR-CO-04",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-comfort",
+      "fixture": "rule-complex/BR-CO-18-active-business-error.xml",
+      "sha256": "40f5055314dad16c131d0fcae254bfb8a8df23b57e6251698d5d9e4269d6074a",
+      "rule": "BR-CO-18",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-comfort",
+      "fixture": "rule-complex/BR-S-01-active-error.xml",
+      "sha256": "40f5055314dad16c131d0fcae254bfb8a8df23b57e6251698d5d9e4269d6074a",
+      "rule": "BR-S-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-comfort",
+      "fixture": "rule-complex/BR-AE-01-active-error.xml",
+      "sha256": "7e9f6e0af8456871f682ac6e9c84288342f2ebb25e1f099d5e231ae2fe2377e5",
+      "rule": "BR-AE-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-comfort",
+      "fixture": "rule-complex/BR-E-01-active-error.xml",
+      "sha256": "81d3613646bcdbb47d6565cd6be1e8ba951330b403c75152a16c2e2021be5a46",
+      "rule": "BR-E-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-comfort",
+      "fixture": "rule-complex/BR-Z-01-active-error.xml",
+      "sha256": "ad5472ad0ceaaa3facf84f6cc800e5051fbc7b3c8748e4db4a33c36f07269ac5",
+      "rule": "BR-Z-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-comfort",
+      "fixture": "rule-complex/BR-G-01-active-error.xml",
+      "sha256": "256686b9b3189d437557aa23ae9e6732e4eba0b3decd300b1bb5593765962a2e",
+      "rule": "BR-G-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-comfort",
+      "fixture": "rule-complex/BR-IC-01-active-error.xml",
+      "sha256": "205bf7c314293aa40f49d0a5d5cb7d148854eea62046f57639087129b13a58b4",
+      "rule": "BR-IC-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-comfort",
+      "fixture": "rule-complex/BR-IC-12-active-error.xml",
+      "sha256": "ce5eb9fcd9dbf7c7e72e68cac7ec6a764aca80ae00f6ec3fe21c24b9c766a691",
+      "rule": "BR-IC-12",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-comfort",
+      "fixture": "rule-complex/BR-AF-01-active-error.xml",
+      "sha256": "949e03ae32f54bfd52d2c5b33a4397683737ce1eb319745cc0aa256084c79401",
+      "rule": "BR-AF-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-comfort",
+      "fixture": "rule-complex/BR-AG-01-active-error.xml",
+      "sha256": "aacd0645df7c1db56c316379a4a5d47f3de6ae1d1f311b6f4c38d4e17831f181",
+      "rule": "BR-AG-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-extended",
+      "fixture": "rule-complex/BR-CO-18-active-business-error.xml",
+      "sha256": "8e8ad9808647c0b020713138c3a223455ddfddaa4e7dd544aefdb3e8e98082ad",
+      "rule": "BR-CO-18",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-extended",
+      "fixture": "rule-complex/BR-FXEXT-S-01-active-error.xml",
+      "sha256": "8e8ad9808647c0b020713138c3a223455ddfddaa4e7dd544aefdb3e8e98082ad",
+      "rule": "BR-FXEXT-S-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-extended",
+      "fixture": "rule-complex/BR-FXEXT-AE-01-active-error.xml",
+      "sha256": "699b70b93f2086229bc624bc6b285f69084dbf33ab9d67dd816853228c8cba71",
+      "rule": "BR-FXEXT-AE-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-extended",
+      "fixture": "rule-complex/BR-FXEXT-E-01-active-error.xml",
+      "sha256": "701ea611e032701b10bde0b58068e3a1525738be95cf238bd76157d15bf7610a",
+      "rule": "BR-FXEXT-E-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-extended",
+      "fixture": "rule-complex/BR-FXEXT-Z-01-active-error.xml",
+      "sha256": "cf525fff45e12d83a36f1e156bc70c276122f5bf0887735934252d27dffd4335",
+      "rule": "BR-FXEXT-Z-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-extended",
+      "fixture": "rule-complex/BR-FXEXT-G-01-active-error.xml",
+      "sha256": "ba76738056fad2907fca67d77077c1d870e7c74ab36585fd23c559f37bdc47c3",
+      "rule": "BR-FXEXT-G-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-extended",
+      "fixture": "rule-complex/BR-FXEXT-IC-01-active-error.xml",
+      "sha256": "2be2183cd0b3a1ab8d89ee3ffad156b4366a40673597d49ea3126bbc319c056f",
+      "rule": "BR-FXEXT-IC-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-extended",
+      "fixture": "rule-complex/BR-IC-12-active-error.xml",
+      "sha256": "2b9c02511f6182065897dd943cd3b1193640dc85649f84d3480145e97a6ccd13",
+      "rule": "BR-IC-12",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-extended",
+      "fixture": "rule-complex/BR-FXEXT-AF-01-active-error.xml",
+      "sha256": "4a8e5732c0c5b05e8d821c14281fc05b6bee659f70f32337ca46976656adc338",
+      "rule": "BR-FXEXT-AF-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-extended",
+      "fixture": "rule-complex/BR-FXEXT-AG-01-active-error.xml",
+      "sha256": "fcf163c59d6013cfcc22bcc5fa37f4c4e029d3af217c8c877e607859502a5e6a",
+      "rule": "BR-FXEXT-AG-01",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-extended",
+      "fixture": "rule-complex/BR-FXEXT-03-active-business-error.xml",
+      "sha256": "61c015c29bbb89ec72d1de2ce96b59637000e2aaf4f6fd19457992518ffec2ba",
+      "rule": "BR-FXEXT-03",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    },
+    {
+      "profile": "zugferd-extended",
+      "fixture": "rule-complex/BR-FXEXT-BR-26-active-business-error.xml",
+      "sha256": "b8e23f954c63110519c65b68b22fbc68b870633fe02bfdb9ed36a80571328a1e",
+      "rule": "BR-FXEXT-BR-26",
+      "severity": "error",
+      "observedStage": "xsd",
+      "reason": "The pinned profile XSD rejected this exact rule-targeted input before Schematron; the original target assertion must still emit its expected SVRL finding."
+    }
+  ]
+}

@@ -32,12 +32,12 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "05e08e181930bafd75c4448097a6414452f8c0e96bb5470302cbce93f217b248",
           "positive": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/eebadbbefe0963cc31e8adfad55c2c9b09c6764e000328a745bcb9450aa9f53d.xml",
-            "sha256": "eebadbbefe0963cc31e8adfad55c2c9b09c6764e000328a745bcb9450aa9f53d"
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6.xml",
+            "sha256": "887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/b0b09463351614bf4b089a1bfd56407598121036ae43c28164daf585192855d5.xml",
-            "sha256": "b0b09463351614bf4b089a1bfd56407598121036ae43c28164daf585192855d5",
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/d9d148ace8bfebb1ebedc485a45d028ebc56c410be413f13baefe65534e76cf3.xml",
+            "sha256": "d9d148ace8bfebb1ebedc485a45d028ebc56c410be413f13baefe65534e76cf3",
             "severity": "error"
           },
           "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
@@ -50,12 +50,12 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "86b438c8d9eb0da475763e9b72eb815392a54a67ef2f7efcc28d10fe048d3f91",
           "positive": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/85fca427ae4a9c741a26b8f93e5cae98ff98750fcd32201da0a72ddda413a599.xml",
-            "sha256": "85fca427ae4a9c741a26b8f93e5cae98ff98750fcd32201da0a72ddda413a599"
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6.xml",
+            "sha256": "887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/e12031e2e9d458fb13691123b9ed643a3edc10679bb6e106478d4aab6cd194a3.xml",
-            "sha256": "e12031e2e9d458fb13691123b9ed643a3edc10679bb6e106478d4aab6cd194a3",
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/3883cea9dc184783b3d094457c62f58115e145175a0695e0ec2482cecd8cd763.xml",
+            "sha256": "3883cea9dc184783b3d094457c62f58115e145175a0695e0ec2482cecd8cd763",
             "severity": "error"
           },
           "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
@@ -68,12 +68,12 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "68043f9e9eb821fdca7210429d736d9cf58b6c45ef805a4699115b7683946215",
           "positive": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/44de5710fd2cf752e7e6952c5e4a3cb28ac2cb980b1ad8cb5aa00b44ad1c1a11.xml",
-            "sha256": "44de5710fd2cf752e7e6952c5e4a3cb28ac2cb980b1ad8cb5aa00b44ad1c1a11"
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6.xml",
+            "sha256": "887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/eca0a455989945b6c554e74bba38607696714fd723e59de9d1740e237816900a.xml",
-            "sha256": "eca0a455989945b6c554e74bba38607696714fd723e59de9d1740e237816900a",
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/b93437f548fc53db04bde0f09cd0645d6a18f7ff4a204a07d57d7ab097a839bf.xml",
+            "sha256": "b93437f548fc53db04bde0f09cd0645d6a18f7ff4a204a07d57d7ab097a839bf",
             "severity": "error"
           },
           "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
@@ -86,12 +86,12 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "a1e9f4ddcd43ce46e77523103452a97a527af5a4c368e9a7dcb144c28d396815",
           "positive": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/2f599ab1375ea47a92797631232b326b574faabcef25be3532c51c9450ec649a.xml",
-            "sha256": "2f599ab1375ea47a92797631232b326b574faabcef25be3532c51c9450ec649a"
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6.xml",
+            "sha256": "887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/da1d920a502257b84f88f06b2172cc1acca3721ffaf23484a745b2ca56cabda8.xml",
-            "sha256": "da1d920a502257b84f88f06b2172cc1acca3721ffaf23484a745b2ca56cabda8",
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/6ea2bf0ee740800a54ee03481943629aba12104f653de01711d99e69f99d0d19.xml",
+            "sha256": "6ea2bf0ee740800a54ee03481943629aba12104f653de01711d99e69f99d0d19",
             "severity": "error"
           },
           "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
@@ -104,12 +104,12 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "3cdc138fee79b67495df640975644a55e74918e9da8d6fe6dccb202e27b9b51b",
           "positive": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/3c423fad10183fd47fcd1e911f8e329ae78e581068d4707ce4c8807e675003dc.xml",
-            "sha256": "3c423fad10183fd47fcd1e911f8e329ae78e581068d4707ce4c8807e675003dc"
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6.xml",
+            "sha256": "887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/aeb102b672bdd6afbce9d74533593b07b4790a8a7f21af312dabb82b7e0c6633.xml",
-            "sha256": "aeb102b672bdd6afbce9d74533593b07b4790a8a7f21af312dabb82b7e0c6633",
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/e03055f48f3f9b1c569224efea6b404070fc583b2beba44582ffffee54c56d1e.xml",
+            "sha256": "e03055f48f3f9b1c569224efea6b404070fc583b2beba44582ffffee54c56d1e",
             "severity": "error"
           },
           "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
@@ -122,12 +122,12 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "9ddd4e969f9a443ecaae3eab8064d9751f1bb8e53a1692a2c1b35691263c962c",
           "positive": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/d279f68cb527410d122ed9bc27422e7fdd6903afb5f2b0c1105f3aaf5312dc8e.xml",
-            "sha256": "d279f68cb527410d122ed9bc27422e7fdd6903afb5f2b0c1105f3aaf5312dc8e"
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/60fe9fe41b803a423ddb3486cc7a69fd20b8a2137b5d3a884145c940d79afa6a.xml",
+            "sha256": "60fe9fe41b803a423ddb3486cc7a69fd20b8a2137b5d3a884145c940d79afa6a"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/29864676d6d4cc395d1d9271f20f104760288d0daab165e1a7e44be0ad7f2495.xml",
-            "sha256": "29864676d6d4cc395d1d9271f20f104760288d0daab165e1a7e44be0ad7f2495",
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/0c22a95b31279a4afc4eafd2f54288731a20bba119170ddb87c39abbf27bc5f7.xml",
+            "sha256": "0c22a95b31279a4afc4eafd2f54288731a20bba119170ddb87c39abbf27bc5f7",
             "severity": "error"
           },
           "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
@@ -363,12 +363,12 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "05e08e181930bafd75c4448097a6414452f8c0e96bb5470302cbce93f217b248",
           "positive": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/9afbe356bb92149edaeceb0a360f9edb7b35f49f6be2b6a41c9a172f857d3a0a.xml",
-            "sha256": "9afbe356bb92149edaeceb0a360f9edb7b35f49f6be2b6a41c9a172f857d3a0a"
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f.xml",
+            "sha256": "67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/8f19178857203b958c8b952d841ff7833fe06a1d313243dbfab8995cc8325d12.xml",
-            "sha256": "8f19178857203b958c8b952d841ff7833fe06a1d313243dbfab8995cc8325d12",
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/7208f52b35217f509787d87334067435b9d8381d3fac9bccc553a0a889f8aace.xml",
+            "sha256": "7208f52b35217f509787d87334067435b9d8381d3fac9bccc553a0a889f8aace",
             "severity": "error"
           },
           "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
@@ -381,12 +381,12 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "86b438c8d9eb0da475763e9b72eb815392a54a67ef2f7efcc28d10fe048d3f91",
           "positive": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/29057d7a79858494f060f4dc773ee415a921c9b421eb9d84fa7e83ee5a02673c.xml",
-            "sha256": "29057d7a79858494f060f4dc773ee415a921c9b421eb9d84fa7e83ee5a02673c"
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f.xml",
+            "sha256": "67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/697769f8216b7f719c2aded6076aae70acdb533aed83ebb1c57886ee13c81506.xml",
-            "sha256": "697769f8216b7f719c2aded6076aae70acdb533aed83ebb1c57886ee13c81506",
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/2318cf5d761f76528e7fdc02afc2c7afa5016c6441769b27cba010545c470922.xml",
+            "sha256": "2318cf5d761f76528e7fdc02afc2c7afa5016c6441769b27cba010545c470922",
             "severity": "error"
           },
           "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
@@ -399,12 +399,12 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "68043f9e9eb821fdca7210429d736d9cf58b6c45ef805a4699115b7683946215",
           "positive": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/dba0f85df7b57dea66cc945da6a931e890f817cbaa8c7b8622bed2c0f205b0ae.xml",
-            "sha256": "dba0f85df7b57dea66cc945da6a931e890f817cbaa8c7b8622bed2c0f205b0ae"
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f.xml",
+            "sha256": "67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/8a9840114d5ba0479d0066c85f601a824586bd239e245336b12acd1641e64506.xml",
-            "sha256": "8a9840114d5ba0479d0066c85f601a824586bd239e245336b12acd1641e64506",
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/7d3352430d0be84bb0429cb901954890ee1e78ed75e758f3355d2ec582ac8e52.xml",
+            "sha256": "7d3352430d0be84bb0429cb901954890ee1e78ed75e758f3355d2ec582ac8e52",
             "severity": "error"
           },
           "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
@@ -417,12 +417,12 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "a1e9f4ddcd43ce46e77523103452a97a527af5a4c368e9a7dcb144c28d396815",
           "positive": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/5e010f93fb0afff4bc5f366747ea5b4b5de0d92113ca452f0773fc28290c505f.xml",
-            "sha256": "5e010f93fb0afff4bc5f366747ea5b4b5de0d92113ca452f0773fc28290c505f"
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f.xml",
+            "sha256": "67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/eefa4465d65060d07a7520d82dcda5c7ccc68a68b57b75e4b363ef2cb4471dfa.xml",
-            "sha256": "eefa4465d65060d07a7520d82dcda5c7ccc68a68b57b75e4b363ef2cb4471dfa",
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/0da99da597fcc37dd253410e8f7507077fb5b9a434d2e900f43e41725a2b4db9.xml",
+            "sha256": "0da99da597fcc37dd253410e8f7507077fb5b9a434d2e900f43e41725a2b4db9",
             "severity": "error"
           },
           "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
@@ -435,12 +435,12 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "3cdc138fee79b67495df640975644a55e74918e9da8d6fe6dccb202e27b9b51b",
           "positive": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/a756f6b0e69de6e02badeacdbf737e948415d078a96f2e58badfccedd5f9c9d9.xml",
-            "sha256": "a756f6b0e69de6e02badeacdbf737e948415d078a96f2e58badfccedd5f9c9d9"
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f.xml",
+            "sha256": "67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/f4adff5bafdee3b61b8039ad917e5249d8c20f0e81a7bb92a518b11e0cc3a00b.xml",
-            "sha256": "f4adff5bafdee3b61b8039ad917e5249d8c20f0e81a7bb92a518b11e0cc3a00b",
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/f471544062e9dc03089c961e846ce4a7204982e9d7bbf34da209da05d2bfe44f.xml",
+            "sha256": "f471544062e9dc03089c961e846ce4a7204982e9d7bbf34da209da05d2bfe44f",
             "severity": "error"
           },
           "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
@@ -453,12 +453,12 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "9ddd4e969f9a443ecaae3eab8064d9751f1bb8e53a1692a2c1b35691263c962c",
           "positive": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/b537eaec1070b83a741e41e92dab0e0b6aabfe74cd962588586fda933624eef5.xml",
-            "sha256": "b537eaec1070b83a741e41e92dab0e0b6aabfe74cd962588586fda933624eef5"
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/3982bca39dfc164d17ff2b781ad76bab17512ce051adffa8f21ea46cc94b6ecb.xml",
+            "sha256": "3982bca39dfc164d17ff2b781ad76bab17512ce051adffa8f21ea46cc94b6ecb"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/caf8de1824768e6c0957280cf14fc8249e1c5a9bfb0457c6164f96a347986c9e.xml",
-            "sha256": "caf8de1824768e6c0957280cf14fc8249e1c5a9bfb0457c6164f96a347986c9e",
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/90680a7b604f5fafc76e13eb1b3e9f01a767f7cc80cdf46890f525c543c38efb.xml",
+            "sha256": "90680a7b604f5fafc76e13eb1b3e9f01a767f7cc80cdf46890f525c543c38efb",
             "severity": "error"
           },
           "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
@@ -694,12 +694,12 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "05e08e181930bafd75c4448097a6414452f8c0e96bb5470302cbce93f217b248",
           "positive": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/29392177f13eaf0cd0fae00a8ae6c05d95e0a731887d585756f6e71def6ba681.xml",
-            "sha256": "29392177f13eaf0cd0fae00a8ae6c05d95e0a731887d585756f6e71def6ba681"
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c.xml",
+            "sha256": "e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/1e67651f410a441639c997fa916a2e7436ac2f48670e97a7cb386f0bb756052a.xml",
-            "sha256": "1e67651f410a441639c997fa916a2e7436ac2f48670e97a7cb386f0bb756052a",
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/23bc18f6e16cdf4fda6b07d94ceed5f38107a7bfa97474714c749d3065d0c74b.xml",
+            "sha256": "23bc18f6e16cdf4fda6b07d94ceed5f38107a7bfa97474714c749d3065d0c74b",
             "severity": "error"
           },
           "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
@@ -712,12 +712,12 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "86b438c8d9eb0da475763e9b72eb815392a54a67ef2f7efcc28d10fe048d3f91",
           "positive": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/40869a4c3f35a7f902449208820c7d6b087c6dd0caa0c07dd9dc61f7d93a8c2a.xml",
-            "sha256": "40869a4c3f35a7f902449208820c7d6b087c6dd0caa0c07dd9dc61f7d93a8c2a"
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c.xml",
+            "sha256": "e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/ae4ce1de1e473e6858d89fa9f63935c8487ff2c666e5fb39dceaf2ee45733462.xml",
-            "sha256": "ae4ce1de1e473e6858d89fa9f63935c8487ff2c666e5fb39dceaf2ee45733462",
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/d3a416147e1ccb194c583fff716bcfe020960b136687937ddbe0f2cd6762ad12.xml",
+            "sha256": "d3a416147e1ccb194c583fff716bcfe020960b136687937ddbe0f2cd6762ad12",
             "severity": "error"
           },
           "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
@@ -730,12 +730,12 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "68043f9e9eb821fdca7210429d736d9cf58b6c45ef805a4699115b7683946215",
           "positive": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/1edf2d80efa346600fe6ffc8d930b39d253b3ce9be329ed25ec26c72ee440032.xml",
-            "sha256": "1edf2d80efa346600fe6ffc8d930b39d253b3ce9be329ed25ec26c72ee440032"
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c.xml",
+            "sha256": "e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/48692c22170dc50c82bc281ad09162700dfc104e973cb9be6a6a0eb8215bc059.xml",
-            "sha256": "48692c22170dc50c82bc281ad09162700dfc104e973cb9be6a6a0eb8215bc059",
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/146628f212081dbf688a75dd7f0125a214a6a54f7ec0feddd71d8e6f3b5bb0ea.xml",
+            "sha256": "146628f212081dbf688a75dd7f0125a214a6a54f7ec0feddd71d8e6f3b5bb0ea",
             "severity": "error"
           },
           "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
@@ -748,12 +748,12 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "a1e9f4ddcd43ce46e77523103452a97a527af5a4c368e9a7dcb144c28d396815",
           "positive": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/7f513eea1cde511667f7b270525026f70c1018c94c5c88d18acb410f887095f6.xml",
-            "sha256": "7f513eea1cde511667f7b270525026f70c1018c94c5c88d18acb410f887095f6"
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c.xml",
+            "sha256": "e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/314c0565ecdc1d4805b2b99696a800f61a429707b490d97b9de388e434050e44.xml",
-            "sha256": "314c0565ecdc1d4805b2b99696a800f61a429707b490d97b9de388e434050e44",
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/167a560012b4e0e2f0db1527511c6a11c57a96a9c31d795400166711cf6272ba.xml",
+            "sha256": "167a560012b4e0e2f0db1527511c6a11c57a96a9c31d795400166711cf6272ba",
             "severity": "error"
           },
           "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
@@ -766,12 +766,12 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "3cdc138fee79b67495df640975644a55e74918e9da8d6fe6dccb202e27b9b51b",
           "positive": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/1c6792a4c70b3d6485b99a070fd96639da82345d06c27e7c164c375cd4d14761.xml",
-            "sha256": "1c6792a4c70b3d6485b99a070fd96639da82345d06c27e7c164c375cd4d14761"
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c.xml",
+            "sha256": "e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/a26c61c0564f97ef59dedad4db5f617a54e62174900b36d10f901e94f31232b6.xml",
-            "sha256": "a26c61c0564f97ef59dedad4db5f617a54e62174900b36d10f901e94f31232b6",
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/56a7ddd08990c191c07f4283640bde2e8403d961747c9c6ead19c43e4f564bed.xml",
+            "sha256": "56a7ddd08990c191c07f4283640bde2e8403d961747c9c6ead19c43e4f564bed",
             "severity": "error"
           },
           "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
@@ -784,12 +784,12 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "9ddd4e969f9a443ecaae3eab8064d9751f1bb8e53a1692a2c1b35691263c962c",
           "positive": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/3deadafbc3911792ef2699098d874b1753573a0603a1e617966d503a8bee2a1e.xml",
-            "sha256": "3deadafbc3911792ef2699098d874b1753573a0603a1e617966d503a8bee2a1e"
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/b604713524e7eb24aae54f9d824d708193542108ba8634fbaa91a79b99b79706.xml",
+            "sha256": "b604713524e7eb24aae54f9d824d708193542108ba8634fbaa91a79b99b79706"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/77b2fdfbefa48dcc134f3f6109882ddaf687475b62fbe691f7fbe05f8fab6efe.xml",
-            "sha256": "77b2fdfbefa48dcc134f3f6109882ddaf687475b62fbe691f7fbe05f8fab6efe",
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/d4dedf95c0d9812b6407533afdcea20466766368de0cd85721a7e542ad51edc8.xml",
+            "sha256": "d4dedf95c0d9812b6407533afdcea20466766368de0cd85721a7e542ad51edc8",
             "severity": "error"
           },
           "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
@@ -1025,12 +1025,12 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "05e08e181930bafd75c4448097a6414452f8c0e96bb5470302cbce93f217b248",
           "positive": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/7df0935719a90ded283858021f2267980c9a310b603b909606d70f594343eafd.xml",
-            "sha256": "7df0935719a90ded283858021f2267980c9a310b603b909606d70f594343eafd"
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89.xml",
+            "sha256": "7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/3de8b537c4e84789af29c97541142de91342884bbe549c5fe84b1977001ac1ac.xml",
-            "sha256": "3de8b537c4e84789af29c97541142de91342884bbe549c5fe84b1977001ac1ac",
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/9207f9d9a0cb0dc8259e94b945dfc1e093722b924e78963215a8bd34943238a4.xml",
+            "sha256": "9207f9d9a0cb0dc8259e94b945dfc1e093722b924e78963215a8bd34943238a4",
             "severity": "error"
           },
           "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
@@ -1043,12 +1043,12 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "86b438c8d9eb0da475763e9b72eb815392a54a67ef2f7efcc28d10fe048d3f91",
           "positive": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/b11be7d9f1035edc4ad5d63a8ba25824653a185007ac1b0e9d9d82121df5bd30.xml",
-            "sha256": "b11be7d9f1035edc4ad5d63a8ba25824653a185007ac1b0e9d9d82121df5bd30"
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89.xml",
+            "sha256": "7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/a6d4544be805fa712cf6cc00bafec785e434afba7da5f9dd46ee39d3e1a25f6e.xml",
-            "sha256": "a6d4544be805fa712cf6cc00bafec785e434afba7da5f9dd46ee39d3e1a25f6e",
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/97833cb74ee9b7bd3a335c34741f83968d61f1b2ef57aa8fd405e8735a0b89b3.xml",
+            "sha256": "97833cb74ee9b7bd3a335c34741f83968d61f1b2ef57aa8fd405e8735a0b89b3",
             "severity": "error"
           },
           "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
@@ -1061,12 +1061,12 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "68043f9e9eb821fdca7210429d736d9cf58b6c45ef805a4699115b7683946215",
           "positive": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/fb134a675e658701418db6b835ce6e1536e45ecf0961e23a5faa0cc813481ebf.xml",
-            "sha256": "fb134a675e658701418db6b835ce6e1536e45ecf0961e23a5faa0cc813481ebf"
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89.xml",
+            "sha256": "7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/e4859298d7e042a1a7a913fc408d15b9e2168c30fc79fba8575c4b0c007402d7.xml",
-            "sha256": "e4859298d7e042a1a7a913fc408d15b9e2168c30fc79fba8575c4b0c007402d7",
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/330f0a8c6052296975bc26d45bca0d467916bc1279bf370807883d259a591333.xml",
+            "sha256": "330f0a8c6052296975bc26d45bca0d467916bc1279bf370807883d259a591333",
             "severity": "error"
           },
           "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
@@ -1079,12 +1079,12 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "a1e9f4ddcd43ce46e77523103452a97a527af5a4c368e9a7dcb144c28d396815",
           "positive": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/d8dafb3db6ba5cb2889491b0b92d1022f6339b624580335b732242e19537cf12.xml",
-            "sha256": "d8dafb3db6ba5cb2889491b0b92d1022f6339b624580335b732242e19537cf12"
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89.xml",
+            "sha256": "7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/199618d3c1068e40d757fd7c2852d0637553fe2555176c0c0519753b6bd1ece7.xml",
-            "sha256": "199618d3c1068e40d757fd7c2852d0637553fe2555176c0c0519753b6bd1ece7",
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/45791bcd35fe527701e92e8915baca350a260c2e0fec45cb76dbc6a65d28d316.xml",
+            "sha256": "45791bcd35fe527701e92e8915baca350a260c2e0fec45cb76dbc6a65d28d316",
             "severity": "error"
           },
           "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
@@ -1097,12 +1097,12 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "3cdc138fee79b67495df640975644a55e74918e9da8d6fe6dccb202e27b9b51b",
           "positive": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/70f03c2c1fc3bb64eb6a7d0f8dd190ab13eccf68b47767aafd86eac2be0ce2fd.xml",
-            "sha256": "70f03c2c1fc3bb64eb6a7d0f8dd190ab13eccf68b47767aafd86eac2be0ce2fd"
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89.xml",
+            "sha256": "7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/bbd5d73b38cbf5b0ebe2d8d0b445a330d706a0ba0a9b9eb45e386f463a83ed3e.xml",
-            "sha256": "bbd5d73b38cbf5b0ebe2d8d0b445a330d706a0ba0a9b9eb45e386f463a83ed3e",
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/e95a919164b2179ca5f3712df2e6135d97c99a74eadb98e0410482884c9213f6.xml",
+            "sha256": "e95a919164b2179ca5f3712df2e6135d97c99a74eadb98e0410482884c9213f6",
             "severity": "error"
           },
           "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
@@ -1115,12 +1115,12 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "9ddd4e969f9a443ecaae3eab8064d9751f1bb8e53a1692a2c1b35691263c962c",
           "positive": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/5c3667f153f02179aa039119c5c1c4db52f052a323588da97d58978ac5789cc1.xml",
-            "sha256": "5c3667f153f02179aa039119c5c1c4db52f052a323588da97d58978ac5789cc1"
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/4b02bd8d59098a33a41feea4cd07773deddab0d2ea44f075637e85899f34cb3f.xml",
+            "sha256": "4b02bd8d59098a33a41feea4cd07773deddab0d2ea44f075637e85899f34cb3f"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/b3a19f5098d7e12243dfa2e603c3ad315786527622922f3ba56cd4eca14ebb22.xml",
-            "sha256": "b3a19f5098d7e12243dfa2e603c3ad315786527622922f3ba56cd4eca14ebb22",
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/35283dc9b9b6bbbf9dd1629b7efa94038b39f5e7bc49f881b86bf3e971357908.xml",
+            "sha256": "35283dc9b9b6bbbf9dd1629b7efa94038b39f5e7bc49f881b86bf3e971357908",
             "severity": "error"
           },
           "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."

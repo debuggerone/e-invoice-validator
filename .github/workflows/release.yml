@@ -13,7 +13,7 @@ on:
           - author-signature
           - github-attestation
       timestamp_url: { description: 'Trusted HTTPS RFC 3161 timestamp service (author signature only)', required: false, type: string }
-      publish: { description: 'Publish signed packages to NuGet', required: true, default: false, type: boolean }
+      publish: { description: 'Also publish the validated packages to NuGet.org', required: true, default: false, type: boolean }
       deploy:
         description: 'Deploy the validated API image to the configured production runner'
         required: true
@@ -41,7 +41,6 @@ jobs:
       RELEASE_VERSION: ${{ inputs.version }}
       TIMESTAMP_URL: ${{ inputs.timestamp_url }}
       RELEASE_MODE: ${{ inputs.release_mode }}
-      PUBLISH_NUGET: ${{ inputs.publish }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -56,7 +55,7 @@ jobs:
           [[ "$GITHUB_REF" == "refs/tags/v$RELEASE_VERSION" ]]
           case "$RELEASE_MODE" in
             author-signature) [[ "$TIMESTAMP_URL" == https://* ]] ;;
-            github-attestation) [[ "$PUBLISH_NUGET" == false ]] ;;
+            github-attestation) ;;
             *) echo 'Unknown release mode' >&2; exit 1 ;;
           esac
           workflow_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/validation-batch.yml" --jq .id)
@@ -130,22 +129,43 @@ jobs:
           set -euo pipefail
           args=()
           if [[ "$RELEASE_VERSION" == *-* ]]; then args+=(--prerelease); fi
-          if [[ "$RELEASE_MODE" == github-attestation ]]; then
-            description="GitHub-attested packages (without NuGet author signature) from validation batch $RELEASE_RUN. Verify with gh attestation verify."
+          notes="$GITHUB_WORKSPACE/var/ci/release-notes.md"
+          {
+            echo "Install **EInvoice.Validation** for standalone XML Schema and Schematron validation."
+            echo
+            echo "Use **EInvoice.SDK** for invoice models and conversion. Peppol integrations can select **Peppol.Core**, **Peppol.Discovery** and **Peppol.Client** individually."
+            echo
+            echo "All five NuGet packages target .NET 10. Symbol packages and SHA-256 checksums are included."
+            echo
+            if [[ "$RELEASE_MODE" == github-attestation ]]; then
+              echo 'Verify a package with `gh attestation verify PACKAGE.nupkg --repo debuggerone/e-invoice-validator`.'
+            else
+              echo 'Verify the NuGet author signature with `dotnet nuget verify PACKAGE.nupkg --all`.'
+            fi
+            echo
+            echo "[Validation batch]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RELEASE_RUN) · [Installation and usage]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md)"
+          } > "$notes"
+          release_dir="$GITHUB_WORKSPACE/var/ci/release-output"
+          if gh release view "$GITHUB_REF_NAME" --json tagName --jq .tagName > /dev/null 2>&1; then
+            # A later NuGet publish can use the same validated GitHub release.
+            # Compare the public release bytes before publishing from this job.
+            previous="$GITHUB_WORKSPACE/var/ci/existing-release"
+            mkdir -p "$previous"
+            gh release download "$GITHUB_REF_NAME" --dir "$previous"
+            (cd "$previous" && sha256sum --check "$release_dir/SHA256SUMS")
+            cmp "$previous/SHA256SUMS" "$release_dir/SHA256SUMS"
           else
-            description="Author-signed packages and artifacts from validation batch $RELEASE_RUN."
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" \
+              --notes-file "$notes" "${args[@]}" "$release_dir"/*
           fi
-          gh release create "v$RELEASE_VERSION" --verify-tag --title "v$RELEASE_VERSION" \
-            --notes "$description" \
-            "${args[@]}" "$GITHUB_WORKSPACE"/var/ci/release-output/*
       - name: Authenticate the NuGet publisher
-        if: ${{ inputs.publish && inputs.release_mode == 'author-signature' && env.HAS_NUGET_KEY != 'true' }}
+        if: ${{ inputs.publish && env.HAS_NUGET_KEY != 'true' }}
         id: nuget_login
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
         with:
           user: jochenschultz
       - name: Publish to NuGet
-        if: ${{ inputs.publish && inputs.release_mode == 'author-signature' }}
+        if: ${{ inputs.publish }}
         shell: bash
         env:
           NUGET_API_KEY: ${{ steps.nuget_login.outputs.NUGET_API_KEY || secrets.NUGET_API_KEY }}

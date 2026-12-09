@@ -57,7 +57,7 @@ def case(seed,rule,outcome):
         product=line.find(RAM+'SpecifiedTradeProduct'); prop=ET.SubElement(product,RAM+'ApplicableProductCharacteristic'); name=ET.SubElement(prop,RAM+'Description'); name.text='Example attribute'; value=ET.SubElement(prop,RAM+'Value'); value.text='Example value'
         if outcome=='error': prop.remove(name if rule.endswith('1') else value)
     elif rule=='BR-FXEXT-CII-DT-097a':
-        timestamp=doc.find(RSM+'ExchangedDocument/'+RAM+'IssueDateTime/'+UDT+'DateTimeString'); timestamp.set('format','205'); timestamp.text='20260101120000' if outcome=='success' else '202601011200'
+        timestamp=doc.find(RSM+'ExchangedDocument/'+RAM+'IssueDateTime/'+UDT+'DateTimeString'); timestamp.set('format','205'); timestamp.text='202601011200' if outcome=='success' else '2026010112'
     return doc
 
 

@@ -49,7 +49,7 @@ for issue,profile,source_name in profiles:
  if presence.exists():
   for case in json.loads(presence.read_text())['cases']:
    path=presence.parent/case['path']
-   entry={'path':str(path),'declared_sha256':case['sha256'],'file_present':path.is_file(),'expected_valid':case['expectedRuleOutcome']=='success','expected_severity':case.get('expectedSeverity'),'verified':False,'qualification':'Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.','source_xsl_sha256':case['sourceXslSha256']}
+   entry={'path':str(path),'declared_sha256':case['sha256'],'file_present':path.is_file(),'expected_valid':case['expectedRuleOutcome']=='success','expected_severity':case.get('expectedSeverity'),'expected_stage':case.get('expectedStage','schematron'),'verified':False,'qualification':'Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.','source_xsl_sha256':case['sourceXslSha256']}
    targeted[case['expectedRule']].append(entry)
  for corpus in ('rule-direct','rule-complex','codelist-static','rule-structure','rule-supplemental','rule-kosit'):
   direct=root/'tests/Conformance/generated'/profile/corpus/'manifest.json'

@@ -93,10 +93,26 @@ jobs:
           python3 - "$consumer/obj/project.assets.json" <<'PYCODE'
           import json, sys
           assets = json.load(open(sys.argv[1], encoding='utf-8'))
-          ids = {key.split('/')[0] for key in assets['libraries']}
-          forbidden = {name for name in ids if name == 'EInvoice.SDK' or name.startswith(('Peppol.', 'Microsoft.AspNetCore.'))}
-          if 'EInvoice.Validation' not in ids or forbidden:
-              raise SystemExit(f'Unexpected standalone dependencies: {sorted(ids)}')
+          target = next(iter(assets['targets'].values()))
+          by_id = {key.split('/')[0]: value for key, value in target.items()}
+          ids = set(by_id)
+          forbidden = {name for name in ids if name == 'EInvoice.SDK' or name.startswith('Peppol.')}
+          direct = set(by_id.get('EInvoice.Validation', {}).get('dependencies', {}))
+          if forbidden or direct != {'SaxonCS-HE'}:
+              raise SystemExit(f'Unexpected standalone project dependencies: direct={sorted(direct)}, forbidden={sorted(forbidden)}')
+          # SaxonCS-HE itself depends on Microsoft.AspNetCore.StaticFiles.
+          # The standalone package must not add another path to those libraries.
+          pending, reachable = ['SaxonCS-HE'], set()
+          while pending:
+              package = pending.pop()
+              if package in reachable:
+                  continue
+              reachable.add(package)
+              pending.extend(by_id.get(package, {}).get('dependencies', {}))
+          aspnet = {name for name in ids if name.startswith('Microsoft.AspNetCore.')}
+          if not aspnet <= reachable:
+              raise SystemExit(f'ASP.NET dependencies outside SaxonCS-HE: {sorted(aspnet - reachable)}')
+          print(f'Standalone package consumed; SaxonCS-HE transitive ASP.NET packages: {sorted(aspnet)}')
           PYCODE
           dotnet run --project "$consumer/PackageConsumer.csproj" -c Release --no-restore /p:PackageVersion="$PACKAGE_VERSION"
       - uses: actions/upload-artifact@v4

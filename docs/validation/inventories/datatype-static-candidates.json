@@ -1115,7 +1115,7 @@
             "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/4e4e67f006b7c2e4506b568c02f528bc3db26de721bf0386d42e734c29339a23.xml",
             "sha256": "4e4e67f006b7c2e4506b568c02f528bc3db26de721bf0386d42e734c29339a23",
             "severity": "error",
-            "expected_stage": "rule-or-schema"
+            "expected_stage": "xsd"
           },
           "qualification": "Synthetic full-document datatype candidate with selected source context and pinned XSD attribute declaration; full schema validity and actual diagnostics require #81."
         },
@@ -1338,7 +1338,7 @@
             "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/1743e4cc8f0aef7d23dde3fb486f8aacc6a012ca9e6ab98eb3bcdf7608fbcf70.xml",
             "sha256": "1743e4cc8f0aef7d23dde3fb486f8aacc6a012ca9e6ab98eb3bcdf7608fbcf70",
             "severity": "warning",
-            "expected_stage": "rule-or-schema"
+            "expected_stage": "xsd"
           },
           "qualification": "Synthetic full-document datatype candidate with selected source context and pinned XSD attribute declaration; full schema validity and actual diagnostics require #81."
         },
@@ -2629,7 +2629,7 @@
             "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/06f3f17dc80873eb2e3a5f7ea068e780ace5223fcabb1dcd542ee2876f77d420.xml",
             "sha256": "06f3f17dc80873eb2e3a5f7ea068e780ace5223fcabb1dcd542ee2876f77d420",
             "severity": "error",
-            "expected_stage": "rule-or-schema"
+            "expected_stage": "xsd"
           },
           "qualification": "Synthetic full-document datatype candidate with selected source context and pinned XSD attribute declaration; full schema validity and actual diagnostics require #81."
         },
@@ -2852,7 +2852,7 @@
             "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/a36035c03ae00b7ab3a0a550471b2494793f45e79b4bec3f5feda654c6c3f5a7.xml",
             "sha256": "a36035c03ae00b7ab3a0a550471b2494793f45e79b4bec3f5feda654c6c3f5a7",
             "severity": "warning",
-            "expected_stage": "rule-or-schema"
+            "expected_stage": "xsd"
           },
           "qualification": "Synthetic full-document datatype candidate with selected source context and pinned XSD attribute declaration; full schema validity and actual diagnostics require #81."
         },
@@ -3995,8 +3995,8 @@
             "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
           },
           "negative": {
-            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/81f266fa5e022b4dc24ab58aec0221ad6eee465e96d7793bce20e88a4f27b408.xml",
-            "sha256": "81f266fa5e022b4dc24ab58aec0221ad6eee465e96d7793bce20e88a4f27b408",
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/1b03880786b45d90686802c21f88021c0a36dd81e156b62e704e97ef7d37b35f.xml",
+            "sha256": "1b03880786b45d90686802c21f88021c0a36dd81e156b62e704e97ef7d37b35f",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -4014,8 +4014,8 @@
             "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
           },
           "negative": {
-            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/e8abd22afdefa13ffe390538d29e707cd38ff4800241198775457c7ef444c0b0.xml",
-            "sha256": "e8abd22afdefa13ffe390538d29e707cd38ff4800241198775457c7ef444c0b0",
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/81575a5ce09e002f0f9fff0836e6e95b1c23e671874a34e32006d74adaa0862b.xml",
+            "sha256": "81575a5ce09e002f0f9fff0836e6e95b1c23e671874a34e32006d74adaa0862b",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -4033,8 +4033,8 @@
             "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
           },
           "negative": {
-            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/dcd9851e83a4f2b2c679a5373075884a907880bc44fe378bf4771e6e589f6fa1.xml",
-            "sha256": "dcd9851e83a4f2b2c679a5373075884a907880bc44fe378bf4771e6e589f6fa1",
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/70a5fec4ed258e9975366acc5aa0b825a9d371f79140dbd24a3dfd31e69d64b9.xml",
+            "sha256": "70a5fec4ed258e9975366acc5aa0b825a9d371f79140dbd24a3dfd31e69d64b9",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -4052,8 +4052,8 @@
             "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
           },
           "negative": {
-            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/7fd1a76db07a83745c6e26d241a06df2d4823df1908d162c3c383929ebb39c38.xml",
-            "sha256": "7fd1a76db07a83745c6e26d241a06df2d4823df1908d162c3c383929ebb39c38",
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/eb614e5251f702c9d1bf1ceb3d1aaf7565a5f1323e8200541acc1c0535212124.xml",
+            "sha256": "eb614e5251f702c9d1bf1ceb3d1aaf7565a5f1323e8200541acc1c0535212124",
             "severity": "error",
             "expected_stage": "schematron"
           },

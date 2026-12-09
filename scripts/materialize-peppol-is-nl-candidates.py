@@ -32,7 +32,7 @@ for group in report['profiles']:
   if rid=='NL-R-006':
    rep=ET.Element(cac('TaxRepresentativeParty'));address=ubl.add(rep,C,'PostalAddress');ubl.add(address,B,'StreetName','Street');ubl.add(address,B,'CityName','City');ubl.add(address,B,'PostalZone','1234AA');ubl.add(ubl.add(address,C,'Country'),B,'IdentificationCode','NL');ubl.insert_before(pos,rep,cac('PaymentMeans'))
   if rid=='NL-R-009':
-   order=ET.Element(cac('OrderReference'));ubl.add(order,B,'ID','ORDER');ubl.insert_before(pos,order,cac('AccountingSupplierParty'));ln=ET.Element(cac('OrderLineReference'));ubl.add(ln,B,'LineID','1');ubl.insert_before(line,ln,cac('Item'))
+   order=ET.Element(cac('OrderReference'));ubl.add(order,B,'ID','ORDER');ubl.insert_before(pos,order,cac('BillingReference') if kind=='creditnote' else cac('AccountingSupplierParty'));ln=ET.Element(cac('OrderLineReference'));ubl.add(ln,B,'LineID','1');ubl.insert_before(line,ln,cac('Item'))
   neg=copy.deepcopy(pos);supplier=neg.find(cac('AccountingSupplierParty')+'/'+cac('Party'));buyer=neg.find(cac('AccountingCustomerParty')+'/'+cac('Party'));payment=neg.find(cac('PaymentMeans'));line=neg.find(cac('InvoiceLine' if kind=='invoice' else 'CreditNoteLine'))
   if rid=='IS-R-001':neg.find(cbc('InvoiceTypeCode' if kind=='invoice' else 'CreditNoteTypeCode')).text='384'
   elif rid in ('IS-R-002','NL-R-003'):supplier.find(cac('PartyLegalEntity')+'/'+cbc('CompanyID')).set('schemeID','0088')

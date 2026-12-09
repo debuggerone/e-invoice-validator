@@ -1698,13 +1698,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "25431a8d4b8b55d9fbad45efd0a9eae9abc3f24959153a7946ae92855928ebad",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e.xml",
-            "sha256": "1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6.xml",
+            "sha256": "887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e37476a3fcf9de39423a043ba423072e05b2c1cbf4f843a46d0699ece98f697d.xml",
-            "sha256": "e37476a3fcf9de39423a043ba423072e05b2c1cbf4f843a46d0699ece98f697d",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/9c0c29f4d563f7fe2e7d2712c0f89e3cf42b1830590a93452ea87a234917b59e.xml",
+            "sha256": "9c0c29f4d563f7fe2e7d2712c0f89e3cf42b1830590a93452ea87a234917b59e",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -1718,13 +1718,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "5c23e770b9d8a53fe27f6b48a1141f9f9cae1129633cdb5946b3e27c10733be9",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e.xml",
-            "sha256": "1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6.xml",
+            "sha256": "887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/018af8a6f16f8052a681e3402dbc706225aa8ead32d79da88e94c16484243b0a.xml",
-            "sha256": "018af8a6f16f8052a681e3402dbc706225aa8ead32d79da88e94c16484243b0a",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/62870d2b0873bb35a095d2decdc96fbec698eaf4d705cb9563e4f7068f16390c.xml",
+            "sha256": "62870d2b0873bb35a095d2decdc96fbec698eaf4d705cb9563e4f7068f16390c",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -1745,13 +1745,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "adf4a10e9861b74b4e2d3a27af3bb7a89bf6a125067dc5999a1ff64ffc24c659",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e.xml",
-            "sha256": "1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6.xml",
+            "sha256": "887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/6082a8c5ce2880921301dd0a0aa94204a3b322ed911d66531e879e3337f20d5b.xml",
-            "sha256": "6082a8c5ce2880921301dd0a0aa94204a3b322ed911d66531e879e3337f20d5b",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/60bfbb2abebbd62c6966e97a34315a93e69b600259de47ed913e938415106740.xml",
+            "sha256": "60bfbb2abebbd62c6966e97a34315a93e69b600259de47ed913e938415106740",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -1765,13 +1765,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "eb726a6f8f7e4954b06c95b915957b10e0496823ebe9e27e9cba80dbe8fc7bc9",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e.xml",
-            "sha256": "1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6.xml",
+            "sha256": "887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/353050c413f3783c6aaed740fcc46f5d62dff95420b4d4e8d12869be3adba1e5.xml",
-            "sha256": "353050c413f3783c6aaed740fcc46f5d62dff95420b4d4e8d12869be3adba1e5",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/50c0160c9a1b5544b810e6b4e94bbf04828a76eabdf48b5105711a164fe22584.xml",
+            "sha256": "50c0160c9a1b5544b810e6b4e94bbf04828a76eabdf48b5105711a164fe22584",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -1799,13 +1799,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "ad9b79b39f781f11edde5609f0068a8697788f3141c3b2f8d857fb7d4fb46ae0",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e.xml",
-            "sha256": "1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6.xml",
+            "sha256": "887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/694ddf4926026ca9c6ce788c66e9edd264adf30c6f10617c4e17d88466265b62.xml",
-            "sha256": "694ddf4926026ca9c6ce788c66e9edd264adf30c6f10617c4e17d88466265b62",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/a4a114cc033b79f48fb3d46099ac3cbe2b7740b59c89df13f334ccc4e0ad13f4.xml",
+            "sha256": "a4a114cc033b79f48fb3d46099ac3cbe2b7740b59c89df13f334ccc4e0ad13f4",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -1826,13 +1826,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "4e6d43551c65e3b9a052d0f8d2ce738f4624b08aa3d7536ab50dd905d7dd02b1",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e.xml",
-            "sha256": "1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6.xml",
+            "sha256": "887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bef9bfd60206459de6743c36b7016f5d4f3f4500ccf95b711f570c604c5185d3.xml",
-            "sha256": "bef9bfd60206459de6743c36b7016f5d4f3f4500ccf95b711f570c604c5185d3",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e625b944979883286ad0735eb61a15f69992e8b041d6a2298c601d361acc08a7.xml",
+            "sha256": "e625b944979883286ad0735eb61a15f69992e8b041d6a2298c601d361acc08a7",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -1846,13 +1846,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "0318854f01979393e3a2a528cd925aee1584f6e635d8b243e60571a0bc5aaa3f",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e.xml",
-            "sha256": "1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6.xml",
+            "sha256": "887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e338de7e21e76e7b3414b49e6abb45d4996fa7b9fa2655d1b3716ab9a7134f55.xml",
-            "sha256": "e338de7e21e76e7b3414b49e6abb45d4996fa7b9fa2655d1b3716ab9a7134f55",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/cd2d05927eecff162d2d07207c6ac7b2fcd2d9bf44729cf5568e07158bfb7f5f.xml",
+            "sha256": "cd2d05927eecff162d2d07207c6ac7b2fcd2d9bf44729cf5568e07158bfb7f5f",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -1873,13 +1873,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "b6c6390b01cb391b6b19ea32cd5334f4cb6a6d0732428e6a3a14534dc57e82f1",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e.xml",
-            "sha256": "1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6.xml",
+            "sha256": "887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/401b323460cfb7434dab6dc802614ab4505b4b3f87c2b3310068b7673c59cda9.xml",
-            "sha256": "401b323460cfb7434dab6dc802614ab4505b4b3f87c2b3310068b7673c59cda9",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/5be909da7e2da2e8bc249322cdc62840b1c8adcf622c1607ec1feabdfa96993c.xml",
+            "sha256": "5be909da7e2da2e8bc249322cdc62840b1c8adcf622c1607ec1feabdfa96993c",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -1893,13 +1893,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "e901dbd460f4a9147de669706088b708b8dd1c3bf0fccbe1dcfb0f9846cf8634",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e.xml",
-            "sha256": "1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6.xml",
+            "sha256": "887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/481f4fff0096bb359d6071bf41310c88078e2a34b774057d6f64b0b1731665ab.xml",
-            "sha256": "481f4fff0096bb359d6071bf41310c88078e2a34b774057d6f64b0b1731665ab",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/82f485638931f539071226cfe1f3fc81f1aca352e7992c9da30c06f7c6f9de8e.xml",
+            "sha256": "82f485638931f539071226cfe1f3fc81f1aca352e7992c9da30c06f7c6f9de8e",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -1913,13 +1913,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "b7df4f50341e8e30e9b4ac8c0a6d1c3333a7bfe723095d35b7ce56d5092120b0",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e.xml",
-            "sha256": "1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6.xml",
+            "sha256": "887951cb7fa9ebf336991ed7a984867b26dcbd258f3d6a788bcab9a377d3e6b6",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/c21b033631cec3ba54714e8327b5d9c81b0717d8f67d19fbf73e39e18d608448.xml",
-            "sha256": "c21b033631cec3ba54714e8327b5d9c81b0717d8f67d19fbf73e39e18d608448",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/ae20e86e5c38667f5a10d18018197152764fa43b3fdb33bef24a5a5417d67909.xml",
+            "sha256": "ae20e86e5c38667f5a10d18018197152764fa43b3fdb33bef24a5a5417d67909",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -13214,13 +13214,13 @@
           "context_sha256": "32cedb0e97d3724df68b336ff985584509f5ae6f2cf2e31575a5d6e54cc6fa19",
           "predicate_sha256": "a2d4eeadff33c4b90b5b8c370e93e9ff4b8423f50d4ec581bfff9141b0c5c521",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/2dd960e1a4f034f76ef7be84594710336dbe109b3d9234e9c5ee66ea5faf26c9.xml",
-            "sha256": "2dd960e1a4f034f76ef7be84594710336dbe109b3d9234e9c5ee66ea5faf26c9",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8f642a6f720d34d7e7c8d7507729bbde4458ea7cb43f2c9112a265b4c5905587.xml",
+            "sha256": "8f642a6f720d34d7e7c8d7507729bbde4458ea7cb43f2c9112a265b4c5905587",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f15e81fdf6c9d50c3e52775e541b582e9a8e42a236e6f350dd422c941d8ca2d3.xml",
-            "sha256": "f15e81fdf6c9d50c3e52775e541b582e9a8e42a236e6f350dd422c941d8ca2d3",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/62f62d6b732460ba92d7e4c8124ba138ca10af3c447c3c73713de6d197b02993.xml",
+            "sha256": "62f62d6b732460ba92d7e4c8124ba138ca10af3c447c3c73713de6d197b02993",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -13243,13 +13243,13 @@
           "context_sha256": "94ce659691fa67377ce162b3e2099aa6e7c05c28276d0e795cccddc699e0b1fa",
           "predicate_sha256": "26c8e4bcacccac115cf25cf85af7c81209a53e57ffa7cd6ce439b61f8482d182",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1d308be5ca41f2a2adcb593b43029ffba008bafbbcadc2334316030da3f46686.xml",
-            "sha256": "1d308be5ca41f2a2adcb593b43029ffba008bafbbcadc2334316030da3f46686",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/855a7890dc856c7d45f4bed74c0a15372ad5a72a81b9333e0ce84f1d7c74b5c3.xml",
+            "sha256": "855a7890dc856c7d45f4bed74c0a15372ad5a72a81b9333e0ce84f1d7c74b5c3",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/2385b409977d317601a6eff0a9b123a3c65959790d2c5cb9c34f1fed4be8f09b.xml",
-            "sha256": "2385b409977d317601a6eff0a9b123a3c65959790d2c5cb9c34f1fed4be8f09b",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/a83ec014ffffa6e7e973d11a8adbac74cbd56ec09f2cf8275501a15bcfcc4c83.xml",
+            "sha256": "a83ec014ffffa6e7e973d11a8adbac74cbd56ec09f2cf8275501a15bcfcc4c83",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -13263,13 +13263,13 @@
           "context_sha256": "94ce659691fa67377ce162b3e2099aa6e7c05c28276d0e795cccddc699e0b1fa",
           "predicate_sha256": "e812c5fbcde9ea72c44835339f9699bca4ab07b54729b25f94a8ad2a4945f02b",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e2e7a205069d9bce4b82d1dee017aa3daf3b1d4dcbd7b405b75d6f9648230fd2.xml",
-            "sha256": "e2e7a205069d9bce4b82d1dee017aa3daf3b1d4dcbd7b405b75d6f9648230fd2",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/0c598b5659fe696208138d171fe363ab6faec1849eaf081ff3ea6b564fd1e1d1.xml",
+            "sha256": "0c598b5659fe696208138d171fe363ab6faec1849eaf081ff3ea6b564fd1e1d1",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/85e34382d706b4fe87c0b0740c14c094ba01a515ca07ee57a4b1c4f95eccf545.xml",
-            "sha256": "85e34382d706b4fe87c0b0740c14c094ba01a515ca07ee57a4b1c4f95eccf545",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/09e04b617c705f506fc4ca5cd7e94c4283382a873fdf6938d55c0f2aec5b7ece.xml",
+            "sha256": "09e04b617c705f506fc4ca5cd7e94c4283382a873fdf6938d55c0f2aec5b7ece",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -13283,13 +13283,13 @@
           "context_sha256": "52a7417043023284193070daf8ee4168fa0c2a5cf16ca1fd22e82752a16ec1d7",
           "predicate_sha256": "ccf75d8fd08f452fc04288ad1a19d41362331dde124708dde16467077f70c3ae",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/9c24eb287c8ac40013ae290c5c43eb192a9427994f6fc0cbd741af6d408740a2.xml",
-            "sha256": "9c24eb287c8ac40013ae290c5c43eb192a9427994f6fc0cbd741af6d408740a2",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f3474b088e8339b61b6510d4e0a90abcfb601167fefd23cd4f4a4c450f9110e3.xml",
+            "sha256": "f3474b088e8339b61b6510d4e0a90abcfb601167fefd23cd4f4a4c450f9110e3",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f3211d0742bef1c23566ffa8917d5fde93a3cddfe43f8424e712109eaba83edc.xml",
-            "sha256": "f3211d0742bef1c23566ffa8917d5fde93a3cddfe43f8424e712109eaba83edc",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/9721dada93781fe0f32b88b915ffaaaa772dec2836b9606d3339db8d1498d0cb.xml",
+            "sha256": "9721dada93781fe0f32b88b915ffaaaa772dec2836b9606d3339db8d1498d0cb",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -13303,13 +13303,13 @@
           "context_sha256": "52a7417043023284193070daf8ee4168fa0c2a5cf16ca1fd22e82752a16ec1d7",
           "predicate_sha256": "923ffacb81dd842a0ee28bcabeda55020de9f52481bcc1d679b5a7e8ff57e16f",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/0d7ece72201f35ed165cff85701cbf5189d614a779009b2f00a730c60fc9e19f.xml",
-            "sha256": "0d7ece72201f35ed165cff85701cbf5189d614a779009b2f00a730c60fc9e19f",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/854b9232b82635f0165da91c8366f1565d170fe0dc857ba6ff2e9245f23cd513.xml",
+            "sha256": "854b9232b82635f0165da91c8366f1565d170fe0dc857ba6ff2e9245f23cd513",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/349b654b20cf53ed362fb293c71e0c44a37bc5f017b3c6963ac8a8ae22c9a1e4.xml",
-            "sha256": "349b654b20cf53ed362fb293c71e0c44a37bc5f017b3c6963ac8a8ae22c9a1e4",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f4804119292cb065b9a416d5ad5ef590cb08f583cbf6af5541b50234d7ea9429.xml",
+            "sha256": "f4804119292cb065b9a416d5ad5ef590cb08f583cbf6af5541b50234d7ea9429",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -13323,13 +13323,13 @@
           "context_sha256": "52a7417043023284193070daf8ee4168fa0c2a5cf16ca1fd22e82752a16ec1d7",
           "predicate_sha256": "73dcbdc66bda3286292edaae4245a4d86beb7333cb985a217a12e26856769ef4",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/17e41e76c3968361c82ff4e71ad994cd17670cc92e071408fc75cbf2796d3455.xml",
-            "sha256": "17e41e76c3968361c82ff4e71ad994cd17670cc92e071408fc75cbf2796d3455",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/6a6c77a85bb264bf7f5891f4613541c85a5b8923b13c492ae13c545056341ea6.xml",
+            "sha256": "6a6c77a85bb264bf7f5891f4613541c85a5b8923b13c492ae13c545056341ea6",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/564f3aa1572430a82581c15ae76bbc12f3dbfac22bb32dc9ffa991a0fe9aeaa9.xml",
-            "sha256": "564f3aa1572430a82581c15ae76bbc12f3dbfac22bb32dc9ffa991a0fe9aeaa9",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/5598020da347689380787440eb1567b034a0a98d73d9f2d3b16247352b146b32.xml",
+            "sha256": "5598020da347689380787440eb1567b034a0a98d73d9f2d3b16247352b146b32",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -13343,13 +13343,13 @@
           "context_sha256": "84a0c7964fcbc8216290ccc95bf4c05fd612314dba5de320d1bea2488a2f5a43",
           "predicate_sha256": "b8a03bf512175f2bc7ea903ed5678abd2e477995c8a1693131dc56032f1b8e3f",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/9c24eb287c8ac40013ae290c5c43eb192a9427994f6fc0cbd741af6d408740a2.xml",
-            "sha256": "9c24eb287c8ac40013ae290c5c43eb192a9427994f6fc0cbd741af6d408740a2",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f3474b088e8339b61b6510d4e0a90abcfb601167fefd23cd4f4a4c450f9110e3.xml",
+            "sha256": "f3474b088e8339b61b6510d4e0a90abcfb601167fefd23cd4f4a4c450f9110e3",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/00c3c63720ad44985e03aa9ef6fc45d0664107ceae6ac21b757be890c9faaf6c.xml",
-            "sha256": "00c3c63720ad44985e03aa9ef6fc45d0664107ceae6ac21b757be890c9faaf6c",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7307630d7adf7fba69a05609f44381386a124edeaf897d3fca50f1105c29f2c5.xml",
+            "sha256": "7307630d7adf7fba69a05609f44381386a124edeaf897d3fca50f1105c29f2c5",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -13363,13 +13363,13 @@
           "context_sha256": "32cedb0e97d3724df68b336ff985584509f5ae6f2cf2e31575a5d6e54cc6fa19",
           "predicate_sha256": "f439862b0361fa0564d8e2cbcab915f066ac2b4f0d5fd5ff3b2c359606a96272",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/db88c9798dc7a9a2abb4ae5bccd8898831b296ca353c597508790afa2fd539e9.xml",
-            "sha256": "db88c9798dc7a9a2abb4ae5bccd8898831b296ca353c597508790afa2fd539e9",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/14f3947b316bab4007889072e2643f681eb0eb44d63309fdd382f905570a21e4.xml",
+            "sha256": "14f3947b316bab4007889072e2643f681eb0eb44d63309fdd382f905570a21e4",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/3d5864ccfd195897f45c17f26670fa039d7f10b97f258d0ccb268888f82e9fad.xml",
-            "sha256": "3d5864ccfd195897f45c17f26670fa039d7f10b97f258d0ccb268888f82e9fad",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/76a7bd61491861da91a15c83f7ff7b96403576c77d5732feb361b9fd7352fcb2.xml",
+            "sha256": "76a7bd61491861da91a15c83f7ff7b96403576c77d5732feb361b9fd7352fcb2",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -13383,13 +13383,13 @@
           "context_sha256": "32cedb0e97d3724df68b336ff985584509f5ae6f2cf2e31575a5d6e54cc6fa19",
           "predicate_sha256": "a0ba1c3ef4affa56ca1782508bb28f5be5911dd32eb97f6f72f0408f3e272b90",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/a49a1c74081b2f96af2c7d64eebf22616f3527d90f719e5ec0a06778f34e6ee1.xml",
-            "sha256": "a49a1c74081b2f96af2c7d64eebf22616f3527d90f719e5ec0a06778f34e6ee1",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b2bbd7810c1a8e370de361f0b5a15f0affb69efa5ecfa73b7a49e6127dee2fa5.xml",
+            "sha256": "b2bbd7810c1a8e370de361f0b5a15f0affb69efa5ecfa73b7a49e6127dee2fa5",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f200aab4f7464ce8fc05a50ead2862d6e57d916e74a26370bbf41fff48b0d88a.xml",
-            "sha256": "f200aab4f7464ce8fc05a50ead2862d6e57d916e74a26370bbf41fff48b0d88a",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/886517248ecee589de86f203e9cc4f922403b958d265b97814ce553d54d8d618.xml",
+            "sha256": "886517248ecee589de86f203e9cc4f922403b958d265b97814ce553d54d8d618",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -13403,13 +13403,13 @@
           "context_sha256": "32cedb0e97d3724df68b336ff985584509f5ae6f2cf2e31575a5d6e54cc6fa19",
           "predicate_sha256": "c790be3ac2bf2acbdeae51697e14fe4a60fb419b495fd63a913a5b4313a2ff7f",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/2dd960e1a4f034f76ef7be84594710336dbe109b3d9234e9c5ee66ea5faf26c9.xml",
-            "sha256": "2dd960e1a4f034f76ef7be84594710336dbe109b3d9234e9c5ee66ea5faf26c9",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8f642a6f720d34d7e7c8d7507729bbde4458ea7cb43f2c9112a265b4c5905587.xml",
+            "sha256": "8f642a6f720d34d7e7c8d7507729bbde4458ea7cb43f2c9112a265b4c5905587",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/3e787213e391b0685111705b1cb678630b3ca59059ada457ede67b8e567a957f.xml",
-            "sha256": "3e787213e391b0685111705b1cb678630b3ca59059ada457ede67b8e567a957f",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/943899be678e376cc18ba4643ee6f8cbaece989803dc51daa7d8844c014be9de.xml",
+            "sha256": "943899be678e376cc18ba4643ee6f8cbaece989803dc51daa7d8844c014be9de",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -15793,13 +15793,13 @@
           "context_sha256": "32cedb0e97d3724df68b336ff985584509f5ae6f2cf2e31575a5d6e54cc6fa19",
           "predicate_sha256": "a2d4eeadff33c4b90b5b8c370e93e9ff4b8423f50d4ec581bfff9141b0c5c521",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/0d8c1efb6802a2585b4ba4cbec841c4d29e8076c67d7b999166e09471c3d3984.xml",
-            "sha256": "0d8c1efb6802a2585b4ba4cbec841c4d29e8076c67d7b999166e09471c3d3984",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e17a1a97186b5cf1b1018490f53fb03cd3359b8988649e215bb9f62a109fb1ac.xml",
+            "sha256": "e17a1a97186b5cf1b1018490f53fb03cd3359b8988649e215bb9f62a109fb1ac",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4aed7721f40270f479e9e5975dbc7cdce17b79bcd0a0ae666a62bffb2aaa2c06.xml",
-            "sha256": "4aed7721f40270f479e9e5975dbc7cdce17b79bcd0a0ae666a62bffb2aaa2c06",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/cc159e9d8fb5cb772b59a5af57b83f557e9fe2e3632a9fc6bd010f9576e528af.xml",
+            "sha256": "cc159e9d8fb5cb772b59a5af57b83f557e9fe2e3632a9fc6bd010f9576e528af",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -15822,13 +15822,13 @@
           "context_sha256": "94ce659691fa67377ce162b3e2099aa6e7c05c28276d0e795cccddc699e0b1fa",
           "predicate_sha256": "26c8e4bcacccac115cf25cf85af7c81209a53e57ffa7cd6ce439b61f8482d182",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/623a40c11ea96fbe9d8620fc40b0320fe4af8861072fb888a0c860c7a2911505.xml",
-            "sha256": "623a40c11ea96fbe9d8620fc40b0320fe4af8861072fb888a0c860c7a2911505",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/d5d5e98150ea0c79ef0a03900bf6f187a52e15f6177d1ad7d448677f7d10f555.xml",
+            "sha256": "d5d5e98150ea0c79ef0a03900bf6f187a52e15f6177d1ad7d448677f7d10f555",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/0511919d59ab427cb9c74fa0ddb71df02a545e41adb59298e09c31d4434dd12e.xml",
-            "sha256": "0511919d59ab427cb9c74fa0ddb71df02a545e41adb59298e09c31d4434dd12e",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/cbdcb139147b39a3957adbc83f791cede764acd0ede83ad263d69778eccb4a48.xml",
+            "sha256": "cbdcb139147b39a3957adbc83f791cede764acd0ede83ad263d69778eccb4a48",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -15842,13 +15842,13 @@
           "context_sha256": "94ce659691fa67377ce162b3e2099aa6e7c05c28276d0e795cccddc699e0b1fa",
           "predicate_sha256": "e812c5fbcde9ea72c44835339f9699bca4ab07b54729b25f94a8ad2a4945f02b",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/309dd549885789dcff0b01553b4f6f58eca48693a14af0cf859bdc77e28c70f5.xml",
-            "sha256": "309dd549885789dcff0b01553b4f6f58eca48693a14af0cf859bdc77e28c70f5",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/973b40523d27ca9fa549af29a15b515631d6e9e4def650abe85ffefb87fe4e12.xml",
+            "sha256": "973b40523d27ca9fa549af29a15b515631d6e9e4def650abe85ffefb87fe4e12",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/c1fec775e26d4f3e79d31f9b42a7428f67202f211c57800bd966998667e96d04.xml",
-            "sha256": "c1fec775e26d4f3e79d31f9b42a7428f67202f211c57800bd966998667e96d04",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/3641a816a67b11fc8b5bc8dda35b082842f623d1aa98c4d73dc37ad1010c4022.xml",
+            "sha256": "3641a816a67b11fc8b5bc8dda35b082842f623d1aa98c4d73dc37ad1010c4022",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -15862,13 +15862,13 @@
           "context_sha256": "52a7417043023284193070daf8ee4168fa0c2a5cf16ca1fd22e82752a16ec1d7",
           "predicate_sha256": "ccf75d8fd08f452fc04288ad1a19d41362331dde124708dde16467077f70c3ae",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/82345fe0bb69310fc05bf0a225eb511b2f0e46d07a2f81c6a29982cc9935070c.xml",
-            "sha256": "82345fe0bb69310fc05bf0a225eb511b2f0e46d07a2f81c6a29982cc9935070c",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b2297e6619743ece8cec342a943c16775cbd5362820f96b22be20b772082bab4.xml",
+            "sha256": "b2297e6619743ece8cec342a943c16775cbd5362820f96b22be20b772082bab4",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/3b13cca498979978b1d07102c5aa789c3bd8750590cc4914fd24a84a7f79ce4e.xml",
-            "sha256": "3b13cca498979978b1d07102c5aa789c3bd8750590cc4914fd24a84a7f79ce4e",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/2b3697720f1c5b2753af21f681881130ae8ce2fadf1b5a3abca0ee9fb1061168.xml",
+            "sha256": "2b3697720f1c5b2753af21f681881130ae8ce2fadf1b5a3abca0ee9fb1061168",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -15882,13 +15882,13 @@
           "context_sha256": "52a7417043023284193070daf8ee4168fa0c2a5cf16ca1fd22e82752a16ec1d7",
           "predicate_sha256": "923ffacb81dd842a0ee28bcabeda55020de9f52481bcc1d679b5a7e8ff57e16f",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/714c0a5c36096c8655eecc9385e34297ae2c5fab293064dc23d83511d1584a09.xml",
-            "sha256": "714c0a5c36096c8655eecc9385e34297ae2c5fab293064dc23d83511d1584a09",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/83174e41575fc6a25301cca0b70d3c71937d3ee653595e5b73d83740afcd34ab.xml",
+            "sha256": "83174e41575fc6a25301cca0b70d3c71937d3ee653595e5b73d83740afcd34ab",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/cb485cdc9f30d289f6c46d754e79cac31596470818ebad087c73176ccb5c5098.xml",
-            "sha256": "cb485cdc9f30d289f6c46d754e79cac31596470818ebad087c73176ccb5c5098",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/858037e97581ca1cd096ee95f84e09a281998a50fd765214901b20f99d0c5a86.xml",
+            "sha256": "858037e97581ca1cd096ee95f84e09a281998a50fd765214901b20f99d0c5a86",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -15902,13 +15902,13 @@
           "context_sha256": "52a7417043023284193070daf8ee4168fa0c2a5cf16ca1fd22e82752a16ec1d7",
           "predicate_sha256": "73dcbdc66bda3286292edaae4245a4d86beb7333cb985a217a12e26856769ef4",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/cf3cfdb7c21bcf9d1acc37ead4de4248234087760c79896b213a61bca3e88f40.xml",
-            "sha256": "cf3cfdb7c21bcf9d1acc37ead4de4248234087760c79896b213a61bca3e88f40",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/45f849f012c3a8147556bea143b80641033eb0fcdecb1217b149abb05c39456f.xml",
+            "sha256": "45f849f012c3a8147556bea143b80641033eb0fcdecb1217b149abb05c39456f",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/206a2523b19308099624d8066511952dde4902799dd92d7335f8cc88d9acd965.xml",
-            "sha256": "206a2523b19308099624d8066511952dde4902799dd92d7335f8cc88d9acd965",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/c0a62d876401676c39db065e67237e383befc26f02342b0e229a92d36d394843.xml",
+            "sha256": "c0a62d876401676c39db065e67237e383befc26f02342b0e229a92d36d394843",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -15922,13 +15922,13 @@
           "context_sha256": "84a0c7964fcbc8216290ccc95bf4c05fd612314dba5de320d1bea2488a2f5a43",
           "predicate_sha256": "b8a03bf512175f2bc7ea903ed5678abd2e477995c8a1693131dc56032f1b8e3f",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/82345fe0bb69310fc05bf0a225eb511b2f0e46d07a2f81c6a29982cc9935070c.xml",
-            "sha256": "82345fe0bb69310fc05bf0a225eb511b2f0e46d07a2f81c6a29982cc9935070c",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b2297e6619743ece8cec342a943c16775cbd5362820f96b22be20b772082bab4.xml",
+            "sha256": "b2297e6619743ece8cec342a943c16775cbd5362820f96b22be20b772082bab4",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/36a5d5e4f9d2e99a2fe2d54c7926ee90c24c8fb2fe04332317cbc8a8cb2f5719.xml",
-            "sha256": "36a5d5e4f9d2e99a2fe2d54c7926ee90c24c8fb2fe04332317cbc8a8cb2f5719",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/a3b671a039e9788b7f9214b3212e0ea68122d44a060658faf9a8971e67b57e23.xml",
+            "sha256": "a3b671a039e9788b7f9214b3212e0ea68122d44a060658faf9a8971e67b57e23",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -15942,13 +15942,13 @@
           "context_sha256": "32cedb0e97d3724df68b336ff985584509f5ae6f2cf2e31575a5d6e54cc6fa19",
           "predicate_sha256": "f439862b0361fa0564d8e2cbcab915f066ac2b4f0d5fd5ff3b2c359606a96272",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b9d72916f55663096e9c18a8e13be31e70b4f50e947304ee49ea101b79adefe6.xml",
-            "sha256": "b9d72916f55663096e9c18a8e13be31e70b4f50e947304ee49ea101b79adefe6",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/9cc7bc40dc7d8c37fec42e43632f7e532bb020f82d949160ce630f9f4cf92bbe.xml",
+            "sha256": "9cc7bc40dc7d8c37fec42e43632f7e532bb020f82d949160ce630f9f4cf92bbe",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4012c1f44833c3d18b44d75ce6699bab39887a3c8cb07f4c78e6c0363a00b64b.xml",
-            "sha256": "4012c1f44833c3d18b44d75ce6699bab39887a3c8cb07f4c78e6c0363a00b64b",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/cf87271e450017c9ec3bdeb9194ad95b403b27b83b8edd787815cec03f53cdf5.xml",
+            "sha256": "cf87271e450017c9ec3bdeb9194ad95b403b27b83b8edd787815cec03f53cdf5",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -15962,13 +15962,13 @@
           "context_sha256": "32cedb0e97d3724df68b336ff985584509f5ae6f2cf2e31575a5d6e54cc6fa19",
           "predicate_sha256": "a0ba1c3ef4affa56ca1782508bb28f5be5911dd32eb97f6f72f0408f3e272b90",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/610b6cf54b1b570348c467264699f245fdb43b2b2057122b914ea7bde2721603.xml",
-            "sha256": "610b6cf54b1b570348c467264699f245fdb43b2b2057122b914ea7bde2721603",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/425c653864395cc039e1dcdcc66df438cb5080e26e661cce3928750ff6cbc881.xml",
+            "sha256": "425c653864395cc039e1dcdcc66df438cb5080e26e661cce3928750ff6cbc881",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/2af293db05d094b73bd15cbb350bd99f50a277fd5dc160d82276c4280b32d76a.xml",
-            "sha256": "2af293db05d094b73bd15cbb350bd99f50a277fd5dc160d82276c4280b32d76a",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4d469c428a666db7a2d576e16896ef4d1ead727ba429d54d258a9281b0d4eaa7.xml",
+            "sha256": "4d469c428a666db7a2d576e16896ef4d1ead727ba429d54d258a9281b0d4eaa7",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -15982,13 +15982,13 @@
           "context_sha256": "32cedb0e97d3724df68b336ff985584509f5ae6f2cf2e31575a5d6e54cc6fa19",
           "predicate_sha256": "c790be3ac2bf2acbdeae51697e14fe4a60fb419b495fd63a913a5b4313a2ff7f",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/0d8c1efb6802a2585b4ba4cbec841c4d29e8076c67d7b999166e09471c3d3984.xml",
-            "sha256": "0d8c1efb6802a2585b4ba4cbec841c4d29e8076c67d7b999166e09471c3d3984",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e17a1a97186b5cf1b1018490f53fb03cd3359b8988649e215bb9f62a109fb1ac.xml",
+            "sha256": "e17a1a97186b5cf1b1018490f53fb03cd3359b8988649e215bb9f62a109fb1ac",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e54eadd78dcce1b0e664738ff1be4d4d38729f72ed96f1ba62e8035cdb7dc417.xml",
-            "sha256": "e54eadd78dcce1b0e664738ff1be4d4d38729f72ed96f1ba62e8035cdb7dc417",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/ef9e74ffe56c5fe75372794580caebb6848c870879191deb9ed6a40ef1645b05.xml",
+            "sha256": "ef9e74ffe56c5fe75372794580caebb6848c870879191deb9ed6a40ef1645b05",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -18659,13 +18659,13 @@
           "context_sha256": "32cedb0e97d3724df68b336ff985584509f5ae6f2cf2e31575a5d6e54cc6fa19",
           "predicate_sha256": "a2d4eeadff33c4b90b5b8c370e93e9ff4b8423f50d4ec581bfff9141b0c5c521",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/67e6cad1226afc284d60d8c9e26d6556953f27e4bb1ec8e72f7eda5aa1c0a5ee.xml",
-            "sha256": "67e6cad1226afc284d60d8c9e26d6556953f27e4bb1ec8e72f7eda5aa1c0a5ee",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4b092b8f08f0b562437e32efc2572dc500a4631296094ea494f05a640b12dff9.xml",
+            "sha256": "4b092b8f08f0b562437e32efc2572dc500a4631296094ea494f05a640b12dff9",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/163535238f2b51f377413f2ab8864500c523c39d5fa526ff63cd7cb4b87d2daa.xml",
-            "sha256": "163535238f2b51f377413f2ab8864500c523c39d5fa526ff63cd7cb4b87d2daa",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7e70c6d5106b5f6088e38adad60a769a87e69ad2d8aa3cca9fa6cbef15ae7c27.xml",
+            "sha256": "7e70c6d5106b5f6088e38adad60a769a87e69ad2d8aa3cca9fa6cbef15ae7c27",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -18688,13 +18688,13 @@
           "context_sha256": "94ce659691fa67377ce162b3e2099aa6e7c05c28276d0e795cccddc699e0b1fa",
           "predicate_sha256": "26c8e4bcacccac115cf25cf85af7c81209a53e57ffa7cd6ce439b61f8482d182",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/fea35566185973ab429b90dd97266d24b3bbbeb553656bb2e8dbf11baaffaa8c.xml",
-            "sha256": "fea35566185973ab429b90dd97266d24b3bbbeb553656bb2e8dbf11baaffaa8c",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e7b45bcc7f1c804347f913984fcea6270dccbf1e5e3aa55c564f847275e29c83.xml",
+            "sha256": "e7b45bcc7f1c804347f913984fcea6270dccbf1e5e3aa55c564f847275e29c83",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1a8edbfd6cb1e11c8eb52983defb7ae751227c29141aa23f7e91a380b3530ffe.xml",
-            "sha256": "1a8edbfd6cb1e11c8eb52983defb7ae751227c29141aa23f7e91a380b3530ffe",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/24a8b16bf2adc34c720fad2c0212b9a8ef9524f0c149c49df7bc06fa8814fad3.xml",
+            "sha256": "24a8b16bf2adc34c720fad2c0212b9a8ef9524f0c149c49df7bc06fa8814fad3",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -18708,13 +18708,13 @@
           "context_sha256": "94ce659691fa67377ce162b3e2099aa6e7c05c28276d0e795cccddc699e0b1fa",
           "predicate_sha256": "e812c5fbcde9ea72c44835339f9699bca4ab07b54729b25f94a8ad2a4945f02b",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/6ca0b71f823defe914c2e00b5b957455689264027a6093b99f6dabdf395c6ca1.xml",
-            "sha256": "6ca0b71f823defe914c2e00b5b957455689264027a6093b99f6dabdf395c6ca1",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/26e9224510ba82629717c1a20704f19960b1537b4a418ed6d8dfd84d9a323f91.xml",
+            "sha256": "26e9224510ba82629717c1a20704f19960b1537b4a418ed6d8dfd84d9a323f91",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7b93ae155ccc0c22b0748dc8a02dd3703375522a41d52112ce59060bc4c63683.xml",
-            "sha256": "7b93ae155ccc0c22b0748dc8a02dd3703375522a41d52112ce59060bc4c63683",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/9a21515dde36dcf58eaf330b74c053e74ab1b70502142ad9b122b75f1b144c58.xml",
+            "sha256": "9a21515dde36dcf58eaf330b74c053e74ab1b70502142ad9b122b75f1b144c58",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -18728,13 +18728,13 @@
           "context_sha256": "52a7417043023284193070daf8ee4168fa0c2a5cf16ca1fd22e82752a16ec1d7",
           "predicate_sha256": "ccf75d8fd08f452fc04288ad1a19d41362331dde124708dde16467077f70c3ae",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/d01b792c28f36aad48868adfaa2c91d677d42f0d48626fea0af4ce40c43039c0.xml",
-            "sha256": "d01b792c28f36aad48868adfaa2c91d677d42f0d48626fea0af4ce40c43039c0",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/00065dfa3fdb868e2dbcc3ee826d2496122c6bb85b465742adcd3d54c3c670e6.xml",
+            "sha256": "00065dfa3fdb868e2dbcc3ee826d2496122c6bb85b465742adcd3d54c3c670e6",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8d2bbf299be0e02800b1e4267f03053335dcb1c6a201cf2ade9c1759d14895b6.xml",
-            "sha256": "8d2bbf299be0e02800b1e4267f03053335dcb1c6a201cf2ade9c1759d14895b6",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/d3b6e50ab0beb7068c49bb0aa8123aa065987363b6b05f3554bd35ac924724de.xml",
+            "sha256": "d3b6e50ab0beb7068c49bb0aa8123aa065987363b6b05f3554bd35ac924724de",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -18748,13 +18748,13 @@
           "context_sha256": "52a7417043023284193070daf8ee4168fa0c2a5cf16ca1fd22e82752a16ec1d7",
           "predicate_sha256": "923ffacb81dd842a0ee28bcabeda55020de9f52481bcc1d679b5a7e8ff57e16f",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/3aaf2dbb723f6acc53b54828dcf7bdc5d12e95e1394291d1431eb6e39309a7a9.xml",
-            "sha256": "3aaf2dbb723f6acc53b54828dcf7bdc5d12e95e1394291d1431eb6e39309a7a9",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/739c2459758cbfb57f4479d4375bcf3d214344516b9650583eee9e090a477673.xml",
+            "sha256": "739c2459758cbfb57f4479d4375bcf3d214344516b9650583eee9e090a477673",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/90570b7d911ad30350e5ca2717856606884b5be0d5bc401d6b8f7ff960085c45.xml",
-            "sha256": "90570b7d911ad30350e5ca2717856606884b5be0d5bc401d6b8f7ff960085c45",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/882c436ff22bad3a1857a2c295f618087f1791dc595d51efb4e6b3c703594a7c.xml",
+            "sha256": "882c436ff22bad3a1857a2c295f618087f1791dc595d51efb4e6b3c703594a7c",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -18768,13 +18768,13 @@
           "context_sha256": "52a7417043023284193070daf8ee4168fa0c2a5cf16ca1fd22e82752a16ec1d7",
           "predicate_sha256": "73dcbdc66bda3286292edaae4245a4d86beb7333cb985a217a12e26856769ef4",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/d7498259a7689dc97eb4c19b4341960a8a95ab90397f08d81170ea04a4b9c684.xml",
-            "sha256": "d7498259a7689dc97eb4c19b4341960a8a95ab90397f08d81170ea04a4b9c684",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/ce3227cd69d370a740b4ecd41c652ddf82543de85e7e62b73289bc4981faa432.xml",
+            "sha256": "ce3227cd69d370a740b4ecd41c652ddf82543de85e7e62b73289bc4981faa432",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/47e81a7a2f4a0a9a005bf551502c6c0af52579b45dd63d375aae0ad4daf8c1af.xml",
-            "sha256": "47e81a7a2f4a0a9a005bf551502c6c0af52579b45dd63d375aae0ad4daf8c1af",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b2bff3e3cd75190f06b0f695ecd9e46485481ac9e532255fab041e161b9a61cc.xml",
+            "sha256": "b2bff3e3cd75190f06b0f695ecd9e46485481ac9e532255fab041e161b9a61cc",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -18788,13 +18788,13 @@
           "context_sha256": "84a0c7964fcbc8216290ccc95bf4c05fd612314dba5de320d1bea2488a2f5a43",
           "predicate_sha256": "b8a03bf512175f2bc7ea903ed5678abd2e477995c8a1693131dc56032f1b8e3f",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/d01b792c28f36aad48868adfaa2c91d677d42f0d48626fea0af4ce40c43039c0.xml",
-            "sha256": "d01b792c28f36aad48868adfaa2c91d677d42f0d48626fea0af4ce40c43039c0",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/00065dfa3fdb868e2dbcc3ee826d2496122c6bb85b465742adcd3d54c3c670e6.xml",
+            "sha256": "00065dfa3fdb868e2dbcc3ee826d2496122c6bb85b465742adcd3d54c3c670e6",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/15e676e39b6484206fbd250c80f4960334560e8bd96bf2893b858678d2f21f02.xml",
-            "sha256": "15e676e39b6484206fbd250c80f4960334560e8bd96bf2893b858678d2f21f02",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8d2582c63a9256962e598fa64eaccdc25718486b149fe565afdc96caa73bb29f.xml",
+            "sha256": "8d2582c63a9256962e598fa64eaccdc25718486b149fe565afdc96caa73bb29f",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -18808,13 +18808,13 @@
           "context_sha256": "32cedb0e97d3724df68b336ff985584509f5ae6f2cf2e31575a5d6e54cc6fa19",
           "predicate_sha256": "f439862b0361fa0564d8e2cbcab915f066ac2b4f0d5fd5ff3b2c359606a96272",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/53d55c2682243f39767cf32c5b2c15f4bd1f791497eeca80c5a85f7345e608e9.xml",
-            "sha256": "53d55c2682243f39767cf32c5b2c15f4bd1f791497eeca80c5a85f7345e608e9",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1495c3319e30b5dca80ce470d7afbfc4028d520d64387377816cf68b72b5b396.xml",
+            "sha256": "1495c3319e30b5dca80ce470d7afbfc4028d520d64387377816cf68b72b5b396",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/9ebaeb43e0f825126d190296302e7799462aecf29670cebc9f84a56a131b2d23.xml",
-            "sha256": "9ebaeb43e0f825126d190296302e7799462aecf29670cebc9f84a56a131b2d23",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/de7ec4b0c3160b748ff63032a97a80616955ccf4c3b1c5515cb7b9bbb3c6b2ec.xml",
+            "sha256": "de7ec4b0c3160b748ff63032a97a80616955ccf4c3b1c5515cb7b9bbb3c6b2ec",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -18828,13 +18828,13 @@
           "context_sha256": "32cedb0e97d3724df68b336ff985584509f5ae6f2cf2e31575a5d6e54cc6fa19",
           "predicate_sha256": "a0ba1c3ef4affa56ca1782508bb28f5be5911dd32eb97f6f72f0408f3e272b90",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1cd99058ffee5aa18d9fe9f7210e9b12f54a7b2029071b4beb46bdbe495d8ea1.xml",
-            "sha256": "1cd99058ffee5aa18d9fe9f7210e9b12f54a7b2029071b4beb46bdbe495d8ea1",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/39a136cc6248420facb79a5326bb76047be6c304dce296ed9c2ed64352d9d8e7.xml",
+            "sha256": "39a136cc6248420facb79a5326bb76047be6c304dce296ed9c2ed64352d9d8e7",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/9ad46bdc31d9d88895ea3124bd65663a4f5286d8fe041dabf84d106e78bf230c.xml",
-            "sha256": "9ad46bdc31d9d88895ea3124bd65663a4f5286d8fe041dabf84d106e78bf230c",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e1ca58b233ff4ec3e139974447c9d4eff3940fa670e6c90403054ad430e5781d.xml",
+            "sha256": "e1ca58b233ff4ec3e139974447c9d4eff3940fa670e6c90403054ad430e5781d",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -18848,13 +18848,13 @@
           "context_sha256": "32cedb0e97d3724df68b336ff985584509f5ae6f2cf2e31575a5d6e54cc6fa19",
           "predicate_sha256": "c790be3ac2bf2acbdeae51697e14fe4a60fb419b495fd63a913a5b4313a2ff7f",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/67e6cad1226afc284d60d8c9e26d6556953f27e4bb1ec8e72f7eda5aa1c0a5ee.xml",
-            "sha256": "67e6cad1226afc284d60d8c9e26d6556953f27e4bb1ec8e72f7eda5aa1c0a5ee",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4b092b8f08f0b562437e32efc2572dc500a4631296094ea494f05a640b12dff9.xml",
+            "sha256": "4b092b8f08f0b562437e32efc2572dc500a4631296094ea494f05a640b12dff9",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f5da709b3b08b2ffa561383523e865f9f90e0c5ab2cd1da6baaff7634cbbca2e.xml",
-            "sha256": "f5da709b3b08b2ffa561383523e865f9f90e0c5ab2cd1da6baaff7634cbbca2e",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/a7e4590fe4b9cc88fd027fd78097cb4fb2171d197d9908de1181f0652fbb0093.xml",
+            "sha256": "a7e4590fe4b9cc88fd027fd78097cb4fb2171d197d9908de1181f0652fbb0093",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -18868,13 +18868,13 @@
           "context_sha256": "f73edaba40bad964eb2cd9a55fd617e64178758df58556e93e479f921a799f1c",
           "predicate_sha256": "f4eae98070639558657d7c895ff9fd594b56a123df7a6e199919f8590e113e17",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/71013093b1028fa8f16828957032a694ba71addd60cfc4520256cfbf244040b3.xml",
-            "sha256": "71013093b1028fa8f16828957032a694ba71addd60cfc4520256cfbf244040b3",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/cb5245953079dda040837292c2cf374b967d87de985df12c3281c0cb062ba2b2.xml",
+            "sha256": "cb5245953079dda040837292c2cf374b967d87de985df12c3281c0cb062ba2b2",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b14ebdd1b513564ff6a3a0b2f58e9b95228c9520a9060b98229097cfa0a85f20.xml",
-            "sha256": "b14ebdd1b513564ff6a3a0b2f58e9b95228c9520a9060b98229097cfa0a85f20",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/586c8a376330189b205252bda958f9ad94805399c27234f0bd9f592fd0eeb67c.xml",
+            "sha256": "586c8a376330189b205252bda958f9ad94805399c27234f0bd9f592fd0eeb67c",
             "severity": "warning",
             "expected_stage": "rule-or-schema"
           },
@@ -18888,13 +18888,13 @@
           "context_sha256": "94ce659691fa67377ce162b3e2099aa6e7c05c28276d0e795cccddc699e0b1fa",
           "predicate_sha256": "5ffaaa5bbf7c1c6a1abb1a9296c84d794a2030bb2ece46f9e0af715e25e8f514",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1203490c32d1a420e84c07c80b57eab8ffb7739ad8746d334419f2eb56cfa45c.xml",
-            "sha256": "1203490c32d1a420e84c07c80b57eab8ffb7739ad8746d334419f2eb56cfa45c",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1627a68063a75c68bc90be1f530a965a34f5a6b42667013f34208d8e0a0a925d.xml",
+            "sha256": "1627a68063a75c68bc90be1f530a965a34f5a6b42667013f34208d8e0a0a925d",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e2f43591fe29985fd33943e42e0ab05f81f3981409544350cb1d81a6b3528f2f.xml",
-            "sha256": "e2f43591fe29985fd33943e42e0ab05f81f3981409544350cb1d81a6b3528f2f",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/c230c429264b6221c5a7aec96a1f38550f6099afccbf14159a7998596f17e7a6.xml",
+            "sha256": "c230c429264b6221c5a7aec96a1f38550f6099afccbf14159a7998596f17e7a6",
             "severity": "warning",
             "expected_stage": "rule-or-schema"
           },
@@ -18908,13 +18908,13 @@
           "context_sha256": "94ce659691fa67377ce162b3e2099aa6e7c05c28276d0e795cccddc699e0b1fa",
           "predicate_sha256": "09876a17ac57fe49660898d944127c589377931a0b70e8348e1fa0176f4260e2",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/adb5891c3ebee1038b920df70e93c3a06b09a3172a98d1dd14df606d5ac7c769.xml",
-            "sha256": "adb5891c3ebee1038b920df70e93c3a06b09a3172a98d1dd14df606d5ac7c769",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/51b93806ea531cb53256a3235fc604b99cfc3054f28706fa04f0fa13b4526e00.xml",
+            "sha256": "51b93806ea531cb53256a3235fc604b99cfc3054f28706fa04f0fa13b4526e00",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/73b560980a70170156a03cfa0944ebf4d44f095c8c8748a78da3af17fade518d.xml",
-            "sha256": "73b560980a70170156a03cfa0944ebf4d44f095c8c8748a78da3af17fade518d",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/388076c7dd06935ec3af0920348d35ad08becddf8ecdf58e17b2e590874de541.xml",
+            "sha256": "388076c7dd06935ec3af0920348d35ad08becddf8ecdf58e17b2e590874de541",
             "severity": "warning",
             "expected_stage": "rule-or-schema"
           },
@@ -21970,13 +21970,13 @@
           "context_sha256": "32cedb0e97d3724df68b336ff985584509f5ae6f2cf2e31575a5d6e54cc6fa19",
           "predicate_sha256": "a2d4eeadff33c4b90b5b8c370e93e9ff4b8423f50d4ec581bfff9141b0c5c521",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/6a5710fd923de7dc1e66dd058b91c9611312053f8f066151fe16e5ef0a1e26cf.xml",
-            "sha256": "6a5710fd923de7dc1e66dd058b91c9611312053f8f066151fe16e5ef0a1e26cf",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bed702d70f37a019f34665339db09e66647ca417acf526272db744de986533fa.xml",
+            "sha256": "bed702d70f37a019f34665339db09e66647ca417acf526272db744de986533fa",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/d534d6c52dadbfd4f809776758cea1b2d8bf74280bc664aaaabcde719946dc89.xml",
-            "sha256": "d534d6c52dadbfd4f809776758cea1b2d8bf74280bc664aaaabcde719946dc89",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7ce7e3ed0010b52d3d003e88c8d1f04d51f16aa4bd9a2dc5ee920006dbb6a7b0.xml",
+            "sha256": "7ce7e3ed0010b52d3d003e88c8d1f04d51f16aa4bd9a2dc5ee920006dbb6a7b0",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -21999,13 +21999,13 @@
           "context_sha256": "94ce659691fa67377ce162b3e2099aa6e7c05c28276d0e795cccddc699e0b1fa",
           "predicate_sha256": "26c8e4bcacccac115cf25cf85af7c81209a53e57ffa7cd6ce439b61f8482d182",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1e6cfd273ca380c35ead09a4bb481616982ec901ac0a51e378c854c086932816.xml",
-            "sha256": "1e6cfd273ca380c35ead09a4bb481616982ec901ac0a51e378c854c086932816",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/699021ba196e1c6278b9ea9026d8815bd65c3614f4ac78056e5327869303d0a8.xml",
+            "sha256": "699021ba196e1c6278b9ea9026d8815bd65c3614f4ac78056e5327869303d0a8",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e7a40cd7fdff8fc94ccf25ec464180401e1615022e23c6bc7fb0e7a5669efbc8.xml",
-            "sha256": "e7a40cd7fdff8fc94ccf25ec464180401e1615022e23c6bc7fb0e7a5669efbc8",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/c15202c1b8ab15d5b846a4a74013a99ad0f5881be9fe3022a6bd45f6b1b8b06a.xml",
+            "sha256": "c15202c1b8ab15d5b846a4a74013a99ad0f5881be9fe3022a6bd45f6b1b8b06a",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -22019,13 +22019,13 @@
           "context_sha256": "94ce659691fa67377ce162b3e2099aa6e7c05c28276d0e795cccddc699e0b1fa",
           "predicate_sha256": "e812c5fbcde9ea72c44835339f9699bca4ab07b54729b25f94a8ad2a4945f02b",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/42c5c00ba439f1c167b29c5d9e979da7f544ecf7d544edd935e0354b998fea52.xml",
-            "sha256": "42c5c00ba439f1c167b29c5d9e979da7f544ecf7d544edd935e0354b998fea52",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/45d0aefdd4ac4434a025842b112ff36f1f497f1df6cbe7c4d47db204da6d5ed0.xml",
+            "sha256": "45d0aefdd4ac4434a025842b112ff36f1f497f1df6cbe7c4d47db204da6d5ed0",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/702e1491c382df13f87c14d08d371d0123185dc130d50e3669743befb275a669.xml",
-            "sha256": "702e1491c382df13f87c14d08d371d0123185dc130d50e3669743befb275a669",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/a48344de77c02d8e33d8dabed8ca3f0fb84962868bf32d3027fb07cb90a419fc.xml",
+            "sha256": "a48344de77c02d8e33d8dabed8ca3f0fb84962868bf32d3027fb07cb90a419fc",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -22039,13 +22039,13 @@
           "context_sha256": "52a7417043023284193070daf8ee4168fa0c2a5cf16ca1fd22e82752a16ec1d7",
           "predicate_sha256": "ccf75d8fd08f452fc04288ad1a19d41362331dde124708dde16467077f70c3ae",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/233778473862d31f4b2e25ac2c9d08519ed9f56e833d74262f6f3e8627c28b0a.xml",
-            "sha256": "233778473862d31f4b2e25ac2c9d08519ed9f56e833d74262f6f3e8627c28b0a",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/95f7dc1fc89d9796cd6761ff45cc23fcf27f8d83d8e4dc29f953daad5bee09a9.xml",
+            "sha256": "95f7dc1fc89d9796cd6761ff45cc23fcf27f8d83d8e4dc29f953daad5bee09a9",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/3eb43fa842a80ae171db54d8df1d6221e4b988ca5cde1a20f4afa8eb90ab2761.xml",
-            "sha256": "3eb43fa842a80ae171db54d8df1d6221e4b988ca5cde1a20f4afa8eb90ab2761",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/5a2eba4a23630e894a01a003878701519b2e974bdfc2776511cde1a91d892010.xml",
+            "sha256": "5a2eba4a23630e894a01a003878701519b2e974bdfc2776511cde1a91d892010",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -22059,13 +22059,13 @@
           "context_sha256": "52a7417043023284193070daf8ee4168fa0c2a5cf16ca1fd22e82752a16ec1d7",
           "predicate_sha256": "923ffacb81dd842a0ee28bcabeda55020de9f52481bcc1d679b5a7e8ff57e16f",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/030b40b772d32a5f5917d10d1b56fe4f235d0260b91c671accf909625b319104.xml",
-            "sha256": "030b40b772d32a5f5917d10d1b56fe4f235d0260b91c671accf909625b319104",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4ff4f32d47f171b433255580e51411d1f28ab48566dcb67a123f3eaa1914c795.xml",
+            "sha256": "4ff4f32d47f171b433255580e51411d1f28ab48566dcb67a123f3eaa1914c795",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/01616bc63a83e59dfb179fb1176ce09f5d8f45cb8005f7d8e3a1cc159a67a680.xml",
-            "sha256": "01616bc63a83e59dfb179fb1176ce09f5d8f45cb8005f7d8e3a1cc159a67a680",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/a52e04b24ab876b669d250515592af2566f718fb1457974b3a729f08b699547f.xml",
+            "sha256": "a52e04b24ab876b669d250515592af2566f718fb1457974b3a729f08b699547f",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -22079,13 +22079,13 @@
           "context_sha256": "52a7417043023284193070daf8ee4168fa0c2a5cf16ca1fd22e82752a16ec1d7",
           "predicate_sha256": "73dcbdc66bda3286292edaae4245a4d86beb7333cb985a217a12e26856769ef4",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/5351c3db6592a55e5f56f16a9ae326e5bdbc39bc1fd1a986dd0ae37577eb793c.xml",
-            "sha256": "5351c3db6592a55e5f56f16a9ae326e5bdbc39bc1fd1a986dd0ae37577eb793c",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f063bd42362a454d4b90c7ccdbf0c922ad3a2bae514c72d0e0120a0bcc22a4bf.xml",
+            "sha256": "f063bd42362a454d4b90c7ccdbf0c922ad3a2bae514c72d0e0120a0bcc22a4bf",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f1f830ef18c5de39647e72a7dcbb17bdb8a9fba2c1a461c2ee0d8bf399c98db9.xml",
-            "sha256": "f1f830ef18c5de39647e72a7dcbb17bdb8a9fba2c1a461c2ee0d8bf399c98db9",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/d78ec42ddb90e32a29efee1b7bc53dfdd5d5453b8057b14f439523469c558ec0.xml",
+            "sha256": "d78ec42ddb90e32a29efee1b7bc53dfdd5d5453b8057b14f439523469c558ec0",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -22099,13 +22099,13 @@
           "context_sha256": "32cedb0e97d3724df68b336ff985584509f5ae6f2cf2e31575a5d6e54cc6fa19",
           "predicate_sha256": "f439862b0361fa0564d8e2cbcab915f066ac2b4f0d5fd5ff3b2c359606a96272",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/6ef0d04d196d7288bfbeb254001cd76a64448e04c7e7b7c9e2719c4c07a05fff.xml",
-            "sha256": "6ef0d04d196d7288bfbeb254001cd76a64448e04c7e7b7c9e2719c4c07a05fff",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/c7de6920f56f4cbba79a0736cc92aa27b1d9fd0b7f725810e8701fcbf0f66860.xml",
+            "sha256": "c7de6920f56f4cbba79a0736cc92aa27b1d9fd0b7f725810e8701fcbf0f66860",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/28744668d1ae24313a52a20806673c59662c4f729b1ab8f0c53b2b65d0d3d35a.xml",
-            "sha256": "28744668d1ae24313a52a20806673c59662c4f729b1ab8f0c53b2b65d0d3d35a",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/5dad42c6bc85ebd2097a69630d781412a3611f5000a298c6730ca9ef1e6c55bf.xml",
+            "sha256": "5dad42c6bc85ebd2097a69630d781412a3611f5000a298c6730ca9ef1e6c55bf",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -22119,13 +22119,13 @@
           "context_sha256": "32cedb0e97d3724df68b336ff985584509f5ae6f2cf2e31575a5d6e54cc6fa19",
           "predicate_sha256": "a0ba1c3ef4affa56ca1782508bb28f5be5911dd32eb97f6f72f0408f3e272b90",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e9d464177dfae766fe6da2d1fb7965128905979d1775da5a3c32cbb9b6c5227e.xml",
-            "sha256": "e9d464177dfae766fe6da2d1fb7965128905979d1775da5a3c32cbb9b6c5227e",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/40044987b17ae6b85c00bb29005ca2e27cf2eb23fe396b67739e05929391f63f.xml",
+            "sha256": "40044987b17ae6b85c00bb29005ca2e27cf2eb23fe396b67739e05929391f63f",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/2c35cb94b5ac2e2cb40448a0e9bebe3d145b6bb34d49837960d288f2e321dcc9.xml",
-            "sha256": "2c35cb94b5ac2e2cb40448a0e9bebe3d145b6bb34d49837960d288f2e321dcc9",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/ba8ad9016e8539a2615b320ce4bdc86dab62ddc40ddc6eff6f7043d5ccd9eb88.xml",
+            "sha256": "ba8ad9016e8539a2615b320ce4bdc86dab62ddc40ddc6eff6f7043d5ccd9eb88",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -22139,13 +22139,13 @@
           "context_sha256": "32cedb0e97d3724df68b336ff985584509f5ae6f2cf2e31575a5d6e54cc6fa19",
           "predicate_sha256": "c790be3ac2bf2acbdeae51697e14fe4a60fb419b495fd63a913a5b4313a2ff7f",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/6a5710fd923de7dc1e66dd058b91c9611312053f8f066151fe16e5ef0a1e26cf.xml",
-            "sha256": "6a5710fd923de7dc1e66dd058b91c9611312053f8f066151fe16e5ef0a1e26cf",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bed702d70f37a019f34665339db09e66647ca417acf526272db744de986533fa.xml",
+            "sha256": "bed702d70f37a019f34665339db09e66647ca417acf526272db744de986533fa",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/80818b5ffc05b3a97bede9f6afb1f26ebbca817816cb5a912219c6137b0bc818.xml",
-            "sha256": "80818b5ffc05b3a97bede9f6afb1f26ebbca817816cb5a912219c6137b0bc818",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/947abdaf86d530d1422dcdcb3d625865ddb7c7a8f2b3a569c9c3f05a27876614.xml",
+            "sha256": "947abdaf86d530d1422dcdcb3d625865ddb7c7a8f2b3a569c9c3f05a27876614",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           },
@@ -22159,13 +22159,13 @@
           "context_sha256": "94ce659691fa67377ce162b3e2099aa6e7c05c28276d0e795cccddc699e0b1fa",
           "predicate_sha256": "5ffaaa5bbf7c1c6a1abb1a9296c84d794a2030bb2ece46f9e0af715e25e8f514",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4ce376f31d1b400ee0d1740fc57a11cb7462f6846bd7ad2fd9b9cdb77551724c.xml",
-            "sha256": "4ce376f31d1b400ee0d1740fc57a11cb7462f6846bd7ad2fd9b9cdb77551724c",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b3081c1cb0e8d87af3c4b608f406e361cd3794fc61609b24e92b77d354d5a1c6.xml",
+            "sha256": "b3081c1cb0e8d87af3c4b608f406e361cd3794fc61609b24e92b77d354d5a1c6",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/72a28158465152201af0da703622e428d0c03ad08a323d67808e00705760bb72.xml",
-            "sha256": "72a28158465152201af0da703622e428d0c03ad08a323d67808e00705760bb72",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/3294df6d874963ea28cc7ee1852733840b983224dbf557dde596f02ea566b33d.xml",
+            "sha256": "3294df6d874963ea28cc7ee1852733840b983224dbf557dde596f02ea566b33d",
             "severity": "warning",
             "expected_stage": "rule-or-schema"
           },
@@ -22179,13 +22179,13 @@
           "context_sha256": "94ce659691fa67377ce162b3e2099aa6e7c05c28276d0e795cccddc699e0b1fa",
           "predicate_sha256": "09876a17ac57fe49660898d944127c589377931a0b70e8348e1fa0176f4260e2",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1cfff76290100af5e707c6d2b584aad236f20a7a3b00881e8f8fc25adc2da20f.xml",
-            "sha256": "1cfff76290100af5e707c6d2b584aad236f20a7a3b00881e8f8fc25adc2da20f",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/33e70d3bed2e027615e3f4824e1d2197871dff0ba4db56e3674f7c9535793d84.xml",
+            "sha256": "33e70d3bed2e027615e3f4824e1d2197871dff0ba4db56e3674f7c9535793d84",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4ba77d29ba85f2f9cdf8ab460c24451136cc5083101e1a4a949c60c9d3d4ea9e.xml",
-            "sha256": "4ba77d29ba85f2f9cdf8ab460c24451136cc5083101e1a4a949c60c9d3d4ea9e",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/d05b49438168905956cf0719d6e069678f3df664f430e6c7fa8065723610fc3b.xml",
+            "sha256": "d05b49438168905956cf0719d6e069678f3df664f430e6c7fa8065723610fc3b",
             "severity": "warning",
             "expected_stage": "rule-or-schema"
           },
@@ -28923,13 +28923,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "25431a8d4b8b55d9fbad45efd0a9eae9abc3f24959153a7946ae92855928ebad",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b.xml",
-            "sha256": "75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f.xml",
+            "sha256": "67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/3bbb6ca67179a953a1b2c860e18fe67723c12bc486fdfb59caf62406cd29c048.xml",
-            "sha256": "3bbb6ca67179a953a1b2c860e18fe67723c12bc486fdfb59caf62406cd29c048",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/9abcf656e9c51982383314e999e4c677de7122a5e5c2788e681c8ec35f213341.xml",
+            "sha256": "9abcf656e9c51982383314e999e4c677de7122a5e5c2788e681c8ec35f213341",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -28943,13 +28943,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "5c23e770b9d8a53fe27f6b48a1141f9f9cae1129633cdb5946b3e27c10733be9",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b.xml",
-            "sha256": "75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f.xml",
+            "sha256": "67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/45ca6e611f4db7596de19ab34a047318a20398ed046797c2487c98e4e472e361.xml",
-            "sha256": "45ca6e611f4db7596de19ab34a047318a20398ed046797c2487c98e4e472e361",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4f880449cd2e2aed17261ce7ab6a39ada083b631e1c89f4cf1b622432eb97255.xml",
+            "sha256": "4f880449cd2e2aed17261ce7ab6a39ada083b631e1c89f4cf1b622432eb97255",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -28970,13 +28970,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "adf4a10e9861b74b4e2d3a27af3bb7a89bf6a125067dc5999a1ff64ffc24c659",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b.xml",
-            "sha256": "75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f.xml",
+            "sha256": "67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/ac0aebbea6eb7b550e5da8f9bf94c58148ade8418f6423cabb4c9aa58e68710a.xml",
-            "sha256": "ac0aebbea6eb7b550e5da8f9bf94c58148ade8418f6423cabb4c9aa58e68710a",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b0e7a70c876626d4401f6c1db0a76c70be53826e1f5b7c5c4b7c7cff86c1de99.xml",
+            "sha256": "b0e7a70c876626d4401f6c1db0a76c70be53826e1f5b7c5c4b7c7cff86c1de99",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -28990,13 +28990,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "eb726a6f8f7e4954b06c95b915957b10e0496823ebe9e27e9cba80dbe8fc7bc9",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b.xml",
-            "sha256": "75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f.xml",
+            "sha256": "67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/0bf2e261309982a6ffe0200542b6a5208766f4e1bcea9e31c35b964d15a32812.xml",
-            "sha256": "0bf2e261309982a6ffe0200542b6a5208766f4e1bcea9e31c35b964d15a32812",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/2e39cb8668fd475399672b6ccc10313619df8990732975230a2138e3d1d82d13.xml",
+            "sha256": "2e39cb8668fd475399672b6ccc10313619df8990732975230a2138e3d1d82d13",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -29024,13 +29024,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "ad9b79b39f781f11edde5609f0068a8697788f3141c3b2f8d857fb7d4fb46ae0",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b.xml",
-            "sha256": "75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f.xml",
+            "sha256": "67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/c355fe784e873ce98273c9ef8dd94c626853c2c1757858038f1085b139070e56.xml",
-            "sha256": "c355fe784e873ce98273c9ef8dd94c626853c2c1757858038f1085b139070e56",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4d2ff98b4fbdbe42dcd8ff43c74968248acf2e2a1ef30ed73431256816b38285.xml",
+            "sha256": "4d2ff98b4fbdbe42dcd8ff43c74968248acf2e2a1ef30ed73431256816b38285",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -29051,13 +29051,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "4e6d43551c65e3b9a052d0f8d2ce738f4624b08aa3d7536ab50dd905d7dd02b1",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b.xml",
-            "sha256": "75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f.xml",
+            "sha256": "67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/3a5e6548667a5dd0dbcfc17f22029e73eafb66a7764638243d46b2fbfb832c68.xml",
-            "sha256": "3a5e6548667a5dd0dbcfc17f22029e73eafb66a7764638243d46b2fbfb832c68",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/952992815d0b8b4605a53518a6b8978096c573896c6eb6f3cf3e27d8e2d8d043.xml",
+            "sha256": "952992815d0b8b4605a53518a6b8978096c573896c6eb6f3cf3e27d8e2d8d043",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -29071,13 +29071,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "0318854f01979393e3a2a528cd925aee1584f6e635d8b243e60571a0bc5aaa3f",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b.xml",
-            "sha256": "75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f.xml",
+            "sha256": "67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7b0f620775f0c8a3c9a93023ed73e8ebf494203a08307826930a7590d2d86d7c.xml",
-            "sha256": "7b0f620775f0c8a3c9a93023ed73e8ebf494203a08307826930a7590d2d86d7c",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/a2adf45482e1eb200d928a6dd743967864b984138f9b1d112860a913fe64b5a3.xml",
+            "sha256": "a2adf45482e1eb200d928a6dd743967864b984138f9b1d112860a913fe64b5a3",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -29098,13 +29098,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "b6c6390b01cb391b6b19ea32cd5334f4cb6a6d0732428e6a3a14534dc57e82f1",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b.xml",
-            "sha256": "75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f.xml",
+            "sha256": "67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/684b2a2f8b24ba2baf3abc6362396cc7f561cf37cc4a9b8e722f514e2f2d7674.xml",
-            "sha256": "684b2a2f8b24ba2baf3abc6362396cc7f561cf37cc4a9b8e722f514e2f2d7674",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/35bf512aba41e772ae6963c2b7b09e37a372082b43871c4d020b2379fa1a5263.xml",
+            "sha256": "35bf512aba41e772ae6963c2b7b09e37a372082b43871c4d020b2379fa1a5263",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -29118,13 +29118,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "e901dbd460f4a9147de669706088b708b8dd1c3bf0fccbe1dcfb0f9846cf8634",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b.xml",
-            "sha256": "75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f.xml",
+            "sha256": "67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/03003d09c38d2984ff7e471de229ce81e0c411f52881edf06606deb9a902a92f.xml",
-            "sha256": "03003d09c38d2984ff7e471de229ce81e0c411f52881edf06606deb9a902a92f",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7791b10c2fe5198512414c96bb4fb576a224ed5fca35745831a7a3a527899478.xml",
+            "sha256": "7791b10c2fe5198512414c96bb4fb576a224ed5fca35745831a7a3a527899478",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -29138,13 +29138,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "b7df4f50341e8e30e9b4ac8c0a6d1c3333a7bfe723095d35b7ce56d5092120b0",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b.xml",
-            "sha256": "75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f.xml",
+            "sha256": "67f72fbd79cc480eee8113befc92f318348781f525dc3ef92424d98c91872a0f",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/cd0b66b0181fd5a1548e45caec156645dada0a51a4ee940d4120308b8d533906.xml",
-            "sha256": "cd0b66b0181fd5a1548e45caec156645dada0a51a4ee940d4120308b8d533906",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7dfae88a3cd747d506210d57fff2aa702e66d04c4cf12a5d0e32693b155af923.xml",
+            "sha256": "7dfae88a3cd747d506210d57fff2aa702e66d04c4cf12a5d0e32693b155af923",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -41153,13 +41153,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "25431a8d4b8b55d9fbad45efd0a9eae9abc3f24959153a7946ae92855928ebad",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621.xml",
-            "sha256": "8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c.xml",
+            "sha256": "e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f16af98d90c0ffb5000a8fa6a7d0e8d379bf7f55608e17461f4eb634397f6ca6.xml",
-            "sha256": "f16af98d90c0ffb5000a8fa6a7d0e8d379bf7f55608e17461f4eb634397f6ca6",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/a74eee2f9e0f5abd49c26ce16757643c989c73bfd9f00dfed397d55dd3d95ce1.xml",
+            "sha256": "a74eee2f9e0f5abd49c26ce16757643c989c73bfd9f00dfed397d55dd3d95ce1",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -41173,13 +41173,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "5c23e770b9d8a53fe27f6b48a1141f9f9cae1129633cdb5946b3e27c10733be9",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621.xml",
-            "sha256": "8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c.xml",
+            "sha256": "e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/d2401ca13e88de9a6e1b7ba2d7802834a381d29c942bd6236f4a93c47924cf9c.xml",
-            "sha256": "d2401ca13e88de9a6e1b7ba2d7802834a381d29c942bd6236f4a93c47924cf9c",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bccd8c917e7376302517d85cefd0a001b47ddcd3e19a2702f7ef136587f18b02.xml",
+            "sha256": "bccd8c917e7376302517d85cefd0a001b47ddcd3e19a2702f7ef136587f18b02",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -41200,13 +41200,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "adf4a10e9861b74b4e2d3a27af3bb7a89bf6a125067dc5999a1ff64ffc24c659",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621.xml",
-            "sha256": "8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c.xml",
+            "sha256": "e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/40f83ca0aa8d26569f6a0ba18eb82dab4f73d90779b0fa9678aa3877a36dc34d.xml",
-            "sha256": "40f83ca0aa8d26569f6a0ba18eb82dab4f73d90779b0fa9678aa3877a36dc34d",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/0dad815e95ac63131161ca2aca2909765b2ffaf3019e4c9f810e42a9e1775c16.xml",
+            "sha256": "0dad815e95ac63131161ca2aca2909765b2ffaf3019e4c9f810e42a9e1775c16",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -41220,13 +41220,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "eb726a6f8f7e4954b06c95b915957b10e0496823ebe9e27e9cba80dbe8fc7bc9",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621.xml",
-            "sha256": "8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c.xml",
+            "sha256": "e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/dff6b546db5c453c3d7773e691e27c8809bc2b70829155345b5ecc6dc84baaf1.xml",
-            "sha256": "dff6b546db5c453c3d7773e691e27c8809bc2b70829155345b5ecc6dc84baaf1",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/c4cea22bdc7f58eb27b6291aa9252fc3e7608c70abccdb8db53514e1fe2915fc.xml",
+            "sha256": "c4cea22bdc7f58eb27b6291aa9252fc3e7608c70abccdb8db53514e1fe2915fc",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -41254,13 +41254,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "ad9b79b39f781f11edde5609f0068a8697788f3141c3b2f8d857fb7d4fb46ae0",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621.xml",
-            "sha256": "8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c.xml",
+            "sha256": "e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/da1a8983c5651c4f33b1892a6ff7c16dab6333adecd4de3a400ac900719e9206.xml",
-            "sha256": "da1a8983c5651c4f33b1892a6ff7c16dab6333adecd4de3a400ac900719e9206",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/0a38565706b473f21d048ae69d0a971c54802a03980c29b5a32647518ed3d320.xml",
+            "sha256": "0a38565706b473f21d048ae69d0a971c54802a03980c29b5a32647518ed3d320",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -41281,13 +41281,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "4e6d43551c65e3b9a052d0f8d2ce738f4624b08aa3d7536ab50dd905d7dd02b1",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621.xml",
-            "sha256": "8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c.xml",
+            "sha256": "e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/495fb889aa96db105ff4749aaa2e7cadbdf171f9198e9b63766deba367660e9d.xml",
-            "sha256": "495fb889aa96db105ff4749aaa2e7cadbdf171f9198e9b63766deba367660e9d",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b6fac396fe241c6bb2a4bba22cd7adcc49cf1f32cc6662e842236778c2e9c6ce.xml",
+            "sha256": "b6fac396fe241c6bb2a4bba22cd7adcc49cf1f32cc6662e842236778c2e9c6ce",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -41301,13 +41301,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "0318854f01979393e3a2a528cd925aee1584f6e635d8b243e60571a0bc5aaa3f",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621.xml",
-            "sha256": "8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c.xml",
+            "sha256": "e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e9bc37a611d1cddc76121e5400a07dcc8268f2e6af463f0829e428d0cb3da8c9.xml",
-            "sha256": "e9bc37a611d1cddc76121e5400a07dcc8268f2e6af463f0829e428d0cb3da8c9",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7dc807ad8ae846ae2f9f82d74c104435a1c14447ca13a1071ac2b133e4dc6bef.xml",
+            "sha256": "7dc807ad8ae846ae2f9f82d74c104435a1c14447ca13a1071ac2b133e4dc6bef",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -41328,13 +41328,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "b6c6390b01cb391b6b19ea32cd5334f4cb6a6d0732428e6a3a14534dc57e82f1",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621.xml",
-            "sha256": "8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c.xml",
+            "sha256": "e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/28dcf740113e2f749f7c63765f9b6ee2e163d11bd415705764cdd697b25f4018.xml",
-            "sha256": "28dcf740113e2f749f7c63765f9b6ee2e163d11bd415705764cdd697b25f4018",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/113e4964a91a11b2387108f2707019ea4f3cdd933edb6ce4fd5996030bf12e73.xml",
+            "sha256": "113e4964a91a11b2387108f2707019ea4f3cdd933edb6ce4fd5996030bf12e73",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -41348,13 +41348,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "e901dbd460f4a9147de669706088b708b8dd1c3bf0fccbe1dcfb0f9846cf8634",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621.xml",
-            "sha256": "8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c.xml",
+            "sha256": "e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b03004dd60e4b3c91869cb3a0899a3c7b33e0a30551b6f71ba67da41758a540d.xml",
-            "sha256": "b03004dd60e4b3c91869cb3a0899a3c7b33e0a30551b6f71ba67da41758a540d",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4cdbe9973e99ceb8852bcb1e5c71babd449c6e579f0c941b4fb95378eb50c915.xml",
+            "sha256": "4cdbe9973e99ceb8852bcb1e5c71babd449c6e579f0c941b4fb95378eb50c915",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -41368,13 +41368,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "b7df4f50341e8e30e9b4ac8c0a6d1c3333a7bfe723095d35b7ce56d5092120b0",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621.xml",
-            "sha256": "8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c.xml",
+            "sha256": "e4cdbaae0bd0b0c1a7b29ead6a57242306846b3a3a2083315384a495329b9f0c",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f718c2eb09337e78d03c515be7c77ab1449f13e51635d77c5062d7c50e85db83.xml",
-            "sha256": "f718c2eb09337e78d03c515be7c77ab1449f13e51635d77c5062d7c50e85db83",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4d18e390b65883700206265fd23945b3f1ac95ba87171426f109fc2694ed35f4.xml",
+            "sha256": "4d18e390b65883700206265fd23945b3f1ac95ba87171426f109fc2694ed35f4",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -53383,13 +53383,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "25431a8d4b8b55d9fbad45efd0a9eae9abc3f24959153a7946ae92855928ebad",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b.xml",
-            "sha256": "1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89.xml",
+            "sha256": "7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/294c683b61804b7dfa1aad98440c405c9d4ea281e9055ac4dd9c58e69b8846e3.xml",
-            "sha256": "294c683b61804b7dfa1aad98440c405c9d4ea281e9055ac4dd9c58e69b8846e3",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/ec95ef1bc2c4d8b4f356046b6ceb071e0b92dcee1131c1abb40499509d6c3ad5.xml",
+            "sha256": "ec95ef1bc2c4d8b4f356046b6ceb071e0b92dcee1131c1abb40499509d6c3ad5",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -53403,13 +53403,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "5c23e770b9d8a53fe27f6b48a1141f9f9cae1129633cdb5946b3e27c10733be9",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b.xml",
-            "sha256": "1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89.xml",
+            "sha256": "7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4ecd93b502b7c01687b82b29c1370d5145b5b98ae03c68c2efc34e3a4fdaef8f.xml",
-            "sha256": "4ecd93b502b7c01687b82b29c1370d5145b5b98ae03c68c2efc34e3a4fdaef8f",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/117b4d7808df9eed0f82f6dd2bbf042c76519d430b909354e80ad12a47a48e40.xml",
+            "sha256": "117b4d7808df9eed0f82f6dd2bbf042c76519d430b909354e80ad12a47a48e40",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -53430,13 +53430,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "adf4a10e9861b74b4e2d3a27af3bb7a89bf6a125067dc5999a1ff64ffc24c659",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b.xml",
-            "sha256": "1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89.xml",
+            "sha256": "7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b25e2390d0284924c8f7b7efd19ca9b3192b0cc14c26349e5429976242a85a88.xml",
-            "sha256": "b25e2390d0284924c8f7b7efd19ca9b3192b0cc14c26349e5429976242a85a88",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/c233b33d6a22fe3694dd702b9f1d9b640ed8ce6ab77068142726dd62d3675fa5.xml",
+            "sha256": "c233b33d6a22fe3694dd702b9f1d9b640ed8ce6ab77068142726dd62d3675fa5",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -53450,13 +53450,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "eb726a6f8f7e4954b06c95b915957b10e0496823ebe9e27e9cba80dbe8fc7bc9",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b.xml",
-            "sha256": "1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89.xml",
+            "sha256": "7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7cfe1413d131d1951f604d29b83d9a926899447772667b5591446b24785841cb.xml",
-            "sha256": "7cfe1413d131d1951f604d29b83d9a926899447772667b5591446b24785841cb",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/c192203bf4197a4d6e8092e5eddf8b8732272cf2feac2f7d42dd1a1ce7a57004.xml",
+            "sha256": "c192203bf4197a4d6e8092e5eddf8b8732272cf2feac2f7d42dd1a1ce7a57004",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -53484,13 +53484,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "ad9b79b39f781f11edde5609f0068a8697788f3141c3b2f8d857fb7d4fb46ae0",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b.xml",
-            "sha256": "1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89.xml",
+            "sha256": "7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/60ee225b33d57ede7b291dc7c8f46b78360f5b13d700f0984561dda0f9ae4fb2.xml",
-            "sha256": "60ee225b33d57ede7b291dc7c8f46b78360f5b13d700f0984561dda0f9ae4fb2",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/c75e1a68259bbe67002030eba1aa288e9684c8172d1ba8189f31b60c9b13e9e5.xml",
+            "sha256": "c75e1a68259bbe67002030eba1aa288e9684c8172d1ba8189f31b60c9b13e9e5",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -53511,13 +53511,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "4e6d43551c65e3b9a052d0f8d2ce738f4624b08aa3d7536ab50dd905d7dd02b1",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b.xml",
-            "sha256": "1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89.xml",
+            "sha256": "7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/615024d67050e0f91fe0774ab0b4d71e143b952c2e1f877c0c5d4bcd3a7ca046.xml",
-            "sha256": "615024d67050e0f91fe0774ab0b4d71e143b952c2e1f877c0c5d4bcd3a7ca046",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/835924c0db163bfaf1277235eedb1fd0ce460de35ecfab78efed05dc4df2b308.xml",
+            "sha256": "835924c0db163bfaf1277235eedb1fd0ce460de35ecfab78efed05dc4df2b308",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -53531,13 +53531,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "0318854f01979393e3a2a528cd925aee1584f6e635d8b243e60571a0bc5aaa3f",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b.xml",
-            "sha256": "1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89.xml",
+            "sha256": "7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7722df581370066a9ed356102f9a0d8c1da839bfbaea0b52e90807784aa8efe6.xml",
-            "sha256": "7722df581370066a9ed356102f9a0d8c1da839bfbaea0b52e90807784aa8efe6",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8fd08eb110b8a2775d5758f775f2ff64e12c0dfd79792d3b6d684e8db5ec55c9.xml",
+            "sha256": "8fd08eb110b8a2775d5758f775f2ff64e12c0dfd79792d3b6d684e8db5ec55c9",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -53558,13 +53558,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "b6c6390b01cb391b6b19ea32cd5334f4cb6a6d0732428e6a3a14534dc57e82f1",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b.xml",
-            "sha256": "1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89.xml",
+            "sha256": "7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7dc3bd5f1c35f807cd883d6adab82066346cd4ef13ad77821480111ae2df739a.xml",
-            "sha256": "7dc3bd5f1c35f807cd883d6adab82066346cd4ef13ad77821480111ae2df739a",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/6674ac64cb203942095b1e8433c2f51fb0b2097134244b093faa681840fd284d.xml",
+            "sha256": "6674ac64cb203942095b1e8433c2f51fb0b2097134244b093faa681840fd284d",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -53578,13 +53578,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "e901dbd460f4a9147de669706088b708b8dd1c3bf0fccbe1dcfb0f9846cf8634",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b.xml",
-            "sha256": "1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89.xml",
+            "sha256": "7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/796bf35662ad5da1e81ddc061d952038a48a74320aed5d186ca8e34c8c59c2f2.xml",
-            "sha256": "796bf35662ad5da1e81ddc061d952038a48a74320aed5d186ca8e34c8c59c2f2",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/a25f4c27a7ce30d37b8f5ed7754d69e3512d22df4e0113f293a06adf3f457a2f.xml",
+            "sha256": "a25f4c27a7ce30d37b8f5ed7754d69e3512d22df4e0113f293a06adf3f457a2f",
             "severity": "error",
             "expected_stage": "schematron"
           },
@@ -53598,13 +53598,13 @@
           "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
           "predicate_sha256": "b7df4f50341e8e30e9b4ac8c0a6d1c3333a7bfe723095d35b7ce56d5092120b0",
           "positive": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b.xml",
-            "sha256": "1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89.xml",
+            "sha256": "7b900e6213d41d22fa95cc4fac69db142ee69197b071286f16f39b7905016c89",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/823593ef664d42776b14d51b7a07a303a5acee106dd5fa20d4d34b5c6e85bfb8.xml",
-            "sha256": "823593ef664d42776b14d51b7a07a303a5acee106dd5fa20d4d34b5c6e85bfb8",
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e6b9ceb691c0772e16f4d2a27b942d92dfe55634ee7d85820b691b929d752332.xml",
+            "sha256": "e6b9ceb691c0772e16f4d2a27b942d92dfe55634ee7d85820b691b929d752332",
             "severity": "error",
             "expected_stage": "schematron"
           },

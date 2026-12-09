@@ -86,7 +86,7 @@ def make(seed, syntax, group, number, outcome):
         p = parts(doc,syntax)
         if outcome == 'error':
             if number == '01':
-                if syntax == 'cii': p['settlement'].remove(p['tax'])
+                if syntax == 'cii': p['tax'].find(RAM+'CategoryCode').text='E'
                 else: doc.find(CAC+'TaxTotal').remove(doc.find(CAC+'TaxTotal/'+CAC+'TaxSubtotal'))
             elif number in ('02','03','04'): remove_vat(p['seller'],syntax)
             elif number == '05': p['line_tax'].find(RAM+'RateApplicablePercent' if syntax == 'cii' else CBC+'Percent').text = '0'
@@ -154,11 +154,14 @@ def make(seed, syntax, group, number, outcome):
                 anchor = p['settlement'].find(RAM+'SpecifiedTradePaymentTerms')
                 if anchor is None: anchor = p['settlement'].find(RAM+'SpecifiedTradeSettlementHeaderMonetarySummation')
                 p['settlement'].insert(list(p['settlement']).index(anchor),period)
-                if outcome == 'error': p['settlement'].remove(period)
+                if outcome == 'error':
+                    for existing in list(p['settlement'].findall(RAM+'BillingSpecifiedPeriod')): p['settlement'].remove(existing)
+                    event=delivery.find(RAM+'ActualDeliverySupplyChainEvent')
+                    if event is not None: delivery.remove(event)
             else:
                 ship = ET.Element(RAM+'ShipToTradeParty'); delivery.insert(0,ship); address = ET.SubElement(ship,RAM+'PostalTradeAddress')
                 country = ET.SubElement(address,RAM+'CountryID'); country.text = 'DE'
-                if outcome == 'error': address.remove(country)
+                if outcome == 'error': delivery.remove(ship)
         else:
             if number == '11':
                 period = doc.find(CAC+'InvoicePeriod')
@@ -215,7 +218,10 @@ def make(seed, syntax, group, number, outcome):
                     # exactly one; retain the O line and create a second one.
                     total = doc.find(CAC+'TaxTotal')
                     total.append(copy.deepcopy(total.find(CAC+'TaxSubtotal')))
-            elif syntax == 'cii': p['settlement'].remove(p['tax'])
+            elif syntax == 'cii':
+                # FeRD requires a header tax group in XSD. Keep it but change
+                # its category so the line's category has no matching group.
+                p['tax'].find(RAM+'CategoryCode').text='E' if category!='E' else 'Z'
             else: doc.find(CAC+'TaxTotal').remove(doc.find(CAC+'TaxTotal/'+CAC+'TaxSubtotal'))
         elif number == '02':
             if group == 'O': add_vat(p['seller'],syntax)

@@ -231,8 +231,8 @@
           "context_sha256": "c59dcbc1cd707468e0d25234631a1b8d811f943347f31c6246a8a65b7d8f6577",
           "predicate_sha256": "78a3414577a9b8a869afce6b92cb46d26a11c954af2628eeb17b3b27142bc0bc",
           "positive": {
-            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/bb0510ba90e3dd26348d9215ce9e2ded1d2d5062dd90001456ce2b01e94ae36d.xml",
-            "sha256": "bb0510ba90e3dd26348d9215ce9e2ded1d2d5062dd90001456ce2b01e94ae36d"
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/717d18647a12c1350afc76a3df31eb7eb5671fc98846d6f0f02c3650b2b77b35.xml",
+            "sha256": "717d18647a12c1350afc76a3df31eb7eb5671fc98846d6f0f02c3650b2b77b35"
           },
           "negative": {
             "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/23660d6833c47169fa9c1e35d03f752bf272001d0200d6e167826a7d85f42cde.xml",
@@ -249,8 +249,8 @@
           "context_sha256": "bfb7a6bac0c776952e113232e68579917156ba0df746a73e3d6953ed09243c04",
           "predicate_sha256": "47614748edbc95d0c981562217eae23612cb9f65f417eb92c63b9d23ae5d5bd3",
           "positive": {
-            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/e848950de22d8cbc57253c32ae7aecebb9aab659c27c556afc68f0b4761177ed.xml",
-            "sha256": "e848950de22d8cbc57253c32ae7aecebb9aab659c27c556afc68f0b4761177ed"
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/ba98ad032c81caf7065f952bce4e251c9c1ef9ed974f2d8989622c7aea3a5d8b.xml",
+            "sha256": "ba98ad032c81caf7065f952bce4e251c9c1ef9ed974f2d8989622c7aea3a5d8b"
           },
           "negative": {
             "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/8db3ce6fa6f4aad46bff55c1d24095f991dc9ff5f356b769f644db0d91aeea40.xml",
@@ -375,8 +375,8 @@
           "context_sha256": "08e29d899efde898962398ad827b77d7028b8609e8c21f1e9a6c90df921b1d66",
           "predicate_sha256": "8fc27e8be1ae65c178849d382c5986fd818c68cbd8e4553bb2ce1ef13690d3f3",
           "positive": {
-            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/40c6c9ff96ea1b4083b91d6a7f9abe12d6226c8acb28c6edc738406ad084235d.xml",
-            "sha256": "40c6c9ff96ea1b4083b91d6a7f9abe12d6226c8acb28c6edc738406ad084235d"
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/15a5ecc8e04ba6967b3591eb4e04529a36711ce6f1c314e8204de2535499222c.xml",
+            "sha256": "15a5ecc8e04ba6967b3591eb4e04529a36711ce6f1c314e8204de2535499222c"
           },
           "negative": {
             "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/6af68f7a7655d54f9f1d4ff5f6cdce2a3831d1a84f0be938dc815149ba6d7dc0.xml",
@@ -1338,8 +1338,8 @@
           "context_sha256": "fa9ea88987dcfc358becb4a89ed2df3ed15a503e478d559d8ad7caed0714fd23",
           "predicate_sha256": "da18ecd0532b83ba8dfc9c032ba263789cd70c2367982ed3ddc000101ab4ab84",
           "positive": {
-            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/de3fd2863306779b3553327b8c0a35d2bf7a6f32e3de361fb6938e15e2fcd1ab.xml",
-            "sha256": "de3fd2863306779b3553327b8c0a35d2bf7a6f32e3de361fb6938e15e2fcd1ab"
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/5f6a4607226a97c7272f6f76f89744c04710d110ea18d7487b02fb4809b001a9.xml",
+            "sha256": "5f6a4607226a97c7272f6f76f89744c04710d110ea18d7487b02fb4809b001a9"
           },
           "negative": {
             "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/11932ebc2a461e0fff39a17eadbff69eff1486cd429b45dab7efef2f6b6efc94.xml",
@@ -1356,8 +1356,8 @@
           "context_sha256": "94918c987fca8dfa1dbe3bce632171e79ca5d146fd70ad7fb5e5c2df62598df4",
           "predicate_sha256": "da18ecd0532b83ba8dfc9c032ba263789cd70c2367982ed3ddc000101ab4ab84",
           "positive": {
-            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/de3fd2863306779b3553327b8c0a35d2bf7a6f32e3de361fb6938e15e2fcd1ab.xml",
-            "sha256": "de3fd2863306779b3553327b8c0a35d2bf7a6f32e3de361fb6938e15e2fcd1ab"
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/5f6a4607226a97c7272f6f76f89744c04710d110ea18d7487b02fb4809b001a9.xml",
+            "sha256": "5f6a4607226a97c7272f6f76f89744c04710d110ea18d7487b02fb4809b001a9"
           },
           "negative": {
             "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/15902a13e3f1a615270692190d83be846fd72971e27112d493ee61bcdd7a8d87.xml",
@@ -1835,618 +1835,6 @@
             "severity": "error"
           },
           "qualification": "Project-authored national context candidate; schema validity, selector activation, TIN and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "IS-R-001",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
-          "predicate_sha256": "ac0c69912bff22a3b92d3b5341b0ec021260228a597070fa56dcdfaf199cdef7",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/5429ca05f9931a958a123e89ef8a815797aad6001a765abc300b1f4c052d9d7a.xml",
-            "sha256": "5429ca05f9931a958a123e89ef8a815797aad6001a765abc300b1f4c052d9d7a"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/dec49d8677b07afc9bde940174f3c2530a5915b90386da1a7088f8f7cd8128d3.xml",
-            "sha256": "dec49d8677b07afc9bde940174f3c2530a5915b90386da1a7088f8f7cd8128d3",
-            "severity": "warning"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "IS-R-002",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
-          "predicate_sha256": "53f986bfe17dbf27bf5bc0c97c2574adbeb25f5e78e59ba0c6a0a3fd3295b5f0",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/5429ca05f9931a958a123e89ef8a815797aad6001a765abc300b1f4c052d9d7a.xml",
-            "sha256": "5429ca05f9931a958a123e89ef8a815797aad6001a765abc300b1f4c052d9d7a"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/56cf8e98bae1c233f5c27ab3a2db79bf198bcae7f9ac5bc97e6fdd092c110fe9.xml",
-            "sha256": "56cf8e98bae1c233f5c27ab3a2db79bf198bcae7f9ac5bc97e6fdd092c110fe9",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "IS-R-003",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
-          "predicate_sha256": "9e1daa93bdf219c9f77274cca479a42735ceb488039b7cfb169219ef2cc2aa65",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/5429ca05f9931a958a123e89ef8a815797aad6001a765abc300b1f4c052d9d7a.xml",
-            "sha256": "5429ca05f9931a958a123e89ef8a815797aad6001a765abc300b1f4c052d9d7a"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/2c359ebe63028c4298bc0ce59c2bfc65326d82fd10ee473d1383f632363b0d0d.xml",
-            "sha256": "2c359ebe63028c4298bc0ce59c2bfc65326d82fd10ee473d1383f632363b0d0d",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "IS-R-004",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "23274489df2cf2b80eb1fb364dfde56e4e6a0e34632429fa43ff940f15c3041c",
-          "predicate_sha256": "f28a74c0d16aa06eb953d6350ffb02605aa723a8c2055cb6dac2191f7c028ae1",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/5429ca05f9931a958a123e89ef8a815797aad6001a765abc300b1f4c052d9d7a.xml",
-            "sha256": "5429ca05f9931a958a123e89ef8a815797aad6001a765abc300b1f4c052d9d7a"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/584984ced478bf283d08884ff5272f604a58568fc7215692401de397972d051c.xml",
-            "sha256": "584984ced478bf283d08884ff5272f604a58568fc7215692401de397972d051c",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "IS-R-005",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "23274489df2cf2b80eb1fb364dfde56e4e6a0e34632429fa43ff940f15c3041c",
-          "predicate_sha256": "e1abe121d2824c843131fb9b1900fec3693775c707c28bfa64537fa9228d9aa1",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/5429ca05f9931a958a123e89ef8a815797aad6001a765abc300b1f4c052d9d7a.xml",
-            "sha256": "5429ca05f9931a958a123e89ef8a815797aad6001a765abc300b1f4c052d9d7a"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/8c8cbf660a0a2c0d8275b7117adc479675ad850ad1b73bd9cf52f311c04c2dbe.xml",
-            "sha256": "8c8cbf660a0a2c0d8275b7117adc479675ad850ad1b73bd9cf52f311c04c2dbe",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "IS-R-006",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
-          "predicate_sha256": "4a8d2cd5ea4ea3b07b8bf90a33ac148f0d02699f7e9c8392bf965f1f8d6ef5dd",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/55ffe7a4eaae4b9abe7e3d0c6f4e399ab3c77423d53f9b547beda3fc312eac6a.xml",
-            "sha256": "55ffe7a4eaae4b9abe7e3d0c6f4e399ab3c77423d53f9b547beda3fc312eac6a"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d1820ff2829bd7630c93d08241ed7b096acd61b57d2abc0003dd0b458d56d1de.xml",
-            "sha256": "d1820ff2829bd7630c93d08241ed7b096acd61b57d2abc0003dd0b458d56d1de",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "IS-R-007",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
-          "predicate_sha256": "8f5b14296f23c6526d51b2df81c3bbe42b8b905dc8b1f82d9402c84d3dbcd17a",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/97d01e9da6ba317f07b0bcd771f23d1f8a8079fe9ac351200d2886a5a921be1a.xml",
-            "sha256": "97d01e9da6ba317f07b0bcd771f23d1f8a8079fe9ac351200d2886a5a921be1a"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/64e4e8a12ab05780190c9841993b213f675812cf901718f5836697492e8a2805.xml",
-            "sha256": "64e4e8a12ab05780190c9841993b213f675812cf901718f5836697492e8a2805",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "IS-R-008",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
-          "predicate_sha256": "0cc888449b8362d3f6115f4d731fb4f2b4f502e83f0cbd9d87d7d23fc91de4ef",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/8deb35510b6c49c596cd36a6d19a3f1c7720a8a09e019a9dcf29dacd247ede43.xml",
-            "sha256": "8deb35510b6c49c596cd36a6d19a3f1c7720a8a09e019a9dcf29dacd247ede43"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/f7d2de48ddc361753282ad3acbdd17e8751d61776eb213a9eda79eed1732b9e8.xml",
-            "sha256": "f7d2de48ddc361753282ad3acbdd17e8751d61776eb213a9eda79eed1732b9e8",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "IS-R-009",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
-          "predicate_sha256": "066640b8bff13cacb067554b1d46b1a6692a6179f60c762e0a25e6daeb925e93",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/8deb35510b6c49c596cd36a6d19a3f1c7720a8a09e019a9dcf29dacd247ede43.xml",
-            "sha256": "8deb35510b6c49c596cd36a6d19a3f1c7720a8a09e019a9dcf29dacd247ede43"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/3b40f8865f06244ee05912584cead6f41186bd18d24fe9873d520d0c53305b2a.xml",
-            "sha256": "3b40f8865f06244ee05912584cead6f41186bd18d24fe9873d520d0c53305b2a",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "IS-R-010",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
-          "predicate_sha256": "f0e3cfdc6f89d06a4a93bd60ef1e667522fd302e481e30c613818d07ef4adf14",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/8deb35510b6c49c596cd36a6d19a3f1c7720a8a09e019a9dcf29dacd247ede43.xml",
-            "sha256": "8deb35510b6c49c596cd36a6d19a3f1c7720a8a09e019a9dcf29dacd247ede43"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/b97d2c812666d9cab1824dea7657fc58b524368f70bdefa586c501636069e81a.xml",
-            "sha256": "b97d2c812666d9cab1824dea7657fc58b524368f70bdefa586c501636069e81a",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "NL-R-002",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "33be6362bdd2c145c8323381a4c0836a97be0189fc5fed5989345325ae98254c",
-          "predicate_sha256": "88f56b1ac45e8f36ea3612d64f9ef0cbecc64a8e9ac99fe9983ccc6c2ec08a52",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/a2dea3de5e972d40c764759e49c2c027f56971974ee75c6164b80b812156c743.xml",
-            "sha256": "a2dea3de5e972d40c764759e49c2c027f56971974ee75c6164b80b812156c743"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/53e00268eb08fc106f40d53054d824225f93cfad209fbac2f1d7beafa2f71626.xml",
-            "sha256": "53e00268eb08fc106f40d53054d824225f93cfad209fbac2f1d7beafa2f71626",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "NL-R-003",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "0024eadd43786f5ddbd63a148715f76f913f717a6cc17dfbae4b6a1f1bfae467",
-          "predicate_sha256": "889be2a8277bcdb0a000211fa2aee40987566d91974d392804c76b503a7ad8ff",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/a2dea3de5e972d40c764759e49c2c027f56971974ee75c6164b80b812156c743.xml",
-            "sha256": "a2dea3de5e972d40c764759e49c2c027f56971974ee75c6164b80b812156c743"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/b25ef32c2b247091537a96d2c4c83644187028c9090c297d8f1c5efbffe82d13.xml",
-            "sha256": "b25ef32c2b247091537a96d2c4c83644187028c9090c297d8f1c5efbffe82d13",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "NL-R-004",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "194841322a7b7fa9c625db6d5ca51148be4304577984bee489090c698eb94c17",
-          "predicate_sha256": "88f56b1ac45e8f36ea3612d64f9ef0cbecc64a8e9ac99fe9983ccc6c2ec08a52",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/a2dea3de5e972d40c764759e49c2c027f56971974ee75c6164b80b812156c743.xml",
-            "sha256": "a2dea3de5e972d40c764759e49c2c027f56971974ee75c6164b80b812156c743"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/322a8095f7a232f4300aeec33801ade078446609434797ca9b96a9f8c89a0415.xml",
-            "sha256": "322a8095f7a232f4300aeec33801ade078446609434797ca9b96a9f8c89a0415",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "NL-R-005",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "bf60dbe1be5745cefc598b7c66c15d02ec4c8f7c6eb3836f57e5f1560736dfac",
-          "predicate_sha256": "889be2a8277bcdb0a000211fa2aee40987566d91974d392804c76b503a7ad8ff",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/a2dea3de5e972d40c764759e49c2c027f56971974ee75c6164b80b812156c743.xml",
-            "sha256": "a2dea3de5e972d40c764759e49c2c027f56971974ee75c6164b80b812156c743"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/79907e60d0ea303d17fafadbeb67330163bbb238c84259baf3b14b7f4895d9d3.xml",
-            "sha256": "79907e60d0ea303d17fafadbeb67330163bbb238c84259baf3b14b7f4895d9d3",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "NL-R-006",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "8621217782d20c76e3cca7d7bb94c47028ac3cb72e3f5515e97923a27a1f0fc4",
-          "predicate_sha256": "88f56b1ac45e8f36ea3612d64f9ef0cbecc64a8e9ac99fe9983ccc6c2ec08a52",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/eb8d34e3013ac6b8923175031ed0dd242783374d9c935f0335bf2d010213dfc7.xml",
-            "sha256": "eb8d34e3013ac6b8923175031ed0dd242783374d9c935f0335bf2d010213dfc7"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/0ba3e108913e9e6a43a70422c6ee2f52ccbcc4a5fd86babab88d3cf97b4d404e.xml",
-            "sha256": "0ba3e108913e9e6a43a70422c6ee2f52ccbcc4a5fd86babab88d3cf97b4d404e",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "NL-R-007",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "6261124f288c40d140698aa78ef739039a3d830711ffc400d64148c5467c148b",
-          "predicate_sha256": "efd7f1f5f563ff1da0b454505977922d37ac51261d1cec919b258d6894730491",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/a2dea3de5e972d40c764759e49c2c027f56971974ee75c6164b80b812156c743.xml",
-            "sha256": "a2dea3de5e972d40c764759e49c2c027f56971974ee75c6164b80b812156c743"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/7b134e6a3f3bfef054dd38fd69b8d11152e22a925ce01347be6c528a6e460c9f.xml",
-            "sha256": "7b134e6a3f3bfef054dd38fd69b8d11152e22a925ce01347be6c528a6e460c9f",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "NL-R-008",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "c0b37819ebfdcabda684b1e2341d38d36b7c3bae80fd131988838a4c9f4fa768",
-          "predicate_sha256": "090695431ed7fb7c0b4c7aaf3f1d71818c91876a0d1b353d83f3ba7db776fce4",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/a2dea3de5e972d40c764759e49c2c027f56971974ee75c6164b80b812156c743.xml",
-            "sha256": "a2dea3de5e972d40c764759e49c2c027f56971974ee75c6164b80b812156c743"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/1bfa45964c0c29a8a23c5a2be9ad75951df2b1f817b930551ae7f4c5b43e4f3a.xml",
-            "sha256": "1bfa45964c0c29a8a23c5a2be9ad75951df2b1f817b930551ae7f4c5b43e4f3a",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "NL-R-009",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "4918f0867a880be2339db99f6bb4f4381a576568c3849be4892c7dab370b23df",
-          "predicate_sha256": "bc2a56990a24be467dd2f272f2c14fe8cc6150fae0bdac3eec5472f0d23eabe9",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/9fc754f0c87d194c7a86b0dae229206eef7aaa968492befac5b43bf985b0bbfa.xml",
-            "sha256": "9fc754f0c87d194c7a86b0dae229206eef7aaa968492befac5b43bf985b0bbfa"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/4a89df8b16d729b0071553c1753b01a68fdbe58d64a3d6c05978551d2ad5f239.xml",
-            "sha256": "4a89df8b16d729b0071553c1753b01a68fdbe58d64a3d6c05978551d2ad5f239",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R040",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "e4a062c3c1a467f4466c6336ede43689f57732c86df9bd8805241a69fd697df2",
-          "predicate_sha256": "e95760c476ce052dc54eb07353cdab8cf05035b8c058c9b10ed96008aff96d82",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/3871a47cb1f2413cf85a6ec9ab4b44295549aeebeb71e739ac4f20add163af49.xml",
-            "sha256": "3871a47cb1f2413cf85a6ec9ab4b44295549aeebeb71e739ac4f20add163af49"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/2e50ae145cc5fe839208cf9cf378a748e6db08db885630acb00b2682cf0267c5.xml",
-            "sha256": "2e50ae145cc5fe839208cf9cf378a748e6db08db885630acb00b2682cf0267c5",
-            "severity": "error"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R041",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "867d326a2d8aaf216c49fb2660354bb75499ca7ea8ec5bcf842352ded96b1694",
-          "predicate_sha256": "43c8503455bd5f04b18d9a59b7d8f1748e757a25ec61b38dcc3674eb257503f0",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/cfbc1122bc1ee8fbaf80c2bfbe46a8ae654dc28c872416084fd847584df93c2c.xml",
-            "sha256": "cfbc1122bc1ee8fbaf80c2bfbe46a8ae654dc28c872416084fd847584df93c2c"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/5d4c63992f71773b9b140edb515741c08b502ae955b2d2f527c2a4f37255e48f.xml",
-            "sha256": "5d4c63992f71773b9b140edb515741c08b502ae955b2d2f527c2a4f37255e48f",
-            "severity": "error"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R042",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "3e635ab8197de8aa004c08a6c963fd2b4076a509b8a9a0e650344ab635576fed",
-          "predicate_sha256": "1fe7ab84d2c4679176e520d3cccd68866b47026285a5b54446b063fc6acee378",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/cb807cfcca1c62a5e44c05c3d0d291203faec12a2951b00346431bd73984ca3b.xml",
-            "sha256": "cb807cfcca1c62a5e44c05c3d0d291203faec12a2951b00346431bd73984ca3b"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/96a8b6d7d7dac8808ae823d4f6b782d60198de0c201b19c2564fdf41037a1bbb.xml",
-            "sha256": "96a8b6d7d7dac8808ae823d4f6b782d60198de0c201b19c2564fdf41037a1bbb",
-            "severity": "error"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R052",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "d90caf581b869ddc54e3201b9059c781ed5e71117ca265cb5ccce32c713dcdd6",
-          "predicate_sha256": "5206dd662185509d0d9090e198fd8545781dca16e974ef1a2383cecfcc8ff26e",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/3991b0d99c78f1fdad3fc728c92515cd96a5d28be50be8298b8d9428d8a70144.xml",
-            "sha256": "3991b0d99c78f1fdad3fc728c92515cd96a5d28be50be8298b8d9428d8a70144"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/01960d91c31ac2197a65ba302460f08a342ba2a38d22b4ff5eabc267327ea698.xml",
-            "sha256": "01960d91c31ac2197a65ba302460f08a342ba2a38d22b4ff5eabc267327ea698",
-            "severity": "error"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R053",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "f8e5d27f61fea72c6ce0ba5c3c1e89f41d3aa486b9d936ff388d1842c22a9e2a",
-          "predicate_sha256": "339ee82906465f9dc7a098bae1394920632332f48dd276455fa2050c983e53a6",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d3073d00de3a158b31b1cc83c7aa4f1c67ef9d70618d77f54a3704f7fa3cafd3.xml",
-            "sha256": "d3073d00de3a158b31b1cc83c7aa4f1c67ef9d70618d77f54a3704f7fa3cafd3"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/3acb1fb5cac91d906cdd3ada42171c30d429d16211487eb681958099f0a048ce.xml",
-            "sha256": "3acb1fb5cac91d906cdd3ada42171c30d429d16211487eb681958099f0a048ce",
-            "severity": "error"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R043",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "1c14c3d307ccb705856fd90ff17f18ddf5ff5f22cd034fc8a334e45e858f1185",
-          "predicate_sha256": "84c3b2e963168637cf0a8d4b59fa19202780a27149796b42d986e95616d6a0ba",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/822e6bb138f76fd1dcfbc39ca0f6fa18583131b09dc3f2fa0a065932a68c1c53.xml",
-            "sha256": "822e6bb138f76fd1dcfbc39ca0f6fa18583131b09dc3f2fa0a065932a68c1c53"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/f16f3313bbdbb7cf424a9100f44bf396d7207bbe67864300c7a42ae96fca5da6.xml",
-            "sha256": "f16f3313bbdbb7cf424a9100f44bf396d7207bbe67864300c7a42ae96fca5da6",
-            "severity": "error"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R044",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "c4e114bc88b41fb6c0d0509369b734ceb1bccde1f6e68662b4f6a4b034b28d1b",
-          "predicate_sha256": "1d205d29dcbad9e7ebacacbc2404a9b85c1626c3c2e143d45121eab5a1e435e5",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d69d3b05f4795b795bd391bcbbad7ed4359ae9c46371f023407f4649818ec869.xml",
-            "sha256": "d69d3b05f4795b795bd391bcbbad7ed4359ae9c46371f023407f4649818ec869"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/99d10c12478c3c29083028dc0c85bfdfdb24aae2075ba658549b544eb9bffd77.xml",
-            "sha256": "99d10c12478c3c29083028dc0c85bfdfdb24aae2075ba658549b544eb9bffd77",
-            "severity": "warning"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R045",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "1b875247cd3ca5d709e9c797734e01e418ffa4f4d3ea913c4caebf3b0e8b221c",
-          "predicate_sha256": "4aade6cdbe6450f2ca0b30178124c4db7f9bf7c0afe1dc9a9f3f62003374427e",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/b9615840c75086fab6df9d2fba1017334c22ba4f216f3624f9dd9862a5718d68.xml",
-            "sha256": "b9615840c75086fab6df9d2fba1017334c22ba4f216f3624f9dd9862a5718d68"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/b15cb267ed3b915c2158931f093fc112ae040dce3f510935050698b25d8f42f3.xml",
-            "sha256": "b15cb267ed3b915c2158931f093fc112ae040dce3f510935050698b25d8f42f3",
-            "severity": "warning"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R046",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "b965979252d24a7e90de20e0c60bb4a6beb31111fc25fac7f91b3ca2123a11a2",
-          "predicate_sha256": "4aade6cdbe6450f2ca0b30178124c4db7f9bf7c0afe1dc9a9f3f62003374427e",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/2768e3b5f2b4a1f085049a943ac0726ca7819564c1091f9bc2de4dfb3652e1ff.xml",
-            "sha256": "2768e3b5f2b4a1f085049a943ac0726ca7819564c1091f9bc2de4dfb3652e1ff"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/a04149588336f3324d4b6c0c6adaa7cbe251f5310f0deb5deceb6e03f0c7c57c.xml",
-            "sha256": "a04149588336f3324d4b6c0c6adaa7cbe251f5310f0deb5deceb6e03f0c7c57c",
-            "severity": "warning"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R047",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "4dc77fb3a039be7d72837f7e1b24ad0718a875a315bbe091813a7f4f531aec6d",
-          "predicate_sha256": "65006a6d9d31f579fdff63b7601fa7b72ca7a40f212d9ec68203c3013f089b30",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/45401368e68aa9b2d0beb0c31e5e43fc8f2348faa24bb6664d73d79f88f40d7e.xml",
-            "sha256": "45401368e68aa9b2d0beb0c31e5e43fc8f2348faa24bb6664d73d79f88f40d7e"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/f59397d3806c6d74842dddde8b3f48fa5876b7b300e6db75484d7291bfd90b42.xml",
-            "sha256": "f59397d3806c6d74842dddde8b3f48fa5876b7b300e6db75484d7291bfd90b42",
-            "severity": "warning"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R049",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "38b8b035f107f91f431a6779a08e6d2d5d15d9bd28c8192e119101589896878f",
-          "predicate_sha256": "31ad83981c748a11cb5e3fef308f4ba024ad50685514d15b86f0d6de35db7f03",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/e21d8b6c5fd25ba8b8cb6240dd52417a6a2f495b5422b00abd83e22ed4f0b88c.xml",
-            "sha256": "e21d8b6c5fd25ba8b8cb6240dd52417a6a2f495b5422b00abd83e22ed4f0b88c"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/b5328c0b5d15b149ac8425a09ba164809c3bdedb2b89d4e1b24c394cce2bf16a.xml",
-            "sha256": "b5328c0b5d15b149ac8425a09ba164809c3bdedb2b89d4e1b24c394cce2bf16a",
-            "severity": "error"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R050",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "2cbfd43586616732c37c986a7b6eca63720ea6dffb90f23b6b4040721ce59221",
-          "predicate_sha256": "2a3ad58eef0ff354ba6dda33bf782bb336705f7db6f055f4a1338d5ba674464c",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/29f36da82db061e4f17084857eeb3693bd0a6ed8ade069ab35de7bf32ae89a67.xml",
-            "sha256": "29f36da82db061e4f17084857eeb3693bd0a6ed8ade069ab35de7bf32ae89a67"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/5741274ee3b8e1b65dde648724d92bf1640a3e12999042b77b272a9ef0d657d8.xml",
-            "sha256": "5741274ee3b8e1b65dde648724d92bf1640a3e12999042b77b272a9ef0d657d8",
-            "severity": "error"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R054",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "d62230acfe2317e724ed07ecd451e6e1af36af32055af4725015519735195a3a",
-          "predicate_sha256": "5188a1b17badcea118df6a94c9ad41eacb3fc2eb2e9b903a6bfaad0d54a69332",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/9f69209d6b22f4aa00849481bb2c324f392120b115b8274b0eabcac06038067b.xml",
-            "sha256": "9f69209d6b22f4aa00849481bb2c324f392120b115b8274b0eabcac06038067b"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/1e47dbf8df4eae1ae4d15ecc4d613675b0068c8354674c3bda1df259e2c42b3b.xml",
-            "sha256": "1e47dbf8df4eae1ae4d15ecc4d613675b0068c8354674c3bda1df259e2c42b3b",
-            "severity": "warning"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R055",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "7cef2121f8fdd6dd7ac23e2d6b3734cacc628492731720ee0ff2f5656cc256d0",
-          "predicate_sha256": "4a99bb4b65d9f48fcd7d1d412b44c93b11eb990b408b9378a7414a1e0793026e",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/41da4bddb62d8c91c9bc5dfa87fe738a9bb8c2401a643c4a60bcce17fe8fb98c.xml",
-            "sha256": "41da4bddb62d8c91c9bc5dfa87fe738a9bb8c2401a643c4a60bcce17fe8fb98c"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/0f4bd5e401549806f1d49bb4fe99c370f59ffc492eed81fc6000adc9b5111e21.xml",
-            "sha256": "0f4bd5e401549806f1d49bb4fe99c370f59ffc492eed81fc6000adc9b5111e21",
-            "severity": "warning"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R056-1",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "b34fdc15e3652bed99039783318d9067f56499051fa7e91a2dbd274efcb15081",
-          "predicate_sha256": "6ebf5826340e27224d994650a7a4b91b0de1d36c259016daac94135d49d3a55f",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/6945f186158a549d1447624463b137d1b1dc30a831e1473b2e6e12835650cb6d.xml",
-            "sha256": "6945f186158a549d1447624463b137d1b1dc30a831e1473b2e6e12835650cb6d"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/f89921052d158ea5f70151a6cb4ac3e6f32d06874934b61748665434b1b83bfb.xml",
-            "sha256": "f89921052d158ea5f70151a6cb4ac3e6f32d06874934b61748665434b1b83bfb",
-            "severity": "warning"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R057",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "00d502d92f79b78ab179a2666a54f8ea4d5fd247cb76352c741d2c4879678895",
-          "predicate_sha256": "ce3fb61cc0fff8397fd5e49ceb4499bb1834aa60b88ea25e99a747e0d19bd61b",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/deb5ab0b2275b0ffb078101209b61844128e7cdc44c8a0325a76d2d18abce7ed.xml",
-            "sha256": "deb5ab0b2275b0ffb078101209b61844128e7cdc44c8a0325a76d2d18abce7ed"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/ae6c50fe74a6b64c33f868b7bc828de379fb3d0a9649f1a4e9a0884ff9f5147c.xml",
-            "sha256": "ae6c50fe74a6b64c33f868b7bc828de379fb3d0a9649f1a4e9a0884ff9f5147c",
-            "severity": "warning"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
         },
         {
           "id": "NO-R-001",
@@ -2951,6 +2339,618 @@
             "severity": "error"
           },
           "qualification": "Project-authored Nordic context candidate; schema validity, selector activation, checksums and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R040",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "e4a062c3c1a467f4466c6336ede43689f57732c86df9bd8805241a69fd697df2",
+          "predicate_sha256": "e95760c476ce052dc54eb07353cdab8cf05035b8c058c9b10ed96008aff96d82",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/3871a47cb1f2413cf85a6ec9ab4b44295549aeebeb71e739ac4f20add163af49.xml",
+            "sha256": "3871a47cb1f2413cf85a6ec9ab4b44295549aeebeb71e739ac4f20add163af49"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/2e50ae145cc5fe839208cf9cf378a748e6db08db885630acb00b2682cf0267c5.xml",
+            "sha256": "2e50ae145cc5fe839208cf9cf378a748e6db08db885630acb00b2682cf0267c5",
+            "severity": "error"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R041",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "867d326a2d8aaf216c49fb2660354bb75499ca7ea8ec5bcf842352ded96b1694",
+          "predicate_sha256": "43c8503455bd5f04b18d9a59b7d8f1748e757a25ec61b38dcc3674eb257503f0",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/cfbc1122bc1ee8fbaf80c2bfbe46a8ae654dc28c872416084fd847584df93c2c.xml",
+            "sha256": "cfbc1122bc1ee8fbaf80c2bfbe46a8ae654dc28c872416084fd847584df93c2c"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/5d4c63992f71773b9b140edb515741c08b502ae955b2d2f527c2a4f37255e48f.xml",
+            "sha256": "5d4c63992f71773b9b140edb515741c08b502ae955b2d2f527c2a4f37255e48f",
+            "severity": "error"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R042",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "3e635ab8197de8aa004c08a6c963fd2b4076a509b8a9a0e650344ab635576fed",
+          "predicate_sha256": "1fe7ab84d2c4679176e520d3cccd68866b47026285a5b54446b063fc6acee378",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/cb807cfcca1c62a5e44c05c3d0d291203faec12a2951b00346431bd73984ca3b.xml",
+            "sha256": "cb807cfcca1c62a5e44c05c3d0d291203faec12a2951b00346431bd73984ca3b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/96a8b6d7d7dac8808ae823d4f6b782d60198de0c201b19c2564fdf41037a1bbb.xml",
+            "sha256": "96a8b6d7d7dac8808ae823d4f6b782d60198de0c201b19c2564fdf41037a1bbb",
+            "severity": "error"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R052",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "d90caf581b869ddc54e3201b9059c781ed5e71117ca265cb5ccce32c713dcdd6",
+          "predicate_sha256": "5206dd662185509d0d9090e198fd8545781dca16e974ef1a2383cecfcc8ff26e",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/3991b0d99c78f1fdad3fc728c92515cd96a5d28be50be8298b8d9428d8a70144.xml",
+            "sha256": "3991b0d99c78f1fdad3fc728c92515cd96a5d28be50be8298b8d9428d8a70144"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/01960d91c31ac2197a65ba302460f08a342ba2a38d22b4ff5eabc267327ea698.xml",
+            "sha256": "01960d91c31ac2197a65ba302460f08a342ba2a38d22b4ff5eabc267327ea698",
+            "severity": "error"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R053",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "f8e5d27f61fea72c6ce0ba5c3c1e89f41d3aa486b9d936ff388d1842c22a9e2a",
+          "predicate_sha256": "339ee82906465f9dc7a098bae1394920632332f48dd276455fa2050c983e53a6",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d3073d00de3a158b31b1cc83c7aa4f1c67ef9d70618d77f54a3704f7fa3cafd3.xml",
+            "sha256": "d3073d00de3a158b31b1cc83c7aa4f1c67ef9d70618d77f54a3704f7fa3cafd3"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/3acb1fb5cac91d906cdd3ada42171c30d429d16211487eb681958099f0a048ce.xml",
+            "sha256": "3acb1fb5cac91d906cdd3ada42171c30d429d16211487eb681958099f0a048ce",
+            "severity": "error"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R043",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "1c14c3d307ccb705856fd90ff17f18ddf5ff5f22cd034fc8a334e45e858f1185",
+          "predicate_sha256": "84c3b2e963168637cf0a8d4b59fa19202780a27149796b42d986e95616d6a0ba",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/822e6bb138f76fd1dcfbc39ca0f6fa18583131b09dc3f2fa0a065932a68c1c53.xml",
+            "sha256": "822e6bb138f76fd1dcfbc39ca0f6fa18583131b09dc3f2fa0a065932a68c1c53"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/f16f3313bbdbb7cf424a9100f44bf396d7207bbe67864300c7a42ae96fca5da6.xml",
+            "sha256": "f16f3313bbdbb7cf424a9100f44bf396d7207bbe67864300c7a42ae96fca5da6",
+            "severity": "error"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R044",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "c4e114bc88b41fb6c0d0509369b734ceb1bccde1f6e68662b4f6a4b034b28d1b",
+          "predicate_sha256": "1d205d29dcbad9e7ebacacbc2404a9b85c1626c3c2e143d45121eab5a1e435e5",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d69d3b05f4795b795bd391bcbbad7ed4359ae9c46371f023407f4649818ec869.xml",
+            "sha256": "d69d3b05f4795b795bd391bcbbad7ed4359ae9c46371f023407f4649818ec869"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/99d10c12478c3c29083028dc0c85bfdfdb24aae2075ba658549b544eb9bffd77.xml",
+            "sha256": "99d10c12478c3c29083028dc0c85bfdfdb24aae2075ba658549b544eb9bffd77",
+            "severity": "warning"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R045",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "1b875247cd3ca5d709e9c797734e01e418ffa4f4d3ea913c4caebf3b0e8b221c",
+          "predicate_sha256": "4aade6cdbe6450f2ca0b30178124c4db7f9bf7c0afe1dc9a9f3f62003374427e",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/b9615840c75086fab6df9d2fba1017334c22ba4f216f3624f9dd9862a5718d68.xml",
+            "sha256": "b9615840c75086fab6df9d2fba1017334c22ba4f216f3624f9dd9862a5718d68"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/b15cb267ed3b915c2158931f093fc112ae040dce3f510935050698b25d8f42f3.xml",
+            "sha256": "b15cb267ed3b915c2158931f093fc112ae040dce3f510935050698b25d8f42f3",
+            "severity": "warning"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R046",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "b965979252d24a7e90de20e0c60bb4a6beb31111fc25fac7f91b3ca2123a11a2",
+          "predicate_sha256": "4aade6cdbe6450f2ca0b30178124c4db7f9bf7c0afe1dc9a9f3f62003374427e",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/2768e3b5f2b4a1f085049a943ac0726ca7819564c1091f9bc2de4dfb3652e1ff.xml",
+            "sha256": "2768e3b5f2b4a1f085049a943ac0726ca7819564c1091f9bc2de4dfb3652e1ff"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/a04149588336f3324d4b6c0c6adaa7cbe251f5310f0deb5deceb6e03f0c7c57c.xml",
+            "sha256": "a04149588336f3324d4b6c0c6adaa7cbe251f5310f0deb5deceb6e03f0c7c57c",
+            "severity": "warning"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R047",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "4dc77fb3a039be7d72837f7e1b24ad0718a875a315bbe091813a7f4f531aec6d",
+          "predicate_sha256": "65006a6d9d31f579fdff63b7601fa7b72ca7a40f212d9ec68203c3013f089b30",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/45401368e68aa9b2d0beb0c31e5e43fc8f2348faa24bb6664d73d79f88f40d7e.xml",
+            "sha256": "45401368e68aa9b2d0beb0c31e5e43fc8f2348faa24bb6664d73d79f88f40d7e"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/f59397d3806c6d74842dddde8b3f48fa5876b7b300e6db75484d7291bfd90b42.xml",
+            "sha256": "f59397d3806c6d74842dddde8b3f48fa5876b7b300e6db75484d7291bfd90b42",
+            "severity": "warning"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R049",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "38b8b035f107f91f431a6779a08e6d2d5d15d9bd28c8192e119101589896878f",
+          "predicate_sha256": "31ad83981c748a11cb5e3fef308f4ba024ad50685514d15b86f0d6de35db7f03",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/e21d8b6c5fd25ba8b8cb6240dd52417a6a2f495b5422b00abd83e22ed4f0b88c.xml",
+            "sha256": "e21d8b6c5fd25ba8b8cb6240dd52417a6a2f495b5422b00abd83e22ed4f0b88c"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/b5328c0b5d15b149ac8425a09ba164809c3bdedb2b89d4e1b24c394cce2bf16a.xml",
+            "sha256": "b5328c0b5d15b149ac8425a09ba164809c3bdedb2b89d4e1b24c394cce2bf16a",
+            "severity": "error"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R050",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "2cbfd43586616732c37c986a7b6eca63720ea6dffb90f23b6b4040721ce59221",
+          "predicate_sha256": "2a3ad58eef0ff354ba6dda33bf782bb336705f7db6f055f4a1338d5ba674464c",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/29f36da82db061e4f17084857eeb3693bd0a6ed8ade069ab35de7bf32ae89a67.xml",
+            "sha256": "29f36da82db061e4f17084857eeb3693bd0a6ed8ade069ab35de7bf32ae89a67"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/5741274ee3b8e1b65dde648724d92bf1640a3e12999042b77b272a9ef0d657d8.xml",
+            "sha256": "5741274ee3b8e1b65dde648724d92bf1640a3e12999042b77b272a9ef0d657d8",
+            "severity": "error"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R054",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "d62230acfe2317e724ed07ecd451e6e1af36af32055af4725015519735195a3a",
+          "predicate_sha256": "5188a1b17badcea118df6a94c9ad41eacb3fc2eb2e9b903a6bfaad0d54a69332",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/9f69209d6b22f4aa00849481bb2c324f392120b115b8274b0eabcac06038067b.xml",
+            "sha256": "9f69209d6b22f4aa00849481bb2c324f392120b115b8274b0eabcac06038067b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/1e47dbf8df4eae1ae4d15ecc4d613675b0068c8354674c3bda1df259e2c42b3b.xml",
+            "sha256": "1e47dbf8df4eae1ae4d15ecc4d613675b0068c8354674c3bda1df259e2c42b3b",
+            "severity": "warning"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R055",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "7cef2121f8fdd6dd7ac23e2d6b3734cacc628492731720ee0ff2f5656cc256d0",
+          "predicate_sha256": "4a99bb4b65d9f48fcd7d1d412b44c93b11eb990b408b9378a7414a1e0793026e",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/41da4bddb62d8c91c9bc5dfa87fe738a9bb8c2401a643c4a60bcce17fe8fb98c.xml",
+            "sha256": "41da4bddb62d8c91c9bc5dfa87fe738a9bb8c2401a643c4a60bcce17fe8fb98c"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/0f4bd5e401549806f1d49bb4fe99c370f59ffc492eed81fc6000adc9b5111e21.xml",
+            "sha256": "0f4bd5e401549806f1d49bb4fe99c370f59ffc492eed81fc6000adc9b5111e21",
+            "severity": "warning"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R056-1",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "b34fdc15e3652bed99039783318d9067f56499051fa7e91a2dbd274efcb15081",
+          "predicate_sha256": "6ebf5826340e27224d994650a7a4b91b0de1d36c259016daac94135d49d3a55f",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/6945f186158a549d1447624463b137d1b1dc30a831e1473b2e6e12835650cb6d.xml",
+            "sha256": "6945f186158a549d1447624463b137d1b1dc30a831e1473b2e6e12835650cb6d"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/f89921052d158ea5f70151a6cb4ac3e6f32d06874934b61748665434b1b83bfb.xml",
+            "sha256": "f89921052d158ea5f70151a6cb4ac3e6f32d06874934b61748665434b1b83bfb",
+            "severity": "warning"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R057",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "00d502d92f79b78ab179a2666a54f8ea4d5fd247cb76352c741d2c4879678895",
+          "predicate_sha256": "ce3fb61cc0fff8397fd5e49ceb4499bb1834aa60b88ea25e99a747e0d19bd61b",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/deb5ab0b2275b0ffb078101209b61844128e7cdc44c8a0325a76d2d18abce7ed.xml",
+            "sha256": "deb5ab0b2275b0ffb078101209b61844128e7cdc44c8a0325a76d2d18abce7ed"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/16c3b1d07dea6ebfdbf72c4d7e95d713ad67632f8edd3412b357273f000c994d.xml",
+            "sha256": "16c3b1d07dea6ebfdbf72c4d7e95d713ad67632f8edd3412b357273f000c994d",
+            "severity": "warning"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "IS-R-001",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
+          "predicate_sha256": "ac0c69912bff22a3b92d3b5341b0ec021260228a597070fa56dcdfaf199cdef7",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/5429ca05f9931a958a123e89ef8a815797aad6001a765abc300b1f4c052d9d7a.xml",
+            "sha256": "5429ca05f9931a958a123e89ef8a815797aad6001a765abc300b1f4c052d9d7a"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/dec49d8677b07afc9bde940174f3c2530a5915b90386da1a7088f8f7cd8128d3.xml",
+            "sha256": "dec49d8677b07afc9bde940174f3c2530a5915b90386da1a7088f8f7cd8128d3",
+            "severity": "warning"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "IS-R-002",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
+          "predicate_sha256": "53f986bfe17dbf27bf5bc0c97c2574adbeb25f5e78e59ba0c6a0a3fd3295b5f0",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/5429ca05f9931a958a123e89ef8a815797aad6001a765abc300b1f4c052d9d7a.xml",
+            "sha256": "5429ca05f9931a958a123e89ef8a815797aad6001a765abc300b1f4c052d9d7a"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/56cf8e98bae1c233f5c27ab3a2db79bf198bcae7f9ac5bc97e6fdd092c110fe9.xml",
+            "sha256": "56cf8e98bae1c233f5c27ab3a2db79bf198bcae7f9ac5bc97e6fdd092c110fe9",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "IS-R-003",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
+          "predicate_sha256": "9e1daa93bdf219c9f77274cca479a42735ceb488039b7cfb169219ef2cc2aa65",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/5429ca05f9931a958a123e89ef8a815797aad6001a765abc300b1f4c052d9d7a.xml",
+            "sha256": "5429ca05f9931a958a123e89ef8a815797aad6001a765abc300b1f4c052d9d7a"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/2c359ebe63028c4298bc0ce59c2bfc65326d82fd10ee473d1383f632363b0d0d.xml",
+            "sha256": "2c359ebe63028c4298bc0ce59c2bfc65326d82fd10ee473d1383f632363b0d0d",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "IS-R-004",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "23274489df2cf2b80eb1fb364dfde56e4e6a0e34632429fa43ff940f15c3041c",
+          "predicate_sha256": "f28a74c0d16aa06eb953d6350ffb02605aa723a8c2055cb6dac2191f7c028ae1",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/5429ca05f9931a958a123e89ef8a815797aad6001a765abc300b1f4c052d9d7a.xml",
+            "sha256": "5429ca05f9931a958a123e89ef8a815797aad6001a765abc300b1f4c052d9d7a"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/584984ced478bf283d08884ff5272f604a58568fc7215692401de397972d051c.xml",
+            "sha256": "584984ced478bf283d08884ff5272f604a58568fc7215692401de397972d051c",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "IS-R-005",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "23274489df2cf2b80eb1fb364dfde56e4e6a0e34632429fa43ff940f15c3041c",
+          "predicate_sha256": "e1abe121d2824c843131fb9b1900fec3693775c707c28bfa64537fa9228d9aa1",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/5429ca05f9931a958a123e89ef8a815797aad6001a765abc300b1f4c052d9d7a.xml",
+            "sha256": "5429ca05f9931a958a123e89ef8a815797aad6001a765abc300b1f4c052d9d7a"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/8c8cbf660a0a2c0d8275b7117adc479675ad850ad1b73bd9cf52f311c04c2dbe.xml",
+            "sha256": "8c8cbf660a0a2c0d8275b7117adc479675ad850ad1b73bd9cf52f311c04c2dbe",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "IS-R-006",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
+          "predicate_sha256": "4a8d2cd5ea4ea3b07b8bf90a33ac148f0d02699f7e9c8392bf965f1f8d6ef5dd",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/55ffe7a4eaae4b9abe7e3d0c6f4e399ab3c77423d53f9b547beda3fc312eac6a.xml",
+            "sha256": "55ffe7a4eaae4b9abe7e3d0c6f4e399ab3c77423d53f9b547beda3fc312eac6a"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d1820ff2829bd7630c93d08241ed7b096acd61b57d2abc0003dd0b458d56d1de.xml",
+            "sha256": "d1820ff2829bd7630c93d08241ed7b096acd61b57d2abc0003dd0b458d56d1de",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "IS-R-007",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
+          "predicate_sha256": "8f5b14296f23c6526d51b2df81c3bbe42b8b905dc8b1f82d9402c84d3dbcd17a",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/97d01e9da6ba317f07b0bcd771f23d1f8a8079fe9ac351200d2886a5a921be1a.xml",
+            "sha256": "97d01e9da6ba317f07b0bcd771f23d1f8a8079fe9ac351200d2886a5a921be1a"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/64e4e8a12ab05780190c9841993b213f675812cf901718f5836697492e8a2805.xml",
+            "sha256": "64e4e8a12ab05780190c9841993b213f675812cf901718f5836697492e8a2805",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "IS-R-008",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
+          "predicate_sha256": "0cc888449b8362d3f6115f4d731fb4f2b4f502e83f0cbd9d87d7d23fc91de4ef",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/8deb35510b6c49c596cd36a6d19a3f1c7720a8a09e019a9dcf29dacd247ede43.xml",
+            "sha256": "8deb35510b6c49c596cd36a6d19a3f1c7720a8a09e019a9dcf29dacd247ede43"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/f7d2de48ddc361753282ad3acbdd17e8751d61776eb213a9eda79eed1732b9e8.xml",
+            "sha256": "f7d2de48ddc361753282ad3acbdd17e8751d61776eb213a9eda79eed1732b9e8",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "IS-R-009",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
+          "predicate_sha256": "066640b8bff13cacb067554b1d46b1a6692a6179f60c762e0a25e6daeb925e93",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/8deb35510b6c49c596cd36a6d19a3f1c7720a8a09e019a9dcf29dacd247ede43.xml",
+            "sha256": "8deb35510b6c49c596cd36a6d19a3f1c7720a8a09e019a9dcf29dacd247ede43"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/3b40f8865f06244ee05912584cead6f41186bd18d24fe9873d520d0c53305b2a.xml",
+            "sha256": "3b40f8865f06244ee05912584cead6f41186bd18d24fe9873d520d0c53305b2a",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "IS-R-010",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
+          "predicate_sha256": "f0e3cfdc6f89d06a4a93bd60ef1e667522fd302e481e30c613818d07ef4adf14",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/8deb35510b6c49c596cd36a6d19a3f1c7720a8a09e019a9dcf29dacd247ede43.xml",
+            "sha256": "8deb35510b6c49c596cd36a6d19a3f1c7720a8a09e019a9dcf29dacd247ede43"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/b97d2c812666d9cab1824dea7657fc58b524368f70bdefa586c501636069e81a.xml",
+            "sha256": "b97d2c812666d9cab1824dea7657fc58b524368f70bdefa586c501636069e81a",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "NL-R-002",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "33be6362bdd2c145c8323381a4c0836a97be0189fc5fed5989345325ae98254c",
+          "predicate_sha256": "88f56b1ac45e8f36ea3612d64f9ef0cbecc64a8e9ac99fe9983ccc6c2ec08a52",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/a2dea3de5e972d40c764759e49c2c027f56971974ee75c6164b80b812156c743.xml",
+            "sha256": "a2dea3de5e972d40c764759e49c2c027f56971974ee75c6164b80b812156c743"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/53e00268eb08fc106f40d53054d824225f93cfad209fbac2f1d7beafa2f71626.xml",
+            "sha256": "53e00268eb08fc106f40d53054d824225f93cfad209fbac2f1d7beafa2f71626",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "NL-R-003",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "0024eadd43786f5ddbd63a148715f76f913f717a6cc17dfbae4b6a1f1bfae467",
+          "predicate_sha256": "889be2a8277bcdb0a000211fa2aee40987566d91974d392804c76b503a7ad8ff",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/a2dea3de5e972d40c764759e49c2c027f56971974ee75c6164b80b812156c743.xml",
+            "sha256": "a2dea3de5e972d40c764759e49c2c027f56971974ee75c6164b80b812156c743"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/b25ef32c2b247091537a96d2c4c83644187028c9090c297d8f1c5efbffe82d13.xml",
+            "sha256": "b25ef32c2b247091537a96d2c4c83644187028c9090c297d8f1c5efbffe82d13",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "NL-R-004",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "194841322a7b7fa9c625db6d5ca51148be4304577984bee489090c698eb94c17",
+          "predicate_sha256": "88f56b1ac45e8f36ea3612d64f9ef0cbecc64a8e9ac99fe9983ccc6c2ec08a52",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/a2dea3de5e972d40c764759e49c2c027f56971974ee75c6164b80b812156c743.xml",
+            "sha256": "a2dea3de5e972d40c764759e49c2c027f56971974ee75c6164b80b812156c743"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/322a8095f7a232f4300aeec33801ade078446609434797ca9b96a9f8c89a0415.xml",
+            "sha256": "322a8095f7a232f4300aeec33801ade078446609434797ca9b96a9f8c89a0415",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "NL-R-005",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "bf60dbe1be5745cefc598b7c66c15d02ec4c8f7c6eb3836f57e5f1560736dfac",
+          "predicate_sha256": "889be2a8277bcdb0a000211fa2aee40987566d91974d392804c76b503a7ad8ff",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/a2dea3de5e972d40c764759e49c2c027f56971974ee75c6164b80b812156c743.xml",
+            "sha256": "a2dea3de5e972d40c764759e49c2c027f56971974ee75c6164b80b812156c743"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/79907e60d0ea303d17fafadbeb67330163bbb238c84259baf3b14b7f4895d9d3.xml",
+            "sha256": "79907e60d0ea303d17fafadbeb67330163bbb238c84259baf3b14b7f4895d9d3",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "NL-R-006",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "8621217782d20c76e3cca7d7bb94c47028ac3cb72e3f5515e97923a27a1f0fc4",
+          "predicate_sha256": "88f56b1ac45e8f36ea3612d64f9ef0cbecc64a8e9ac99fe9983ccc6c2ec08a52",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/eb8d34e3013ac6b8923175031ed0dd242783374d9c935f0335bf2d010213dfc7.xml",
+            "sha256": "eb8d34e3013ac6b8923175031ed0dd242783374d9c935f0335bf2d010213dfc7"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/0ba3e108913e9e6a43a70422c6ee2f52ccbcc4a5fd86babab88d3cf97b4d404e.xml",
+            "sha256": "0ba3e108913e9e6a43a70422c6ee2f52ccbcc4a5fd86babab88d3cf97b4d404e",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "NL-R-007",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "6261124f288c40d140698aa78ef739039a3d830711ffc400d64148c5467c148b",
+          "predicate_sha256": "efd7f1f5f563ff1da0b454505977922d37ac51261d1cec919b258d6894730491",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/a2dea3de5e972d40c764759e49c2c027f56971974ee75c6164b80b812156c743.xml",
+            "sha256": "a2dea3de5e972d40c764759e49c2c027f56971974ee75c6164b80b812156c743"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/7b134e6a3f3bfef054dd38fd69b8d11152e22a925ce01347be6c528a6e460c9f.xml",
+            "sha256": "7b134e6a3f3bfef054dd38fd69b8d11152e22a925ce01347be6c528a6e460c9f",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "NL-R-008",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "c0b37819ebfdcabda684b1e2341d38d36b7c3bae80fd131988838a4c9f4fa768",
+          "predicate_sha256": "090695431ed7fb7c0b4c7aaf3f1d71818c91876a0d1b353d83f3ba7db776fce4",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/a2dea3de5e972d40c764759e49c2c027f56971974ee75c6164b80b812156c743.xml",
+            "sha256": "a2dea3de5e972d40c764759e49c2c027f56971974ee75c6164b80b812156c743"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/1bfa45964c0c29a8a23c5a2be9ad75951df2b1f817b930551ae7f4c5b43e4f3a.xml",
+            "sha256": "1bfa45964c0c29a8a23c5a2be9ad75951df2b1f817b930551ae7f4c5b43e4f3a",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "NL-R-009",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "4918f0867a880be2339db99f6bb4f4381a576568c3849be4892c7dab370b23df",
+          "predicate_sha256": "bc2a56990a24be467dd2f272f2c14fe8cc6150fae0bdac3eec5472f0d23eabe9",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/9fc754f0c87d194c7a86b0dae229206eef7aaa968492befac5b43bf985b0bbfa.xml",
+            "sha256": "9fc754f0c87d194c7a86b0dae229206eef7aaa968492befac5b43bf985b0bbfa"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/4a89df8b16d729b0071553c1753b01a68fdbe58d64a3d6c05978551d2ad5f239.xml",
+            "sha256": "4a89df8b16d729b0071553c1753b01a68fdbe58d64a3d6c05978551d2ad5f239",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
         }
       ]
     },
@@ -3184,8 +3184,8 @@
           "context_sha256": "c59dcbc1cd707468e0d25234631a1b8d811f943347f31c6246a8a65b7d8f6577",
           "predicate_sha256": "78a3414577a9b8a869afce6b92cb46d26a11c954af2628eeb17b3b27142bc0bc",
           "positive": {
-            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/1b9bb3a6e1207a928ac3f196814173a59428e5d131a667e17d0483d131a28232.xml",
-            "sha256": "1b9bb3a6e1207a928ac3f196814173a59428e5d131a667e17d0483d131a28232"
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/65568e7d4c99814a3b66a832efc930e9bf50d54d6a5aab8e11f8f878324417de.xml",
+            "sha256": "65568e7d4c99814a3b66a832efc930e9bf50d54d6a5aab8e11f8f878324417de"
           },
           "negative": {
             "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/235c1e34c2306117c0afe74c986d56eb1890ed9587995cf7634053517453e909.xml",
@@ -3202,8 +3202,8 @@
           "context_sha256": "bfb7a6bac0c776952e113232e68579917156ba0df746a73e3d6953ed09243c04",
           "predicate_sha256": "47614748edbc95d0c981562217eae23612cb9f65f417eb92c63b9d23ae5d5bd3",
           "positive": {
-            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/7f7fdf580e0fee79f799da403a71c7f02cc5dc52090d69e339c655ee4a582a4a.xml",
-            "sha256": "7f7fdf580e0fee79f799da403a71c7f02cc5dc52090d69e339c655ee4a582a4a"
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/8db21a53b8276598430e42f98197956ffe0777665289eceb73baceb7c69d43e6.xml",
+            "sha256": "8db21a53b8276598430e42f98197956ffe0777665289eceb73baceb7c69d43e6"
           },
           "negative": {
             "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/3c51a6d088941ab254e8ca9d7c15e3e3b9445ba8caa2c2a4a0f3234901ae6e46.xml",
@@ -3328,8 +3328,8 @@
           "context_sha256": "08e29d899efde898962398ad827b77d7028b8609e8c21f1e9a6c90df921b1d66",
           "predicate_sha256": "8fc27e8be1ae65c178849d382c5986fd818c68cbd8e4553bb2ce1ef13690d3f3",
           "positive": {
-            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/04c1748fefb544a766653555139a71625285efc3e3f351f8cb076ceca8342fa6.xml",
-            "sha256": "04c1748fefb544a766653555139a71625285efc3e3f351f8cb076ceca8342fa6"
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/cf4d8ebd3d77ca419e5611c6c07fd65e699d6da090f6468e17622c47e5584a7a.xml",
+            "sha256": "cf4d8ebd3d77ca419e5611c6c07fd65e699d6da090f6468e17622c47e5584a7a"
           },
           "negative": {
             "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/0a1c68f86e65e5eb3090d049594d074e671ca8fe99fc02d4c755711033b97f3f.xml",
@@ -4286,8 +4286,8 @@
           "context_sha256": "fa9ea88987dcfc358becb4a89ed2df3ed15a503e478d559d8ad7caed0714fd23",
           "predicate_sha256": "da18ecd0532b83ba8dfc9c032ba263789cd70c2367982ed3ddc000101ab4ab84",
           "positive": {
-            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/5990c48c5b1f12dad7aaf3ead014c17dacd52f732de2caf5b8c62eacbc12debd.xml",
-            "sha256": "5990c48c5b1f12dad7aaf3ead014c17dacd52f732de2caf5b8c62eacbc12debd"
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/25912a413926fba39a440c5d268e0223e7c4fea8ea8edcb0758b2e591453711a.xml",
+            "sha256": "25912a413926fba39a440c5d268e0223e7c4fea8ea8edcb0758b2e591453711a"
           },
           "negative": {
             "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/7e0a1ee0a4e1db04bc283e24cf9240c935b6754599ab1b6fff2bc7fd9d24aded.xml",
@@ -4304,8 +4304,8 @@
           "context_sha256": "94918c987fca8dfa1dbe3bce632171e79ca5d146fd70ad7fb5e5c2df62598df4",
           "predicate_sha256": "da18ecd0532b83ba8dfc9c032ba263789cd70c2367982ed3ddc000101ab4ab84",
           "positive": {
-            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/5990c48c5b1f12dad7aaf3ead014c17dacd52f732de2caf5b8c62eacbc12debd.xml",
-            "sha256": "5990c48c5b1f12dad7aaf3ead014c17dacd52f732de2caf5b8c62eacbc12debd"
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/25912a413926fba39a440c5d268e0223e7c4fea8ea8edcb0758b2e591453711a.xml",
+            "sha256": "25912a413926fba39a440c5d268e0223e7c4fea8ea8edcb0758b2e591453711a"
           },
           "negative": {
             "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/b73068ab3ca9941378f99e4c449bac49bb5ea908574bb0ee2ada6d9138278e1a.xml",
@@ -4785,637 +4785,6 @@
           "qualification": "Project-authored national context candidate; schema validity, selector activation, TIN and actual diagnostics await CI (#81)."
         },
         {
-          "id": "IS-R-001",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
-          "predicate_sha256": "ac0c69912bff22a3b92d3b5341b0ec021260228a597070fa56dcdfaf199cdef7",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73.xml",
-            "sha256": "6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/8c0eb4546d98e70f2e5ee4599ae5881888773a7fe358d714640769d653e92224.xml",
-            "sha256": "8c0eb4546d98e70f2e5ee4599ae5881888773a7fe358d714640769d653e92224",
-            "severity": "warning"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "IS-R-002",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
-          "predicate_sha256": "53f986bfe17dbf27bf5bc0c97c2574adbeb25f5e78e59ba0c6a0a3fd3295b5f0",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73.xml",
-            "sha256": "6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/4dffae6a999a28629cece7419c0c00104a625d2209158073c9a7c758c180655a.xml",
-            "sha256": "4dffae6a999a28629cece7419c0c00104a625d2209158073c9a7c758c180655a",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "IS-R-003",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
-          "predicate_sha256": "9e1daa93bdf219c9f77274cca479a42735ceb488039b7cfb169219ef2cc2aa65",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73.xml",
-            "sha256": "6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/3fd29f7284a9c8fcf48f5a30989b00ee5462f945787cc8e1abb3cf69126e2a12.xml",
-            "sha256": "3fd29f7284a9c8fcf48f5a30989b00ee5462f945787cc8e1abb3cf69126e2a12",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "IS-R-004",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "23274489df2cf2b80eb1fb364dfde56e4e6a0e34632429fa43ff940f15c3041c",
-          "predicate_sha256": "f28a74c0d16aa06eb953d6350ffb02605aa723a8c2055cb6dac2191f7c028ae1",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73.xml",
-            "sha256": "6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/f3f7bb520ed4a20f5f9b340845af850f5419414379202d0626df4bba60c99e48.xml",
-            "sha256": "f3f7bb520ed4a20f5f9b340845af850f5419414379202d0626df4bba60c99e48",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "IS-R-005",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "23274489df2cf2b80eb1fb364dfde56e4e6a0e34632429fa43ff940f15c3041c",
-          "predicate_sha256": "e1abe121d2824c843131fb9b1900fec3693775c707c28bfa64537fa9228d9aa1",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73.xml",
-            "sha256": "6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/ce0550626ad311f6f99ab7aa1718424f9d3a209b21a8538e5afed3b1503b5023.xml",
-            "sha256": "ce0550626ad311f6f99ab7aa1718424f9d3a209b21a8538e5afed3b1503b5023",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "IS-R-006",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
-          "predicate_sha256": "4a8d2cd5ea4ea3b07b8bf90a33ac148f0d02699f7e9c8392bf965f1f8d6ef5dd",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/2a0178518dda9f188aa2f24a6776b17bda89aa815914abe4830e22a27e48c987.xml",
-            "sha256": "2a0178518dda9f188aa2f24a6776b17bda89aa815914abe4830e22a27e48c987"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/50c4f81f9fd383dc61d541b6d2d79aaa611506b17eb6bb5ad1e95ad9f0bbcea6.xml",
-            "sha256": "50c4f81f9fd383dc61d541b6d2d79aaa611506b17eb6bb5ad1e95ad9f0bbcea6",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "IS-R-007",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
-          "predicate_sha256": "8f5b14296f23c6526d51b2df81c3bbe42b8b905dc8b1f82d9402c84d3dbcd17a",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/893332b2b40413a52d74c8d353d7df8b5458eec5199bbc66c4d93b46b770c852.xml",
-            "sha256": "893332b2b40413a52d74c8d353d7df8b5458eec5199bbc66c4d93b46b770c852"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/3769b0f55ed4d9bdd5e36e20ec92b5a43d33cb6b5734b22e428862e5439fe7e7.xml",
-            "sha256": "3769b0f55ed4d9bdd5e36e20ec92b5a43d33cb6b5734b22e428862e5439fe7e7",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "IS-R-008",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
-          "predicate_sha256": "0cc888449b8362d3f6115f4d731fb4f2b4f502e83f0cbd9d87d7d23fc91de4ef",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73.xml",
-            "sha256": "6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/914fc65843db55fc56e6d3f730f9391727fa7de1c00d10bfd8d85f5d55c74889.xml",
-            "sha256": "914fc65843db55fc56e6d3f730f9391727fa7de1c00d10bfd8d85f5d55c74889",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "IS-R-009",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
-          "predicate_sha256": "066640b8bff13cacb067554b1d46b1a6692a6179f60c762e0a25e6daeb925e93",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73.xml",
-            "sha256": "6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/efbcf712746336796451e509877dd377de6f264a5edd212749f3d1fc9e356cdf.xml",
-            "sha256": "efbcf712746336796451e509877dd377de6f264a5edd212749f3d1fc9e356cdf",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "IS-R-010",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
-          "predicate_sha256": "f0e3cfdc6f89d06a4a93bd60ef1e667522fd302e481e30c613818d07ef4adf14",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73.xml",
-            "sha256": "6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/4c2e56ffc60464311e7793896439eb8e67f612bf3295d71763695be5a9efcd23.xml",
-            "sha256": "4c2e56ffc60464311e7793896439eb8e67f612bf3295d71763695be5a9efcd23",
-            "severity": "error",
-            "expected_stage": "rule-or-schema"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "NL-R-001",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "6063567e790cc1e34fbb9fac401bebee1c816e423b29ee954891a27072594e23",
-          "predicate_sha256": "4679ad2a4af3fa0e7489b632435622e498eaa6e48b5db380b95d4885d08c0559",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a.xml",
-            "sha256": "d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/6f401537b808b9c8ce10d9d746cb7363b81f50c56a6b69e2b5a53798ef380497.xml",
-            "sha256": "6f401537b808b9c8ce10d9d746cb7363b81f50c56a6b69e2b5a53798ef380497",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "NL-R-002",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "33be6362bdd2c145c8323381a4c0836a97be0189fc5fed5989345325ae98254c",
-          "predicate_sha256": "88f56b1ac45e8f36ea3612d64f9ef0cbecc64a8e9ac99fe9983ccc6c2ec08a52",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a.xml",
-            "sha256": "d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/83cd32564f921581992178f0b2cf78e8378c92f258e05d8aeb22b20f461e66bc.xml",
-            "sha256": "83cd32564f921581992178f0b2cf78e8378c92f258e05d8aeb22b20f461e66bc",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "NL-R-003",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "0024eadd43786f5ddbd63a148715f76f913f717a6cc17dfbae4b6a1f1bfae467",
-          "predicate_sha256": "889be2a8277bcdb0a000211fa2aee40987566d91974d392804c76b503a7ad8ff",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a.xml",
-            "sha256": "d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/f1b19d86a6ad811967fc403a030e87ad58d19fce821a84d7ec08784f72b47e67.xml",
-            "sha256": "f1b19d86a6ad811967fc403a030e87ad58d19fce821a84d7ec08784f72b47e67",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "NL-R-004",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "194841322a7b7fa9c625db6d5ca51148be4304577984bee489090c698eb94c17",
-          "predicate_sha256": "88f56b1ac45e8f36ea3612d64f9ef0cbecc64a8e9ac99fe9983ccc6c2ec08a52",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a.xml",
-            "sha256": "d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/9003fe8bf5b5e67c89dbb535878c105c3ed87d9b2a96006481b030294cea2a4c.xml",
-            "sha256": "9003fe8bf5b5e67c89dbb535878c105c3ed87d9b2a96006481b030294cea2a4c",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "NL-R-005",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "bf60dbe1be5745cefc598b7c66c15d02ec4c8f7c6eb3836f57e5f1560736dfac",
-          "predicate_sha256": "889be2a8277bcdb0a000211fa2aee40987566d91974d392804c76b503a7ad8ff",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a.xml",
-            "sha256": "d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/40fdbfdd9f968ab2fb5862327a057c36e6131d3a7b76df8ae1c044466f62df14.xml",
-            "sha256": "40fdbfdd9f968ab2fb5862327a057c36e6131d3a7b76df8ae1c044466f62df14",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "NL-R-006",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "8621217782d20c76e3cca7d7bb94c47028ac3cb72e3f5515e97923a27a1f0fc4",
-          "predicate_sha256": "88f56b1ac45e8f36ea3612d64f9ef0cbecc64a8e9ac99fe9983ccc6c2ec08a52",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/288e272da36b2d112e2ba06370fc176b9528cc48f98bb3f38d4c7174336e8da8.xml",
-            "sha256": "288e272da36b2d112e2ba06370fc176b9528cc48f98bb3f38d4c7174336e8da8"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/93e9001c5b361778832745ad1f40cdb954ebc564d654ba509925457aa9fa5990.xml",
-            "sha256": "93e9001c5b361778832745ad1f40cdb954ebc564d654ba509925457aa9fa5990",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "NL-R-007",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "6261124f288c40d140698aa78ef739039a3d830711ffc400d64148c5467c148b",
-          "predicate_sha256": "efd7f1f5f563ff1da0b454505977922d37ac51261d1cec919b258d6894730491",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a.xml",
-            "sha256": "d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/aed89668713872490e1cd807f2d7a490d53bf5e251163f6a97542c14065eadde.xml",
-            "sha256": "aed89668713872490e1cd807f2d7a490d53bf5e251163f6a97542c14065eadde",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "NL-R-008",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "c0b37819ebfdcabda684b1e2341d38d36b7c3bae80fd131988838a4c9f4fa768",
-          "predicate_sha256": "090695431ed7fb7c0b4c7aaf3f1d71818c91876a0d1b353d83f3ba7db776fce4",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a.xml",
-            "sha256": "d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/49977a4d53ddb6889ccc8b6554e4282dec4d8038967bc356c58fc86cccc9e298.xml",
-            "sha256": "49977a4d53ddb6889ccc8b6554e4282dec4d8038967bc356c58fc86cccc9e298",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "NL-R-009",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "4918f0867a880be2339db99f6bb4f4381a576568c3849be4892c7dab370b23df",
-          "predicate_sha256": "bc2a56990a24be467dd2f272f2c14fe8cc6150fae0bdac3eec5472f0d23eabe9",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/750f983727a438aed3e2b5f080a8dbd2a3e079acba4b39f72c7a724cb49a0aa2.xml",
-            "sha256": "750f983727a438aed3e2b5f080a8dbd2a3e079acba4b39f72c7a724cb49a0aa2"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/938895effe89ba741afe8cd349ed755d24b87448dd84e5e53f4d781fa8c82a44.xml",
-            "sha256": "938895effe89ba741afe8cd349ed755d24b87448dd84e5e53f4d781fa8c82a44",
-            "severity": "error"
-          },
-          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R040",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "e4a062c3c1a467f4466c6336ede43689f57732c86df9bd8805241a69fd697df2",
-          "predicate_sha256": "e95760c476ce052dc54eb07353cdab8cf05035b8c058c9b10ed96008aff96d82",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/008d3e485d612e4acf16259c507c16e4302d99cea5f688e2816c00674f6c4d62.xml",
-            "sha256": "008d3e485d612e4acf16259c507c16e4302d99cea5f688e2816c00674f6c4d62"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/ba8d6508aac70faa59fe43b8a06af0bfdf1880d210ae4f381de6b51376ba7cc8.xml",
-            "sha256": "ba8d6508aac70faa59fe43b8a06af0bfdf1880d210ae4f381de6b51376ba7cc8",
-            "severity": "error"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R041",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "867d326a2d8aaf216c49fb2660354bb75499ca7ea8ec5bcf842352ded96b1694",
-          "predicate_sha256": "43c8503455bd5f04b18d9a59b7d8f1748e757a25ec61b38dcc3674eb257503f0",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/ae393e4a7a506bd1ee0bfef7108fb74b6c8953c9309368cc57d6a87feb59424e.xml",
-            "sha256": "ae393e4a7a506bd1ee0bfef7108fb74b6c8953c9309368cc57d6a87feb59424e"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/9faeb1b1836b0a9e13e1150414dd12c010493b86b3b01ace8b7aaa55ee471344.xml",
-            "sha256": "9faeb1b1836b0a9e13e1150414dd12c010493b86b3b01ace8b7aaa55ee471344",
-            "severity": "error"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R042",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "3e635ab8197de8aa004c08a6c963fd2b4076a509b8a9a0e650344ab635576fed",
-          "predicate_sha256": "1fe7ab84d2c4679176e520d3cccd68866b47026285a5b54446b063fc6acee378",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/77d3b0738849bf7523b6eaf1d59e05f63b7aeb79e54ff889792bf06b58f61223.xml",
-            "sha256": "77d3b0738849bf7523b6eaf1d59e05f63b7aeb79e54ff889792bf06b58f61223"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/15d5f0c0d83eabb5523a18f85fb89f63c6330f087361bdfbf732950b42bda784.xml",
-            "sha256": "15d5f0c0d83eabb5523a18f85fb89f63c6330f087361bdfbf732950b42bda784",
-            "severity": "error"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R052",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "d90caf581b869ddc54e3201b9059c781ed5e71117ca265cb5ccce32c713dcdd6",
-          "predicate_sha256": "5206dd662185509d0d9090e198fd8545781dca16e974ef1a2383cecfcc8ff26e",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/715d84a3f74fc02137156f0a45ff6520c543a51e6af8df4767533d998467c586.xml",
-            "sha256": "715d84a3f74fc02137156f0a45ff6520c543a51e6af8df4767533d998467c586"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/c90861cbb8a1ba7ef08701c6ef3259239632b425ad2eb1c2df716bea92d52815.xml",
-            "sha256": "c90861cbb8a1ba7ef08701c6ef3259239632b425ad2eb1c2df716bea92d52815",
-            "severity": "error"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R053",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "f8e5d27f61fea72c6ce0ba5c3c1e89f41d3aa486b9d936ff388d1842c22a9e2a",
-          "predicate_sha256": "339ee82906465f9dc7a098bae1394920632332f48dd276455fa2050c983e53a6",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/ce752b5424c44fe7d0077b439ea5782d1cd614dc69ad1085da8fd90749c58b73.xml",
-            "sha256": "ce752b5424c44fe7d0077b439ea5782d1cd614dc69ad1085da8fd90749c58b73"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/dfff3dd4d8029e9e05ad8f1698e3b9a5a06137d152533d967e86c61e5eec32c2.xml",
-            "sha256": "dfff3dd4d8029e9e05ad8f1698e3b9a5a06137d152533d967e86c61e5eec32c2",
-            "severity": "error"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R043",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "1c14c3d307ccb705856fd90ff17f18ddf5ff5f22cd034fc8a334e45e858f1185",
-          "predicate_sha256": "84c3b2e963168637cf0a8d4b59fa19202780a27149796b42d986e95616d6a0ba",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d82e72e8cb733d0f4214b612555be96056ceb9d50bd7d171de3867cd701f0966.xml",
-            "sha256": "d82e72e8cb733d0f4214b612555be96056ceb9d50bd7d171de3867cd701f0966"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/3051168b1baa43beb32af45fca6648ac0c6440bb9249a5d85dfabc003ad743a0.xml",
-            "sha256": "3051168b1baa43beb32af45fca6648ac0c6440bb9249a5d85dfabc003ad743a0",
-            "severity": "error"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R044",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "c4e114bc88b41fb6c0d0509369b734ceb1bccde1f6e68662b4f6a4b034b28d1b",
-          "predicate_sha256": "1d205d29dcbad9e7ebacacbc2404a9b85c1626c3c2e143d45121eab5a1e435e5",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/b44953323b6a1a0e91e85a7b48613834ec1124f00648e3b480889ebb52e3d792.xml",
-            "sha256": "b44953323b6a1a0e91e85a7b48613834ec1124f00648e3b480889ebb52e3d792"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/03c5e496232eb55daa0345a4fcde2aa2abfc39b569f97746197514f8abef0fd5.xml",
-            "sha256": "03c5e496232eb55daa0345a4fcde2aa2abfc39b569f97746197514f8abef0fd5",
-            "severity": "warning"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R045",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "1b875247cd3ca5d709e9c797734e01e418ffa4f4d3ea913c4caebf3b0e8b221c",
-          "predicate_sha256": "4aade6cdbe6450f2ca0b30178124c4db7f9bf7c0afe1dc9a9f3f62003374427e",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/235224846bda6e800a85bfacb5c98725146f55b9bedc18603e1391d164ac7cc4.xml",
-            "sha256": "235224846bda6e800a85bfacb5c98725146f55b9bedc18603e1391d164ac7cc4"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/7dcbcf7569f06a391dd795dd40842c42455cf1ce89256cac51413660386ba1f7.xml",
-            "sha256": "7dcbcf7569f06a391dd795dd40842c42455cf1ce89256cac51413660386ba1f7",
-            "severity": "warning"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R046",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "b965979252d24a7e90de20e0c60bb4a6beb31111fc25fac7f91b3ca2123a11a2",
-          "predicate_sha256": "4aade6cdbe6450f2ca0b30178124c4db7f9bf7c0afe1dc9a9f3f62003374427e",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/6a5bac2f95a3a75368862f3656bf7e41459c3b28c5e3c407edc37bbe91057830.xml",
-            "sha256": "6a5bac2f95a3a75368862f3656bf7e41459c3b28c5e3c407edc37bbe91057830"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/cdf33bb0c6ffe82a4d5610b79b2959732199ca081b608b3b7b8999058e3d13f0.xml",
-            "sha256": "cdf33bb0c6ffe82a4d5610b79b2959732199ca081b608b3b7b8999058e3d13f0",
-            "severity": "warning"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R047",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "4dc77fb3a039be7d72837f7e1b24ad0718a875a315bbe091813a7f4f531aec6d",
-          "predicate_sha256": "65006a6d9d31f579fdff63b7601fa7b72ca7a40f212d9ec68203c3013f089b30",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/5e7585a878d0dc7c0b4dbc1cc14dd53052fd66c348c1fcd6c599d2655a05698a.xml",
-            "sha256": "5e7585a878d0dc7c0b4dbc1cc14dd53052fd66c348c1fcd6c599d2655a05698a"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d15176fa1f7681255d0db89de1e20e531a05bb7e2701bcf18ae1957d2cc44606.xml",
-            "sha256": "d15176fa1f7681255d0db89de1e20e531a05bb7e2701bcf18ae1957d2cc44606",
-            "severity": "warning"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R049",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "38b8b035f107f91f431a6779a08e6d2d5d15d9bd28c8192e119101589896878f",
-          "predicate_sha256": "31ad83981c748a11cb5e3fef308f4ba024ad50685514d15b86f0d6de35db7f03",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/544e5cd82e33fb14c44f97f3b1b375949d68b1a3fd36040d8b4589679ced41b2.xml",
-            "sha256": "544e5cd82e33fb14c44f97f3b1b375949d68b1a3fd36040d8b4589679ced41b2"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/ce1f0f5ba3f071a59ff08af437afb8125802a539f09871b3cedea7a6d5a436ed.xml",
-            "sha256": "ce1f0f5ba3f071a59ff08af437afb8125802a539f09871b3cedea7a6d5a436ed",
-            "severity": "error"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R050",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "2cbfd43586616732c37c986a7b6eca63720ea6dffb90f23b6b4040721ce59221",
-          "predicate_sha256": "2a3ad58eef0ff354ba6dda33bf782bb336705f7db6f055f4a1338d5ba674464c",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/36667ce57f4c3de10aa734f7a05636f9707abe5b7f4c22cc84b4d4da915a3f01.xml",
-            "sha256": "36667ce57f4c3de10aa734f7a05636f9707abe5b7f4c22cc84b4d4da915a3f01"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/5dcdc51dbad6414f97a5fffe9b8d2cde09131ad9c4e948d8f6f26307f54f6849.xml",
-            "sha256": "5dcdc51dbad6414f97a5fffe9b8d2cde09131ad9c4e948d8f6f26307f54f6849",
-            "severity": "error"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R054",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "d62230acfe2317e724ed07ecd451e6e1af36af32055af4725015519735195a3a",
-          "predicate_sha256": "5188a1b17badcea118df6a94c9ad41eacb3fc2eb2e9b903a6bfaad0d54a69332",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/11ae46b9439739c3cba496cc0fb45cd42680ed3c6f779458d2b16a2ef4e360a2.xml",
-            "sha256": "11ae46b9439739c3cba496cc0fb45cd42680ed3c6f779458d2b16a2ef4e360a2"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/3ba2f21da8ff309b1cb1a8742ceda205ecbb6a77337a5b03da72e7184fbe9d44.xml",
-            "sha256": "3ba2f21da8ff309b1cb1a8742ceda205ecbb6a77337a5b03da72e7184fbe9d44",
-            "severity": "warning"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R055",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "7cef2121f8fdd6dd7ac23e2d6b3734cacc628492731720ee0ff2f5656cc256d0",
-          "predicate_sha256": "4a99bb4b65d9f48fcd7d1d412b44c93b11eb990b408b9378a7414a1e0793026e",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/c27b913eda5c6fd055cda1e6165df1db2b6bf9f65c25663ffd002dc7d0f21c4b.xml",
-            "sha256": "c27b913eda5c6fd055cda1e6165df1db2b6bf9f65c25663ffd002dc7d0f21c4b"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/72d645221e62516f58a0e6c88d99b4131d18ddba5c7a564f3a5283d362888330.xml",
-            "sha256": "72d645221e62516f58a0e6c88d99b4131d18ddba5c7a564f3a5283d362888330",
-            "severity": "warning"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R056-1",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "b34fdc15e3652bed99039783318d9067f56499051fa7e91a2dbd274efcb15081",
-          "predicate_sha256": "6ebf5826340e27224d994650a7a4b91b0de1d36c259016daac94135d49d3a55f",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/1e6caff3705fe685eb414c24b4699d676868673e0f0aae10482ab170113bfb77.xml",
-            "sha256": "1e6caff3705fe685eb414c24b4699d676868673e0f0aae10482ab170113bfb77"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/29f8c2a93ce003d58ec18c3d48237f03057ec1538c7f03fd872b67941efc056d.xml",
-            "sha256": "29f8c2a93ce003d58ec18c3d48237f03057ec1538c7f03fd872b67941efc056d",
-            "severity": "warning"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
-          "id": "PEPPOL-COMMON-R057",
-          "status": "pair_materialized_unverified",
-          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
-          "context_sha256": "00d502d92f79b78ab179a2666a54f8ea4d5fd247cb76352c741d2c4879678895",
-          "predicate_sha256": "ce3fb61cc0fff8397fd5e49ceb4499bb1834aa60b88ea25e99a747e0d19bd61b",
-          "positive": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/8d5c0340ddc71cb7705fae7bd18f4fbd3f715acc8ce38f400db043596fa253fc.xml",
-            "sha256": "8d5c0340ddc71cb7705fae7bd18f4fbd3f715acc8ce38f400db043596fa253fc"
-          },
-          "negative": {
-            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d352cf361c161a49496bfb7fe5136898a881d258a840edcf396a4aae783f9231.xml",
-            "sha256": "d352cf361c161a49496bfb7fe5136898a881d258a840edcf396a4aae783f9231",
-            "severity": "warning"
-          },
-          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
-        },
-        {
           "id": "NO-R-001",
           "status": "pair_materialized_unverified",
           "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
@@ -5810,6 +5179,637 @@
             "severity": "error"
           },
           "qualification": "Project-authored Nordic context candidate; schema validity, selector activation, checksums and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R040",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "e4a062c3c1a467f4466c6336ede43689f57732c86df9bd8805241a69fd697df2",
+          "predicate_sha256": "e95760c476ce052dc54eb07353cdab8cf05035b8c058c9b10ed96008aff96d82",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/008d3e485d612e4acf16259c507c16e4302d99cea5f688e2816c00674f6c4d62.xml",
+            "sha256": "008d3e485d612e4acf16259c507c16e4302d99cea5f688e2816c00674f6c4d62"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/ba8d6508aac70faa59fe43b8a06af0bfdf1880d210ae4f381de6b51376ba7cc8.xml",
+            "sha256": "ba8d6508aac70faa59fe43b8a06af0bfdf1880d210ae4f381de6b51376ba7cc8",
+            "severity": "error"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R041",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "867d326a2d8aaf216c49fb2660354bb75499ca7ea8ec5bcf842352ded96b1694",
+          "predicate_sha256": "43c8503455bd5f04b18d9a59b7d8f1748e757a25ec61b38dcc3674eb257503f0",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/ae393e4a7a506bd1ee0bfef7108fb74b6c8953c9309368cc57d6a87feb59424e.xml",
+            "sha256": "ae393e4a7a506bd1ee0bfef7108fb74b6c8953c9309368cc57d6a87feb59424e"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/9faeb1b1836b0a9e13e1150414dd12c010493b86b3b01ace8b7aaa55ee471344.xml",
+            "sha256": "9faeb1b1836b0a9e13e1150414dd12c010493b86b3b01ace8b7aaa55ee471344",
+            "severity": "error"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R042",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "3e635ab8197de8aa004c08a6c963fd2b4076a509b8a9a0e650344ab635576fed",
+          "predicate_sha256": "1fe7ab84d2c4679176e520d3cccd68866b47026285a5b54446b063fc6acee378",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/77d3b0738849bf7523b6eaf1d59e05f63b7aeb79e54ff889792bf06b58f61223.xml",
+            "sha256": "77d3b0738849bf7523b6eaf1d59e05f63b7aeb79e54ff889792bf06b58f61223"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/15d5f0c0d83eabb5523a18f85fb89f63c6330f087361bdfbf732950b42bda784.xml",
+            "sha256": "15d5f0c0d83eabb5523a18f85fb89f63c6330f087361bdfbf732950b42bda784",
+            "severity": "error"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R052",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "d90caf581b869ddc54e3201b9059c781ed5e71117ca265cb5ccce32c713dcdd6",
+          "predicate_sha256": "5206dd662185509d0d9090e198fd8545781dca16e974ef1a2383cecfcc8ff26e",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/715d84a3f74fc02137156f0a45ff6520c543a51e6af8df4767533d998467c586.xml",
+            "sha256": "715d84a3f74fc02137156f0a45ff6520c543a51e6af8df4767533d998467c586"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/c90861cbb8a1ba7ef08701c6ef3259239632b425ad2eb1c2df716bea92d52815.xml",
+            "sha256": "c90861cbb8a1ba7ef08701c6ef3259239632b425ad2eb1c2df716bea92d52815",
+            "severity": "error"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R053",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "f8e5d27f61fea72c6ce0ba5c3c1e89f41d3aa486b9d936ff388d1842c22a9e2a",
+          "predicate_sha256": "339ee82906465f9dc7a098bae1394920632332f48dd276455fa2050c983e53a6",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/ce752b5424c44fe7d0077b439ea5782d1cd614dc69ad1085da8fd90749c58b73.xml",
+            "sha256": "ce752b5424c44fe7d0077b439ea5782d1cd614dc69ad1085da8fd90749c58b73"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/dfff3dd4d8029e9e05ad8f1698e3b9a5a06137d152533d967e86c61e5eec32c2.xml",
+            "sha256": "dfff3dd4d8029e9e05ad8f1698e3b9a5a06137d152533d967e86c61e5eec32c2",
+            "severity": "error"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R043",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "1c14c3d307ccb705856fd90ff17f18ddf5ff5f22cd034fc8a334e45e858f1185",
+          "predicate_sha256": "84c3b2e963168637cf0a8d4b59fa19202780a27149796b42d986e95616d6a0ba",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d82e72e8cb733d0f4214b612555be96056ceb9d50bd7d171de3867cd701f0966.xml",
+            "sha256": "d82e72e8cb733d0f4214b612555be96056ceb9d50bd7d171de3867cd701f0966"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/3051168b1baa43beb32af45fca6648ac0c6440bb9249a5d85dfabc003ad743a0.xml",
+            "sha256": "3051168b1baa43beb32af45fca6648ac0c6440bb9249a5d85dfabc003ad743a0",
+            "severity": "error"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R044",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "c4e114bc88b41fb6c0d0509369b734ceb1bccde1f6e68662b4f6a4b034b28d1b",
+          "predicate_sha256": "1d205d29dcbad9e7ebacacbc2404a9b85c1626c3c2e143d45121eab5a1e435e5",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/b44953323b6a1a0e91e85a7b48613834ec1124f00648e3b480889ebb52e3d792.xml",
+            "sha256": "b44953323b6a1a0e91e85a7b48613834ec1124f00648e3b480889ebb52e3d792"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/03c5e496232eb55daa0345a4fcde2aa2abfc39b569f97746197514f8abef0fd5.xml",
+            "sha256": "03c5e496232eb55daa0345a4fcde2aa2abfc39b569f97746197514f8abef0fd5",
+            "severity": "warning"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R045",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "1b875247cd3ca5d709e9c797734e01e418ffa4f4d3ea913c4caebf3b0e8b221c",
+          "predicate_sha256": "4aade6cdbe6450f2ca0b30178124c4db7f9bf7c0afe1dc9a9f3f62003374427e",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/235224846bda6e800a85bfacb5c98725146f55b9bedc18603e1391d164ac7cc4.xml",
+            "sha256": "235224846bda6e800a85bfacb5c98725146f55b9bedc18603e1391d164ac7cc4"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/7dcbcf7569f06a391dd795dd40842c42455cf1ce89256cac51413660386ba1f7.xml",
+            "sha256": "7dcbcf7569f06a391dd795dd40842c42455cf1ce89256cac51413660386ba1f7",
+            "severity": "warning"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R046",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "b965979252d24a7e90de20e0c60bb4a6beb31111fc25fac7f91b3ca2123a11a2",
+          "predicate_sha256": "4aade6cdbe6450f2ca0b30178124c4db7f9bf7c0afe1dc9a9f3f62003374427e",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/6a5bac2f95a3a75368862f3656bf7e41459c3b28c5e3c407edc37bbe91057830.xml",
+            "sha256": "6a5bac2f95a3a75368862f3656bf7e41459c3b28c5e3c407edc37bbe91057830"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/cdf33bb0c6ffe82a4d5610b79b2959732199ca081b608b3b7b8999058e3d13f0.xml",
+            "sha256": "cdf33bb0c6ffe82a4d5610b79b2959732199ca081b608b3b7b8999058e3d13f0",
+            "severity": "warning"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R047",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "4dc77fb3a039be7d72837f7e1b24ad0718a875a315bbe091813a7f4f531aec6d",
+          "predicate_sha256": "65006a6d9d31f579fdff63b7601fa7b72ca7a40f212d9ec68203c3013f089b30",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/5e7585a878d0dc7c0b4dbc1cc14dd53052fd66c348c1fcd6c599d2655a05698a.xml",
+            "sha256": "5e7585a878d0dc7c0b4dbc1cc14dd53052fd66c348c1fcd6c599d2655a05698a"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d15176fa1f7681255d0db89de1e20e531a05bb7e2701bcf18ae1957d2cc44606.xml",
+            "sha256": "d15176fa1f7681255d0db89de1e20e531a05bb7e2701bcf18ae1957d2cc44606",
+            "severity": "warning"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R049",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "38b8b035f107f91f431a6779a08e6d2d5d15d9bd28c8192e119101589896878f",
+          "predicate_sha256": "31ad83981c748a11cb5e3fef308f4ba024ad50685514d15b86f0d6de35db7f03",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/544e5cd82e33fb14c44f97f3b1b375949d68b1a3fd36040d8b4589679ced41b2.xml",
+            "sha256": "544e5cd82e33fb14c44f97f3b1b375949d68b1a3fd36040d8b4589679ced41b2"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/ce1f0f5ba3f071a59ff08af437afb8125802a539f09871b3cedea7a6d5a436ed.xml",
+            "sha256": "ce1f0f5ba3f071a59ff08af437afb8125802a539f09871b3cedea7a6d5a436ed",
+            "severity": "error"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R050",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "2cbfd43586616732c37c986a7b6eca63720ea6dffb90f23b6b4040721ce59221",
+          "predicate_sha256": "2a3ad58eef0ff354ba6dda33bf782bb336705f7db6f055f4a1338d5ba674464c",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/36667ce57f4c3de10aa734f7a05636f9707abe5b7f4c22cc84b4d4da915a3f01.xml",
+            "sha256": "36667ce57f4c3de10aa734f7a05636f9707abe5b7f4c22cc84b4d4da915a3f01"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/5dcdc51dbad6414f97a5fffe9b8d2cde09131ad9c4e948d8f6f26307f54f6849.xml",
+            "sha256": "5dcdc51dbad6414f97a5fffe9b8d2cde09131ad9c4e948d8f6f26307f54f6849",
+            "severity": "error"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R054",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "d62230acfe2317e724ed07ecd451e6e1af36af32055af4725015519735195a3a",
+          "predicate_sha256": "5188a1b17badcea118df6a94c9ad41eacb3fc2eb2e9b903a6bfaad0d54a69332",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/11ae46b9439739c3cba496cc0fb45cd42680ed3c6f779458d2b16a2ef4e360a2.xml",
+            "sha256": "11ae46b9439739c3cba496cc0fb45cd42680ed3c6f779458d2b16a2ef4e360a2"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/3ba2f21da8ff309b1cb1a8742ceda205ecbb6a77337a5b03da72e7184fbe9d44.xml",
+            "sha256": "3ba2f21da8ff309b1cb1a8742ceda205ecbb6a77337a5b03da72e7184fbe9d44",
+            "severity": "warning"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R055",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "7cef2121f8fdd6dd7ac23e2d6b3734cacc628492731720ee0ff2f5656cc256d0",
+          "predicate_sha256": "4a99bb4b65d9f48fcd7d1d412b44c93b11eb990b408b9378a7414a1e0793026e",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/c27b913eda5c6fd055cda1e6165df1db2b6bf9f65c25663ffd002dc7d0f21c4b.xml",
+            "sha256": "c27b913eda5c6fd055cda1e6165df1db2b6bf9f65c25663ffd002dc7d0f21c4b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/72d645221e62516f58a0e6c88d99b4131d18ddba5c7a564f3a5283d362888330.xml",
+            "sha256": "72d645221e62516f58a0e6c88d99b4131d18ddba5c7a564f3a5283d362888330",
+            "severity": "warning"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R056-1",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "b34fdc15e3652bed99039783318d9067f56499051fa7e91a2dbd274efcb15081",
+          "predicate_sha256": "6ebf5826340e27224d994650a7a4b91b0de1d36c259016daac94135d49d3a55f",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/1e6caff3705fe685eb414c24b4699d676868673e0f0aae10482ab170113bfb77.xml",
+            "sha256": "1e6caff3705fe685eb414c24b4699d676868673e0f0aae10482ab170113bfb77"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/29f8c2a93ce003d58ec18c3d48237f03057ec1538c7f03fd872b67941efc056d.xml",
+            "sha256": "29f8c2a93ce003d58ec18c3d48237f03057ec1538c7f03fd872b67941efc056d",
+            "severity": "warning"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "PEPPOL-COMMON-R057",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "00d502d92f79b78ab179a2666a54f8ea4d5fd247cb76352c741d2c4879678895",
+          "predicate_sha256": "ce3fb61cc0fff8397fd5e49ceb4499bb1834aa60b88ea25e99a747e0d19bd61b",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/8d5c0340ddc71cb7705fae7bd18f4fbd3f715acc8ce38f400db043596fa253fc.xml",
+            "sha256": "8d5c0340ddc71cb7705fae7bd18f4fbd3f715acc8ce38f400db043596fa253fc"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/c09bea539aba711d3a8158eea307711e6efac431e3e54db87c7622463be21ec9.xml",
+            "sha256": "c09bea539aba711d3a8158eea307711e6efac431e3e54db87c7622463be21ec9",
+            "severity": "warning"
+          },
+          "qualification": "Project-authored full UBL documents; scheme-specific check and schema validity await CI (#81)."
+        },
+        {
+          "id": "IS-R-001",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
+          "predicate_sha256": "ac0c69912bff22a3b92d3b5341b0ec021260228a597070fa56dcdfaf199cdef7",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73.xml",
+            "sha256": "6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/8c0eb4546d98e70f2e5ee4599ae5881888773a7fe358d714640769d653e92224.xml",
+            "sha256": "8c0eb4546d98e70f2e5ee4599ae5881888773a7fe358d714640769d653e92224",
+            "severity": "warning"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "IS-R-002",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
+          "predicate_sha256": "53f986bfe17dbf27bf5bc0c97c2574adbeb25f5e78e59ba0c6a0a3fd3295b5f0",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73.xml",
+            "sha256": "6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/4dffae6a999a28629cece7419c0c00104a625d2209158073c9a7c758c180655a.xml",
+            "sha256": "4dffae6a999a28629cece7419c0c00104a625d2209158073c9a7c758c180655a",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "IS-R-003",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
+          "predicate_sha256": "9e1daa93bdf219c9f77274cca479a42735ceb488039b7cfb169219ef2cc2aa65",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73.xml",
+            "sha256": "6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/3fd29f7284a9c8fcf48f5a30989b00ee5462f945787cc8e1abb3cf69126e2a12.xml",
+            "sha256": "3fd29f7284a9c8fcf48f5a30989b00ee5462f945787cc8e1abb3cf69126e2a12",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "IS-R-004",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "23274489df2cf2b80eb1fb364dfde56e4e6a0e34632429fa43ff940f15c3041c",
+          "predicate_sha256": "f28a74c0d16aa06eb953d6350ffb02605aa723a8c2055cb6dac2191f7c028ae1",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73.xml",
+            "sha256": "6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/f3f7bb520ed4a20f5f9b340845af850f5419414379202d0626df4bba60c99e48.xml",
+            "sha256": "f3f7bb520ed4a20f5f9b340845af850f5419414379202d0626df4bba60c99e48",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "IS-R-005",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "23274489df2cf2b80eb1fb364dfde56e4e6a0e34632429fa43ff940f15c3041c",
+          "predicate_sha256": "e1abe121d2824c843131fb9b1900fec3693775c707c28bfa64537fa9228d9aa1",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73.xml",
+            "sha256": "6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/ce0550626ad311f6f99ab7aa1718424f9d3a209b21a8538e5afed3b1503b5023.xml",
+            "sha256": "ce0550626ad311f6f99ab7aa1718424f9d3a209b21a8538e5afed3b1503b5023",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "IS-R-006",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
+          "predicate_sha256": "4a8d2cd5ea4ea3b07b8bf90a33ac148f0d02699f7e9c8392bf965f1f8d6ef5dd",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/2a0178518dda9f188aa2f24a6776b17bda89aa815914abe4830e22a27e48c987.xml",
+            "sha256": "2a0178518dda9f188aa2f24a6776b17bda89aa815914abe4830e22a27e48c987"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/50c4f81f9fd383dc61d541b6d2d79aaa611506b17eb6bb5ad1e95ad9f0bbcea6.xml",
+            "sha256": "50c4f81f9fd383dc61d541b6d2d79aaa611506b17eb6bb5ad1e95ad9f0bbcea6",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "IS-R-007",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
+          "predicate_sha256": "8f5b14296f23c6526d51b2df81c3bbe42b8b905dc8b1f82d9402c84d3dbcd17a",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/893332b2b40413a52d74c8d353d7df8b5458eec5199bbc66c4d93b46b770c852.xml",
+            "sha256": "893332b2b40413a52d74c8d353d7df8b5458eec5199bbc66c4d93b46b770c852"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/3769b0f55ed4d9bdd5e36e20ec92b5a43d33cb6b5734b22e428862e5439fe7e7.xml",
+            "sha256": "3769b0f55ed4d9bdd5e36e20ec92b5a43d33cb6b5734b22e428862e5439fe7e7",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "IS-R-008",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
+          "predicate_sha256": "0cc888449b8362d3f6115f4d731fb4f2b4f502e83f0cbd9d87d7d23fc91de4ef",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73.xml",
+            "sha256": "6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/914fc65843db55fc56e6d3f730f9391727fa7de1c00d10bfd8d85f5d55c74889.xml",
+            "sha256": "914fc65843db55fc56e6d3f730f9391727fa7de1c00d10bfd8d85f5d55c74889",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "IS-R-009",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
+          "predicate_sha256": "066640b8bff13cacb067554b1d46b1a6692a6179f60c762e0a25e6daeb925e93",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73.xml",
+            "sha256": "6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/efbcf712746336796451e509877dd377de6f264a5edd212749f3d1fc9e356cdf.xml",
+            "sha256": "efbcf712746336796451e509877dd377de6f264a5edd212749f3d1fc9e356cdf",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "IS-R-010",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "07338ba230268d741750a44a0f77fb6b049922879ff736533ab6b5ff8954c50c",
+          "predicate_sha256": "f0e3cfdc6f89d06a4a93bd60ef1e667522fd302e481e30c613818d07ef4adf14",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73.xml",
+            "sha256": "6bbdce97394f0a5c5b077411cbecf2f63643484eb4e07558d28ca3d305715a73"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/4c2e56ffc60464311e7793896439eb8e67f612bf3295d71763695be5a9efcd23.xml",
+            "sha256": "4c2e56ffc60464311e7793896439eb8e67f612bf3295d71763695be5a9efcd23",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "NL-R-001",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "6063567e790cc1e34fbb9fac401bebee1c816e423b29ee954891a27072594e23",
+          "predicate_sha256": "4679ad2a4af3fa0e7489b632435622e498eaa6e48b5db380b95d4885d08c0559",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a.xml",
+            "sha256": "d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/6f401537b808b9c8ce10d9d746cb7363b81f50c56a6b69e2b5a53798ef380497.xml",
+            "sha256": "6f401537b808b9c8ce10d9d746cb7363b81f50c56a6b69e2b5a53798ef380497",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "NL-R-002",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "33be6362bdd2c145c8323381a4c0836a97be0189fc5fed5989345325ae98254c",
+          "predicate_sha256": "88f56b1ac45e8f36ea3612d64f9ef0cbecc64a8e9ac99fe9983ccc6c2ec08a52",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a.xml",
+            "sha256": "d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/83cd32564f921581992178f0b2cf78e8378c92f258e05d8aeb22b20f461e66bc.xml",
+            "sha256": "83cd32564f921581992178f0b2cf78e8378c92f258e05d8aeb22b20f461e66bc",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "NL-R-003",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "0024eadd43786f5ddbd63a148715f76f913f717a6cc17dfbae4b6a1f1bfae467",
+          "predicate_sha256": "889be2a8277bcdb0a000211fa2aee40987566d91974d392804c76b503a7ad8ff",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a.xml",
+            "sha256": "d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/f1b19d86a6ad811967fc403a030e87ad58d19fce821a84d7ec08784f72b47e67.xml",
+            "sha256": "f1b19d86a6ad811967fc403a030e87ad58d19fce821a84d7ec08784f72b47e67",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "NL-R-004",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "194841322a7b7fa9c625db6d5ca51148be4304577984bee489090c698eb94c17",
+          "predicate_sha256": "88f56b1ac45e8f36ea3612d64f9ef0cbecc64a8e9ac99fe9983ccc6c2ec08a52",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a.xml",
+            "sha256": "d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/9003fe8bf5b5e67c89dbb535878c105c3ed87d9b2a96006481b030294cea2a4c.xml",
+            "sha256": "9003fe8bf5b5e67c89dbb535878c105c3ed87d9b2a96006481b030294cea2a4c",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "NL-R-005",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "bf60dbe1be5745cefc598b7c66c15d02ec4c8f7c6eb3836f57e5f1560736dfac",
+          "predicate_sha256": "889be2a8277bcdb0a000211fa2aee40987566d91974d392804c76b503a7ad8ff",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a.xml",
+            "sha256": "d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/40fdbfdd9f968ab2fb5862327a057c36e6131d3a7b76df8ae1c044466f62df14.xml",
+            "sha256": "40fdbfdd9f968ab2fb5862327a057c36e6131d3a7b76df8ae1c044466f62df14",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "NL-R-006",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "8621217782d20c76e3cca7d7bb94c47028ac3cb72e3f5515e97923a27a1f0fc4",
+          "predicate_sha256": "88f56b1ac45e8f36ea3612d64f9ef0cbecc64a8e9ac99fe9983ccc6c2ec08a52",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/288e272da36b2d112e2ba06370fc176b9528cc48f98bb3f38d4c7174336e8da8.xml",
+            "sha256": "288e272da36b2d112e2ba06370fc176b9528cc48f98bb3f38d4c7174336e8da8"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/93e9001c5b361778832745ad1f40cdb954ebc564d654ba509925457aa9fa5990.xml",
+            "sha256": "93e9001c5b361778832745ad1f40cdb954ebc564d654ba509925457aa9fa5990",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "NL-R-007",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "6261124f288c40d140698aa78ef739039a3d830711ffc400d64148c5467c148b",
+          "predicate_sha256": "efd7f1f5f563ff1da0b454505977922d37ac51261d1cec919b258d6894730491",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a.xml",
+            "sha256": "d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/aed89668713872490e1cd807f2d7a490d53bf5e251163f6a97542c14065eadde.xml",
+            "sha256": "aed89668713872490e1cd807f2d7a490d53bf5e251163f6a97542c14065eadde",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "NL-R-008",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "c0b37819ebfdcabda684b1e2341d38d36b7c3bae80fd131988838a4c9f4fa768",
+          "predicate_sha256": "090695431ed7fb7c0b4c7aaf3f1d71818c91876a0d1b353d83f3ba7db776fce4",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a.xml",
+            "sha256": "d73fb4240b3c9cba6bbbe32d19484458f45fcc89d15fb8dfc20659fdf9e1d21a"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/49977a4d53ddb6889ccc8b6554e4282dec4d8038967bc356c58fc86cccc9e298.xml",
+            "sha256": "49977a4d53ddb6889ccc8b6554e4282dec4d8038967bc356c58fc86cccc9e298",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
+        },
+        {
+          "id": "NL-R-009",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+          "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
+          "context_sha256": "4918f0867a880be2339db99f6bb4f4381a576568c3849be4892c7dab370b23df",
+          "predicate_sha256": "bc2a56990a24be467dd2f272f2c14fe8cc6150fae0bdac3eec5472f0d23eabe9",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/be8c833da86f6bb3079758e1019807f017e1abd91a7dafe8bd85c90c45f7f079.xml",
+            "sha256": "be8c833da86f6bb3079758e1019807f017e1abd91a7dafe8bd85c90c45f7f079"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/938895effe89ba741afe8cd349ed755d24b87448dd84e5e53f4d781fa8c82a44.xml",
+            "sha256": "938895effe89ba741afe8cd349ed755d24b87448dd84e5e53f4d781fa8c82a44",
+            "severity": "error"
+          },
+          "qualification": "Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81)."
         }
       ]
     }

@@ -125,6 +125,29 @@ def materialize(group, seed, schema, rules, source_hash):
         if rules[rid][1].strip() in ("true()","(true())"): continue
         good=copy.deepcopy(seed)
         try:
+            if kind!='cii' and number in (18,19,20,56):
+                # Activating a tax representative also activates the other
+                # BR-18/19/20/56 obligations; build the complete party first.
+                base='cac:TaxRepresentativeParty/'
+                locate(good,base+'cac:PartyName/cbc:Name').text='Example tax representative'
+                locate(good,base+'cac:PostalAddress/cac:Country/cbc:IdentificationCode').text='DE'
+                locate(good,base+'cac:PartyTaxScheme/cbc:CompanyID').text='DE123456789'
+                locate(good,base+'cac:PartyTaxScheme/cac:TaxScheme/cbc:ID').text='VAT'
+            if kind=='cii' and number in (18,19,20,56):
+                base='rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:SellerTaxRepresentativeTradeParty/'
+                locate(good,base+'ram:Name').text='Example tax representative'
+                locate(good,base+'ram:PostalTradeAddress/ram:CountryID').text='DE'
+                vat=locate(good,base+'ram:SpecifiedTaxRegistration/ram:ID');vat.text='DE123456789';vat.set('schemeID','VA')
+            if kind!='cii' and number in (31,32,33,36,37,38):
+                # Zero-valued allowance/charge activates its complete tax and
+                # reason context without changing invoice arithmetic.
+                base='cac:AllowanceCharge/'
+                locate(good,base+'cbc:ChargeIndicator').text='true' if number in (36,37,38) else 'false'
+                locate(good,base+'cbc:AllowanceChargeReason').text='Example adjustment'
+                amount_node=locate(good,base+'cbc:Amount');amount_node.text='0.00';amount_node.set('currencyID','EUR')
+                locate(good,base+'cac:TaxCategory/cbc:ID').text='S'
+                locate(good,base+'cac:TaxCategory/cbc:Percent').text='19'
+                locate(good,base+'cac:TaxCategory/cac:TaxScheme/cbc:ID').text='VAT'
             if number in (31,32,33,36,37,38,41,42,43,44):
                 base = charge if number<40 else linecharge
                 locate(good,base+indicator).text="true" if number in (36,37,38,43,44) else "false"
@@ -139,6 +162,8 @@ def materialize(group, seed, schema, rules, source_hash):
             if number in (50,61):
                 means=route.split("ram:PayeePartyCreditorFinancialAccount")[0]+"ram:TypeCode" if kind=="cii" else "cac:PaymentMeans/cbc:PaymentMeansCode"
                 locate(good,means).text="30"
+            if number==51 and kind=='cii':
+                locate(good,route.split('ram:ApplicableTradeSettlementFinancialCard')[0]+'ram:TypeCode').text='48'
             if number == 56 and kind!="cii": locate(good,"cac:TaxRepresentativeParty/cac:PartyTaxScheme/cac:TaxScheme/cbc:ID").text="VAT"
             if number == 3 and kind=="cii": locate(good,route).set("format","102")
             if number == 54: locate(good,route.rsplit("/",1)[0]+("/ram:Description" if kind=="cii" else "/cbc:Name")).text="Specification"
@@ -229,6 +254,21 @@ def ubl_lists(kind, seed, rules, source_hash):
             path,attr=paths[number]
             node=ubl_node(doc,path)
         if node is None:continue
+        if number in (19,20):
+            adjustment=doc.find(ubl.expand('cac:AllowanceCharge'))
+            amount=adjustment.find(ubl.expand('cbc:Amount'));amount.text='0.00'
+        if number==22:
+            # A VAT exemption code must accompany an exempt, zero-rated tax
+            # breakdown and line rather than a standard-rated transaction.
+            total=doc.find(ubl.expand('cac:TaxTotal'));subtotal=total.find(ubl.expand('cac:TaxSubtotal'))
+            subtotal.find(ubl.expand('cac:TaxCategory')+'/'+ubl.expand('cbc:ID')).text='E'
+            subtotal.find(ubl.expand('cac:TaxCategory')+'/'+ubl.expand('cbc:Percent')).text='0'
+            subtotal.find(ubl.expand('cbc:TaxAmount')).text='0.00';total.find(ubl.expand('cbc:TaxAmount')).text='0.00'
+            line_node=doc.find(ubl.expand('cac:InvoiceLine' if kind=='invoice' else 'cac:CreditNoteLine'))
+            line_node.find('/'.join(map(ubl.expand,('cac:Item','cac:ClassifiedTaxCategory','cbc:ID')))).text='E'
+            line_node.find('/'.join(map(ubl.expand,('cac:Item','cac:ClassifiedTaxCategory','cbc:Percent')))).text='0'
+            sums=doc.find(ubl.expand('cac:LegalMonetaryTotal'))
+            for name in ('TaxInclusiveAmount','PayableAmount'):sums.find(ubl.expand('cbc:'+name)).text='100.00'
         old=node.get(attr) if attr else node.text
         choices=(old, "381" if kind=="creditnote" else "380","EUR","DE","0088","C62","30","S","application/pdf","AAI")
         valid=next((x for x in choices if x in values),values[0])

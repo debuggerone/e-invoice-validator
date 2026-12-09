@@ -13,7 +13,7 @@ internal sealed class SyntaxPatternProbe
     private sealed record Driver(string Path, Dictionary<string,string> Assets, string Context, string Pattern);
     private readonly Dictionary<(string,string),Driver?> drivers = new();
 
-    internal static bool Supports(string? id) => id is "UBL-SR-09" or "UBL-SR-15" or "UBL-SR-22" or
+    internal static bool Supports(string? id) => id is "UBL-SR-09" or "UBL-SR-15" or "UBL-SR-22" or "UBL-SR-57" or
         "CII-SR-477" or "CII-SR-478" or "CII-SR-479" or "CII-SR-480" or "CII-SR-481" or "CII-SR-482" or "CII-SR-484" or "CII-SR-487";
 
     private static string? Literal(XElement node,string attribute) =>

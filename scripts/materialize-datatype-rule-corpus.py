@@ -119,6 +119,13 @@ def main():
        try:typ=model.type_for(pos,node)
        except ValueError:continue
        if attrs.allowed(typ,attr):candidates.append(node)
+      if rid in ('CII-DT-101','CII-DT-102','CII-DT-103','CII-DT-104'):
+       # The generic ID template is shadowed on these four specific paths;
+       # use another schema-declared ID such as a tax-registration ID.
+       shadowed=set()
+       for path in ('rsm:ExchangedDocumentContext/ram:GuidelineSpecifiedDocumentContextParameter/ram:ID','rsm:ExchangedDocument/ram:ID','rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem/ram:AssociatedDocumentLineDocument/ram:LineID','rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem/ram:SpecifiedTradeProduct/ram:SellerAssignedID'):
+        shadowed.update(pos.findall('./'+'/'.join(cii.expand(part) for part in path.split('/'))))
+       candidates=[node for node in candidates if node not in shadowed]
       if not candidates:raise ValueError('no active schema-declared context node permits target attribute')
       if m:
        for node in nodes:

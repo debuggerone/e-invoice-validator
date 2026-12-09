@@ -370,6 +370,23 @@ def cen(profile, version, expected, seed_file):
         def prepare(document):
             if suffix in ("17","19","20"):
                 schema.locate(document, allowance+"/ram:ChargeIndicator/udt:Indicator").text = "true" if suffix=="20" else "false"
+                schema.locate(document, allowance+"/ram:ActualAmount").text = "0.00"
+                schema.locate(document, allowance+"/ram:CategoryTradeTax/ram:TypeCode").text = "VAT"
+                schema.locate(document, allowance+"/ram:CategoryTradeTax/ram:CategoryCode").text = "S"
+                schema.locate(document, allowance+"/ram:CategoryTradeTax/ram:RateApplicablePercent").text = "19"
+            if suffix=="07":
+                schema.locate(document,ref+"/ram:IssuerAssignedID").text="REFERENCE-1"
+                schema.locate(document,ref+"/ram:TypeCode").text="130"
+            if suffix=="22":
+                schema.locate(document,tax+"/ram:CategoryCode").text="E"
+                schema.locate(document,tax+"/ram:RateApplicablePercent").text="0"
+                schema.locate(document,tax+"/ram:CalculatedAmount").text="0.00"
+                schema.locate(document,line+"/ram:SpecifiedLineTradeSettlement/ram:ApplicableTradeTax/ram:CategoryCode").text="E"
+                schema.locate(document,line+"/ram:SpecifiedLineTradeSettlement/ram:ApplicableTradeTax/ram:RateApplicablePercent").text="0"
+                sums=header+"/ram:SpecifiedTradeSettlementHeaderMonetarySummation"
+                schema.locate(document,sums+"/ram:TaxTotalAmount").text="0.00"
+                schema.locate(document,sums+"/ram:GrandTotalAmount").text="100.00"
+                schema.locate(document,sums+"/ram:DuePayableAmount").text="100.00"
             if suffix=="24":
                 part = schema.locate(document, paths[suffix])
                 part.text="U1lOVEhFVElD"

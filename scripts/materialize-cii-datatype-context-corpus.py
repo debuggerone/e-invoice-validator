@@ -25,22 +25,22 @@ for scenario in scenarios:
   try:
    positive=copy.deepcopy(seed)
    if rid in ('CII-DT-015','CII-DT-018','CII-DT-021','CII-DT-022','CII-DT-024'):
-    ref=ensure(positive,[R+'SupplyChainTradeTransaction',A+'ApplicableHeaderTradeAgreement',A+'AdditionalReferencedDocument']);typecode=ref.find(A+'TypeCode')
-    if typecode is None:typecode=add(positive,ref,A+'TypeCode')
-    typecode.text='130' if rid=='CII-DT-024' else '916';field={'CII-DT-015':'URIID','CII-DT-021':'Name','CII-DT-022':'AttachmentBinaryObject','CII-DT-024':'ReferenceTypeCode'}.get(rid)
-    if field:
-     node=ref.find(A+field)
-     if node is None:node=add(positive,ref,A+field)
-     node.text='U3ludGhldGlj' if field=='AttachmentBinaryObject' else 'SYNTHETIC'
-     if field=='AttachmentBinaryObject':
-      typ=model.type_for(positive,node)
-      if attributes.allowed(typ,'mimeCode'):node.set('mimeCode','application/pdf')
-      if attributes.allowed(typ,'filename'):node.set('filename','synthetic.pdf')
-    index=next(i for i,n in enumerate(positive.iter()) if n is typecode);negative=copy.deepcopy(positive);list(negative.iter())[index].text='999' if rid=='CII-DT-018' else '50'
+    # Header AdditionalReferencedDocument is shadowed by a higher-priority
+    # template. Use the same generic rule on an unshadowed invoice reference.
+    ref=ensure(positive,[R+'SupplyChainTradeTransaction',A+'ApplicableHeaderTradeSettlement',A+'InvoiceReferencedDocument'])
+    if ref.find(A+'IssuerAssignedID') is None:add(positive,ref,A+'IssuerAssignedID','REFERENCE-1')
+    index=next(i for i,n in enumerate(positive.iter()) if n is ref);negative=copy.deepcopy(positive);badref=list(negative.iter())[index]
+    field={'CII-DT-015':'URIID','CII-DT-018':'TypeCode','CII-DT-021':'Name','CII-DT-022':'AttachmentBinaryObject','CII-DT-024':'ReferenceTypeCode'}[rid]
+    node=add(negative,badref,A+field,'U3ludGhldGlj' if field=='AttachmentBinaryObject' else '999' if field=='TypeCode' else 'SYNTHETIC')
+    if field=='AttachmentBinaryObject':
+     typ=model.type_for(negative,node)
+     if attributes.allowed(typ,'mimeCode'):node.set('mimeCode','application/pdf')
+     if attributes.allowed(typ,'filename'):node.set('filename','synthetic.pdf')
    elif rid=='CII-DT-027':
     positive_ref=ensure(positive,[R+'SupplyChainTradeTransaction',A+'ApplicableHeaderTradeSettlement',A+'InvoiceReferencedDocument'])
+    if positive_ref.find(A+'IssuerAssignedID') is None:add(positive,positive_ref,A+'IssuerAssignedID','REFERENCE-1')
     typ=model.type_for(positive,positive_ref);date,_=model.insert(positive_ref,typ,A+'FormattedIssueDateTime');ET.SubElement(date,'{'+cii.NS['qdt']+'}DateTimeString',{'format':'102'}).text='20260101'
-    negative=copy.deepcopy(seed);ref=ensure(negative,[R+'SupplyChainTradeTransaction',A+'ApplicableHeaderTradeAgreement',A+'AdditionalReferencedDocument']);typ=model.type_for(negative,ref);date,_=model.insert(ref,typ,A+'FormattedIssueDateTime');ET.SubElement(date,'{'+cii.NS['qdt']+'}DateTimeString',{'format':'102'}).text='20260101'
+    negative=copy.deepcopy(seed);ref=ensure(negative,[R+'SupplyChainTradeTransaction',A+'ApplicableHeaderTradeAgreement',A+'ContractReferencedDocument']);typ=model.type_for(negative,ref);date,_=model.insert(ref,typ,A+'FormattedIssueDateTime');ET.SubElement(date,'{'+cii.NS['qdt']+'}DateTimeString',{'format':'102'}).text='20260101'
    elif rid=='CII-DT-033':
     price=positive.find('./'+R+'SupplyChainTradeTransaction/'+A+'IncludedSupplyChainTradeLineItem/'+A+'SpecifiedLineTradeAgreement/'+A+'NetPriceProductTradePrice');basis=price.find(A+'BasisQuantity')
     if basis is None:basis=add(positive,price,A+'BasisQuantity','1')
