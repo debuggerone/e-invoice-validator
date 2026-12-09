@@ -37,6 +37,29 @@ public sealed class As4SoapBodyVerifierTests
     }
 
     [Fact]
+    public void RejectsNestedWsSecurityEvenWithValidBodySignature()
+    {
+        using var rsa = RSA.Create(2048);
+        var request = new CertificateRequest("CN=AS4 test", rsa,
+            HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        using var certificate = request.CreateSelfSigned(
+            DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
+        var pin = SHA256.HashData(certificate.PublicKey.ExportSubjectPublicKeyInfo());
+        var trust = new As4CertificateTrust(pin,
+            new X509Certificate2Collection(certificate), X509RevocationMode.NoCheck);
+
+        var xml = new XmlDocument { PreserveWhitespace = true };
+        xml.LoadXml($"<s:Envelope xmlns:s='{Soap}'><s:Header/><s:Body><Value>original</Value></s:Body></s:Envelope>");
+        var signed = As4SoapBodySigner.Sign(xml, certificate);
+        var header = signed.GetElementsByTagName("Header", Soap)[0]!;
+        var nested = signed.CreateElement("wsse", "Security",
+            "http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd");
+        header.AppendChild(nested);
+        Assert.Throws<CryptographicException>(() =>
+            As4SoapBodyVerifier.Verify(signed, certificate, trust));
+    }
+
+    [Fact]
     public void RejectsDuplicateBodyId()
     {
         using var rsa = RSA.Create(2048);
