@@ -28,6 +28,8 @@ public static class As4SoapResponseParser
         using var reader = XmlReader.Create(stream, settings);
         var document = new XmlDocument { PreserveWhitespace = true, XmlResolver = null };
         document.Load(reader);
+        if (document.DocumentType is not null)
+            throw new InvalidDataException("SOAP response DOCTYPE is forbidden");
         if (document.DocumentElement?.LocalName != "Envelope" ||
             document.DocumentElement.NamespaceURI != Soap)
             throw new InvalidDataException("SOAP 1.2 Envelope required");
