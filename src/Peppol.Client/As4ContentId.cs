@@ -51,6 +51,8 @@ public static class As4ContentId
         if (local.StartsWith('-') || local.EndsWith('-') ||
             local.StartsWith('+') || local.EndsWith('+'))
             throw new ArgumentException("Content-ID local part has invalid boundary", nameof(contentId));
+        if (domain.Any(ch => !(char.IsAsciiLetterOrDigit(ch) || ch is '.' or '-')))
+            throw new ArgumentException("Content-ID domain contains unsupported characters", nameof(contentId));
         if (domain.StartsWith('-') || domain.EndsWith('-') ||
             domain.Split('.').Any(label => label.Length is 0 or > 63 ||
                 label.StartsWith('-') || label.EndsWith('-')))
