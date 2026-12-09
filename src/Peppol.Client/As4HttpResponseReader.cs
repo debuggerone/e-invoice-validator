@@ -21,7 +21,8 @@ public static class As4HttpResponseReader
         // parsed by the caller rather than discarded here.
         if (response.Content is null) throw new InvalidDataException("AS4 HTTP response has no content");
         var mediaType = response.Content.Headers.ContentType?.MediaType;
-        if (mediaType is not ("application/soap+xml" or "multipart/related"))
+        if (!string.Equals(mediaType, "application/soap+xml", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(mediaType, "multipart/related", StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Unexpected AS4 response Content-Type");
         if (response.Content.Headers.ContentLength is long declared && declared < 0)
             throw new InvalidDataException("Invalid negative AS4 Content-Length");

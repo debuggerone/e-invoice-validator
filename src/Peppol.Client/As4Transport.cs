@@ -28,17 +28,22 @@ public sealed class As4Transport : ITransport, IReceiptTrustPolicy, IDisposable
     private readonly int _maxReceiptBytes;
     private readonly PeppolStatisticsJournal? _statistics;
     private readonly IPeppolStatisticsClassifier? _classifier;
+    private readonly As4SignalEvidenceStore? _signals;
+    public bool RetainsSignals => _signals is not null;
+    internal As4SignalEvidenceStore? Signals => _signals;
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _verifiedReceipts = new(StringComparer.Ordinal);
 
     public As4Transport(IAs4ProtectedPackageFactory packages, Func<Message, Endpoint, IAs4ReceiptVerifier> receiptVerifier,
         TimeSpan? timeout = null, int maxReceiptBytes = As4HttpResponseReader.DefaultMaxBytes,
-        PeppolStatisticsJournal? statistics = null, IPeppolStatisticsClassifier? classifier = null)
+        PeppolStatisticsJournal? statistics = null, IPeppolStatisticsClassifier? classifier = null,
+        As4SignalEvidenceStore? signals = null)
     {
         _packages = packages ?? throw new ArgumentNullException(nameof(packages));
         _receiptVerifier = receiptVerifier ?? throw new ArgumentNullException(nameof(receiptVerifier));
         if ((statistics is null) != (classifier is null)) throw new ArgumentException("Statistics journal and classifier must be supplied together.");
         _statistics = statistics;
         _classifier = classifier;
+        _signals = signals;
         _timeout = timeout ?? TimeSpan.FromSeconds(60);
         if (_timeout <= TimeSpan.Zero || _timeout > TimeSpan.FromMinutes(10)) throw new ArgumentOutOfRangeException(nameof(timeout));
         if (maxReceiptBytes <= 0 || maxReceiptBytes > 16 * 1024 * 1024) throw new ArgumentOutOfRangeException(nameof(maxReceiptBytes));
@@ -57,6 +62,7 @@ public sealed class As4Transport : ITransport, IReceiptTrustPolicy, IDisposable
         if (!string.Equals(endpoint.TransportProfile, VerifiedSmpMetadata.As4Profile, StringComparison.Ordinal) ||
             endpoint.Certificate is null || endpoint.Certificate.Length == 0)
             throw new InvalidDataException("Invalid AS4 endpoint profile or certificate.");
+        _signals?.StoreEndpoint(message.Id, endpoint);
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
         deadline.CancelAfter(_timeout);
         ct = deadline.Token;
@@ -69,33 +75,41 @@ public sealed class As4Transport : ITransport, IReceiptTrustPolicy, IDisposable
         {
             classification = await _classifier.ClassifyAsync(message, PeppolTransactionDirection.Outgoing, ct).ConfigureAwait(false);
             var record = classification.Transaction;
+            using var peerCertificate = System.Security.Cryptography.X509Certificates.X509CertificateLoader.LoadCertificate(endpoint.Certificate);
+            var peerId = PeppolCertificateIdentity.AccessPointSubjectCommonName(peerCertificate);
             if (record.MessageId != message.Id || record.Direction != PeppolTransactionDirection.Outgoing ||
                 record.DocumentTypeScheme != message.Capability.DocumentTypeScheme || record.DocumentType != message.Capability.DocumentType ||
                 record.ProcessScheme != message.Capability.ProcessScheme || record.Process != message.Capability.Process ||
-                record.TransportProfile != endpoint.TransportProfile)
+                record.TransportProfile != endpoint.TransportProfile || record.CounterpartyProviderId != peerId)
                 throw new InvalidDataException("Outgoing statistics classification does not match the message.");
             _statistics.Prepare(classification);
         }
         using var response = await As4HttpSender.SendAsync(_http, endpoint.Address, content, ct).ConfigureAwait(false);
         var responseBytes = await As4HttpResponseReader.ReadAsync(response, _maxReceiptBytes, ct).ConfigureAwait(false);
-        var soapResponse = string.Equals(response.Content.Headers.ContentType?.MediaType, "application/soap+xml", StringComparison.OrdinalIgnoreCase);
-        var hasErrorSignal = soapResponse && As4SoapResponseParser.Parse(responseBytes)
-            .GetElementsByTagName("Error", "http://docs.oasis-open.org/ebxml-msg/ebms/v3.0/ns/core/200704/").Count != 0;
+        var media = response.Content.Headers.ContentType!;
+        if (string.Equals(media.MediaType, "multipart/related", StringComparison.OrdinalIgnoreCase))
+            responseBytes = As4MimeReader.ReadSignal(responseBytes, media.ToString(), _maxReceiptBytes);
+        var envelope = As4SoapResponseParser.Parse(responseBytes);
+        var hasErrorSignal = envelope.GetElementsByTagName("Error", "http://docs.oasis-open.org/ebxml-msg/ebms/v3.0/ns/core/200704/").Count != 0;
+        if (!hasErrorSignal && As4SoapResponseParser.FaultCode(envelope) is string faultCode)
+            throw new As4SoapFaultException(faultCode, response.StatusCode);
         if (!response.IsSuccessStatusCode || hasErrorSignal)
         {
-            if (verifier is IAs4ErrorVerifier errorVerifier && soapResponse)
+            if (hasErrorSignal && verifier is IAs4ErrorVerifier errorVerifier)
             {
                 var error = await errorVerifier.VerifyErrorAsync(responseBytes, ct).ConfigureAwait(false);
                 if (!string.Equals(error.RefToMessageId, message.Id, StringComparison.Ordinal))
                     throw new InvalidDataException("AS4 error signal does not match the message.");
+                _signals?.Store(message.Id, As4SignalEvidenceStore.SignalKind.Error, responseBytes);
+                if (classification is not null)
+                    _statistics!.ReconcileUnacknowledged(PeppolTransactionDirection.Outgoing, message.Id,
+                        "Authenticated remote failure " + error.ErrorCode);
                 throw new As4RemoteErrorException(error);
             }
             throw new HttpRequestException("AS4 endpoint returned an HTTP error; delivery must be reconciled.", null, response.StatusCode);
         }
-        // Multipart receipts require a MIME-aware verifier which this interface does not provide.
-        if (!string.Equals(response.Content.Headers.ContentType?.MediaType, "application/soap+xml", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("Unsupported AS4 receipt format.");
         var result = await As4ReceiptValidation.ValidateAsync(verifier, responseBytes, message.Id, ct).ConfigureAwait(false);
+        _signals?.Store(message.Id, As4SignalEvidenceStore.SignalKind.Receipt, responseBytes);
         if (classification is not null) _statistics!.Record(classification, responseBytes);
         if (!_verifiedReceipts.TryAdd(message.Id, result.Evidence!))
             throw new InvalidOperationException("A verified receipt for this message is already pending reconciliation.");

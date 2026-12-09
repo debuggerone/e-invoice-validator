@@ -33,3 +33,9 @@ Current in-memory duplicate detection is not durable across restarts or instance
 7. Review and merge PR #74 only after recorded evidence; restore CI at the agreed integration stage.
 
 CI is intentionally paused by project decision. No passing CI or interoperability evidence is claimed here.
+
+## Integrated single-payload message profile
+
+The AS4 client constructs signed ebMS Messaging and SOAP Body references, signs the compressed SBDH attachment, encrypts it for the AP certificate discovered through SMP and verifies a correlated signed receipt or ebMS failure. The incoming path authenticates and decompresses the payload and binds AP identities before inbox delivery. G3 root and issuing-CA provisioning is documented in [SML and SMP management](sml-management.md).
+
+The MIME reader honors the start parameter independently of physical part order, defaults to the first part when it is absent, unfolds bounded headers, handles delimiter-line padding and ignores preamble/epilogue. It accepts binary, 7bit, 8bit and base64 transfer encodings. A user message has a SOAP part and one encrypted business payload. A synchronous signal is SOAP or a multipart envelope containing just the SOAP root. An unsigned SOAP fault is exposed as an HTTP-level failure and leaves delivery uncertain. Only a cryptographically authenticated, correlated ebMS result finalizes state.

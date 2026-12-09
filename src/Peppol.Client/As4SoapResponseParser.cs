@@ -35,7 +35,11 @@ public static class As4SoapResponseParser
             throw new InvalidDataException("SOAP 1.2 Envelope required");
         var ns = new XmlNamespaceManager(document.NameTable);
         ns.AddNamespace("s", Soap);
-        if (document.SelectNodes("/s:Envelope/s:Header", ns)?.Count != 1 ||
+        var headerCount = document.SelectNodes("/s:Envelope/s:Header", ns)?.Count ?? 0;
+        if (headerCount == 0 && document.SelectNodes("/s:Envelope/*", ns)?.Count == 1 &&
+            document.GetElementsByTagName("Body", Soap).Count == 1 && document.GetElementsByTagName("Header", Soap).Count == 0 &&
+            FaultCode(document) is not null) return document;
+        if (headerCount != 1 ||
             document.SelectNodes("/s:Envelope/s:Body", ns)?.Count != 1 ||
             document.GetElementsByTagName("Header", Soap).Count != 1 ||
             document.GetElementsByTagName("Body", Soap).Count != 1)
@@ -50,4 +54,21 @@ public static class As4SoapResponseParser
             throw new InvalidDataException("SOAP Header must precede Body without extra elements");
         return document;
     }
+    internal static string? FaultCode(XmlDocument document)
+    {
+        var ns = new XmlNamespaceManager(document.NameTable); ns.AddNamespace("s", Soap);
+        var fault = document.SelectSingleNode("/s:Envelope/s:Body/s:Fault", ns);
+        if (fault is null) return null;
+        var code = fault.SelectSingleNode("s:Code/s:Value", ns)?.InnerText;
+        if (document.SelectNodes("/s:Envelope/s:Body/*", ns)?.Count != 1 || string.IsNullOrWhiteSpace(code) ||
+            code.Length > 128 || code.Any(char.IsControl))
+            throw new InvalidDataException("Malformed SOAP fault.");
+        return code;
+    }
+}
+
+public sealed class As4SoapFaultException(string faultCode, System.Net.HttpStatusCode status)
+    : HttpRequestException("The remote SOAP endpoint returned a fault.", null, status)
+{
+    public string FaultCode { get; } = faultCode;
 }
