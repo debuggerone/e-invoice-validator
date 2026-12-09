@@ -48,6 +48,30 @@ public static class As4ContentId
         return value;
     }
 
+    /// <summary>Creates a canonical MIME Content-ID header value.</summary>
+    public static string ToHeaderValue(string contentId) => "<" + Normalize(contentId) + ">";
+
+    /// <summary>Creates an RFC 2392 cid: reference for an attachment.</summary>
+    public static string ToCidUri(string contentId)
+    {
+        var id = Normalize(contentId);
+        // Encode the address separator and any reserved URI characters.
+        return "cid:" + Uri.EscapeDataString(id);
+    }
+
+    /// <summary>Resolves a cid: URI to a normalized MIME Content-ID.</summary>
+    public static string FromCidUri(string uri)
+    {
+        ArgumentNullException.ThrowIfNull(uri);
+        if (!uri.StartsWith("cid:", StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException("Expected cid: URI", nameof(uri));
+        var encoded = uri[4..];
+        if (encoded.Length == 0 || encoded.Contains('#') || encoded.Contains('?'))
+            throw new ArgumentException("Invalid cid: URI", nameof(uri));
+        var decoded = Uri.UnescapeDataString(encoded);
+        return Normalize(decoded);
+    }
+
     public static void EnsureUnique(IEnumerable<string> contentIds)
     {
         ArgumentNullException.ThrowIfNull(contentIds);
