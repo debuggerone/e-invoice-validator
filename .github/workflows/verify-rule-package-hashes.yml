@@ -6,6 +6,7 @@ on:
     paths:
       - 'resources/rule-packages.lock.json'
       - 'scripts/fetch-rule-packages.py'
+      - 'scripts/inventory-rule-archives.py'
       - '.github/workflows/verify-rule-package-hashes.yml'
   pull_request:
     paths:
@@ -24,6 +25,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Fetch and verify pinned upstream bytes
         run: python3 scripts/fetch-rule-packages.py
+      - name: Inventory verified archive members
+        run: python3 scripts/inventory-rule-archives.py --output rule-asset-inventory.json
       - name: Publish verified hashes and sizes
         run: |
           python3 - <<'PY' > rule-package-verification.txt
@@ -40,6 +43,8 @@ jobs:
         if: always()
         with:
           name: rule-package-hash-report
-          path: rule-package-verification.txt
+          path: |
+            rule-package-verification.txt
+            rule-asset-inventory.json
           if-no-files-found: warn
           retention-days: 30
