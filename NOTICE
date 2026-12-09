@@ -1,7 +1,8 @@
 e-invoice-validator
 Copyright 2026 e-invoice-validator contributors
 
-The project's original code is provided under the Apache License, Version 2.0.
+The project's original code is provided under the GNU Affero General Public
+License, version 3 only (AGPL-3.0-only); see LICENSE.
 Third-party software, standards, rule artifacts and other materials retain their
 own copyright, licensing and notice requirements. See docs/licensing.md and
 the upstream notices for each separately distributed component.

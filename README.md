@@ -30,7 +30,7 @@ The initial versioned HTTP service is documented in [docs/api.md](docs/api.md).
 
 Additional integration guidance covers [local persistence and audit](docs/persistence.md), [outbound webhooks](docs/webhooks.md), and [packaging and deployment](docs/release.md). Each describes its operational boundaries and the controls an application must supply.
 
-Original project code is licensed under [Apache-2.0](LICENSE); third-party components and rule artifacts have separate terms described in [licensing](docs/licensing.md).
+Original project code is licensed under [AGPL-3.0-only](LICENSE); third-party components and rule artifacts have separate terms described in [licensing](docs/licensing.md).
 
 Diese Software ist eine Anwendung der ZUGFeRD-Veröffentlichung. Die hier für die Implementierung wiedergegebenen Profilkennungen und technischen Zuordnungen erfolgen mit der von FeRD beschriebenen Erlaubnis von CEN und DIN. Die originalen FeRD-Schemata, Schematron-Dateien und das Herstellerarchiv werden nicht mit diesem Repository oder den Projektpaketen verteilt; sie sind vom Betreiber nach den [FeRD-Nutzungsbedingungen](https://www.ferd-net.de/ueber-uns/ressourcen-1/veroeffentlichungen/haftungsausschluss-und-nutzungsrechte) gesondert zu beziehen.
 

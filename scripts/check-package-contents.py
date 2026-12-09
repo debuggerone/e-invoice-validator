@@ -24,7 +24,7 @@ for package in packages:
             raise SystemExit(f"Missing or ambiguous nuspec in {package.name}")
         root = ET.fromstring(archive.read(nuspecs[0]))
         licenses = [e for e in root.iter() if e.tag.rsplit("}", 1)[-1] == "license"]
-        if len(licenses) != 1 or licenses[0].get("type") != "expression" or (licenses[0].text or "").strip() != "Apache-2.0":
+        if len(licenses) != 1 or licenses[0].get("type") != "expression" or (licenses[0].text or "").strip() != "AGPL-3.0-only":
             raise SystemExit(f"Incorrect project license metadata in {package.name}")
         for name in names:
             lower = name.lower().replace("\\", "/")

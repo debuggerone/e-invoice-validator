@@ -10,6 +10,7 @@ ENV NUGET_PACKAGES=/src/var/nuget
 RUN --mount=from=build,source=/src,target=/src,ro --mount=from=build,source=/out,target=/out,ro --mount=from=build,source=/worker,target=/worker,ro python3 /src/scripts/inventory-nuget-licenses.py --publish /out --publish /worker --notices /licenses
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0.16@sha256:e4f02c02f087efd118ac2d279306df7ef2c686945dd9e42e53a5666564830cd7
+LABEL org.opencontainers.image.licenses="AGPL-3.0-only"
 WORKDIR /app
 COPY --from=build /out/ ./
 COPY --from=build /worker/ /worker/

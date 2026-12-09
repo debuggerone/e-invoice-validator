@@ -1,6 +1,6 @@
 # Rule data and fixture provenance
 
-This inventory identifies the material present in this checkout and the download-only sources used to regenerate it. Hashes identify bytes; they do not themselves grant redistribution rights. The top-level Apache-2.0 license covers original project code and does not change third-party terms.
+This inventory identifies the material present in this checkout and the download-only sources used to regenerate it. Hashes identify bytes; they do not themselves grant redistribution rights. The project licenses its own original code under AGPL-3.0-only. The table records the terms supplied by each upstream source.
 
 | Material in this checkout | Origin and handling |
 | --- | --- |
