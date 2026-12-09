@@ -1,0 +1,54 @@
+{
+  "profile": "BASIC",
+  "version": "2.5.2",
+  "provenance": "Synthetic candidate fixtures adapted from MINIMUM structure; not official XML",
+  "status": "unverified",
+  "note": "Expected results are hypotheses pending profile-specific XSD/Schematron replay in CI; do not count as confirmed coverage.",
+  "cases": [
+    {
+      "path": "positive.xml",
+      "expectedValid": true,
+      "expectedRule": null
+    },
+    {
+      "path": "missing-invoice-id.xml",
+      "expectedValid": false,
+      "expectedRule": null
+    },
+    {
+      "path": "invalid-type-code.xml",
+      "expectedValid": false,
+      "expectedRule": null
+    },
+    {
+      "path": "invalid-currency.xml",
+      "expectedValid": false,
+      "expectedRule": null
+    },
+    {
+      "path": "missing-seller-name.xml",
+      "expectedValid": false,
+      "expectedRule": null
+    },
+    {
+      "path": "invalid-country.xml",
+      "expectedValid": false,
+      "expectedRule": null
+    },
+    {
+      "path": "missing-grand-total.xml",
+      "expectedValid": false,
+      "expectedRule": null
+    },
+    {
+      "path": "invalid-date.xml",
+      "expectedValid": false,
+      "expectedRule": null
+    },
+    {
+      "path": "missing-due-payable.xml",
+      "expectedValid": false,
+      "expectedRule": null
+    }
+  ]
+}
