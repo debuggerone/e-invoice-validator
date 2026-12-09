@@ -30,3 +30,11 @@ Canonical download URLs are retained in the JSON lock, not duplicated here.
 - [ ] Prove offline reproducibility and CI fixture replay.
 
 Package count, asset count, and rule count are different units and must not be added together as if they were distinct rules.
+
+## Evidence and verification gates
+
+The archive SHA-256 values above are *expected* hashes, not measured results. The workflow [Verify official rule package hashes](../../.github/workflows/verify-rule-package-hashes.yml) downloads the locked packages and produces `rule-package-hash-report`; mark the first outstanding checkbox only after its successful run and inspection of all three `PASS` lines. Workflow dispatch or a queued run is not proof.
+
+For each profile, a future rule-level inventory must record: `family`, `version`, `profile`, `syntax`, `asset path`, `upstream source`, `SHA-256`, `rule ID`, `severity`, and `test fixture reference`. This table must distinguish missing, implemented, and verified coverage; a package lock alone is not rule-level coverage.
+
+As of the latest check, workflow run [48210278922](https://github.com/debuggerone/e-invoice-validator/actions/runs/48210278922) was `queued`. No package-byte verification is claimed.
