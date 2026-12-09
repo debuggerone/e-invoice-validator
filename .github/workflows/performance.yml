@@ -1,0 +1,174 @@
+name: Performance regression
+on:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+env:
+  NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
+  DOTNET_CLI_HOME: ${{ github.workspace }}/var/ci/dotnet-home
+  TMPDIR: ${{ github.workspace }}/var/ci/tmp
+jobs:
+  native:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 9ad4858b8a27efc63b2d90c6e8dad73a59460b08
+          path: var/ci/perf-baseline
+          persist-credentials: false
+      - run: mkdir -p "$GITHUB_WORKSPACE/var/ci/tmp" "$GITHUB_WORKSPACE/var/ci/dotnet-home"
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Prepare pinned XRechnung package
+        run: |
+          set -euo pipefail
+          mkdir -p var/ci/tmp var/ci/performance
+          python scripts/fetch-rule-packages.py
+          python scripts/extract-rule-packages.py
+          python scripts/prepare-xrechnung-package.py var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31
+      - name: Build identical harness against baseline and candidate
+        run: |
+          set -euo pipefail
+          mkdir -p var/ci/perf-baseline/benchmarks/Performance
+          cp benchmarks/Performance/Performance.csproj benchmarks/Performance/Program.cs var/ci/perf-baseline/benchmarks/Performance/
+          dotnet build var/ci/perf-baseline/benchmarks/Performance/Performance.csproj -c Release -o "$GITHUB_WORKSPACE/var/ci/performance/baseline-bin"
+          dotnet build benchmarks/Performance/Performance.csproj -c Release -o "$GITHUB_WORKSPACE/var/ci/performance/candidate-bin"
+          dotnet build var/ci/perf-baseline/src/EInvoice.Api/EInvoice.Api.csproj -c Release -o "$GITHUB_WORKSPACE/var/ci/performance/baseline-api"
+          dotnet build src/EInvoice.Api/EInvoice.Api.csproj -c Release -o "$GITHUB_WORKSPACE/var/ci/performance/candidate-api"
+      - name: Measure and gate the paired workloads
+        run: |
+          set -euo pipefail
+          result=0
+          package="$GITHUB_WORKSPACE/var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31"
+          for workers in 1 4; do
+            dotnet var/ci/performance/baseline-bin/Performance.dll "$package" 2026-08-31 benchmarks/Performance/workload.json 40 "$workers" "var/ci/performance/baseline-$workers.json" || result=1
+            dotnet var/ci/performance/candidate-bin/Performance.dll "$package" 2026-08-31 benchmarks/Performance/workload.json 40 "$workers" "var/ci/performance/candidate-$workers.json" || result=1
+            if [[ -f "var/ci/performance/baseline-$workers.json" && -f "var/ci/performance/candidate-$workers.json" ]]; then
+              python scripts/evaluate-performance.py "var/ci/performance/baseline-$workers.json" "var/ci/performance/candidate-$workers.json" --output "var/ci/performance/comparison-$workers.json" || result=1
+            fi
+          done
+          exit "$result"
+      - name: Measure synthetic many-line invoice separately
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python scripts/materialize-performance-large-invoice.py
+          package="$GITHUB_WORKSPACE/var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31"
+          workload="$GITHUB_WORKSPACE/var/ci/performance/large-input/workload.json"
+          dotnet var/ci/performance/baseline-bin/Performance.dll "$package" 2026-08-31 "$workload" 5 1 var/ci/performance/large-baseline.json
+          dotnet var/ci/performance/candidate-bin/Performance.dll "$package" 2026-08-31 "$workload" 5 1 var/ci/performance/large-candidate.json
+          python scripts/evaluate-performance.py var/ci/performance/large-baseline.json var/ci/performance/large-candidate.json --output var/ci/performance/large-comparison.json
+      - name: Compare end-to-end HTTP validation
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        run: |
+          python scripts/benchmark-http.py "$GITHUB_WORKSPACE/var/ci/performance/baseline-api/EInvoice.Api.dll" "$GITHUB_WORKSPACE/var/ci/performance/candidate-api/EInvoice.Api.dll" "$GITHUB_WORKSPACE/var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31" benchmarks/Performance/workload.json var/ci/performance
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-native-raw-${{ matrix.os }}
+          path: |
+            var/ci/performance/*.json
+            var/ci/performance/*.log
+            var/ci/performance/large-input/provenance.json
+          if-no-files-found: warn
+  external:
+    needs: native
+    if: ${{ !cancelled() }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { engine: kosit, os: ubuntu-latest }
+          - { engine: mustang, os: ubuntu-latest }
+          - { engine: phive, os: ubuntu-latest }
+          - { engine: rust, os: ubuntu-latest }
+          - { engine: go, os: ubuntu-latest }
+          - { engine: phive, os: windows-latest }
+    env:
+      CARGO_HOME: ${{ github.workspace }}/var/ci/cargo
+      RUSTUP_HOME: ${{ github.workspace }}/var/ci/rustup
+      GOPATH: ${{ github.workspace }}/var/ci/go
+      GOCACHE: ${{ github.workspace }}/var/ci/go-cache
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: performance-native-raw-${{ matrix.os }}
+          path: var/ci/native-performance
+      - run: |
+          mkdir -p var/ci/external var/ci/tmp var/ci/cache
+          python scripts/fetch-rule-packages.py
+          python scripts/extract-rule-packages.py
+      - if: ${{ contains(fromJSON('["kosit","mustang","phive"]'), matrix.engine) }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - if: matrix.engine == 'kosit'
+        run: |
+          set -euo pipefail
+          base=https://repo.maven.apache.org/maven2/org/kosit/validator/1.6.3
+          jar=validator-1.6.3-standalone.jar
+          curl -fsSL "$base/$jar" -o "var/ci/external/$jar"
+          curl -fsSL "$base/$jar.sha1" -o "var/ci/external/$jar.sha1"
+          (cd var/ci/external && printf '%s  %s\n' "$(cat "$jar.sha1")" "$jar" | sha1sum --check)
+      - if: matrix.engine == 'mustang'
+        run: |
+          set -euo pipefail
+          base=https://repo.maven.apache.org/maven2/org/mustangproject/Mustang-CLI/2.26.0
+          jar=Mustang-CLI-2.26.0.jar
+          curl -fsSL "$base/$jar" -o "var/ci/external/$jar"
+          curl -fsSL "$base/$jar.sha1" -o "var/ci/external/$jar.sha1"
+          (cd var/ci/external && printf '%s  %s\n' "$(cat "$jar.sha1")" "$jar" | sha1sum --check)
+      - if: matrix.engine == 'phive'
+        run: |
+          cp -a benchmarks/phive var/ci/external/phive
+          mvn -B -C -f var/ci/external/phive/pom.xml -Dmaven.repo.local="$GITHUB_WORKSPACE/var/ci/m2" package -DskipTests
+          mvn -B -C -f var/ci/external/phive/pom.xml -Dmaven.repo.local="$GITHUB_WORKSPACE/var/ci/m2" dependency:tree -DoutputFile="$GITHUB_WORKSPACE/var/ci/external/phive-dependencies.txt"
+      - if: matrix.engine == 'rust'
+        run: |
+          rustup toolchain install 1.99.0 --profile minimal
+          cargo +1.99.0 install --locked --version 0.4.0 einvoice-cli --root "$GITHUB_WORKSPACE/var/ci/external/rust-validator"
+          "$GITHUB_WORKSPACE/var/ci/external/rust-validator/bin/einvoice-validate" rules fetch xrechnung
+      - if: matrix.engine == 'go'
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.5'
+          cache: false
+      - if: matrix.engine == 'go'
+        run: GOBIN="$GITHUB_WORKSPACE/var/ci/external/go-validator" go install github.com/worldiety/einvoice-validator/cmd/einvoice-validate@v0.0.0-20261202122946-b0d6dd55a919
+      - name: Install pinned portable resource sampler
+        run: python -m pip install psutil==7.0.0
+      - name: Observe actual external process on the same inputs
+        run: |
+          python scripts/benchmark-external-validators.py '${{ matrix.engine }}' var/ci/external var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31 benchmarks/Performance/workload.json --native var/ci/native-performance/candidate-1.json
+      - name: Measure persistent PHIVE JVM
+        if: ${{ !cancelled() && matrix.engine == 'phive' }}
+        run: |
+          python scripts/benchmark-phive-warm.py "$GITHUB_WORKSPACE/var/ci/external/phive/target/phive-benchmark-adapter-1.0.0.jar" benchmarks/Performance/workload.json var/ci/native-performance/candidate-1.json var/ci/external
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-external-${{ matrix.engine }}-${{ matrix.os }}
+          path: |
+            var/ci/external/*.json
+            var/ci/external/*.stdout
+            var/ci/external/*.stderr
+            var/ci/external/*.txt
+          if-no-files-found: warn

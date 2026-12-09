@@ -1,0 +1,5 @@
+[
+  "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
+  "tests/Conformance/generated/xrechnung-ubl-invoice/missing-buyer-reference.xml",
+  "tests/Conformance/generated/xrechnung-cii/baseline.xml"
+]

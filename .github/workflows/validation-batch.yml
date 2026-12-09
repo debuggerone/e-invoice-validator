@@ -33,6 +33,8 @@ jobs:
     uses: ./.github/workflows/response-rule-assets.yml
   alternative_references:
     uses: ./.github/workflows/alternative-reference-validators.yml
+  performance:
+    uses: ./.github/workflows/performance.yml
   zugferd:
     # Environment secrets are read when this job starts. Stage the manufacturer
     # inputs after the independent suites, while preserving all failure reports.
@@ -70,7 +72,7 @@ jobs:
       jurisdiction: ${{ fromJSON(inputs.pdf_config || '{}').jurisdiction || 'factur-x' }}
   summary:
     if: ${{ always() }}
-    needs: [build, packages, rule_hashes, official_assets, peppol_response_reporting, alternative_references, zugferd, native_discovery, hybrid_pdf]
+    needs: [build, packages, rule_hashes, official_assets, peppol_response_reporting, alternative_references, performance, zugferd, native_discovery, hybrid_pdf]
     runs-on: ubuntu-latest
     env:
       BUILD: ${{ needs.build.result }}
@@ -79,6 +81,7 @@ jobs:
       OFFICIAL: ${{ needs.official_assets.result }}
       PEPPOL_RESPONSE_REPORTING: ${{ needs.peppol_response_reporting.result }}
       ALTERNATIVES: ${{ needs.alternative_references.result }}
+      PERFORMANCE: ${{ needs.performance.result }}
       ZUGFERD: ${{ needs.zugferd.result }}
       DISCOVERY: ${{ needs.native_discovery.result }}
       HYBRID_PDF: ${{ needs.hybrid_pdf.result }}
@@ -95,6 +98,7 @@ jobs:
             echo "| Official assets and reference comparison | $OFFICIAL |"
             echo "| Peppol response and reporting assets | $PEPPOL_RESPONSE_REPORTING |"
             echo "| Alternative reference adapters | $ALTERNATIVES |"
+            echo "| Native performance regression | $PERFORMANCE |"
             echo "| ZUGFeRD rules and candidates | $ZUGFERD |"
             echo "| Native synthetic rule discovery | $DISCOVERY |"
             if [ "$HYBRID_PDF" = skipped ]; then
@@ -103,7 +107,7 @@ jobs:
               echo "| Hybrid PDF integration | $HYBRID_PDF |"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$BUILD" != success ] || [ "$PACKAGES" != success ] || [ "$HASHES" != success ] || [ "$OFFICIAL" != success ] || [ "$PEPPOL_RESPONSE_REPORTING" != success ] || [ "$ALTERNATIVES" != success ]; then
+          if [ "$BUILD" != success ] || [ "$PACKAGES" != success ] || [ "$HASHES" != success ] || [ "$OFFICIAL" != success ] || [ "$PEPPOL_RESPONSE_REPORTING" != success ] || [ "$ALTERNATIVES" != success ] || [ "$PERFORMANCE" != success ]; then
             exit 1
           fi
           if [ "$ZUGFERD" != success ]; then

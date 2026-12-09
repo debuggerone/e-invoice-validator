@@ -1,0 +1,69 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Text.Json;
+using EInvoice.SDK;
+
+if (args.Length != 6 || !int.TryParse(args[3], out var iterations) || iterations < 1 ||
+    !int.TryParse(args[4], out var concurrency) || concurrency < 1 || concurrency > 64)
+    throw new ArgumentException("Usage: Performance <package> <version> <fixture.json> <iterations> <concurrency> <output.json>");
+var files = JsonSerializer.Deserialize<string[]>(File.ReadAllText(args[2])) ?? throw new InvalidDataException("Missing fixtures");
+if (files.Length == 0) throw new InvalidDataException("Empty workload");
+var payloads = files.Select(p => (Path: p, Data: File.ReadAllBytes(p))).ToArray();
+using var process = Process.GetCurrentProcess();
+var cpu0 = process.TotalProcessorTime;
+var alloc0 = GC.GetTotalAllocatedBytes(true);
+var pause0 = GC.GetTotalPauseDuration();
+var cold = Stopwatch.StartNew();
+var sdk = EInvoiceSdk.FromRulePackage(args[0]);
+var initMs = cold.Elapsed.TotalMilliseconds;
+var first = sdk.Validate(payloads[0].Data, args[1]);
+var firstMs = cold.Elapsed.TotalMilliseconds - initMs;
+if (!first.Complete) throw new InvalidDataException("Cold validation incomplete");
+var coldAllocatedBytes = GC.GetTotalAllocatedBytes(true) - alloc0;
+var coldGcPauseMs = (GC.GetTotalPauseDuration() - pause0).TotalMilliseconds;
+for (var i = 0; i < Math.Min(5, iterations); i++)
+    if (!sdk.Validate(payloads[i % payloads.Length].Data, args[1]).Complete) throw new InvalidDataException("Warmup incomplete");
+alloc0 = GC.GetTotalAllocatedBytes(true);
+pause0 = GC.GetTotalPauseDuration();
+cpu0 = process.TotalProcessorTime;
+var samples = new ConcurrentBag<Measurement>();
+var diagnostics = new ConcurrentDictionary<string, string>();
+var started = Stopwatch.StartNew();
+var sampleStop = new CancellationTokenSource();
+long peakRss = 0;
+int peakThreads = 0;
+var sampler = Task.Run(async () => {
+    while (!sampleStop.IsCancellationRequested) {
+        process.Refresh();
+        peakRss = Math.Max(peakRss, process.WorkingSet64);
+        peakThreads = Math.Max(peakThreads, process.Threads.Count);
+        try { await Task.Delay(20, sampleStop.Token); } catch (OperationCanceledException) { break; }
+    }
+});
+await Parallel.ForEachAsync(Enumerable.Range(0, iterations), new ParallelOptions { MaxDegreeOfParallelism = concurrency }, (i, _) => {
+    var item = payloads[i % payloads.Length];
+    var timer = Stopwatch.StartNew();
+    var result = sdk.Validate(item.Data, args[1]);
+    var elapsed = timer.Elapsed.TotalMilliseconds;
+    if (!result.Complete) throw new InvalidDataException("Incomplete validation: " + item.Path);
+    var canonical = JsonSerializer.Serialize(result.Issues.OrderBy(x => x.Stage).ThenBy(x => x.Rule).ThenBy(x => x.Severity).Select(x => new { x.Stage, x.Rule, x.Severity }));
+    var fingerprint = Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(canonical)));
+    var expected = diagnostics.GetOrAdd(item.Path, fingerprint);
+    if (expected != fingerprint) throw new InvalidDataException("Nondeterministic diagnostics: " + item.Path);
+    samples.Add(new Measurement(i, item.Path, Convert.ToHexString(SHA256.HashData(item.Data)).ToLowerInvariant(), elapsed, result.IsValid, fingerprint));
+    return ValueTask.CompletedTask;
+});
+started.Stop(); sampleStop.Cancel(); await sampler;
+process.Refresh();
+var output = new { schemaVersion = 1, framework = System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription,
+    os = System.Runtime.InteropServices.RuntimeInformation.OSDescription, processors = Environment.ProcessorCount,
+    version = args[1], concurrency, iterations, coldInitializationMs = initMs, coldFirstValidationMs = firstMs,
+    coldAllocatedBytes, coldGcPauseMs,
+    warmWallMs = started.Elapsed.TotalMilliseconds, throughputPerSecond = iterations / started.Elapsed.TotalSeconds,
+    allocatedBytes = GC.GetTotalAllocatedBytes(true) - alloc0, gcPauseMs = (GC.GetTotalPauseDuration() - pause0).TotalMilliseconds,
+    cpuMs = (process.TotalProcessorTime - cpu0).TotalMilliseconds, peakRssBytes = Math.Max(peakRss, process.WorkingSet64),
+    peakThreads = Math.Max(peakThreads, process.Threads.Count), samples = samples.OrderBy(x => x.Iteration).ToArray() };
+File.WriteAllText(args[5], JsonSerializer.Serialize(output, new JsonSerializerOptions { WriteIndented = true }));
+
+internal sealed record Measurement(int Iteration, string Fixture, string InputSha256, double Milliseconds, bool Valid, string DiagnosticsSha256);
