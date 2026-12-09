@@ -10,7 +10,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path("tests/Conformance/generated/peppol-bis-billing")
-LEGACY = re.compile(r"manual-batch-\\d+$")
+LEGACY = re.compile(r"manual-batch-\d+$")
 
 def family(rule):
     if rule.startswith("UBL-"):
@@ -50,7 +50,7 @@ def main():
         data["baseline"] = "../../positive-BIS3_Invoice_positive.xml"
         dest = ROOT / "metadata" / "legacy-manifests" / (batch.name + ".json")
         dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+        dest.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     for source, target in mapping.items():
         dest = ROOT / target
         dest.parent.mkdir(parents=True, exist_ok=True)
