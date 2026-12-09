@@ -64,8 +64,9 @@ public static class As4SoapBodySigner
         using var key = signingCertificate.GetRSAPrivateKey()
             ?? throw new CryptographicException("RSA signing key required");
         var signed = new SoapSignedXml(result) { SigningKey = key };
-        signed.SignedInfo.CanonicalizationMethod = SignedXml.XmlDsigExcC14NTransformUrl;
-        signed.SignedInfo.SignatureMethod = SignedXml.XmlDsigRSASHA256Url;
+        var signedInfo = signed.SignedInfo ?? throw new CryptographicException("SignedInfo unavailable");
+        signedInfo.CanonicalizationMethod = SignedXml.XmlDsigExcC14NTransformUrl;
+        signedInfo.SignatureMethod = SignedXml.XmlDsigRSASHA256Url;
         var reference = new Reference("#" + bodyId) { DigestMethod = SignedXml.XmlDsigSHA256Url };
         reference.AddTransform(new XmlDsigExcC14NTransform());
         signed.AddReference(reference);
@@ -82,9 +83,9 @@ public static class As4SoapBodySigner
 
     private sealed class SoapSignedXml(XmlDocument document) : SignedXml(document)
     {
-        public override XmlElement? GetIdElement(XmlDocument document, string idValue)
+        public override XmlElement? GetIdElement(XmlDocument? document, string idValue)
         {
-            if (idValue != "as4-body") return null;
+            if (document is null || idValue != "as4-body") return null;
             var ns = new XmlNamespaceManager(document.NameTable);
             ns.AddNamespace("soap", SoapNs);
             var body = document.SelectSingleNode("/soap:Envelope/soap:Body", ns) as XmlElement;
