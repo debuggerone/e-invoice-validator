@@ -36,6 +36,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
+      HAS_NUGET_KEY: ${{ secrets.NUGET_API_KEY != '' }}
       RELEASE_RUN: ${{ inputs.validation_run_id }}
       RELEASE_VERSION: ${{ inputs.version }}
       TIMESTAMP_URL: ${{ inputs.timestamp_url }}
@@ -137,11 +138,17 @@ jobs:
           gh release create "v$RELEASE_VERSION" --verify-tag --title "v$RELEASE_VERSION" \
             --notes "$description" \
             "${args[@]}" "$GITHUB_WORKSPACE"/var/ci/release-output/*
+      - name: Authenticate the NuGet publisher
+        if: ${{ inputs.publish && inputs.release_mode == 'author-signature' && env.HAS_NUGET_KEY != 'true' }}
+        id: nuget_login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
+        with:
+          user: jochenschultz
       - name: Publish to NuGet
         if: ${{ inputs.publish && inputs.release_mode == 'author-signature' }}
         shell: bash
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.nuget_login.outputs.NUGET_API_KEY || secrets.NUGET_API_KEY }}
         run: |
           set -euo pipefail
           [[ -n "$NUGET_API_KEY" ]]

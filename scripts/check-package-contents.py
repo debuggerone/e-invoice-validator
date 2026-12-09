@@ -25,6 +25,8 @@ for package in packages:
         if len(nuspecs) != 1:
             raise SystemExit(f"Missing or ambiguous nuspec in {package.name}")
         root = ET.fromstring(archive.read(nuspecs[0]))
+        if root.findtext("{*}metadata/{*}authors") != "jochenschultz":
+            raise SystemExit(f"Incorrect NuGet author in {package.name}")
         licenses = [e for e in root.iter() if e.tag.rsplit("}", 1)[-1] == "license"]
         if len(licenses) != 1 or licenses[0].get("type") != "expression" or (licenses[0].text or "").strip() != "AGPL-3.0-only":
             raise SystemExit(f"Incorrect project license metadata in {package.name}")
