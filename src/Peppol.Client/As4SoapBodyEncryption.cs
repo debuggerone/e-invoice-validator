@@ -7,7 +7,7 @@ namespace Peppol.Client;
 
 /// <summary>
 /// Encrypts a SOAP Body using XML Encryption AES-256-GCM and RSA-OAEP-SHA256.
-/// This is a building block: Peppol AS4 policy compliance also requires
+/// This is an experimental XML Encryption packaging building block, not an interoperable AS4 encryption implementation. Peppol AS4 policy compliance also requires
 /// signed ebMS metadata, attachment protection and interoperable profiles.
 /// </summary>
 public static class As4SoapBodyEncryption
@@ -62,7 +62,7 @@ public static class As4SoapBodyEncryption
             cipherValue.InnerText = Convert.ToBase64String(encrypted);
             cipherData.AppendChild(cipherValue);
             ed.AppendChild(cipherData);
-            body.RemoveAll();
+            while (body.HasChildNodes) body.RemoveChild(body.FirstChild!);
             body.AppendChild(ed);
             return document;
         }
