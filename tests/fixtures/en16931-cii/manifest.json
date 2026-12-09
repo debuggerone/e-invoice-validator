@@ -112,6 +112,50 @@
       },
       "ruleIds": [],
       "ruleIdsVerified": false
+    },
+    {
+      "file": "missing-seller-name.xml",
+      "purpose": "Seller name omitted",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": null,
+        "validationValid": false
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
+    },
+    {
+      "file": "missing-buyer-name.xml",
+      "purpose": "Buyer name omitted",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": null,
+        "validationValid": false
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
+    },
+    {
+      "file": "missing-issue-date.xml",
+      "purpose": "Invoice issue date omitted",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": null,
+        "validationValid": false
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
+    },
+    {
+      "file": "wrong-line-total.xml",
+      "purpose": "Line net total inconsistent with header",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": null,
+        "validationValid": false
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
     }
   ]
 }
