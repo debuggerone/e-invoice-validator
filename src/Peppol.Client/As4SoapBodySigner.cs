@@ -29,7 +29,8 @@ public static class As4SoapBodySigner
         ns.AddNamespace("soap", SoapNs);
         var body = result.SelectSingleNode("/soap:Envelope/soap:Body", ns) as XmlElement
             ?? throw new CryptographicException("SOAP Body is missing");
-        if (result.SelectNodes("/soap:Envelope/soap:Body", ns)?.Count != 1)
+        if (result.SelectNodes("/soap:Envelope/soap:Body", ns)?.Count != 1 ||
+            result.GetElementsByTagName("Body", SoapNs).Count != 1)
             throw new CryptographicException("Ambiguous SOAP Body");
         var header = result.SelectSingleNode("/soap:Envelope/soap:Header", ns) as XmlElement
             ?? throw new CryptographicException("SOAP Header is missing");
