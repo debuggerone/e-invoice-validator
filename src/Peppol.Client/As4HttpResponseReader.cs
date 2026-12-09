@@ -20,6 +20,8 @@ public static class As4HttpResponseReader
         if (response.Content is null) throw new InvalidDataException("AS4 HTTP response has no content");
         if (response.Content.Headers.ContentLength is long declared && declared > maxBytes)
             throw new InvalidDataException("AS4 response exceeds configured size limit");
+        if (response.Content.Headers.ContentEncoding.Count > 0)
+            throw new InvalidDataException("Encoded AS4 response requires explicit decoding policy");
         await using var source = await response.Content.ReadAsStreamAsync(cancellationToken)
             .ConfigureAwait(false);
         using var buffer = new MemoryStream();
