@@ -47,6 +47,24 @@ public sealed class As4HttpResponseReaderTests
     }
 
     [Fact]
+    public async Task RejectsNonSuccessStatus()
+    {
+        using var response = Response(new byte[] { 1 });
+        response.StatusCode = HttpStatusCode.BadGateway;
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            As4HttpResponseReader.ReadAsync(response));
+    }
+
+    [Fact]
+    public async Task RejectsConflictingHttpFraming()
+    {
+        using var response = Response(new byte[] { 1 });
+        response.Headers.TransferEncodingChunked = true;
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            As4HttpResponseReader.ReadAsync(response));
+    }
+
+    [Fact]
     public async Task RejectsUnexpectedMediaType()
     {
         using var response = Response(new byte[] { 1 }, "text/html");
