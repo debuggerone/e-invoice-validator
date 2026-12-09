@@ -75,7 +75,7 @@ internal static class ZugferdCases
     Console.WriteLine($"{(matched ? "PASS" : "FAIL")} candidate {folder}/{file}: valid={actual.IsValid} complete={actual.Complete}");
     foreach(var issue in actual.Issues) Console.WriteLine($"  {issue.Stage}: {issue.Severity}: {issue.Rule} {issue.Message}");
    }
-   foreach(var corpus in folder=="zugferd-minimum" ? new[]{"codelist-static","rule-structure"} : new[]{"rule-presence","rule-complex","codelist-static","rule-structure"})
+   foreach(var corpus in folder=="zugferd-minimum" ? new[]{"codelist-static","rule-structure","rule-supplemental"} : new[]{"rule-presence","rule-complex","codelist-static","rule-structure","rule-supplemental"})
    {
     var presenceRoot=Path.Combine(root,corpus);
     var presenceManifest=Path.Combine(presenceRoot,"manifest.json");
@@ -99,8 +99,13 @@ internal static class ZugferdCases
      var executionFailed=!actual.Complete || actual.Issues.Any(i=>i.Stage is "profile" or "configuration" or "xml" or "validation" || i.Stage=="schematron" && i.Rule is null && i.Severity=="error");
      var found=actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule);
      var matched=correctProfile && !executionFailed && (outcome=="success" ? !found : actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule && i.Severity==expectedSeverity));
-     if (outcome=="error" && item.TryGetProperty("expectedStage", out var stage) && stage.GetString()=="xsd")
-      matched = correctProfile && schemaFirst.Matches(bytes, profileIds[folder], expectedRule!, expectedSeverity!, actual);
+     if (outcome=="error" && !actual.Complete && item.TryGetProperty("expectedStage", out var stage) &&
+         stage.GetString() is "xsd" or "rule-or-schema" or "profile")
+     {
+      var expectedStage = stage.GetString()=="profile" ? "profile" : "xsd";
+      matched = (correctProfile || expectedStage=="profile") && schemaFirst.Matches(bytes, profileIds[folder],
+          expectedRule!, expectedSeverity!, actual, expectedStage:expectedStage);
+     }
      if(!matched) candidateFailures++;
      results.Add(new { profile=folder, fixture=corpus+"/"+file, sha256=hash, expectedRule, expectedRuleOutcome=outcome, expectedSeverity, actualValid=actual.IsValid, actualComplete=actual.Complete, matched, issues=actual.Issues });
      Console.WriteLine($"{(matched ? "PASS" : "FAIL")} {folder}/{corpus}/{file}: rule={expectedRule} outcome={outcome} complete={actual.Complete}");

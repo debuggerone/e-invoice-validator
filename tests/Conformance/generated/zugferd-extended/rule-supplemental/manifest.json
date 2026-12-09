@@ -1,0 +1,347 @@
+{
+  "profile": "zugferd-extended",
+  "cases": [
+    {
+      "path": "PEPPOL-EN16931-R008-success.xml",
+      "sha256": "17822ef8281e064a43eb0bfd198995dac76b80de428fe4ea3a86c22cbcfd2b6d",
+      "expectedRule": "PEPPOL-EN16931-R008",
+      "expectedRuleOutcome": "success",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": null,
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "PEPPOL-EN16931-R008-error.xml",
+      "sha256": "a710cb9b7e4bef9eacab90589567f2d45600d5c1e5bff92c61834c53db185e35",
+      "expectedRule": "PEPPOL-EN16931-R008",
+      "expectedRuleOutcome": "error",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": "warning",
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "CII-SR-472-success.xml",
+      "sha256": "0d49b492b7c93a95a1905dd32df19fbecd3f073392c08312c59e94148901fe6c",
+      "expectedRule": "CII-SR-472",
+      "expectedRuleOutcome": "success",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": null,
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "CII-SR-472-error.xml",
+      "sha256": "fba0396df415d20f4600619ea16c2c719b49b7a51dbe22f6b98a9a9de217d44e",
+      "expectedRule": "CII-SR-472",
+      "expectedRuleOutcome": "error",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": "error",
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "CII-SR-471-success.xml",
+      "sha256": "2f4a51ab88df4031248b57f4d85cca443c102202a8147f66ac0680e4c5b32ff9",
+      "expectedRule": "CII-SR-471",
+      "expectedRuleOutcome": "success",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": null,
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "CII-SR-471-error.xml",
+      "sha256": "377c01665664d90aa9e7ef81de5e08639c7808fbd2ac8e018081a9fc8d87650d",
+      "expectedRule": "CII-SR-471",
+      "expectedRuleOutcome": "error",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": "error",
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "CII-SR-473-success.xml",
+      "sha256": "e3bda1b46b67df145375822716899a99a1baf5da006f82f9e14228d22f28395a",
+      "expectedRule": "CII-SR-473",
+      "expectedRuleOutcome": "success",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": null,
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "CII-SR-473-error.xml",
+      "sha256": "fc9b312461b0d63ac3954b4e1c16aa0bbb733b60cea71a2cdff88cb325ee33bc",
+      "expectedRule": "CII-SR-473",
+      "expectedRuleOutcome": "error",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": "error",
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "CII-SR-463-success.xml",
+      "sha256": "82ddd5d2c66eb665a59bfff5c0cf6204a36c89c0db055e73300bcbc951bd5aae",
+      "expectedRule": "CII-SR-463",
+      "expectedRuleOutcome": "success",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": null,
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "CII-SR-463-error.xml",
+      "sha256": "c725cc4f73bb5abb03a765b79d1245b21a8956f4e49db3b97bb275c05619a0b8",
+      "expectedRule": "CII-SR-463",
+      "expectedRuleOutcome": "error",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": "error",
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "CII-DT-097-success.xml",
+      "sha256": "ee105a77638b6875a8e9a3bea35a83cbf2849760150d143de15c2a8050d9a799",
+      "expectedRule": "CII-DT-097",
+      "expectedRuleOutcome": "success",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": null,
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "CII-DT-097-error.xml",
+      "sha256": "3d9019614fef9a55ec4c03bba7d52ec0f850703f14fefb12a60f7da892f19c23",
+      "expectedRule": "CII-DT-097",
+      "expectedRuleOutcome": "error",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": "error",
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "CII-SR-467-success.xml",
+      "sha256": "db1f7a59b9acf7552ca08fd884eb7f810e736ff880018514460ed2eccb46b83c",
+      "expectedRule": "CII-SR-467",
+      "expectedRuleOutcome": "success",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": null,
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "CII-SR-467-error.xml",
+      "sha256": "6f80110f489ff4aa8b80d7e31d47cd51c541d462b699ea80a7e9018f6bcb1429",
+      "expectedRule": "CII-SR-467",
+      "expectedRuleOutcome": "error",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": "error",
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "CII-SR-468-success.xml",
+      "sha256": "72ab4e2ac29ca546ca56498d4f87f18df4fa6527a7689d67ca9bec8ba313a67a",
+      "expectedRule": "CII-SR-468",
+      "expectedRuleOutcome": "success",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": null,
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "CII-SR-468-error.xml",
+      "sha256": "76948fd442d5ea09e592da14f0f91c71baafc6f6e357d2f2c3036ac60b2e1242",
+      "expectedRule": "CII-SR-468",
+      "expectedRuleOutcome": "error",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": "error",
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "CII-SR-469-success.xml",
+      "sha256": "06cc7a2ef359142c1896ed146621ca9abeceadf1b1100934aee04895d26fe153",
+      "expectedRule": "CII-SR-469",
+      "expectedRuleOutcome": "success",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": null,
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "CII-SR-469-error.xml",
+      "sha256": "7ff921cbe26144f11db7d4b3208cccee9409c68f3ab5fc2bdb41979f047e834e",
+      "expectedRule": "CII-SR-469",
+      "expectedRuleOutcome": "error",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": "error",
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "BR-B-01-success.xml",
+      "sha256": "7bab5a44ff64e2db34fd1e2207709f4497d25b94801f99c1d153d32b6ad7cb3c",
+      "expectedRule": "BR-B-01",
+      "expectedRuleOutcome": "success",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": null,
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "BR-B-01-error.xml",
+      "sha256": "cec3dd579570c19c9d04915353c6150b9ad31882e6129e283d5ebf50db52c208",
+      "expectedRule": "BR-B-01",
+      "expectedRuleOutcome": "error",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": "error",
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "BR-B-02-success.xml",
+      "sha256": "7bab5a44ff64e2db34fd1e2207709f4497d25b94801f99c1d153d32b6ad7cb3c",
+      "expectedRule": "BR-B-02",
+      "expectedRuleOutcome": "success",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": null,
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "BR-B-02-error.xml",
+      "sha256": "a66fdb9e185b904dab05326b42d417df85e4bd2fb8baf19b5b403c3dab96b54f",
+      "expectedRule": "BR-B-02",
+      "expectedRuleOutcome": "error",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": "error",
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "CII-SR-475-success.xml",
+      "sha256": "318d8d2a711e4f6e6892545e7d3110d9357a4718b77f50052772aa144bdadf0c",
+      "expectedRule": "CII-SR-475",
+      "expectedRuleOutcome": "success",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": null,
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "CII-SR-475-error.xml",
+      "sha256": "2c9adabf8d55731569d00a330ad300846ae7ceb2e77b37254b835ec905a499e4",
+      "expectedRule": "CII-SR-475",
+      "expectedRuleOutcome": "error",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": "warning",
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "CII-SR-476-success.xml",
+      "sha256": "229ef068591170362a4951a16e357595fe3b27b5032a799f2d5018ae4d94f64c",
+      "expectedRule": "CII-SR-476",
+      "expectedRuleOutcome": "success",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": null,
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "CII-SR-476-error.xml",
+      "sha256": "0532f027752b795ebdea7127ef1fc90817e57f920e1cbee3a594035ca3fefdb5",
+      "expectedRule": "CII-SR-476",
+      "expectedRuleOutcome": "error",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": "warning",
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "CII-SR-465-success.xml",
+      "sha256": "48748615089920166811c179d907e67473e49a2f2c2981664656c2f9827657bb",
+      "expectedRule": "CII-SR-465",
+      "expectedRuleOutcome": "success",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": null,
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "CII-SR-465-error.xml",
+      "sha256": "c69a907a3b80a11d33578ac0477e0b9d5592ab69868bc468d158a02d8d821cd8",
+      "expectedRule": "CII-SR-465",
+      "expectedRuleOutcome": "error",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": "error",
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "CII-SR-466-success.xml",
+      "sha256": "721e818c74371b3ec972c4dee331f6b0f2002bd24c7bc163aaf2b519c033540b",
+      "expectedRule": "CII-SR-466",
+      "expectedRuleOutcome": "success",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": null,
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    },
+    {
+      "path": "CII-SR-466-error.xml",
+      "sha256": "798bd08d41cc9fc35aed2c9d4ac609d767c69fc3cab361cc9d72a8ef15a388eb",
+      "expectedRule": "CII-SR-466",
+      "expectedRuleOutcome": "error",
+      "expectedStage": "rule-or-schema",
+      "expectedSeverity": "error",
+      "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "verified": false
+    }
+  ],
+  "unreachableFailures": [
+    {
+      "id": "BR-CO-05",
+      "sourceSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "predicateSha256": [
+        "5bf633d887019f4c0fe25cde137150dcf6178007c7a61e8708aad877d5363683"
+      ],
+      "reason": "Every emitted assertion for this ID is constant true or exhausts both presence and absence of the same two node sets."
+    },
+    {
+      "id": "BR-CO-07",
+      "sourceSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "predicateSha256": [
+        "5bf633d887019f4c0fe25cde137150dcf6178007c7a61e8708aad877d5363683"
+      ],
+      "reason": "Every emitted assertion for this ID is constant true or exhausts both presence and absence of the same two node sets."
+    },
+    {
+      "id": "CII-SR-464",
+      "sourceSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "predicateSha256": [
+        "e19e70a29e5b770139c3c7a44f01ade4c836627f0067ea6e807b2eb64444fbbd"
+      ],
+      "reason": "Every emitted assertion for this ID is constant true or exhausts both presence and absence of the same two node sets."
+    },
+    {
+      "id": "BR-AF-09",
+      "sourceSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "predicateSha256": [
+        "5bf633d887019f4c0fe25cde137150dcf6178007c7a61e8708aad877d5363683"
+      ],
+      "reason": "Every emitted assertion for this ID is constant true or exhausts both presence and absence of the same two node sets."
+    },
+    {
+      "id": "BR-AG-09",
+      "sourceSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "predicateSha256": [
+        "5bf633d887019f4c0fe25cde137150dcf6178007c7a61e8708aad877d5363683"
+      ],
+      "reason": "Every emitted assertion for this ID is constant true or exhausts both presence and absence of the same two node sets."
+    }
+  ]
+}

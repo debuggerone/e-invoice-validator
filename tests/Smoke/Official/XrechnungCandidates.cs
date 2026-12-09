@@ -14,6 +14,7 @@ internal static class XrechnungCandidates
   const string process = "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0";
   var registry = PortableRulePackage.Load(packageRoot);
   var validator = new Validator(SaxonSchematron.ForVerifiedBatch());
+  var earlyStageProbe = new SchemaFirstRuleProbe(packageRoot);
   var output = new List<object>();
   int mismatches = 0;
   foreach (var (folder, syntax) in new[] {
@@ -69,6 +70,8 @@ internal static class XrechnungCandidates
     var failed=!actual.Complete || actual.Issues.Any(i=>i.Stage is "profile" or "configuration" or "xml" or "validation" || i.Stage=="schematron" && i.Rule is null && i.Severity=="error");
     var found=actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule);
     var matched=!failed && identity?.Syntax==syntax && identity.SpecificationId==expectedProfile && (outcome=="success" ? !found : actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule && i.Severity==severity));
+    if(outcome=="error" && item.TryGetProperty("expectedStage",out var earlyStage) && earlyStage.GetString()=="profile" && expectedProfile is not null && severity is not null)
+     matched=earlyStageProbe.Matches(bytes,expectedProfile,expectedRule!,severity,actual,syntax,"profile",identity?.ProcessId);
     if(!matched)mismatches++;
     output.Add(new { profile=folder,fixture=corpus+"/"+file,sha256=hash,expectedRule,expectedRuleOutcome=outcome,expectedSeverity=severity,actualValid=actual.IsValid,actualComplete=actual.Complete,matched,issues=actual.Issues });
     Console.WriteLine($"{(matched ? "PASS" : "FAIL")} {folder}/{corpus}/{file}: rule={expectedRule} outcome={outcome} complete={actual.Complete}");

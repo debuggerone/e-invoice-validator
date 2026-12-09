@@ -91,6 +91,13 @@ def terms(kind):
     for number,base,field in [(31,charge,amount),(32,charge,category),(33,charge,reason),(36,charge,amount),(37,charge,category),
                               (38,charge,reason),(41,linecharge,amount),(42,linecharge,reason),(43,linecharge,amount),(44,linecharge,reason)]:
         fields[number]=base+field
+    if kind=="cii":
+        fields.update({29:settlement+"ram:BillingSpecifiedPeriod/ram:EndDateTime/udt:DateTimeString",
+                       30:line+"ram:SpecifiedLineTradeSettlement/ram:BillingSpecifiedPeriod/ram:EndDateTime/udt:DateTimeString",
+                       53:total+"ram:TaxTotalAmount",61:payment+"ram:PayeePartyCreditorFinancialAccount/ram:IBANID"})
+    else:
+        fields.update({29:"cac:InvoicePeriod/cbc:EndDate",30:line+"cac:InvoicePeriod/cbc:EndDate",
+                       53:"cac:TaxTotal/cbc:TaxAmount",61:pay+"cac:PayeeFinancialAccount/cbc:ID"})
     return fields,charge,linecharge,flag,reason,code
 
 def ubl_node(root, route):
@@ -121,12 +128,36 @@ def materialize(group, seed, schema, rules, source_hash):
                 base = charge if number<40 else linecharge
                 locate(good,base+indicator).text="true" if number in (36,37,38,43,44) else "false"
                 if number in (32,37): locate(good,base+("ram:CategoryTradeTax/ram:TypeCode" if kind=="cii" else "cac:TaxCategory/cac:TaxScheme/cbc:ID")).text="VAT"
+            if number in (29,30):
+                start=locate(good,route.replace("EndDate","StartDate"))
+                start.text="20261201" if kind=="cii" else "2026-12-01"
+                if kind=="cii":start.set("format","102")
+            if number==53:
+                currency=route.split("ram:SpecifiedTradeSettlementHeaderMonetarySummation")[0]+"ram:TaxCurrencyCode" if kind=="cii" else "cbc:TaxCurrencyCode"
+                locate(good,currency).text="USD"
+            if number==61:
+                means=route.split("ram:PayeePartyCreditorFinancialAccount")[0]+"ram:TypeCode" if kind=="cii" else "cac:PaymentMeans/cbc:PaymentMeansCode"
+                locate(good,means).text="30"
             if number == 56 and kind!="cii": locate(good,"cac:TaxRepresentativeParty/cac:PartyTaxScheme/cac:TaxScheme/cbc:ID").text="VAT"
             if number == 3 and kind=="cii": locate(good,route).set("format","102")
             if number == 54: locate(good,route.rsplit("/",1)[0]+("/ram:Description" if kind=="cii" else "/cbc:Name")).text="Specification"
             elem,sep,attr=route.partition("/@")
             node=locate(good,elem)
             if sep: node.set(attr,node.get(attr) or {"schemeID":"0088","listID":"STI","unitCode":"C62"}.get(attr,"1"))
+            elif number in (29,30):
+                node.text="20261231" if kind=="cii" else "2026-12-31"
+                if kind=="cii":node.set("format","102")
+            elif number==53:
+                # The accounting-currency total is separate from the invoice-currency total.
+                if kind=="cii":
+                    parent=locate(good,elem.rsplit("/",1)[0])
+                    second=copy.deepcopy(node);parent.insert(list(parent).index(node)+1,second)
+                else:
+                    parent=good.find(ubl.expand("cac:TaxTotal"))
+                    clone=ET.Element(parent.tag);second=copy.deepcopy(node);clone.append(second)
+                    good.insert(list(good).index(parent)+1,clone)
+                second.set("currencyID","USD");second.text="20.00"
+            elif number==61: node.text="DE89370400440532013000"
             elif number==17: node.text="Separate payment recipient"
             elif number in (27,28): node.text="100.00"
             elif number==51: node.text="1234567890"
@@ -135,6 +166,14 @@ def materialize(group, seed, schema, rules, source_hash):
             elif number==48:node.text="19"
             bad=copy.deepcopy(good);changed=locate(bad,elem)
             if sep: changed.attrib.pop(attr)
+            elif number in (29,30):changed.text="20261130" if kind=="cii" else "2026-11-30"
+            elif number==53:
+                for other in bad.iter(changed.tag):
+                    if other.get("currencyID")=="USD":other.set("currencyID","GBP")
+            elif number==61:
+                parent=locate(bad,elem.rsplit("/",1)[0])
+                for child in list(parent):
+                    if child.tag in ({cii.qualified("ram:IBANID"),cii.qualified("ram:ProprietaryID")} if kind=="cii" else {ubl.expand("cbc:ID")}):parent.remove(child)
             elif number in (27,28):changed.text="-1.00"
             elif number==51:changed.text="12345678901"
             elif number in (1,2,3,4,5,6,7,9,11,17,18,20,21,25,52,55,56):
@@ -159,12 +198,57 @@ def materialize(group, seed, schema, rules, source_hash):
         rows.append({"id":rid,"status":"pair_materialized_unverified","source_sha256":source_hash,**refs})
     return {"profile":group["folder"],"document_identifier":group["identity"],"rules":rows}
 
+def ubl_lists(kind, seed, rules, source_hash):
+    common = {1:"type",4:"currency",6:"period",7:"document",10:"scheme",13:"classification",14:"country",
+              16:"payment",17:"tax_category",19:"allowance",20:"charge",22:"exemption",23:"unit",24:"mime",25:"endpoint"}
+    line="cac:InvoiceLine/" if kind=="invoice" else "cac:CreditNoteLine/"
+    paths = {3:("cac:TaxTotal/cbc:TaxAmount","currencyID"),5:("cbc:TaxCurrencyCode",None),8:("cbc:Note",None),
+             11:("cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity/cbc:CompanyID","schemeID"),
+             15:(line+"cac:Item/cac:OriginCountry/cbc:IdentificationCode",None),
+             18:(line+"cac:Item/cac:ClassifiedTaxCategory/cbc:ID",None),
+             21:(line+"cac:Item/cac:StandardItemIdentification/cbc:ID","schemeID"),
+             26:("cac:Delivery/cac:DeliveryLocation/cbc:ID","schemeID")}
+    result=[]
+    for number in sorted(common.keys()|paths.keys()):
+        rule=f"BR-CL-{number:02d}"
+        if rule not in rules:continue
+        severity,expr=rules[rule]
+        lists=re.findall(r"contains\(\s*' ([^']+) '",expr,re.I)
+        if number==24: values=re.findall(r"@mimeCode\s*=\s*'([^']+)'",expr)
+        else:
+            if not lists: continue
+            values=lists[-1 if number==1 and kind=="creditnote" else 0].split()
+        doc=copy.deepcopy(seed)
+        if number in common:
+            node,attr=ubl.ubl.target(doc,kind,common[number])
+        else:
+            path,attr=paths[number]
+            node=ubl_node(doc,path)
+        if node is None:continue
+        old=node.get(attr) if attr else node.text
+        choices=(old, "381" if kind=="creditnote" else "380","EUR","DE","0088","C62","30","S","application/pdf","AAI")
+        valid=next((x for x in choices if x in values),values[0])
+        invalid=cii.lexical_negative(values,valid)
+        if number==8:
+            valid="#"+valid+"#Synthetic note"
+            invalid="#QQQ#Synthetic note" if "QQQ" not in values else "#0X0#Synthetic note"
+        refs={}
+        for label,value in (("positive",valid),("negative",invalid)):
+            if attr:node.set(attr,value)
+            else:node.text=value
+            data=ET.tostring(doc,encoding="utf-8",xml_declaration=True)
+            digest=cii.sha(data);file=out/(digest+".xml");file.write_bytes(data)
+            refs[label]={"path":str(file),"sha256":digest,"severity":severity if label=="negative" else None,
+                         "expected_stage":"rule-or-schema" if label=="negative" else "schematron"}
+        result.append({"id":rule,"status":"pair_materialized_unverified","source_sha256":source_hash,**refs})
+    return result
+
 def rule_table(source, overrides, *, compiled=False):
     found={}
     selector=cii.SVRL+"failed-assert" if compiled else cii.SCH+"assert"
     for item in ET.fromstring(source).iter(selector):
         identifier=item.get("id") or item.findtext(cii.XSL+"attribute[@name='id']") or ""
-        if not re.fullmatch(r"BR-\d\d",identifier):continue
+        if not re.fullmatch(r"BR-(?:CL-)?\d\d",identifier):continue
         flag=overrides.get(identifier) or item.get("flag") or item.findtext(cii.XSL+"attribute[@name='flag']")
         found[identifier]=("warning" if flag=="warning" else "information" if flag=="information" else "error",item.get("test",""))
     return found
@@ -182,7 +266,10 @@ def main():
                 raise ValueError("Peppol source hash mismatch")
         else:source,_=ubl.source_release("ubl",scenario["version"])
         group={"folder":scenario["folder"],"syntax":kind,"identity":scenario["id"]}
-        groups.append(materialize(group,seed,None,rule_table(source,scenario.get("overrides",{})),cii.sha(source)))
+        rule_map=rule_table(source,scenario.get("overrides",{}))
+        result=materialize(group,seed,None,rule_map,cii.sha(source))
+        result["rules"].extend(ubl_lists(kind,seed,rule_map,cii.sha(source)))
+        groups.append(result)
     cii_scenarios=[("en16931-cii","en16931-cii","urn:cen.eu:en16931:2017",{})]
     for item in json.loads((inventory/"xrechnung-all-scenarios-2026-08-31.json").read_text())["scenarios"]:
         if item["syntax"]=="cii":

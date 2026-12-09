@@ -2,6 +2,7 @@
 """Author complete CII code-list candidates from pinned release assets and local synthetic seeds."""
 import copy
 import hashlib
+import posixpath
 import json
 import re
 import zipfile
@@ -55,18 +56,29 @@ def guarded_path(path):
         while cursor < len(path) and path[cursor]=="[":
             end = path.find("]",cursor)
             if end<0: return None
-            guard = re.fullmatch(r"((?:"+QNAME+r"/)*(?:"+QNAME+r"|@[\w.-]+))\s*=\s*(['\"])([^'\"]*)\2",path[cursor+1:end])
-            if not guard: return None
-            target="/"+"/".join(names)+"/"+guard.group(1)
-            guards.append((target,guard.group(3)))
+            condition=path[cursor+1:end]
+            base="/"+"/".join(names)
+            guard=re.fullmatch(r"((?:"+QNAME+r"/)*(?:"+QNAME+r"|@[\w.-]+))\s*=\s*(['\"])([^'\"]*)\2",condition)
+            absent=re.fullmatch(r"not\s*\(\s*(@[\w.-]+)\s*\)",condition)
+            link=re.fullmatch(r"(@[\w.-]+)\s*=\s*((?:/|(?:\.\./)+)(?:"+QNAME+r"/)*"+QNAME+r")",condition)
+            if guard: guards.append((base+"/"+guard.group(1),guard.group(3)))
+            elif absent: guards.append((base+"/"+absent.group(1),None))
+            elif link: guards.append((base+"/"+link.group(1),("reference",posixpath.normpath(posixpath.join(base,link.group(2))))))
+            else:return None
             cursor=end+1
     return "/"+"/".join(names), guards
 
 def activate_guards(root, schema, guards):
     for target,value in guards:
+        if isinstance(value,tuple):
+            reference=schema.locate(root,value[1])
+            if not reference.text or reference.text=="1":reference.text="USD"
+            value=reference.text
         if "/@" in target:
             path,attr=target.rsplit("/@",1)
-            schema.locate(root,path).set(attr,value)
+            node=schema.locate(root,path)
+            if value is None:node.attrib.pop(attr,None)
+            else:node.set(attr,value)
         else:
             schema.locate(root,target).text=value
 
@@ -148,9 +160,9 @@ def lexical_negative(allowed, value):
             return candidate
     return "INVALID-CODE"
 
-def write_pair(profile, seed, schema, absolute, attribute, allowed, rule, severity, source_hash, cases, prepare=None):
-    if "GuidelineSpecifiedDocumentContextParameter" in absolute:
-        return
+def write_pair(profile, seed, schema, absolute, attribute, allowed, rule, severity, source_hash, cases, prepare=None,
+               dependent_path=None, duplicate=False):
+    selector="GuidelineSpecifiedDocumentContextParameter" in absolute
     root = copy.deepcopy(seed)
     try:
         node = schema.locate(root, absolute)
@@ -164,13 +176,20 @@ def write_pair(profile, seed, schema, absolute, attribute, allowed, rule, severi
     dest = BASE / profile / "codelist-static"
     dest.mkdir(parents=True, exist_ok=True)
     for outcome, value in (("success", positive), ("error", negative)):
+        if outcome=="error" and duplicate:
+            parent=schema.locate(root,absolute.rsplit("/",1)[0])
+            cloned=copy.deepcopy(node)
+            parent.insert(list(parent).index(node)+1,cloned)
+            node=cloned
+        if dependent_path:schema.locate(root,dependent_path).text=value
         if attribute: node.set(attribute, value)
         else: node.text = value
         data = ET.tostring(root, encoding="utf-8", xml_declaration=True)
         filename = rule + "-" + outcome + ".xml"
         (dest / filename).write_bytes(data)
         cases.append({"path":filename, "sha256":sha(data), "expectedRule":rule, "expectedRuleOutcome":outcome,
-                      "expectedSeverity":severity if outcome=="error" else None, "sourceRuleSha256":source_hash, "verified":False})
+                      "expectedSeverity":severity if outcome=="error" else None, "sourceRuleSha256":source_hash, "verified":False,
+                      "expectedStage":("profile" if selector else "rule-or-schema") if outcome=="error" else "schematron"})
 
 def save(profile, cases):
     path = BASE / profile / "codelist-static/manifest.json"
@@ -209,12 +228,15 @@ def ferd(profile):
             severity = assertion.get("flag") or assertion.findtext(XSL+"attribute[@name='flag']")
             before = len(cases)
             target = absolute if expr=="." else absolute+"/"+expr
-            if any(target==guard_path for guard_path,_ in guards): continue
+            guard_value=next((v for guard_path,v in guards if guard_path==target),None)
+            dependent=guard_value[1] if isinstance(guard_value,tuple) else None
+            duplicate=guard_value is not None and dependent is None
+            if duplicate and path.endswith("]"): continue
             active = copy.deepcopy(seed)
             try: activate_guards(active,schema,guards)
             except KeyError: continue
             write_pair(profile, active, schema, absolute, expr[1:] if expr != "." else None, allowed, rule,
-                       "warning" if severity=="warning" else "error", sha(xml), cases)
+                       "warning" if severity=="warning" else "error", sha(xml), cases, dependent_path=dependent, duplicate=duplicate)
             if len(cases)>before: used.add(rule)
     save(profile,cases)
     structural(profile, seed, schema, xml)
@@ -229,12 +251,11 @@ def structural(profile, seed, schema, xml):
         parsed = guarded_path(path)
         if not parsed: continue
         path, guards = parsed
-        if "GuidelineSpecifiedDocumentContextParameter" in path: continue
         for assertion in template.iter(SVRL+"failed-assert"):
             rule = assertion.get("id") or assertion.findtext(XSL+"attribute[@name='id']")
             if not rule or rule in used: continue
             test = assertion.get("test","").strip()
-            count = re.fullmatch(r"count\(((?:rsm|ram|udt|qdt):[\w.-]+)\)\s*(=|<=|>=)\s*1", test)
+            count = re.fullmatch(r"count\(("+QNAME+r"(?:\[[^\]]+\])?)\)\s*(=|<=|>=)\s*([12])", test)
             attribute = re.fullmatch(r"@([\w.-]+)", test)
             if not count and not attribute: continue
             good = copy.deepcopy(seed)
@@ -242,8 +263,13 @@ def structural(profile, seed, schema, xml):
                 activate_guards(good,schema,guards)
                 node, declaration, namespace = schema.locate(good, path, with_declaration=True)
                 if count:
-                    child_name, oper = count.groups()
-                    child_path = path + "/" + child_name
+                    child_selector, oper, bound_text = count.groups()
+                    bound=int(bound_text)
+                    selected=guarded_path(path+"/"+child_selector)
+                    if not selected:continue
+                    child_path,child_guards=selected
+                    activate_guards(good,schema,child_guards)
+                    child_name=child_path.rsplit("/",1)[-1]
                     child, child_decl, _ = schema.locate(good, child_path, with_declaration=True)
                     children = node.findall(child.tag)
                     for extra in children[1:]: node.remove(extra)
@@ -254,10 +280,11 @@ def structural(profile, seed, schema, xml):
                     if not duplicate and any(g==child_path or g.startswith(child_path+"/") for g,_ in guards):
                         if oper=="=": duplicate=True
                         else: continue
-                    schema_first = (max_occurs<=1) if duplicate else (min_occurs>=1)
+                    schema_first = (max_occurs<=bound) if duplicate else (min_occurs>=1)
                 else:
                     name = attribute.group(1)
-                    if any(g == path+"/@"+name for g,_ in guards): continue
+                    keep_qualifier=any(g == path+"/@"+name for g,_ in guards)
+                    if keep_qualifier and template.get("match","").endswith("]"): continue
                     _, body = schema.definition(declaration, namespace)
                     if body is None: continue
                     attr = next((a for a in body.iter(XS+"attribute") if a.get("name")==name),None)
@@ -269,9 +296,13 @@ def structural(profile, seed, schema, xml):
                 parent = schema.locate(bad, path)
                 if count:
                     child = parent.find(qualified(child_name))
-                    if duplicate: parent.insert(list(parent).index(child)+1, copy.deepcopy(child))
+                    if duplicate:
+                        for _ in range(bound):parent.insert(list(parent).index(child)+1,copy.deepcopy(child))
                     else: parent.remove(child)
                 else:
+                    if keep_qualifier:
+                        container=schema.locate(bad,path.rsplit("/",1)[0])
+                        changed=copy.deepcopy(parent);container.insert(list(container).index(parent)+1,changed);parent=changed
                     del parent.attrib[name]
             except KeyError:
                 continue
@@ -282,7 +313,8 @@ def structural(profile, seed, schema, xml):
                 (dest/filename).write_bytes(data)
                 cases.append({"path":filename,"sha256":sha(data),"expectedRule":rule,"expectedRuleOutcome":outcome,
                               "expectedSeverity":("warning" if severity=="warning" else "error") if outcome=="error" else None,
-                              "expectedStage":"xsd" if schema_first and outcome=="error" else "schematron",
+                              "expectedStage":("profile" if "GuidelineSpecifiedDocumentContextParameter" in path and count else
+                                               "xsd" if schema_first else "rule-or-schema") if outcome=="error" else "schematron",
                               "sourceRuleSha256":sha(xml),"verified":False})
             used.add(rule)
     (dest/"manifest.json").write_text(json.dumps({"profile":profile,"cases":cases},indent=2)+"\n")

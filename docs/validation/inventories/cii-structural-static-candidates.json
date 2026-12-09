@@ -1692,17 +1692,39 @@
         },
         {
           "id": "CII-DT-016",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "25431a8d4b8b55d9fbad45efd0a9eae9abc3f24959153a7946ae92855928ebad",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e.xml",
+            "sha256": "1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e37476a3fcf9de39423a043ba423072e05b2c1cbf4f843a46d0699ece98f697d.xml",
+            "sha256": "e37476a3fcf9de39423a043ba423072e05b2c1cbf4f843a46d0699ece98f697d",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-017",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "5c23e770b9d8a53fe27f6b48a1141f9f9cae1129633cdb5946b3e27c10733be9",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e.xml",
+            "sha256": "1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/018af8a6f16f8052a681e3402dbc706225aa8ead32d79da88e94c16484243b0a.xml",
+            "sha256": "018af8a6f16f8052a681e3402dbc706225aa8ead32d79da88e94c16484243b0a",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-018",
@@ -1713,17 +1735,39 @@
         },
         {
           "id": "CII-DT-019",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "adf4a10e9861b74b4e2d3a27af3bb7a89bf6a125067dc5999a1ff64ffc24c659",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e.xml",
+            "sha256": "1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/6082a8c5ce2880921301dd0a0aa94204a3b322ed911d66531e879e3337f20d5b.xml",
+            "sha256": "6082a8c5ce2880921301dd0a0aa94204a3b322ed911d66531e879e3337f20d5b",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-020",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "eb726a6f8f7e4954b06c95b915957b10e0496823ebe9e27e9cba80dbe8fc7bc9",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e.xml",
+            "sha256": "1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/353050c413f3783c6aaed740fcc46f5d62dff95420b4d4e8d12869be3adba1e5.xml",
+            "sha256": "353050c413f3783c6aaed740fcc46f5d62dff95420b4d4e8d12869be3adba1e5",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-021",
@@ -1741,10 +1785,21 @@
         },
         {
           "id": "CII-DT-023",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "ad9b79b39f781f11edde5609f0068a8697788f3141c3b2f8d857fb7d4fb46ae0",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e.xml",
+            "sha256": "1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/694ddf4926026ca9c6ce788c66e9edd264adf30c6f10617c4e17d88466265b62.xml",
+            "sha256": "694ddf4926026ca9c6ce788c66e9edd264adf30c6f10617c4e17d88466265b62",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-024",
@@ -1755,17 +1810,39 @@
         },
         {
           "id": "CII-DT-025",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "4e6d43551c65e3b9a052d0f8d2ce738f4624b08aa3d7536ab50dd905d7dd02b1",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e.xml",
+            "sha256": "1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bef9bfd60206459de6743c36b7016f5d4f3f4500ccf95b711f570c604c5185d3.xml",
+            "sha256": "bef9bfd60206459de6743c36b7016f5d4f3f4500ccf95b711f570c604c5185d3",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-026",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "0318854f01979393e3a2a528cd925aee1584f6e635d8b243e60571a0bc5aaa3f",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e.xml",
+            "sha256": "1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e338de7e21e76e7b3414b49e6abb45d4996fa7b9fa2655d1b3716ab9a7134f55.xml",
+            "sha256": "e338de7e21e76e7b3414b49e6abb45d4996fa7b9fa2655d1b3716ab9a7134f55",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-027",
@@ -1776,24 +1853,57 @@
         },
         {
           "id": "CII-DT-028",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "b6c6390b01cb391b6b19ea32cd5334f4cb6a6d0732428e6a3a14534dc57e82f1",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e.xml",
+            "sha256": "1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/401b323460cfb7434dab6dc802614ab4505b4b3f87c2b3310068b7673c59cda9.xml",
+            "sha256": "401b323460cfb7434dab6dc802614ab4505b4b3f87c2b3310068b7673c59cda9",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-029",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "e901dbd460f4a9147de669706088b708b8dd1c3bf0fccbe1dcfb0f9846cf8634",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e.xml",
+            "sha256": "1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/481f4fff0096bb359d6071bf41310c88078e2a34b774057d6f64b0b1731665ab.xml",
+            "sha256": "481f4fff0096bb359d6071bf41310c88078e2a34b774057d6f64b0b1731665ab",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-030",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "b7df4f50341e8e30e9b4ac8c0a6d1c3333a7bfe723095d35b7ce56d5092120b0",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e.xml",
+            "sha256": "1e17880560a68f43cc233495350c228f5c48dd0cb3860744ad3744b04b94b56e"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/c21b033631cec3ba54714e8327b5d9c81b0717d8f67d19fbf73e39e18d608448.xml",
+            "sha256": "c21b033631cec3ba54714e8327b5d9c81b0717d8f67d19fbf73e39e18d608448",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-031",
@@ -1846,24 +1956,57 @@
         },
         {
           "id": "CII-DT-038",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "2a42b27830fd843e21ff52e1880da12a313cd05484b9f8d281bf42f500ba1055",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4bb1adb6a8698b2846c482679298db98a4ef4c8d08e5f9b6389639a5041f7227.xml",
+            "sha256": "4bb1adb6a8698b2846c482679298db98a4ef4c8d08e5f9b6389639a5041f7227",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-039",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "0a7c9dbc00dbf333ee93b3101731f138f7dabf4984c1ccc9ca8846a35be14cc8",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/c7483c0d97de36c7ac0fe8df9fd44d32efac20974b0799cbea20b5f22cffa4d6.xml",
+            "sha256": "c7483c0d97de36c7ac0fe8df9fd44d32efac20974b0799cbea20b5f22cffa4d6",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-040",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "e8ab4a70fdfcf81bc5832110b09493307f8f040ea23987c970228119bfa7c162",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/0747ceba0a5eeb765ad8fcfa1959165e358d416ff9b9ce20f1f443c1b54659fa.xml",
+            "sha256": "0747ceba0a5eeb765ad8fcfa1959165e358d416ff9b9ce20f1f443c1b54659fa",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-041",
@@ -1874,24 +2017,57 @@
         },
         {
           "id": "CII-DT-042",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "3c04883630cd48bdcc588cd3e9b97bcb321b6f96d62029c3e6ff5b80f6a9bbc5",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/5b412193dadb297333ac3d1f1d68197b4ca6e6d698198adc38957323d58bb6a5.xml",
+            "sha256": "5b412193dadb297333ac3d1f1d68197b4ca6e6d698198adc38957323d58bb6a5",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-043",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "f63395ff56b62450a7cff878329f14fe3d49ab66abc2f766851dc368b9afff99",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/83a8ddb0e70bc4443de28ab44bbdfd459d626b47b2a6781dafb2f70b6d84a71a.xml",
+            "sha256": "83a8ddb0e70bc4443de28ab44bbdfd459d626b47b2a6781dafb2f70b6d84a71a",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-044",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "2765d02e33a194ae13f0dd75bb78afa45d1ff0ee1d32ae94db552eb6bd5dfedc",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/18fe9decb665bed74f4e7cf7e2b99ed2b088654eec18c0bd5bcaaf4ae7ac8670.xml",
+            "sha256": "18fe9decb665bed74f4e7cf7e2b99ed2b088654eec18c0bd5bcaaf4ae7ac8670",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-045",
@@ -1923,24 +2099,57 @@
         },
         {
           "id": "CII-DT-049",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "59437c4c43de8328b0e73f12edd6e34c503956676844ff666d6d5877f7803540",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/a5e4a66cf7bdda847912205919b7e9e28fdff9770f5400ff486233be647aab75.xml",
+            "sha256": "a5e4a66cf7bdda847912205919b7e9e28fdff9770f5400ff486233be647aab75",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-050",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "13ca3e2e8d4dca6510a7add91cea56ec2dcf69bb7c13d99cee64939981f54b2c",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/30d18b2e927c16bfe72c1a1d0bfbfe3cb44f00f03ec768dfe8618d4d3274333c.xml",
+            "sha256": "30d18b2e927c16bfe72c1a1d0bfbfe3cb44f00f03ec768dfe8618d4d3274333c",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-051",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "676cc0ebb2a339fd2efd677c850192035d689f97815ef6d711086548e4cc1d9a",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7b132aac8998c6f4e8af5036b3223df3ad058e0ed7f140b24ae07fa5ce623a85.xml",
+            "sha256": "7b132aac8998c6f4e8af5036b3223df3ad058e0ed7f140b24ae07fa5ce623a85",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-052",
@@ -1951,10 +2160,21 @@
         },
         {
           "id": "CII-DT-053",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "f53821eb4a72ae3978b9417bca15587be90467249785088f802432669af1fb6c",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/5f459ec4588b7f78af22c37aa646f5739add5f262e8c99272bb9c2fb06b6c2ff.xml",
+            "sha256": "5f459ec4588b7f78af22c37aa646f5739add5f262e8c99272bb9c2fb06b6c2ff",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-054",
@@ -1965,24 +2185,57 @@
         },
         {
           "id": "CII-DT-055",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "65a79af6b00ee16607a8aa71bc5aa8afc28c1f006313774778d4df882e2a88b6",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4b47cbae5b352a0e883e71e6437f7343ed72f115abaaebc2b1ca093528ba3511.xml",
+            "sha256": "4b47cbae5b352a0e883e71e6437f7343ed72f115abaaebc2b1ca093528ba3511",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-056",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "884ee536101df328b5d7b8cb808e615eba7ef193158f1c436c9d57ecc36ae5dd",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/fb6621b8fbd23c81d4fc903cf8de52a6c55cf6fa67c088e9e4ec055d8ffb6a10.xml",
+            "sha256": "fb6621b8fbd23c81d4fc903cf8de52a6c55cf6fa67c088e9e4ec055d8ffb6a10",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-057",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "adb8151087999c92bb1da4cee2aab353945f5d52a2ed80c08e6f8657a5ec18aa",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/a02755be47db5f10206e7d171cc7e408bbefc7d80545454c06b5e4db724c049f.xml",
+            "sha256": "a02755be47db5f10206e7d171cc7e408bbefc7d80545454c06b5e4db724c049f",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-058",
@@ -2000,59 +2253,147 @@
         },
         {
           "id": "CII-DT-060",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "d278af91e1907a503941dab454cd30510b555eeeb3baa583816fea054f6dea9c",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/dec0f6f0fd722fd886bbd07045262445c344299d827b2dd00fc8b736a5014764.xml",
+            "sha256": "dec0f6f0fd722fd886bbd07045262445c344299d827b2dd00fc8b736a5014764",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-061",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "1770f464ea4db12293e7655622a3c16c6ec2c23840eb97a028d6b5d3320f2134",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1ee940dc0d8ff04c3bb709d06f7ba5229f4ac9404ce73a34b613650e2041a62a.xml",
+            "sha256": "1ee940dc0d8ff04c3bb709d06f7ba5229f4ac9404ce73a34b613650e2041a62a",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-062",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "d3fbd449089876eb14e42302b578fd1589c224ff4c60215b9afffa33cc4c8c84",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/fd4a949114a231ee737378ff09b421f77295aa192b67c9db89b60dffc563c619.xml",
+            "sha256": "fd4a949114a231ee737378ff09b421f77295aa192b67c9db89b60dffc563c619",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-063",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "ffb5c2a9790a7bbde1f62a573d3d0be284462e88c150f9e46f78a1770c68e8ab",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bf24b808c2cd409e414fc236bee7baa022f83624a7c3cf06e239feb3f98850fd.xml",
+            "sha256": "bf24b808c2cd409e414fc236bee7baa022f83624a7c3cf06e239feb3f98850fd",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-064",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "cf5296faaaba8243dff4123185157fdc5a69d1e2181ed536d97499e07e269c76",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e880dd8945a72cd02c397ed0bdd925d7ec0314fc8f149f904b6fdcc9872f1f3a.xml",
+            "sha256": "e880dd8945a72cd02c397ed0bdd925d7ec0314fc8f149f904b6fdcc9872f1f3a",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-065",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "01167ac850be340a01742861cc24298d952c8d0cd79d1ebc586f01c3b23ece3b",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/d8b3890aeec9b8e81c5e8f4bb11cdcb60fa21b15386f621e24e5c90970e2f4c3.xml",
+            "sha256": "d8b3890aeec9b8e81c5e8f4bb11cdcb60fa21b15386f621e24e5c90970e2f4c3",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-066",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "a002c220d186d3f4339e4c7e9d608139a73d11bb5965ffc15baa2030d544ad28",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/66fe6418686779680772a3f5642cb3d9c180740cf8d2c337efa7e72fa4c62f41.xml",
+            "sha256": "66fe6418686779680772a3f5642cb3d9c180740cf8d2c337efa7e72fa4c62f41",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-067",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "8355c28581d39d0e229e01bebadae442f2d4a901e773a924df76849253abc994",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/878f498b6ce27ca4d78b3f046e5278a2d82eee156b1a3acbce58b7e53cba6bf6.xml",
+            "sha256": "878f498b6ce27ca4d78b3f046e5278a2d82eee156b1a3acbce58b7e53cba6bf6",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-068",
@@ -26545,17 +26886,39 @@
         },
         {
           "id": "CII-DT-016",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "25431a8d4b8b55d9fbad45efd0a9eae9abc3f24959153a7946ae92855928ebad",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b.xml",
+            "sha256": "75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/3bbb6ca67179a953a1b2c860e18fe67723c12bc486fdfb59caf62406cd29c048.xml",
+            "sha256": "3bbb6ca67179a953a1b2c860e18fe67723c12bc486fdfb59caf62406cd29c048",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-017",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "5c23e770b9d8a53fe27f6b48a1141f9f9cae1129633cdb5946b3e27c10733be9",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b.xml",
+            "sha256": "75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/45ca6e611f4db7596de19ab34a047318a20398ed046797c2487c98e4e472e361.xml",
+            "sha256": "45ca6e611f4db7596de19ab34a047318a20398ed046797c2487c98e4e472e361",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-018",
@@ -26566,17 +26929,39 @@
         },
         {
           "id": "CII-DT-019",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "adf4a10e9861b74b4e2d3a27af3bb7a89bf6a125067dc5999a1ff64ffc24c659",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b.xml",
+            "sha256": "75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/ac0aebbea6eb7b550e5da8f9bf94c58148ade8418f6423cabb4c9aa58e68710a.xml",
+            "sha256": "ac0aebbea6eb7b550e5da8f9bf94c58148ade8418f6423cabb4c9aa58e68710a",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-020",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "eb726a6f8f7e4954b06c95b915957b10e0496823ebe9e27e9cba80dbe8fc7bc9",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b.xml",
+            "sha256": "75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/0bf2e261309982a6ffe0200542b6a5208766f4e1bcea9e31c35b964d15a32812.xml",
+            "sha256": "0bf2e261309982a6ffe0200542b6a5208766f4e1bcea9e31c35b964d15a32812",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-021",
@@ -26594,10 +26979,21 @@
         },
         {
           "id": "CII-DT-023",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "ad9b79b39f781f11edde5609f0068a8697788f3141c3b2f8d857fb7d4fb46ae0",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b.xml",
+            "sha256": "75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/c355fe784e873ce98273c9ef8dd94c626853c2c1757858038f1085b139070e56.xml",
+            "sha256": "c355fe784e873ce98273c9ef8dd94c626853c2c1757858038f1085b139070e56",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-024",
@@ -26608,17 +27004,39 @@
         },
         {
           "id": "CII-DT-025",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "4e6d43551c65e3b9a052d0f8d2ce738f4624b08aa3d7536ab50dd905d7dd02b1",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b.xml",
+            "sha256": "75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/3a5e6548667a5dd0dbcfc17f22029e73eafb66a7764638243d46b2fbfb832c68.xml",
+            "sha256": "3a5e6548667a5dd0dbcfc17f22029e73eafb66a7764638243d46b2fbfb832c68",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-026",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "0318854f01979393e3a2a528cd925aee1584f6e635d8b243e60571a0bc5aaa3f",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b.xml",
+            "sha256": "75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7b0f620775f0c8a3c9a93023ed73e8ebf494203a08307826930a7590d2d86d7c.xml",
+            "sha256": "7b0f620775f0c8a3c9a93023ed73e8ebf494203a08307826930a7590d2d86d7c",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-027",
@@ -26629,24 +27047,57 @@
         },
         {
           "id": "CII-DT-028",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "b6c6390b01cb391b6b19ea32cd5334f4cb6a6d0732428e6a3a14534dc57e82f1",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b.xml",
+            "sha256": "75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/684b2a2f8b24ba2baf3abc6362396cc7f561cf37cc4a9b8e722f514e2f2d7674.xml",
+            "sha256": "684b2a2f8b24ba2baf3abc6362396cc7f561cf37cc4a9b8e722f514e2f2d7674",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-029",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "e901dbd460f4a9147de669706088b708b8dd1c3bf0fccbe1dcfb0f9846cf8634",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b.xml",
+            "sha256": "75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/03003d09c38d2984ff7e471de229ce81e0c411f52881edf06606deb9a902a92f.xml",
+            "sha256": "03003d09c38d2984ff7e471de229ce81e0c411f52881edf06606deb9a902a92f",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-030",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "b7df4f50341e8e30e9b4ac8c0a6d1c3333a7bfe723095d35b7ce56d5092120b0",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b.xml",
+            "sha256": "75741f13c29c68d2d89796caf663ed234c11c6beb51477ef6f23f8959d92d50b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/cd0b66b0181fd5a1548e45caec156645dada0a51a4ee940d4120308b8d533906.xml",
+            "sha256": "cd0b66b0181fd5a1548e45caec156645dada0a51a4ee940d4120308b8d533906",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-031",
@@ -26699,24 +27150,57 @@
         },
         {
           "id": "CII-DT-038",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "2a42b27830fd843e21ff52e1880da12a313cd05484b9f8d281bf42f500ba1055",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4f3851b45ced146a95d9947da40b581e60e1c7bd3511f6bd176ddf34a2baf91f.xml",
+            "sha256": "4f3851b45ced146a95d9947da40b581e60e1c7bd3511f6bd176ddf34a2baf91f",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-039",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "0a7c9dbc00dbf333ee93b3101731f138f7dabf4984c1ccc9ca8846a35be14cc8",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/68fc8efd32c71b435c55cecbb9052881b9cb153e9e8af0e138d619acc9b0ff36.xml",
+            "sha256": "68fc8efd32c71b435c55cecbb9052881b9cb153e9e8af0e138d619acc9b0ff36",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-040",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "e8ab4a70fdfcf81bc5832110b09493307f8f040ea23987c970228119bfa7c162",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/c734927167ba235f3c4b740c3425aabd04f11757ad73bab366afd826c38e7f99.xml",
+            "sha256": "c734927167ba235f3c4b740c3425aabd04f11757ad73bab366afd826c38e7f99",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-041",
@@ -26727,24 +27211,57 @@
         },
         {
           "id": "CII-DT-042",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "3c04883630cd48bdcc588cd3e9b97bcb321b6f96d62029c3e6ff5b80f6a9bbc5",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/49a42158e267abe43ccac82b4ff93ddd77ff358686bdbf5cbdd1206d3029c6b5.xml",
+            "sha256": "49a42158e267abe43ccac82b4ff93ddd77ff358686bdbf5cbdd1206d3029c6b5",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-043",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "f63395ff56b62450a7cff878329f14fe3d49ab66abc2f766851dc368b9afff99",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/a597d193b343b56fe38be56166228cc681b1648749f0011746564871521b35ac.xml",
+            "sha256": "a597d193b343b56fe38be56166228cc681b1648749f0011746564871521b35ac",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-044",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "2765d02e33a194ae13f0dd75bb78afa45d1ff0ee1d32ae94db552eb6bd5dfedc",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/adb1a5e02fad44667fb64069b5e79c6620a62c09f96462f11d7bc15a3deda265.xml",
+            "sha256": "adb1a5e02fad44667fb64069b5e79c6620a62c09f96462f11d7bc15a3deda265",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-045",
@@ -26776,24 +27293,57 @@
         },
         {
           "id": "CII-DT-049",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "59437c4c43de8328b0e73f12edd6e34c503956676844ff666d6d5877f7803540",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bf254fe234d6bdfe0d4cca0aca98fad65cc63202493d90b062c74dc0b4e8c998.xml",
+            "sha256": "bf254fe234d6bdfe0d4cca0aca98fad65cc63202493d90b062c74dc0b4e8c998",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-050",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "13ca3e2e8d4dca6510a7add91cea56ec2dcf69bb7c13d99cee64939981f54b2c",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/5786a7d6fdc3b9cf4bdefe1c5899c8f985937a97001558f0eb54dee32990bb21.xml",
+            "sha256": "5786a7d6fdc3b9cf4bdefe1c5899c8f985937a97001558f0eb54dee32990bb21",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-051",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "676cc0ebb2a339fd2efd677c850192035d689f97815ef6d711086548e4cc1d9a",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/70aa288abe22027ea986f032cc2124d3c3bae99728ea05d3f8f50ac525078bff.xml",
+            "sha256": "70aa288abe22027ea986f032cc2124d3c3bae99728ea05d3f8f50ac525078bff",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-052",
@@ -26804,10 +27354,21 @@
         },
         {
           "id": "CII-DT-053",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "f53821eb4a72ae3978b9417bca15587be90467249785088f802432669af1fb6c",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f3fb95a274699c5dd197c988b9b6ce95e2f200bec0812d43efaab4d3173c511f.xml",
+            "sha256": "f3fb95a274699c5dd197c988b9b6ce95e2f200bec0812d43efaab4d3173c511f",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-054",
@@ -26818,24 +27379,57 @@
         },
         {
           "id": "CII-DT-055",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "65a79af6b00ee16607a8aa71bc5aa8afc28c1f006313774778d4df882e2a88b6",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/91483bb058aba1b42a7655f9937f6c8819a26f43e3ca2eca3c8f4d213732366f.xml",
+            "sha256": "91483bb058aba1b42a7655f9937f6c8819a26f43e3ca2eca3c8f4d213732366f",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-056",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "884ee536101df328b5d7b8cb808e615eba7ef193158f1c436c9d57ecc36ae5dd",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/961d7c15e18de3322ee47f116ff17d87d99530c3695b11e6bc3b1fdad59be0f5.xml",
+            "sha256": "961d7c15e18de3322ee47f116ff17d87d99530c3695b11e6bc3b1fdad59be0f5",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-057",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "adb8151087999c92bb1da4cee2aab353945f5d52a2ed80c08e6f8657a5ec18aa",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/01c511804abf70ec967fb2bc612c8e79ee1e4f74a41005a8f11f55283ce0e72b.xml",
+            "sha256": "01c511804abf70ec967fb2bc612c8e79ee1e4f74a41005a8f11f55283ce0e72b",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-058",
@@ -26853,59 +27447,147 @@
         },
         {
           "id": "CII-DT-060",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "d278af91e1907a503941dab454cd30510b555eeeb3baa583816fea054f6dea9c",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/65e16404e07d46b6f1ec888cb976c268aecb852b1115c6a42d3284a1079cd9a2.xml",
+            "sha256": "65e16404e07d46b6f1ec888cb976c268aecb852b1115c6a42d3284a1079cd9a2",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-061",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "1770f464ea4db12293e7655622a3c16c6ec2c23840eb97a028d6b5d3320f2134",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/ece9be970110a8ca482db1d565d414117595cb80f59afb6f4a18f81137025a96.xml",
+            "sha256": "ece9be970110a8ca482db1d565d414117595cb80f59afb6f4a18f81137025a96",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-062",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "d3fbd449089876eb14e42302b578fd1589c224ff4c60215b9afffa33cc4c8c84",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/43582f579c7629d1fb2e6517924650a13396511ca833751072f8343ed002db35.xml",
+            "sha256": "43582f579c7629d1fb2e6517924650a13396511ca833751072f8343ed002db35",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-063",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "ffb5c2a9790a7bbde1f62a573d3d0be284462e88c150f9e46f78a1770c68e8ab",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/ab7949bafc112f0af06acdd964affa88413f9d2716afcc8842131cfc9bcd383c.xml",
+            "sha256": "ab7949bafc112f0af06acdd964affa88413f9d2716afcc8842131cfc9bcd383c",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-064",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "cf5296faaaba8243dff4123185157fdc5a69d1e2181ed536d97499e07e269c76",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/77571c0211630c82f77438c5fe9ce0ccd8a1a3206179dbf7a8af714f7a704662.xml",
+            "sha256": "77571c0211630c82f77438c5fe9ce0ccd8a1a3206179dbf7a8af714f7a704662",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-065",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "01167ac850be340a01742861cc24298d952c8d0cd79d1ebc586f01c3b23ece3b",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/3fddcb2dc40f6def50752a3f81577ec42d52de29b4a2bdfa083b70bdf5f47cfa.xml",
+            "sha256": "3fddcb2dc40f6def50752a3f81577ec42d52de29b4a2bdfa083b70bdf5f47cfa",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-066",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "a002c220d186d3f4339e4c7e9d608139a73d11bb5965ffc15baa2030d544ad28",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/57837c75452072aa3aae0e67f8f3316b9605cb3ebb817440fbe81df1a6aad15e.xml",
+            "sha256": "57837c75452072aa3aae0e67f8f3316b9605cb3ebb817440fbe81df1a6aad15e",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-067",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "8355c28581d39d0e229e01bebadae442f2d4a901e773a924df76849253abc994",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4d40b6a69d359589c126f8869a60eb8b66efe98bfd706c8783495f0e2aafb9be.xml",
+            "sha256": "4d40b6a69d359589c126f8869a60eb8b66efe98bfd706c8783495f0e2aafb9be",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-068",
@@ -36986,17 +37668,39 @@
         },
         {
           "id": "CII-DT-016",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "25431a8d4b8b55d9fbad45efd0a9eae9abc3f24959153a7946ae92855928ebad",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621.xml",
+            "sha256": "8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f16af98d90c0ffb5000a8fa6a7d0e8d379bf7f55608e17461f4eb634397f6ca6.xml",
+            "sha256": "f16af98d90c0ffb5000a8fa6a7d0e8d379bf7f55608e17461f4eb634397f6ca6",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-017",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "5c23e770b9d8a53fe27f6b48a1141f9f9cae1129633cdb5946b3e27c10733be9",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621.xml",
+            "sha256": "8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/d2401ca13e88de9a6e1b7ba2d7802834a381d29c942bd6236f4a93c47924cf9c.xml",
+            "sha256": "d2401ca13e88de9a6e1b7ba2d7802834a381d29c942bd6236f4a93c47924cf9c",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-018",
@@ -37007,17 +37711,39 @@
         },
         {
           "id": "CII-DT-019",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "adf4a10e9861b74b4e2d3a27af3bb7a89bf6a125067dc5999a1ff64ffc24c659",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621.xml",
+            "sha256": "8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/40f83ca0aa8d26569f6a0ba18eb82dab4f73d90779b0fa9678aa3877a36dc34d.xml",
+            "sha256": "40f83ca0aa8d26569f6a0ba18eb82dab4f73d90779b0fa9678aa3877a36dc34d",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-020",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "eb726a6f8f7e4954b06c95b915957b10e0496823ebe9e27e9cba80dbe8fc7bc9",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621.xml",
+            "sha256": "8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/dff6b546db5c453c3d7773e691e27c8809bc2b70829155345b5ecc6dc84baaf1.xml",
+            "sha256": "dff6b546db5c453c3d7773e691e27c8809bc2b70829155345b5ecc6dc84baaf1",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-021",
@@ -37035,10 +37761,21 @@
         },
         {
           "id": "CII-DT-023",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "ad9b79b39f781f11edde5609f0068a8697788f3141c3b2f8d857fb7d4fb46ae0",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621.xml",
+            "sha256": "8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/da1a8983c5651c4f33b1892a6ff7c16dab6333adecd4de3a400ac900719e9206.xml",
+            "sha256": "da1a8983c5651c4f33b1892a6ff7c16dab6333adecd4de3a400ac900719e9206",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-024",
@@ -37049,17 +37786,39 @@
         },
         {
           "id": "CII-DT-025",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "4e6d43551c65e3b9a052d0f8d2ce738f4624b08aa3d7536ab50dd905d7dd02b1",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621.xml",
+            "sha256": "8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/495fb889aa96db105ff4749aaa2e7cadbdf171f9198e9b63766deba367660e9d.xml",
+            "sha256": "495fb889aa96db105ff4749aaa2e7cadbdf171f9198e9b63766deba367660e9d",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-026",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "0318854f01979393e3a2a528cd925aee1584f6e635d8b243e60571a0bc5aaa3f",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621.xml",
+            "sha256": "8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e9bc37a611d1cddc76121e5400a07dcc8268f2e6af463f0829e428d0cb3da8c9.xml",
+            "sha256": "e9bc37a611d1cddc76121e5400a07dcc8268f2e6af463f0829e428d0cb3da8c9",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-027",
@@ -37070,24 +37829,57 @@
         },
         {
           "id": "CII-DT-028",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "b6c6390b01cb391b6b19ea32cd5334f4cb6a6d0732428e6a3a14534dc57e82f1",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621.xml",
+            "sha256": "8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/28dcf740113e2f749f7c63765f9b6ee2e163d11bd415705764cdd697b25f4018.xml",
+            "sha256": "28dcf740113e2f749f7c63765f9b6ee2e163d11bd415705764cdd697b25f4018",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-029",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "e901dbd460f4a9147de669706088b708b8dd1c3bf0fccbe1dcfb0f9846cf8634",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621.xml",
+            "sha256": "8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b03004dd60e4b3c91869cb3a0899a3c7b33e0a30551b6f71ba67da41758a540d.xml",
+            "sha256": "b03004dd60e4b3c91869cb3a0899a3c7b33e0a30551b6f71ba67da41758a540d",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-030",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "b7df4f50341e8e30e9b4ac8c0a6d1c3333a7bfe723095d35b7ce56d5092120b0",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621.xml",
+            "sha256": "8f60fe58df9bb3ebcb349567546fc4d6c81baf797770807436cf83ca46a15621"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f718c2eb09337e78d03c515be7c77ab1449f13e51635d77c5062d7c50e85db83.xml",
+            "sha256": "f718c2eb09337e78d03c515be7c77ab1449f13e51635d77c5062d7c50e85db83",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-031",
@@ -37140,24 +37932,57 @@
         },
         {
           "id": "CII-DT-038",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "2a42b27830fd843e21ff52e1880da12a313cd05484b9f8d281bf42f500ba1055",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b000dc8baefa665ecc555bcb572a5e552646cd063e4011b89d63a23a5c09e851.xml",
+            "sha256": "b000dc8baefa665ecc555bcb572a5e552646cd063e4011b89d63a23a5c09e851",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-039",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "0a7c9dbc00dbf333ee93b3101731f138f7dabf4984c1ccc9ca8846a35be14cc8",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/190d7c97d85c181e8ba2c2970e4e9ab0d62d8f8a875c6f8dd2928c2351e3d511.xml",
+            "sha256": "190d7c97d85c181e8ba2c2970e4e9ab0d62d8f8a875c6f8dd2928c2351e3d511",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-040",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "e8ab4a70fdfcf81bc5832110b09493307f8f040ea23987c970228119bfa7c162",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/624b66666bc4f25790801ee23fd38327c1e487300954d6ae4ea27a2bf913f6bc.xml",
+            "sha256": "624b66666bc4f25790801ee23fd38327c1e487300954d6ae4ea27a2bf913f6bc",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-041",
@@ -37168,24 +37993,57 @@
         },
         {
           "id": "CII-DT-042",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "3c04883630cd48bdcc588cd3e9b97bcb321b6f96d62029c3e6ff5b80f6a9bbc5",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4a7559ef67450762fb34ce16550a5039cd0cd6619edf5e2b67cfa0f5e11ec6c2.xml",
+            "sha256": "4a7559ef67450762fb34ce16550a5039cd0cd6619edf5e2b67cfa0f5e11ec6c2",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-043",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "f63395ff56b62450a7cff878329f14fe3d49ab66abc2f766851dc368b9afff99",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/d2763a1b364589e5fd19169e48ef135374ff259e630f6d660916305fe4dfbbeb.xml",
+            "sha256": "d2763a1b364589e5fd19169e48ef135374ff259e630f6d660916305fe4dfbbeb",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-044",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "2765d02e33a194ae13f0dd75bb78afa45d1ff0ee1d32ae94db552eb6bd5dfedc",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/442ee3b1eff4de4129d6d59989488e60873c450875d9502324bc1056c3814128.xml",
+            "sha256": "442ee3b1eff4de4129d6d59989488e60873c450875d9502324bc1056c3814128",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-045",
@@ -37217,24 +38075,57 @@
         },
         {
           "id": "CII-DT-049",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "59437c4c43de8328b0e73f12edd6e34c503956676844ff666d6d5877f7803540",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/0f4c2c4de063e49b2c63a64c5b47647c63337d232b652dcf53e1020db86dba26.xml",
+            "sha256": "0f4c2c4de063e49b2c63a64c5b47647c63337d232b652dcf53e1020db86dba26",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-050",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "13ca3e2e8d4dca6510a7add91cea56ec2dcf69bb7c13d99cee64939981f54b2c",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/aea05d0b1bc9f95ff0ca04778ea79a47d8466d30c113b180926d678fbe620a57.xml",
+            "sha256": "aea05d0b1bc9f95ff0ca04778ea79a47d8466d30c113b180926d678fbe620a57",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-051",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "676cc0ebb2a339fd2efd677c850192035d689f97815ef6d711086548e4cc1d9a",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/a718fd9fe3aec0aabe51c8d21c1ff6365208ead8589bdd3cdc8587a7f10ff85a.xml",
+            "sha256": "a718fd9fe3aec0aabe51c8d21c1ff6365208ead8589bdd3cdc8587a7f10ff85a",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-052",
@@ -37245,10 +38136,21 @@
         },
         {
           "id": "CII-DT-053",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "f53821eb4a72ae3978b9417bca15587be90467249785088f802432669af1fb6c",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8fcf29218bf8c66a6c095f8f2723b6bc9323c2c962fa1af4b26b8a2091c58f2a.xml",
+            "sha256": "8fcf29218bf8c66a6c095f8f2723b6bc9323c2c962fa1af4b26b8a2091c58f2a",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-054",
@@ -37259,24 +38161,57 @@
         },
         {
           "id": "CII-DT-055",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "65a79af6b00ee16607a8aa71bc5aa8afc28c1f006313774778d4df882e2a88b6",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/fe6fd6bd7506d7ca8e6fff60acf4085de70d58e0d0397fd0c1aa75094e8e1c17.xml",
+            "sha256": "fe6fd6bd7506d7ca8e6fff60acf4085de70d58e0d0397fd0c1aa75094e8e1c17",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-056",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "884ee536101df328b5d7b8cb808e615eba7ef193158f1c436c9d57ecc36ae5dd",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/3b71fa44f6b7918b6cf73a2518aaf17bc5c90e34af07d4a5b55cc1011180daa3.xml",
+            "sha256": "3b71fa44f6b7918b6cf73a2518aaf17bc5c90e34af07d4a5b55cc1011180daa3",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-057",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "adb8151087999c92bb1da4cee2aab353945f5d52a2ed80c08e6f8657a5ec18aa",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/2e75bf395bed52a8e513bd4db0634b9e5b431ad8aeda22b2533a946324ff9059.xml",
+            "sha256": "2e75bf395bed52a8e513bd4db0634b9e5b431ad8aeda22b2533a946324ff9059",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-058",
@@ -37294,59 +38229,147 @@
         },
         {
           "id": "CII-DT-060",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "d278af91e1907a503941dab454cd30510b555eeeb3baa583816fea054f6dea9c",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/933275c2345904c41ee0e73123fc61d84aa498d0bdb63cd9c00c194dfc5add42.xml",
+            "sha256": "933275c2345904c41ee0e73123fc61d84aa498d0bdb63cd9c00c194dfc5add42",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-061",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "1770f464ea4db12293e7655622a3c16c6ec2c23840eb97a028d6b5d3320f2134",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/a02508b2277491f34c7313c2ce96e579a7d1c37b1c22df655412901bda8ac0de.xml",
+            "sha256": "a02508b2277491f34c7313c2ce96e579a7d1c37b1c22df655412901bda8ac0de",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-062",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "d3fbd449089876eb14e42302b578fd1589c224ff4c60215b9afffa33cc4c8c84",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/75dd56ec59352c4ce82b7f030a1c32bf1d8442adbcedeb8a308396f7031e5127.xml",
+            "sha256": "75dd56ec59352c4ce82b7f030a1c32bf1d8442adbcedeb8a308396f7031e5127",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-063",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "ffb5c2a9790a7bbde1f62a573d3d0be284462e88c150f9e46f78a1770c68e8ab",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/32c284c870645ebc1a4fc7a3ba492c4983f6d11d51522af10c9583b80c87bdf9.xml",
+            "sha256": "32c284c870645ebc1a4fc7a3ba492c4983f6d11d51522af10c9583b80c87bdf9",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-064",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "cf5296faaaba8243dff4123185157fdc5a69d1e2181ed536d97499e07e269c76",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/0f2fe6f8ee77246d9bfac085d2ef891f47ab8f2582b7df186e37ca1e5ad4c99f.xml",
+            "sha256": "0f2fe6f8ee77246d9bfac085d2ef891f47ab8f2582b7df186e37ca1e5ad4c99f",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-065",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "01167ac850be340a01742861cc24298d952c8d0cd79d1ebc586f01c3b23ece3b",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f8baf012a70bfb1c2085c93ec20cf8e7ecb1663c440a2ce8f514ff38e183d5fd.xml",
+            "sha256": "f8baf012a70bfb1c2085c93ec20cf8e7ecb1663c440a2ce8f514ff38e183d5fd",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-066",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "a002c220d186d3f4339e4c7e9d608139a73d11bb5965ffc15baa2030d544ad28",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/185b0ab9f3c977c07897fd12a2dc6225f33f8596a69c7db0cad39da8e3b0a93b.xml",
+            "sha256": "185b0ab9f3c977c07897fd12a2dc6225f33f8596a69c7db0cad39da8e3b0a93b",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-067",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "8355c28581d39d0e229e01bebadae442f2d4a901e773a924df76849253abc994",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/65adbdc2a05903ecf7601818de4d271fcf5e45a0ae7cf1966e3f24b0d5dc5e57.xml",
+            "sha256": "65adbdc2a05903ecf7601818de4d271fcf5e45a0ae7cf1966e3f24b0d5dc5e57",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-068",
@@ -47427,17 +48450,39 @@
         },
         {
           "id": "CII-DT-016",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "25431a8d4b8b55d9fbad45efd0a9eae9abc3f24959153a7946ae92855928ebad",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b.xml",
+            "sha256": "1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/294c683b61804b7dfa1aad98440c405c9d4ea281e9055ac4dd9c58e69b8846e3.xml",
+            "sha256": "294c683b61804b7dfa1aad98440c405c9d4ea281e9055ac4dd9c58e69b8846e3",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-017",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "5c23e770b9d8a53fe27f6b48a1141f9f9cae1129633cdb5946b3e27c10733be9",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b.xml",
+            "sha256": "1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4ecd93b502b7c01687b82b29c1370d5145b5b98ae03c68c2efc34e3a4fdaef8f.xml",
+            "sha256": "4ecd93b502b7c01687b82b29c1370d5145b5b98ae03c68c2efc34e3a4fdaef8f",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-018",
@@ -47448,17 +48493,39 @@
         },
         {
           "id": "CII-DT-019",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "adf4a10e9861b74b4e2d3a27af3bb7a89bf6a125067dc5999a1ff64ffc24c659",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b.xml",
+            "sha256": "1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b25e2390d0284924c8f7b7efd19ca9b3192b0cc14c26349e5429976242a85a88.xml",
+            "sha256": "b25e2390d0284924c8f7b7efd19ca9b3192b0cc14c26349e5429976242a85a88",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-020",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "eb726a6f8f7e4954b06c95b915957b10e0496823ebe9e27e9cba80dbe8fc7bc9",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b.xml",
+            "sha256": "1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7cfe1413d131d1951f604d29b83d9a926899447772667b5591446b24785841cb.xml",
+            "sha256": "7cfe1413d131d1951f604d29b83d9a926899447772667b5591446b24785841cb",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-021",
@@ -47476,10 +48543,21 @@
         },
         {
           "id": "CII-DT-023",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "ad9b79b39f781f11edde5609f0068a8697788f3141c3b2f8d857fb7d4fb46ae0",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b.xml",
+            "sha256": "1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/60ee225b33d57ede7b291dc7c8f46b78360f5b13d700f0984561dda0f9ae4fb2.xml",
+            "sha256": "60ee225b33d57ede7b291dc7c8f46b78360f5b13d700f0984561dda0f9ae4fb2",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-024",
@@ -47490,17 +48568,39 @@
         },
         {
           "id": "CII-DT-025",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "4e6d43551c65e3b9a052d0f8d2ce738f4624b08aa3d7536ab50dd905d7dd02b1",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b.xml",
+            "sha256": "1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/615024d67050e0f91fe0774ab0b4d71e143b952c2e1f877c0c5d4bcd3a7ca046.xml",
+            "sha256": "615024d67050e0f91fe0774ab0b4d71e143b952c2e1f877c0c5d4bcd3a7ca046",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-026",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "0318854f01979393e3a2a528cd925aee1584f6e635d8b243e60571a0bc5aaa3f",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b.xml",
+            "sha256": "1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7722df581370066a9ed356102f9a0d8c1da839bfbaea0b52e90807784aa8efe6.xml",
+            "sha256": "7722df581370066a9ed356102f9a0d8c1da839bfbaea0b52e90807784aa8efe6",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-027",
@@ -47511,24 +48611,57 @@
         },
         {
           "id": "CII-DT-028",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "b6c6390b01cb391b6b19ea32cd5334f4cb6a6d0732428e6a3a14534dc57e82f1",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b.xml",
+            "sha256": "1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7dc3bd5f1c35f807cd883d6adab82066346cd4ef13ad77821480111ae2df739a.xml",
+            "sha256": "7dc3bd5f1c35f807cd883d6adab82066346cd4ef13ad77821480111ae2df739a",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-029",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "e901dbd460f4a9147de669706088b708b8dd1c3bf0fccbe1dcfb0f9846cf8634",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b.xml",
+            "sha256": "1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/796bf35662ad5da1e81ddc061d952038a48a74320aed5d186ca8e34c8c59c2f2.xml",
+            "sha256": "796bf35662ad5da1e81ddc061d952038a48a74320aed5d186ca8e34c8c59c2f2",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-030",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "b7df4f50341e8e30e9b4ac8c0a6d1c3333a7bfe723095d35b7ce56d5092120b0",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b.xml",
+            "sha256": "1573ee8d03e0e67689830cd6d42b2aa0308ced7ff71c5ad616d2fb9fcd760d2b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/823593ef664d42776b14d51b7a07a303a5acee106dd5fa20d4d34b5c6e85bfb8.xml",
+            "sha256": "823593ef664d42776b14d51b7a07a303a5acee106dd5fa20d4d34b5c6e85bfb8",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-031",
@@ -47581,24 +48714,57 @@
         },
         {
           "id": "CII-DT-038",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "2a42b27830fd843e21ff52e1880da12a313cd05484b9f8d281bf42f500ba1055",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/120b12fd3033a4cd009fd5d5de58aca974f71aea897b379422e26c5547c2d67e.xml",
+            "sha256": "120b12fd3033a4cd009fd5d5de58aca974f71aea897b379422e26c5547c2d67e",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-039",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "0a7c9dbc00dbf333ee93b3101731f138f7dabf4984c1ccc9ca8846a35be14cc8",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/d38d730f05c2cf4684e1aeeae2d7c3c68163d0f737c32353741986e05a322bbb.xml",
+            "sha256": "d38d730f05c2cf4684e1aeeae2d7c3c68163d0f737c32353741986e05a322bbb",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-040",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "e8ab4a70fdfcf81bc5832110b09493307f8f040ea23987c970228119bfa7c162",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7b3f9182827b5041a57ce47c7565fea96174f226f542b258c18d052fbcfe83af.xml",
+            "sha256": "7b3f9182827b5041a57ce47c7565fea96174f226f542b258c18d052fbcfe83af",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-041",
@@ -47609,24 +48775,57 @@
         },
         {
           "id": "CII-DT-042",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "3c04883630cd48bdcc588cd3e9b97bcb321b6f96d62029c3e6ff5b80f6a9bbc5",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1e95bf43ddb3fe4cac4ae3796ac038d2a661dfffcd19cd0914485c38276eb81c.xml",
+            "sha256": "1e95bf43ddb3fe4cac4ae3796ac038d2a661dfffcd19cd0914485c38276eb81c",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-043",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "f63395ff56b62450a7cff878329f14fe3d49ab66abc2f766851dc368b9afff99",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/a206754fca329a0222a211b133c4989ec70c98c6d61abec2ffbf9f45919a4059.xml",
+            "sha256": "a206754fca329a0222a211b133c4989ec70c98c6d61abec2ffbf9f45919a4059",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-044",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "2765d02e33a194ae13f0dd75bb78afa45d1ff0ee1d32ae94db552eb6bd5dfedc",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/67ec41d5e6c428ee8acf68c4229b7ec31ec51f9bf30122603850ba0a3fb4e5df.xml",
+            "sha256": "67ec41d5e6c428ee8acf68c4229b7ec31ec51f9bf30122603850ba0a3fb4e5df",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-045",
@@ -47658,24 +48857,57 @@
         },
         {
           "id": "CII-DT-049",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "59437c4c43de8328b0e73f12edd6e34c503956676844ff666d6d5877f7803540",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/9d2e460a6f8ddbe63f78b4a8b68c274bd0fd4647ec50e76ee0e51ef33ed2fde8.xml",
+            "sha256": "9d2e460a6f8ddbe63f78b4a8b68c274bd0fd4647ec50e76ee0e51ef33ed2fde8",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-050",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "13ca3e2e8d4dca6510a7add91cea56ec2dcf69bb7c13d99cee64939981f54b2c",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f5798703f7885439e38757702c33f2fc595a573cd294b3f5535aa95c33b95fa3.xml",
+            "sha256": "f5798703f7885439e38757702c33f2fc595a573cd294b3f5535aa95c33b95fa3",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-051",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "676cc0ebb2a339fd2efd677c850192035d689f97815ef6d711086548e4cc1d9a",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4253cf7af0934e7f7bd7f5395bd600f9413566bcbff774419023a470ccb6dd8b.xml",
+            "sha256": "4253cf7af0934e7f7bd7f5395bd600f9413566bcbff774419023a470ccb6dd8b",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-052",
@@ -47686,10 +48918,21 @@
         },
         {
           "id": "CII-DT-053",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "f53821eb4a72ae3978b9417bca15587be90467249785088f802432669af1fb6c",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bfb97986787e62bb57703da352ff1eb85e123708f382f86d4dd6a763606013e2.xml",
+            "sha256": "bfb97986787e62bb57703da352ff1eb85e123708f382f86d4dd6a763606013e2",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-054",
@@ -47700,24 +48943,57 @@
         },
         {
           "id": "CII-DT-055",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "65a79af6b00ee16607a8aa71bc5aa8afc28c1f006313774778d4df882e2a88b6",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/5393f86ba541fb2de1a9b6a1810548f7d5925525236e89f10ea54449a23df181.xml",
+            "sha256": "5393f86ba541fb2de1a9b6a1810548f7d5925525236e89f10ea54449a23df181",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-056",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "884ee536101df328b5d7b8cb808e615eba7ef193158f1c436c9d57ecc36ae5dd",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/40d79fc2e6f0d0f343689992a366f83065561b13b5b77cdf9929a19cfe20b858.xml",
+            "sha256": "40d79fc2e6f0d0f343689992a366f83065561b13b5b77cdf9929a19cfe20b858",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-057",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "adb8151087999c92bb1da4cee2aab353945f5d52a2ed80c08e6f8657a5ec18aa",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4e11137cc4abba262cd86a3a938e156c2a623620f3f418062eb163d5253e8a33.xml",
+            "sha256": "4e11137cc4abba262cd86a3a938e156c2a623620f3f418062eb163d5253e8a33",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-058",
@@ -47735,59 +49011,147 @@
         },
         {
           "id": "CII-DT-060",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "d278af91e1907a503941dab454cd30510b555eeeb3baa583816fea054f6dea9c",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/604022ec5e6e435f3d90a17726df038c1439df9e035a9d0719149290cc865558.xml",
+            "sha256": "604022ec5e6e435f3d90a17726df038c1439df9e035a9d0719149290cc865558",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-061",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "1770f464ea4db12293e7655622a3c16c6ec2c23840eb97a028d6b5d3320f2134",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/d45849d4d8e473238592bf3f104129157df7235b0f18e8623d16770041fc8687.xml",
+            "sha256": "d45849d4d8e473238592bf3f104129157df7235b0f18e8623d16770041fc8687",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-062",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "d3fbd449089876eb14e42302b578fd1589c224ff4c60215b9afffa33cc4c8c84",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/6b7352d48da81d1477bdab89a901fcf42a57df936175af7a2cf7de8f20464522.xml",
+            "sha256": "6b7352d48da81d1477bdab89a901fcf42a57df936175af7a2cf7de8f20464522",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-063",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "ffb5c2a9790a7bbde1f62a573d3d0be284462e88c150f9e46f78a1770c68e8ab",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8d9d376e8deed7ab0e31aa11c3cd12ae2515cd64f1401c4d052600a9a0357085.xml",
+            "sha256": "8d9d376e8deed7ab0e31aa11c3cd12ae2515cd64f1401c4d052600a9a0357085",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-064",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "cf5296faaaba8243dff4123185157fdc5a69d1e2181ed536d97499e07e269c76",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/a908928f73fe642f8da42681e35a249c0e719c5606655312706b44349ec71691.xml",
+            "sha256": "a908928f73fe642f8da42681e35a249c0e719c5606655312706b44349ec71691",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-065",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "01167ac850be340a01742861cc24298d952c8d0cd79d1ebc586f01c3b23ece3b",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/12e4a97aac4c30a005c0c9536b9eab072d2a5f9dff124bf3871ff21dbf6f22ba.xml",
+            "sha256": "12e4a97aac4c30a005c0c9536b9eab072d2a5f9dff124bf3871ff21dbf6f22ba",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-066",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "a002c220d186d3f4339e4c7e9d608139a73d11bb5965ffc15baa2030d544ad28",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b4212356d144b06f74270e0f94b4dee38f0344882f7a34f4f5655bc4868b940c.xml",
+            "sha256": "b4212356d144b06f74270e0f94b4dee38f0344882f7a34f4f5655bc4868b940c",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-067",
-          "status": "not_materialized",
-          "reasons": [
-            "context or absence predicate requires unsupported XPath semantics"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "8355c28581d39d0e229e01bebadae442f2d4a901e773a924df76849253abc994",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/46f1aa702baed239eddeac9f66a1094b0563763c359683d72c7f3f40be54e2ac.xml",
+            "sha256": "46f1aa702baed239eddeac9f66a1094b0563763c359683d72c7f3f40be54e2ac",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay."
         },
         {
           "id": "CII-DT-068",

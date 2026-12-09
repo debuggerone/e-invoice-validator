@@ -1,0 +1,149 @@
+{
+  "profile": "zugferd-minimum",
+  "cases": [
+    {
+      "path": "BR-CO-09-summary-success.xml",
+      "sha256": "1604ccee9e9e6f4609d378e38dc6b6ba14b780409ed0fcfd213fd7e75f47bd67",
+      "expectedRule": "BR-CO-09",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/zugferd-minimum-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "seed": "tests/Conformance/generated/zugferd-minimum/positive.xml",
+      "verified": false,
+      "qualification": "Line-free profile candidate; inserted modeled total or active summary context. Schema, applicability and rule outcome are unverified."
+    },
+    {
+      "path": "BR-CO-09-summary-error.xml",
+      "sha256": "66e9b6091251d7b959a21c119af536a9ddeda35852356689236bd3a72a5d6dd2",
+      "expectedRule": "BR-CO-09",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/zugferd-minimum-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "seed": "tests/Conformance/generated/zugferd-minimum/positive.xml",
+      "verified": false,
+      "qualification": "Line-free profile candidate; inserted modeled total or active summary context. Schema, applicability and rule outcome are unverified."
+    },
+    {
+      "path": "BR-CO-26-summary-success.xml",
+      "sha256": "1604ccee9e9e6f4609d378e38dc6b6ba14b780409ed0fcfd213fd7e75f47bd67",
+      "expectedRule": "BR-CO-26",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/zugferd-minimum-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "seed": "tests/Conformance/generated/zugferd-minimum/positive.xml",
+      "verified": false,
+      "qualification": "Line-free profile candidate; inserted modeled total or active summary context. Schema, applicability and rule outcome are unverified."
+    },
+    {
+      "path": "BR-CO-26-summary-error.xml",
+      "sha256": "1cf694e615ac74956e2426c48cd0a03f17ef234f59bcfdfd7c82a1349a43fe7c",
+      "expectedRule": "BR-CO-26",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/zugferd-minimum-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "seed": "tests/Conformance/generated/zugferd-minimum/positive.xml",
+      "verified": false,
+      "qualification": "Line-free profile candidate; inserted modeled total or active summary context. Schema, applicability and rule outcome are unverified."
+    },
+    {
+      "path": "BR-DEC-12-summary-success.xml",
+      "sha256": "1604ccee9e9e6f4609d378e38dc6b6ba14b780409ed0fcfd213fd7e75f47bd67",
+      "expectedRule": "BR-DEC-12",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/zugferd-minimum-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "seed": "tests/Conformance/generated/zugferd-minimum/positive.xml",
+      "verified": false,
+      "qualification": "Line-free profile candidate; inserted modeled total or active summary context. Schema, applicability and rule outcome are unverified."
+    },
+    {
+      "path": "BR-DEC-12-summary-error.xml",
+      "sha256": "6a54f7320eaaab2022af40d059870159238e5d851830840d9b55fd49ff3e4577",
+      "expectedRule": "BR-DEC-12",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/zugferd-minimum-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "seed": "tests/Conformance/generated/zugferd-minimum/positive.xml",
+      "verified": false,
+      "qualification": "Line-free profile candidate; inserted modeled total or active summary context. Schema, applicability and rule outcome are unverified."
+    },
+    {
+      "path": "BR-DEC-13-summary-success.xml",
+      "sha256": "1604ccee9e9e6f4609d378e38dc6b6ba14b780409ed0fcfd213fd7e75f47bd67",
+      "expectedRule": "BR-DEC-13",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/zugferd-minimum-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "seed": "tests/Conformance/generated/zugferd-minimum/positive.xml",
+      "verified": false,
+      "qualification": "Line-free profile candidate; inserted modeled total or active summary context. Schema, applicability and rule outcome are unverified."
+    },
+    {
+      "path": "BR-DEC-13-summary-error.xml",
+      "sha256": "ab9f3e680d3cbc0465a1f382304afb19a991059c9dfe1c42c2471957e6a39b33",
+      "expectedRule": "BR-DEC-13",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/zugferd-minimum-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "seed": "tests/Conformance/generated/zugferd-minimum/positive.xml",
+      "verified": false,
+      "qualification": "Line-free profile candidate; inserted modeled total or active summary context. Schema, applicability and rule outcome are unverified."
+    },
+    {
+      "path": "BR-DEC-14-summary-success.xml",
+      "sha256": "1604ccee9e9e6f4609d378e38dc6b6ba14b780409ed0fcfd213fd7e75f47bd67",
+      "expectedRule": "BR-DEC-14",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/zugferd-minimum-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "seed": "tests/Conformance/generated/zugferd-minimum/positive.xml",
+      "verified": false,
+      "qualification": "Line-free profile candidate; inserted modeled total or active summary context. Schema, applicability and rule outcome are unverified."
+    },
+    {
+      "path": "BR-DEC-14-summary-error.xml",
+      "sha256": "8c9cc430254ab5df42b9be4e2bf8f732aea0efcdf2de04a41311e1ac5304925d",
+      "expectedRule": "BR-DEC-14",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/zugferd-minimum-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "seed": "tests/Conformance/generated/zugferd-minimum/positive.xml",
+      "verified": false,
+      "qualification": "Line-free profile candidate; inserted modeled total or active summary context. Schema, applicability and rule outcome are unverified."
+    },
+    {
+      "path": "BR-DEC-18-summary-success.xml",
+      "sha256": "1604ccee9e9e6f4609d378e38dc6b6ba14b780409ed0fcfd213fd7e75f47bd67",
+      "expectedRule": "BR-DEC-18",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/zugferd-minimum-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "seed": "tests/Conformance/generated/zugferd-minimum/positive.xml",
+      "verified": false,
+      "qualification": "Line-free profile candidate; inserted modeled total or active summary context. Schema, applicability and rule outcome are unverified."
+    },
+    {
+      "path": "BR-DEC-18-summary-error.xml",
+      "sha256": "7ae2aa1a0a82a33ff6193b31f4a9a960afa175acd10818166a64b7955ed1b3c3",
+      "expectedRule": "BR-DEC-18",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/zugferd-minimum-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "seed": "tests/Conformance/generated/zugferd-minimum/positive.xml",
+      "verified": false,
+      "qualification": "Line-free profile candidate; inserted modeled total or active summary context. Schema, applicability and rule outcome are unverified."
+    }
+  ]
+}

@@ -200,17 +200,26 @@ def main():
   for rid,options in sorted(grouped.items()):
    selected=None;reasons=[]
    for row in options:
-    cm=ctx_re.fullmatch(row['context'].strip());pm=pred_re.fullmatch(row['test'].strip())
-    if not cm or not pm:reasons.append('context or absence predicate requires unsupported XPath semantics');continue
-    context=tuple(expand(s) for s in cm.group(2).split('/'));target=tuple(expand(s) for s in pm.group(1).split('/'));descendant=cm.group(1)=='//'
+    text=row['context'].strip();cm=ctx_re.fullmatch(text);wild=re.fullmatch(r"//ram:\*\[ends-with\(name\(\),\s*'([^']+)'\)\]",text);pm=pred_re.fullmatch(row['test'].strip())
+    if not (cm or wild) or not pm:reasons.append('context or absence predicate requires unsupported XPath semantics');continue
+    context=tuple(expand(s) for s in cm.group(2).split('/')) if cm else ();target=tuple(expand(s) for s in pm.group(1).split('/'));descendant=bool(cm and cm.group(1)=='//')
+    def locate(document):
+     if not wild:return model.locate(document,context,descendant)
+     suffix=wild.group(1);return [n for n in document.iter() if n.tag.startswith('{'+NS['ram']+'}') and n.tag.rsplit('}',1)[-1].endswith(suffix)]
     try:
-     positive=copy.deepcopy(seed);matches=model.locate(positive,context,descendant)
+     positive=copy.deepcopy(seed);matches=locate(positive)
      if not matches:
-      route=model.route(context) if descendant else (context[1:] if context and context[0]==positive.tag else context)
-      model.ensure(positive,route);matches=model.locate(positive,context,descendant)
+      if wild:
+       name={'ReferencedDocument':'AdditionalReferencedDocument','TradeTax':'ApplicableTradeTax'}.get(wild.group(1))
+       if not name:raise ValueError('wildcard context has no supported synthetic anchor')
+       if wild.group(1)=='ReferencedDocument':
+        route=('{'+NS['rsm']+'}SupplyChainTradeTransaction','{'+NS['ram']+'}ApplicableHeaderTradeAgreement','{'+NS['ram']+'}AdditionalReferencedDocument')
+       else:route=model.route(('{'+NS['ram']+'}'+name,))
+      else:route=model.route(context) if descendant else (context[1:] if context and context[0]==positive.tag else context)
+      model.ensure(positive,route);matches=locate(positive)
      if not matches:raise ValueError('context could not be activated in synthetic seed')
      if any(n.findall('./'+'/'.join(target)) for n in matches):raise ValueError('prohibited target already occurs in a positive context')
-     active=matches[0];active_type=model.type_for(positive,active);negative=copy.deepcopy(positive);negative_matches=model.locate(negative,context,descendant);node=negative_matches[0];typ=active_type
+     active=matches[0];active_type=model.type_for(positive,active);negative=copy.deepcopy(positive);negative_matches=locate(negative);node=negative_matches[0];typ=active_type
      for tag in target:
       member=model.member(typ,tag);existing=node.findall(tag)
       if existing:node=existing[0];typ=member['type']

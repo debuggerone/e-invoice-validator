@@ -51,14 +51,14 @@ for issue,profile,source_name in profiles:
    path=presence.parent/case['path']
    entry={'path':str(path),'declared_sha256':case['sha256'],'file_present':path.is_file(),'expected_valid':case['expectedRuleOutcome']=='success','expected_severity':case.get('expectedSeverity'),'verified':False,'qualification':'Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.','source_xsl_sha256':case['sourceXslSha256']}
    targeted[case['expectedRule']].append(entry)
- for corpus in ('rule-direct','rule-complex','codelist-static','rule-structure'):
+ for corpus in ('rule-direct','rule-complex','codelist-static','rule-structure','rule-supplemental'):
   direct=root/'tests/Conformance/generated'/profile/corpus/'manifest.json'
   if direct.exists():
    for case in json.loads(direct.read_text())['cases']:
     path=direct.parent/case['path']
     entry={'path':str(path),'declared_sha256':case['sha256'],'file_present':path.is_file(),'expected_valid':case['expectedRuleOutcome']=='success','expected_severity':case.get('expectedSeverity'),'verified':False,'qualification':'Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.','expected_stage':case.get('expectedStage','schematron'),'source_sha256':case.get('sourceSha256') or case.get('sourceRuntimeSha256') or case.get('sourceRuleSha256')}
     targeted[case['expectedRule']].append(entry)
- for shared_name in ('business-field-static-candidates.json','ubl-cr-static-candidates.json','peppol-national-static-candidates.json'):
+ for shared_name in ('business-field-static-candidates.json','ubl-cr-static-candidates.json','ubl-sr-static-candidates.json','ubl-sr-context-static-candidates.json','peppol-national-static-candidates.json'):
   shared=Path('docs/validation/inventories')/shared_name
   if shared.exists():
    shared_data=json.loads(shared.read_text())
@@ -86,6 +86,17 @@ for issue,profile,source_name in profiles:
       entry={'path':str(path),'declared_sha256':item['sha256'],'file_present':path.is_file(),'expected_valid':kind=='positive','expected_severity':item.get('severity'),'expected_stage':item.get('expected_stage','schematron'),'verified':False,'qualification':'Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.','source_sha256':case['source_sha256']}
       if entry not in targeted[case['id']]:targeted[case['id']].append(entry)
 
+ datatype=Path('docs/validation/inventories/datatype-static-candidates.json')
+ if datatype.exists():
+  folders=({'en16931-ubl-invoice':['en16931-ubl-invoice'],'en16931-ubl-creditnote':['en16931-ubl-creditnote'],'en16931-cii':['en16931-cii'],'xrechnung-ubl-invoice':['en16931-xrechnung-ubl-invoice'],'xrechnung-ubl-creditnote':['en16931-xrechnung-ubl-creditnote'],'xrechnung-cii':['en16931-xrechnung-cii'],'peppol-bis-billing':['peppol-bis-billing-invoice','peppol-bis-billing-creditnote'],'zugferd-basic-wl':['zugferd-basic-wl'],'zugferd-basic':['zugferd-basic'],'zugferd-comfort':['zugferd-comfort'],'zugferd-extended':['zugferd-extended']}).get(profile,[])
+  for group in json.loads(datatype.read_text())['profiles']:
+   if group['profile'] not in folders:continue
+   for case in group['rules']:
+    if case['status']!='pair_materialized_unverified':continue
+    for kind in ('positive','negative'):
+     item=case[kind];path=Path(item['path'])
+     entry={'path':str(path),'declared_sha256':item['sha256'],'file_present':path.is_file(),'expected_valid':kind=='positive','expected_severity':item.get('severity'),'verified':False,'qualification':'Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.','source_sha256':case['source_sha256']}
+     if entry not in targeted[case['id']]:targeted[case['id']].append(entry)
  grouped=collections.defaultdict(list)
  reports=[]
  source_assertions=list(source['assertions'])
@@ -100,6 +111,8 @@ for issue,profile,source_name in profiles:
   if a.get('id'):grouped[a['id']].append(a)
   else:reports.append({k:a.get(k) for k in ('kind','template_match','template_mode')})
  result=[]
+ proof_file=root/'tests/Conformance/generated'/profile/'rule-supplemental/manifest.json'
+ proofs={item['id']:item for item in json.loads(proof_file.read_text()).get('unreachableFailures',[])} if proof_file.exists() else {}
  for id,occurrences in sorted(grouped.items()):
   static=targeted.get(id,[]); pos=[c for c in static if c['expected_valid'] is True and c['file_present']];neg=[c for c in static if c['expected_valid'] is False and c['file_present']]
   fragments=[]
@@ -108,7 +121,10 @@ for issue,profile,source_name in profiles:
     if e not in fragments:fragments.append(e)
   work=[]
   is_const=all(a.get('kind')=='assert' and a.get('constant_true') for a in occurrences)
-  if is_const:
+  if id in proofs:
+   proof=proofs[id]
+   reach={'status':'unreachable_as_failure_in_source','reason':proof['reason'],'verified_asset_sha256':proof['sourceSha256'],'predicate_sha256':proof['predicateSha256']}
+  elif is_const:
    reach={'status':'unreachable_as_failure_in_source','reason':'Every recorded assertion for this ID has literal true() as its test; a negative XML cannot make that assertion fail.'}
    work.append('Decide whether an upstream correction or an independent implementation is needed before a negative assertion witness is possible.')
   else:

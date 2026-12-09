@@ -9,7 +9,8 @@
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "schematron"
     },
     {
       "path": "BR-CL-01-error.xml",
@@ -18,7 +19,8 @@
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "rule-or-schema"
     },
     {
       "path": "BR-CL-03-success.xml",
@@ -27,7 +29,8 @@
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "schematron"
     },
     {
       "path": "BR-CL-03-error.xml",
@@ -36,7 +39,8 @@
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "rule-or-schema"
     },
     {
       "path": "BR-CL-04-success.xml",
@@ -45,7 +49,8 @@
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "schematron"
     },
     {
       "path": "BR-CL-04-error.xml",
@@ -54,7 +59,8 @@
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "rule-or-schema"
     },
     {
       "path": "BR-CL-05-success.xml",
@@ -63,7 +69,8 @@
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "schematron"
     },
     {
       "path": "BR-CL-05-error.xml",
@@ -72,7 +79,8 @@
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "rule-or-schema"
     },
     {
       "path": "BR-CL-06-success.xml",
@@ -81,7 +89,8 @@
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "schematron"
     },
     {
       "path": "BR-CL-06-error.xml",
@@ -90,7 +99,8 @@
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "rule-or-schema"
     },
     {
       "path": "BR-CL-07-success.xml",
@@ -99,7 +109,8 @@
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "schematron"
     },
     {
       "path": "BR-CL-07-error.xml",
@@ -108,7 +119,8 @@
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "rule-or-schema"
     },
     {
       "path": "BR-CL-08-success.xml",
@@ -117,7 +129,8 @@
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "schematron"
     },
     {
       "path": "BR-CL-08-error.xml",
@@ -126,7 +139,8 @@
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "rule-or-schema"
     },
     {
       "path": "BR-CL-10-success.xml",
@@ -135,7 +149,8 @@
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "schematron"
     },
     {
       "path": "BR-CL-10-error.xml",
@@ -144,7 +159,8 @@
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "rule-or-schema"
     },
     {
       "path": "BR-CL-11-success.xml",
@@ -153,7 +169,8 @@
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "schematron"
     },
     {
       "path": "BR-CL-11-error.xml",
@@ -162,7 +179,8 @@
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "rule-or-schema"
     },
     {
       "path": "BR-CL-13-success.xml",
@@ -171,7 +189,8 @@
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "schematron"
     },
     {
       "path": "BR-CL-13-error.xml",
@@ -180,7 +199,8 @@
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "rule-or-schema"
     },
     {
       "path": "BR-CL-14-success.xml",
@@ -189,7 +209,8 @@
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "schematron"
     },
     {
       "path": "BR-CL-14-error.xml",
@@ -198,7 +219,8 @@
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "rule-or-schema"
     },
     {
       "path": "BR-CL-15-success.xml",
@@ -207,7 +229,8 @@
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "schematron"
     },
     {
       "path": "BR-CL-15-error.xml",
@@ -216,7 +239,8 @@
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "rule-or-schema"
     },
     {
       "path": "BR-CL-16-success.xml",
@@ -225,7 +249,8 @@
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "schematron"
     },
     {
       "path": "BR-CL-16-error.xml",
@@ -234,7 +259,8 @@
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "rule-or-schema"
     },
     {
       "path": "BR-CL-17-success.xml",
@@ -243,7 +269,8 @@
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "schematron"
     },
     {
       "path": "BR-CL-17-error.xml",
@@ -252,7 +279,8 @@
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "rule-or-schema"
     },
     {
       "path": "BR-CL-18-success.xml",
@@ -261,7 +289,8 @@
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "schematron"
     },
     {
       "path": "BR-CL-18-error.xml",
@@ -270,7 +299,8 @@
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "rule-or-schema"
     },
     {
       "path": "BR-CL-19-success.xml",
@@ -279,7 +309,8 @@
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "schematron"
     },
     {
       "path": "BR-CL-19-error.xml",
@@ -288,7 +319,8 @@
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "rule-or-schema"
     },
     {
       "path": "BR-CL-20-success.xml",
@@ -297,7 +329,8 @@
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "schematron"
     },
     {
       "path": "BR-CL-20-error.xml",
@@ -306,7 +339,8 @@
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "rule-or-schema"
     },
     {
       "path": "BR-CL-21-success.xml",
@@ -315,7 +349,8 @@
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "schematron"
     },
     {
       "path": "BR-CL-21-error.xml",
@@ -324,7 +359,8 @@
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "rule-or-schema"
     },
     {
       "path": "BR-CL-22-success.xml",
@@ -333,7 +369,8 @@
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "schematron"
     },
     {
       "path": "BR-CL-22-error.xml",
@@ -342,7 +379,8 @@
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "rule-or-schema"
     },
     {
       "path": "BR-CL-23-success.xml",
@@ -351,7 +389,8 @@
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "schematron"
     },
     {
       "path": "BR-CL-23-error.xml",
@@ -360,7 +399,8 @@
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "rule-or-schema"
     },
     {
       "path": "BR-CL-24-success.xml",
@@ -369,7 +409,8 @@
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "schematron"
     },
     {
       "path": "BR-CL-24-error.xml",
@@ -378,7 +419,8 @@
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "rule-or-schema"
     },
     {
       "path": "BR-CL-25-success.xml",
@@ -387,7 +429,8 @@
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "schematron"
     },
     {
       "path": "BR-CL-25-error.xml",
@@ -396,7 +439,8 @@
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "rule-or-schema"
     },
     {
       "path": "BR-CL-26-success.xml",
@@ -405,7 +449,8 @@
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "schematron"
     },
     {
       "path": "BR-CL-26-error.xml",
@@ -414,7 +459,8 @@
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
-      "verified": false
+      "verified": false,
+      "expectedStage": "rule-or-schema"
     }
   ]
 }

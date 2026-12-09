@@ -99,13 +99,16 @@ for scenario in scenarios:
    try:
     pos=copy.deepcopy(seed)
     if syntax=='cii':
-     cm=cii.ctx_re.fullmatch(rule['context'].strip());wild="//ram:*[ends-with(name(), 'ID')]"==rule['context'].strip()
+     context_text=rule['context'].strip();wild="//ram:*[ends-with(name(), 'ID')]"==context_text
+     branches=[cii.ctx_re.fullmatch(x.strip()) for x in context_text.split('|')]
      if wild:
       nodes=[x for x in pos.iter() if x.tag.startswith('{'+cii.NS['ram']+'}') and x.tag.rsplit('}',1)[-1].endswith('ID')]
-     elif cm:
-      ctx=tuple(cii.expand(v) for v in cm.group(2).split('/'));desc=cm.group(1)=='//';nodes=model.locate(pos,ctx,desc)
+     elif branches and all(branches):
+      nodes=[]
+      for cm in branches:
+       ctx=tuple(cii.expand(v) for v in cm.group(2).split('/'));desc=cm.group(1)=='//';nodes.extend(model.locate(pos,ctx,desc))
       if not nodes:
-       route=model.route(ctx) if desc else (ctx[1:] if ctx and ctx[0]==pos.tag else ctx);model.ensure(pos,route);nodes=model.locate(pos,ctx,desc)
+       cm=branches[0];ctx=tuple(cii.expand(v) for v in cm.group(2).split('/'));desc=cm.group(1)=='//';route=model.route(ctx) if desc else (ctx[1:] if ctx and ctx[0]==pos.tag else ctx);model.ensure(pos,route);nodes=model.locate(pos,ctx,desc)
      else:raise ValueError('context requires unsupported selector')
      candidates=[]
      for node in nodes:
