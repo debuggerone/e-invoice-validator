@@ -49,6 +49,26 @@ public sealed class As4MimePackageTests
     }
 
     [Fact]
+    public void RejectsDoctype()
+    {
+        var document = XDocument.Parse(
+            "<!DOCTYPE s:Envelope [<!ENTITY x 'test'>]>" +
+            "<s:Envelope xmlns:s='http://www.w3.org/2003/05/soap-envelope'><s:Header/><s:Body/></s:Envelope>");
+        Assert.Throws<ArgumentException>(() =>
+            As4MimePackage.Create(document, new byte[] { 1 }));
+    }
+
+    [Fact]
+    public void RejectsMixedSoapNamespaceDeclarations()
+    {
+        var document = XDocument.Parse(
+            "<s:Envelope xmlns:s='http://www.w3.org/2003/05/soap-envelope' " +
+            "xmlns:old='http://schemas.xmlsoap.org/soap/envelope/'><s:Header/><s:Body/></s:Envelope>");
+        Assert.Throws<ArgumentException>(() =>
+            As4MimePackage.Create(document, new byte[] { 1 }));
+    }
+
+    [Fact]
     public void RejectsDuplicateContentIds() =>
         Assert.Throws<System.Security.Cryptography.CryptographicException>(() =>
             As4MimePackage.Create(Envelope(), new byte[] { 1 }, "same@example.org", "<same@example.org>"));
