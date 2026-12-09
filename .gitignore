@@ -2,3 +2,5 @@
 **/obj/
 var/
 ZUGFeRD_2.5.2_DE.zip
+__pycache__/
+*.pyc

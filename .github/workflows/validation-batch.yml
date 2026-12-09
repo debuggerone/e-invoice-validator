@@ -29,12 +29,15 @@ jobs:
   official_assets:
     uses: ./.github/workflows/rule-assets.yml
     secrets: inherit
+  peppol_response_reporting:
+    uses: ./.github/workflows/response-rule-assets.yml
   alternative_references:
     uses: ./.github/workflows/alternative-reference-validators.yml
   zugferd:
     uses: ./.github/workflows/zugferd-conformance.yml
     with:
       archive_url: ${{ inputs.zugferd_archive_url }}
+      require_examples: true
     secrets: inherit
   hybrid_pdf:
     uses: ./.github/workflows/hybrid-pdf-integration.yml
@@ -50,13 +53,14 @@ jobs:
       template_is_hybrid: ${{ fromJSON(inputs.pdf_config || '{}').template_is_hybrid || false }}
   summary:
     if: ${{ always() }}
-    needs: [build, packages, rule_hashes, official_assets, alternative_references, zugferd, hybrid_pdf]
+    needs: [build, packages, rule_hashes, official_assets, peppol_response_reporting, alternative_references, zugferd, hybrid_pdf]
     runs-on: ubuntu-latest
     env:
       BUILD: ${{ needs.build.result }}
       PACKAGES: ${{ needs.packages.result }}
       HASHES: ${{ needs.rule_hashes.result }}
       OFFICIAL: ${{ needs.official_assets.result }}
+      PEPPOL_RESPONSE_REPORTING: ${{ needs.peppol_response_reporting.result }}
       ALTERNATIVES: ${{ needs.alternative_references.result }}
       ZUGFERD: ${{ needs.zugferd.result }}
       HYBRID_PDF: ${{ needs.hybrid_pdf.result }}
@@ -71,15 +75,16 @@ jobs:
             echo "| Package build | $PACKAGES |"
             echo "| Rule package hashes | $HASHES |"
             echo "| Official assets and reference comparison | $OFFICIAL |"
+            echo "| Peppol response and reporting assets | $PEPPOL_RESPONSE_REPORTING |"
             echo "| Alternative reference adapters | $ALTERNATIVES |"
-            echo "| ZUGFeRD official archive | $ZUGFERD |"
+            echo "| ZUGFeRD rules and candidates | $ZUGFERD |"
             if [ "$HYBRID_PDF" = skipped ]; then
               echo '| Hybrid PDF integration | outstanding: verified bundle and template inputs required |'
             else
               echo "| Hybrid PDF integration | $HYBRID_PDF |"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$BUILD" != success ] || [ "$PACKAGES" != success ] || [ "$HASHES" != success ] || [ "$OFFICIAL" != success ] || [ "$ALTERNATIVES" != success ]; then
+          if [ "$BUILD" != success ] || [ "$PACKAGES" != success ] || [ "$HASHES" != success ] || [ "$OFFICIAL" != success ] || [ "$PEPPOL_RESPONSE_REPORTING" != success ] || [ "$ALTERNATIVES" != success ]; then
             exit 1
           fi
           if [ "$ZUGFERD" != success ]; then

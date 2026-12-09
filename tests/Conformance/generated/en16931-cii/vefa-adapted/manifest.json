@@ -1,0 +1,37 @@
+{
+  "profile": "en16931-cii",
+  "sourceCommit": "d0dea7300c2ad60d50af4a4f31e122fdbf7c0ed3",
+  "status": "unverified",
+  "cases": [
+    {
+      "path": "BR-CO-17-success.xml",
+      "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756",
+      "expectedRule": "BR-CO-17",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "expectedDocumentValidity": null,
+      "verified": false,
+      "upstreamSourcePath": "test/cii/BR-CO-17.xml",
+      "upstreamSourceSha256": "d061a56577b1f260c62b3d7ba30bb106970e7ee9dff0674851dc54d98ca05e01",
+      "upstreamTestOrdinal": 1,
+      "seed": "tests/fixtures/en16931-cii/reference-candidate.xml",
+      "seedSha256": "5110f71fb4ab989f3ac5582f7a4c33ef88f8212319ce78ed0ca3060ebe8cc774",
+      "adaptation": "Uses the complete local unverified baseline and equivalent arithmetic relation, not the original snippet values. The negative changes only the relevant total/tax amount; overlapping failures may occur."
+    },
+    {
+      "path": "BR-CO-17-error.xml",
+      "sha256": "647c1c719842f87393030844fafe5b04d20fd7601ea7cd1c13e42729dec418a0",
+      "expectedRule": "BR-CO-17",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "expectedDocumentValidity": null,
+      "verified": false,
+      "upstreamSourcePath": "test/cii/BR-CO-17.xml",
+      "upstreamSourceSha256": "d061a56577b1f260c62b3d7ba30bb106970e7ee9dff0674851dc54d98ca05e01",
+      "upstreamTestOrdinal": 4,
+      "seed": "tests/fixtures/en16931-cii/reference-candidate.xml",
+      "seedSha256": "5110f71fb4ab989f3ac5582f7a4c33ef88f8212319ce78ed0ca3060ebe8cc774",
+      "adaptation": "Uses the complete local unverified baseline and equivalent arithmetic relation, not the original snippet values. The negative changes only the relevant total/tax amount; overlapping failures may occur."
+    }
+  ]
+}

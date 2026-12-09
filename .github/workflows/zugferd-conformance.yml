@@ -2,6 +2,11 @@ name: Official ZUGFeRD conformance
 on:
   workflow_call:
     inputs:
+      require_examples:
+        description: Require all 57 official examples for a complete validation batch
+        required: false
+        default: false
+        type: boolean
       archive_url:
         required: false
         type: string
@@ -88,6 +93,17 @@ jobs:
         run: |
           if [ -d "$GITHUB_WORKSPACE/var/ci/zugferd-fixtures" ]; then fixtures="$GITHUB_WORKSPACE/var/ci/zugferd-fixtures"; else fixtures="-"; fi
           dotnet run --project tests/Smoke -- --zugferd "$GITHUB_WORKSPACE/var/ci/zugferd-rules" "$fixtures"
+      - name: Require complete manufacturer-example coverage
+        if: ${{ always() && inputs.require_examples }}
+        run: |
+          python3 - <<'PYTHON'
+          import json, os
+          from pathlib import Path
+          path = Path(os.environ["GITHUB_WORKSPACE"]) / "var/ci/zugferd-official-results.json"
+          evidence = json.loads(path.read_text())
+          if evidence["available"] is not True or evidence["tested"] != 57 or evidence["failed"] != 0:
+              raise SystemExit("Full validation requires 57 successful manufacturer examples.")
+          PYTHON
       - name: Retain candidate diagnostics
         if: always()
         uses: actions/upload-artifact@v4

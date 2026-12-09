@@ -1,0 +1,154 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ns0:Invoice xmlns:ns0="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:ns1="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:ns2="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2">
+  <ns1:CustomizationID>urn:cen.eu:en16931:2017</ns1:CustomizationID>
+  <ns1:ProfileID>urn:cen.eu:en16931:2017</ns1:ProfileID>
+  <ns1:ID>EN16931-UBL-DRAFT-001</ns1:ID>
+  <ns1:IssueDate>2019-01-25</ns1:IssueDate>
+  <ns1:DueDate>2019-02-24</ns1:DueDate>
+  <ns1:InvoiceTypeCode>380</ns1:InvoiceTypeCode>
+  <ns1:Note>text</ns1:Note>
+  <ns1:DocumentCurrencyCode>DKK</ns1:DocumentCurrencyCode>
+  <ns1:AccountingCost>n/a</ns1:AccountingCost>
+  <ns1:BuyerReference>n/a</ns1:BuyerReference>
+  <ns2:InvoicePeriod>
+    <ns1:StartDate>2018-09-01</ns1:StartDate>
+    <ns1:EndDate>2018-09-30</ns1:EndDate>
+  </ns2:InvoicePeriod>
+  <ns2:OrderReference>
+    <ns1:ID>n/a</ns1:ID>
+  </ns2:OrderReference>
+  <ns2:ContractDocumentReference>
+    <ns1:ID>12345</ns1:ID>
+  </ns2:ContractDocumentReference>
+  <ns2:AccountingSupplierParty>
+    <ns2:Party>
+      <ns1:EndpointID schemeID="0184">DK12345678</ns1:EndpointID>
+      <ns2:PartyIdentification>
+        <ns1:ID schemeID="0184">DK12345678</ns1:ID>
+      </ns2:PartyIdentification>
+      <ns2:PartyName>
+        <ns1:Name>Company A</ns1:Name>
+      </ns2:PartyName>
+      <ns2:PostalAddress>
+        <ns1:StreetName>Street</ns1:StreetName>
+        <ns1:CityName>Copenhagen</ns1:CityName>
+        <ns1:PostalZone>1057</ns1:PostalZone>
+        <ns2:Country>
+          <ns1:IdentificationCode>DK</ns1:IdentificationCode>
+        </ns2:Country>
+      </ns2:PostalAddress>
+      <ns2:PartyTaxScheme>
+        <ns1:CompanyID>DK12345678</ns1:CompanyID>
+        <ns2:TaxScheme>
+          <ns1:ID>VAT</ns1:ID>
+        </ns2:TaxScheme>
+      </ns2:PartyTaxScheme>
+      <ns2:PartyLegalEntity>
+        <ns1:RegistrationName>Company A</ns1:RegistrationName>
+        <ns1:CompanyID schemeID="0184">DK12345678</ns1:CompanyID>
+      </ns2:PartyLegalEntity>
+    </ns2:Party>
+  </ns2:AccountingSupplierParty>
+  <ns2:AccountingCustomerParty>
+    <ns2:Party>
+      <ns1:EndpointID schemeID="0184">DK87654321</ns1:EndpointID>
+      <ns2:PartyIdentification>
+        <ns1:ID schemeID="0184">DK87654321</ns1:ID>
+      </ns2:PartyIdentification>
+      <ns2:PartyName>
+        <ns1:Name>Company B</ns1:Name>
+      </ns2:PartyName>
+      <ns2:PostalAddress>
+        <ns1:StreetName>Bjerkåsholmen 125</ns1:StreetName>
+        <ns1:CityName>Slemmestad</ns1:CityName>
+        <ns1:PostalZone>NO-3470</ns1:PostalZone>
+        <ns2:Country>
+          <ns1:IdentificationCode>DK</ns1:IdentificationCode>
+        </ns2:Country>
+      </ns2:PostalAddress>
+      <ns2:PartyTaxScheme>
+        <ns1:CompanyID>DK87654321</ns1:CompanyID>
+        <ns2:TaxScheme>
+          <ns1:ID>VAT</ns1:ID>
+        </ns2:TaxScheme>
+      </ns2:PartyTaxScheme>
+      <ns2:PartyLegalEntity>
+        <ns1:RegistrationName>Company B</ns1:RegistrationName>
+        <ns1:CompanyID schemeID="0184">DK87654321</ns1:CompanyID>
+      </ns2:PartyLegalEntity>
+      <ns2:Contact>
+        <ns1:Name>n/a</ns1:Name>
+      </ns2:Contact>
+    </ns2:Party>
+  </ns2:AccountingCustomerParty>
+  <ns2:Delivery>
+    <ns1:ActualDeliveryDate>2019-01-25</ns1:ActualDeliveryDate>
+    <ns2:DeliveryLocation>
+      <ns2:Address>
+        <ns1:StreetName>Street</ns1:StreetName>
+        <ns1:CityName>Copenhagen</ns1:CityName>
+        <ns1:PostalZone>1057</ns1:PostalZone>
+        <ns2:Country>
+          <ns1:IdentificationCode>DK</ns1:IdentificationCode>
+        </ns2:Country>
+      </ns2:Address>
+    </ns2:DeliveryLocation>
+  </ns2:Delivery>
+  <ns2:PaymentMeans>
+    <ns1:PaymentMeansCode>58</ns1:PaymentMeansCode>
+    <ns1:PaymentID>12345667890</ns1:PaymentID>
+    <ns2:PayeeFinancialAccount>
+      <ns1:ID>1234567891234</ns1:ID>
+    </ns2:PayeeFinancialAccount>
+  </ns2:PaymentMeans>
+  <ns2:TaxTotal>
+    <ns1:TaxAmount currencyID="DKK">156435.89</ns1:TaxAmount>
+    <ns2:TaxSubtotal>
+      <ns1:TaxableAmount currencyID="DKK">625743.54</ns1:TaxableAmount>
+      <ns1:TaxAmount currencyID="DKK">0</ns1:TaxAmount>
+      <ns2:TaxCategory>
+        <ns1:ID>Z</ns1:ID>
+        <ns1:Percent>25</ns1:Percent>
+        <ns2:TaxScheme>
+          <ns1:ID>VAT</ns1:ID>
+        </ns2:TaxScheme>
+      </ns2:TaxCategory>
+    </ns2:TaxSubtotal>
+  </ns2:TaxTotal>
+  <ns2:LegalMonetaryTotal>
+    <ns1:LineExtensionAmount currencyID="DKK">625743.54</ns1:LineExtensionAmount>
+    <ns1:TaxExclusiveAmount currencyID="DKK">625743.54</ns1:TaxExclusiveAmount>
+    <ns1:TaxInclusiveAmount currencyID="DKK">782179.43</ns1:TaxInclusiveAmount>
+    <ns1:PayableAmount currencyID="DKK">782179.43</ns1:PayableAmount>
+  </ns2:LegalMonetaryTotal>
+  <ns2:InvoiceLine>
+    <ns1:ID>1</ns1:ID>
+    <ns1:InvoicedQuantity unitCode="KWH">1</ns1:InvoicedQuantity>
+    <ns1:LineExtensionAmount currencyID="DKK">625743.54</ns1:LineExtensionAmount>
+    <ns1:AccountingCost>n/a</ns1:AccountingCost>
+    <ns2:InvoicePeriod>
+      <ns1:StartDate>2018-09-01</ns1:StartDate>
+      <ns1:EndDate>2018-09-30</ns1:EndDate>
+    </ns2:InvoicePeriod>
+    <ns2:Item>
+      <ns1:Description>text</ns1:Description>
+      <ns1:Name>text</ns1:Name>
+      <ns2:SellersItemIdentification>
+        <ns1:ID>12345</ns1:ID>
+      </ns2:SellersItemIdentification>
+      <ns2:OriginCountry>
+        <ns1:IdentificationCode>DK</ns1:IdentificationCode>
+      </ns2:OriginCountry>
+      <ns2:ClassifiedTaxCategory>
+        <ns1:ID>S</ns1:ID>
+        <ns1:Percent>25</ns1:Percent>
+        <ns2:TaxScheme>
+          <ns1:ID>VAT</ns1:ID>
+        </ns2:TaxScheme>
+      </ns2:ClassifiedTaxCategory>
+    </ns2:Item>
+    <ns2:Price>
+      <ns1:PriceAmount currencyID="DKK">625743.54</ns1:PriceAmount>
+    </ns2:Price>
+  </ns2:InvoiceLine>
+</ns0:Invoice>

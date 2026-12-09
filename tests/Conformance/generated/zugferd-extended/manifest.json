@@ -1,7 +1,7 @@
 {
   "profile": "EXTENDED",
   "version": "2.5.2",
-  "provenance": "Synthetic exploratory candidates adapted from MINIMUM; no official XML redistributed",
+  "provenance": "Synthetic mutations of a committed CII example; no official XML redistributed",
   "status": "unverified",
   "warning": "Baseline is a structural seed, not confirmed EXTENDED-conformant; no native validation or rule coverage asserted.",
   "cases": [
@@ -9,55 +9,89 @@
       "path": "positive.xml",
       "expectedValid": true,
       "expectedRule": null,
-      "verified": false
+      "verified": false,
+      "xmlSha256": "e710964d880c8628ebd85b547dd0f1a8ecede637e38ff25bb38e81e79c47b370"
     },
     {
       "path": "missing-invoice-id.xml",
       "expectedValid": false,
       "expectedRule": null,
-      "verified": false
+      "verified": false,
+      "xmlSha256": "378f020da38e28d340d4f2b5fb22b5d8d81840d609460c0023fa59a3a2f77a22"
     },
     {
       "path": "invalid-type-code.xml",
       "expectedValid": false,
       "expectedRule": null,
-      "verified": false
+      "verified": false,
+      "xmlSha256": "782a34be02d0765174426b0d7ba8cdff68a7b22ee8b7929ab64aeec6258b4d7d"
     },
     {
       "path": "invalid-currency.xml",
       "expectedValid": false,
       "expectedRule": null,
-      "verified": false
+      "verified": false,
+      "xmlSha256": "4a356da391bee1d97ff69ec8f41654f74ee315a3dbafc42361ce6080bbe5e0ab"
     },
     {
       "path": "missing-seller-name.xml",
       "expectedValid": false,
       "expectedRule": null,
-      "verified": false
+      "verified": false,
+      "xmlSha256": "de0b660f83ecac40e3f27ca32196ea0cda75b7be4fcb2d380758acc9df3d759f"
     },
     {
       "path": "invalid-country.xml",
       "expectedValid": false,
       "expectedRule": null,
-      "verified": false
+      "verified": false,
+      "xmlSha256": "628ee2d251704450ae159ea0fde8f8b00f3fad28f1350cb789ae3628eda70aae"
     },
     {
       "path": "missing-grand-total.xml",
       "expectedValid": false,
       "expectedRule": null,
-      "verified": false
+      "verified": false,
+      "xmlSha256": "e1204760d88b7f2a1901b498cd7105195c78a232e75daea22633ba41f7379ffd"
     },
     {
       "path": "invalid-date.xml",
       "expectedValid": false,
       "expectedRule": null,
-      "verified": false
+      "verified": false,
+      "xmlSha256": "0f376bb4e50ca5f313915f03983e154ce91d8ca9db04354ba63b4048c1b17ef8"
     },
     {
       "path": "missing-due-payable.xml",
       "expectedValid": false,
       "expectedRule": null,
-      "verified": false
+      "verified": false,
+      "xmlSha256": "ee55ed9077a1ce6627ab2e3165f3e65a79bd5f3aeea25229a920839efa8b0822"
+    },
+    {
+      "path": "incorrect-payable.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "xmlSha256": "97f714752351cf46dc326bd49945aba7cee1ff2b9ba426d916a199594b7376a9"
+    },
+    {
+      "path": "incorrect-tax-total.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "xmlSha256": "8f48ef09b8e23b399883a0514293742cc1f7ae1176e414e9b3c8373a41600ffb"
+    },
+    {
+      "path": "incorrect-line-total.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "xmlSha256": "00d05d480ddbe4d468fa19c9d4eafb62914bf64157a9618bea62cf41122dd37f"
+    },
+    {
+      "path": "invalid-tax-category.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "xmlSha256": "21490bebead8341db9cfce60c4c6302f8f65bd032c7b5b0095d833d70e581327"
     }
-  ]
+  ],
+  "note": "Profile-specific validity, XSD and rule IDs require native replay against the pinned official assets."
 }

@@ -9,55 +9,137 @@
       "path": "baseline.xml",
       "expectedValid": true,
       "expectedRule": null,
-      "verified": false
+      "verified": false,
+      "xmlSha256": "b41cb8b60b733f424f50a8e3be153349b106e993531830e7e553176eff93c27d"
     },
     {
       "path": "missing-creditnote-id.xml",
       "expectedValid": false,
       "expectedRule": null,
-      "verified": false
+      "verified": false,
+      "xmlSha256": "71754e5ccbf695ac34db0257ce2312c52bfbba0124dcad84b48e4f2d7b2389f3"
     },
     {
       "path": "missing-issue-date.xml",
       "expectedValid": false,
       "expectedRule": null,
-      "verified": false
+      "verified": false,
+      "xmlSha256": "b94e7310d75c28100ee2266a1dc1011af4509148d5da71e06ab2666f4ff00988"
     },
     {
       "path": "invalid-creditnote-type.xml",
       "expectedValid": false,
       "expectedRule": null,
-      "verified": false
+      "verified": false,
+      "xmlSha256": "9ae949cfda094a53dd35c1c8e18a7a23ecbafd584f26298128a28210fd895a58"
     },
     {
       "path": "missing-currency.xml",
       "expectedValid": false,
       "expectedRule": null,
-      "verified": false
+      "verified": false,
+      "xmlSha256": "57497ad9755adfe1e973f6465d06d27d3fcdc25a5ea1204d73a8d7e9b0ea0682"
     },
     {
       "path": "invalid-currency.xml",
       "expectedValid": false,
-      "expectedRule": null,
-      "verified": false
+      "expectedRule": "BR-CL-04",
+      "verified": false,
+      "xmlSha256": "acfbcec9d65b65e52dc28e459d5bab110b0604b5cc8a84974258aa574b27ff7c",
+      "expectedSeverity": "error"
     },
     {
       "path": "missing-supplier.xml",
       "expectedValid": false,
       "expectedRule": null,
-      "verified": false
+      "verified": false,
+      "xmlSha256": "ebe73df548366a54d1253d26671fcc4e011d9eb3b666d5d1ad693761d0d45184"
     },
     {
       "path": "missing-customer.xml",
       "expectedValid": false,
       "expectedRule": null,
-      "verified": false
+      "verified": false,
+      "xmlSha256": "b51e9b54f2cd78b76f5996c030600436d675e59c698f8e918b032db114edc7b9"
     },
     {
       "path": "missing-creditnote-line.xml",
       "expectedValid": false,
       "expectedRule": null,
-      "verified": false
+      "verified": false,
+      "xmlSha256": "a67eedbc87bcb6fffb4cf82b15da1515fec27a1bd6604a38158469109992ad53"
+    },
+    {
+      "path": "incorrect-payable.xml",
+      "expectedValid": false,
+      "expectedRule": "BR-CO-16",
+      "expectedSeverity": "error",
+      "verified": false,
+      "xmlSha256": "68182637786e11b98636adb891e4b4fb1381c6597d4ff57c7ec718a8f2fe1307"
+    },
+    {
+      "path": "incorrect-tax-total.xml",
+      "expectedValid": false,
+      "expectedRule": "BR-CO-14",
+      "expectedSeverity": "error",
+      "verified": false,
+      "xmlSha256": "9bd89a3eae5fc7d681dd8b9994405824b4f9b0341fcf9b640d1733a14d1c2973"
+    },
+    {
+      "path": "missing-seller-name.xml",
+      "expectedValid": false,
+      "expectedRule": "BR-06",
+      "expectedSeverity": "error",
+      "verified": false,
+      "xmlSha256": "d383ed8e9f0cb9ba2390e3a1b6e7a0cee0481e995eab31cc8ee59351a369e2dd"
+    },
+    {
+      "path": "invalid-tax-category.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "expectedSeverity": null,
+      "verified": false,
+      "xmlSha256": "0662f5ef913073ae459a30b70788523a9583e87ba877481b7e7ad9a75c8b3279"
+    },
+    {
+      "path": "invalid-country.xml",
+      "expectedValid": false,
+      "expectedRule": "BR-CL-14",
+      "expectedSeverity": "error",
+      "verified": false,
+      "xmlSha256": "121466d70dd5c7b8e6706c8c07e834c61582c5e81ae64a1ddf5db376a08bdd5d"
+    },
+    {
+      "path": "invalid-unit.xml",
+      "expectedValid": false,
+      "expectedRule": "BR-CL-23",
+      "expectedSeverity": "error",
+      "verified": false,
+      "xmlSha256": "a06473e9df08f518bb088b31a43438e7c7a25bb304e97fc4d18b87dc6cb30e0f"
+    },
+    {
+      "path": "invalid-amount-currency.xml",
+      "expectedValid": false,
+      "expectedRule": "BR-CL-03",
+      "expectedSeverity": "error",
+      "verified": false,
+      "xmlSha256": "c175a86d882a749613ec071834911f8a25225d1cb253a6550b224a399f4b9976"
+    },
+    {
+      "path": "invalid-tax-currency.xml",
+      "expectedValid": false,
+      "expectedRule": "BR-CL-05",
+      "expectedSeverity": "error",
+      "verified": false,
+      "xmlSha256": "41ded6fc356e711df7c17ddc9da0dec62388d1b0469691ea6c7f9ccfe2f6e44e"
+    },
+    {
+      "path": "incorrect-line-total.xml",
+      "expectedValid": false,
+      "expectedRule": "BR-CO-10",
+      "expectedSeverity": "error",
+      "verified": false,
+      "xmlSha256": "c85f46c23e7e07d57d6362a85f4e342e0a6e600814fe753777af965da5a82579"
     }
   ]
 }
