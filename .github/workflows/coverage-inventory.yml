@@ -1,0 +1,39 @@
+name: Coverage inventory (offline)
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'tools/coverage/**'
+      - '.github/workflows/coverage-inventory.yml'
+  push:
+    paths:
+      - 'tools/coverage/**'
+      - '.github/workflows/coverage-inventory.yml'
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Unit tests
+        run: python -m unittest discover -s tools/coverage -p 'test_*.py' -v
+      - name: Extract repository rule candidates
+        run: python tools/coverage/inventory_rules.py --root . --output coverage-inventory.json
+      - name: Build issue-by-issue provisional summary
+        run: python tools/coverage/summarize_profiles.py --inventory coverage-inventory.json --output coverage-by-issue.json
+      - name: Checkout Issue 21 fixture PR
+        uses: actions/checkout@v4
+        with:
+          ref: refs/pull/62/head
+          path: issue21-pr62
+      - name: Audit Issue 21 manifest and XML well-formedness
+        run: python tools/coverage/audit_issue21.py --root issue21-pr62 --output issue21-audit.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-inventory
+          path: |
+            coverage-inventory.json
+            coverage-by-issue.json
+            issue21-audit.json
