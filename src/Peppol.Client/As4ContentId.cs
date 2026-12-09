@@ -88,6 +88,23 @@ public static class As4ContentId
         return normalized;
     }
 
+    /// <summary>Finds the matching attachment by its cid: URI, rejecting duplicates.</summary>
+    public static string ResolveReference(string cidUri, IEnumerable<string> contentIds)
+    {
+        ArgumentNullException.ThrowIfNull(contentIds);
+        var requested = FromCidUri(cidUri);
+        var found = false;
+        foreach (var id in contentIds)
+        {
+            var candidate = Normalize(id);
+            if (!string.Equals(candidate, requested, StringComparison.Ordinal)) continue;
+            if (found) throw new CryptographicException("Ambiguous AS4 MIME attachment reference");
+            found = true;
+        }
+        if (!found) throw new CryptographicException("Unresolved AS4 MIME attachment reference");
+        return requested;
+    }
+
     public static void EnsureUnique(IEnumerable<string> contentIds)
     {
         ArgumentNullException.ThrowIfNull(contentIds);
