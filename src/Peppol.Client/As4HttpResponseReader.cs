@@ -18,6 +18,9 @@ public static class As4HttpResponseReader
         ArgumentNullException.ThrowIfNull(response);
         if (maxBytes <= 0) throw new ArgumentOutOfRangeException(nameof(maxBytes));
         if (response.Content is null) throw new InvalidDataException("AS4 HTTP response has no content");
+        var mediaType = response.Content.Headers.ContentType?.MediaType;
+        if (mediaType is not ("application/soap+xml" or "multipart/related"))
+            throw new InvalidDataException("Unexpected AS4 response Content-Type");
         if (response.Content.Headers.ContentLength is long declared && declared > maxBytes)
             throw new InvalidDataException("AS4 response exceeds configured size limit");
         if (response.Content.Headers.ContentEncoding.Count > 0)
