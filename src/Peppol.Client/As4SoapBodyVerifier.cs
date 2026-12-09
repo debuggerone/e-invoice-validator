@@ -82,7 +82,7 @@ public static class As4SoapBodyVerifier
 
     private sealed class BodySignedXml(XmlDocument document, XmlElement body) : SignedXml(document)
     {
-        public override XmlElement? GetIdElement(XmlDocument doc, string id) =>
+        public override XmlElement? GetIdElement(XmlDocument? doc, string id) =>
             body.GetAttribute("Id", Wsu) == id ? body : null;
     }
 }
