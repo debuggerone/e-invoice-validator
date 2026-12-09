@@ -19,6 +19,12 @@ public sealed class As4MimePackageTests
         Assert.Equal("multipart/related", multipart.Headers.ContentType!.MediaType);
         Assert.Contains(multipart.Headers.ContentType.Parameters,
             p => p.Name == "start" && p.Value!.Contains("soap@example.org"));
+        Assert.Contains(multipart.Headers.ContentType.Parameters,
+            p => p.Name == "type" && p.Value!.Contains("application/soap+xml"));
+        Assert.Contains(multipart.Headers.ContentType.Parameters,
+            p => p.Name == "start-info" && p.Value!.Contains("application/soap+xml"));
+        Assert.All(multipart, part => Assert.Equal("binary",
+            part.Headers.GetValues("Content-Transfer-Encoding").Single()));
         Assert.Equal("<soap@example.org>", multipart.First().Headers.GetValues("Content-ID").Single());
         Assert.Equal("<invoice@example.org>", multipart.Skip(1).Single().Headers.GetValues("Content-ID").Single());
     }
