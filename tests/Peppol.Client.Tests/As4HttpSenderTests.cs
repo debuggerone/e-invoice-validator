@@ -14,11 +14,13 @@ public sealed class As4HttpSenderTests
     {
         public HttpMethod? Method { get; private set; }
         public Uri? Endpoint { get; private set; }
+        public HttpVersionPolicy? VersionPolicy { get; private set; }
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
             CancellationToken cancellationToken)
         {
             Method = request.Method;
             Endpoint = request.RequestUri;
+            VersionPolicy = request.VersionPolicy;
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Accepted));
         }
     }
@@ -34,6 +36,7 @@ public sealed class As4HttpSenderTests
         Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
         Assert.Equal(HttpMethod.Post, handler.Method);
         Assert.Equal("https", handler.Endpoint!.Scheme);
+        Assert.Equal(HttpVersionPolicy.RequestVersionExact, handler.VersionPolicy);
     }
 
     [Fact]
@@ -53,6 +56,14 @@ public sealed class As4HttpSenderTests
             {
                 Headers = { Location = new Uri("https://other.example.org/as4") }
             });
+    }
+
+    [Fact]
+    public async Task DefaultClientHasBoundedTimeout()
+    {
+        using var client = As4HttpSender.CreateClient();
+        Assert.Equal(TimeSpan.FromSeconds(60), client.Timeout);
+        await Task.CompletedTask;
     }
 
     [Theory]
