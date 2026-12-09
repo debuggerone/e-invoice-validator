@@ -37,6 +37,11 @@ public static class As4ContentId
         var at = value.IndexOf('@');
         var local = value[..at];
         var domain = value[(at + 1)..];
+        // Reject characters that would require quoted local-parts or domain literals.
+        // Those forms are deliberately unsupported by this restricted AS4 token policy.
+        foreach (var ch in value)
+            if (!(char.IsAsciiLetterOrDigit(ch) || ch is '.' or '-' or '_' or '@' or '+'))
+                throw new ArgumentException("Unsupported Content-ID address character", nameof(contentId));
         if (local.StartsWith('.') || local.EndsWith('.') || local.Contains("..", StringComparison.Ordinal) ||
             domain.StartsWith('.') || domain.EndsWith('.') || domain.Contains("..", StringComparison.Ordinal))
             throw new ArgumentException("Content-ID address contains invalid dot placement", nameof(contentId));
