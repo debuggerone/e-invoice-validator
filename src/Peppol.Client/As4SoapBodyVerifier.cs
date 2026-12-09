@@ -56,6 +56,11 @@ public static class As4SoapBodyVerifier
         var reference = (Reference)signed.SignedInfo.References[0]!;
         if (reference.Uri != "#" + bodyId || reference.DigestMethod != SignedXml.XmlDsigSHA256Url)
             throw new CryptographicException("SOAP Body signature reference mismatch");
+        if (signed.SignedInfo.CanonicalizationMethod != SignedXml.XmlDsigExcC14NTransformUrl)
+            throw new CryptographicException("Unsupported canonicalization method");
+        if (reference.TransformChain.Count != 1 ||
+            reference.TransformChain[0].Algorithm != SignedXml.XmlDsigExcC14NTransformUrl)
+            throw new CryptographicException("Unsupported reference transforms");
         trust.Validate(signer);
         if (!signed.CheckSignature(signer, verifySignatureOnly: true))
             throw new CryptographicException("SOAP Body signature invalid");
