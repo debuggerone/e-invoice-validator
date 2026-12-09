@@ -16,14 +16,44 @@ public sealed class VerifiedSmpRedirect : ISignedSmpRedirectVerifier
     private const string Smp = "http://busdox.org/serviceMetadata/publishing/1.0/";
     private readonly Action<X509Certificate2> _validateSmpSigner;
     private readonly Action<X509Certificate2> _validateEndpoint;
-    private readonly Func<X509Certificate2, string> _certificateUid;
+    private readonly Func<X509Certificate2, string, bool> _matchesDestination;
+
+    /// <summary>Uses the full destination subject DN or the issued Peppol seat CN.</summary>
+    public VerifiedSmpRedirect(Action<X509Certificate2> validateSmpSigner, Action<X509Certificate2> validateEndpoint)
+    {
+        _validateSmpSigner = validateSmpSigner ?? throw new ArgumentNullException(nameof(validateSmpSigner));
+        _validateEndpoint = validateEndpoint ?? throw new ArgumentNullException(nameof(validateEndpoint));
+        _matchesDestination = MatchesSubject;
+    }
+
+    private static bool MatchesSubject(X509Certificate2 certificate, string uid)
+    {
+        if (string.Equals(PeppolCertificateIdentity.AccessPointSubjectCommonName(certificate), uid, StringComparison.Ordinal))
+            return true;
+        if (!uid.Contains('=')) return false;
+        // Parse the full issuer-provisioned X.500 name. Comparing each decoded RDN
+        // preserves repeated AVAs/RDN ordering and normalizes display punctuation.
+        foreach (var order in new[] { X500DistinguishedNameFlags.None, X500DistinguishedNameFlags.Reversed })
+        {
+            try
+            {
+                var presented = new X500DistinguishedName(uid, order);
+                if (string.Equals(presented.Decode(X500DistinguishedNameFlags.UseNewLines),
+                    certificate.SubjectName.Decode(X500DistinguishedNameFlags.UseNewLines), StringComparison.Ordinal))
+                    return true;
+            }
+            catch (CryptographicException) { }
+        }
+        return false;
+    }
 
     public VerifiedSmpRedirect(Action<X509Certificate2> validateSmpSigner, Action<X509Certificate2> validateEndpoint,
         Func<X509Certificate2, string> certificateUid)
     {
         _validateSmpSigner = validateSmpSigner ?? throw new ArgumentNullException(nameof(validateSmpSigner));
         _validateEndpoint = validateEndpoint ?? throw new ArgumentNullException(nameof(validateEndpoint));
-        _certificateUid = certificateUid ?? throw new ArgumentNullException(nameof(certificateUid));
+        ArgumentNullException.ThrowIfNull(certificateUid);
+        _matchesDestination = (certificate, uid) => string.Equals(certificateUid(certificate), uid, StringComparison.Ordinal);
     }
 
     public SignedSmpRedirect? Inspect(ReadOnlyMemory<byte> signedMetadata)
@@ -52,8 +82,7 @@ public sealed class VerifiedSmpRedirect : ISignedSmpRedirectVerifier
         void ValidateBoundSigner(X509Certificate2 certificate)
         {
             _validateSmpSigner(certificate);
-            var actual = _certificateUid(certificate);
-            if (string.IsNullOrWhiteSpace(actual) || !string.Equals(actual, certificateUid, StringComparison.Ordinal))
+            if (!_matchesDestination(certificate, certificateUid))
                 throw new CryptographicException("SMP redirect certificate UID mismatch.");
         }
         // This rejects a second redirect because VerifiedSmpMetadata requires

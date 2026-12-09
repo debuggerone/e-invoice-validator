@@ -38,6 +38,8 @@ public sealed class VerifiedSmpMetadata : ISignedSmpMetadataVerifier, ISmpPublic
         ns.AddNamespace("i", Identifiers);
         ns.AddNamespace("a", Addressing);
         var info = Single(document, "/s:SignedServiceMetadata/s:ServiceMetadata/s:ServiceInformation", ns);
+        if (document.SelectNodes("/s:SignedServiceMetadata/s:ServiceMetadata/s:Redirect", ns)?.Count != 0)
+            throw new CryptographicException("SMP metadata ambiguously includes a redirect and service information.");
         var recipient = Single(info, "i:ParticipantIdentifier", ns);
         if (!string.Equals(recipient.GetAttribute("scheme"), participant.Scheme, StringComparison.OrdinalIgnoreCase) ||
             !string.Equals(recipient.InnerText, participant.Value, StringComparison.OrdinalIgnoreCase))
@@ -74,7 +76,20 @@ public sealed class VerifiedSmpMetadata : ISignedSmpMetadataVerifier, ISmpPublic
         catch (FormatException ex) { throw new CryptographicException("Invalid AS4 endpoint certificate.", ex); }
         using var certificate = X509CertificateLoader.LoadCertificate(der);
         _validateEndpointCertificate(certificate);
-        return new Endpoint(address, As4Profile, der);
+        var requiresSignature = Single(selected, "s:RequireBusinessLevelSignature", ns).InnerText.Trim() switch
+        {
+            "true" or "1" => true,
+            "false" or "0" => false,
+            _ => throw new CryptographicException("Invalid business-signature requirement.")
+        };
+        return new Endpoint(address, As4Profile, der)
+        {
+            RequiresBusinessLevelSignature = requiresSignature,
+            MinimumAuthenticationLevel = OptionalText(selected, "s:MinimumAuthenticationLevel", ns),
+            ServiceDescription = Single(selected, "s:ServiceDescription", ns).InnerText,
+            TechnicalContact = Single(selected, "s:TechnicalContactUrl", ns).InnerText,
+            TechnicalInformation = OptionalText(selected, "s:TechnicalInformationUrl", ns)
+        };
     }
 
     /// <summary>Publication requires an active AS4 endpoint and a signer policy bound to the publisher's identity.</summary>
@@ -89,23 +104,41 @@ public sealed class VerifiedSmpMetadata : ISignedSmpMetadataVerifier, ISmpPublic
         return result;
     }
 
+    private static string? OptionalText(XmlElement parent, string path, XmlNamespaceManager ns)
+    {
+        var nodes = parent.SelectNodes(path, ns);
+        return nodes?.Count switch
+        {
+            0 or null => null,
+            1 => nodes[0]!.InnerText,
+            _ => throw new CryptographicException("Duplicate SMP endpoint element: " + path)
+        };
+    }
+
     private static bool IsActive(XmlElement endpoint, XmlNamespaceManager ns, DateTimeOffset now)
     {
-        var start = OptionalDate(endpoint, "s:ServiceActivationDate", ns);
-        var end = OptionalDate(endpoint, "s:ServiceExpirationDate", ns);
+        var start = OptionalDate(endpoint, "s:ServiceActivationDate", ns, true);
+        var end = OptionalDate(endpoint, "s:ServiceExpirationDate", ns, false);
         if (start is not null && end is not null && start >= end)
             throw new CryptographicException("Invalid SMP endpoint validity period.");
         return (start is null || now >= start) && (end is null || now < end);
     }
 
-    private static DateTimeOffset? OptionalDate(XmlElement parent, string xpath, XmlNamespaceManager ns)
+    private static DateTimeOffset? OptionalDate(XmlElement parent, string xpath, XmlNamespaceManager ns, bool activation)
     {
         var nodes = parent.SelectNodes(xpath, ns);
         if (nodes is null || nodes.Count == 0) return null;
-        if (nodes.Count != 1 || nodes[0] is not XmlElement value ||
-            !Regex.IsMatch(value.InnerText, @"(?:Z|[+-]\d{2}:\d{2})$", RegexOptions.CultureInvariant))
+        if (nodes.Count != 1 || nodes[0] is not XmlElement value)
             throw new CryptographicException("Invalid SMP endpoint validity date.");
-        try { return XmlConvert.ToDateTimeOffset(value.InnerText); }
+        try
+        {
+            var text = value.InnerText.Trim();
+            // An unzoned xs:dateTime spans offsets -14:00 through +14:00.
+            // Accept only when every possible interpretation is within the interval.
+            if (!Regex.IsMatch(text, @"(?:Z|[+-]\d{2}:\d{2})$", RegexOptions.CultureInvariant))
+                text += activation ? "-14:00" : "+14:00";
+            return XmlConvert.ToDateTimeOffset(text);
+        }
         catch (FormatException ex) { throw new CryptographicException("Invalid SMP endpoint validity date.", ex); }
     }
 }

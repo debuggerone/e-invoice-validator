@@ -1,4 +1,6 @@
 using System.Net;
+using System.Text;
+using System.Xml;
 using Peppol.Core;
 
 namespace Peppol.Discovery;
@@ -108,6 +110,7 @@ public sealed class SmpDiscovery : IDiscovery, IDisposable
             _cache.TryRemove(key, out _);
         }
         using var request = new HttpRequestMessage(HttpMethod.Get, metadataUri);
+        request.Headers.Accept.ParseAdd("application/xml, text/xml");
         using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
         if (response.StatusCode != HttpStatusCode.OK)
         {
@@ -128,6 +131,11 @@ public sealed class SmpDiscovery : IDiscovery, IDisposable
             if (delay > TimeSpan.FromDays(1)) delay = TimeSpan.FromDays(1);
             throw new SmpDiscoveryException(failure, response.StatusCode, delay);
         }
+        var contentType = response.Content.Headers.ContentType;
+        if (!(string.Equals(contentType?.MediaType, "application/xml", StringComparison.OrdinalIgnoreCase) ||
+              string.Equals(contentType?.MediaType, "text/xml", StringComparison.OrdinalIgnoreCase)) ||
+            (contentType?.CharSet is string charset && !string.Equals(charset.Trim('"'), "utf-8", StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidDataException("SMP metadata must be served as UTF-8 XML.");
         if (response.Content.Headers.ContentLength is long length && (length < 0 || length > _maxBytes))
             throw new InvalidDataException("SMP metadata exceeds the configured limit.");
         await using var input = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
@@ -140,6 +148,7 @@ public sealed class SmpDiscovery : IDiscovery, IDisposable
             output.Write(buffer, 0, read);
         }
         var bytes = output.ToArray();
+        RequireXmlDeclaration(bytes);
         // Only explicitly cacheable metadata is stored locally, and signature,
         // certificate and endpoint validity are rechecked on every lookup.
         var policy = response.Headers.CacheControl;
@@ -159,6 +168,35 @@ public sealed class SmpDiscovery : IDiscovery, IDisposable
         }
         return bytes;
     }
+
+    private static readonly UTF8Encoding StrictUtf8 = new(false, true);
+
+    private static void RequireXmlDeclaration(byte[] bytes)
+    {
+        try
+        {
+            _ = StrictUtf8.GetCharCount(bytes);
+            // Reading characters avoids allowing a conflicting byte-order marker to override UTF-8.
+            var start = bytes.AsSpan().StartsWith(Encoding.UTF8.Preamble) ? Encoding.UTF8.Preamble.Length : 0;
+            using var input = new MemoryStream(bytes, start, bytes.Length - start, false);
+            using var text = new StreamReader(input, StrictUtf8, detectEncodingFromByteOrderMarks: false);
+            using var reader = XmlReader.Create(text, new XmlReaderSettings
+            {
+                DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = bytes.Length
+            });
+            if (!reader.Read() || reader.NodeType != XmlNodeType.XmlDeclaration ||
+                reader.GetAttribute("version") != "1.0" ||
+                !string.Equals(reader.GetAttribute("encoding"), "utf-8", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("SMP metadata requires an XML 1.0 UTF-8 declaration.");
+        }
+        catch (Exception ex) when (ex is DecoderFallbackException or XmlException)
+        {
+            throw new InvalidDataException("Invalid UTF-8 SMP XML prolog.", ex);
+        }
+    }
+
+    /// <summary>Forces a fresh metadata lookup after the endpoint reports that cached routing data is stale.</summary>
+    public void InvalidateMetadata() => _cache.Clear();
 
     private static void ValidateBaseUri(Uri uri)
     {

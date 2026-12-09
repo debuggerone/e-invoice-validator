@@ -1,0 +1,11 @@
+{
+  "source": "https://openpeppol.atlassian.net/wiki/rest/api/content/4344053761?expand=body.storage",
+  "authorities": {
+    "PEPPOL_Root_CA-G3.pem": "b6075b9f8655e756777f182d1407c0049442d3a2f57dff9781523828f331f211",
+    "PEPPOL_ACCESS_POINT_CA-G3.pem": "b65e375a5826ada16517b2aa8a881b6fcaff5e48e7559b9e96bba5c64921f900",
+    "PEPPOL_SERVICE_METADATA_PUBLISHER_CA-G3.pem": "d9e17467c69e51fc4f5c5263542fc68d2abba5dfaae62e87fbd6829f1de621c4",
+    "PEPPOL_Root_TEST_CA-G3.pem": "8b4e0e5dc7c8208cba88edebfad31e064740d896ab6e18de0b03386fd24be734",
+    "PEPPOL_ACCESS_POINT_TEST_CA-G3.pem": "d2445a0f115ee64cc141a849fe142927fe5701b7d9b58d3e6f53993162115cc0",
+    "PEPPOL_SERVICE_METADATA_PUBLISHER_TEST_CA-G3.pem": "eb78dabb622bbc701592f085bc27ab817fe1c0d4753ae829682e8127b3b00ce7"
+  }
+}

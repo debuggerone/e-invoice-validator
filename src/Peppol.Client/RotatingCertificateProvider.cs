@@ -37,6 +37,9 @@ public sealed class RotatingCertificateProvider : IDisposable
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             var entry = _current ?? throw new InvalidOperationException("Signing certificate unavailable.");
+            var now = DateTime.UtcNow;
+            if (now < entry.Certificate.NotBefore.ToUniversalTime() || now >= entry.Certificate.NotAfter.ToUniversalTime())
+                throw new CryptographicException("Signing certificate is outside its validity interval.");
             checked { entry.Leases++; }
             return new Lease(this, entry);
         }
@@ -52,6 +55,18 @@ public sealed class RotatingCertificateProvider : IDisposable
             if (!_owned.Add(replacement)) throw new ArgumentException("Replacement is already owned by this provider.", nameof(replacement));
             var previous = _current;
             _current = new Entry(replacement);
+            if (previous is not null) Retire(previous);
+        }
+    }
+
+    /// <summary>Stops issuing leases immediately after compromise or withdrawal.</summary>
+    public void Withdraw()
+    {
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            var previous = _current;
+            _current = null;
             if (previous is not null) Retire(previous);
         }
     }

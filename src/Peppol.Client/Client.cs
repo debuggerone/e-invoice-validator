@@ -1,6 +1,12 @@
 using Peppol.Core;
 namespace Peppol.Client;
 public sealed class Client(IDiscovery discovery,ITransport transport) {
+ private readonly Func<Message,Endpoint,bool>? _satisfiesEndpointPolicy;
+
+ public Client(IDiscovery discovery, ITransport transport, Func<Message,Endpoint,bool> satisfiesEndpointPolicy)
+     : this(discovery, transport) =>
+     _satisfiesEndpointPolicy = satisfiesEndpointPolicy ?? throw new ArgumentNullException(nameof(satisfiesEndpointPolicy));
+
  public async Task<Receipt> SendAsync(Message message,CancellationToken ct=default) {
   ArgumentNullException.ThrowIfNull(message);
   ct.ThrowIfCancellationRequested();
@@ -25,6 +31,9 @@ public sealed class Client(IDiscovery discovery,ITransport transport) {
      endpoint.Address.UserInfo.Length!=0 || endpoint.Address.Fragment.Length!=0 ||
      string.IsNullOrWhiteSpace(endpoint.TransportProfile) || endpoint.Certificate is null || endpoint.Certificate.Length==0)
    throw new InvalidOperationException("Invalid endpoint metadata");
+  if ((endpoint.RequiresBusinessLevelSignature || !string.IsNullOrEmpty(endpoint.MinimumAuthenticationLevel)) &&
+      _satisfiesEndpointPolicy?.Invoke(message, endpoint) != true)
+   throw new InvalidOperationException("The selected endpoint requires a configured business-level policy.");
   var receipt=await transport.SendAsync(message,endpoint,ct);
   if(receipt is null || !string.Equals(receipt.MessageId,message.Id,StringComparison.Ordinal) ||
      string.IsNullOrWhiteSpace(receipt.Evidence))
