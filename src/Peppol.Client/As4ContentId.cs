@@ -71,8 +71,21 @@ public static class As4ContentId
         var encoded = uri[4..];
         if (encoded.Length == 0 || encoded.Contains('#') || encoded.Contains('?'))
             throw new ArgumentException("Invalid cid: URI", nameof(uri));
+        // Require canonical percent encoding: malformed escapes and double encoding
+        // must never be accepted as attachment references.
+        for (var i = 0; i < encoded.Length; i++)
+        {
+            if (encoded[i] != '%') continue;
+            if (i + 2 >= encoded.Length || !Uri.IsHexDigit(encoded[i + 1]) ||
+                !Uri.IsHexDigit(encoded[i + 2]))
+                throw new ArgumentException("Malformed cid: percent escape", nameof(uri));
+            i += 2;
+        }
         var decoded = Uri.UnescapeDataString(encoded);
-        return Normalize(decoded);
+        var normalized = Normalize(decoded);
+        if (!string.Equals(ToCidUri(normalized), "cid:" + encoded, StringComparison.Ordinal))
+            throw new ArgumentException("Non-canonical cid: URI", nameof(uri));
+        return normalized;
     }
 
     public static void EnsureUnique(IEnumerable<string> contentIds)
