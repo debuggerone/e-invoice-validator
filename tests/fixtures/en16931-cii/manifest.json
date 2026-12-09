@@ -68,6 +68,50 @@
       },
       "ruleIds": [],
       "ruleIdsVerified": false
+    },
+    {
+      "file": "missing-invoice-id.xml",
+      "purpose": "Invoice identifier omitted",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": null,
+        "validationValid": false
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
+    },
+    {
+      "file": "missing-currency.xml",
+      "purpose": "Invoice currency omitted",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": null,
+        "validationValid": false
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
+    },
+    {
+      "file": "negative-payable.xml",
+      "purpose": "Payable amount inconsistent with total",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": null,
+        "validationValid": false
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
+    },
+    {
+      "file": "incorrect-tax-total.xml",
+      "purpose": "Tax total inconsistent with tax breakdown",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": null,
+        "validationValid": false
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
     }
   ]
 }
