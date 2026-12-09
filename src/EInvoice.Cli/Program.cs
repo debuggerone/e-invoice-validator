@@ -31,7 +31,8 @@ try
 
     if ((args.Length == 4 || args.Length == 5) && args[0] == "convert")
     {
-        if (!Enum.TryParse<InvoiceSyntax>(args[1], ignoreCase: true, out var syntax)) return Usage();
+        if (!Enum.GetNames<InvoiceSyntax>().Contains(args[1], StringComparer.OrdinalIgnoreCase) ||
+            !Enum.TryParse<InvoiceSyntax>(args[1], ignoreCase: true, out var syntax)) return Usage();
         var allowLossy = args.Length == 5 && args[4] == "--allow-lossy";
         if (args.Length == 5 && !allowLossy) return Usage();
         var converted = EInvoice.SDK.Invoices.InvoiceConverter.Convert(ReadInput(args[2]), syntax, allowLossy);

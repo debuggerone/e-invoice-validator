@@ -10,6 +10,7 @@ jobs:
           dotnet-version: '10.0.x'
       - run: dotnet build EInvoice.slnx
       - run: dotnet run --project tests/Smoke --no-build
+      - run: bash tests/Smoke/cli-syntax.sh
       - name: Check ZUGFeRD MINIMUM static corpus manifest
         run: |
           python3 - <<'PY'
