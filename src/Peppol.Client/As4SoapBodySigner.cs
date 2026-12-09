@@ -36,6 +36,18 @@ public static class As4SoapBodySigner
         const string bodyId = "as4-body";
         if (result.SelectNodes("//*[@Id='as4-body' or @id='as4-body']")?.Count > 0)
             throw new CryptographicException("Duplicate signature reference ID");
+        if (body.HasAttribute("Id", WsuNs))
+            throw new CryptographicException("SOAP Body already has a security ID");
+        if (result.SelectNodes("//*[@*[local-name()='Id' or local-name()='id']]") is XmlNodeList nodes)
+        {
+            foreach (XmlNode node in nodes)
+            {
+                if (node is not XmlElement element) continue;
+                foreach (XmlAttribute attribute in element.Attributes)
+                    if ((attribute.LocalName == "Id" || attribute.LocalName == "id") && attribute.Value == bodyId)
+                        throw new CryptographicException("Duplicate signature reference ID");
+            }
+        }
         body.SetAttribute("Id", WsuNs, bodyId);
         using var key = signingCertificate.GetRSAPrivateKey()
             ?? throw new CryptographicException("RSA signing key required");
