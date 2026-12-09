@@ -7,7 +7,7 @@ using System.Text.Json;
 namespace Peppol.Client;
 
 /// <summary>
-/// Append-only durable delivery transitions for an authenticated ebMS MessageId.
+/// Durable delivery transitions for an authenticated ebMS MessageId.
 /// A process-level lock serializes updates across instances sharing a filesystem.
 /// Unknown states and illegal transitions fail closed; this is not a distributed
 /// transactional database and does not prove a remote receipt was authentic.
@@ -40,7 +40,8 @@ public sealed class As4DurableDeliveryState
         if (!File.Exists(path)) return null;
         var snapshot = JsonSerializer.Deserialize<Snapshot>(File.ReadAllText(path))
             ?? throw new InvalidDataException("Invalid AS4 delivery record");
-        if (snapshot.MessageId != messageId || !Enum.IsDefined(snapshot.State))
+        if (snapshot.MessageId != messageId || !Enum.IsDefined(snapshot.State) ||
+            snapshot.UpdatedAt == default)
             throw new InvalidDataException("AS4 delivery record mismatch");
         return snapshot;
     }
@@ -48,8 +49,10 @@ public sealed class As4DurableDeliveryState
     public Snapshot Transition(string messageId, Status next, DateTimeOffset now)
     {
         if (!Enum.IsDefined(next)) throw new ArgumentOutOfRangeException(nameof(next));
+        if (now == default) throw new ArgumentOutOfRangeException(nameof(now));
         var path = PathFor(messageId);
-        // FileShare.None prevents competing writers in this store's directory.
+        // Exclusive creation/open serializes writers; contention must be retried
+        // by the caller, never treated as an absent delivery record.
         using var guard = new FileStream(path + ".lock", FileMode.OpenOrCreate,
             FileAccess.ReadWrite, FileShare.None);
         var previous = Read(messageId);
