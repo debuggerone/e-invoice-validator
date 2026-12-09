@@ -34,6 +34,10 @@ jobs:
   alternative_references:
     uses: ./.github/workflows/alternative-reference-validators.yml
   zugferd:
+    # Environment secrets are read when this job starts. Stage the manufacturer
+    # inputs after the independent suites, while preserving all failure reports.
+    needs: [build, packages, rule_hashes, official_assets, peppol_response_reporting, alternative_references, native_discovery, hybrid_pdf]
+    if: ${{ !cancelled() }}
     uses: ./.github/workflows/zugferd-conformance.yml
     with:
       archive_url: ${{ inputs.zugferd_archive_url }}
