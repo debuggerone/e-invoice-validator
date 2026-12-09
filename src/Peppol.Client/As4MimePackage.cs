@@ -23,6 +23,11 @@ public static class As4MimePackage
             soapEnvelope.Root.Elements(XName.Get("Header", "http://www.w3.org/2003/05/soap-envelope")).Count() != 1 ||
             soapEnvelope.Root.Elements(XName.Get("Body", "http://www.w3.org/2003/05/soap-envelope")).Count() != 1)
             throw new ArgumentException("SOAP 1.2 Envelope with exactly one Header and Body required", nameof(soapEnvelope));
+        XNamespace soap = "http://www.w3.org/2003/05/soap-envelope";
+        if (soapEnvelope.Descendants(soap + "Envelope").Count() != 1 ||
+            soapEnvelope.Descendants(soap + "Header").Count() != 1 ||
+            soapEnvelope.Descendants(soap + "Body").Count() != 1)
+            throw new ArgumentException("Nested SOAP envelope structures are not supported", nameof(soapEnvelope));
         var rootId = As4ContentId.Normalize(rootContentId);
         var payloadId = As4ContentId.Normalize(payloadContentId);
         As4ContentId.EnsureUnique(new[] { rootId, payloadId });
