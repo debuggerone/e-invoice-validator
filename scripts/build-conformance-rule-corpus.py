@@ -4,7 +4,7 @@
 This runs in CI after discovery. A candidate is not proof of rule reachability,
 positive context firing, schema validity or independent reference parity.
 """
-import argparse,hashlib,json,collections
+import argparse,hashlib,json,collections,shutil
 from pathlib import Path
 from xml.etree import ElementTree as ET
 sha=lambda x:hashlib.sha256(x).hexdigest()
@@ -12,7 +12,7 @@ p=argparse.ArgumentParser();p.add_argument('--seeds',type=Path,required=True);p.
 if a.output.exists():raise FileExistsError(a.output)
 selection=json.loads((a.seeds/'selection.json').read_text());a.output.mkdir(parents=True);assets=a.output/'xml';assets.mkdir();profiles=[];all_missing=0
 shared_groups=collections.defaultdict(list)
-for name in ('ubl-cr-static-candidates.json','cii-structural-static-candidates.json','cii-cardinality-static-candidates.json'):
+for name in ('business-field-static-candidates.json','ubl-cr-static-candidates.json','peppol-national-static-candidates.json','cii-structural-static-candidates.json','cii-cardinality-static-candidates.json'):
  shared_path=Path('docs/validation/inventories')/name
  if shared_path.exists():
   for group in json.loads(shared_path.read_text())['profiles']:shared_groups[group['profile']].append(group)
@@ -64,7 +64,7 @@ for profile in selection['profiles']:
   for shared_pair in shared_rules.get(id,[]):
    for field,items in (('positive',positive),('negative',negative)):
     ref=shared_pair[field]
-    candidate=eligible_static({'path':ref['path'],'declared_sha256':ref['sha256'],'expected_severity':ref.get('severity'),'source_sha256':shared_pair['source_sha256']},expected_root)
+    candidate=eligible_static({'path':ref['path'],'declared_sha256':ref['sha256'],'expected_severity':ref.get('severity'),'expected_stage':ref.get('expected_stage','schematron'),'source_sha256':shared_pair['source_sha256']},expected_root)
     if candidate is not None:items.append(candidate)
   for pair in native_rules.get(id,{}).get('witnesses',[]):
    posname=pair['positive'];negname=pair['negative']
@@ -83,6 +83,10 @@ for profile in selection['profiles']:
  profiles.append({'profile':folder,'inventory_profile':profile['inventory_profile'],'syntax':profile['syntax'],'document_identifier':identity,'native_output_present':native_file.exists(),'rules':rows})
 summary={'schema_version':1,'standard':selection['standard'],'status':'candidate-corpus-unverified','profiles':profiles,'implementation_gap_count':all_missing,'limitations':['Static and native-derived pairs are candidates, not proof of positive rule-context activation.','Native mutation observations do not replace independent reference comparison.','Context-dependent rules without candidates remain implementation gaps.']}
 (a.output/'manifest.json').write_text(json.dumps(summary,indent=2)+'\n')
+notices=a.output/'licenses'
+notices.mkdir()
+for path in ('LICENSE','NOTICE','tests/Conformance/THIRD-PARTY.md','tests/Conformance/licenses/LICENSE-EUPL-1.2.txt','resources/zugferd/2.5.2/NOTICE.md'):
+ shutil.copyfile(path,notices/Path(path).name)
 files=sorted(p for p in a.output.rglob('*') if p.is_file());(a.output/'SHA256SUMS').write_text(''.join(f'{sha(p.read_bytes())}  {p.relative_to(a.output).as_posix()}\n' for p in files))
 print('Assembled',len(profiles),'profiles with',all_missing,'implementation gaps')
 if a.require_complete and all_missing:raise SystemExit('Incomplete targeted rule corpus; inspect manifest implementation gaps')

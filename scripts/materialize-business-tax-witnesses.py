@@ -14,6 +14,7 @@ ROOT = Path('tests/Conformance/generated')
 INV = Path('docs/validation/inventories')
 RAM = '{urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100}'
 RSM = '{urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100}'
+UDT = '{urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100}'
 CBC = '{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}'
 CAC = '{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}'
 PROFILES = ('en16931-cii','en16931-ubl-invoice','en16931-ubl-creditnote',
@@ -138,6 +139,34 @@ def arithmetic_case(seed, syntax, number, outcome):
     return doc
 
 
+def adjustment_case(seed, syntax, charge, outcome):
+    doc = copy.deepcopy(seed); basis = '110.00' if charge else '90.00'; tax_amount = '20.90' if charge else '17.10'; gross = '130.90' if charge else '107.10'
+    if syntax == 'cii':
+        settlement = doc.find(RSM+'SupplyChainTradeTransaction/'+RAM+'ApplicableHeaderTradeSettlement')
+        tax = settlement.find(RAM+'ApplicableTradeTax'); tax.find(RAM+'BasisAmount').text = basis; tax.find(RAM+'CalculatedAmount').text = tax_amount
+        adjustment = ET.Element(RAM+'SpecifiedTradeAllowanceCharge'); indicator = ET.SubElement(adjustment,RAM+'ChargeIndicator')
+        ET.SubElement(indicator,UDT+'Indicator').text = 'true' if charge else 'false'
+        ET.SubElement(adjustment,RAM+'ActualAmount').text = '10.00'; ET.SubElement(adjustment,RAM+'Reason').text = 'Example adjustment'
+        category = ET.SubElement(adjustment,RAM+'CategoryTradeTax')
+        for tag,value in [('TypeCode','VAT'),('CategoryCode','S'),('RateApplicablePercent','19')]: ET.SubElement(category,RAM+tag).text = value
+        terms = settlement.find(RAM+'SpecifiedTradePaymentTerms'); sums = settlement.find(RAM+'SpecifiedTradeSettlementHeaderMonetarySummation')
+        settlement.insert(list(settlement).index(terms if terms is not None else sums),adjustment)
+        total = ET.Element(RAM+('ChargeTotalAmount' if charge else 'AllowanceTotalAmount')); total.text = '11.00' if outcome == 'error' else '10.00'
+        sums.insert(list(sums).index(sums.find(RAM+'TaxBasisTotalAmount')),total)
+        for tag,value in [('TaxBasisTotalAmount',basis),('TaxTotalAmount',tax_amount),('GrandTotalAmount',gross),('DuePayableAmount',gross)]: sums.find(RAM+tag).text = value
+    else:
+        total = doc.find(CAC+'TaxTotal'); subtotal = total.find(CAC+'TaxSubtotal'); subtotal.find(CBC+'TaxableAmount').text = basis; subtotal.find(CBC+'TaxAmount').text = tax_amount; total.find(CBC+'TaxAmount').text = tax_amount
+        adjustment = ET.Element(CAC+'AllowanceCharge'); ET.SubElement(adjustment,CBC+'ChargeIndicator').text = 'true' if charge else 'false'
+        ET.SubElement(adjustment,CBC+'AllowanceChargeReason').text = 'Example adjustment'; ET.SubElement(adjustment,CBC+'Amount',{'currencyID':'EUR'}).text = '10.00'
+        category = ET.SubElement(adjustment,CAC+'TaxCategory'); ET.SubElement(category,CBC+'ID').text = 'S'; ET.SubElement(category,CBC+'Percent').text = '19'
+        scheme = ET.SubElement(category,CAC+'TaxScheme'); ET.SubElement(scheme,CBC+'ID').text = 'VAT'
+        doc.insert(list(doc).index(total),adjustment)
+        sums = doc.find(CAC+'LegalMonetaryTotal'); node = ET.Element(CBC+('ChargeTotalAmount' if charge else 'AllowanceTotalAmount'),{'currencyID':'EUR'}); node.text = '11.00' if outcome == 'error' else '10.00'
+        sums.insert(list(sums).index(sums.find(CBC+'PayableAmount')),node)
+        for tag,value in [('TaxExclusiveAmount',basis),('TaxInclusiveAmount',gross),('PayableAmount',gross)]: sums.find(CBC+tag).text = value
+    return doc
+
+
 def main():
     for profile in PROFILES:
         syntax = 'ubl' if '-ubl-' in profile else 'cii'
@@ -203,6 +232,18 @@ def main():
                     'expectedRuleOutcome':outcome,'expectedSeverity':severity if outcome == 'error' else None,
                     'sourceInventory':str(source_file),'sourceRuntimeSha256':source.get('runtime_asset',source.get('cen_bundled_runtime',{})).get('sha256'),
                     'seed':str(seed_file),'verified':False,'qualification':'Full invoice has a line and a VAT subtotal; negative changes the relevant total by one euro. XSD and rule outcomes remain unverified.'})
+        for number in ('11','12'):
+            if not has_line: continue
+            rule_id = 'BR-CO-'+number; info = rule_ids.get(rule_id)
+            if not info or not info.get('runtime'): continue
+            severity = (overrides.get(rule_id) or info['runtime'][0].get('severity') or 'fatal').replace('fatal','error')
+            for outcome in ('success','error'):
+                xml = ET.tostring(adjustment_case(seed,syntax,number == '12',outcome),encoding='utf-8',xml_declaration=True)
+                name = rule_id+'-adjustment-'+outcome+'.xml'; (folder/name).write_bytes(xml)
+                new_cases.append({'path':name,'sha256':hashlib.sha256(xml).hexdigest(),'expectedRule':rule_id,
+                    'expectedRuleOutcome':outcome,'expectedSeverity':severity if outcome == 'error' else None,
+                    'sourceInventory':str(source_file),'sourceRuntimeSha256':source.get('runtime_asset',source.get('cen_bundled_runtime',{})).get('sha256'),
+                    'seed':str(seed_file),'verified':False,'qualification':'Document-level adjustment and total are present; negative changes the corresponding total by one euro. XSD and rule outcomes remain unverified.'})
         paths = {x['path'] for x in new_cases}
         manifest['cases'] = [x for x in manifest['cases'] if x['path'] not in paths] + new_cases
         manifest_path.write_text(json.dumps(manifest,indent=2)+'\n')
@@ -234,6 +275,17 @@ def main():
                 'expectedRuleOutcome':outcome,'expectedSeverity':severity if outcome == 'error' else None,
                 'sourceInventory':str(source_file),'sourceRuntimeSha256':source.get('runtime_asset',{}).get('sha256'),
                 'seed':str(seed_file),'verified':False,'qualification':'Line and total exist; negative changes tax-exclusive total by one euro, exceeding tolerance. XSD and rule outcomes remain unverified.'})
+    for number in ('11','12'):
+        rule_id = 'BR-FXEXT-CO-'+number; info = rule_ids.get(rule_id)
+        if not info or not info.get('runtime'): continue
+        severity = (info['runtime'][0].get('severity') or 'fatal').replace('fatal','error')
+        for outcome in ('success','error'):
+            xml = ET.tostring(adjustment_case(seed,'cii',number == '12',outcome),encoding='utf-8',xml_declaration=True)
+            name = rule_id+'-adjustment-'+outcome+'.xml'; (folder/name).write_bytes(xml)
+            new_cases.append({'path':name,'sha256':hashlib.sha256(xml).hexdigest(),'expectedRule':rule_id,
+                'expectedRuleOutcome':outcome,'expectedSeverity':severity if outcome == 'error' else None,
+                'sourceInventory':str(source_file),'sourceRuntimeSha256':source.get('runtime_asset',{}).get('sha256'),
+                'seed':str(seed_file),'verified':False,'qualification':'An explicit document-level adjustment activates the assertion; negative changes its total by one euro, beyond tolerance. XSD and outcomes remain unverified.'})
     paths = {x['path'] for x in new_cases}
     manifest['cases'] = [x for x in manifest['cases'] if x['path'] not in paths] + new_cases
     manifest_path.write_text(json.dumps(manifest,indent=2)+'\n')

@@ -35,15 +35,17 @@ internal static class ConformanceCorpusReplay
      }
      var actual=record.Result;var detectedIdentity=record.Identity;
      var expectedSyntax=syntax switch { "invoice"=>InvoiceSyntax.UblInvoice,"creditnote"=>InvoiceSyntax.UblCreditNote,"cii"=>InvoiceSyntax.CrossIndustryInvoice,_=>throw new InvalidDataException("Unknown corpus syntax") };
-     if(detectedIdentity is null || detectedIdentity.Syntax!=expectedSyntax || detectedIdentity.SpecificationId!=identity)continue;
-     if (!actual.Complete)
+     if (field == "negative" && !actual.Complete && item.TryGetProperty("expected_stage", out var stage) &&
+         stage.GetString() is "profile" or "xsd" or "rule-or-schema" && item.TryGetProperty("severity",out var expectedSeverity) &&
+         expectedSeverity.GetString() is string directSeverity)
      {
-      if (field == "negative" && item.TryGetProperty("expected_stage", out var stage) && stage.GetString() == "xsd" &&
-          item.TryGetProperty("severity", out var expectedSeverity) && expectedSeverity.GetString() is string directSeverity)
+      string expectedStage = stage.GetString()=="profile" ? "profile" : "xsd";
+      if (expectedStage=="profile" || (detectedIdentity?.Syntax==expectedSyntax && detectedIdentity.SpecificationId==identity))
        negative |= schemaFirst.Matches(File.ReadAllBytes(Path.Combine(corpusRoot, "xml", parts[1])),
-           detectedIdentity.SpecificationId, id!, directSeverity, actual);
+           identity!, id!, directSeverity, actual, expectedSyntax, expectedStage, detectedIdentity?.ProcessId);
       continue;
      }
+     if (!actual.Complete || detectedIdentity is null || detectedIdentity.Syntax!=expectedSyntax || detectedIdentity.SpecificationId!=identity)continue;
      var findings=actual.Issues.Where(i=>i.Stage=="schematron" && i.Rule==id).ToArray();
      if(field=="positive" && actual.IsValid && findings.Length==0)positive=true;
      if(field=="negative")

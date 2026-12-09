@@ -1,0 +1,7 @@
+{
+  "profile": "zugferd-minimum",
+  "sourceInventory": "docs/validation/inventories/zugferd-minimum-source-runtime-2.5.2.json",
+  "qualification": "Candidate pairs listed by the rule-complex manifest only; no rule execution or reachability proof.",
+  "pairedCandidates": [],
+  "withoutCandidatePair": []
+}

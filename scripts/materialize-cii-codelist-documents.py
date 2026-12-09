@@ -42,6 +42,34 @@ def sample(name, type_name):
     if name.endswith("Code"): return "1"
     return "SYNTHETIC"
 
+QNAME = r"(?:rsm|ram|udt|qdt):[\w.-]+"
+def guarded_path(path):
+    """Parse absolute element paths with simple equality guards on attributes or descendants."""
+    cursor = 0
+    names, guards = [], []
+    while cursor < len(path):
+        match = re.match(r"/("+QNAME+r")", path[cursor:])
+        if not match: return None
+        names.append(match.group(1))
+        cursor += match.end()
+        while cursor < len(path) and path[cursor]=="[":
+            end = path.find("]",cursor)
+            if end<0: return None
+            guard = re.fullmatch(r"((?:"+QNAME+r"/)*(?:"+QNAME+r"|@[\w.-]+))\s*=\s*(['\"])([^'\"]*)\2",path[cursor+1:end])
+            if not guard: return None
+            target="/"+"/".join(names)+"/"+guard.group(1)
+            guards.append((target,guard.group(3)))
+            cursor=end+1
+    return "/"+"/".join(names), guards
+
+def activate_guards(root, schema, guards):
+    for target,value in guards:
+        if "/@" in target:
+            path,attr=target.rsplit("/@",1)
+            schema.locate(root,path).set(attr,value)
+        else:
+            schema.locate(root,target).text=value
+
 class Schema:
     """Resolve local element declarations using the parent's type at each step."""
     def __init__(self, directory):
@@ -163,7 +191,9 @@ def ferd(profile):
     cases, used = [], set()
     for template in ET.fromstring(xml).iter(XSL+"template"):
         path = template.get("match","")
-        if not re.fullmatch(r"/rsm:CrossIndustryInvoice(?:/(?:rsm|ram|udt|qdt):[\w.-]+)+",path): continue
+        parsed = guarded_path(path)
+        if not parsed: continue
+        absolute, guards = parsed
         variables = {v.get("name"):v.get("select") for v in template.iter(XSL+"variable")}
         for assertion in template.iter(SVRL+"failed-assert"):
             test = assertion.get("test","")
@@ -178,7 +208,12 @@ def ferd(profile):
             if not allowed: continue
             severity = assertion.get("flag") or assertion.findtext(XSL+"attribute[@name='flag']")
             before = len(cases)
-            write_pair(profile, seed, schema, path, expr[1:] if expr != "." else None, allowed, rule,
+            target = absolute if expr=="." else absolute+"/"+expr
+            if any(target==guard_path for guard_path,_ in guards): continue
+            active = copy.deepcopy(seed)
+            try: activate_guards(active,schema,guards)
+            except KeyError: continue
+            write_pair(profile, active, schema, absolute, expr[1:] if expr != "." else None, allowed, rule,
                        "warning" if severity=="warning" else "error", sha(xml), cases)
             if len(cases)>before: used.add(rule)
     save(profile,cases)
@@ -191,7 +226,9 @@ def structural(profile, seed, schema, xml):
     used = set()
     for template in ET.fromstring(xml).iter(XSL+"template"):
         path = template.get("match","")
-        if not re.fullmatch(r"/rsm:CrossIndustryInvoice(?:/(?:rsm|ram|udt|qdt):[\w.-]+)*",path): continue
+        parsed = guarded_path(path)
+        if not parsed: continue
+        path, guards = parsed
         if "GuidelineSpecifiedDocumentContextParameter" in path: continue
         for assertion in template.iter(SVRL+"failed-assert"):
             rule = assertion.get("id") or assertion.findtext(XSL+"attribute[@name='id']")
@@ -202,6 +239,7 @@ def structural(profile, seed, schema, xml):
             if not count and not attribute: continue
             good = copy.deepcopy(seed)
             try:
+                activate_guards(good,schema,guards)
                 node, declaration, namespace = schema.locate(good, path, with_declaration=True)
                 if count:
                     child_name, oper = count.groups()
@@ -213,9 +251,13 @@ def structural(profile, seed, schema, xml):
                     max_text = child_decl.get("maxOccurs","1")
                     max_occurs = float("inf") if max_text=="unbounded" else int(max_text)
                     duplicate = oper=="<=" or (oper=="=" and min_occurs>=1 and max_occurs>1)
+                    if not duplicate and any(g==child_path or g.startswith(child_path+"/") for g,_ in guards):
+                        if oper=="=": duplicate=True
+                        else: continue
                     schema_first = (max_occurs<=1) if duplicate else (min_occurs>=1)
                 else:
                     name = attribute.group(1)
+                    if any(g == path+"/@"+name for g,_ in guards): continue
                     _, body = schema.definition(declaration, namespace)
                     if body is None: continue
                     attr = next((a for a in body.iter(XS+"attribute") if a.get("name")==name),None)

@@ -4,12 +4,13 @@ using EInvoice.Validation;
 
 namespace SmokeCases.Official;
 
-/// <summary>Observe a FeRD assertion independently when its negative case is rejected earlier by XSD.</summary>
+/// <summary>Observe a rule in its original profile when the public pipeline rejects a targeted negative fixture at an earlier stage.</summary>
 internal sealed class SchemaFirstRuleProbe
 {
     private sealed record Step(string Stylesheet, Dictionary<string, string> Assets);
     private static readonly XNamespace Svrl = "http://purl.oclc.org/dsdl/svrl";
-    private readonly Dictionary<string, List<Step>> profiles = new(StringComparer.Ordinal);
+    private sealed record ProfileSteps(string? Process, List<Step> Steps, Dictionary<string,string> Overrides);
+    private readonly Dictionary<(InvoiceSyntax, string), List<ProfileSteps>> profiles = new();
     private readonly SaxonSchematron saxon = SaxonSchematron.ForVerifiedBatch();
 
     internal SchemaFirstRuleProbe(string packageRoot)
@@ -17,7 +18,6 @@ internal sealed class SchemaFirstRuleProbe
         var root = Path.GetFullPath(packageRoot);
         using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "manifest.json")));
         var package = document.RootElement;
-        if (package.GetProperty("standard").GetString() != "zugferd") return;
         var artifacts = package.GetProperty("artifacts");
         foreach (var entry in package.GetProperty("profiles").EnumerateObject())
         {
@@ -42,21 +42,39 @@ internal sealed class SchemaFirstRuleProbe
                 }
                 steps.Add(new Step(stylesheet!, assets));
             }
-            foreach (var id in entry.Value.GetProperty("documentIdentifiers").EnumerateArray()) profiles.Add(id.GetString()!, steps);
+            var syntax = Enum.Parse<InvoiceSyntax>(entry.Value.GetProperty("syntax").GetString()!);
+            var processes = entry.Value.TryGetProperty("processIdentifiers", out var processIds)
+                ? processIds.EnumerateArray().Select(p => p.GetString()).ToArray() : new string?[] { null };
+            var overrides = entry.Value.TryGetProperty("severityOverrides", out var levels)
+                ? levels.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString()!) : new Dictionary<string,string>();
+            foreach (var id in entry.Value.GetProperty("documentIdentifiers").EnumerateArray())
+            {
+                var key = (syntax,id.GetString()!);
+                if (!profiles.TryGetValue(key,out var entries)) profiles.Add(key, entries = []);
+                foreach (var process in processes) entries.Add(new ProfileSteps(process,steps,overrides));
+            }
         }
     }
 
-    internal bool Matches(byte[] xml, string profileId, string rule, string severity, Result pipeline)
+    internal bool Matches(byte[] xml, string profileId, string rule, string severity, Result pipeline,
+        InvoiceSyntax syntax = InvoiceSyntax.CrossIndustryInvoice, string expectedStage = "xsd", string? process = null)
     {
-        if (pipeline.Complete || !pipeline.Issues.Any(i => i.Stage == "xsd" && i.Severity == "error")) return false;
-        if (!profiles.TryGetValue(profileId, out var steps)) return false;
-        foreach (var step in steps)
+        if (pipeline.Complete || !pipeline.Issues.Any(i => i.Stage == expectedStage && i.Severity == "error")) return false;
+        if (!profiles.TryGetValue((syntax, profileId), out var entries)) return false;
+        var selected = entries.SingleOrDefault(p => p.Process == process) ?? entries.SingleOrDefault(p => p.Process is null);
+        if (selected is null && entries.Count == 1) selected = entries[0];
+        if (selected is null) throw new InvalidDataException("Ambiguous rule probe profile.");
+        foreach (var step in selected.Steps)
         {
             var report = saxon.Evaluate(xml, step.Stylesheet, step.Assets);
             if (report.Root?.Name != Svrl + "schematron-output") throw new InvalidDataException("Expected SVRL");
-            if (report.Descendants(Svrl + "failed-assert").Any(a => (string?)a.Attribute("id") == rule &&
-                ((string?)a.Attribute("flag") is "warning" or "information" ? (string?)a.Attribute("flag") : "error") == severity))
-                return true;
+            foreach (var finding in report.Descendants().Where(n => n.Name==Svrl+"failed-assert" || n.Name==Svrl+"successful-report"))
+            {
+                if ((string?)finding.Attribute("id") != rule) continue;
+                var flag = selected.Overrides.GetValueOrDefault(rule) ?? (string?)finding.Attribute("flag") ?? (string?)finding.Attribute("role");
+                var actualSeverity = flag is "warning" or "information" ? flag : "error";
+                if (actualSeverity == severity) return true;
+            }
         }
         return false;
     }

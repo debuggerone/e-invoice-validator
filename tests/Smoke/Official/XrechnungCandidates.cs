@@ -48,7 +48,7 @@ internal static class XrechnungCandidates
     Console.WriteLine($"{(matched ? "PASS" : "FAIL")} {folder}/{file}: valid={result.IsValid} complete={result.Complete}");
     foreach (var issue in result.Issues) Console.WriteLine($"  {issue.Stage}: {issue.Severity}: {issue.Rule} {issue.Message}");
    }
-   foreach(var corpus in folder.EndsWith("-cii",StringComparison.Ordinal) ? new[]{"rule-direct","rule-complex","codelist-static"} : new[]{"rule-direct","rule-complex"})
+   foreach(var corpus in folder.EndsWith("-cii",StringComparison.Ordinal) ? new[]{"rule-direct","rule-complex","rule-kosit","codelist-static"} : new[]{"rule-direct","rule-complex","rule-kosit"})
    {
    var directRoot=Path.Combine(root,corpus);
    using var direct=JsonDocument.Parse(File.ReadAllText(Path.Combine(directRoot,"manifest.json")));
@@ -64,10 +64,11 @@ internal static class XrechnungCandidates
     if(string.IsNullOrWhiteSpace(expectedRule) || outcome is not ("success" or "error")) throw new InvalidDataException("Invalid direct expectation");
     var severity=item.TryGetProperty("expectedSeverity",out var sev) && sev.ValueKind==JsonValueKind.String ? sev.GetString() : null;
     if(outcome=="error" && string.IsNullOrWhiteSpace(severity)) throw new InvalidDataException("Missing direct severity");
+    var expectedProfile=item.TryGetProperty("expectedSpecificationId",out var spec) && spec.ValueKind==JsonValueKind.String ? spec.GetString() : profile;
     var identity=ProfileDetection.Detect(bytes).Identity;var actual=registry.Validate(bytes,version,validator);
     var failed=!actual.Complete || actual.Issues.Any(i=>i.Stage is "profile" or "configuration" or "xml" or "validation" || i.Stage=="schematron" && i.Rule is null && i.Severity=="error");
     var found=actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule);
-    var matched=!failed && identity?.Syntax==syntax && identity.SpecificationId==profile && (outcome=="success" ? !found : actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule && i.Severity==severity));
+    var matched=!failed && identity?.Syntax==syntax && identity.SpecificationId==expectedProfile && (outcome=="success" ? !found : actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule && i.Severity==severity));
     if(!matched)mismatches++;
     output.Add(new { profile=folder,fixture=corpus+"/"+file,sha256=hash,expectedRule,expectedRuleOutcome=outcome,expectedSeverity=severity,actualValid=actual.IsValid,actualComplete=actual.Complete,matched,issues=actual.Issues });
     Console.WriteLine($"{(matched ? "PASS" : "FAIL")} {folder}/{corpus}/{file}: rule={expectedRule} outcome={outcome} complete={actual.Complete}");

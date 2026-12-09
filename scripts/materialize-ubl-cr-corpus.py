@@ -151,35 +151,36 @@ for scenario in json.loads(Path('docs/validation/inventories/xrechnung-all-scena
  if scenario['syntax']=='cii':continue
  kind='creditnote' if scenario['syntax']=='ubl-creditnote' else 'invoice';folder=re.sub('[^a-z0-9]+','-',scenario['name'].lower()).strip('-')
  scenarios.append({'folder':folder,'kind':kind,'family':'xrechnung','id':scenario['document_identifiers'][0],'version':'1.3.16','overrides':{v['rule_id']:v['level'] for v in scenario['severity_overrides']}})
-shared=Path('tests/Conformance/generated/ubl-shared-rule-corpus');xml_dir=shared/'xml';xml_dir.mkdir(parents=True,exist_ok=True);results=[]
-for scenario in scenarios:
- family=scenario['family'];version=scenario['version'];kind=scenario['kind'];folder=scenario['folder']
- if family=='peppol':
-  source_path='rules/sch/CEN-EN16931-UBL.sch';source_data=Path('var/upstream/peppol/CEN-EN16931-UBL.sch').read_bytes();source_lock=json.loads(Path('resources/validation-rules/resources/validation-rules/peppol/3.0.22/source-lock.json').read_text());expected=next(f['sha256'] for f in source_lock['files'] if f['path']==source_path)
-  if sha(source_data)!=expected:raise ValueError('Peppol source SHA mismatch')
- else:source_data,source_path=source_release('ubl',version)
- base=ubl.seed(kind);base.find('{'+NS['cbc']+'}CustomizationID').text=scenario['id']
- base.find('{'+NS['cbc']+'}ProfileID').text='urn:cen.eu:en16931:2017' if family=='en16931' else 'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0'
- positive=ET.tostring(base,encoding='utf-8',xml_declaration=True);positive_hash=sha(positive);(xml_dir/(positive_hash+'.xml')).write_bytes(positive);entries=[]
- for rule in source_rules(source_data):
-  path_spec=path_for(rule['test'],kind);row={'id':rule['id'],'source_path':source_path,'source_sha256':sha(source_data),'context_sha256':sha(rule['context'].encode()),'predicate_sha256':sha(rule['test'].encode())}
-  if path_spec is None:row.update(status='not_materialized',reason='predicate is not a supported element/attribute absence or a supported special case');entries.append(row);continue
-  normalized=' '.join(rule['context'].split())
-  if normalized!='/ubl:Invoice | /cn:CreditNote':row.update(status='not_materialized',reason='rule context is not the common invoice/credit-note root');entries.append(row);continue
-  try:
-   steps,attribute,descendant=path_spec;tags=[expand(step) for step in steps];doc=copy.deepcopy(base)
-   if descendant:
-    matches=doc.findall('.//'+('/'.join(tags)))
-    if len(matches)!=1:raise ValueError('descendant attribute target missing or ambiguous in seed')
-    if attribute in matches[0].attrib:raise ValueError('prohibited attribute already occurs in positive seed')
-    matches[0].set(attribute,'SYNTHETIC')
-   else:put_path(doc,tags,attribute)
-   if rule['id']=='UBL-CR-002':doc.find(tags[-1]).text='2.0'
-   negative=ET.tostring(doc,encoding='utf-8',xml_declaration=True)
-  except (ValueError,TypeError,KeyError) as error:row.update(status='not_materialized',reason=str(error));entries.append(row);continue
-  digest=sha(negative);(xml_dir/(digest+'.xml')).write_bytes(negative)
-  severity=scenario.get('overrides',{}).get(rule['id'],'warning' if rule['severity']=='warning' else 'error').replace('fatal','error')
-  row.update(status='pair_materialized_unverified',positive={'path':str(xml_dir/(positive_hash+'.xml')),'sha256':positive_hash},negative={'path':str(xml_dir/(digest+'.xml')),'sha256':digest,'severity':severity},qualification='Project-authored synthetic complete documents; the rule context is the document root. XSD validity, rule output and overlapping diagnostics await #81.')
-  entries.append(row)
- results.append({'profile':folder,'family':family,'kind':kind,'document_identifier':scenario['id'],'rules':entries})
-(Path('docs/validation/inventories')/'ubl-cr-static-candidates.json').write_text(json.dumps({'schema_version':1,'schema_package_sha256':sha(schema_zip.read_bytes()),'schema_assets':schema_hashes,'profiles':results},indent=2)+'\n')
+if __name__ == '__main__':
+ shared=Path('tests/Conformance/generated/ubl-shared-rule-corpus');xml_dir=shared/'xml';xml_dir.mkdir(parents=True,exist_ok=True);results=[]
+ for scenario in scenarios:
+  family=scenario['family'];version=scenario['version'];kind=scenario['kind'];folder=scenario['folder']
+  if family=='peppol':
+   source_path='rules/sch/CEN-EN16931-UBL.sch';source_data=Path('var/upstream/peppol/CEN-EN16931-UBL.sch').read_bytes();source_lock=json.loads(Path('resources/validation-rules/resources/validation-rules/peppol/3.0.22/source-lock.json').read_text());expected=next(f['sha256'] for f in source_lock['files'] if f['path']==source_path)
+   if sha(source_data)!=expected:raise ValueError('Peppol source SHA mismatch')
+  else:source_data,source_path=source_release('ubl',version)
+  base=ubl.seed(kind);base.find('{'+NS['cbc']+'}CustomizationID').text=scenario['id']
+  base.find('{'+NS['cbc']+'}ProfileID').text='urn:cen.eu:en16931:2017' if family=='en16931' else 'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0'
+  positive=ET.tostring(base,encoding='utf-8',xml_declaration=True);positive_hash=sha(positive);(xml_dir/(positive_hash+'.xml')).write_bytes(positive);entries=[]
+  for rule in source_rules(source_data):
+   path_spec=path_for(rule['test'],kind);row={'id':rule['id'],'source_path':source_path,'source_sha256':sha(source_data),'context_sha256':sha(rule['context'].encode()),'predicate_sha256':sha(rule['test'].encode())}
+   if path_spec is None:row.update(status='not_materialized',reason='predicate is not a supported element/attribute absence or a supported special case');entries.append(row);continue
+   normalized=' '.join(rule['context'].split())
+   if normalized!='/ubl:Invoice | /cn:CreditNote':row.update(status='not_materialized',reason='rule context is not the common invoice/credit-note root');entries.append(row);continue
+   try:
+    steps,attribute,descendant=path_spec;tags=[expand(step) for step in steps];doc=copy.deepcopy(base)
+    if descendant:
+     matches=doc.findall('.//'+('/'.join(tags)))
+     if len(matches)!=1:raise ValueError('descendant attribute target missing or ambiguous in seed')
+     if attribute in matches[0].attrib:raise ValueError('prohibited attribute already occurs in positive seed')
+     matches[0].set(attribute,'SYNTHETIC')
+    else:put_path(doc,tags,attribute)
+    if rule['id']=='UBL-CR-002':doc.find(tags[-1]).text='2.0'
+    negative=ET.tostring(doc,encoding='utf-8',xml_declaration=True)
+   except (ValueError,TypeError,KeyError) as error:row.update(status='not_materialized',reason=str(error));entries.append(row);continue
+   digest=sha(negative);(xml_dir/(digest+'.xml')).write_bytes(negative)
+   severity=scenario.get('overrides',{}).get(rule['id'],'warning' if rule['severity']=='warning' else 'error').replace('fatal','error')
+   row.update(status='pair_materialized_unverified',positive={'path':str(xml_dir/(positive_hash+'.xml')),'sha256':positive_hash},negative={'path':str(xml_dir/(digest+'.xml')),'sha256':digest,'severity':severity},qualification='Project-authored synthetic complete documents; the rule context is the document root. XSD validity, rule output and overlapping diagnostics await #81.')
+   entries.append(row)
+  results.append({'profile':folder,'family':family,'kind':kind,'document_identifier':scenario['id'],'rules':entries})
+ (Path('docs/validation/inventories')/'ubl-cr-static-candidates.json').write_text(json.dumps({'schema_version':1,'schema_package_sha256':sha(schema_zip.read_bytes()),'schema_assets':schema_hashes,'profiles':results},indent=2)+'\n')
