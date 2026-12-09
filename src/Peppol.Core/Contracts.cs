@@ -1,6 +1,10 @@
 namespace Peppol.Core;
 public sealed record Participant(string Scheme,string Value);
-public sealed record Capability(string DocumentType,string Process);
+public sealed record Capability(string DocumentType,string Process)
+{
+ public string DocumentTypeScheme { get; init; } = "busdox-docid-qns";
+ public string ProcessScheme { get; init; } = "cenbii-procid-ubl";
+}
 public sealed record Endpoint(Uri Address,string TransportProfile,byte[] Certificate);
 public sealed record Message(string Id,Participant Sender,Participant Receiver,Capability Capability,byte[] Payload);
 public sealed record Receipt(string MessageId,string Evidence);

@@ -160,5 +160,7 @@ try {
  var portable=TraceSuite("Profiles.PortableCases",()=>SmokeCases.Profiles.PortableCases.Run(Check));
  var assets=TraceSuite("Profiles.AssetCases",()=>SmokeCases.Profiles.AssetCases.Run(Check,folder.FullName));
  var schemaCases=TraceSuite("Profiles.SchemaCases",()=>SmokeCases.Profiles.SchemaCases.Run(Check,folder.FullName));
- Console.WriteLine($"Executed {cases.Length+26+additional+diagnostics+profiles+registry+portable+assets+schemaCases} validation cases.");
+ var documents=TraceSuite("Documents.Cases",()=>SmokeCases.Documents.Cases.Run(Check));
+ var peppol=TraceSuite("Peppol.Cases",()=>SmokeCases.Peppol.Cases.Run(Check));
+ Console.WriteLine($"Executed {cases.Length+26+additional+diagnostics+profiles+registry+portable+assets+schemaCases+documents+peppol} validation cases.");
 } finally { folder.Delete(true); }
