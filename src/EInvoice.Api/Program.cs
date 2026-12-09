@@ -53,7 +53,8 @@ invoices.MapPost("/validate", async (HttpRequest request, CancellationToken canc
 invoices.MapPost("/convert", async (HttpRequest request, string target, bool? allowLossy, CancellationToken cancellationToken) =>
 {
     if (!HasXmlContentType(request)) return Results.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, title: "Expected an XML content type.");
-    if (!Enum.TryParse<InvoiceSyntax>(target, ignoreCase: true, out var syntax))
+    if (!Enum.GetNames<InvoiceSyntax>().Contains(target, StringComparer.OrdinalIgnoreCase) ||
+        !Enum.TryParse<InvoiceSyntax>(target, ignoreCase: true, out var syntax))
         return Results.Problem(statusCode: StatusCodes.Status400BadRequest, title: "Unknown target syntax.", detail: "Use UblInvoice, UblCreditNote, or CrossIndustryInvoice.");
     var input = await ReadBoundedAsync(request, cancellationToken);
     if (input.Error is not null) return ProblemFor(input.Error);
