@@ -23,8 +23,12 @@ public static class As4HybridNegotiation
         ArgumentException.ThrowIfNullOrWhiteSpace(expectedRecipient);
         if (local is null)
         {
-            if (peer?.Required == true)
-                throw new CryptographicException("Peer requires unsupported hybrid security");
+            if (peer is not null)
+            {
+                Validate(peer, expectedRecipient, now, requireAuthentication: true);
+                if (peer.Required)
+                    throw new CryptographicException("Peer requires unsupported hybrid security");
+            }
             return new Selection(false, null);
         }
         Validate(local, expectedRecipient, now, requireAuthentication: false);
