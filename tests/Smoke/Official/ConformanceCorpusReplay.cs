@@ -11,6 +11,7 @@ internal static class ConformanceCorpusReplay
   var validator=new Validator(SaxonSchematron.ForVerifiedBatch());
   using var corpus=JsonDocument.Parse(File.ReadAllText(Path.Combine(corpusRoot,"manifest.json")));
   var cache=new Dictionary<string,(Result Result,ProfileIdentity? Identity)>(StringComparer.Ordinal);
+  var schemaFirst = new SchemaFirstRuleProbe(packageRoot);
   var results=new List<object>();int failures=0;
   foreach(var profile in corpus.RootElement.GetProperty("profiles").EnumerateArray())
   {
@@ -34,7 +35,15 @@ internal static class ConformanceCorpusReplay
      }
      var actual=record.Result;var detectedIdentity=record.Identity;
      var expectedSyntax=syntax switch { "invoice"=>InvoiceSyntax.UblInvoice,"creditnote"=>InvoiceSyntax.UblCreditNote,"cii"=>InvoiceSyntax.CrossIndustryInvoice,_=>throw new InvalidDataException("Unknown corpus syntax") };
-     if(!actual.Complete || detectedIdentity is null || detectedIdentity.Syntax!=expectedSyntax || detectedIdentity.SpecificationId!=identity)continue;
+     if(detectedIdentity is null || detectedIdentity.Syntax!=expectedSyntax || detectedIdentity.SpecificationId!=identity)continue;
+     if (!actual.Complete)
+     {
+      if (field == "negative" && item.TryGetProperty("expected_stage", out var stage) && stage.GetString() == "xsd" &&
+          item.TryGetProperty("severity", out var expectedSeverity) && expectedSeverity.GetString() is string directSeverity)
+       negative |= schemaFirst.Matches(File.ReadAllBytes(Path.Combine(corpusRoot, "xml", parts[1])),
+           detectedIdentity.SpecificationId, id!, directSeverity, actual);
+      continue;
+     }
      var findings=actual.Issues.Where(i=>i.Stage=="schematron" && i.Rule==id).ToArray();
      if(field=="positive" && actual.IsValid && findings.Length==0)positive=true;
      if(field=="negative")

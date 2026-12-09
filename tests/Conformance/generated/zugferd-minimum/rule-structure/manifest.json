@@ -1,0 +1,385 @@
+{
+  "profile": "zugferd-minimum",
+  "cases": [
+    {
+      "path": "FX-SCH-A-000019-success.xml",
+      "sha256": "08d71a67192b38b8a9378146d44b11dc05246ca227b1067d9a4606d1d544ba0f",
+      "expectedRule": "FX-SCH-A-000019",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "expectedStage": "schematron",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000019-error.xml",
+      "sha256": "8ac4c422f31a83a96ca3435c2d44d8e8784a8bdd29b9d923b51abc9abdc7bec5",
+      "expectedRule": "FX-SCH-A-000019",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "expectedStage": "xsd",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000020-success.xml",
+      "sha256": "08d71a67192b38b8a9378146d44b11dc05246ca227b1067d9a4606d1d544ba0f",
+      "expectedRule": "FX-SCH-A-000020",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "expectedStage": "schematron",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000020-error.xml",
+      "sha256": "be74c366183b684fae6aed0a7b2f515b414577602f18bb8e85510ef18d8eaebf",
+      "expectedRule": "FX-SCH-A-000020",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "expectedStage": "xsd",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000021-success.xml",
+      "sha256": "08d71a67192b38b8a9378146d44b11dc05246ca227b1067d9a4606d1d544ba0f",
+      "expectedRule": "FX-SCH-A-000021",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "expectedStage": "schematron",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000021-error.xml",
+      "sha256": "f9e990dc2c5f90eb68922a70d607e7458437de20af21c7e8bdaa2d8435b840f7",
+      "expectedRule": "FX-SCH-A-000021",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "expectedStage": "xsd",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000024-success.xml",
+      "sha256": "c04ef2fb636b6f4e2e92ed0b737f39e6935d0f0b6b01c53569071b52a1cad897",
+      "expectedRule": "FX-SCH-A-000024",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "expectedStage": "schematron",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000024-error.xml",
+      "sha256": "a35276f312d75d2096a9b997af5b0e03b1044e2c0e15bb936bcabfe085fec53b",
+      "expectedRule": "FX-SCH-A-000024",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "expectedStage": "xsd",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000025-success.xml",
+      "sha256": "08d71a67192b38b8a9378146d44b11dc05246ca227b1067d9a4606d1d544ba0f",
+      "expectedRule": "FX-SCH-A-000025",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "expectedStage": "schematron",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000025-error.xml",
+      "sha256": "091b88af3124a094206d976832e70ef42a63c1165813411b5b5ab7b0daa39073",
+      "expectedRule": "FX-SCH-A-000025",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "expectedStage": "xsd",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000406-success.xml",
+      "sha256": "c04ef2fb636b6f4e2e92ed0b737f39e6935d0f0b6b01c53569071b52a1cad897",
+      "expectedRule": "FX-SCH-A-000406",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "expectedStage": "schematron",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000406-error.xml",
+      "sha256": "c611cf9eb042fb8da57e7939e97265c2ae9851dab91d008b51d22c14960532f0",
+      "expectedRule": "FX-SCH-A-000406",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "expectedStage": "xsd",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000027-success.xml",
+      "sha256": "08d71a67192b38b8a9378146d44b11dc05246ca227b1067d9a4606d1d544ba0f",
+      "expectedRule": "FX-SCH-A-000027",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "expectedStage": "schematron",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000027-error.xml",
+      "sha256": "ed2a7ba5e407c545f3116df698c8aa681afa08e4ee1145489e25fde8bc543100",
+      "expectedRule": "FX-SCH-A-000027",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "expectedStage": "xsd",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000028-success.xml",
+      "sha256": "08d71a67192b38b8a9378146d44b11dc05246ca227b1067d9a4606d1d544ba0f",
+      "expectedRule": "FX-SCH-A-000028",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "expectedStage": "schematron",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000028-error.xml",
+      "sha256": "227e03c212efd7eb3614b8d0fd73690aa039ca57788e771e10adf84783652a72",
+      "expectedRule": "FX-SCH-A-000028",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "expectedStage": "xsd",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000029-success.xml",
+      "sha256": "4bbaedeee4fcfc42f182c6350cacf67a4f5332b72f8c232787672a79a3c99327",
+      "expectedRule": "FX-SCH-A-000029",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "expectedStage": "schematron",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000029-error.xml",
+      "sha256": "4d190fe41ec9facac07af47120c180785728f630d72a9a410e255da47d1fa4dc",
+      "expectedRule": "FX-SCH-A-000029",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "expectedStage": "xsd",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000030-success.xml",
+      "sha256": "08d71a67192b38b8a9378146d44b11dc05246ca227b1067d9a4606d1d544ba0f",
+      "expectedRule": "FX-SCH-A-000030",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "expectedStage": "schematron",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000030-error.xml",
+      "sha256": "54acc1dad1135df1a2a772eca7ea87e3bfac7d4269ab259459c02436b8a18f47",
+      "expectedRule": "FX-SCH-A-000030",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "expectedStage": "xsd",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000408-success.xml",
+      "sha256": "1a2e1f5a90dc6f397cc7628ada308dceb9096b54f477408d035db60e5f98829c",
+      "expectedRule": "FX-SCH-A-000408",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "expectedStage": "schematron",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000408-error.xml",
+      "sha256": "fe5abe87c9d5aaab95afb20b2ddad14f6a7fb945e1cfc2c21098f5254453a09d",
+      "expectedRule": "FX-SCH-A-000408",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "expectedStage": "schematron",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000409-success.xml",
+      "sha256": "08d71a67192b38b8a9378146d44b11dc05246ca227b1067d9a4606d1d544ba0f",
+      "expectedRule": "FX-SCH-A-000409",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "expectedStage": "schematron",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000409-error.xml",
+      "sha256": "7bea323c37a1b7b662d65806d8ff9cd7ba7fa7d51c28e3b8964f9d1cc21dd277",
+      "expectedRule": "FX-SCH-A-000409",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "expectedStage": "xsd",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000032-success.xml",
+      "sha256": "08d71a67192b38b8a9378146d44b11dc05246ca227b1067d9a4606d1d544ba0f",
+      "expectedRule": "FX-SCH-A-000032",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "expectedStage": "schematron",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000032-error.xml",
+      "sha256": "4b09550f1714ca0f106ce178b00bb0603399db075134b15b84c9179c2b346999",
+      "expectedRule": "FX-SCH-A-000032",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "expectedStage": "schematron",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000035-success.xml",
+      "sha256": "08d71a67192b38b8a9378146d44b11dc05246ca227b1067d9a4606d1d544ba0f",
+      "expectedRule": "FX-SCH-A-000035",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "expectedStage": "schematron",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000035-error.xml",
+      "sha256": "4baaeb5e0ec26fd94f48c196a5da1f0f589398c246c8be83876eb90a370e4f9b",
+      "expectedRule": "FX-SCH-A-000035",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "expectedStage": "xsd",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000038-success.xml",
+      "sha256": "08d71a67192b38b8a9378146d44b11dc05246ca227b1067d9a4606d1d544ba0f",
+      "expectedRule": "FX-SCH-A-000038",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "expectedStage": "schematron",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000038-error.xml",
+      "sha256": "95b02689812fda4c1671484306c6653b13b3f09e62edbbb052c37d8bb808be5c",
+      "expectedRule": "FX-SCH-A-000038",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "expectedStage": "xsd",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000039-success.xml",
+      "sha256": "08d71a67192b38b8a9378146d44b11dc05246ca227b1067d9a4606d1d544ba0f",
+      "expectedRule": "FX-SCH-A-000039",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "expectedStage": "schematron",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000039-error.xml",
+      "sha256": "863693c37e54e51657cd757a38cb2309aec6aa278110fb8abae9d387a2e60572",
+      "expectedRule": "FX-SCH-A-000039",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "expectedStage": "xsd",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000041-success.xml",
+      "sha256": "08d71a67192b38b8a9378146d44b11dc05246ca227b1067d9a4606d1d544ba0f",
+      "expectedRule": "FX-SCH-A-000041",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "expectedStage": "schematron",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000041-error.xml",
+      "sha256": "9b00cf3d87def8e16f7840be91b327927a6f6941f4ec9d0d44b83a48a7ba8efb",
+      "expectedRule": "FX-SCH-A-000041",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "expectedStage": "xsd",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000043-success.xml",
+      "sha256": "08d71a67192b38b8a9378146d44b11dc05246ca227b1067d9a4606d1d544ba0f",
+      "expectedRule": "FX-SCH-A-000043",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "expectedStage": "schematron",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000043-error.xml",
+      "sha256": "aa1967821838237a386e11c0c10ce2b6de6b4fde60d216b8b2de18d6fce0889f",
+      "expectedRule": "FX-SCH-A-000043",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "expectedStage": "xsd",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000044-success.xml",
+      "sha256": "08d71a67192b38b8a9378146d44b11dc05246ca227b1067d9a4606d1d544ba0f",
+      "expectedRule": "FX-SCH-A-000044",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "expectedStage": "schematron",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    },
+    {
+      "path": "FX-SCH-A-000044-error.xml",
+      "sha256": "1539c0082f3741afcf76daf0cbcfad855e8c8547afc914e4ef0fff8ac10fcf10",
+      "expectedRule": "FX-SCH-A-000044",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "expectedStage": "xsd",
+      "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
+      "verified": false
+    }
+  ]
+}

@@ -96,6 +96,78 @@
       "seed": "tests/Conformance/generated/zugferd-extended/positive.xml",
       "verified": false,
       "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
+    },
+    {
+      "path": "BR-FXEXT-S-08ini-multi-rate-success.xml",
+      "sha256": "a5113b268ba51d63c86c70ede0bd3af733703395e9813b03e413cd3271fcb494",
+      "expectedRule": "BR-FXEXT-S-08ini",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/zugferd-extended-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "seed": "tests/Conformance/generated/zugferd-extended/rule-complex/BR-FXEXT-S-09b-success.xml",
+      "verified": false,
+      "qualification": "Two standard-rated lines and tax breakdowns at 19% and 7%; negative changes the second taxable base by one euro, beyond the per-line tolerance. XSD and rule outcomes remain unverified."
+    },
+    {
+      "path": "BR-FXEXT-S-08ini-multi-rate-error.xml",
+      "sha256": "acf61fbd5f31b284a7432449deaa3bf1a83e04b6b6c9c8ca566d290036fa21d0",
+      "expectedRule": "BR-FXEXT-S-08ini",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "warning",
+      "sourceInventory": "docs/validation/inventories/zugferd-extended-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "seed": "tests/Conformance/generated/zugferd-extended/rule-complex/BR-FXEXT-S-09b-success.xml",
+      "verified": false,
+      "qualification": "Two standard-rated lines and tax breakdowns at 19% and 7%; negative changes the second taxable base by one euro, beyond the per-line tolerance. XSD and rule outcomes remain unverified."
+    },
+    {
+      "path": "BR-FXEXT-S-08rev-multi-rate-success.xml",
+      "sha256": "a5113b268ba51d63c86c70ede0bd3af733703395e9813b03e413cd3271fcb494",
+      "expectedRule": "BR-FXEXT-S-08rev",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/zugferd-extended-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "seed": "tests/Conformance/generated/zugferd-extended/rule-complex/BR-FXEXT-S-09b-success.xml",
+      "verified": false,
+      "qualification": "Two standard-rated lines and tax breakdowns at 19% and 7%; negative changes the second taxable base by one euro, beyond the per-line tolerance. XSD and rule outcomes remain unverified."
+    },
+    {
+      "path": "BR-FXEXT-S-08rev-multi-rate-error.xml",
+      "sha256": "acf61fbd5f31b284a7432449deaa3bf1a83e04b6b6c9c8ca566d290036fa21d0",
+      "expectedRule": "BR-FXEXT-S-08rev",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "warning",
+      "sourceInventory": "docs/validation/inventories/zugferd-extended-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "seed": "tests/Conformance/generated/zugferd-extended/rule-complex/BR-FXEXT-S-09b-success.xml",
+      "verified": false,
+      "qualification": "Two standard-rated lines and tax breakdowns at 19% and 7%; negative changes the second taxable base by one euro, beyond the per-line tolerance. XSD and rule outcomes remain unverified."
+    },
+    {
+      "path": "BR-FXEXT-CO-13-arithmetic-success.xml",
+      "sha256": "e710964d880c8628ebd85b547dd0f1a8ecede637e38ff25bb38e81e79c47b370",
+      "expectedRule": "BR-FXEXT-CO-13",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/zugferd-extended-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "seed": "tests/Conformance/generated/zugferd-extended/rule-complex/BR-FXEXT-S-09b-success.xml",
+      "verified": false,
+      "qualification": "Line and total exist; negative changes tax-exclusive total by one euro, exceeding tolerance. XSD and rule outcomes remain unverified."
+    },
+    {
+      "path": "BR-FXEXT-CO-13-arithmetic-error.xml",
+      "sha256": "767c3c2128ffae230d9284697152cbaf42cc5e94a01b2b9b4250a0f21892ebf9",
+      "expectedRule": "BR-FXEXT-CO-13",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/zugferd-extended-source-runtime-2.5.2.json",
+      "sourceRuntimeSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+      "seed": "tests/Conformance/generated/zugferd-extended/rule-complex/BR-FXEXT-S-09b-success.xml",
+      "verified": false,
+      "qualification": "Line and total exist; negative changes tax-exclusive total by one euro, exceeding tolerance. XSD and rule outcomes remain unverified."
     }
   ]
 }

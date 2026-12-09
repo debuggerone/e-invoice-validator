@@ -51,12 +51,12 @@ for issue,profile,source_name in profiles:
    path=presence.parent/case['path']
    entry={'path':str(path),'declared_sha256':case['sha256'],'file_present':path.is_file(),'expected_valid':case['expectedRuleOutcome']=='success','expected_severity':case.get('expectedSeverity'),'verified':False,'qualification':'Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.','source_xsl_sha256':case['sourceXslSha256']}
    targeted[case['expectedRule']].append(entry)
- for corpus in ('rule-direct','rule-complex','codelist-static'):
+ for corpus in ('rule-direct','rule-complex','codelist-static','rule-structure'):
   direct=root/'tests/Conformance/generated'/profile/corpus/'manifest.json'
   if direct.exists():
    for case in json.loads(direct.read_text())['cases']:
     path=direct.parent/case['path']
-    entry={'path':str(path),'declared_sha256':case['sha256'],'file_present':path.is_file(),'expected_valid':case['expectedRuleOutcome']=='success','expected_severity':case.get('expectedSeverity'),'verified':False,'qualification':'Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.','source_sha256':case.get('sourceSha256') or case.get('sourceRuntimeSha256') or case.get('sourceRuleSha256')}
+    entry={'path':str(path),'declared_sha256':case['sha256'],'file_present':path.is_file(),'expected_valid':case['expectedRuleOutcome']=='success','expected_severity':case.get('expectedSeverity'),'verified':False,'qualification':'Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.','expected_stage':case.get('expectedStage','schematron'),'source_sha256':case.get('sourceSha256') or case.get('sourceRuntimeSha256') or case.get('sourceRuleSha256')}
     targeted[case['expectedRule']].append(entry)
  shared=Path('docs/validation/inventories/ubl-cr-static-candidates.json')
  if shared.exists():

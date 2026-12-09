@@ -34,7 +34,7 @@ def eligible_static(entry,expected_root):
  if not path.is_file() or not entry.get('declared_sha256'):return None
  result=include(path,entry['declared_sha256'])
  if result['syntax_root']!=expected_root:return None
- result.update({'kind':'static-declaration','source_sha256':entry.get('source_sha256') or entry.get('source_xsl_sha256'),'severity':entry.get('expected_severity'),'verified':False})
+ result.update({'kind':'static-declaration','expected_stage':entry.get('expected_stage','schematron'),'source_sha256':entry.get('source_sha256') or entry.get('source_xsl_sha256'),'severity':entry.get('expected_severity'),'verified':False})
  return result
 
 for profile in selection['profiles']:

@@ -88,7 +88,7 @@ class Schema:
                 tag = "{" + owner + "}" + field.get("name")
                 self.complete(ET.SubElement(element, tag), field, owner)
 
-    def locate(self, root, path):
+    def locate(self, root, path, *, with_declaration=False):
         parts = path.strip("/").split("/")
         if parts[0] != "rsm:CrossIndustryInvoice":
             raise ValueError("Expected an absolute invoice path")
@@ -108,7 +108,7 @@ class Schema:
                 insert = next((i for i, existing in enumerate(node) if order.get(existing.tag, -1) > position), len(node))
                 node.insert(insert, child)
             node = child
-        return node
+        return (node, declaration, namespace) if with_declaration else node
 
 def lexical_negative(allowed, value):
     if value.isdigit():
@@ -182,6 +182,69 @@ def ferd(profile):
                        "warning" if severity=="warning" else "error", sha(xml), cases)
             if len(cases)>before: used.add(rule)
     save(profile,cases)
+    structural(profile, seed, schema, xml)
+
+def structural(profile, seed, schema, xml):
+    dest = BASE / profile / "rule-structure"
+    dest.mkdir(parents=True, exist_ok=True)
+    cases = []
+    used = set()
+    for template in ET.fromstring(xml).iter(XSL+"template"):
+        path = template.get("match","")
+        if not re.fullmatch(r"/rsm:CrossIndustryInvoice(?:/(?:rsm|ram|udt|qdt):[\w.-]+)*",path): continue
+        if "GuidelineSpecifiedDocumentContextParameter" in path: continue
+        for assertion in template.iter(SVRL+"failed-assert"):
+            rule = assertion.get("id") or assertion.findtext(XSL+"attribute[@name='id']")
+            if not rule or rule in used: continue
+            test = assertion.get("test","").strip()
+            count = re.fullmatch(r"count\(((?:rsm|ram|udt|qdt):[\w.-]+)\)\s*(=|<=|>=)\s*1", test)
+            attribute = re.fullmatch(r"@([\w.-]+)", test)
+            if not count and not attribute: continue
+            good = copy.deepcopy(seed)
+            try:
+                node, declaration, namespace = schema.locate(good, path, with_declaration=True)
+                if count:
+                    child_name, oper = count.groups()
+                    child_path = path + "/" + child_name
+                    child, child_decl, _ = schema.locate(good, child_path, with_declaration=True)
+                    children = node.findall(child.tag)
+                    for extra in children[1:]: node.remove(extra)
+                    min_occurs = int(child_decl.get("minOccurs","1"))
+                    max_text = child_decl.get("maxOccurs","1")
+                    max_occurs = float("inf") if max_text=="unbounded" else int(max_text)
+                    duplicate = oper=="<=" or (oper=="=" and min_occurs>=1 and max_occurs>1)
+                    schema_first = (max_occurs<=1) if duplicate else (min_occurs>=1)
+                else:
+                    name = attribute.group(1)
+                    _, body = schema.definition(declaration, namespace)
+                    if body is None: continue
+                    attr = next((a for a in body.iter(XS+"attribute") if a.get("name")==name),None)
+                    if attr is None: continue
+                    schema_first = attr.get("use")=="required"
+                    if name not in node.attrib:
+                        node.set(name, attr.get("fixed") or {"schemeID":"0088","format":"102","currencyID":"EUR","unitCode":"C62","mimeCode":"application/pdf","listID":"STI","filename":"synthetic.pdf"}.get(name,"1"))
+                bad = copy.deepcopy(good)
+                parent = schema.locate(bad, path)
+                if count:
+                    child = parent.find(qualified(child_name))
+                    if duplicate: parent.insert(list(parent).index(child)+1, copy.deepcopy(child))
+                    else: parent.remove(child)
+                else:
+                    del parent.attrib[name]
+            except KeyError:
+                continue
+            severity = assertion.get("flag") or assertion.findtext(XSL+"attribute[@name='flag']")
+            for outcome, tree in (("success",good),("error",bad)):
+                data = ET.tostring(tree, encoding="utf-8", xml_declaration=True)
+                filename=rule+"-"+outcome+".xml"
+                (dest/filename).write_bytes(data)
+                cases.append({"path":filename,"sha256":sha(data),"expectedRule":rule,"expectedRuleOutcome":outcome,
+                              "expectedSeverity":("warning" if severity=="warning" else "error") if outcome=="error" else None,
+                              "expectedStage":"xsd" if schema_first and outcome=="error" else "schematron",
+                              "sourceRuleSha256":sha(xml),"verified":False})
+            used.add(rule)
+    (dest/"manifest.json").write_text(json.dumps({"profile":profile,"cases":cases},indent=2)+"\n")
+    print(profile,len(used),"structural candidate pairs authored")
 
 def cen(profile, version, expected, seed_file):
     archive = Path(f"var/upstream/cen/en16931-cii-{version}.zip")
