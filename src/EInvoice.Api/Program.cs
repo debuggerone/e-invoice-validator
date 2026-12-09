@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using EInvoice.SDK;
 using EInvoice.SDK.Invoices;
+using EInvoice.Validation;
 
 var apiKey = Environment.GetEnvironmentVariable("EINVOICE_API_KEY");
 var packageRoot = Environment.GetEnvironmentVariable("EINVOICE_RULE_PACKAGE_PATH");

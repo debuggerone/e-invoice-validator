@@ -254,8 +254,6 @@ public static class InvoiceXml
             },
             _ => new()
         };
-        if (element.Name == Ram + "ApplicableTradeTax" && path.Contains("/SpecifiedLineTradeSettlement/", StringComparison.Ordinal))
-            supported = new() { Ram + "TypeCode", Ram + "CategoryCode", Ram + "RateApplicablePercent" };
         foreach (var child in element.Elements())
         {
             var childPath = path+"/"+child.Name.LocalName;
@@ -349,6 +347,8 @@ public static class InvoiceXml
             var n when n == Ram+"SpecifiedTradeSettlementHeaderMonetarySummation" => new() { Ram+"LineTotalAmount", Ram+"TaxBasisTotalAmount", Ram+"TaxTotalAmount", Ram+"GrandTotalAmount", Ram+"TotalPrepaidAmount", Ram+"DuePayableAmount" },
             _ => new()
         };
+        if (element.Name == Ram + "ApplicableTradeTax" && path.Contains("/SpecifiedLineTradeSettlement/", StringComparison.Ordinal))
+            supported = new() { Ram + "TypeCode", Ram + "CategoryCode", Ram + "RateApplicablePercent" };
         foreach (var child in element.Elements())
         {
             var childPath = path + "/" + child.Name.LocalName;

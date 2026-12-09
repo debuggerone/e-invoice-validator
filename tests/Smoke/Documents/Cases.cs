@@ -10,7 +10,7 @@ internal static class Cases
     private const string Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
     private const string Udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
 
-    private static byte[] Bytes(string value) => Encoding.UTF8.GetBytes(value);
+    private static byte[] Bytes(string value) => System.Text.Encoding.UTF8.GetBytes(value);
     private const string UblInvoice = """
         <Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
                  xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
@@ -36,7 +36,7 @@ internal static class Cases
         var document = parsed.Document!;
         check(document.Seller?.Name == "Seller" && document.Buyer?.Name == "Buyer", "Invoice model maps supplier and customer");
         check(document.Lines is [{ Quantity: 2m, UnitPrice: 10m, NetAmount: 20m }], "Invoice model maps line values");
-        check(document is { Totals.PayableAmount: 23.80m, TaxSubtotals: [{ TaxPercent: 19m }] }, "Invoice model maps totals and tax");
+        check(document is { Totals.PayableAmount: 23.80m, TaxSubtotals: [{ Percent: 19m }] }, "Invoice model maps totals and tax");
 
         var roundTrip = InvoiceXml.Read(InvoiceXml.Write(document));
         check(roundTrip.Succeeded && roundTrip.Document is { Id: "INV-1", Lines.Count: 1, Totals.PayableAmount: 23.80m },
@@ -79,6 +79,9 @@ internal static class Cases
         var ciiLossRead = InvoiceXml.Read(Bytes(ciiWithLineTaxAmounts));
         check(ciiLossRead.UnsupportedPaths.Contains("/CrossIndustryInvoice/SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedLineTradeSettlement/ApplicableTradeTax/BasisAmount"),
             "Reader reports CII line-tax values not represented by the model");
+        check(ciiLossRead.UnsupportedPaths.Contains("/CrossIndustryInvoice/SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedLineTradeSettlement/ApplicableTradeTax/CalculatedAmount")
+            && !InvoiceConverter.Convert(Bytes(ciiWithLineTaxAmounts), InvoiceSyntax.UblInvoice).Succeeded,
+            "Converter refuses to discard CII line-tax amounts");
         var ciiRoundTrip = InvoiceXml.Read(InvoiceXml.Write(ciiRead.Document!));
         check(ciiRoundTrip.Succeeded && ciiRoundTrip.Document is { Totals.PayableAmount: 23.80m }, "CII serialization preserves modeled totals");
 
