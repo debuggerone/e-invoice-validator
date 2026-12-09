@@ -34,6 +34,26 @@ public sealed class As4DurableDeliveryStateTests
     }
 
     [Fact]
+    public void FindsPendingDeliveryAfterRestart()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "as4-state-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var now = DateTimeOffset.UtcNow;
+            var first = new As4DurableDeliveryState(path);
+            first.Transition("pending@example.org", As4DurableDeliveryState.Status.Reserved, now);
+            first.Transition("pending@example.org", As4DurableDeliveryState.Status.Sending, now.AddSeconds(1));
+            first.Transition("done@example.org", As4DurableDeliveryState.Status.Reserved, now);
+            first.Transition("done@example.org", As4DurableDeliveryState.Status.Failed, now.AddSeconds(1));
+            var restarted = new As4DurableDeliveryState(path);
+            var pending = restarted.FindUncertain();
+            Assert.Single(pending);
+            Assert.Equal("pending@example.org", pending[0].MessageId);
+        }
+        finally { if (Directory.Exists(path)) Directory.Delete(path, true); }
+    }
+
+    [Fact]
     public void RejectsSkippingReceiptAndBackdatedTransitions()
     {
         var path = Path.Combine(Path.GetTempPath(), "as4-state-" + Guid.NewGuid().ToString("N"));
