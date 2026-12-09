@@ -18,6 +18,9 @@ public sealed record InvoiceDocument
     public DateOnly? IssueDate { get; init; }
     public DateOnly? DueDate { get; init; }
     public DateOnly? DeliveryDate { get; init; }
+    public DateOnly? TaxPointDate { get; init; }
+    /// <summary>BT-8 semantic code in UNTDID 2005 (3, 35 or 432).</summary>
+    public string? TaxPointDateCode { get; init; }
     public DateOnly? PeriodStart { get; init; }
     public DateOnly? PeriodEnd { get; init; }
     public string? TypeCode { get; init; }
@@ -26,6 +29,11 @@ public sealed record InvoiceDocument
     public decimal? TaxAccountingAmount { get; init; }
     public string? BuyerReference { get; init; }
     public string? BuyerAccountingReference { get; init; }
+    public string? ProjectReference { get; init; }
+    public string? ProjectName { get; init; }
+    public string? TenderReference { get; init; }
+    public string? InvoicedObjectId { get; init; }
+    public string? InvoicedObjectScheme { get; init; }
     public string? PurchaseOrderReference { get; init; }
     public string? SalesOrderReference { get; init; }
     public string? ContractReference { get; init; }
@@ -48,7 +56,13 @@ public sealed record InvoiceDocument
     public InvoiceDelivery? Delivery { get; init; }
     public InvoicePayment? Payment { get; init; }
     public string? PaymentAccountName { get; init; }
+    public bool PaymentAccountIsProprietary { get; init; }
+    public string? PaymentMeansText { get; init; }
+    public IReadOnlyList<InvoiceAdditionalPayment> AdditionalPayments { get; init; } = Array.Empty<InvoiceAdditionalPayment>();
     public InvoicePaymentCard? PaymentCard { get; init; }
+    public InvoiceDirectDebit? DirectDebit { get; init; }
+    public string? CreditorIdentifier { get; init; }
+    public CreditorParty? CreditorIdentifierParty { get; init; }
     public string? PaymentReference { get; init; }
     public string? PaymentTerms { get; init; }
     public IReadOnlyList<InvoiceLine> Lines { get; init; } = Array.Empty<InvoiceLine>();
@@ -83,6 +97,19 @@ public sealed partial record InvoiceParty(
 
 public sealed record InvoicePayment(string? MeansCode, string? AccountId, string? FinancialInstitutionId);
 public sealed record InvoicePaymentCard(string? PrimaryAccountNumber, string? HolderName);
+public sealed record InvoiceAdditionalPayment(InvoicePayment? Payment, string? AccountName, InvoicePaymentCard? Card, string? DebitedAccountId)
+{
+    public string? Information { get; init; }
+    public string? PaymentReference { get; init; }
+    public string? MandateId { get; init; }
+    public bool AccountIsProprietary { get; init; }
+    public bool DebitedAccountIsProprietary { get; init; }
+}
+public sealed record InvoiceDirectDebit(string? MandateId, string? DebitedAccountId)
+{
+    public bool AccountIsProprietary { get; init; }
+}
+public enum CreditorParty { Seller, Payee }
 public sealed record InvoicePayee(string? Name, string? Id, string? IdScheme, string? LegalRegistrationId, string? LegalRegistrationScheme);
 public sealed record InvoicePostalAddress(string? Street, string? AdditionalStreet, string? ThirdAddressLine, string? City, string? PostalCode, string? Region, string? CountryCode);
 public sealed record InvoiceDelivery(string? Name, string? LocationId, string? LocationScheme, InvoicePostalAddress? Address);
@@ -97,6 +124,7 @@ public sealed record InvoiceAdjustment(bool? IsCharge, decimal? Amount, decimal?
     string? ReasonCode, string? Reason, string? TaxCategoryCode, decimal? TaxPercent, string? TaxSchemeCode);
 
 public sealed record InvoiceItemClassification(string? Code, string? Scheme, string? SchemeVersion);
+public sealed record InvoiceItemAttribute(string? Name, string? Value);
 
 [method: System.Text.Json.Serialization.JsonConstructor]
 public sealed partial record InvoiceLine(
@@ -222,6 +250,27 @@ public static class InvoiceXml
     {
         ArgumentNullException.ThrowIfNull(document);
         ValidateSupportingDocuments(document.SupportingDocuments);
+        if (document.AdditionalPayments is null || document.AdditionalPayments.Any(x => x is null))
+            throw new ArgumentException("Additional payment instructions must not be null.", nameof(document));
+        if ((document.Syntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) &&
+            (document.PaymentAccountIsProprietary || document.DirectDebit?.AccountIsProprietary == true || document.AdditionalPayments.Any(x => x.AccountIsProprietary || x.DebitedAccountIsProprietary)))
+            throw new ArgumentException("UBL does not preserve the proprietary-account distinction.", nameof(document));
+        if (document.Syntax == InvoiceSyntax.CrossIndustryInvoice && document.CreditorIdentifierParty is not null)
+            throw new ArgumentException("CII does not preserve the creditor's UBL party placement.", nameof(document));
+        if ((document.Syntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) && document.ProjectName is not null)
+            throw new ArgumentException("UBL does not preserve a separate project name.", nameof(document));
+        if (document.InvoicedObjectScheme is not null && document.InvoicedObjectId is null)
+            throw new ArgumentException("An invoiced object scheme requires an identifier.", nameof(document));
+        if (document.Lines.Any(line => line.InvoicedObjectScheme is not null && line.InvoicedObjectId is null))
+            throw new ArgumentException("A line invoiced object scheme requires an identifier.", nameof(document));
+        if ((document.Syntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) && document.Lines.Any(line => line.GrossUnitPrice is not null && line.PriceDiscountAmount is null))
+            throw new ArgumentException("A UBL price allowance requires a discount amount to carry the gross price.", nameof(document));
+        if (document.TaxPointDateCode is not (null or "3" or "35" or "432"))
+            throw new ArgumentException("Unsupported tax point date code.", nameof(document));
+        if (document.Syntax == InvoiceSyntax.CrossIndustryInvoice && (document.TaxPointDate is not null || document.TaxPointDateCode is not null) && document.TaxSubtotals.Count == 0)
+            throw new ArgumentException("CII tax point data requires a tax subtotal.", nameof(document));
+        if (document.AdditionalPayments.Count > 0 && document.Payment is null && document.PaymentAccountName is null && document.PaymentMeansText is null && document.PaymentCard is null && document.DirectDebit?.DebitedAccountId is null && !(document.Syntax == InvoiceSyntax.UblCreditNote && document.DueDate is not null))
+            throw new ArgumentException("Additional payment instructions require a first modeled payment instruction.", nameof(document));
         if (document.AdditionalInvoiceReferences is null || document.AdditionalInvoiceReferences.Any(x => x is null))
             throw new ArgumentException("Additional invoice references must not be null.", nameof(document));
         if (document.AdditionalNotes is null || document.AdditionalNotes.Any(x => x is null))
@@ -240,10 +289,6 @@ public static class InvoiceXml
         if (document.TaxAccountingAmount is not null && (string.IsNullOrWhiteSpace(document.TaxAccountingCurrencyCode) || document.Totals is null ||
             string.Equals(document.TaxAccountingCurrencyCode, document.CurrencyCode, StringComparison.Ordinal)))
             throw new ArgumentException("Tax accounting amount requires a distinct accounting currency and invoice totals.", nameof(document));
-        if (document.Syntax == InvoiceSyntax.UblCreditNote && document.DueDate is not null)
-            throw new ArgumentException("UBL CreditNote does not support a document due date in this model.", nameof(document));
-        if (document.Syntax == InvoiceSyntax.CrossIndustryInvoice && document.Totals?.PayableRoundingAmount is not null)
-            throw new ArgumentException("Payable rounding is not mapped to CII in this model.", nameof(document));
         var root = document.Syntax switch
         {
             InvoiceSyntax.UblInvoice => WriteUbl(document, InvoiceNs, "Invoice"),
@@ -278,7 +323,9 @@ public static class InvoiceXml
             ProcessId = Text(root.Element(Cbc+"ProfileID")),
             Id = Text(root.Element(Cbc+"ID")),
             IssueDate = Date(root.Element(Cbc+"IssueDate")),
-            DueDate = Date(root.Element(Cbc+"DueDate")),
+            TaxPointDate = Date(root.Element(Cbc+"TaxPointDate")),
+            TaxPointDateCode = Text(root.Element(Cac+"InvoicePeriod")?.Element(Cbc+"DescriptionCode")),
+            DueDate = syntax == InvoiceSyntax.UblCreditNote ? Date(root.Elements(Cac+"PaymentMeans").Select(x => x.Element(Cbc+"PaymentDueDate")).FirstOrDefault(x => x is not null)) : Date(root.Element(Cbc+"DueDate")),
             DeliveryDate = Date(root.Element(Cac+"Delivery")?.Element(Cbc+"ActualDeliveryDate")),
             PeriodStart = Date(root.Element(Cac+"InvoicePeriod")?.Element(Cbc+"StartDate")),
             PeriodEnd = Date(root.Element(Cac+"InvoicePeriod")?.Element(Cbc+"EndDate")),
@@ -288,6 +335,10 @@ public static class InvoiceXml
             TaxAccountingAmount = Amount(accountingTaxTotal?.Element(Cbc+"TaxAmount")),
             BuyerReference = Text(root.Element(Cbc+"BuyerReference")),
             BuyerAccountingReference = Text(root.Element(Cbc+"AccountingCost")),
+            ProjectReference = Text(root.Element(Cac+"ProjectReference")?.Element(Cbc+"ID")) ?? Text(root.Elements(Cac+"AdditionalDocumentReference").FirstOrDefault(x => Text(x.Element(Cbc+"DocumentTypeCode")) == "50")?.Element(Cbc+"ID")),
+            TenderReference = Text(root.Element(Cac+"OriginatorDocumentReference")?.Element(Cbc+"ID")),
+            InvoicedObjectId = Text(root.Elements(Cac+"AdditionalDocumentReference").FirstOrDefault(x => Text(x.Element(Cbc+"DocumentTypeCode")) == "130")?.Element(Cbc+"ID")),
+            InvoicedObjectScheme = (string?)root.Elements(Cac+"AdditionalDocumentReference").FirstOrDefault(x => Text(x.Element(Cbc+"DocumentTypeCode")) == "130")?.Element(Cbc+"ID")?.Attribute("schemeID"),
             PurchaseOrderReference = Text(root.Element(Cac+"OrderReference")?.Element(Cbc+"ID")),
             SalesOrderReference = Text(root.Element(Cac+"OrderReference")?.Element(Cbc+"SalesOrderID")),
             ContractReference = Text(root.Element(Cac+"ContractDocumentReference")?.Element(Cbc+"ID")),
@@ -310,7 +361,12 @@ public static class InvoiceXml
             Delivery = ReadUblDelivery(root.Element(Cac+"Delivery")),
             Payment = ReadUblPayment(root.Element(Cac+"PaymentMeans")),
             PaymentAccountName = Text(root.Element(Cac+"PaymentMeans")?.Element(Cac+"PayeeFinancialAccount")?.Element(Cbc+"Name")),
+            PaymentMeansText = RawText(root.Element(Cac+"PaymentMeans")?.Element(Cbc+"InstructionNote")),
+            AdditionalPayments = root.Elements(Cac+"PaymentMeans").Skip(1).Select(ReadUblAdditionalPayment).ToArray(),
             PaymentCard = ReadUblCard(root.Element(Cac+"PaymentMeans")?.Element(Cac+"CardAccount")),
+            DirectDebit = ReadUblDebit(root.Element(Cac+"PaymentMeans")?.Element(Cac+"PaymentMandate")),
+            CreditorIdentifier = UblCreditorId(root).Id,
+            CreditorIdentifierParty = UblCreditorId(root).Party,
             PaymentReference = Text(root.Element(Cac+"PaymentMeans")?.Element(Cbc+"PaymentID")),
             PaymentTerms = Text(root.Element(Cac+"PaymentTerms")?.Element(Cbc+"Note")),
             Lines = lines,
@@ -336,23 +392,24 @@ public static class InvoiceXml
         return new InvoiceParty(
             Text(party.Element(Cac+"PartyLegalEntity")?.Element(Cbc+"RegistrationName")),
             Text(party.Element(Cbc+"EndpointID")), (string?)party.Element(Cbc+"EndpointID")?.Attribute("schemeID"),
-            Text(party.Element(Cac+"PartyTaxScheme")?.Element(Cbc+"CompanyID")),
+            Text(party.Elements(Cac+"PartyTaxScheme").FirstOrDefault(x => Text(x.Element(Cac+"TaxScheme")?.Element(Cbc+"ID")) == "VAT")?.Element(Cbc+"CompanyID")),
             Text(address?.Element(Cac+"Country")?.Element(Cbc+"IdentificationCode")),
             Text(address?.Element(Cbc+"StreetName")), Text(address?.Element(Cbc+"AdditionalStreetName")),
             Text(address?.Element(Cbc+"CityName")), Text(address?.Element(Cbc+"PostalZone")), Text(address?.Element(Cbc+"CountrySubentity")),
             Text(party.Element(Cac+"PartyLegalEntity")?.Element(Cbc+"CompanyID")), (string?)party.Element(Cac+"PartyLegalEntity")?.Element(Cbc+"CompanyID")?.Attribute("schemeID"),
             Text(party.Element(Cac+"Contact")?.Element(Cbc+"Name")), Text(party.Element(Cac+"Contact")?.Element(Cbc+"Telephone")), Text(party.Element(Cac+"Contact")?.Element(Cbc+"ElectronicMail")),
             Text(address?.Element(Cac+"AddressLine")?.Element(Cbc+"Line")),
-            Text(party.Elements(Cac+"PartyIdentification").Select(x => x.Element(Cbc+"ID")).FirstOrDefault(x => x?.Attribute("schemeID") is not null)),
-            (string?)party.Elements(Cac+"PartyIdentification").Select(x => x.Element(Cbc+"ID")).FirstOrDefault(x => x?.Attribute("schemeID") is not null)?.Attribute("schemeID"),
+            Text(party.Elements(Cac+"PartyIdentification").Select(x => x.Element(Cbc+"ID")).FirstOrDefault(x => x is not null && x.Attribute("schemeID") is not null && (string?)x.Attribute("schemeID") != "SEPA")),
+            (string?)party.Elements(Cac+"PartyIdentification").Select(x => x.Element(Cbc+"ID")).FirstOrDefault(x => x is not null && x.Attribute("schemeID") is not null && (string?)x.Attribute("schemeID") != "SEPA")?.Attribute("schemeID"),
             Text(party.Element(Cac+"PartyName")?.Element(Cbc+"Name")), Text(party.Element(Cac+"PartyLegalEntity")?.Element(Cbc+"CompanyLegalForm")),
-            Text(party.Elements(Cac+"PartyIdentification").Select(x => x.Element(Cbc+"ID")).FirstOrDefault(x => x is not null && x.Attribute("schemeID") is null)));
+            Text(party.Elements(Cac+"PartyIdentification").Select(x => x.Element(Cbc+"ID")).FirstOrDefault(x => x is not null && x.Attribute("schemeID") is null)))
+            { TaxRegistrationId = Text(party.Elements(Cac+"PartyTaxScheme").FirstOrDefault(x => Text(x.Element(Cac+"TaxScheme")?.Element(Cbc+"ID")) == "FC")?.Element(Cbc+"CompanyID")) };
     }
 
     private static InvoicePayee? ReadUblPayee(XElement? party)
     {
         if (party is null) return null;
-        var id = party.Element(Cac+"PartyIdentification")?.Element(Cbc+"ID");
+        var id = party.Elements(Cac+"PartyIdentification").Select(x => x.Element(Cbc+"ID")).FirstOrDefault(x => x is not null && (string?)x.Attribute("schemeID") != "SEPA");
         var legal = party.Element(Cac+"PartyLegalEntity")?.Element(Cbc+"CompanyID");
         return new InvoicePayee(Text(party.Element(Cac+"PartyName")?.Element(Cbc+"Name")), Text(id), (string?)id?.Attribute("schemeID"), Text(legal), (string?)legal?.Attribute("schemeID"));
     }
@@ -367,10 +424,10 @@ public static class InvoiceXml
     }
 
     private static InvoiceTaxRepresentative? ReadUblTaxRepresentative(XElement? party) => party is null ? null : new(
-        Text(party.Element(Cac+"PartyName")?.Element(Cbc+"Name")), Text(party.Element(Cac+"PartyTaxScheme")?.Element(Cbc+"CompanyID")), ReadUblAddress(party.Element(Cac+"PostalAddress")));
+        Text(party.Element(Cac+"PartyName")?.Element(Cbc+"Name")), Text(party.Elements(Cac+"PartyTaxScheme").FirstOrDefault(x => Text(x.Element(Cac+"TaxScheme")?.Element(Cbc+"ID")) == "VAT")?.Element(Cbc+"CompanyID")), ReadUblAddress(party.Element(Cac+"PostalAddress")));
 
     private static InvoiceTaxRepresentative? ReadCiiTaxRepresentative(XElement? party) => party is null ? null : new(
-        Text(party.Element(Ram+"Name")), Text(party.Element(Ram+"SpecifiedTaxRegistration")?.Element(Ram+"ID")), ReadCiiAddress(party.Element(Ram+"PostalTradeAddress")));
+        Text(party.Element(Ram+"Name")), Text(party.Elements(Ram+"SpecifiedTaxRegistration").FirstOrDefault(x => (string?)x.Element(Ram+"ID")?.Attribute("schemeID") == "VA")?.Element(Ram+"ID")), ReadCiiAddress(party.Element(Ram+"PostalTradeAddress")));
 
     private static void AddUblTaxRepresentative(XElement root, InvoiceTaxRepresentative? representative)
     {
@@ -395,7 +452,7 @@ public static class InvoiceXml
     private static InvoiceDelivery? ReadCiiDelivery(XElement? party)
     {
         if (party is null) return null;
-        var id = party.Element(Ram+"GlobalID");
+        var id = party.Element(Ram+"GlobalID") ?? party.Element(Ram+"ID");
         return new InvoiceDelivery(Text(party.Element(Ram+"Name")), Text(id), (string?)id?.Attribute("schemeID"), ReadCiiAddress(party.Element(Ram+"PostalTradeAddress")));
     }
 
@@ -421,7 +478,7 @@ public static class InvoiceXml
     {
         var node = new XElement(Ram+"PostalTradeAddress");
         Add(node, Ram+"PostcodeCode", address.PostalCode); Add(node, Ram+"LineOne", address.Street); Add(node, Ram+"LineTwo", address.AdditionalStreet);
-        Add(node, Ram+"LineThree", address.ThirdAddressLine); Add(node, Ram+"CityName", address.City); Add(node, Ram+"CountrySubDivisionName", address.Region); Add(node, Ram+"CountryID", address.CountryCode);
+        Add(node, Ram+"LineThree", address.ThirdAddressLine); Add(node, Ram+"CityName", address.City); Add(node, Ram+"CountryID", address.CountryCode); Add(node, Ram+"CountrySubDivisionName", address.Region);
         return node;
     }
 
@@ -452,7 +509,7 @@ public static class InvoiceXml
         var node = new XElement(Ram+"ShipToTradeParty");
         if (delivery.LocationId is not null)
         {
-            var id = new XElement(Ram+"GlobalID", delivery.LocationId);
+            var id = new XElement(Ram+(delivery.LocationScheme is null ? "ID" : "GlobalID"), delivery.LocationId);
             if (delivery.LocationScheme is not null) id.SetAttributeValue("schemeID", delivery.LocationScheme);
             node.Add(id);
         }
@@ -464,7 +521,7 @@ public static class InvoiceXml
     private static InvoicePayee? ReadCiiPayee(XElement? party)
     {
         if (party is null) return null;
-        var id = party.Element(Ram+"GlobalID");
+        var id = party.Element(Ram+"GlobalID") ?? party.Element(Ram+"ID");
         var legal = party.Element(Ram+"SpecifiedLegalOrganization")?.Element(Ram+"ID");
         return new InvoicePayee(Text(party.Element(Ram+"Name")), Text(id), (string?)id?.Attribute("schemeID"), Text(legal), (string?)legal?.Attribute("schemeID"));
     }
@@ -495,7 +552,7 @@ public static class InvoiceXml
         var party = new XElement(Ram+"PayeeTradeParty");
         if (payee.Id is not null)
         {
-            var id = new XElement(Ram+"GlobalID", payee.Id);
+            var id = new XElement(Ram+(payee.IdScheme is null ? "ID" : "GlobalID"), payee.Id);
             if (payee.IdScheme is not null) id.SetAttributeValue("schemeID", payee.IdScheme);
             party.Add(id);
         }
@@ -517,6 +574,114 @@ public static class InvoiceXml
         var accountId = Text(account?.Element(Cbc+"ID"));
         var institution = Text(account?.Element(Cac+"FinancialInstitutionBranch")?.Element(Cbc+"ID"));
         return code is null && accountId is null && institution is null ? null : new InvoicePayment(code, accountId, institution);
+    }
+
+    private static InvoicePaymentCard? ReadUblCard(XElement? card) => card is null ? null : new(
+        Text(card.Element(Cbc+"PrimaryAccountNumberID")), Text(card.Element(Cbc+"HolderName")));
+
+    private static InvoicePaymentCard? ReadCiiCard(XElement? card) => card is null ? null : new(
+        Text(card.Element(Ram+"ID")), Text(card.Element(Ram+"CardholderName")));
+
+    private static InvoiceAdditionalPayment ReadUblAdditionalPayment(XElement node) => new InvoiceAdditionalPayment(ReadUblPayment(node),
+        Text(node.Element(Cac+"PayeeFinancialAccount")?.Element(Cbc+"Name")), ReadUblCard(node.Element(Cac+"CardAccount")), Text(node.Element(Cac+"PaymentMandate")?.Element(Cac+"PayerFinancialAccount")?.Element(Cbc+"ID")))
+        { Information = RawText(node.Element(Cbc+"InstructionNote")), PaymentReference = Text(node.Element(Cbc+"PaymentID")), MandateId = Text(node.Element(Cac+"PaymentMandate")?.Element(Cbc+"ID")) };
+
+    private static InvoiceAdditionalPayment ReadCiiAdditionalPayment(XElement node) => new InvoiceAdditionalPayment(ReadCiiPayment(node),
+        Text(node.Element(Ram+"PayeePartyCreditorFinancialAccount")?.Element(Ram+"AccountName")), ReadCiiCard(node.Element(Ram+"ApplicableTradeSettlementFinancialCard")),
+        Text(node.Element(Ram+"PayerPartyDebtorFinancialAccount")?.Element(Ram+"IBANID")) ?? Text(node.Element(Ram+"PayerPartyDebtorFinancialAccount")?.Element(Ram+"ProprietaryID")))
+        { Information = RawText(node.Element(Ram+"Information")), AccountIsProprietary = node.Element(Ram+"PayeePartyCreditorFinancialAccount")?.Element(Ram+"IBANID") is null && node.Element(Ram+"PayeePartyCreditorFinancialAccount")?.Element(Ram+"ProprietaryID") is not null,
+          DebitedAccountIsProprietary = node.Element(Ram+"PayerPartyDebtorFinancialAccount")?.Element(Ram+"IBANID") is null && node.Element(Ram+"PayerPartyDebtorFinancialAccount")?.Element(Ram+"ProprietaryID") is not null };
+
+    private static XElement UblAdditionalPayment(InvoiceAdditionalPayment entry)
+    {
+        var node = new XElement(Cac+"PaymentMeans");
+        Add(node, Cbc+"PaymentMeansCode", entry.Payment?.MeansCode);
+        Add(node, Cbc+"InstructionNote", entry.Information);
+        Add(node, Cbc+"PaymentID", entry.PaymentReference);
+        if (entry.Card is { } card)
+        {
+            if (string.IsNullOrEmpty(card.PrimaryAccountNumber) || card.PrimaryAccountNumber[0] is < '0' or > '9') throw new ArgumentException("A card account requires an initial network digit for UBL.");
+            var cardNode = new XElement(Cac+"CardAccount", new XElement(Cbc+"PrimaryAccountNumberID", card.PrimaryAccountNumber), new XElement(Cbc+"NetworkID", card.PrimaryAccountNumber[..1]));
+            Add(cardNode, Cbc+"HolderName", card.HolderName); node.Add(cardNode);
+        }
+        if (entry.Payment?.AccountId is not null || entry.AccountName is not null || entry.Payment?.FinancialInstitutionId is not null)
+        {
+            var account = new XElement(Cac+"PayeeFinancialAccount");
+            Add(account, Cbc+"ID", entry.Payment?.AccountId); Add(account, Cbc+"Name", entry.AccountName);
+            if (entry.Payment?.FinancialInstitutionId is { } institution) account.Add(new XElement(Cac+"FinancialInstitutionBranch", new XElement(Cbc+"ID", institution)));
+            node.Add(account);
+        }
+        if (entry.MandateId is not null || entry.DebitedAccountId is not null)
+        {
+            var mandate = new XElement(Cac+"PaymentMandate");
+            Add(mandate, Cbc+"ID", entry.MandateId);
+            if (entry.DebitedAccountId is not null) mandate.Add(new XElement(Cac+"PayerFinancialAccount", new XElement(Cbc+"ID", entry.DebitedAccountId)));
+            node.Add(mandate);
+        }
+        return node;
+    }
+
+    private static XElement CiiAdditionalPayment(InvoiceAdditionalPayment entry)
+    {
+        var node = new XElement(Ram+"SpecifiedTradeSettlementPaymentMeans");
+        if (entry.PaymentReference is not null || entry.MandateId is not null)
+            throw new ArgumentException("Additional payment reference or mandate has no separate CII mapping.");
+        Add(node, Ram+"TypeCode", entry.Payment?.MeansCode);
+        Add(node, Ram+"Information", entry.Information);
+        if (entry.Card is { } card)
+        {
+            var cardNode = new XElement(Ram+"ApplicableTradeSettlementFinancialCard");
+            Add(cardNode, Ram+"ID", card.PrimaryAccountNumber); Add(cardNode, Ram+"CardholderName", card.HolderName); node.Add(cardNode);
+        }
+        if (entry.DebitedAccountId is not null) node.Add(new XElement(Ram+"PayerPartyDebtorFinancialAccount", new XElement(Ram+(entry.DebitedAccountIsProprietary ? "ProprietaryID" : "IBANID"), entry.DebitedAccountId)));
+        if (entry.Payment?.AccountId is not null || entry.AccountName is not null)
+        {
+            var account = new XElement(Ram+"PayeePartyCreditorFinancialAccount");
+            if (!entry.AccountIsProprietary) Add(account, Ram+"IBANID", entry.Payment?.AccountId);
+            Add(account, Ram+"AccountName", entry.AccountName);
+            if (entry.AccountIsProprietary) Add(account, Ram+"ProprietaryID", entry.Payment?.AccountId);
+            node.Add(account);
+        }
+        if (entry.Payment?.FinancialInstitutionId is { } institution) node.Add(new XElement(Ram+"PayeeSpecifiedCreditorFinancialInstitution", new XElement(Ram+"BICID", institution)));
+        return node;
+    }
+
+    private static InvoiceDirectDebit? ReadUblDebit(XElement? mandate) => mandate is null ? null : new(
+        Text(mandate.Element(Cbc+"ID")), Text(mandate.Element(Cac+"PayerFinancialAccount")?.Element(Cbc+"ID")));
+
+    private static IEnumerable<(string? Id, CreditorParty Party)> UblCreditorIdentifiers(XElement root)
+    {
+        foreach (var id in root.Element(Cac+"AccountingSupplierParty")?.Element(Cac+"Party")?.Elements(Cac+"PartyIdentification").Select(x => x.Element(Cbc+"ID")).Where(x => (string?)x?.Attribute("schemeID") == "SEPA") ?? Enumerable.Empty<XElement?>())
+            yield return (Text(id), CreditorParty.Seller);
+        foreach (var id in root.Element(Cac+"PayeeParty")?.Elements(Cac+"PartyIdentification").Select(x => x.Element(Cbc+"ID")).Where(x => (string?)x?.Attribute("schemeID") == "SEPA") ?? Enumerable.Empty<XElement?>())
+            yield return (Text(id), CreditorParty.Payee);
+    }
+
+    private static (string? Id, CreditorParty? Party) UblCreditorId(XElement root)
+    {
+        var matches = UblCreditorIdentifiers(root).ToArray();
+        return matches.Length == 0 ? (null, null) : (matches[0].Id, matches[0].Party);
+    }
+
+    private static void AddUblCreditor(XElement root, string? identifier, CreditorParty? party)
+    {
+        if (identifier is null && party is null) return;
+        if (identifier is null || party is null) throw new ArgumentException("UBL creditor identifier requires an explicit seller or payee.");
+        var target = party == CreditorParty.Seller ? root.Element(Cac+"AccountingSupplierParty")?.Element(Cac+"Party") : root.Element(Cac+"PayeeParty");
+        if (target is null) throw new ArgumentException("The selected UBL creditor party is missing.");
+        var identification = new XElement(Cac+"PartyIdentification", new XElement(Cbc+"ID", new XAttribute("schemeID", "SEPA"), identifier));
+        var previous = target.Elements(Cac+"PartyIdentification").LastOrDefault();
+        if (previous is not null) previous.AddAfterSelf(identification);
+        else if (target.Element(Cbc+"EndpointID") is { } endpoint) endpoint.AddAfterSelf(identification);
+        else target.AddFirst(identification);
+    }
+
+    private static InvoiceDirectDebit? ReadCiiDebit(XElement? settlement)
+    {
+        var mandate = Text(settlement?.Element(Ram+"SpecifiedTradePaymentTerms")?.Element(Ram+"DirectDebitMandateID"));
+        var accountNode = settlement?.Element(Ram+"SpecifiedTradeSettlementPaymentMeans")?.Element(Ram+"PayerPartyDebtorFinancialAccount");
+        var account = Text(accountNode?.Element(Ram+"IBANID")) ?? Text(accountNode?.Element(Ram+"ProprietaryID"));
+        return mandate is null && account is null ? null : new InvoiceDirectDebit(mandate, account) { AccountIsProprietary = accountNode?.Element(Ram+"IBANID") is null && accountNode?.Element(Ram+"ProprietaryID") is not null };
     }
 
     private static InvoiceAdjustment ReadUblAdjustment(XElement element)
@@ -643,7 +808,12 @@ public static class InvoiceXml
             Text(line.Element(Cac+"OrderLineReference")?.Element(Cbc+"LineID")), Text(line.Element(Cbc+"Note")),
             Text(line.Element(Cac+"Item")?.Element(Cac+"OriginCountry")?.Element(Cbc+"IdentificationCode")),
             ReadUblClassifications(line.Element(Cac+"Item")), Text(line.Element(Cbc+"AccountingCost")),
-            Date(line.Element(Cac+"InvoicePeriod")?.Element(Cbc+"StartDate")), Date(line.Element(Cac+"InvoicePeriod")?.Element(Cbc+"EndDate")));
+            Date(line.Element(Cac+"InvoicePeriod")?.Element(Cbc+"StartDate")), Date(line.Element(Cac+"InvoicePeriod")?.Element(Cbc+"EndDate")))
+            { Attributes = line.Element(Cac+"Item")?.Elements(Cac+"AdditionalItemProperty").Select(x => new InvoiceItemAttribute(RawText(x.Element(Cbc+"Name")), RawText(x.Element(Cbc+"Value")))).ToArray() ?? Array.Empty<InvoiceItemAttribute>(),
+              GrossUnitPrice = Amount(line.Element(Cac+"Price")?.Element(Cac+"AllowanceCharge")?.Element(Cbc+"BaseAmount")),
+              PriceDiscountAmount = Amount(line.Element(Cac+"Price")?.Element(Cac+"AllowanceCharge")?.Element(Cbc+"Amount")),
+              InvoicedObjectId = Text(line.Elements(Cac+"DocumentReference").FirstOrDefault(x => Text(x.Element(Cbc+"DocumentTypeCode")) == "130")?.Element(Cbc+"ID")),
+              InvoicedObjectScheme = (string?)line.Elements(Cac+"DocumentReference").FirstOrDefault(x => Text(x.Element(Cbc+"DocumentTypeCode")) == "130")?.Element(Cbc+"ID")?.Attribute("schemeID") };
     }
 
     private static IReadOnlyList<InvoiceItemClassification>? ReadUblClassifications(XElement? item)
@@ -667,16 +837,19 @@ public static class InvoiceXml
         {
             var n when n == (syntax == InvoiceSyntax.UblInvoice ? InvoiceNs+"Invoice" : CreditNoteNs+"CreditNote") => new()
             {
-                Cbc+"CustomizationID", Cbc+"ProfileID", Cbc+"ID", Cbc+"IssueDate", Cbc+"DueDate",
+                Cbc+"CustomizationID", Cbc+"ProfileID", Cbc+"ID", Cbc+"IssueDate", Cbc+"DueDate", Cbc+"TaxPointDate",
                 Cbc+(syntax == InvoiceSyntax.UblInvoice ? "InvoiceTypeCode" : "CreditNoteTypeCode"), Cbc+"DocumentCurrencyCode", Cbc+"TaxCurrencyCode",
-                Cbc+"BuyerReference", Cbc+"AccountingCost", Cbc+"Note", Cac+"InvoicePeriod", Cac+"OrderReference", Cac+"BillingReference", Cac+"DespatchDocumentReference", Cac+"ReceiptDocumentReference", Cac+"ContractDocumentReference", Cac+"AdditionalDocumentReference", Cac+"AccountingSupplierParty", Cac+"AccountingCustomerParty", Cac+"PayeeParty", Cac+"TaxRepresentativeParty", Cac+"Delivery", Cac+"PaymentMeans", Cac+"PaymentTerms", Cac+"AllowanceCharge",
+                Cbc+"BuyerReference", Cbc+"AccountingCost", Cbc+"Note", Cac+"InvoicePeriod", Cac+"OrderReference", Cac+"BillingReference", Cac+"DespatchDocumentReference", Cac+"ReceiptDocumentReference", Cac+"OriginatorDocumentReference", Cac+"ContractDocumentReference", Cac+"ProjectReference", Cac+"AdditionalDocumentReference", Cac+"AccountingSupplierParty", Cac+"AccountingCustomerParty", Cac+"PayeeParty", Cac+"TaxRepresentativeParty", Cac+"Delivery", Cac+"PaymentMeans", Cac+"PaymentTerms", Cac+"AllowanceCharge",
                 Cac+(syntax == InvoiceSyntax.UblInvoice ? "InvoiceLine" : "CreditNoteLine"), Cac+"TaxTotal", Cac+"LegalMonetaryTotal"
             },
+            var n when n == Cac+"InvoicePeriod" && (element.Parent?.Name == InvoiceNs+"Invoice" || element.Parent?.Name == CreditNoteNs+"CreditNote") => new() { Cbc+"StartDate", Cbc+"EndDate", Cbc+"DescriptionCode" },
             var n when n == Cac+"InvoicePeriod" => new() { Cbc+"StartDate", Cbc+"EndDate" },
-            var n when n == Cac+"ContractDocumentReference" || n == Cac+"DespatchDocumentReference" || n == Cac+"ReceiptDocumentReference" => new() { Cbc+"ID" },
+            var n when n == Cac+"ContractDocumentReference" || n == Cac+"DespatchDocumentReference" || n == Cac+"ReceiptDocumentReference" || n == Cac+"OriginatorDocumentReference" => new() { Cbc+"ID" },
             var n when n == Cac+"OrderReference" => new() { Cbc+"ID", Cbc+"SalesOrderID" },
             var n when n == Cac+"BillingReference" => new() { Cac+"InvoiceDocumentReference" },
             var n when n == Cac+"InvoiceDocumentReference" => new() { Cbc+"ID", Cbc+"IssueDate" },
+            var n when n == Cac+"ProjectReference" => new() { Cbc+"ID" },
+            var n when n == Cac+"AdditionalDocumentReference" && (Text(element.Element(Cbc+"DocumentTypeCode")) is "50" or "130") => new() { Cbc+"ID", Cbc+"DocumentTypeCode" },
             var n when n == Cac+"AdditionalDocumentReference" => new() { Cbc+"ID", Cbc+"DocumentDescription", Cac+"Attachment" },
             var n when n == Cac+"Attachment" => new() { Cbc+"EmbeddedDocumentBinaryObject", Cac+"ExternalReference" },
             var n when n == Cac+"ExternalReference" => new() { Cbc+"URI" },
@@ -696,8 +869,10 @@ public static class InvoiceXml
             var n when n == Cac+"Address" && element.Parent?.Name == Cac+"DeliveryLocation" => new() { Cbc+"StreetName", Cbc+"AdditionalStreetName", Cbc+"CityName", Cbc+"PostalZone", Cbc+"CountrySubentity", Cac+"AddressLine", Cac+"Country" },
             var n when n == Cac+"AllowanceCharge" => new() { Cbc+"ChargeIndicator", Cbc+"AllowanceChargeReasonCode", Cbc+"AllowanceChargeReason", Cbc+"MultiplierFactorNumeric", Cbc+"Amount", Cbc+"BaseAmount", Cac+"TaxCategory" },
             var n when n == Cac+"PaymentTerms" => new() { Cbc+"Note" },
-            var n when n == Cac+"PaymentMeans" => new() { Cbc+"PaymentMeansCode", Cbc+"PaymentID", Cac+"PayeeFinancialAccount", Cac+"CardAccount" },
+            var n when n == Cac+"PaymentMeans" => new() { Cbc+"PaymentMeansCode", Cbc+"PaymentDueDate", Cbc+"InstructionNote", Cbc+"PaymentID", Cac+"PayeeFinancialAccount", Cac+"CardAccount", Cac+"PaymentMandate" },
             var n when n == Cac+"CardAccount" => new() { Cbc+"PrimaryAccountNumberID", Cbc+"NetworkID", Cbc+"HolderName" },
+            var n when n == Cac+"PaymentMandate" => new() { Cbc+"ID", Cac+"PayerFinancialAccount" },
+            var n when n == Cac+"PayerFinancialAccount" => new() { Cbc+"ID" },
             var n when n == Cac+"PayeeFinancialAccount" => new() { Cbc+"ID", Cbc+"Name", Cac+"FinancialInstitutionBranch" },
             var n when n == Cac+"FinancialInstitutionBranch" => new() { Cbc+"ID" },
             var n when n == Cac+"PostalAddress" => new() { Cbc+"StreetName", Cbc+"AdditionalStreetName", Cbc+"CityName", Cbc+"PostalZone", Cbc+"CountrySubentity", Cac+"AddressLine", Cac+"Country" },
@@ -705,15 +880,17 @@ public static class InvoiceXml
             var n when n == Cac+"Country" => new() { Cbc+"IdentificationCode" },
             var n when n == Cac+"InvoiceLine" || n == Cac+"CreditNoteLine" => new()
             {
-                Cbc+"ID", Cbc+"Note", Cbc+"InvoicedQuantity", Cbc+"CreditedQuantity", Cbc+"LineExtensionAmount", Cbc+"AccountingCost", Cac+"InvoicePeriod", Cac+"OrderLineReference", Cac+"AllowanceCharge", Cac+"Item", Cac+"Price"
+                Cbc+"ID", Cbc+"Note", Cbc+"InvoicedQuantity", Cbc+"CreditedQuantity", Cbc+"LineExtensionAmount", Cbc+"AccountingCost", Cac+"InvoicePeriod", Cac+"OrderLineReference", Cac+"DocumentReference", Cac+"AllowanceCharge", Cac+"Item", Cac+"Price"
             },
-            var n when n == Cac+"Item" => new() { Cbc+"Description", Cbc+"Name", Cac+"BuyersItemIdentification", Cac+"SellersItemIdentification", Cac+"StandardItemIdentification", Cac+"OriginCountry", Cac+"CommodityClassification", Cac+"ClassifiedTaxCategory" },
+            var n when n == Cac+"DocumentReference" && Text(element.Element(Cbc+"DocumentTypeCode")) == "130" => new() { Cbc+"ID", Cbc+"DocumentTypeCode" },
+            var n when n == Cac+"Item" => new() { Cbc+"Description", Cbc+"Name", Cac+"BuyersItemIdentification", Cac+"SellersItemIdentification", Cac+"StandardItemIdentification", Cac+"OriginCountry", Cac+"CommodityClassification", Cac+"ClassifiedTaxCategory", Cac+"AdditionalItemProperty" },
+            var n when n == Cac+"AdditionalItemProperty" => new() { Cbc+"Name", Cbc+"Value" },
             var n when n == Cac+"CommodityClassification" => new() { Cbc+"ItemClassificationCode" },
             var n when n == Cac+"OriginCountry" => new() { Cbc+"IdentificationCode" },
             var n when n == Cac+"BuyersItemIdentification" || n == Cac+"SellersItemIdentification" || n == Cac+"StandardItemIdentification" => new() { Cbc+"ID" },
             var n when n == Cac+"ClassifiedTaxCategory" => new() { Cbc+"ID", Cbc+"Percent", Cac+"TaxScheme" },
             var n when n == Cac+"TaxScheme" => new() { Cbc+"ID" },
-            var n when n == Cac+"Price" => new() { Cbc+"PriceAmount", Cbc+"BaseQuantity" },
+            var n when n == Cac+"Price" => new() { Cbc+"PriceAmount", Cbc+"BaseQuantity", Cac+"AllowanceCharge" },
             var n when n == Cac+"TaxTotal" => new() { Cbc+"TaxAmount", Cac+"TaxSubtotal" },
             var n when n == Cac+"TaxSubtotal" => new() { Cbc+"TaxableAmount", Cbc+"TaxAmount", Cac+"TaxCategory" },
             var n when n == Cac+"TaxCategory" => new() { Cbc+"ID", Cbc+"Percent", Cbc+"TaxExemptionReasonCode", Cbc+"TaxExemptionReason", Cac+"TaxScheme" },
@@ -724,24 +901,58 @@ public static class InvoiceXml
             },
             _ => new()
         };
+        if (element.Name == Cbc+"ID" && element.Parent?.Name == Cac+"PartyIdentification" && (string?)element.Attribute("schemeID") == "SEPA" &&
+            element.Parent?.Parent?.Name != Cac+"PayeeParty" && element.Parent?.Parent?.Parent?.Name != Cac+"AccountingSupplierParty")
+            losses.Add(path + " (SEPA creditor identifier outside seller or payee)");
+        if ((element.Name == InvoiceNs+"Invoice" || element.Name == CreditNoteNs+"CreditNote") && UblCreditorIdentifiers(element).Count() > 1)
+            losses.Add(path + " (multiple SEPA creditor identifiers cannot be represented)");
         if (element.Name == Cac+"Party")
         {
             var ids = element.Elements(Cac+"PartyIdentification").Select(x => x.Element(Cbc+"ID")).Where(x => x is not null).ToArray();
             if (ids.Count(x => x!.Attribute("schemeID") is null) > 1) losses.Add(path + "/PartyIdentification/ID (additional local identifier)");
-            if (ids.Count(x => x!.Attribute("schemeID") is not null) > 1) losses.Add(path + "/PartyIdentification/ID (additional global identifier)");
+            if (ids.Count(x => x!.Attribute("schemeID") is not null && (string?)x!.Attribute("schemeID") != "SEPA") > 1) losses.Add(path + "/PartyIdentification/ID (additional global identifier)");
         }
-        if (element.Name == Cac+"AdditionalDocumentReference" && element.Element(Cbc+"DocumentTypeCode") is not null)
+        if (element.Name == Cac+"PayeeParty")
+        {
+            var identifiers = element.Elements(Cac+"PartyIdentification").ToArray();
+            var nonSepa = identifiers.Select((value, index) => (value, index)).Where(x => (string?)x.value.Element(Cbc+"ID")?.Attribute("schemeID") != "SEPA").ToArray();
+            foreach (var extra in nonSepa.Skip(1))
+                losses.Add(path + "/PartyIdentification[" + (extra.index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + "]/ID (additional payee identifier)");
+        }
+        if (element.Name == Cac+"AdditionalDocumentReference" && element.Element(Cbc+"DocumentTypeCode") is not null && Text(element.Element(Cbc+"DocumentTypeCode")) is not ("50" or "130"))
             losses.Add(path + "/DocumentTypeCode (non-BG-24 document reference is not modeled)");
+        if (element.Name == Cac+"DocumentReference" && Text(element.Element(Cbc+"DocumentTypeCode")) != "130")
+            losses.Add(path + "/DocumentTypeCode (line document reference is not an invoiced object)");
+        if (element.Name == Cbc+"DescriptionCode" && element.Parent?.Name == Cac+"InvoicePeriod" && Text(element) is not ("3" or "35" or "432"))
+            losses.Add(path + " (unsupported tax point date code)");
+        if ((element.Name == InvoiceNs+"Invoice" || element.Name == CreditNoteNs+"CreditNote") &&
+            element.Elements(Cac+"AdditionalDocumentReference").Count(x => Text(x.Element(Cbc+"DocumentTypeCode")) == "50") + element.Elements(Cac+"ProjectReference").Count() > 1)
+            losses.Add(path + "/AdditionalDocumentReference (multiple project references cannot be represented)");
+        if ((element.Name == InvoiceNs+"Invoice" || element.Name == CreditNoteNs+"CreditNote") && element.Elements(Cac+"AdditionalDocumentReference").Count(x => Text(x.Element(Cbc+"DocumentTypeCode")) == "130") > 1)
+            losses.Add(path + "/AdditionalDocumentReference (multiple invoiced object identifiers cannot be represented)");
+        if ((element.Name == InvoiceNs+"Invoice" || element.Name == CreditNoteNs+"CreditNote") && element.Elements(Cac+"PaymentMeans").Count(x => x.Element(Cbc+"PaymentDueDate") is not null) > 1)
+            losses.Add(path + "/PaymentMeans/PaymentDueDate (multiple payment due dates cannot be represented)");
+        if (element.Name == Cbc+"PaymentDueDate" && syntax == InvoiceSyntax.UblInvoice)
+            losses.Add(path + " (invoice payment-level due date is not modeled as the document due date)");
         if (element.Name == Cac+"CardAccount" && Text(element.Element(Cbc+"NetworkID")) is { } network &&
             (Text(element.Element(Cbc+"PrimaryAccountNumberID")) is not { Length: > 0 } number || network != number[..1]))
             losses.Add(path + "/NetworkID (network identifier differs from the card number's first digit)");
         if (element.Name == Cac+"TaxCategory" && element.Parent?.Name == Cac+"AllowanceCharge")
             supported = new() { Cbc+"ID", Cbc+"Percent", Cac+"TaxScheme" };
+        if (element.Name == Cac+"AllowanceCharge" && element.Parent?.Name == Cac+"Price")
+        {
+            supported = new() { Cbc+"ChargeIndicator", Cbc+"Amount", Cbc+"BaseAmount" };
+            if (Bool(element.Element(Cbc+"ChargeIndicator")) != false) losses.Add(path + "/ChargeIndicator (price-level charge or missing indicator is not modeled as a discount)");
+        }
         if (element.Name == Cac+"PartyLegalEntity" && element.Parent?.Name == Cac+"PayeeParty")
             supported = new() { Cbc+"CompanyID" };
         if (element.Name == Cac+"PartyTaxScheme" && element.Element(Cbc+"CompanyID") is not null &&
-            !string.Equals(Text(element.Element(Cac+"TaxScheme")?.Element(Cbc+"ID")), "VAT", StringComparison.Ordinal))
+            Text(element.Element(Cac+"TaxScheme")?.Element(Cbc+"ID")) is not ("VAT" or "FC"))
             losses.Add(path + "/TaxScheme/ID (tax registration is not identified as VAT)");
+        if (element.Name == Cac+"PartyTaxScheme" && element.Parent?.Name == Cac+"TaxRepresentativeParty" && Text(element.Element(Cac+"TaxScheme")?.Element(Cbc+"ID")) != "VAT")
+            losses.Add(path + "/TaxScheme/ID (representative registration is not identified as VAT)");
+        if (element.Name == Cac+"Party" && element.Elements(Cac+"PartyTaxScheme").GroupBy(x => Text(x.Element(Cac+"TaxScheme")?.Element(Cbc+"ID"))).Any(x => (x.Key is "VAT" or "FC") && x.Count() > 1))
+            losses.Add(path + "/PartyTaxScheme (duplicate VAT or tax registration)");
         if (element.Name == InvoiceNs+"Invoice" || element.Name == CreditNoteNs+"CreditNote")
         {
             var totalsByCurrency = element.Elements(Cac+"TaxTotal").GroupBy(x => (string?)x.Element(Cbc+"TaxAmount")?.Attribute("currencyID") ?? documentCurrency);
@@ -752,16 +963,20 @@ public static class InvoiceXml
                     if (accountingTotal.Elements(Cac+"TaxSubtotal").Any()) losses.Add(path + "/TaxTotal/TaxSubtotal (tax accounting currency subtotals are not modeled)");
         }
         RecordRepeatedSingletons(element, losses, path, element.Name == Cac+"Party"
-            ? new[] { Cac+"PartyIdentification" }
+            ? new[] { Cac+"PartyIdentification", Cac+"PartyTaxScheme" }
+            : element.Name == Cac+"PayeeParty"
+                ? new[] { Cac+"PartyIdentification" }
+            : element.Name == Cac+"Price"
+                ? Array.Empty<XName>()
             : element.Name == Cac+"Item"
-                ? new[] { Cac+"CommodityClassification" }
+                ? new[] { Cac+"CommodityClassification", Cac+"AdditionalItemProperty" }
                 : element.Name == InvoiceNs+"Invoice" || element.Name == CreditNoteNs+"CreditNote"
-                    ? new[] { Cac+"InvoiceLine", Cac+"CreditNoteLine", Cac+"AllowanceCharge", Cac+"TaxTotal", Cac+"BillingReference", Cac+"AdditionalDocumentReference", Cbc+"Note" }
+                    ? new[] { Cac+"InvoiceLine", Cac+"CreditNoteLine", Cac+"AllowanceCharge", Cac+"TaxTotal", Cac+"BillingReference", Cac+"AdditionalDocumentReference", Cac+"PaymentMeans", Cbc+"Note" }
                     : new[] { Cac+"TaxSubtotal", Cac+"AllowanceCharge" });
         foreach (var (child, index, count) in element.Elements().GroupBy(x => x.Name).SelectMany(group => group.Select((child, index) => (child, index, count: group.Count()))))
         {
-            var childPath = path + "/" + child.Name.LocalName + (count > 1 ? "[" + (index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + "]" : "");
-            if (!supported.Contains(child.Name)) losses.Add(childPath);
+            var childPath = path + "/" + LossPathName(child.Name) + (count > 1 ? "[" + (index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + "]" : "");
+            if (!supported.Contains(child.Name)) CollectUnsupportedSubtree(child, losses, childPath);
             else CollectUblLosses(child, syntax, losses, childPath, documentCurrency);
         }
         if (element.Name.Namespace == Cbc && (element.Name.LocalName is "Amount" or "BaseAmount" or "PriceAmount" or "LineExtensionAmount" or "TaxableAmount" or "TaxAmount" or "TaxExclusiveAmount" or "TaxInclusiveAmount" or "AllowanceTotalAmount" or "ChargeTotalAmount" or "PrepaidAmount" or "PayableRoundingAmount" or "PayableAmount"))
@@ -777,11 +992,11 @@ public static class InvoiceXml
                      string.Equals(attribute.Value, Text(element.Parent?.Parent?.Element(Cbc+"TaxCurrencyCode")), StringComparison.Ordinal)),
                 "listID" or "listVersionID" => element.Name == Cbc + "ItemClassificationCode",
                 "mimeCode" or "filename" => element.Name == Cbc + "EmbeddedDocumentBinaryObject",
-                "schemeID" => element.Name == Cbc + "EndpointID" || (element.Name == Cbc + "CompanyID" && element.Parent?.Name == Cac + "PartyLegalEntity") || (element.Name == Cbc + "ID" && (element.Parent?.Name == Cac + "StandardItemIdentification" || element.Parent?.Name == Cac + "PartyIdentification" || element.Parent?.Name == Cac + "DeliveryLocation")),
+                "schemeID" => element.Name == Cbc + "EndpointID" || (element.Name == Cbc + "CompanyID" && (element.Parent?.Name == Cac + "PartyLegalEntity" || element.Parent?.Name == Cac + "PartyTaxScheme" && attribute.Value == "VA")) || (element.Name == Cbc + "ID" && (element.Parent?.Name == Cac + "StandardItemIdentification" || element.Parent?.Name == Cac + "PartyIdentification" || element.Parent?.Name == Cac + "DeliveryLocation" || (element.Parent?.Name == Cac + "AdditionalDocumentReference" || element.Parent?.Name == Cac+"DocumentReference") && Text(element.Parent?.Element(Cbc+"DocumentTypeCode")) == "130")),
                 "unitCode" => element.Name == Cbc + "InvoicedQuantity" || element.Name == Cbc + "CreditedQuantity" || element.Name == Cbc + "BaseQuantity",
                 _ => false
             });
-            if (!modeled) losses.Add(path + "/@" + attribute.Name.LocalName);
+            if (!modeled) losses.Add(path + "/@" + LossPathName(attribute.Name));
         }
     }
 
@@ -805,6 +1020,8 @@ public static class InvoiceXml
             ProcessId = Text(context?.Element(Ram+"BusinessProcessSpecifiedDocumentContextParameter")?.Element(Ram+"ID")),
             Id = id,
             IssueDate = date,
+            TaxPointDate = settlement?.Elements(Ram+"ApplicableTradeTax").Select(x => CiiDate(x.Element(Ram+"TaxPointDate")?.Element(Udt+"DateString"))).FirstOrDefault(x => x is not null),
+            TaxPointDateCode = settlement?.Elements(Ram+"ApplicableTradeTax").Select(x => CiiTaxPointCode(Text(x.Element(Ram+"DueDateTypeCode")))).FirstOrDefault(x => x is not null),
             DueDate = CiiDate(settlement?.Element(Ram+"SpecifiedTradePaymentTerms")?.Element(Ram+"DueDateDateTime")?.Element(Udt+"DateTimeString")),
             DeliveryDate = CiiDate(transaction.Element(Ram+"ApplicableHeaderTradeDelivery")?.Element(Ram+"ActualDeliverySupplyChainEvent")?.Element(Ram+"OccurrenceDateTime")?.Element(Udt+"DateTimeString")),
             PeriodStart = CiiDate(settlement?.Element(Ram+"BillingSpecifiedPeriod")?.Element(Ram+"StartDateTime")?.Element(Udt+"DateTimeString")),
@@ -815,6 +1032,11 @@ public static class InvoiceXml
             TaxAccountingAmount = AccountingTaxAmount(summation, Text(settlement?.Element(Ram+"InvoiceCurrencyCode")), Text(settlement?.Element(Ram+"TaxCurrencyCode"))),
             BuyerReference = Text(agreement?.Element(Ram+"BuyerReference")),
             BuyerAccountingReference = Text(settlement?.Element(Ram+"ReceivableSpecifiedTradeAccountingAccount")?.Element(Ram+"ID")),
+            ProjectReference = Text(agreement?.Element(Ram+"SpecifiedProcuringProject")?.Element(Ram+"ID")),
+            ProjectName = Text(agreement?.Element(Ram+"SpecifiedProcuringProject")?.Element(Ram+"Name")),
+            TenderReference = Text(agreement?.Elements(Ram+"AdditionalReferencedDocument").FirstOrDefault(x => Text(x.Element(Ram+"TypeCode")) == "50")?.Element(Ram+"IssuerAssignedID")),
+            InvoicedObjectId = Text(agreement?.Elements(Ram+"AdditionalReferencedDocument").FirstOrDefault(x => Text(x.Element(Ram+"TypeCode")) == "130")?.Element(Ram+"IssuerAssignedID")),
+            InvoicedObjectScheme = Text(agreement?.Elements(Ram+"AdditionalReferencedDocument").FirstOrDefault(x => Text(x.Element(Ram+"TypeCode")) == "130")?.Element(Ram+"ReferenceTypeCode")),
             PurchaseOrderReference = Text(agreement?.Element(Ram+"BuyerOrderReferencedDocument")?.Element(Ram+"IssuerAssignedID")),
             SalesOrderReference = Text(agreement?.Element(Ram+"SellerOrderReferencedDocument")?.Element(Ram+"IssuerAssignedID")),
             ContractReference = Text(agreement?.Element(Ram+"ContractReferencedDocument")?.Element(Ram+"IssuerAssignedID")),
@@ -837,7 +1059,12 @@ public static class InvoiceXml
             Delivery = ReadCiiDelivery(transaction.Element(Ram+"ApplicableHeaderTradeDelivery")?.Element(Ram+"ShipToTradeParty")),
             Payment = ReadCiiPayment(settlement?.Element(Ram+"SpecifiedTradeSettlementPaymentMeans")),
             PaymentAccountName = Text(settlement?.Element(Ram+"SpecifiedTradeSettlementPaymentMeans")?.Element(Ram+"PayeePartyCreditorFinancialAccount")?.Element(Ram+"AccountName")),
+            PaymentAccountIsProprietary = settlement?.Element(Ram+"SpecifiedTradeSettlementPaymentMeans")?.Element(Ram+"PayeePartyCreditorFinancialAccount")?.Element(Ram+"IBANID") is null && settlement?.Element(Ram+"SpecifiedTradeSettlementPaymentMeans")?.Element(Ram+"PayeePartyCreditorFinancialAccount")?.Element(Ram+"ProprietaryID") is not null,
+            PaymentMeansText = RawText(settlement?.Element(Ram+"SpecifiedTradeSettlementPaymentMeans")?.Element(Ram+"Information")),
+            AdditionalPayments = settlement?.Elements(Ram+"SpecifiedTradeSettlementPaymentMeans").Skip(1).Select(ReadCiiAdditionalPayment).ToArray() ?? Array.Empty<InvoiceAdditionalPayment>(),
             PaymentCard = ReadCiiCard(settlement?.Element(Ram+"SpecifiedTradeSettlementPaymentMeans")?.Element(Ram+"ApplicableTradeSettlementFinancialCard")),
+            DirectDebit = ReadCiiDebit(settlement),
+            CreditorIdentifier = Text(settlement?.Element(Ram+"CreditorReferenceID")),
             PaymentReference = Text(settlement?.Element(Ram+"PaymentReference")),
             PaymentTerms = Text(settlement?.Element(Ram+"SpecifiedTradePaymentTerms")?.Element(Ram+"Description")),
             Lines = transaction.Elements(Ram+"IncludedSupplyChainTradeLineItem").Select(ReadCiiLine).ToArray(),
@@ -848,7 +1075,7 @@ public static class InvoiceXml
                 Text(x.Element(Ram+"ExemptionReasonCode")), Text(x.Element(Ram+"ExemptionReason")))).ToArray() ?? Array.Empty<InvoiceTaxSubtotal>(),
             Totals = summation is null ? null : new InvoiceTotals(
                 CiiAmount(summation, "LineTotalAmount"), CiiAmount(summation, "TaxBasisTotalAmount"), DocumentTaxAmount(summation, Text(settlement?.Element(Ram+"InvoiceCurrencyCode"))),
-                CiiAmount(summation, "GrandTotalAmount"), CiiAmount(summation, "AllowanceTotalAmount"), CiiAmount(summation, "ChargeTotalAmount"), CiiAmount(summation, "TotalPrepaidAmount"), null,
+                CiiAmount(summation, "GrandTotalAmount"), CiiAmount(summation, "AllowanceTotalAmount"), CiiAmount(summation, "ChargeTotalAmount"), CiiAmount(summation, "TotalPrepaidAmount"), CiiAmount(summation, "RoundingAmount"),
                 CiiAmount(summation, "DuePayableAmount"))
         };
         var unsupported = new List<string>();
@@ -869,12 +1096,15 @@ public static class InvoiceXml
             var n when n == Ram+"IncludedNote" => new() { Ram+"Content" },
             var n when n == Rsm+"SupplyChainTradeTransaction" => new() { Ram+"ApplicableHeaderTradeAgreement", Ram+"ApplicableHeaderTradeDelivery", Ram+"IncludedSupplyChainTradeLineItem", Ram+"ApplicableHeaderTradeSettlement" },
             var n when n == Ram+"ApplicableHeaderTradeDelivery" => new() { Ram+"ShipToTradeParty", Ram+"ActualDeliverySupplyChainEvent", Ram+"DespatchAdviceReferencedDocument", Ram+"ReceivingAdviceReferencedDocument" },
-            var n when n == Ram+"ShipToTradeParty" => new() { Ram+"GlobalID", Ram+"Name", Ram+"PostalTradeAddress" },
+            var n when n == Ram+"ShipToTradeParty" => new() { Ram+"ID", Ram+"GlobalID", Ram+"Name", Ram+"PostalTradeAddress" },
             var n when n == Ram+"ActualDeliverySupplyChainEvent" => new() { Ram+"OccurrenceDateTime" },
             var n when n == Ram+"OccurrenceDateTime" => new() { Udt+"DateTimeString" },
-            var n when n == Ram+"ApplicableHeaderTradeAgreement" => new() { Ram+"SellerTradeParty", Ram+"BuyerTradeParty", Ram+"SellerTaxRepresentativeTradeParty", Ram+"BuyerReference", Ram+"SellerOrderReferencedDocument", Ram+"BuyerOrderReferencedDocument", Ram+"ContractReferencedDocument", Ram+"AdditionalReferencedDocument" },
+            var n when n == Ram+"ApplicableHeaderTradeAgreement" => new() { Ram+"SellerTradeParty", Ram+"BuyerTradeParty", Ram+"SellerTaxRepresentativeTradeParty", Ram+"BuyerReference", Ram+"SellerOrderReferencedDocument", Ram+"BuyerOrderReferencedDocument", Ram+"ContractReferencedDocument", Ram+"AdditionalReferencedDocument", Ram+"SpecifiedProcuringProject" },
+            var n when n == Ram+"SpecifiedProcuringProject" => new() { Ram+"ID", Ram+"Name" },
             var n when n == Ram+"SellerTaxRepresentativeTradeParty" => new() { Ram+"Name", Ram+"PostalTradeAddress", Ram+"SpecifiedTaxRegistration" },
             var n when n == Ram+"AdditionalReferencedDocument" && n == element.Name && element.Parent?.Name == Ram+"ApplicableHeaderTradeAgreement" && Text(element.Element(Ram+"TypeCode")) == "916" => new() { Ram+"IssuerAssignedID", Ram+"URIID", Ram+"TypeCode", Ram+"Name", Ram+"AttachmentBinaryObject" },
+            var n when n == Ram+"AdditionalReferencedDocument" && element.Parent?.Name == Ram+"ApplicableHeaderTradeAgreement" && Text(element.Element(Ram+"TypeCode")) == "50" => new() { Ram+"IssuerAssignedID", Ram+"TypeCode" },
+            var n when n == Ram+"AdditionalReferencedDocument" && (element.Parent?.Name == Ram+"ApplicableHeaderTradeAgreement" || element.Parent?.Name == Ram+"SpecifiedLineTradeSettlement") && Text(element.Element(Ram+"TypeCode")) == "130" => new() { Ram+"IssuerAssignedID", Ram+"TypeCode", Ram+"ReferenceTypeCode" },
             var n when n == Ram+"BuyerOrderReferencedDocument" || n == Ram+"SellerOrderReferencedDocument" || n == Ram+"ContractReferencedDocument" || n == Ram+"DespatchAdviceReferencedDocument" || n == Ram+"ReceivingAdviceReferencedDocument" => new() { Ram+"IssuerAssignedID" },
             var n when n == Ram+"InvoiceReferencedDocument" => new() { Ram+"IssuerAssignedID", Ram+"FormattedIssueDateTime" },
             var n when n == Ram+"FormattedIssueDateTime" => new() { Qdt+"DateTimeString" },
@@ -888,49 +1118,89 @@ public static class InvoiceXml
             var n when n == Ram+"PostalTradeAddress" => new() { Ram+"PostcodeCode", Ram+"LineOne", Ram+"LineTwo", Ram+"LineThree", Ram+"CityName", Ram+"CountrySubDivisionName", Ram+"CountryID" },
             var n when n == Ram+"IncludedSupplyChainTradeLineItem" => new() { Ram+"AssociatedDocumentLineDocument", Ram+"SpecifiedTradeProduct", Ram+"SpecifiedLineTradeAgreement", Ram+"SpecifiedLineTradeDelivery", Ram+"SpecifiedLineTradeSettlement" },
             var n when n == Ram+"AssociatedDocumentLineDocument" => new() { Ram+"LineID", Ram+"IncludedNote" },
-            var n when n == Ram+"SpecifiedTradeProduct" => new() { Ram+"GlobalID", Ram+"SellerAssignedID", Ram+"BuyerAssignedID", Ram+"Name", Ram+"Description", Ram+"DesignatedProductClassification", Ram+"OriginTradeCountry" },
+            var n when n == Ram+"SpecifiedTradeProduct" => new() { Ram+"GlobalID", Ram+"SellerAssignedID", Ram+"BuyerAssignedID", Ram+"Name", Ram+"Description", Ram+"ApplicableProductCharacteristic", Ram+"DesignatedProductClassification", Ram+"OriginTradeCountry" },
+            var n when n == Ram+"ApplicableProductCharacteristic" => new() { Ram+"Description", Ram+"Value" },
             var n when n == Ram+"DesignatedProductClassification" => new() { Ram+"ClassCode" },
             var n when n == Ram+"OriginTradeCountry" => new() { Ram+"ID" },
-            var n when n == Ram+"SpecifiedLineTradeAgreement" => new() { Ram+"BuyerOrderReferencedDocument", Ram+"NetPriceProductTradePrice" },
+            var n when n == Ram+"SpecifiedLineTradeAgreement" => new() { Ram+"BuyerOrderReferencedDocument", Ram+"GrossPriceProductTradePrice", Ram+"NetPriceProductTradePrice" },
+            var n when n == Ram+"GrossPriceProductTradePrice" => new() { Ram+"ChargeAmount", Ram+"AppliedTradeAllowanceCharge" },
+            var n when n == Ram+"AppliedTradeAllowanceCharge" => new() { Ram+"ChargeIndicator", Ram+"ActualAmount" },
             var n when n == Ram+"NetPriceProductTradePrice" => new() { Ram+"ChargeAmount", Ram+"BasisQuantity" },
             var n when n == Ram+"SpecifiedLineTradeDelivery" => new() { Ram+"BilledQuantity" },
-            var n when n == Ram+"SpecifiedLineTradeSettlement" => new() { Ram+"ApplicableTradeTax", Ram+"BillingSpecifiedPeriod", Ram+"SpecifiedTradeAllowanceCharge", Ram+"SpecifiedTradeSettlementLineMonetarySummation", Ram+"ReceivableSpecifiedTradeAccountingAccount" },
+            var n when n == Ram+"SpecifiedLineTradeSettlement" => new() { Ram+"ApplicableTradeTax", Ram+"BillingSpecifiedPeriod", Ram+"SpecifiedTradeAllowanceCharge", Ram+"SpecifiedTradeSettlementLineMonetarySummation", Ram+"AdditionalReferencedDocument", Ram+"ReceivableSpecifiedTradeAccountingAccount" },
             var n when n == Ram+"SpecifiedTradeSettlementLineMonetarySummation" => new() { Ram+"LineTotalAmount" },
-            var n when n == Ram+"ApplicableHeaderTradeSettlement" => new() { Ram+"PaymentReference", Ram+"TaxCurrencyCode", Ram+"InvoiceCurrencyCode", Ram+"PayeeTradeParty", Ram+"SpecifiedTradeSettlementPaymentMeans", Ram+"ApplicableTradeTax", Ram+"BillingSpecifiedPeriod", Ram+"SpecifiedTradeAllowanceCharge", Ram+"SpecifiedTradePaymentTerms", Ram+"SpecifiedTradeSettlementHeaderMonetarySummation", Ram+"InvoiceReferencedDocument", Ram+"ReceivableSpecifiedTradeAccountingAccount" },
-            var n when n == Ram+"PayeeTradeParty" => new() { Ram+"GlobalID", Ram+"Name", Ram+"SpecifiedLegalOrganization" },
+            var n when n == Ram+"ApplicableHeaderTradeSettlement" => new() { Ram+"CreditorReferenceID", Ram+"PaymentReference", Ram+"TaxCurrencyCode", Ram+"InvoiceCurrencyCode", Ram+"PayeeTradeParty", Ram+"SpecifiedTradeSettlementPaymentMeans", Ram+"ApplicableTradeTax", Ram+"BillingSpecifiedPeriod", Ram+"SpecifiedTradeAllowanceCharge", Ram+"SpecifiedTradePaymentTerms", Ram+"SpecifiedTradeSettlementHeaderMonetarySummation", Ram+"InvoiceReferencedDocument", Ram+"ReceivableSpecifiedTradeAccountingAccount" },
+            var n when n == Ram+"PayeeTradeParty" => new() { Ram+"ID", Ram+"GlobalID", Ram+"Name", Ram+"SpecifiedLegalOrganization" },
             var n when n == Ram+"ReceivableSpecifiedTradeAccountingAccount" => new() { Ram+"ID" },
-            var n when n == Ram+"ApplicableTradeTax" => new() { Ram+"TypeCode", Ram+"CategoryCode", Ram+"RateApplicablePercent", Ram+"BasisAmount", Ram+"CalculatedAmount", Ram+"ExemptionReasonCode", Ram+"ExemptionReason" },
+            var n when n == Ram+"ApplicableTradeTax" => new() { Ram+"TypeCode", Ram+"CategoryCode", Ram+"RateApplicablePercent", Ram+"BasisAmount", Ram+"CalculatedAmount", Ram+"ExemptionReasonCode", Ram+"ExemptionReason", Ram+"TaxPointDate", Ram+"DueDateTypeCode" },
+            var n when n == Ram+"TaxPointDate" => new() { Udt+"DateString" },
             var n when n == Ram+"SpecifiedTradeAllowanceCharge" => new() { Ram+"ChargeIndicator", Ram+"CalculationPercent", Ram+"BasisAmount", Ram+"ActualAmount", Ram+"ReasonCode", Ram+"Reason", Ram+"CategoryTradeTax" },
             var n when n == Ram+"ChargeIndicator" => new() { Udt+"Indicator" },
             var n when n == Ram+"CategoryTradeTax" => new() { Ram+"TypeCode", Ram+"CategoryCode", Ram+"RateApplicablePercent" },
-            var n when n == Ram+"SpecifiedTradeSettlementPaymentMeans" => new() { Ram+"TypeCode", Ram+"ApplicableTradeSettlementFinancialCard", Ram+"PayeePartyCreditorFinancialAccount", Ram+"PayeeSpecifiedCreditorFinancialInstitution" },
+            var n when n == Ram+"SpecifiedTradeSettlementPaymentMeans" => new() { Ram+"TypeCode", Ram+"Information", Ram+"ApplicableTradeSettlementFinancialCard", Ram+"PayerPartyDebtorFinancialAccount", Ram+"PayeePartyCreditorFinancialAccount", Ram+"PayeeSpecifiedCreditorFinancialInstitution" },
             var n when n == Ram+"ApplicableTradeSettlementFinancialCard" => new() { Ram+"ID", Ram+"CardholderName" },
-            var n when n == Ram+"PayeePartyCreditorFinancialAccount" => new() { Ram+"IBANID", Ram+"AccountName" },
+            var n when n == Ram+"PayerPartyDebtorFinancialAccount" => new() { Ram+"IBANID", Ram+"ProprietaryID" },
+            var n when n == Ram+"PayeePartyCreditorFinancialAccount" => new() { Ram+"IBANID", Ram+"AccountName", Ram+"ProprietaryID" },
             var n when n == Ram+"PayeeSpecifiedCreditorFinancialInstitution" => new() { Ram+"BICID" },
             var n when n == Ram+"BillingSpecifiedPeriod" => new() { Ram+"StartDateTime", Ram+"EndDateTime" },
             var n when n == Ram+"StartDateTime" || n == Ram+"EndDateTime" => new() { Udt+"DateTimeString" },
-            var n when n == Ram+"SpecifiedTradePaymentTerms" => new() { Ram+"Description", Ram+"DueDateDateTime" },
+            var n when n == Ram+"SpecifiedTradePaymentTerms" => new() { Ram+"Description", Ram+"DueDateDateTime", Ram+"DirectDebitMandateID" },
             var n when n == Ram+"DueDateDateTime" => new() { Udt+"DateTimeString" },
-            var n when n == Ram+"SpecifiedTradeSettlementHeaderMonetarySummation" => new() { Ram+"LineTotalAmount", Ram+"ChargeTotalAmount", Ram+"AllowanceTotalAmount", Ram+"TaxBasisTotalAmount", Ram+"TaxTotalAmount", Ram+"GrandTotalAmount", Ram+"TotalPrepaidAmount", Ram+"DuePayableAmount" },
+            var n when n == Ram+"SpecifiedTradeSettlementHeaderMonetarySummation" => new() { Ram+"LineTotalAmount", Ram+"ChargeTotalAmount", Ram+"AllowanceTotalAmount", Ram+"TaxBasisTotalAmount", Ram+"TaxTotalAmount", Ram+"RoundingAmount", Ram+"GrandTotalAmount", Ram+"TotalPrepaidAmount", Ram+"DuePayableAmount" },
             _ => new()
         };
         if (element.Name == Ram + "BuyerOrderReferencedDocument" && element.Parent?.Name == Ram + "SpecifiedLineTradeAgreement")
             supported = new() { Ram + "LineID" };
+        if (element.Name == Ram+"AppliedTradeAllowanceCharge" && Bool(element.Element(Ram+"ChargeIndicator")?.Element(Udt+"Indicator")) != false)
+            losses.Add(path + "/ChargeIndicator/Indicator (price-level charge or missing indicator is not modeled as a discount)");
         if (element.Name == Ram+"SpecifiedLegalOrganization" && element.Parent?.Name == Ram+"PayeeTradeParty")
             supported = new() { Ram+"ID" };
-        if (element.Name == Ram+"AdditionalReferencedDocument" && element.Parent?.Name == Ram+"ApplicableHeaderTradeAgreement" && Text(element.Element(Ram+"TypeCode")) != "916")
+        if (element.Name == Ram+"AdditionalReferencedDocument" && element.Parent?.Name == Ram+"ApplicableHeaderTradeAgreement" && Text(element.Element(Ram+"TypeCode")) is not ("916" or "50" or "130"))
             losses.Add(path + "/TypeCode (non-BG-24 document reference is not modeled)");
+        if (element.Name == Ram+"AdditionalReferencedDocument" && element.Parent?.Name == Ram+"SpecifiedLineTradeSettlement" && Text(element.Element(Ram+"TypeCode")) != "130")
+            losses.Add(path + "/TypeCode (line document reference is not an invoiced object)");
+        if (element.Name == Ram+"ApplicableHeaderTradeAgreement")
+            foreach (var code in new[] { "50", "130" })
+                if (element.Elements(Ram+"AdditionalReferencedDocument").Count(x => Text(x.Element(Ram+"TypeCode")) == code) > 1)
+                    losses.Add(path + "/AdditionalReferencedDocument (multiple references of type " + code + " cannot be represented)");
+        if (element.Name == Ram+"DueDateTypeCode" && element.Parent?.Name == Ram+"ApplicableTradeTax" && Text(element) is not ("5" or "29" or "72"))
+            losses.Add(path + " (unsupported tax point date code)");
+        if (element.Name == Ram+"ApplicableHeaderTradeSettlement")
+        {
+            var taxes = element.Elements(Ram+"ApplicableTradeTax").ToArray();
+            var firstDate = taxes.Select(x => Text(x.Element(Ram+"TaxPointDate")?.Element(Udt+"DateString"))).FirstOrDefault(x => x is not null);
+            var firstCode = taxes.Select(x => Text(x.Element(Ram+"DueDateTypeCode"))).FirstOrDefault(x => x is not null);
+            for (var i = 0; i < taxes.Length; i++)
+            {
+                var prefix = path + "/ApplicableTradeTax" + (taxes.Length > 1 ? "[" + (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + "]" : "");
+                var date = Text(taxes[i].Element(Ram+"TaxPointDate")?.Element(Udt+"DateString"));
+                var code = Text(taxes[i].Element(Ram+"DueDateTypeCode"));
+                if (date is not null && date != firstDate) losses.Add(prefix + "/TaxPointDate/DateString (conflicting tax point date)");
+                if (code is not null && code != firstCode) losses.Add(prefix + "/DueDateTypeCode (conflicting tax point date code)");
+            }
+        }
         if (element.Name == Ram + "ApplicableTradeTax" && path.Contains("/SpecifiedLineTradeSettlement/", StringComparison.Ordinal))
             supported = new() { Ram + "TypeCode", Ram + "CategoryCode", Ram + "RateApplicablePercent" };
         if (element.Name == Ram+"GlobalID" && (element.Parent?.Name == Ram+"SellerTradeParty" || element.Parent?.Name == Ram+"BuyerTradeParty") && element.Attribute("schemeID") is null)
             losses.Add(path + " (global party identifier has no scheme)");
-        if (element.Name == Ram+"SpecifiedTaxRegistration" && element.Element(Ram+"ID") is { } taxId && (string?)taxId.Attribute("schemeID") != "VA")
+        if ((element.Name == Ram+"PayeeTradeParty" || element.Name == Ram+"ShipToTradeParty") && element.Element(Ram+"ID") is not null && element.Element(Ram+"GlobalID") is not null)
+            losses.Add(path + "/ID (both local and global identifiers cannot be represented together)");
+        if (element.Name == Ram+"GlobalID" && (element.Parent?.Name == Ram+"PayeeTradeParty" || element.Parent?.Name == Ram+"ShipToTradeParty") && element.Attribute("schemeID") is null)
+            losses.Add(path + "/@schemeID (global identifier has no scheme)");
+        if (element.Name == Ram+"SpecifiedTaxRegistration" && element.Element(Ram+"ID") is { } taxId && (string?)taxId.Attribute("schemeID") is not ("VA" or "FC"))
             losses.Add(path + "/ID (tax registration is not identified as VAT)");
+        if (element.Name == Ram+"SpecifiedTaxRegistration" && element.Parent?.Name == Ram+"SellerTaxRepresentativeTradeParty" && (string?)element.Element(Ram+"ID")?.Attribute("schemeID") != "VA")
+            losses.Add(path + "/ID/@schemeID (representative registration is not identified as VAT)");
+        if ((element.Name == Ram+"SellerTradeParty" || element.Name == Ram+"BuyerTradeParty") && element.Elements(Ram+"SpecifiedTaxRegistration").GroupBy(x => (string?)x.Element(Ram+"ID")?.Attribute("schemeID")).Any(x => (x.Key is "VA" or "FC") && x.Count() > 1))
+            losses.Add(path + "/SpecifiedTaxRegistration (duplicate VAT or tax registration)");
         if (element.Name == Ram+"SpecifiedTradeSettlementHeaderMonetarySummation")
         {
             var groups = element.Elements(Ram+"TaxTotalAmount").GroupBy(x => (string?)x.Attribute("currencyID") ?? documentCurrency);
             foreach (var group in groups.Where(x => x.Count() > 1)) losses.Add(path + "/TaxTotalAmount (multiple totals in one currency)");
         }
+        if ((element.Name == Ram+"PayeePartyCreditorFinancialAccount" || element.Name == Ram+"PayerPartyDebtorFinancialAccount") &&
+            element.Element(Ram+"IBANID") is not null && element.Element(Ram+"ProprietaryID") is not null)
+            losses.Add(path + "/ProprietaryID (both IBAN and proprietary identifiers cannot be represented together)");
         var repeatable = element.Name == Ram+"SpecifiedTradeSettlementHeaderMonetarySummation"
             ? new[] { Ram+"TaxTotalAmount" }
             : element.Name == Rsm+"ExchangedDocument"
@@ -938,17 +1208,19 @@ public static class InvoiceXml
             : element.Name == Ram+"ApplicableHeaderTradeAgreement"
             ? new[] { Ram+"AdditionalReferencedDocument" }
             : element.Name == Ram+"ApplicableHeaderTradeSettlement"
-            ? new[] { Ram+"ApplicableTradeTax", Ram+"SpecifiedTradeAllowanceCharge", Ram+"InvoiceReferencedDocument" }
+            ? new[] { Ram+"ApplicableTradeTax", Ram+"SpecifiedTradeAllowanceCharge", Ram+"InvoiceReferencedDocument", Ram+"SpecifiedTradeSettlementPaymentMeans" }
             : element.Name == Ram+"SpecifiedLineTradeSettlement"
                 ? new[] { Ram+"SpecifiedTradeAllowanceCharge" }
                 : element.Name == Ram+"SpecifiedTradeProduct"
-                    ? new[] { Ram+"DesignatedProductClassification" }
+                    ? new[] { Ram+"DesignatedProductClassification", Ram+"ApplicableProductCharacteristic" }
+                    : element.Name == Ram+"SellerTradeParty" || element.Name == Ram+"BuyerTradeParty"
+                        ? new[] { Ram+"SpecifiedTaxRegistration" }
                     : new[] { Ram+"IncludedSupplyChainTradeLineItem" };
         RecordRepeatedSingletons(element, losses, path, repeatable);
         foreach (var (child, index, count) in element.Elements().GroupBy(x => x.Name).SelectMany(group => group.Select((child, index) => (child, index, count: group.Count()))))
         {
-            var childPath = path + "/" + child.Name.LocalName + (count > 1 ? "[" + (index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + "]" : "");
-            if (!supported.Contains(child.Name)) losses.Add(childPath);
+            var childPath = path + "/" + LossPathName(child.Name) + (count > 1 ? "[" + (index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + "]" : "");
+            if (!supported.Contains(child.Name)) CollectUnsupportedSubtree(child, losses, childPath);
             else CollectCiiLosses(child, losses, childPath, documentCurrency);
         }
         if (element.Name == Ram+"TaxTotalAmount" && element.Parent?.Name == Ram+"SpecifiedTradeSettlementHeaderMonetarySummation" && element.Attribute("currencyID") is null)
@@ -963,11 +1235,11 @@ public static class InvoiceXml
                 "listID" or "listVersionID" => element.Name == Ram + "ClassCode" && element.Parent?.Name == Ram + "DesignatedProductClassification",
                 "mimeCode" or "filename" => element.Name == Ram + "AttachmentBinaryObject" && element.Parent?.Name == Ram + "AdditionalReferencedDocument" && Text(element.Parent?.Element(Ram+"TypeCode")) == "916",
                 "unitCode" => element.Name == Ram + "BilledQuantity" || (element.Name == Ram + "BasisQuantity" && element.Parent?.Name == Ram + "NetPriceProductTradePrice"),
-                "schemeID" => (element.Name == Ram + "GlobalID" && (element.Parent?.Name == Ram + "SpecifiedTradeProduct" || element.Parent?.Name == Ram + "SellerTradeParty" || element.Parent?.Name == Ram + "BuyerTradeParty" || element.Parent?.Name == Ram + "PayeeTradeParty" || element.Parent?.Name == Ram + "ShipToTradeParty")) || (element.Name == Ram + "URIID" && element.Parent?.Name == Ram + "URIUniversalCommunication") || (element.Name == Ram + "ID" && element.Parent?.Name == Ram + "SpecifiedLegalOrganization") || (element.Name == Ram + "ID" && element.Parent?.Name == Ram + "SpecifiedTaxRegistration" && attribute.Value == "VA"),
-                "format" => (element.Name == Udt + "DateTimeString" || element.Name == Qdt + "DateTimeString") && attribute.Value == "102",
+                "schemeID" => (element.Name == Ram + "GlobalID" && (element.Parent?.Name == Ram + "SpecifiedTradeProduct" || element.Parent?.Name == Ram + "SellerTradeParty" || element.Parent?.Name == Ram + "BuyerTradeParty" || element.Parent?.Name == Ram + "PayeeTradeParty" || element.Parent?.Name == Ram + "ShipToTradeParty")) || (element.Name == Ram + "URIID" && element.Parent?.Name == Ram + "URIUniversalCommunication") || (element.Name == Ram + "ID" && element.Parent?.Name == Ram + "SpecifiedLegalOrganization") || (element.Name == Ram + "ID" && element.Parent?.Name == Ram + "SpecifiedTaxRegistration" && (attribute.Value is "VA" or "FC")),
+                "format" => (element.Name == Udt + "DateTimeString" || element.Name == Qdt + "DateTimeString" || element.Name == Udt + "DateString" && element.Parent?.Name == Ram+"TaxPointDate") && attribute.Value == "102",
                 _ => false
             });
-            if (!modeled) losses.Add(path + "/@" + attribute.Name.LocalName);
+            if (!modeled) losses.Add(path + "/@" + LossPathName(attribute.Name));
         }
     }
 
@@ -975,7 +1247,7 @@ public static class InvoiceXml
     {
         if (node is null) return null;
         var type = Text(node.Element(Ram+"TypeCode"));
-        var account = Text(node.Element(Ram+"PayeePartyCreditorFinancialAccount")?.Element(Ram+"IBANID"));
+        var account = Text(node.Element(Ram+"PayeePartyCreditorFinancialAccount")?.Element(Ram+"IBANID")) ?? Text(node.Element(Ram+"PayeePartyCreditorFinancialAccount")?.Element(Ram+"ProprietaryID"));
         var institution = Text(node.Element(Ram+"PayeeSpecifiedCreditorFinancialInstitution")?.Element(Ram+"BICID"));
         return type is null && account is null && institution is null ? null : new InvoicePayment(type, account, institution);
     }
@@ -1013,7 +1285,12 @@ public static class InvoiceXml
             Text(product?.Element(Ram+"OriginTradeCountry")?.Element(Ram+"ID")), ReadCiiClassifications(product),
             Text(settlement?.Element(Ram+"ReceivableSpecifiedTradeAccountingAccount")?.Element(Ram+"ID")),
             CiiDate(settlement?.Element(Ram+"BillingSpecifiedPeriod")?.Element(Ram+"StartDateTime")?.Element(Udt+"DateTimeString")),
-            CiiDate(settlement?.Element(Ram+"BillingSpecifiedPeriod")?.Element(Ram+"EndDateTime")?.Element(Udt+"DateTimeString")));
+            CiiDate(settlement?.Element(Ram+"BillingSpecifiedPeriod")?.Element(Ram+"EndDateTime")?.Element(Udt+"DateTimeString")))
+            { Attributes = product?.Elements(Ram+"ApplicableProductCharacteristic").Select(x => new InvoiceItemAttribute(RawText(x.Element(Ram+"Description")), RawText(x.Element(Ram+"Value")))).ToArray() ?? Array.Empty<InvoiceItemAttribute>(),
+              GrossUnitPrice = Decimal(agreement?.Element(Ram+"GrossPriceProductTradePrice")?.Element(Ram+"ChargeAmount")),
+              PriceDiscountAmount = Decimal(agreement?.Element(Ram+"GrossPriceProductTradePrice")?.Element(Ram+"AppliedTradeAllowanceCharge")?.Element(Ram+"ActualAmount")),
+              InvoicedObjectId = Text(settlement?.Elements(Ram+"AdditionalReferencedDocument").FirstOrDefault(x => Text(x.Element(Ram+"TypeCode")) == "130")?.Element(Ram+"IssuerAssignedID")),
+              InvoicedObjectScheme = Text(settlement?.Elements(Ram+"AdditionalReferencedDocument").FirstOrDefault(x => Text(x.Element(Ram+"TypeCode")) == "130")?.Element(Ram+"ReferenceTypeCode")) };
     }
 
     private static IReadOnlyList<InvoiceItemClassification>? ReadCiiClassifications(XElement? product)
@@ -1036,15 +1313,17 @@ public static class InvoiceXml
         Add(root, Cbc+"Note", EncodeUblNote(d.Note, d.NoteSubjectCode));
         for (var i = 0; i < d.AdditionalNotes.Count; i++)
             Add(root, Cbc+"Note", EncodeUblNote(d.AdditionalNotes[i], d.AdditionalNoteSubjectCodes.Count == 0 ? null : d.AdditionalNoteSubjectCodes[i]));
+        Add(root, Cbc+"TaxPointDate", d.TaxPointDate?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
         Add(root, Cbc+"DocumentCurrencyCode", d.CurrencyCode);
         Add(root, Cbc+"TaxCurrencyCode", d.TaxAccountingCurrencyCode);
         Add(root, Cbc+"AccountingCost", d.BuyerAccountingReference);
         Add(root, Cbc+"BuyerReference", d.BuyerReference);
-        if (d.PeriodStart is not null || d.PeriodEnd is not null)
+        if (d.PeriodStart is not null || d.PeriodEnd is not null || d.TaxPointDateCode is not null)
         {
             var period = new XElement(Cac+"InvoicePeriod");
             Add(period, Cbc+"StartDate", d.PeriodStart?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
             Add(period, Cbc+"EndDate", d.PeriodEnd?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+            Add(period, Cbc+"DescriptionCode", d.TaxPointDateCode);
             root.Add(period);
         }
         if (d.PurchaseOrderReference is not null || d.SalesOrderReference is not null)
@@ -1072,6 +1351,8 @@ public static class InvoiceXml
             root.Add(new XElement(Cac+"DespatchDocumentReference", new XElement(Cbc+"ID", d.DespatchAdviceReference)));
         if (d.ReceivingAdviceReference is not null)
             root.Add(new XElement(Cac+"ReceiptDocumentReference", new XElement(Cbc+"ID", d.ReceivingAdviceReference)));
+        if (d.TenderReference is not null)
+            root.Add(new XElement(Cac+"OriginatorDocumentReference", new XElement(Cbc+"ID", d.TenderReference)));
         if (d.ContractReference is not null)
             root.Add(new XElement(Cac+"ContractDocumentReference", new XElement(Cbc+"ID", d.ContractReference)));
         foreach (var document in d.SupportingDocuments)
@@ -1089,15 +1370,30 @@ public static class InvoiceXml
             }
             root.Add(reference);
         }
+        if (d.InvoicedObjectId is not null)
+        {
+            var id = new XElement(Cbc+"ID", d.InvoicedObjectId);
+            if (d.InvoicedObjectScheme is not null) id.SetAttributeValue("schemeID", d.InvoicedObjectScheme);
+            root.Add(new XElement(Cac+"AdditionalDocumentReference", id, new XElement(Cbc+"DocumentTypeCode", "130")));
+        }
+        if (d.ProjectReference is not null)
+        {
+            if (d.Syntax == InvoiceSyntax.UblCreditNote)
+                root.Add(new XElement(Cac+"AdditionalDocumentReference", new XElement(Cbc+"ID", d.ProjectReference), new XElement(Cbc+"DocumentTypeCode", "50")));
+            else root.Add(new XElement(Cac+"ProjectReference", new XElement(Cbc+"ID", d.ProjectReference)));
+        }
         AddParty(root, "AccountingSupplierParty", d.Seller);
         AddParty(root, "AccountingCustomerParty", d.Buyer);
         AddUblPayee(root, d.Payee);
+        AddUblCreditor(root, d.CreditorIdentifier, d.CreditorIdentifierParty);
         AddUblTaxRepresentative(root, d.TaxRepresentative);
         AddUblDelivery(root, d.Delivery, d.DeliveryDate);
-        if (d.Payment is not null || d.PaymentReference is not null || d.PaymentAccountName is not null || d.PaymentCard is not null)
+        if (d.Payment is not null || d.PaymentReference is not null || d.PaymentAccountName is not null || d.PaymentMeansText is not null || d.PaymentCard is not null || d.DirectDebit is not null || d.Syntax == InvoiceSyntax.UblCreditNote && d.DueDate is not null)
         {
             var payment = new XElement(Cac+"PaymentMeans");
             Add(payment, Cbc+"PaymentMeansCode", d.Payment?.MeansCode);
+            if (d.Syntax == InvoiceSyntax.UblCreditNote) Add(payment, Cbc+"PaymentDueDate", d.DueDate?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+            Add(payment, Cbc+"InstructionNote", d.PaymentMeansText);
             Add(payment, Cbc+"PaymentID", d.PaymentReference);
             if (d.PaymentCard is { } card)
             {
@@ -1116,8 +1412,16 @@ public static class InvoiceXml
                     account.Add(new XElement(Cac+"FinancialInstitutionBranch", new XElement(Cbc+"ID", institutionId)));
                 payment.Add(account);
             }
+            if (d.DirectDebit is { } debit)
+            {
+                var mandate = new XElement(Cac+"PaymentMandate");
+                Add(mandate, Cbc+"ID", debit.MandateId);
+                if (debit.DebitedAccountId is not null) mandate.Add(new XElement(Cac+"PayerFinancialAccount", new XElement(Cbc+"ID", debit.DebitedAccountId)));
+                payment.Add(mandate);
+            }
             root.Add(payment);
         }
+        foreach (var additionalPayment in d.AdditionalPayments) root.Add(UblAdditionalPayment(additionalPayment));
         if (d.PaymentTerms is not null)
             root.Add(new XElement(Cac+"PaymentTerms", new XElement(Cbc+"Note", d.PaymentTerms)));
         foreach (var adjustment in d.Adjustments) root.Add(UblAdjustment(adjustment, d.CurrencyCode));
@@ -1146,6 +1450,12 @@ public static class InvoiceXml
             }
             if (line.PurchaseOrderLineId is not null)
                 element.Add(new XElement(Cac+"OrderLineReference", new XElement(Cbc+"LineID", line.PurchaseOrderLineId)));
+            if (line.InvoicedObjectId is not null)
+            {
+                var id = new XElement(Cbc+"ID", line.InvoicedObjectId);
+                if (line.InvoicedObjectScheme is not null) id.SetAttributeValue("schemeID", line.InvoicedObjectScheme);
+                element.Add(new XElement(Cac+"DocumentReference", id, new XElement(Cbc+"DocumentTypeCode", "130")));
+            }
             if (line.Adjustments is not null)
                 foreach (var adjustment in line.Adjustments) element.Add(UblAdjustment(adjustment, d.CurrencyCode));
             var item = new XElement(Cac+"Item");
@@ -1177,6 +1487,11 @@ public static class InvoiceXml
                 if (line.TaxSchemeCode is not null) category.Add(new XElement(Cac+"TaxScheme", new XElement(Cbc+"ID", line.TaxSchemeCode)));
                 item.Add(category);
             }
+            foreach (var attribute in line.Attributes)
+            {
+                var property = new XElement(Cac+"AdditionalItemProperty");
+                Add(property, Cbc+"Name", attribute.Name); Add(property, Cbc+"Value", attribute.Value); item.Add(property);
+            }
             element.Add(item);
             var price = new XElement(Cac+"Price");
             AddAmount(price, "PriceAmount", line.UnitPrice, d.CurrencyCode);
@@ -1185,6 +1500,13 @@ public static class InvoiceXml
                 var basis = new XElement(Cbc+"BaseQuantity", Format(line.PriceBaseQuantity));
                 if (line.PriceBaseUnitCode is not null) basis.SetAttributeValue("unitCode", line.PriceBaseUnitCode);
                 price.Add(basis);
+            }
+            if (line.GrossUnitPrice is not null || line.PriceDiscountAmount is not null)
+            {
+                var priceDiscount = new XElement(Cac+"AllowanceCharge", new XElement(Cbc+"ChargeIndicator", "false"));
+                AddAmount(priceDiscount, "Amount", line.PriceDiscountAmount, d.CurrencyCode);
+                AddAmount(priceDiscount, "BaseAmount", line.GrossUnitPrice, d.CurrencyCode);
+                price.Add(priceDiscount);
             }
             element.Add(price);
             lineElements.Add(element);
@@ -1265,33 +1587,53 @@ public static class InvoiceXml
                 reference.Add(new XElement(Ram+"AttachmentBinaryObject", new XAttribute("mimeCode", document.MimeType!), new XAttribute("filename", document.FileName!), Convert.ToBase64String(document.Content)));
             agreement.Add(reference);
         }
+        if (d.TenderReference is not null)
+            agreement.Add(new XElement(Ram+"AdditionalReferencedDocument", new XElement(Ram+"IssuerAssignedID", d.TenderReference), new XElement(Ram+"TypeCode", "50")));
+        if (d.InvoicedObjectId is not null)
+        {
+            var reference = new XElement(Ram+"AdditionalReferencedDocument", new XElement(Ram+"IssuerAssignedID", d.InvoicedObjectId), new XElement(Ram+"TypeCode", "130"));
+            Add(reference, Ram+"ReferenceTypeCode", d.InvoicedObjectScheme);
+            agreement.Add(reference);
+        }
+        if (d.ProjectReference is not null || d.ProjectName is not null)
+        {
+            var project = new XElement(Ram+"SpecifiedProcuringProject");
+            Add(project, Ram+"ID", d.ProjectReference); Add(project, Ram+"Name", d.ProjectName);
+            agreement.Add(project);
+        }
         var lines = d.Lines.Select(CiiLine).ToArray();
         var settlement = new XElement(Ram+"ApplicableHeaderTradeSettlement");
+        Add(settlement, Ram+"CreditorReferenceID", d.CreditorIdentifier);
         Add(settlement, Ram+"PaymentReference", d.PaymentReference);
         Add(settlement, Ram+"TaxCurrencyCode", d.TaxAccountingCurrencyCode);
         Add(settlement, Ram+"InvoiceCurrencyCode", d.CurrencyCode);
         settlement.Add(CiiPayee(d.Payee));
-        if (d.Payment is not null || d.PaymentAccountName is not null || d.PaymentCard is not null)
+        if (d.Payment is not null || d.PaymentAccountName is not null || d.PaymentMeansText is not null || d.PaymentCard is not null || d.DirectDebit?.DebitedAccountId is not null)
         {
             var payment = new XElement(Ram+"SpecifiedTradeSettlementPaymentMeans");
             Add(payment, Ram+"TypeCode", d.Payment?.MeansCode);
+            Add(payment, Ram+"Information", d.PaymentMeansText);
             if (d.PaymentCard is { } card)
             {
                 var cardNode = new XElement(Ram+"ApplicableTradeSettlementFinancialCard");
                 Add(cardNode, Ram+"ID", card.PrimaryAccountNumber); Add(cardNode, Ram+"CardholderName", card.HolderName);
                 payment.Add(cardNode);
             }
+            if (d.DirectDebit?.DebitedAccountId is { } debtorAccount)
+                payment.Add(new XElement(Ram+"PayerPartyDebtorFinancialAccount", new XElement(Ram+(d.DirectDebit?.AccountIsProprietary == true ? "ProprietaryID" : "IBANID"), debtorAccount)));
             if (d.Payment?.AccountId is not null || d.PaymentAccountName is not null)
             {
                 var account = new XElement(Ram+"PayeePartyCreditorFinancialAccount");
-                Add(account, Ram+"IBANID", d.Payment?.AccountId);
+                if (!d.PaymentAccountIsProprietary) Add(account, Ram+"IBANID", d.Payment?.AccountId);
                 Add(account, Ram+"AccountName", d.PaymentAccountName);
+                if (d.PaymentAccountIsProprietary) Add(account, Ram+"ProprietaryID", d.Payment?.AccountId);
                 payment.Add(account);
             }
             if (d.Payment?.FinancialInstitutionId is { } institutionId)
                 payment.Add(new XElement(Ram+"PayeeSpecifiedCreditorFinancialInstitution", new XElement(Ram+"BICID", institutionId)));
             settlement.Add(payment);
         }
+        foreach (var additionalPayment in d.AdditionalPayments) settlement.Add(CiiAdditionalPayment(additionalPayment));
         foreach (var t in d.TaxSubtotals)
         {
             var tax = new XElement(Ram+"ApplicableTradeTax");
@@ -1301,6 +1643,9 @@ public static class InvoiceXml
             AddCiiAmount(tax, "BasisAmount", t.TaxableAmount, d.CurrencyCode);
             Add(tax, Ram+"CategoryCode", t.CategoryCode);
             Add(tax, Ram+"ExemptionReasonCode", t.ExemptionReasonCode);
+            if (d.TaxPointDate is not null)
+                tax.Add(new XElement(Ram+"TaxPointDate", new XElement(Udt+"DateString", new XAttribute("format", "102"), d.TaxPointDate.Value.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture))));
+            Add(tax, Ram+"DueDateTypeCode", UblTaxPointCode(d.TaxPointDateCode));
             Add(tax, Ram+"RateApplicablePercent", Format(t.Percent));
             settlement.Add(tax);
         }
@@ -1312,11 +1657,12 @@ public static class InvoiceXml
             settlement.Add(period);
         }
         foreach (var adjustment in d.Adjustments) settlement.Add(CiiAdjustment(adjustment));
-        if (d.DueDate is not null || d.PaymentTerms is not null)
+        if (d.DueDate is not null || d.PaymentTerms is not null || d.DirectDebit?.MandateId is not null)
         {
             var terms = new XElement(Ram+"SpecifiedTradePaymentTerms");
             Add(terms, Ram+"Description", d.PaymentTerms);
             if (d.DueDate is not null) terms.Add(new XElement(Ram+"DueDateDateTime", new XElement(Udt+"DateTimeString", new XAttribute("format", "102"), d.DueDate.Value.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture))));
+            Add(terms, Ram+"DirectDebitMandateID", d.DirectDebit?.MandateId);
             settlement.Add(terms);
         }
         if (d.Totals is not null)
@@ -1329,6 +1675,7 @@ public static class InvoiceXml
             AddCiiAmount(sums, "TaxBasisTotalAmount", t.TaxExclusiveAmount, d.CurrencyCode);
             AddCiiAmount(sums, "TaxTotalAmount", t.TaxAmount, d.CurrencyCode);
             AddCiiAmount(sums, "TaxTotalAmount", d.TaxAccountingAmount, d.TaxAccountingCurrencyCode);
+            AddCiiAmount(sums, "RoundingAmount", t.PayableRoundingAmount, d.CurrencyCode);
             AddCiiAmount(sums, "GrandTotalAmount", t.TaxInclusiveAmount, d.CurrencyCode);
             AddCiiAmount(sums, "TotalPrepaidAmount", t.PrepaidAmount, d.CurrencyCode);
             AddCiiAmount(sums, "DuePayableAmount", t.PayableAmount, d.CurrencyCode);
@@ -1434,9 +1781,22 @@ public static class InvoiceXml
         if (line.Adjustments is not null)
             foreach (var adjustment in line.Adjustments) settlement.Add(CiiAdjustment(adjustment));
         settlement.Add(sums);
+        if (line.InvoicedObjectId is not null)
+        {
+            var reference = new XElement(Ram+"AdditionalReferencedDocument", new XElement(Ram+"IssuerAssignedID", line.InvoicedObjectId), new XElement(Ram+"TypeCode", "130"));
+            Add(reference, Ram+"ReferenceTypeCode", line.InvoicedObjectScheme); settlement.Add(reference);
+        }
         if (line.BuyerAccountingReference is not null)
             settlement.Add(new XElement(Ram+"ReceivableSpecifiedTradeAccountingAccount", new XElement(Ram+"ID", line.BuyerAccountingReference)));
         var agreement = new XElement(Ram+"SpecifiedLineTradeAgreement", new XElement(Ram+"NetPriceProductTradePrice"));
+        if (line.GrossUnitPrice is not null || line.PriceDiscountAmount is not null)
+        {
+            var gross = new XElement(Ram+"GrossPriceProductTradePrice");
+            AddCiiAmount(gross, "ChargeAmount", line.GrossUnitPrice, null);
+            if (line.PriceDiscountAmount is not null)
+                gross.Add(new XElement(Ram+"AppliedTradeAllowanceCharge", new XElement(Ram+"ChargeIndicator", new XElement(Udt+"Indicator", "false")), new XElement(Ram+"ActualAmount", Format(line.PriceDiscountAmount))));
+            agreement.AddFirst(gross);
+        }
         if (line.PurchaseOrderLineId is not null)
             agreement.AddFirst(new XElement(Ram+"BuyerOrderReferencedDocument", new XElement(Ram+"LineID", line.PurchaseOrderLineId)));
         AddCiiAmount(agreement.Element(Ram+"NetPriceProductTradePrice")!, "ChargeAmount", line.UnitPrice, null);
@@ -1457,6 +1817,11 @@ public static class InvoiceXml
         Add(product, Ram+"BuyerAssignedID", line.BuyerItemId);
         Add(product, Ram+"Name", line.Description);
         Add(product, Ram+"Description", line.ItemDetail);
+        foreach (var attribute in line.Attributes)
+        {
+            var property = new XElement(Ram+"ApplicableProductCharacteristic");
+            Add(property, Ram+"Description", attribute.Name); Add(property, Ram+"Value", attribute.Value); product.Add(property);
+        }
         if (line.Classifications is not null)
             foreach (var classification in line.Classifications)
             {
@@ -1478,7 +1843,7 @@ public static class InvoiceXml
         var uri = party.Element(Ram+"URIUniversalCommunication")?.Element(Ram+"URIID");
         var address = party.Element(Ram+"PostalTradeAddress");
         return new InvoiceParty(Text(party.Element(Ram+"Name")), Text(uri), (string?)uri?.Attribute("schemeID"),
-            Text(party.Element(Ram+"SpecifiedTaxRegistration")?.Element(Ram+"ID")),
+            Text(party.Elements(Ram+"SpecifiedTaxRegistration").FirstOrDefault(x => (string?)x.Element(Ram+"ID")?.Attribute("schemeID") == "VA")?.Element(Ram+"ID")),
             Text(address?.Element(Ram+"CountryID")), Text(address?.Element(Ram+"LineOne")), Text(address?.Element(Ram+"LineTwo")),
             Text(address?.Element(Ram+"CityName")), Text(address?.Element(Ram+"PostcodeCode")), Text(address?.Element(Ram+"CountrySubDivisionName")),
             Text(party.Element(Ram+"SpecifiedLegalOrganization")?.Element(Ram+"ID")), (string?)party.Element(Ram+"SpecifiedLegalOrganization")?.Element(Ram+"ID")?.Attribute("schemeID"),
@@ -1486,7 +1851,8 @@ public static class InvoiceXml
             Text(party.Element(Ram+"DefinedTradeContact")?.Element(Ram+"TelephoneUniversalCommunication")?.Element(Ram+"CompleteNumber")),
             Text(party.Element(Ram+"DefinedTradeContact")?.Element(Ram+"EmailURIUniversalCommunication")?.Element(Ram+"URIID")),
             Text(address?.Element(Ram+"LineThree")), Text(party.Element(Ram+"GlobalID")), (string?)party.Element(Ram+"GlobalID")?.Attribute("schemeID"),
-            Text(party.Element(Ram+"SpecifiedLegalOrganization")?.Element(Ram+"TradingBusinessName")), Text(party.Element(Ram+"Description")), Text(party.Element(Ram+"ID")));
+            Text(party.Element(Ram+"SpecifiedLegalOrganization")?.Element(Ram+"TradingBusinessName")), Text(party.Element(Ram+"Description")), Text(party.Element(Ram+"ID")))
+            { TaxRegistrationId = Text(party.Elements(Ram+"SpecifiedTaxRegistration").FirstOrDefault(x => (string?)x.Element(Ram+"ID")?.Attribute("schemeID") == "FC")?.Element(Ram+"ID")) };
     }
 
     private static XElement? CiiParty(string name, InvoiceParty? party)
@@ -1530,8 +1896,8 @@ public static class InvoiceXml
             Add(address, Ram+"LineTwo", party.AdditionalStreet);
             Add(address, Ram+"LineThree", party.ThirdAddressLine);
             Add(address, Ram+"CityName", party.City);
-            Add(address, Ram+"CountrySubDivisionName", party.Region);
             Add(address, Ram+"CountryID", party.CountryCode);
+            Add(address, Ram+"CountrySubDivisionName", party.Region);
             result.Add(address);
         }
         if (party.EndpointId is not null)
@@ -1542,6 +1908,8 @@ public static class InvoiceXml
         }
         if (party.VatId is not null)
             result.Add(new XElement(Ram+"SpecifiedTaxRegistration", new XElement(Ram+"ID", new XAttribute("schemeID", "VA"), party.VatId)));
+        if (party.TaxRegistrationId is not null)
+            result.Add(new XElement(Ram+"SpecifiedTaxRegistration", new XElement(Ram+"ID", new XAttribute("schemeID", "FC"), party.TaxRegistrationId)));
         return result;
     }
 
@@ -1578,6 +1946,7 @@ public static class InvoiceXml
             p.Add(address);
         }
         if (party.VatId is not null) p.Add(new XElement(Cac+"PartyTaxScheme", new XElement(Cbc+"CompanyID", party.VatId), new XElement(Cac+"TaxScheme", new XElement(Cbc+"ID", "VAT"))));
+        if (party.TaxRegistrationId is not null) p.Add(new XElement(Cac+"PartyTaxScheme", new XElement(Cbc+"CompanyID", party.TaxRegistrationId), new XElement(Cac+"TaxScheme", new XElement(Cbc+"ID", "FC"))));
         if (party.Name is not null || party.CompanyId is not null || party.LegalInformation is not null)
         {
             var legal = new XElement(Cac+"PartyLegalEntity");
@@ -1609,9 +1978,34 @@ public static class InvoiceXml
     {
         foreach (var group in element.Elements().GroupBy(x => x.Name))
             if (group.Count() > 1 && !repeatable.Contains(group.Key))
-                for (var index = 2; index <= group.Count(); index++)
-                    losses.Add(path + "/" + group.Key.LocalName + "[" + index.ToString(System.Globalization.CultureInfo.InvariantCulture) + "] (additional occurrence)");
+            {
+                var children = group.ToArray();
+                for (var index = 1; index < children.Length; index++)
+                {
+                    var extraPath = path + "/" + LossPathName(group.Key) + "[" + (index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + "]";
+                    losses.Add(extraPath + " (additional occurrence)");
+                    CollectUnsupportedSubtree(children[index], losses, extraPath);
+                }
+            }
     }
+
+    private static void CollectUnsupportedSubtree(XElement element, List<string> losses, string path)
+    {
+        losses.Add(path);
+        foreach (var attribute in element.Attributes().Where(x => !x.IsNamespaceDeclaration))
+            losses.Add(path + "/@" + LossPathName(attribute.Name));
+        foreach (var group in element.Elements().GroupBy(x => x.Name))
+        {
+            var children = group.ToArray();
+            for (var i = 0; i < children.Length; i++)
+                CollectUnsupportedSubtree(children[i], losses, path + "/" + LossPathName(children[i].Name) +
+                    (children.Length > 1 ? "[" + (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + "]" : ""));
+        }
+    }
+
+    private static string LossPathName(XName name) => name.Namespace == XNamespace.None || name.Namespace == Cbc || name.Namespace == Cac ||
+        name.Namespace == InvoiceNs || name.Namespace == CreditNoteNs || name.Namespace == Rsm || name.Namespace == Ram || name.Namespace == Udt || name.Namespace == Qdt
+        ? name.LocalName : "{" + name.NamespaceName + "}" + name.LocalName;
 
     private static void Add(XElement parent, XName name, string? value) { if (value is not null) parent.Add(new XElement(name, value)); }
     private static void AddAmount(XElement parent, string name, decimal? value, string? currency)
@@ -1640,6 +2034,8 @@ public static class InvoiceXml
     private static decimal? CiiAmount(XElement? parent, string name) => Decimal(parent?.Element(Ram+name));
     private static string? Text(XElement? element) => element is null ? null : element.HasElements ? throw new FormatException("Expected simple text content.") : element.Value.Trim();
     private static string? RawText(XElement? element) => element is null ? null : element.HasElements ? throw new FormatException("Expected simple text content.") : element.Value;
+    private static string? CiiTaxPointCode(string? code) => code switch { "5" => "3", "29" => "35", "72" => "432", _ => null };
+    private static string? UblTaxPointCode(string? code) => code switch { "3" => "5", "35" => "29", "432" => "72", _ => null };
     private static DateOnly? Date(XElement? element) => element is null ? null : DateOnly.ParseExact(Text(element)!, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
     private static DateOnly? CiiDate(XElement? element) => element is null ? null : DateOnly.ParseExact(Text(element)!, "yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture);
     private static decimal? Decimal(XElement? element) => element is null ? null : decimal.Parse(Text(element)!,
@@ -1689,6 +2085,11 @@ public static class InvoiceConverter
                 return;
             }
             var type = left.GetType();
+            if (left is byte[] leftBytes && right is byte[] rightBytes)
+            {
+                if (!leftBytes.AsSpan().SequenceEqual(rightBytes)) losses.Add(path + " (binary content changed during serialization)");
+                return;
+            }
             if (left is string || type.IsValueType)
             {
                 if (!left.Equals(right)) losses.Add(path + " (changed during serialization)");
@@ -1722,6 +2123,27 @@ public static class InvoiceConverter
         if (parsed.Document is null) return new(null, parsed.UnsupportedPaths, parsed.Issues);
         var losses = parsed.UnsupportedPaths.ToList();
         var sourceRoot = parsed.Document.Syntax == InvoiceSyntax.UblCreditNote ? "/CreditNote" : "/Invoice";
+        if ((targetSyntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) && parsed.Document.Syntax == InvoiceSyntax.CrossIndustryInvoice)
+            for (var i = 0; i < parsed.Document.Lines.Count; i++)
+                if (parsed.Document.Lines[i].GrossUnitPrice is not null && parsed.Document.Lines[i].PriceDiscountAmount is null)
+                    losses.Add("/CrossIndustryInvoice/SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem[" + (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + "]/SpecifiedLineTradeAgreement/GrossPriceProductTradePrice/ChargeAmount (UBL price allowance requires a discount amount)");
+        if (targetSyntax == InvoiceSyntax.CrossIndustryInvoice && parsed.Document.TaxSubtotals.Count == 0)
+        {
+            if (parsed.Document.TaxPointDate is not null) losses.Add(sourceRoot + "/TaxPointDate (CII requires a tax subtotal to carry the date)");
+            if (parsed.Document.TaxPointDateCode is not null) losses.Add(sourceRoot + "/InvoicePeriod/DescriptionCode (CII requires a tax subtotal to carry the date code)");
+        }
+        if ((targetSyntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) && parsed.Document.Syntax == InvoiceSyntax.CrossIndustryInvoice &&
+            parsed.Document.ProjectName is not null && parsed.Document.ProjectName != parsed.Document.ProjectReference)
+            losses.Add("/CrossIndustryInvoice/SupplyChainTradeTransaction/ApplicableHeaderTradeAgreement/SpecifiedProcuringProject/Name (UBL does not preserve a separate project name)");
+        if (parsed.Document.CreditorIdentifier is not null && parsed.Document.Syntax == InvoiceSyntax.CrossIndustryInvoice && (targetSyntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote))
+            losses.Add("/CrossIndustryInvoice/SupplyChainTradeTransaction/ApplicableHeaderTradeSettlement/CreditorReferenceID (CII does not identify seller or payee for UBL)");
+        if (parsed.Document.CreditorIdentifier is not null && (parsed.Document.Syntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) && targetSyntax == InvoiceSyntax.CrossIndustryInvoice)
+            losses.Add(sourceRoot + (parsed.Document.CreditorIdentifierParty == CreditorParty.Payee ? "/PayeeParty" : "/AccountingSupplierParty/Party") + "/PartyIdentification/ID (CII does not preserve the creditor's party placement)");
+        if ((targetSyntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) && parsed.Document.Syntax == InvoiceSyntax.CrossIndustryInvoice)
+        {
+            if (parsed.Document.PaymentAccountIsProprietary) losses.Add("/CrossIndustryInvoice/SupplyChainTradeTransaction/ApplicableHeaderTradeSettlement/SpecifiedTradeSettlementPaymentMeans/PayeePartyCreditorFinancialAccount/ProprietaryID (UBL does not identify the account as proprietary)");
+            if (parsed.Document.DirectDebit?.AccountIsProprietary == true) losses.Add("/CrossIndustryInvoice/SupplyChainTradeTransaction/ApplicableHeaderTradeSettlement/SpecifiedTradeSettlementPaymentMeans/PayerPartyDebtorFinancialAccount/ProprietaryID (UBL does not identify the account as proprietary)");
+        }
         if (targetSyntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote)
         {
             var notes = new[] { parsed.Document.Note }.Concat(parsed.Document.AdditionalNotes).ToArray();
@@ -1754,20 +2176,35 @@ public static class InvoiceConverter
             if (parsed.Document.ProcessId?.StartsWith("urn:fdc:peppol.eu:", StringComparison.OrdinalIgnoreCase) == true)
                 losses.Add(sourceRoot + "/ProfileID (Peppol UBL process has no automatic CII profile mapping)");
         }
-        if (targetSyntax == InvoiceSyntax.CrossIndustryInvoice && parsed.Document.Totals is { } totals)
-        {
-            if (totals.PayableRoundingAmount is not null) losses.Add(sourceRoot + "/LegalMonetaryTotal/PayableRoundingAmount (not mapped to CII)");
-        }
         if (targetSyntax == InvoiceSyntax.CrossIndustryInvoice && (parsed.Document.Syntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) &&
             parsed.Document.Payment?.AccountId is not null)
             losses.Add(sourceRoot + "/PaymentMeans/PayeeFinancialAccount/ID (UBL account identifier is not necessarily an IBAN)");
         if (targetSyntax == InvoiceSyntax.CrossIndustryInvoice && (parsed.Document.Syntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) &&
             parsed.Document.Payment?.FinancialInstitutionId is not null)
             losses.Add(sourceRoot + "/PaymentMeans/PayeeFinancialAccount/FinancialInstitutionBranch/ID (UBL branch identifier is not necessarily a BIC)");
+        if (targetSyntax == InvoiceSyntax.CrossIndustryInvoice && (parsed.Document.Syntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) &&
+            parsed.Document.DirectDebit?.DebitedAccountId is not null)
+            losses.Add(sourceRoot + "/PaymentMeans/PaymentMandate/PayerFinancialAccount/ID (UBL account identifier is not necessarily an IBAN)");
+        for (var i = 0; i < parsed.Document.AdditionalPayments.Count; i++)
+        {
+            var extra = parsed.Document.AdditionalPayments[i];
+            var ublPath = sourceRoot + "/PaymentMeans[" + (i + 2).ToString(System.Globalization.CultureInfo.InvariantCulture) + "]";
+            var ciiPath = "/CrossIndustryInvoice/SupplyChainTradeTransaction/ApplicableHeaderTradeSettlement/SpecifiedTradeSettlementPaymentMeans[" + (i + 2).ToString(System.Globalization.CultureInfo.InvariantCulture) + "]";
+            if (targetSyntax == InvoiceSyntax.CrossIndustryInvoice && (parsed.Document.Syntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote))
+            {
+                if (extra.Payment?.AccountId is not null) losses.Add(ublPath + "/PayeeFinancialAccount/ID (UBL account identifier is not necessarily an IBAN)");
+                if (extra.Payment?.FinancialInstitutionId is not null) losses.Add(ublPath + "/PayeeFinancialAccount/FinancialInstitutionBranch/ID (UBL branch identifier is not necessarily a BIC)");
+                if (extra.PaymentReference is not null) losses.Add(ublPath + "/PaymentID (additional payment reference has no separate CII mapping)");
+                if (extra.MandateId is not null) losses.Add(ublPath + "/PaymentMandate/ID (additional mandate has no separate CII mapping)");
+                if (extra.DebitedAccountId is not null) losses.Add(ublPath + "/PaymentMandate/PayerFinancialAccount/ID (UBL account identifier is not necessarily an IBAN)");
+            }
+            if ((targetSyntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) && parsed.Document.Syntax == InvoiceSyntax.CrossIndustryInvoice && extra.DebitedAccountId is not null)
+                losses.Add(ciiPath + "/PayerPartyDebtorFinancialAccount/" + (extra.DebitedAccountIsProprietary ? "ProprietaryID" : "IBANID") + " (CII does not identify a separate UBL mandate for this account)");
+            if ((targetSyntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) && parsed.Document.Syntax == InvoiceSyntax.CrossIndustryInvoice && extra.AccountIsProprietary)
+                losses.Add(ciiPath + "/PayeePartyCreditorFinancialAccount/ProprietaryID (UBL does not identify the account as proprietary)");
+        }
         if ((targetSyntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) && parsed.Document.SalesOrderReference is not null && parsed.Document.PurchaseOrderReference is null)
             losses.Add(parsed.Document.Syntax == InvoiceSyntax.CrossIndustryInvoice ? "/CrossIndustryInvoice/SupplyChainTradeTransaction/ApplicableHeaderTradeAgreement/SellerOrderReferencedDocument/IssuerAssignedID (UBL requires a buyer order identifier when a sales order reference is present)" : sourceRoot + "/OrderReference/SalesOrderID (UBL requires a buyer order identifier when a sales order reference is present)");
-        if (targetSyntax == InvoiceSyntax.UblCreditNote && parsed.Document.DueDate is not null)
-            losses.Add(parsed.Document.Syntax == InvoiceSyntax.CrossIndustryInvoice ? "/CrossIndustryInvoice/SupplyChainTradeTransaction/ApplicableHeaderTradeSettlement/SpecifiedTradePaymentTerms/DueDateDateTime/DateTimeString (not supported on UBL CreditNote)" : sourceRoot + "/DueDate (not supported on UBL CreditNote)");
         if ((targetSyntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) && parsed.Document.Syntax == InvoiceSyntax.CrossIndustryInvoice &&
             parsed.Document.TypeCode is null)
             losses.Add("/CrossIndustryInvoice/ExchangedDocument/TypeCode (missing document type requires an assumed target code)");
@@ -1784,9 +2221,16 @@ public static class InvoiceConverter
         if (targetSyntax == InvoiceSyntax.UblInvoice && parsed.Document.Syntax == InvoiceSyntax.CrossIndustryInvoice && typeCode is "380" or null) typeCode = "380";
         if (targetSyntax == InvoiceSyntax.UblCreditNote && parsed.Document.Syntax == InvoiceSyntax.CrossIndustryInvoice && typeCode is "381" or null) typeCode = "381";
         var target = parsed.Document with { Syntax = targetSyntax, TypeCode = typeCode };
-        if (targetSyntax == InvoiceSyntax.UblCreditNote) target = target with { DueDate = null };
-        if (targetSyntax == InvoiceSyntax.CrossIndustryInvoice && target.Totals is not null)
-            target = target with { Totals = target.Totals with { PayableRoundingAmount = null } };
+        if (target.TaxPointDateCode is not (null or "3" or "35" or "432")) target = target with { TaxPointDateCode = null };
+        if (targetSyntax == InvoiceSyntax.CrossIndustryInvoice && parsed.Document.Syntax != InvoiceSyntax.CrossIndustryInvoice && target.ProjectReference is not null)
+            target = target with { ProjectName = target.ProjectReference };
+        if (targetSyntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) target = target with { ProjectName = null };
+        if (targetSyntax == InvoiceSyntax.CrossIndustryInvoice) target = target with { CreditorIdentifierParty = null, AdditionalPayments = target.AdditionalPayments.Select(x => x with { PaymentReference = null, MandateId = null }).ToArray() };
+        if (targetSyntax == InvoiceSyntax.CrossIndustryInvoice && target.TaxSubtotals.Count == 0) target = target with { TaxPointDate = null, TaxPointDateCode = null };
+        if ((targetSyntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) && target.CreditorIdentifier is not null && target.CreditorIdentifierParty is null)
+            target = target with { CreditorIdentifier = null };
+        if ((targetSyntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) && parsed.Document.Syntax == InvoiceSyntax.CrossIndustryInvoice)
+            target = target with { PaymentAccountIsProprietary = false, DirectDebit = target.DirectDebit is null ? null : target.DirectDebit with { AccountIsProprietary = false }, AdditionalPayments = target.AdditionalPayments.Select(x => x with { DebitedAccountId = null, DebitedAccountIsProprietary = false, AccountIsProprietary = false }).ToArray(), Lines = target.Lines.Select(x => x.GrossUnitPrice is not null && x.PriceDiscountAmount is null ? x with { GrossUnitPrice = null } : x).ToArray() };
         try
         {
             var xml = InvoiceXml.Write(target);

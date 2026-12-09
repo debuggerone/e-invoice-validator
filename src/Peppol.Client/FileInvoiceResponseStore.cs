@@ -19,11 +19,24 @@ public sealed class FileInvoiceResponseStore
     private static readonly XNamespace Cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
     private static readonly XNamespace Cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
     private readonly string _directory;
+    private readonly PersistentOutbox? _outbox;
 
-    public FileInvoiceResponseStore(string directory)
+    public FileInvoiceResponseStore(string directory, PersistentOutbox? outbox = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(directory);
         _directory = Path.GetFullPath(directory); Directory.CreateDirectory(_directory);
+        _outbox = outbox;
+    }
+
+    /// <summary>Requires a unique matching retained outgoing invoice before archiving the response.</summary>
+    public async Task StoreAuthenticatedAsync(Message message, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        if (_outbox is null) throw new InvalidOperationException("Outbox is required to correlate invoice responses.");
+        var response = PeppolInvoiceResponse.Parse(message.Payload);
+        if (await _outbox.FindInvoiceAsync(response, message.Sender, message.Receiver, cancellationToken).ConfigureAwait(false) is null)
+            throw new InvalidDataException("Invoice response does not match a retained outgoing invoice.");
+        StoreAuthenticated(message);
     }
 
     public void StoreAuthenticated(Message message)

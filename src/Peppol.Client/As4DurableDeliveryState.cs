@@ -34,6 +34,13 @@ public sealed class As4DurableDeliveryState
             Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(messageId))) + ".json");
     }
 
+    /// <summary>Holds the shared-filesystem per-message lease until disposed or process exit.</summary>
+    public IDisposable AcquireLease(string messageId)
+    {
+        var path = PathFor(messageId);
+        return new FileStream(path + ".lease", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+    }
+
     public Snapshot? Read(string messageId)
     {
         var path = PathFor(messageId);
@@ -91,6 +98,24 @@ public sealed class As4DurableDeliveryState
         }
         claimed = TransitionLocked(messageId, Status.Sending, now, path);
         return true;
+    }
+
+    /// <summary>
+    /// Marks an interrupted in-flight attempt uncertain after the caller has stopped
+    /// all workers that could own it. The cutoff prevents recovery of newer attempts;
+    /// it is not a lease and does not prove that a sender has stopped.
+    /// </summary>
+    public Snapshot MarkInterruptedUncertain(string messageId, DateTimeOffset notUpdatedAfter, DateTimeOffset now)
+    {
+        if (notUpdatedAfter == default || now == default || notUpdatedAfter > now)
+            throw new ArgumentOutOfRangeException(nameof(notUpdatedAfter));
+        using var lease = AcquireLease(messageId);
+        var path = PathFor(messageId);
+        using var guard = new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        var previous = Read(messageId) ?? throw new InvalidOperationException("Unknown delivery.");
+        if (previous.State is not (Status.Sending or Status.AwaitingReceipt) || previous.UpdatedAt > notUpdatedAfter)
+            throw new InvalidOperationException("Delivery is not an interrupted in-flight attempt before the cutoff.");
+        return TransitionLocked(messageId, Status.Uncertain, now, path);
     }
 
     private Snapshot TransitionLocked(string messageId, Status next, DateTimeOffset now, string path)

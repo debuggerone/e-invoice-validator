@@ -14,11 +14,13 @@ public sealed class PeppolReportOutbox
     private const string Eusr = "urn:fdc:peppol:end-user-statistics-report:1.1::EndUserStatisticsReport##urn:fdc:peppol.eu:edec:trns:end-user-statistics-report:1.1::1.1";
     private readonly PeppolStatisticsJournal _journal;
     private readonly PersistentOutbox _outbox;
+    private readonly PeppolReportingRules? _rules;
 
-    public PeppolReportOutbox(PeppolStatisticsJournal journal, PersistentOutbox outbox)
+    public PeppolReportOutbox(PeppolStatisticsJournal journal, PersistentOutbox outbox, PeppolReportingRules? rules = null)
     {
         _journal = journal ?? throw new ArgumentNullException(nameof(journal));
         _outbox = outbox ?? throw new ArgumentNullException(nameof(outbox));
+        _rules = rules;
     }
 
     public Task<As4DurableDeliveryState.Snapshot> EnqueueTransactionReportAsync(string reporterId, DateOnly month,
@@ -34,6 +36,8 @@ public sealed class PeppolReportOutbox
         string messageId, Participant sender, Participant recipient, bool transaction, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(client);
+        if (!string.Equals(client.SenderAccessPointId, reporterId, StringComparison.Ordinal))
+            throw new InvalidOperationException("Reporting provider must match the configured AS4 sending access point identity.");
         var message = CreateMessage(reporterId, month, messageId, sender, recipient, transaction);
         var state = await client.EnqueueAsync(message, ct).ConfigureAwait(false);
         if (state.State != As4DurableDeliveryState.Status.Reserved)
@@ -54,7 +58,10 @@ public sealed class PeppolReportOutbox
         _ = PeppolIdentifiers.ParticipantId(sender);
         _ = PeppolIdentifiers.ParticipantId(recipient);
         var reports = _journal.CreateMonthlyReports(reporterId, month);
-        return new Message(messageId, sender, recipient, new Capability(transaction ? Tsr : Eusr, Process),
-            transaction ? reports.TransactionReport : reports.EndUserReport);
+        if (_rules is null) throw new InvalidOperationException("Pinned reporting rules are required before queuing a report.");
+        var payload = transaction ? reports.TransactionReport : reports.EndUserReport;
+        var validation = transaction ? _rules.ValidateTransaction(payload) : _rules.ValidateEndUser(payload);
+        if (!validation.IsValid) throw new InvalidDataException("Report failed the configured reporting rules.");
+        return new Message(messageId, sender, recipient, new Capability(transaction ? Tsr : Eusr, Process), payload);
     }
 }

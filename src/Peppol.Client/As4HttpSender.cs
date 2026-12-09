@@ -19,6 +19,8 @@ public static class As4HttpSender
         return new HttpClient(new HttpClientHandler
         {
             AllowAutoRedirect = false,
+            CheckCertificateRevocationList = true,
+            SslProtocols = System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls13,
             UseCookies = false,
             AutomaticDecompression = DecompressionMethods.None
         })
@@ -34,7 +36,7 @@ public static class As4HttpSender
         ArgumentNullException.ThrowIfNull(client);
         ArgumentNullException.ThrowIfNull(endpoint);
         ArgumentNullException.ThrowIfNull(message);
-        if (!endpoint.IsAbsoluteUri || endpoint.Scheme != Uri.UriSchemeHttps ||
+        if (!endpoint.IsAbsoluteUri || endpoint.Scheme != Uri.UriSchemeHttps || endpoint.Port != 443 ||
             endpoint.HostNameType == UriHostNameType.Unknown ||
             endpoint.AbsolutePath.Contains("//", StringComparison.Ordinal) ||
             !string.IsNullOrEmpty(endpoint.UserInfo) || !string.IsNullOrEmpty(endpoint.Fragment))

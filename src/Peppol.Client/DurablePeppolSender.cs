@@ -17,7 +17,9 @@ public sealed class DurablePeppolSender(Client client, As4DurableDeliveryState s
 {
     private readonly Client _client = client ?? throw new ArgumentNullException(nameof(client));
     private readonly As4DurableDeliveryState _state = state ?? throw new ArgumentNullException(nameof(state));
-    private readonly IReceiptTrustPolicy _receiptTrust = receiptTrust ?? throw new ArgumentNullException(nameof(receiptTrust));
+    private readonly IReceiptTrustPolicy _receiptTrust = receiptTrust is As4Transport transport && !transport.RetainsSignals
+        ? throw new ArgumentException("Durable AS4 sending requires persistent authenticated signal evidence.", nameof(receiptTrust))
+        : receiptTrust ?? throw new ArgumentNullException(nameof(receiptTrust));
 
     public async Task<Receipt> SendAsync(Message message, CancellationToken cancellationToken = default)
     {
@@ -32,6 +34,7 @@ public sealed class DurablePeppolSender(Client client, As4DurableDeliveryState s
     {
         ArgumentNullException.ThrowIfNull(message);
         cancellationToken.ThrowIfCancellationRequested();
+        using var lease = _state.AcquireLease(message.Id);
         if (!_state.TryClaim(message.Id, DateTimeOffset.UtcNow, out _))
             throw new InvalidOperationException("Delivery is not reserved or has already been claimed.");
         try

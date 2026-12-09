@@ -30,6 +30,7 @@ public sealed class As4Transport : ITransport, IReceiptTrustPolicy, IDisposable
     private readonly IPeppolStatisticsClassifier? _classifier;
     private readonly As4SignalEvidenceStore? _signals;
     public bool RetainsSignals => _signals is not null;
+    public string? SenderAccessPointId => (_packages as PeppolProtectedPackageFactory)?.SenderAccessPointId;
     internal As4SignalEvidenceStore? Signals => _signals;
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _verifiedReceipts = new(StringComparer.Ordinal);
 
@@ -37,6 +38,11 @@ public sealed class As4Transport : ITransport, IReceiptTrustPolicy, IDisposable
         TimeSpan? timeout = null, int maxReceiptBytes = As4HttpResponseReader.DefaultMaxBytes,
         PeppolStatisticsJournal? statistics = null, IPeppolStatisticsClassifier? classifier = null,
         As4SignalEvidenceStore? signals = null)
+        : this(packages, receiptVerifier, timeout, maxReceiptBytes, statistics, classifier, signals, null) { }
+
+    public As4Transport(IAs4ProtectedPackageFactory packages, Func<Message, Endpoint, IAs4ReceiptVerifier> receiptVerifier,
+        TimeSpan? timeout, int maxReceiptBytes, PeppolStatisticsJournal? statistics, IPeppolStatisticsClassifier? classifier,
+        As4SignalEvidenceStore? signals, PeppolHybridTlsHandler? hybridTls)
     {
         _packages = packages ?? throw new ArgumentNullException(nameof(packages));
         _receiptVerifier = receiptVerifier ?? throw new ArgumentNullException(nameof(receiptVerifier));
@@ -48,7 +54,7 @@ public sealed class As4Transport : ITransport, IReceiptTrustPolicy, IDisposable
         if (_timeout <= TimeSpan.Zero || _timeout > TimeSpan.FromMinutes(10)) throw new ArgumentOutOfRangeException(nameof(timeout));
         if (maxReceiptBytes <= 0 || maxReceiptBytes > 16 * 1024 * 1024) throw new ArgumentOutOfRangeException(nameof(maxReceiptBytes));
         _maxReceiptBytes = maxReceiptBytes;
-        _http = As4HttpSender.CreateClient();
+        _http = As4HttpSender.CreateClient(hybridTls);
     }
 
     public async Task<Receipt> SendAsync(Message message, Endpoint endpoint, CancellationToken ct)
@@ -71,7 +77,7 @@ public sealed class As4Transport : ITransport, IReceiptTrustPolicy, IDisposable
             throw new InvalidDataException("AS4 protector must return a multipart/related message.");
         var verifier = _receiptVerifier(message, endpoint) ?? throw new InvalidOperationException("Missing receipt verifier.");
         StatisticsClassification? classification = null;
-        if (_statistics is not null && _classifier is not null)
+        if (_statistics is not null && _classifier is not null && !PeppolReportingDocument.IsStatistics(message))
         {
             classification = await _classifier.ClassifyAsync(message, PeppolTransactionDirection.Outgoing, ct).ConfigureAwait(false);
             var record = classification.Transaction;

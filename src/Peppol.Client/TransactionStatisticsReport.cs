@@ -42,6 +42,8 @@ public static class TransactionStatisticsReport
             if (tx.ReportingDate < periodStart || tx.ReportingDate > periodEnd) continue;
             if (!seen.Add((tx.Direction, tx.MessageId))) throw new ArgumentException("Duplicate transaction message ID and direction.");
             Validate(tx.CounterpartyProviderId, "CounterpartyProviderId"); Validate(tx.TransportProfile, "TransportProfile");
+            if (!string.Equals(tx.TransportProfile, VerifiedSmpMetadata.As4Profile, StringComparison.Ordinal))
+                throw new ArgumentException("The reporting path supports only the configured AS4 v2 transport profile.");
             Validate(tx.DocumentTypeScheme, "DocumentTypeScheme"); Validate(tx.DocumentType, "DocumentType");
             Validate(tx.ProcessScheme, "ProcessScheme"); Validate(tx.Process, "Process");
             // Reports themselves must not be included in transaction statistics.

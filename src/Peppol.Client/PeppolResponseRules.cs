@@ -12,6 +12,25 @@ internal static class PeppolResponseRulesProfile
         if (capability.DocumentType.Contains("##urn:fdc:peppol.eu:poacc:trns:mlr:3::", StringComparison.Ordinal)) return 71;
         return 0;
     }
+
+    public static void ValidateRouting(Peppol.Core.Message message)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        if (message.Payload is null || message.Payload.Length is 0 or > 4 * 1024 * 1024)
+            throw new InvalidDataException("Invalid response document size.");
+        using var source = new MemoryStream(message.Payload, writable: false);
+        using var reader = System.Xml.XmlReader.Create(source, new System.Xml.XmlReaderSettings
+        { DtdProcessing = System.Xml.DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 4 * 1024 * 1024 });
+        var root = System.Xml.Linq.XDocument.Load(reader).Root;
+        System.Xml.Linq.XNamespace ubl = "urn:oasis:names:specification:ubl:schema:xsd:ApplicationResponse-2";
+        System.Xml.Linq.XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+        if (root?.Name != ubl + "ApplicationResponse") throw new InvalidDataException("Invalid response document root.");
+        var customization = root.Elements(cbc + "CustomizationID").Take(2).ToArray();
+        var profile = root.Elements(cbc + "ProfileID").Take(2).ToArray();
+        if (customization.Length != 1 || profile.Length != 1 || profile[0].Value != message.Capability.Process ||
+            message.Capability.DocumentType != ubl.NamespaceName + "::ApplicationResponse##" + customization[0].Value + "::2.1")
+            throw new InvalidDataException("Response document identifiers do not match authenticated routing.");
+    }
 }
 
 /// <summary>Explicitly selected, hash-bound T111/T71 XSD and compiled Schematron package.</summary>

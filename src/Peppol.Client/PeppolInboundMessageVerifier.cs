@@ -52,11 +52,19 @@ public sealed class PeppolInboundMessageVerifier : IInboundMessageVerifierWithDi
     public async Task<VerifiedInboundMessage> VerifyWithDiagnosticsAsync(ReadOnlyMemory<byte> package, string contentType, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var parts = As4MimeReader.Parse(package, contentType);
+        var parts = As4MimeReader.ParseUserMessage(package, contentType, 32 * 1024 * 1024, peppol: true);
         var compressed = As4EncryptedAttachmentReader.Decrypt(parts, _recipient);
         try
         {
             var signed = _signature.Verify(parts, compressed);
+            var references = As4SignedPartReferences.Extract(signed)
+                .Select(reference => new { Uri = reference.GetAttribute("URI"), Digest = Convert.ToHexString(Convert.FromBase64String(reference.GetElementsByTagName("DigestValue", "http://www.w3.org/2000/09/xmldsig#")[0]?.InnerText ?? "")) })
+                .OrderBy(reference => reference.Uri, StringComparer.Ordinal).ToArray();
+            var binding = SHA256.HashData(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(references));
+            var signedNs = new XmlNamespaceManager(signed.NameTable);
+            signedNs.AddNamespace("s", "http://www.w3.org/2003/05/soap-envelope");
+            signedNs.AddNamespace("eb", Eb);
+            var peer = Single(signed, "/s:Envelope/s:Header/eb:Messaging/eb:UserMessage/eb:PartyInfo/eb:From/eb:PartyId", signedNs).InnerText;
             var plaintext = await As4PayloadCompression.DecompressAsync(compressed, _maxDecompressedBytes, cancellationToken).ConfigureAwait(false);
             var message = ParseAndBind(signed, plaintext);
             _participants.Validate(message.Sender);
@@ -77,6 +85,7 @@ public sealed class PeppolInboundMessageVerifier : IInboundMessageVerifierWithDi
             var responseKind = PeppolResponseRulesProfile.Kind(message.Capability);
             if (responseKind != 0)
             {
+                PeppolResponseRulesProfile.ValidateRouting(message);
                 if (_codeLists is null || _responses is null)
                     throw new InvalidOperationException("Pinned code lists and response rules are required for response reception.");
                 _codeLists.Participants.Validate(message.Sender);
@@ -85,7 +94,7 @@ public sealed class PeppolInboundMessageVerifier : IInboundMessageVerifierWithDi
                 responseResult = responseKind == 111 ? _responses.ValidateInvoiceResponse(message.Payload) : _responses.ValidateMessageResponse(message.Payload);
                 if (!responseResult.IsValid) throw new InvalidDataException("Response failed the configured profile validation rules.");
             }
-            return new VerifiedInboundMessage(message, result) { ResponseValidation = responseResult };
+            return new VerifiedInboundMessage(message, result) { ResponseValidation = responseResult, PeerAccessPointId = peer, ReceiptBinding = binding };
         }
         finally { CryptographicOperations.ZeroMemory(compressed); }
     }
@@ -98,7 +107,12 @@ public sealed class PeppolInboundMessageVerifier : IInboundMessageVerifierWithDi
         var messageId = Single(user, "eb:MessageInfo/eb:MessageId", ns).InnerText;
         if (string.IsNullOrWhiteSpace(messageId) || messageId.Length > 1024 || messageId.Any(char.IsControl))
             throw new CryptographicException("Invalid signed AS4 message ID.");
-        if (Single(user, "eb:CollaborationInfo/eb:AgreementRef", ns).InnerText != PeppolAs4Envelope.Agreement)
+        var agreement = Single(user, "eb:CollaborationInfo/eb:AgreementRef", ns);
+        if (user.HasAttribute("mpc") && user.GetAttribute("mpc") != "http://docs.oasis-open.org/ebxml-msg/ebms/v3.0/ns/core/200704/defaultMPC" ||
+            user.SelectNodes("eb:MessageInfo/eb:RefToMessageId", ns)?.Count != 0 ||
+            Single(user, "eb:PartyInfo/eb:From/eb:Role", ns).InnerText != "http://docs.oasis-open.org/ebxml-msg/ebms/v3.0/ns/core/200704/initiator" ||
+            Single(user, "eb:PartyInfo/eb:To/eb:Role", ns).InnerText != "http://docs.oasis-open.org/ebxml-msg/ebms/v3.0/ns/core/200704/responder" ||
+            agreement.HasAttribute("type") || agreement.InnerText != PeppolAs4Envelope.Agreement)
             throw new CryptographicException("Unsupported AS4 agreement.");
         var service = Single(user, "eb:CollaborationInfo/eb:Service", ns);
         var action = Single(user, "eb:CollaborationInfo/eb:Action", ns).InnerText;

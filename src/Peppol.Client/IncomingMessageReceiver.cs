@@ -11,6 +11,8 @@ public interface IInboundMessageVerifier
 public sealed record VerifiedInboundMessage(Message Message, EInvoice.Validation.Result? BillingValidation)
 {
     public EInvoice.Validation.Result? ResponseValidation { get; init; }
+    public string? PeerAccessPointId { get; init; }
+    public byte[]? ReceiptBinding { get; init; }
 }
 public interface IInboundMessageVerifierWithDiagnostics : IInboundMessageVerifier
 {
@@ -38,15 +40,18 @@ public sealed class IncomingMessageReceiver
     private readonly IReplaySafeInbox _inbox;
     private readonly IInboundRoutingPolicy _routing;
     private readonly FileInvoiceResponseStore? _responses;
+    private readonly FileMessageLevelResponseStore? _messageResponses;
     private readonly int _maxPackageBytes;
 
     public IncomingMessageReceiver(IInboundMessageVerifier verifier, IReplaySafeInbox inbox, IInboundRoutingPolicy routing,
-        int maxPackageBytes = 32 * 1024 * 1024, FileInvoiceResponseStore? responses = null)
+        int maxPackageBytes = 32 * 1024 * 1024, FileInvoiceResponseStore? responses = null,
+        FileMessageLevelResponseStore? messageResponses = null)
     {
         _verifier = verifier ?? throw new ArgumentNullException(nameof(verifier));
         _inbox = inbox ?? throw new ArgumentNullException(nameof(inbox));
         _routing = routing ?? throw new ArgumentNullException(nameof(routing));
         _responses = responses;
+        _messageResponses = messageResponses;
         if (maxPackageBytes <= 0) throw new ArgumentOutOfRangeException(nameof(maxPackageBytes));
         _maxPackageBytes = maxPackageBytes;
     }
@@ -75,10 +80,12 @@ public sealed class IncomingMessageReceiver
         _ = PeppolIdentifiers.ProcessId(message.Capability);
         if (!await _routing.IsServicedAsync(message.Receiver, message.Capability, ct).ConfigureAwait(false))
             throw new UnservicedRecipientException(message.Id);
+        var responseKind = PeppolResponseRulesProfile.Kind(message.Capability);
+        if (responseKind == 111 && _responses is null || responseKind == 71 && _messageResponses is null)
+            throw new InvalidOperationException("A correlated response archive is required for this response profile.");
         await _inbox.StoreAsync(message, ct).ConfigureAwait(false);
-        if (_responses is not null && message.Capability.DocumentType.Contains(
-            "##urn:fdc:peppol.eu:poacc:trns:invoice_response:3::", StringComparison.Ordinal))
-            _responses.StoreAuthenticated(message);
+        if (responseKind == 111) await _responses!.StoreAuthenticatedAsync(message, ct).ConfigureAwait(false);
+        if (responseKind == 71) await _messageResponses!.StoreAuthenticatedAsync(message, ct).ConfigureAwait(false);
         return verified;
     }
 }

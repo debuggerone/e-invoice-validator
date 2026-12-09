@@ -16,6 +16,7 @@ public sealed record AcceptedAs4Message(Message Message, byte[] Receipt)
 {
     public EInvoice.Validation.Result? BillingValidation { get; init; }
     public EInvoice.Validation.Result? ResponseValidation { get; init; }
+    public string? PeerAccessPointId { get; init; }
 }
 
 /// <summary>
@@ -29,12 +30,15 @@ public sealed class AccessPointIngress
     private readonly IAs4ReceiptFactory _receipts;
     private readonly int _maxPackageBytes;
     private readonly int _maxReceiptBytes;
+    private readonly InboundReceiptEvidenceStore _receiptEvidence;
 
     public AccessPointIngress(IncomingMessageReceiver receiver, IAs4ReceiptFactory receipts,
-        int maxPackageBytes = 32 * 1024 * 1024, int maxReceiptBytes = 4 * 1024 * 1024)
+        int maxPackageBytes = 32 * 1024 * 1024, int maxReceiptBytes = 4 * 1024 * 1024,
+        InboundReceiptEvidenceStore? receiptEvidence = null)
     {
         _receiver = receiver ?? throw new ArgumentNullException(nameof(receiver));
         _receipts = receipts ?? throw new ArgumentNullException(nameof(receipts));
+        _receiptEvidence = receiptEvidence ?? throw new ArgumentNullException(nameof(receiptEvidence), "Durable inbound receipt evidence is required.");
         if (maxPackageBytes <= 0) throw new ArgumentOutOfRangeException(nameof(maxPackageBytes));
         if (maxReceiptBytes <= 0) throw new ArgumentOutOfRangeException(nameof(maxReceiptBytes));
         _maxPackageBytes = maxPackageBytes;
@@ -48,9 +52,10 @@ public sealed class AccessPointIngress
         var copy = package.ToArray();
         var verified = await _receiver.ReceiveWithDiagnosticsAsync(copy, contentType, ct).ConfigureAwait(false);
         var message = verified.Message;
-        var receipt = await _receipts.CreateAsync(copy, contentType, message, ct).ConfigureAwait(false);
+        var receipt = await _receiptEvidence.GetOrCreateAsync(message.Id, copy,
+            token => _receipts.CreateAsync(copy, contentType, message, token), ct, verified.ReceiptBinding).ConfigureAwait(false);
         if (receipt is null || receipt.Length == 0 || receipt.Length > _maxReceiptBytes)
             throw new InvalidDataException("Invalid AS4 receipt generated.");
-        return new AcceptedAs4Message(message, receipt) { BillingValidation = verified.BillingValidation, ResponseValidation = verified.ResponseValidation };
+        return new AcceptedAs4Message(message, receipt) { BillingValidation = verified.BillingValidation, ResponseValidation = verified.ResponseValidation, PeerAccessPointId = verified.PeerAccessPointId };
     }
 }

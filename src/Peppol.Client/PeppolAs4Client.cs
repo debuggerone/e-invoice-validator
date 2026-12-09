@@ -13,14 +13,17 @@ public sealed class PeppolAs4Client
     private readonly OpenPeppolCodeLists _codeLists;
     private readonly PeppolBillingValidation _billing;
     private readonly PeppolResponseRules? _responses;
+    public string? SenderAccessPointId => _transport.SenderAccessPointId;
+    internal bool UsesOutbox(PersistentOutbox outbox) => ReferenceEquals(_outbox, outbox);
 
     public PeppolAs4Client(IDiscovery discovery, As4Transport transport, PersistentOutbox outbox, string codeListDirectory, string billingRulePackageRoot,
         PeppolStatisticsJournal? statistics = null, string? responseRulePackageRoot = null)
     {
         _transport = transport ?? throw new ArgumentNullException(nameof(transport));
+        if (!transport.RetainsSignals) throw new ArgumentException("Durable AS4 client requires a persistent signal evidence store.", nameof(transport));
         _outbox = outbox ?? throw new ArgumentNullException(nameof(outbox));
         _client = new Client(discovery ?? throw new ArgumentNullException(nameof(discovery)), transport);
-        _reconciliation = new As4DeliveryReconciliation(outbox.States, statistics);
+        _reconciliation = new As4DeliveryReconciliation(outbox.States, statistics, transport.Signals);
         _codeLists = OpenPeppolCodeLists.Load(codeListDirectory);
         _billing = new PeppolBillingValidation(billingRulePackageRoot);
         _responses = responseRulePackageRoot is null ? null : new PeppolResponseRules(responseRulePackageRoot);
@@ -56,6 +59,7 @@ public sealed class PeppolAs4Client
         var responseKind = PeppolResponseRulesProfile.Kind(message.Capability);
         if (responseKind != 0)
         {
+            PeppolResponseRulesProfile.ValidateRouting(message);
             if (_responses is null) throw new InvalidOperationException("Pinned response rules are required for sending responses.");
             var result = responseKind == 111 ? _responses.ValidateInvoiceResponse(message.Payload) : _responses.ValidateMessageResponse(message.Payload);
             if (!result.IsValid) throw new InvalidDataException("Response failed the configured profile validation rules.");
@@ -68,6 +72,7 @@ public sealed class PeppolAs4Client
     public Result InspectResponse(Message message)
     {
         if (_responses is null) throw new InvalidOperationException("Pinned response rules are required.");
+        PeppolResponseRulesProfile.ValidateRouting(message);
         return PeppolResponseRulesProfile.Kind(message.Capability) switch
         {
             111 => _responses.ValidateInvoiceResponse(message.Payload), 71 => _responses.ValidateMessageResponse(message.Payload),
@@ -78,6 +83,9 @@ public sealed class PeppolAs4Client
     /// <summary>Reads local delivery state by the original ebMS message identifier.</summary>
     public As4DurableDeliveryState.Snapshot? GetStatus(string messageId) => _outbox.States.Read(messageId);
 
+    /// <summary>Reads the endpoint certificate recorded at the original send attempt.</summary>
+    public Endpoint GetRecordedEndpoint(string messageId) => _transport.Signals!.ReadEndpoint(messageId);
+
     public Task<As4DurableDeliveryState.Snapshot> ReconcileReceiptAsync(string messageId, ReadOnlyMemory<byte> signedReceipt,
         IAs4ReceiptVerifier verifier, CancellationToken cancellationToken = default) =>
         _reconciliation.ConfirmReceiptAsync(messageId, signedReceipt, verifier, cancellationToken);
@@ -85,4 +93,10 @@ public sealed class PeppolAs4Client
     public Task<As4DurableDeliveryState.Snapshot> ReconcileErrorAsync(string messageId, ReadOnlyMemory<byte> signedError,
         IAs4ErrorVerifier verifier, CancellationToken cancellationToken = default) =>
         _reconciliation.ConfirmRemoteFailureAsync(messageId, signedError, verifier, cancellationToken);
+
+    public Task<As4DurableDeliveryState.Snapshot> ReconcileStoredReceiptAsync(string messageId, IAs4ReceiptVerifier verifier,
+        CancellationToken cancellationToken = default) => _reconciliation.ConfirmStoredReceiptAsync(messageId, verifier, cancellationToken);
+
+    public Task<As4DurableDeliveryState.Snapshot> ReconcileStoredErrorAsync(string messageId, IAs4ErrorVerifier verifier,
+        CancellationToken cancellationToken = default) => _reconciliation.ConfirmStoredRemoteFailureAsync(messageId, verifier, cancellationToken);
 }

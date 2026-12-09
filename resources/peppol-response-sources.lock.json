@@ -5,7 +5,11 @@
     { "path": "structure/syntax/ubl-invoiceresponse.xml", "sha256": "e548a5162686bf239ddc46505c7f1103c15c72bac836eb83de82aa2583cc89b7" },
     { "path": "structure/syntax/ubl-mlr.xml", "sha256": "b389aea151b09636235f1aff923484002e1247216861c136db21685452a8c300" },
     { "path": "rules/sch/parts/PEPPOL-M-T111.sch", "sha256": "c1475da78b5423267efde8ccaf540696cca9b2f627f3766f31b6f88ef2d5c289" },
-    { "path": "rules/sch/parts/PEPPOL-M-T71.sch", "sha256": "2346eb04ef046f35f94c8549ce524d07744d5ab9ae6aac16a5e6cd533e01ad0b" }
+    { "path": "rules/sch/parts/PEPPOL-M-T71.sch", "sha256": "2346eb04ef046f35f94c8549ce524d07744d5ab9ae6aac16a5e6cd533e01ad0b" },
+    { "path": "structure/codelist/OPStatusReason.xml", "sha256": "a567fee725b6eaec5ab99c4962c63e0d17bcf2c8d6ca3ba19e97bc977c92ef9c" },
+    { "path": "structure/codelist/OPStatusAction.xml", "sha256": "26851860b8983839f96b1a113bbca295b67c62d13b51a12f4143bc8c47e68f2c" },
+    { "path": "structure/codelist/UNCL4343-T111.xml", "sha256": "a3062fb8ee9fbc510f5791e9fa7eb77a8703c51fa48ee259683667f97da817e3" },
+    { "path": "structure/codelist/ClarificationListID.xml", "sha256": "b6dddfe07797d664f4a103100cb10b17de81bc7340f1b3dea2c888173c8623e4" }
   ],
   "reportingRepository": "https://github.com/OpenPEPPOL/edec-reporting",
   "reportingCommit": "5829a42e67f57c7c17de762a14cd202127b4a1d7",

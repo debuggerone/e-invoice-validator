@@ -27,6 +27,7 @@ public sealed record InvoiceResponseDraft(string ResponseId, DateOnly IssueDate,
     public IReadOnlyList<InvoiceResponseClarification> Clarifications { get; init; } = Array.Empty<InvoiceResponseClarification>();
     public InvoiceReferencedParty? IssuerParty { get; init; }
     public InvoiceReferencedParty? RecipientParty { get; init; }
+    public string ProfileId { get; init; } = "urn:fdc:peppol.eu:poacc:bis:invoice_response:3";
 }
 
 /// <summary>
@@ -45,10 +46,13 @@ public static class PeppolInvoiceResponseWriter
     {
         ArgumentNullException.ThrowIfNull(draft);
         Required(draft.ResponseId, nameof(draft.ResponseId)); Required(draft.InvoiceId, nameof(draft.InvoiceId));
+        Required(draft.DocumentTypeCode, nameof(draft.DocumentTypeCode));
         ArgumentNullException.ThrowIfNull(draft.Sender); ArgumentNullException.ThrowIfNull(draft.Receiver);
         Required(draft.Sender.EndpointScheme, "Sender.EndpointScheme"); Required(draft.Sender.EndpointId, "Sender.EndpointId"); Required(draft.Sender.Name, "Sender.Name");
         Required(draft.Receiver.EndpointScheme, "Receiver.EndpointScheme"); Required(draft.Receiver.EndpointId, "Receiver.EndpointId"); Required(draft.Receiver.Name, "Receiver.Name");
         if (draft.IssueDate == default || !Codes.Contains(draft.StatusCode)) throw new ArgumentException("Invalid response date or status.", nameof(draft));
+        if (draft.ProfileId is not ("urn:fdc:peppol.eu:poacc:bis:invoice_response:3" or "urn:peppol:bis:billing_with_response"))
+            throw new ArgumentException("Unsupported invoice response process.", nameof(draft));
         ArgumentNullException.ThrowIfNull(draft.Clarifications);
         if (draft.StatusCode is "UQ" or "RE" or "CA" && !draft.Clarifications.Any(x => !string.IsNullOrWhiteSpace(x?.Code)))
             throw new ArgumentException("This invoice status requires a clarification code (PEPPOL-T111-R001).", nameof(draft));
@@ -67,6 +71,8 @@ public static class PeppolInvoiceResponseWriter
         {
             ArgumentNullException.ThrowIfNull(clarification);
             if (clarification.Code is not null && string.IsNullOrWhiteSpace(clarification.ListId)) throw new ArgumentException("Clarification code requires a list identifier.");
+            if (clarification.Code is not null && !PeppolInvoiceResponseCodes.IsValid(clarification.ListId, clarification.Code))
+                throw new ArgumentException("Clarification code is not in the pinned OpenPeppol list.");
             if (clarification.Code == "PPD" && (string.IsNullOrWhiteSpace(clarification.Description) || draft.StatusCode != "PD"))
                 throw new ArgumentException("Partial payment requires status PD and a clarification reason.");
             if (string.IsNullOrWhiteSpace(clarification.Code) && string.IsNullOrWhiteSpace(clarification.Description)) throw new ArgumentException("Clarification requires a code or description.");
@@ -85,7 +91,7 @@ public static class PeppolInvoiceResponseWriter
             party.Name is null ? null : new XElement(Cac + "PartyName", new XElement(Cbc + "Name", party.Name)));
         var root = new XElement(Ubl + "ApplicationResponse", new XAttribute(XNamespace.Xmlns + "cbc", Cbc), new XAttribute(XNamespace.Xmlns + "cac", Cac),
             new XElement(Cbc + "CustomizationID", "urn:fdc:peppol.eu:poacc:trns:invoice_response:3"),
-            new XElement(Cbc + "ProfileID", "urn:fdc:peppol.eu:poacc:bis:invoice_response:3"),
+            new XElement(Cbc + "ProfileID", draft.ProfileId),
             new XElement(Cbc + "ID", draft.ResponseId), new XElement(Cbc + "IssueDate", draft.IssueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
             OptionalElement("IssueTime", draft.IssueTime), OptionalElement("Note", draft.Note),
             Party("SenderParty", draft.Sender), Party("ReceiverParty", draft.Receiver),

@@ -68,7 +68,7 @@ public sealed class VerifiedSmpMetadata : ISignedSmpMetadataVerifier, ISmpPublic
         if (candidates.Count != 1) throw new CryptographicException("SMP metadata has no unique active AS4 endpoint.");
         var selected = candidates[0];
         var addressText = Single(selected, "a:EndpointReference/a:Address", ns).InnerText;
-        if (!Uri.TryCreate(addressText, UriKind.Absolute, out var address) || address.Scheme != Uri.UriSchemeHttps ||
+        if (!Uri.TryCreate(addressText, UriKind.Absolute, out var address) || address.Scheme != Uri.UriSchemeHttps || address.Port != 443 ||
             string.IsNullOrEmpty(address.Host) || !string.IsNullOrEmpty(address.UserInfo) || !string.IsNullOrEmpty(address.Fragment))
             throw new CryptographicException("Invalid AS4 endpoint URL.");
         byte[] der;

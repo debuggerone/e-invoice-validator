@@ -44,6 +44,63 @@ public sealed class PersistentOutbox
 
     public Task<Message?> ReadAsync(string messageId, CancellationToken ct = default) => _payloads.ReadAsync(messageId, ct);
 
+    /// <summary>Finds a unique retained UBL invoice matching an authenticated response and its parties.</summary>
+    public async Task<Message?> FindInvoiceAsync(PeppolInvoiceResponse response, Participant responder, Participant recipient,
+        CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(response);
+        ArgumentNullException.ThrowIfNull(responder);
+        ArgumentNullException.ThrowIfNull(recipient);
+        Message? match = null;
+        var senderKey = PeppolIdentifiers.ParticipantId(responder);
+        var recipientKey = PeppolIdentifiers.ParticipantId(recipient);
+        System.Xml.Linq.XNamespace invoice = "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2";
+        System.Xml.Linq.XNamespace credit = "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2";
+        System.Xml.Linq.XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+        await foreach (var message in _payloads.EnumerateAsync(ct).ConfigureAwait(false))
+        {
+            var state = _states.Read(message.Id);
+            if (state?.State is not (As4DurableDeliveryState.Status.Sending or As4DurableDeliveryState.Status.AwaitingReceipt or
+                As4DurableDeliveryState.Status.Uncertain or As4DurableDeliveryState.Status.Delivered)) continue;
+            if (!string.Equals(PeppolIdentifiers.ParticipantId(message.Receiver), senderKey, StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(PeppolIdentifiers.ParticipantId(message.Sender), recipientKey, StringComparison.OrdinalIgnoreCase)) continue;
+            using var source = new MemoryStream(message.Payload, writable: false);
+            using var reader = System.Xml.XmlReader.Create(source, new System.Xml.XmlReaderSettings { DtdProcessing = System.Xml.DtdProcessing.Prohibit,
+                XmlResolver = null, MaxCharactersInDocument = 20_000_000 });
+            var root = System.Xml.Linq.XDocument.Load(reader).Root;
+            if (root is null || root.Name != invoice + "Invoice" && root.Name != credit + "CreditNote") continue;
+            var ids = root.Elements(cbc + "ID").Take(2).ToArray();
+            if (ids.Length != 1 || ids[0].Value != response.InvoiceId) continue;
+            var typeName = root.Name == invoice + "Invoice" ? cbc + "InvoiceTypeCode" : cbc + "CreditNoteTypeCode";
+            var types = root.Elements(typeName).Take(2).ToArray();
+            if (response.DocumentTypeCode is not null && (types.Length != 1 || types[0].Value != response.DocumentTypeCode)) continue;
+            if (response.InvoiceIssueDate is not null)
+            {
+                var dates = root.Elements(cbc + "IssueDate").Take(2).ToArray();
+                if (dates.Length != 1 || dates[0].Value != response.InvoiceIssueDate.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)) continue;
+            }
+            if (match is not null) throw new InvalidDataException("Invoice response matches multiple outgoing invoices.");
+            match = message;
+        }
+        return match;
+    }
+
+    /// <summary>
+    /// Removes an old terminal payload while preserving delivery state and the
+    /// payload digest tombstone. Receipt evidence and business responses have
+    /// separate retention requirements and are not deleted by this operation.
+    /// </summary>
+    public async Task<bool> PruneTerminalPayloadAsync(string messageId, DateTimeOffset cutoff, CancellationToken ct = default)
+    {
+        if (cutoff == default || cutoff > DateTimeOffset.UtcNow) throw new ArgumentOutOfRangeException(nameof(cutoff));
+        ct.ThrowIfCancellationRequested();
+        using var lease = _states.AcquireLease(messageId);
+        var state = _states.Read(messageId);
+        if (state is null || state.State is not (As4DurableDeliveryState.Status.Delivered or As4DurableDeliveryState.Status.Failed) || state.UpdatedAt > cutoff)
+            return false;
+        return await _payloads.PruneWithTerminalProofAsync(messageId, cutoff, ct).ConfigureAwait(false);
+    }
+
     /// <summary>Send the persisted payload using this outbox's own state store.</summary>
     public async Task<Receipt> SendReservedAsync(string messageId, Client client, IReceiptTrustPolicy receiptTrust,
         CancellationToken ct = default)

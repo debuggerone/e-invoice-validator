@@ -17,7 +17,12 @@ public static class As4MimeReader
 
     public static As4MimeParts Parse(ReadOnlyMemory<byte> package, string contentType, int maxBytes = 32 * 1024 * 1024)
     {
-        var (soap, attachment) = Read(package, contentType, maxBytes, requireAttachment: true);
+        return ParseUserMessage(package, contentType, maxBytes, peppol: false);
+    }
+
+    internal static As4MimeParts ParseUserMessage(ReadOnlyMemory<byte> package, string contentType, int maxBytes, bool peppol)
+    {
+        var (soap, attachment) = Read(package, contentType, maxBytes, requireAttachment: true, peppol: peppol);
         if (soap.Id is null || attachment?.Id is null || soap.Id == attachment.Id || !attachment.HasType("application/octet-stream"))
             throw new InvalidDataException("A user message requires distinct SOAP and encrypted attachment Content-IDs.");
         return new As4MimeParts(soap.Bytes, soap.Id, attachment.Bytes, attachment.Id);
@@ -27,7 +32,7 @@ public static class As4MimeReader
     internal static byte[] ReadSignal(ReadOnlyMemory<byte> package, string contentType, int maxBytes) =>
         Read(package, contentType, maxBytes, requireAttachment: false).Soap.Bytes;
 
-    private static (Part Soap, Part? Attachment) Read(ReadOnlyMemory<byte> package, string contentType, int maxBytes, bool requireAttachment)
+    private static (Part Soap, Part? Attachment) Read(ReadOnlyMemory<byte> package, string contentType, int maxBytes, bool requireAttachment, bool peppol = false)
     {
         if (maxBytes <= 0 || package.IsEmpty || package.Length > maxBytes)
             throw new InvalidDataException("Invalid AS4 MIME package size.");
@@ -69,6 +74,16 @@ public static class As4MimeReader
         var roots = startId is null ? new[] { parts[0] } : parts.Where(p => p.Id == startId).ToArray();
         if (roots.Length != 1 || !roots[0].HasType("application/soap+xml"))
             throw new InvalidDataException("Missing or ambiguous SOAP root part.");
+        if (peppol)
+        {
+            if (!ReferenceEquals(roots[0], parts[0])) throw new InvalidDataException("The Peppol SBDH attachment must follow the SOAP header part.");
+            if (parts[1].Headers.TryGetValue("Content-Disposition", out var value))
+            {
+                if (!ContentDispositionHeaderValue.TryParse(value, out var disposition) ||
+                    new[] { disposition.FileName, disposition.FileNameStar }.Any(n => n is not null && n.Trim('"') != "payload.xml"))
+                    throw new InvalidDataException("Unsupported Peppol payload filename.");
+            }
+        }
         return (roots[0], parts.SingleOrDefault(p => !ReferenceEquals(p, roots[0])));
     }
 

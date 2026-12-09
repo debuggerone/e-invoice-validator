@@ -9,19 +9,39 @@ public sealed class As4DeliveryReconciliation
 {
     private readonly As4DurableDeliveryState _states;
     private readonly PeppolStatisticsJournal? _statistics;
+    private readonly As4SignalEvidenceStore? _signals;
 
-    public As4DeliveryReconciliation(As4DurableDeliveryState states, PeppolStatisticsJournal? statistics = null)
+    public As4DeliveryReconciliation(As4DurableDeliveryState states, PeppolStatisticsJournal? statistics = null,
+        As4SignalEvidenceStore? signals = null)
     {
         _states = states ?? throw new ArgumentNullException(nameof(states));
         _statistics = statistics;
+        _signals = signals;
     }
+
+    public Task<As4DurableDeliveryState.Snapshot> ConfirmStoredReceiptAsync(string messageId, IAs4ReceiptVerifier verifier,
+        CancellationToken cancellationToken = default) => ConfirmReceiptAsync(messageId,
+            (_signals ?? throw new InvalidOperationException("Signal evidence store is not configured.")).Read(messageId, As4SignalEvidenceStore.SignalKind.Receipt), verifier, cancellationToken);
+
+    public Task<As4DurableDeliveryState.Snapshot> ConfirmStoredRemoteFailureAsync(string messageId, IAs4ErrorVerifier verifier,
+        CancellationToken cancellationToken = default) => ConfirmRemoteFailureAsync(messageId,
+            (_signals ?? throw new InvalidOperationException("Signal evidence store is not configured.")).Read(messageId, As4SignalEvidenceStore.SignalKind.Error), verifier, cancellationToken);
 
     public async Task<As4DurableDeliveryState.Snapshot> ConfirmReceiptAsync(string messageId, ReadOnlyMemory<byte> signedReceipt,
         IAs4ReceiptVerifier verifier, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(messageId);
+        using var lease = _states.AcquireLease(messageId);
         _ = await As4ReceiptValidation.ValidateAsync(verifier, signedReceipt, messageId, cancellationToken).ConfigureAwait(false);
+        _signals?.Store(messageId, As4SignalEvidenceStore.SignalKind.Receipt, signedReceipt.Span);
         cancellationToken.ThrowIfCancellationRequested();
+        var existing = _states.Read(messageId);
+        if (existing?.State == As4DurableDeliveryState.Status.Delivered)
+        {
+            if (_statistics is not null)
+                _statistics.Record(_statistics.ReadIntent(PeppolTransactionDirection.Outgoing, messageId), signedReceipt.Span);
+            return existing;
+        }
         EnsureUncertain(messageId);
         // If statistics are configured, commit evidence before marking delivered.
         // A crash between writes leaves a recoverable uncertain delivery.
@@ -38,18 +58,27 @@ public sealed class As4DeliveryReconciliation
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(messageId);
         ArgumentNullException.ThrowIfNull(verifier);
+        using var lease = _states.AcquireLease(messageId);
         var error = await verifier.VerifyErrorAsync(signedError, cancellationToken).ConfigureAwait(false);
         if (error is null || !string.Equals(error.RefToMessageId, messageId, StringComparison.Ordinal) || string.IsNullOrWhiteSpace(error.ErrorCode))
             throw new InvalidDataException("Signed remote error does not match the delivery.");
+        _signals?.Store(messageId, As4SignalEvidenceStore.SignalKind.Error, signedError.Span);
         cancellationToken.ThrowIfCancellationRequested();
+        var existing = _states.Read(messageId);
+        if (existing?.State == As4DurableDeliveryState.Status.Failed)
+        {
+            if (_statistics is not null)
+                _statistics.ReconcileUnacknowledged(PeppolTransactionDirection.Outgoing, messageId,
+                    "Authenticated remote failure " + error.ErrorCode);
+            return existing;
+        }
         EnsureUncertain(messageId);
-        var result = _states.Transition(messageId, As4DurableDeliveryState.Status.Failed, DateTimeOffset.UtcNow);
-        // Reconciliation is separate from the state store; a crash here leaves
-        // the statistics intent unresolved, which blocks report generation.
+        // Commit the idempotent reporting decision first. A crash before the
+        // delivery transition leaves an uncertain attempt that can be replayed.
         if (_statistics is not null)
             _statistics.ReconcileUnacknowledged(PeppolTransactionDirection.Outgoing, messageId,
-                "Authenticated remote failure " + error.ErrorCode + "; signed error evidence retained by operator.");
-        return result;
+                "Authenticated remote failure " + error.ErrorCode);
+        return _states.Transition(messageId, As4DurableDeliveryState.Status.Failed, DateTimeOffset.UtcNow);
     }
 
     private void EnsureUncertain(string messageId)

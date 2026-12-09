@@ -29,6 +29,7 @@ public sealed class PeppolProtectedPackageFactory : IAs4ProtectedPackageFactory
     private readonly Func<DateTimeOffset> _clock;
     private readonly PeppolParticipantRegistry _participants;
     private readonly PeppolCapabilityRegistry? _capabilities;
+    public string SenderAccessPointId => _senderAp;
 
     public PeppolProtectedPackageFactory(string senderAccessPointId, Func<X509Certificate2, string> validateAndIdentifyReceiver,
         IPeppolAs4WireProtector protector, PeppolParticipantRegistry participants, Func<DateTimeOffset>? clock = null,

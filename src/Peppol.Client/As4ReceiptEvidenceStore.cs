@@ -24,6 +24,8 @@ public sealed class As4ReceiptEvidenceStore
     public void Store(string messageId, IReadOnlyDictionary<string, byte[]> digests)
     {
         var path = PathFor(messageId);
+        using var guard = new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        if (File.Exists(path + ".pruned")) throw new InvalidOperationException("Receipt evidence for this message was retained and pruned.");
         ArgumentNullException.ThrowIfNull(digests);
         _ = new As4ReceiptEvidenceValidator(digests);
         if (digests.Count > 1000) throw new ArgumentException("Too many receipt references.", nameof(digests));
@@ -38,7 +40,49 @@ public sealed class As4ReceiptEvidenceStore
             }
             // Never replace prior evidence for a message ID. A retry or collision
             // must be reconciled rather than silently changing its evidence.
-            File.Move(temp, path);
+            try { File.Move(temp, path); }
+            catch (IOException) when (File.Exists(path))
+            {
+                var existing = Read(messageId);
+                if (existing.Count != digests.Count || digests.Any(pair => !existing.TryGetValue(pair.Key, out var value) ||
+                    !CryptographicOperations.FixedTimeEquals(value, pair.Value)))
+                    throw new InvalidDataException("Conflicting receipt evidence for the same message identifier.");
+            }
+        }
+        finally { if (File.Exists(temp)) File.Delete(temp); }
+    }
+
+    /// <summary>Removes evidence only for an old terminal delivery after its evidence-retention period.</summary>
+    public bool PruneTerminal(string messageId, As4DurableDeliveryState states, DateTimeOffset cutoff)
+    {
+        ArgumentNullException.ThrowIfNull(states);
+        if (cutoff == default || cutoff > DateTimeOffset.UtcNow) throw new ArgumentOutOfRangeException(nameof(cutoff));
+        using var lease = states.AcquireLease(messageId);
+        var state = states.Read(messageId);
+        if (state is null || state.State is not (As4DurableDeliveryState.Status.Delivered or As4DurableDeliveryState.Status.Failed) || state.UpdatedAt > cutoff)
+            return false;
+        var path = PathFor(messageId);
+        using var guard = new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        if (!File.Exists(path) || File.GetLastWriteTimeUtc(path) > cutoff.UtcDateTime) return false;
+        _ = Read(messageId);
+        var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
+            {
+                var digest = SHA256.HashData(File.ReadAllBytes(path));
+                stream.Write(digest);
+                stream.Flush(flushToDisk: true);
+            }
+            try { File.Move(temp, path + ".pruned"); }
+            catch (IOException) when (File.Exists(path + ".pruned"))
+            {
+                var old = File.ReadAllBytes(path + ".pruned");
+                var digest = SHA256.HashData(File.ReadAllBytes(path));
+                if (!CryptographicOperations.FixedTimeEquals(old, digest)) throw new InvalidDataException("Receipt evidence tombstone mismatch.");
+            }
+            File.Delete(path);
+            return true;
         }
         finally { if (File.Exists(temp)) File.Delete(temp); }
     }

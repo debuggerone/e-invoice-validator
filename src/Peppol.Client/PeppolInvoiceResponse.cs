@@ -17,6 +17,7 @@ public sealed record PeppolInvoiceResponse(string ResponseId, DateOnly IssueDate
     public IReadOnlyList<InvoiceResponseClarification> StatusDetails { get; init; } = Array.Empty<InvoiceResponseClarification>();
     public InvoiceReferencedParty? IssuerParty { get; init; }
     public InvoiceReferencedParty? RecipientParty { get; init; }
+    public string ProfileId { get; init; } = Profile;
     private static readonly XNamespace Ubl = "urn:oasis:names:specification:ubl:schema:xsd:ApplicationResponse-2";
     private static readonly XNamespace Cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
     private static readonly XNamespace Cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
@@ -53,6 +54,8 @@ public sealed record PeppolInvoiceResponse(string ResponseId, DateOnly IssueDate
             if (reasonCodes.Length > 1 || reasons.Length > 1) throw new InvalidDataException("Ambiguous status clarification.");
             if (reasonCodes.Length == 1 && string.IsNullOrWhiteSpace((string?)reasonCodes[0].Attribute("listID")))
                 throw new InvalidDataException("Clarification code list is missing.");
+            if (reasonCodes.Length == 1 && !PeppolInvoiceResponseCodes.IsValid((string?)reasonCodes[0].Attribute("listID"), reasonCodes[0].Value))
+                throw new InvalidDataException("Clarification code is not in the pinned OpenPeppol list.");
             if (reasonCodes.Length == 1 && !string.IsNullOrWhiteSpace(reasonCodes[0].Value)) clarifications.Add(reasonCodes[0].Value);
             if (reasons.Length == 1 && !string.IsNullOrWhiteSpace(reasons[0].Value)) clarifications.Add(reasons[0].Value);
             var conditions = status.Elements(Cac + "Condition").Select(x => new InvoiceResponseCondition(Required(x, Cbc + "AttributeID"), Optional(x, Cbc + "Description"))).ToArray();
@@ -89,8 +92,8 @@ public sealed record PeppolInvoiceResponse(string ResponseId, DateOnly IssueDate
         {
             IssueTime = Optional(root, Cbc + "IssueTime"), Note = Optional(root, Cbc + "Note"), Sender = Party("SenderParty"), Receiver = Party("ReceiverParty"),
             EffectiveDate = OptionalDate(response, Cbc + "EffectiveDate"), InvoiceIssueDate = OptionalDate(reference, Cbc + "IssueDate"),
-            DocumentTypeCode = Optional(reference, Cbc + "DocumentTypeCode"), StatusDetails = details.AsReadOnly(),
-            IssuerParty = Related("IssuerParty"), RecipientParty = Related("RecipientParty")
+            DocumentTypeCode = Required(reference, Cbc + "DocumentTypeCode"), StatusDetails = details.AsReadOnly(),
+            IssuerParty = Related("IssuerParty"), RecipientParty = Related("RecipientParty"), ProfileId = Required(root, Cbc + "ProfileID")
         };
     }
 

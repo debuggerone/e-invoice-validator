@@ -14,14 +14,23 @@ public sealed record OutboxAttempt(string MessageId, As4DurableDeliveryState.Sta
 public sealed class OutboxWorker
 {
     private readonly PersistentOutbox _outbox;
-    private readonly Client _client;
-    private readonly IReceiptTrustPolicy _receiptTrust;
+    private readonly Client? _client;
+    private readonly IReceiptTrustPolicy? _receiptTrust;
+    private readonly PeppolAs4Client? _as4Client;
 
     public OutboxWorker(PersistentOutbox outbox, Client client, IReceiptTrustPolicy receiptTrust)
     {
         _outbox = outbox ?? throw new ArgumentNullException(nameof(outbox));
         _client = client ?? throw new ArgumentNullException(nameof(client));
         _receiptTrust = receiptTrust ?? throw new ArgumentNullException(nameof(receiptTrust));
+    }
+
+    /// <summary>Processes the client's own queue with its pinned profile and receipt validation.</summary>
+    public OutboxWorker(PersistentOutbox outbox, PeppolAs4Client client)
+    {
+        _outbox = outbox ?? throw new ArgumentNullException(nameof(outbox));
+        _as4Client = client ?? throw new ArgumentNullException(nameof(client));
+        if (!client.UsesOutbox(outbox)) throw new ArgumentException("Client and worker must use the same outbox instance.", nameof(client));
     }
 
     /// <summary>
@@ -43,7 +52,10 @@ public sealed class OutboxWorker
                 // A crash before state reservation can leave a published payload.
                 var reserved = item.State ?? await _outbox.EnqueueAsync(item.Message, ct).ConfigureAwait(false);
                 if (reserved.State != As4DurableDeliveryState.Status.Reserved) continue;
-                await _outbox.SendReservedAsync(item.Message.Id, _client, _receiptTrust, ct).ConfigureAwait(false);
+                if (_as4Client is not null)
+                    await _as4Client.SendAsync(item.Message.Id, ct).ConfigureAwait(false);
+                else
+                    await _outbox.SendReservedAsync(item.Message.Id, _client!, _receiptTrust!, ct).ConfigureAwait(false);
                 attempts.Add(new OutboxAttempt(item.Message.Id, _outbox.States.Read(item.Message.Id)?.State, null));
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }

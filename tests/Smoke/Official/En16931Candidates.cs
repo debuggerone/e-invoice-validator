@@ -38,7 +38,9 @@ internal static class En16931Candidates
     Console.WriteLine($"{(matched is null ? "UNASSESSED" : matched.Value ? "PASS" : "FAIL")} {folder}/{file}: valid={actual.IsValid} complete={actual.Complete}");
     foreach(var issue in actual.Issues) Console.WriteLine($"  {issue.Stage}: {issue.Severity}: {issue.Rule} {issue.Message}");
    }
-   var adaptedRoot=Path.Combine("tests","Conformance","generated",folder,"vefa-adapted");
+   foreach(var corpus in new[]{"vefa-adapted","rule-direct"})
+   {
+   var adaptedRoot=Path.Combine("tests","Conformance","generated",folder,corpus);
    var adaptedManifest=Path.Combine(adaptedRoot,"manifest.json");
    if(!File.Exists(adaptedManifest)) throw new InvalidDataException("Missing VEFA adapted manifest: "+folder);
    using var adapted=JsonDocument.Parse(File.ReadAllText(adaptedManifest));
@@ -62,9 +64,10 @@ internal static class En16931Candidates
     bool found=actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule);
     bool matched=!executionFailed && (outcome=="success" ? !found : actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule && i.Severity==expectedSeverity));
     if(!matched) mismatches++;
-    output.Add(new { profile=folder, fixture="vefa-adapted/"+file, sha256=hash, expectedRule, expectedRuleOutcome=outcome, expectedSeverity, actualValid=actual.IsValid, actualComplete=actual.Complete, matched, issues=actual.Issues });
-    Console.WriteLine($"{(matched ? "PASS" : "FAIL")} {folder}/vefa-adapted/{file}: rule={expectedRule} outcome={outcome} complete={actual.Complete}");
+    output.Add(new { profile=folder, fixture=corpus+"/"+file, sha256=hash, expectedRule, expectedRuleOutcome=outcome, expectedSeverity, actualValid=actual.IsValid, actualComplete=actual.Complete, matched, issues=actual.Issues });
+    Console.WriteLine($"{(matched ? "PASS" : "FAIL")} {folder}/{corpus}/{file}: rule={expectedRule} outcome={outcome} complete={actual.Complete}");
     foreach(var issue in actual.Issues) Console.WriteLine($"  {issue.Stage}: {issue.Severity}: {issue.Rule} {issue.Message}");
+   }
    }
   }
   var report=Environment.GetEnvironmentVariable("EN16931_CANDIDATE_REPORT");

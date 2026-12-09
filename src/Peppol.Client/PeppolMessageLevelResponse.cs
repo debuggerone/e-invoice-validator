@@ -96,8 +96,7 @@ public sealed record PeppolMessageLevelResponse(string ResponseId, DateOnly Issu
         RequiredValue(value.ResponseId); RequiredValue(value.OriginalEnvelopeId);
         ArgumentNullException.ThrowIfNull(value.Sender); ArgumentNullException.ThrowIfNull(value.Receiver);
         RequiredValue(value.Sender.Scheme); RequiredValue(value.Sender.EndpointId); RequiredValue(value.Receiver.Scheme); RequiredValue(value.Receiver.EndpointId);
-        if (value.IssueDate == default || value.StatusCode is not ("AB" or "AP" or "RE") ||
-            value.StatusCode == "RE" && string.IsNullOrWhiteSpace(value.Description))
+        if (value.IssueDate == default || value.StatusCode is not ("AB" or "AP" or "RE"))
             throw new ArgumentException("Invalid message response status, date or description.");
         if (value.Description is not null) RequiredValue(value.Description);
         if (value.IssueTime is not null) { RequiredValue(value.IssueTime); try { _ = XmlConvert.ToDateTime(value.IssueTime, XmlDateTimeSerializationMode.RoundtripKind); } catch (FormatException) { throw new ArgumentException("Invalid response time."); } }

@@ -16,13 +16,15 @@ public sealed class ConfiguredPeppolStatisticsClassifier : IPeppolStatisticsClas
     private readonly Dictionary<string, StatisticsParticipant> _participants;
     private readonly string _localProviderId;
     private readonly Func<DateTimeOffset> _clock;
+    private readonly OpenPeppolCodeLists _lists;
 
-    public ConfiguredPeppolStatisticsClassifier(string localProviderId, IEnumerable<StatisticsParticipant> participants,
+    public ConfiguredPeppolStatisticsClassifier(string localProviderId, IEnumerable<StatisticsParticipant> participants, OpenPeppolCodeLists lists,
         Func<DateTimeOffset>? clock = null)
     {
         if (string.IsNullOrWhiteSpace(localProviderId) || localProviderId.Any(char.IsControl)) throw new ArgumentException("Invalid local provider identity.", nameof(localProviderId));
         ArgumentNullException.ThrowIfNull(participants);
         _localProviderId = localProviderId;
+        _lists = lists ?? throw new ArgumentNullException(nameof(lists));
         _clock = clock ?? (() => DateTimeOffset.UtcNow);
         _participants = new Dictionary<string, StatisticsParticipant>(StringComparer.OrdinalIgnoreCase);
         foreach (var entry in participants)
@@ -31,7 +33,7 @@ public sealed class ConfiguredPeppolStatisticsClassifier : IPeppolStatisticsClas
             var participant = new Participant(entry.Scheme, entry.Identifier);
             var key = PeppolIdentifiers.ParticipantId(participant);
             if (string.IsNullOrWhiteSpace(entry.ProviderId) || entry.ProviderId.Any(char.IsControl) ||
-                !PeppolReportingCountries.EndUser(entry.Country) || !PeppolReportingCountries.Transaction(entry.Country) ||
+                !PeppolReportingCountries.Transaction(entry.Country) ||
                 entry.EndUserKey is not null && (string.IsNullOrWhiteSpace(entry.EndUserKey) || entry.EndUserKey.Any(char.IsControl)))
                 throw new ArgumentException("Invalid reporting participant mapping.", nameof(participants));
             if (!_participants.TryAdd(key, entry)) throw new ArgumentException("Duplicate participant mapping.", nameof(participants));
@@ -39,14 +41,14 @@ public sealed class ConfiguredPeppolStatisticsClassifier : IPeppolStatisticsClas
         if (_participants.Count == 0) throw new ArgumentException("At least one participant mapping is required.", nameof(participants));
     }
 
-    public static ConfiguredPeppolStatisticsClassifier Load(string path, string localProviderId)
+    public static ConfiguredPeppolStatisticsClassifier Load(string path, string localProviderId, string codeListDirectory)
     {
         var file = new FileInfo(path);
         if (file.Length is <= 0 or > 4_000_000) throw new InvalidDataException("Invalid statistics directory size.");
         using var stream = file.OpenRead();
         var entries = JsonSerializer.Deserialize<StatisticsParticipant[]>(stream)
             ?? throw new InvalidDataException("Invalid statistics directory.");
-        return new ConfiguredPeppolStatisticsClassifier(localProviderId, entries);
+        return new ConfiguredPeppolStatisticsClassifier(localProviderId, entries, OpenPeppolCodeLists.Load(codeListDirectory));
     }
 
     public Task<StatisticsClassification> ClassifyAsync(Message message, PeppolTransactionDirection direction, CancellationToken cancellationToken)
@@ -58,12 +60,16 @@ public sealed class ConfiguredPeppolStatisticsClassifier : IPeppolStatisticsClas
         var receiver = Find(message.Receiver);
         var local = direction == PeppolTransactionDirection.Outgoing ? sender : receiver;
         var remote = direction == PeppolTransactionDirection.Outgoing ? receiver : sender;
-        if (!string.Equals(local.ProviderId, _localProviderId, StringComparison.Ordinal) || string.IsNullOrWhiteSpace(local.EndUserKey))
+        if (!string.Equals(local.ProviderId, _localProviderId, StringComparison.Ordinal) || string.IsNullOrWhiteSpace(local.EndUserKey) ||
+            !PeppolReportingCountries.EndUser(local.Country))
             throw new InvalidDataException("Local participant is not mapped to this provider and a stable end user.");
         var now = _clock();
         if (now == default) throw new InvalidOperationException("Invalid statistics clock.");
         var date = DateOnly.FromDateTime(now.UtcDateTime);
         var capability = message.Capability ?? throw new ArgumentException("Missing capability.", nameof(message));
+        _lists.Participants.Validate(message.Sender);
+        _lists.Participants.Validate(message.Receiver);
+        _lists.Capabilities.Validate(capability);
         _ = PeppolIdentifiers.DocumentTypeId(capability);
         _ = PeppolIdentifiers.ProcessId(capability);
         var transaction = new AcknowledgedPeppolTransaction(message.Id, date, direction, remote.ProviderId,

@@ -199,6 +199,15 @@ public sealed class PeppolStatisticsJournal
         if (!File.Exists(IntentPath(direction, messageId))) throw new InvalidOperationException("Statistics intent does not exist.");
         if (File.Exists(PathFor(direction, messageId))) throw new InvalidOperationException("Acknowledged statistics cannot be voided.");
         var path = VoidPath(direction, messageId);
+        if (File.Exists(path))
+        {
+            using var priorStream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            if (priorStream.Length > 16384) throw new InvalidDataException("Invalid statistics reconciliation.");
+            var prior = JsonSerializer.Deserialize<Reconciliation>(priorStream);
+            if (prior is null || prior.MessageId != messageId || prior.Direction != direction || prior.Reason != reason || prior.At == default)
+                throw new InvalidDataException("Conflicting statistics reconciliation.");
+            return;
+        }
         var bytes = JsonSerializer.SerializeToUtf8Bytes(new Reconciliation(messageId, direction, reason, DateTimeOffset.UtcNow));
         var temp = Path.Combine(_voids, "." + Guid.NewGuid().ToString("N") + ".tmp");
         try

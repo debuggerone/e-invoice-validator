@@ -1,0 +1,66 @@
+name: Peppol response rule assets
+on:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+env:
+  TMPDIR: ${{ github.workspace }}/var/ci/tmp
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Fetch pinned sources and compiler
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/var/ci/tmp"
+          git init "$GITHUB_WORKSPACE/var/ci/poacc"
+          git -C "$GITHUB_WORKSPACE/var/ci/poacc" remote add origin https://github.com/OpenPEPPOL/poacc-upgrade-3.git
+          git -C "$GITHUB_WORKSPACE/var/ci/poacc" fetch --depth=1 origin 08e0408427c858f7bebc372ea92f34252f799ce9
+          git -C "$GITHUB_WORKSPACE/var/ci/poacc" checkout --detach FETCH_HEAD
+          git init "$GITHUB_WORKSPACE/var/ci/schematron"
+          git -C "$GITHUB_WORKSPACE/var/ci/schematron" remote add origin https://github.com/Schematron/schematron.git
+          git -C "$GITHUB_WORKSPACE/var/ci/schematron" fetch --depth=1 origin 77dcd36c53d12ed786c144ece3b2af7694abdc56
+          git -C "$GITHUB_WORKSPACE/var/ci/schematron" checkout --detach FETCH_HEAD
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize 5754909 --output "$GITHUB_WORKSPACE/var/ci/Saxon-HE-10.9.jar" https://repo.maven.apache.org/maven2/net/sf/saxon/Saxon-HE/10.9/Saxon-HE-10.9.jar
+      - name: Generate and compile response rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/generate-peppol-response-schemas.sh "$GITHUB_WORKSPACE/var/ci/poacc"
+          bash scripts/compile-peppol-responses.sh "$GITHUB_WORKSPACE/var/ci/poacc" "$GITHUB_WORKSPACE/var/ci/schematron" "$GITHUB_WORKSPACE/var/ci/Saxon-HE-10.9.jar" "$GITHUB_WORKSPACE/var/ci/response-rules"
+      - name: Fetch verified UBL schemas and package rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/fetch-rule-packages.py
+          python3 scripts/extract-rule-packages.py
+          python3 scripts/prepare-peppol-response-package.py "$GITHUB_WORKSPACE/var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31/resources/ubl/2.1/xsd" "$GITHUB_WORKSPACE/var/ci/response-rules" "$GITHUB_WORKSPACE/var/ci/response-portable"
+      - name: Compile pinned reporting rules
+        run: python3 scripts/prepare-peppol-report-package.py "$GITHUB_WORKSPACE/var/ci/schematron" "$GITHUB_WORKSPACE/var/ci/Saxon-HE-10.9.jar" "$GITHUB_WORKSPACE/var/ci/report-portable"
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Validate generated monthly reports against pinned rules
+        env:
+          PEPPOL_REPORT_RULE_PACKAGE: ${{ github.workspace }}/var/ci/report-portable
+          NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
+          DOTNET_CLI_HOME: ${{ github.workspace }}/var/ci/dotnet-home
+        run: dotnet test tests/Peppol.Client.Tests --filter FullyQualifiedName~ReportingRulePackageTests
+      - name: Retain package fingerprint metadata
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/var/ci/package-metadata"
+          cp "$GITHUB_WORKSPACE/var/ci/response-portable/response-rules.json" "$GITHUB_WORKSPACE/var/ci/package-metadata/response-rules.json"
+          cp "$GITHUB_WORKSPACE/var/ci/report-portable/report-rules.json" "$GITHUB_WORKSPACE/var/ci/package-metadata/report-rules.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: peppol-rule-fingerprints
+          path: var/ci/package-metadata
+          if-no-files-found: error
