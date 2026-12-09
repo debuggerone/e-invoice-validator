@@ -1,0 +1,51 @@
+using System;
+using System.Net;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
+using Peppol.Client;
+using Xunit;
+
+namespace Peppol.Client.Tests;
+
+public sealed class As4HttpSenderTests
+{
+    private sealed class CaptureHandler : HttpMessageHandler
+    {
+        public HttpMethod? Method { get; private set; }
+        public Uri? Endpoint { get; private set; }
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            Method = request.Method;
+            Endpoint = request.RequestUri;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Accepted));
+        }
+    }
+
+    [Fact]
+    public async Task PostsMimeContentToHttpsEndpoint()
+    {
+        var handler = new CaptureHandler();
+        using var client = As4HttpSender.CreateClient(handler);
+        using var message = new ByteArrayContent(new byte[] { 1 });
+        using var response = await As4HttpSender.SendAsync(client,
+            new Uri("https://access-point.example.org/as4"), message);
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        Assert.Equal(HttpMethod.Post, handler.Method);
+        Assert.Equal("https", handler.Endpoint!.Scheme);
+    }
+
+    [Theory]
+    [InlineData("http://access-point.example.org/as4")]
+    [InlineData("https://user:pass@access-point.example.org/as4")]
+    [InlineData("https://access-point.example.org/as4#fragment")]
+    [InlineData("https://access-point.example.org//as4")]
+    public async Task RejectsUnsafeEndpoint(string url)
+    {
+        using var client = As4HttpSender.CreateClient(new CaptureHandler());
+        using var message = new ByteArrayContent(new byte[] { 1 });
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            As4HttpSender.SendAsync(client, new Uri(url), message));
+    }
+}
