@@ -3,7 +3,7 @@
   "cases": [
     {
       "path": "FX-SCH-A-000027-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000027",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -23,7 +23,7 @@
     },
     {
       "path": "FX-SCH-A-000028-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000028",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -43,7 +43,7 @@
     },
     {
       "path": "FX-SCH-A-000415-success.xml",
-      "sha256": "d5254ad2af6db8f043ab242ea72ed4be0070f3f007a5a4f5c78c88c22238e15f",
+      "sha256": "01e72cdf3f604eb4bc63747240aaf1c575f7c090ea16908211be1cefa41eed67",
       "expectedRule": "FX-SCH-A-000415",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -63,7 +63,7 @@
     },
     {
       "path": "FX-SCH-A-000019-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000019",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -83,7 +83,7 @@
     },
     {
       "path": "FX-SCH-A-000020-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000020",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -103,7 +103,7 @@
     },
     {
       "path": "FX-SCH-A-000160-success.xml",
-      "sha256": "5c932e368f03f927620c2e6c1c2b73abe1ac649f5df9f36836387d8a020f4cc8",
+      "sha256": "e610359ccdc511eac053a26558a10bd114fda988c042516db9c5e7ea4f3cc332",
       "expectedRule": "FX-SCH-A-000160",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -123,7 +123,7 @@
     },
     {
       "path": "FX-SCH-A-000161-success.xml",
-      "sha256": "ac51203325ca143bcc67467f2a7199cd043e9032fd6d99add4e83faedbad3c5f",
+      "sha256": "1fc3e204e90e927715e1f868142edaa375388c6dfa00b567e4a89ecb98b72da6",
       "expectedRule": "FX-SCH-A-000161",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -143,7 +143,7 @@
     },
     {
       "path": "FX-SCH-A-000021-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000021",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -163,7 +163,7 @@
     },
     {
       "path": "FX-SCH-A-000024-success.xml",
-      "sha256": "bc8d953f47d7657fde2568f946b51a5c004d9f735d3d62717e22433b6ac3b61d",
+      "sha256": "561ae2d30e1db4208820805fdb257bd4b4ce3c9a5e5a114a5cee134c5cee7ec5",
       "expectedRule": "FX-SCH-A-000024",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -177,13 +177,13 @@
       "expectedRule": "FX-SCH-A-000024",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
-      "expectedStage": "xsd",
+      "expectedStage": "profile",
       "sourceRuleSha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
       "verified": false
     },
     {
       "path": "FX-SCH-A-000025-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000025",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -197,13 +197,13 @@
       "expectedRule": "FX-SCH-A-000025",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
-      "expectedStage": "xsd",
+      "expectedStage": "profile",
       "sourceRuleSha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
       "verified": false
     },
     {
       "path": "FX-SCH-A-000406-success.xml",
-      "sha256": "bc8d953f47d7657fde2568f946b51a5c004d9f735d3d62717e22433b6ac3b61d",
+      "sha256": "561ae2d30e1db4208820805fdb257bd4b4ce3c9a5e5a114a5cee134c5cee7ec5",
       "expectedRule": "FX-SCH-A-000406",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -217,13 +217,13 @@
       "expectedRule": "FX-SCH-A-000406",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
-      "expectedStage": "xsd",
+      "expectedStage": "profile",
       "sourceRuleSha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
       "verified": false
     },
     {
       "path": "FX-SCH-A-000407-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000407",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -243,7 +243,7 @@
     },
     {
       "path": "FX-SCH-A-000265-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000265",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -263,7 +263,7 @@
     },
     {
       "path": "FX-SCH-A-000029-success.xml",
-      "sha256": "c2d978742d3f0fe350c586022743cccda17a0c115c3d35f4a9d61d026cb72dcf",
+      "sha256": "96150bfcc80219ec1cb618b3f15f8caa35475b79a9c4a8fbfca0024dd34bd9fa",
       "expectedRule": "FX-SCH-A-000029",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -283,7 +283,7 @@
     },
     {
       "path": "FX-SCH-A-000163-success.xml",
-      "sha256": "bf27040fdcb2fb34cd2d9d0fd94afaf0de123253f3bcd172e63bbc0e5a4fefca",
+      "sha256": "7b710990f064a92518752e03faf4471b23631e1fde9eb04662eb2a1a7a585187",
       "expectedRule": "FX-SCH-A-000163",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -303,7 +303,7 @@
     },
     {
       "path": "FX-SCH-A-000164-success.xml",
-      "sha256": "d73ae46a5573818c5258a3c9cc16a6937a803474d10795b5539051180c9436f4",
+      "sha256": "fd4696635052ce07532a1098a439bf3c51a50459490ef775fccdbc51308fbe41",
       "expectedRule": "FX-SCH-A-000164",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -323,7 +323,7 @@
     },
     {
       "path": "FX-SCH-A-000030-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000030",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -343,7 +343,7 @@
     },
     {
       "path": "FX-SCH-A-000419-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000419",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -363,7 +363,7 @@
     },
     {
       "path": "FX-SCH-A-000165-success.xml",
-      "sha256": "0cbd11210eb2b83e5216ef496df6453f760dd1df017a5ad28ea028dff3b771c3",
+      "sha256": "69c6afedf2ad8037b64cb445d79414f87e674594e8823e500debce056edd0a74",
       "expectedRule": "FX-SCH-A-000165",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -383,7 +383,7 @@
     },
     {
       "path": "FX-SCH-A-000166-success.xml",
-      "sha256": "b5c90d3e70d9267407e275c0d899877265f4d510d332c530b2fd5cd67123e115",
+      "sha256": "e4bf3a48e04c8050664820f0ecf0aad31de1d8b9be4ca31032676f10492d0f02",
       "expectedRule": "FX-SCH-A-000166",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -403,7 +403,7 @@
     },
     {
       "path": "FX-SCH-A-000420-success.xml",
-      "sha256": "074202a93086c64085db585042b4a96201f8d1b0c355ba119df06f82c0fb3d96",
+      "sha256": "3b26636c7d2e7039e8af18310814fed71a8b30e8bc4438467d6a4545d3efce63",
       "expectedRule": "FX-SCH-A-000420",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -423,7 +423,7 @@
     },
     {
       "path": "FX-SCH-A-000422-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000422",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -443,7 +443,7 @@
     },
     {
       "path": "FX-SCH-A-000167-success.xml",
-      "sha256": "082f2a6f96a70e73bcd86a2087410bc13514bdd69798e5f8b4a4ae9a77d91bb7",
+      "sha256": "5ef7624f400e3b4987011e8be411b4b45018991e1387f3fcee67576160f96b22",
       "expectedRule": "FX-SCH-A-000167",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -463,7 +463,7 @@
     },
     {
       "path": "FX-SCH-A-000425-success.xml",
-      "sha256": "b5c90d3e70d9267407e275c0d899877265f4d510d332c530b2fd5cd67123e115",
+      "sha256": "e4bf3a48e04c8050664820f0ecf0aad31de1d8b9be4ca31032676f10492d0f02",
       "expectedRule": "FX-SCH-A-000425",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -483,7 +483,7 @@
     },
     {
       "path": "FX-SCH-A-000426-success.xml",
-      "sha256": "8cc1862019c3033895fdedd891e5a26c507d85e616b255644201b34554b1413c",
+      "sha256": "4d99df80333c55db910233a3260ee5dbe59b9e3007d85f08f0e150d0366893a7",
       "expectedRule": "FX-SCH-A-000426",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -503,7 +503,7 @@
     },
     {
       "path": "FX-SCH-A-000168-success.xml",
-      "sha256": "0cbd11210eb2b83e5216ef496df6453f760dd1df017a5ad28ea028dff3b771c3",
+      "sha256": "69c6afedf2ad8037b64cb445d79414f87e674594e8823e500debce056edd0a74",
       "expectedRule": "FX-SCH-A-000168",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -523,7 +523,7 @@
     },
     {
       "path": "FX-SCH-A-000428-success.xml",
-      "sha256": "2da1862ca37ad3561af9aeb4bf7c6c367b0e920d39e24c4a2e17621dd1074aa2",
+      "sha256": "ebde119e89614480007c5eabd6bbd5ef07fca707b6b21d68891a6d4f26f170fa",
       "expectedRule": "FX-SCH-A-000428",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -543,7 +543,7 @@
     },
     {
       "path": "FX-SCH-A-000430-success.xml",
-      "sha256": "42afee23813effde8b9d27b199ab9f3994cee4a03951044ce768fa9eaf86cbf9",
+      "sha256": "c986a5f7dafe9cf34747ea254b907d5004195d9f873e55508021cf5a58cfb085",
       "expectedRule": "FX-SCH-A-000430",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -563,7 +563,7 @@
     },
     {
       "path": "FX-SCH-A-000431-success.xml",
-      "sha256": "aa1ea3627d2f74feea580f7d6ed8fe267c7e6b749a88613eda14b251e68e2855",
+      "sha256": "9bb576e3585b17e2eecaa1b07048bfc20884d632295d21c9c49e2b95212468c8",
       "expectedRule": "FX-SCH-A-000431",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -583,7 +583,7 @@
     },
     {
       "path": "FX-SCH-A-000432-success.xml",
-      "sha256": "b168beb4937c5c8ab6f32dad8d38b99f65cfa43bbb83dfed93256607c6741509",
+      "sha256": "b79e85afcece30a584af66c40eac0ed9f38dcb2962f0a72b918d413c66a84f8a",
       "expectedRule": "FX-SCH-A-000432",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -603,7 +603,7 @@
     },
     {
       "path": "FX-SCH-A-000169-success.xml",
-      "sha256": "5485cc36ff3886c0742ba943acfb51cfc890eca8d0026914d9cd326d4a6e2de5",
+      "sha256": "6b7a7d3892b92e96ec4187453758b9f97aa26a21c4a7f32d469e19ce21b70623",
       "expectedRule": "FX-SCH-A-000169",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -623,7 +623,7 @@
     },
     {
       "path": "FX-SCH-A-000433-success.xml",
-      "sha256": "b168beb4937c5c8ab6f32dad8d38b99f65cfa43bbb83dfed93256607c6741509",
+      "sha256": "b79e85afcece30a584af66c40eac0ed9f38dcb2962f0a72b918d413c66a84f8a",
       "expectedRule": "FX-SCH-A-000433",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -643,7 +643,7 @@
     },
     {
       "path": "FX-SCH-A-000434-success.xml",
-      "sha256": "ca681e18698fc174fda475eaf57ae40ea52fe257ce3fe77f9d5aa1df951f1537",
+      "sha256": "169d33bf95927f262c7776610db792b0ab8069ee9710acf52de37b7a3693ff7f",
       "expectedRule": "FX-SCH-A-000434",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -663,7 +663,7 @@
     },
     {
       "path": "FX-SCH-A-000436-success.xml",
-      "sha256": "5485cc36ff3886c0742ba943acfb51cfc890eca8d0026914d9cd326d4a6e2de5",
+      "sha256": "6b7a7d3892b92e96ec4187453758b9f97aa26a21c4a7f32d469e19ce21b70623",
       "expectedRule": "FX-SCH-A-000436",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -683,7 +683,7 @@
     },
     {
       "path": "FX-SCH-A-000437-success.xml",
-      "sha256": "d34499c7292a242e1195bde4a12652c14c3822bb8d501d4eaea6effb052447b4",
+      "sha256": "8ec7b64ebb3e80264339799d2f4d26e32539b7384b35fe47e72e8b8dac8880a5",
       "expectedRule": "FX-SCH-A-000437",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -703,7 +703,7 @@
     },
     {
       "path": "FX-SCH-A-000409-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000409",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -723,7 +723,7 @@
     },
     {
       "path": "FX-SCH-A-000032-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000032",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -743,7 +743,7 @@
     },
     {
       "path": "FX-SCH-A-000439-success.xml",
-      "sha256": "7d18abdfb1d441b2d1a86ac1dd20c9917568296a5c7a63ed186e1986d3fe41e9",
+      "sha256": "f7fb89747f61994de46110debf8840985af52af5d5dac8a8e9c0603f8f5bafbe",
       "expectedRule": "FX-SCH-A-000439",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -763,7 +763,7 @@
     },
     {
       "path": "FX-SCH-A-000033-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000033",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -783,7 +783,7 @@
     },
     {
       "path": "FX-SCH-A-000034-success.xml",
-      "sha256": "049ad2df51f349446aa593c756041da6b91d6f67390f861395a672c205d01d92",
+      "sha256": "0a4bc262c7015fce1ddda944475bf1e29eb11bf8a0740427bf30624fa1f9bdb2",
       "expectedRule": "FX-SCH-A-000034",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -803,7 +803,7 @@
     },
     {
       "path": "FX-SCH-A-000440-success.xml",
-      "sha256": "66e7788e0f3cfe8039cc88b475e2e6d2c44e086d6b9374a7447b35f56ffebd3c",
+      "sha256": "cba9525db109fe29271ef810b035a75c7ae60a4ff297c4ee152dd159d5534d28",
       "expectedRule": "FX-SCH-A-000440",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -823,7 +823,7 @@
     },
     {
       "path": "FX-SCH-A-000035-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000035",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -843,7 +843,7 @@
     },
     {
       "path": "FX-SCH-A-000442-success.xml",
-      "sha256": "705d1c53ea14a9ab13949568c7575c1fc3c0b7f10711e20a79a2ca41d8e00dca",
+      "sha256": "4ffbfdccec6eb05b0a0f0c63e13a35b16d2570bec14e9286691aa11c4561c17f",
       "expectedRule": "FX-SCH-A-000442",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -863,7 +863,7 @@
     },
     {
       "path": "FX-SCH-A-000411-success.xml",
-      "sha256": "049ad2df51f349446aa593c756041da6b91d6f67390f861395a672c205d01d92",
+      "sha256": "0a4bc262c7015fce1ddda944475bf1e29eb11bf8a0740427bf30624fa1f9bdb2",
       "expectedRule": "FX-SCH-A-000411",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -883,7 +883,7 @@
     },
     {
       "path": "FX-SCH-A-000037-success.xml",
-      "sha256": "049ad2df51f349446aa593c756041da6b91d6f67390f861395a672c205d01d92",
+      "sha256": "0a4bc262c7015fce1ddda944475bf1e29eb11bf8a0740427bf30624fa1f9bdb2",
       "expectedRule": "FX-SCH-A-000037",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -903,7 +903,7 @@
     },
     {
       "path": "FX-SCH-A-000412-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000412",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -923,7 +923,7 @@
     },
     {
       "path": "FX-SCH-A-000413-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000413",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -943,7 +943,7 @@
     },
     {
       "path": "FX-SCH-A-000445-success.xml",
-      "sha256": "7d18abdfb1d441b2d1a86ac1dd20c9917568296a5c7a63ed186e1986d3fe41e9",
+      "sha256": "f7fb89747f61994de46110debf8840985af52af5d5dac8a8e9c0603f8f5bafbe",
       "expectedRule": "FX-SCH-A-000445",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -963,7 +963,7 @@
     },
     {
       "path": "FX-SCH-A-000446-success.xml",
-      "sha256": "6a8d84b123d784766e4dc34aec98c000d297cf35256aaa901dfc1fe8f959a8e8",
+      "sha256": "bddff69c5ffee2531d1f5c417332ad8924f7686be2152b5da51f4220893522c8",
       "expectedRule": "FX-SCH-A-000446",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1143,7 +1143,7 @@
     },
     {
       "path": "FX-SCH-A-000172-success.xml",
-      "sha256": "0240fa2f9ebf0868e52525e1fdcf1212c92c6d2cd32022c9b71af059bc557414",
+      "sha256": "a49b9660f8f83c271d427a751ccba13563bae04e383f0f6f164cc0440fb31ff4",
       "expectedRule": "FX-SCH-A-000172",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1163,7 +1163,7 @@
     },
     {
       "path": "FX-SCH-A-000038-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000038",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1183,7 +1183,7 @@
     },
     {
       "path": "FX-SCH-A-000173-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000173",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1203,7 +1203,7 @@
     },
     {
       "path": "FX-SCH-A-000174-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000174",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1223,7 +1223,7 @@
     },
     {
       "path": "FX-SCH-A-000039-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000039",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1243,7 +1243,7 @@
     },
     {
       "path": "FX-SCH-A-000175-success.xml",
-      "sha256": "2ad9710e1031634c7833dfd9c9f618eff86de2d25ebb00cc840236f664cd0851",
+      "sha256": "e2d718ce2b3486b97380c9e8ca56092f9f3e9abfc751faaf9a91f1c817f729a8",
       "expectedRule": "FX-SCH-A-000175",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1263,7 +1263,7 @@
     },
     {
       "path": "FX-SCH-A-000176-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000176",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1283,7 +1283,7 @@
     },
     {
       "path": "FX-SCH-A-000458-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000458",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1303,7 +1303,7 @@
     },
     {
       "path": "FX-SCH-A-000177-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000177",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1323,7 +1323,7 @@
     },
     {
       "path": "FX-SCH-A-000178-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000178",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1343,7 +1343,7 @@
     },
     {
       "path": "FX-SCH-A-000460-success.xml",
-      "sha256": "00cb13ec45aad9e857a1c0ca201849a18a6093fb2238b3251d1130e3009b60d0",
+      "sha256": "2dba7db53c1de549aba8c43e6346db6710a9137fcef7e70766c90bf059602560",
       "expectedRule": "FX-SCH-A-000460",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1363,7 +1363,7 @@
     },
     {
       "path": "FX-SCH-A-000462-success.xml",
-      "sha256": "d748e5135996e21b3b9e54e77dc30f54f9a639452e05c9acc372ff3966ae8ce0",
+      "sha256": "d20f39c35fb7d7752a607e1053ed05773a5897d72b366455c362713cd7d79bb5",
       "expectedRule": "FX-SCH-A-000462",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1383,7 +1383,7 @@
     },
     {
       "path": "FX-SCH-A-000465-success.xml",
-      "sha256": "a970230fa274fad40fb0e042e9e9dfbb53bb529cdc0b57f9081cac3f687098f7",
+      "sha256": "54864154ab94d80e2029c419108223ca3583b286d30a341324d682cd583f9399",
       "expectedRule": "FX-SCH-A-000465",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1403,7 +1403,7 @@
     },
     {
       "path": "FX-SCH-A-000467-success.xml",
-      "sha256": "ad63d9f024d138507a02816f259580acbe3398909522182051cbff25133aed5c",
+      "sha256": "cb11e509980dc5913b22dd9c1af2ff10ea18f705c935e48dfb8a18d295a9790e",
       "expectedRule": "FX-SCH-A-000467",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1423,7 +1423,7 @@
     },
     {
       "path": "FX-SCH-A-000468-success.xml",
-      "sha256": "caa0305d9e6fb62c5ff5f4cec64b147a2babac96daa17a42e67da10bc950635a",
+      "sha256": "89d16181e7a5b307a9e256abb98da4942437801f9633803aced515f02cca5ccf",
       "expectedRule": "FX-SCH-A-000468",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1443,7 +1443,7 @@
     },
     {
       "path": "FX-SCH-A-000469-success.xml",
-      "sha256": "e04f25358a20b89675d1b9028188bcc5c4db997ac849f41e369539056f258a74",
+      "sha256": "17ae036901060bdff3f3977037936b2c3c7ad51b9d562df9c9c3585412643a48",
       "expectedRule": "FX-SCH-A-000469",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1463,7 +1463,7 @@
     },
     {
       "path": "FX-SCH-A-000470-success.xml",
-      "sha256": "17765c58f9e114528b25724ca25e2abc069772286f6166ffe483acd6e6529933",
+      "sha256": "2315727b602bca4122df763a6d079503f72b8e7b60f64ef075f36afe2d20f2b5",
       "expectedRule": "FX-SCH-A-000470",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1483,7 +1483,7 @@
     },
     {
       "path": "FX-SCH-A-000183-success.xml",
-      "sha256": "00cc2f1f85f73aeaec3576110ca697092c74f880c6aa4de3ca5c1d73c2987f10",
+      "sha256": "2bbbed847e1fcb217d632f0c31be08116055b61fc2c7166e0e22a20f96e01705",
       "expectedRule": "FX-SCH-A-000183",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1503,7 +1503,7 @@
     },
     {
       "path": "FX-SCH-A-000184-success.xml",
-      "sha256": "00cc2f1f85f73aeaec3576110ca697092c74f880c6aa4de3ca5c1d73c2987f10",
+      "sha256": "2bbbed847e1fcb217d632f0c31be08116055b61fc2c7166e0e22a20f96e01705",
       "expectedRule": "FX-SCH-A-000184",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1523,7 +1523,7 @@
     },
     {
       "path": "FX-SCH-A-000185-success.xml",
-      "sha256": "b86e6a8c4f761ef2808351c5ead5442639f956f9d4b6240b8c7be1cd1e721c58",
+      "sha256": "cc955d66b0915db10cb95ce51db0bf6b8cb4d7e97ba9775127648454cfb727a1",
       "expectedRule": "FX-SCH-A-000185",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1543,7 +1543,7 @@
     },
     {
       "path": "FX-SCH-A-000473-success.xml",
-      "sha256": "b86e6a8c4f761ef2808351c5ead5442639f956f9d4b6240b8c7be1cd1e721c58",
+      "sha256": "cc955d66b0915db10cb95ce51db0bf6b8cb4d7e97ba9775127648454cfb727a1",
       "expectedRule": "FX-SCH-A-000473",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1563,7 +1563,7 @@
     },
     {
       "path": "FX-SCH-A-000474-success.xml",
-      "sha256": "b86e6a8c4f761ef2808351c5ead5442639f956f9d4b6240b8c7be1cd1e721c58",
+      "sha256": "cc955d66b0915db10cb95ce51db0bf6b8cb4d7e97ba9775127648454cfb727a1",
       "expectedRule": "FX-SCH-A-000474",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1583,7 +1583,7 @@
     },
     {
       "path": "FX-SCH-A-000477-success.xml",
-      "sha256": "737c4051ed5b5055d08e1a89549514f7a8013fb3e6418c1264fb30c48b76a1f8",
+      "sha256": "f97cb1da319c5c4f3c73fd95dd91b9d19f9004a385ce80783e4b5a84e1abe8c3",
       "expectedRule": "FX-SCH-A-000477",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1603,7 +1603,7 @@
     },
     {
       "path": "FX-SCH-A-000478-success.xml",
-      "sha256": "737c4051ed5b5055d08e1a89549514f7a8013fb3e6418c1264fb30c48b76a1f8",
+      "sha256": "f97cb1da319c5c4f3c73fd95dd91b9d19f9004a385ce80783e4b5a84e1abe8c3",
       "expectedRule": "FX-SCH-A-000478",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1623,7 +1623,7 @@
     },
     {
       "path": "FX-SCH-A-000479-success.xml",
-      "sha256": "2d9b24fccfab469e8de0060da360d5dfd0f27420af71720a451c95b2eff60e65",
+      "sha256": "b674437077a91504872289875aec9e0ba942971d56d42ad1dc00cfc118bed92c",
       "expectedRule": "FX-SCH-A-000479",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1643,7 +1643,7 @@
     },
     {
       "path": "FX-SCH-A-000480-success.xml",
-      "sha256": "2d9b24fccfab469e8de0060da360d5dfd0f27420af71720a451c95b2eff60e65",
+      "sha256": "b674437077a91504872289875aec9e0ba942971d56d42ad1dc00cfc118bed92c",
       "expectedRule": "FX-SCH-A-000480",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1663,7 +1663,7 @@
     },
     {
       "path": "FX-SCH-A-000481-success.xml",
-      "sha256": "2d9b24fccfab469e8de0060da360d5dfd0f27420af71720a451c95b2eff60e65",
+      "sha256": "b674437077a91504872289875aec9e0ba942971d56d42ad1dc00cfc118bed92c",
       "expectedRule": "FX-SCH-A-000481",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1683,7 +1683,7 @@
     },
     {
       "path": "FX-SCH-A-000187-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000187",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1703,7 +1703,7 @@
     },
     {
       "path": "FX-SCH-A-000188-success.xml",
-      "sha256": "5f6447cb5f990e44feca3156bc0f2114fff73d510a071da982bd209c69d81892",
+      "sha256": "4c5da4086b69f03fff0068366e50e504b8ece75c3507b7503b88418d5c6be4f9",
       "expectedRule": "FX-SCH-A-000188",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1723,7 +1723,7 @@
     },
     {
       "path": "FX-SCH-A-000484-success.xml",
-      "sha256": "d7fd8c0bcf4b0513ed535f6739614254d8d9243123711b24225fdd5dafc5c4a4",
+      "sha256": "17de65f8a86c899320ddbb1acea416b4d723535adf59fd7f73f3e260e598f9fc",
       "expectedRule": "FX-SCH-A-000484",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1743,7 +1743,7 @@
     },
     {
       "path": "FX-SCH-A-000189-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000189",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1763,7 +1763,7 @@
     },
     {
       "path": "FX-SCH-A-000190-success.xml",
-      "sha256": "c2353cef8017750327930f112a6934f8f4037a679e656cca41886e2f354b29a6",
+      "sha256": "6f2534fca2e45faa2d1b633cda326d37f7d3374020e4589973cb3bb94b185e74",
       "expectedRule": "FX-SCH-A-000190",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1783,7 +1783,7 @@
     },
     {
       "path": "FX-SCH-A-000191-success.xml",
-      "sha256": "e06afc38a3b5857167d32a74e5c9a5fded0e9c7c769d2959cc2bd7cc3f97a0b3",
+      "sha256": "162989fb2c0f2d859f5961a5c0b268f643adb2ad5935335cca6f74895db3b2d6",
       "expectedRule": "FX-SCH-A-000191",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1803,7 +1803,7 @@
     },
     {
       "path": "FX-SCH-A-000041-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000041",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1823,7 +1823,7 @@
     },
     {
       "path": "FX-SCH-A-000042-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000042",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1843,7 +1843,7 @@
     },
     {
       "path": "FX-SCH-A-000192-success.xml",
-      "sha256": "9fd4fea30f89840ef6dff7e6a5898de93efd15e68b1333756421cb7cafa155ed",
+      "sha256": "6f34baf84cfe0d8fc9ac6b2c8c592a8570af8c21330cc9a9d94a9bc3070422b1",
       "expectedRule": "FX-SCH-A-000192",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1863,7 +1863,7 @@
     },
     {
       "path": "FX-SCH-A-000043-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000043",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1883,7 +1883,7 @@
     },
     {
       "path": "FX-SCH-A-000193-success.xml",
-      "sha256": "c7b712c7a4ce7ccfa2991b15496c6cfcb4d944cf796e2a63f9863411ed01de0b",
+      "sha256": "c87ae2bc64a7fd240dbf6ae9446730b6e165c2bd0a75d3ba43e967b2eb7b46f8",
       "expectedRule": "FX-SCH-A-000193",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1903,7 +1903,7 @@
     },
     {
       "path": "FX-SCH-A-000044-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000044",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1923,7 +1923,7 @@
     },
     {
       "path": "FX-SCH-A-000488-success.xml",
-      "sha256": "2621ea4d6f6a6a276e6c808b44a689aa58bb032b595a35bb79d002dd171511a0",
+      "sha256": "8d5af326d0044a4f03b5980f7671a7b8d712bf8c17cc8ae65aa299db148e3d6f",
       "expectedRule": "FX-SCH-A-000488",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1943,7 +1943,7 @@
     },
     {
       "path": "FX-SCH-A-000194-success.xml",
-      "sha256": "d662b837b71e20e39eb4b34ed2f093f8a6a60989d345ae018b7ff528785eacd0",
+      "sha256": "da044e010fb81488f60be12a3feebe10631d1ad2918e1d8495d704d1ec3a8eaf",
       "expectedRule": "FX-SCH-A-000194",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1963,7 +1963,7 @@
     },
     {
       "path": "FX-SCH-A-000195-success.xml",
-      "sha256": "eb9376f9a7b90e69039632fc46514255b9a8e931b0667fee41edb2be172cb748",
+      "sha256": "beed1d126714ffd3be5361f54dd9fbad695f75c208bb4e4fe2ab74ec2764d810",
       "expectedRule": "FX-SCH-A-000195",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1983,7 +1983,7 @@
     },
     {
       "path": "FX-SCH-A-000266-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000266",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2003,7 +2003,7 @@
     },
     {
       "path": "FX-SCH-A-000267-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000267",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2023,7 +2023,7 @@
     },
     {
       "path": "FX-SCH-A-000268-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000268",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2043,7 +2043,7 @@
     },
     {
       "path": "FX-SCH-A-000269-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000269",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2063,7 +2063,7 @@
     },
     {
       "path": "FX-SCH-A-000270-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000270",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2083,7 +2083,7 @@
     },
     {
       "path": "FX-SCH-A-000271-success.xml",
-      "sha256": "3384afefe07603afbecaf00fcbfc03186aa78a05082114116731b7de44679d48",
+      "sha256": "bdae39c2f2e50b2c7277f5eb9571dddabd6b2f55738d844de67d0a42d0f39e65",
       "expectedRule": "FX-SCH-A-000271",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2103,7 +2103,7 @@
     },
     {
       "path": "FX-SCH-A-000529-success.xml",
-      "sha256": "3384afefe07603afbecaf00fcbfc03186aa78a05082114116731b7de44679d48",
+      "sha256": "bdae39c2f2e50b2c7277f5eb9571dddabd6b2f55738d844de67d0a42d0f39e65",
       "expectedRule": "FX-SCH-A-000529",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2123,7 +2123,7 @@
     },
     {
       "path": "FX-SCH-A-000272-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000272",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2143,7 +2143,7 @@
     },
     {
       "path": "FX-SCH-A-000273-success.xml",
-      "sha256": "5fce4fc1db8237f94f878bd0c3529173778c452bc525ab6e15b1883b0e30675b",
+      "sha256": "98005c5d9c3389580a4e41817168329475fa76aea3a14a50dd012e322262c62d",
       "expectedRule": "FX-SCH-A-000273",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2163,7 +2163,7 @@
     },
     {
       "path": "FX-SCH-A-000274-success.xml",
-      "sha256": "07b8196109245b1120d71d5e8f5ec00556cf7c8e84ef876cd0a369d4705a9bbc",
+      "sha256": "ce88a2edfc771d8b3a0959b18153cca53c4fa156b4625a437a7d54c93dccc402",
       "expectedRule": "FX-SCH-A-000274",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2183,7 +2183,7 @@
     },
     {
       "path": "FX-SCH-A-000530-success.xml",
-      "sha256": "07b8196109245b1120d71d5e8f5ec00556cf7c8e84ef876cd0a369d4705a9bbc",
+      "sha256": "ce88a2edfc771d8b3a0959b18153cca53c4fa156b4625a437a7d54c93dccc402",
       "expectedRule": "FX-SCH-A-000530",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2203,7 +2203,7 @@
     },
     {
       "path": "FX-SCH-A-000531-success.xml",
-      "sha256": "07b8196109245b1120d71d5e8f5ec00556cf7c8e84ef876cd0a369d4705a9bbc",
+      "sha256": "ce88a2edfc771d8b3a0959b18153cca53c4fa156b4625a437a7d54c93dccc402",
       "expectedRule": "FX-SCH-A-000531",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2223,7 +2223,7 @@
     },
     {
       "path": "FX-SCH-A-000532-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000532",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2243,7 +2243,7 @@
     },
     {
       "path": "FX-SCH-A-000276-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000276",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2263,7 +2263,7 @@
     },
     {
       "path": "FX-SCH-A-000278-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000278",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2283,7 +2283,7 @@
     },
     {
       "path": "FX-SCH-A-000279-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000279",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2303,7 +2303,7 @@
     },
     {
       "path": "FX-SCH-A-000535-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000535",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2323,7 +2323,7 @@
     },
     {
       "path": "FX-SCH-A-000536-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000536",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2343,7 +2343,7 @@
     },
     {
       "path": "FX-SCH-A-000539-success.xml",
-      "sha256": "7ac045027e8f24b48de7bc447655ea4f2b90df10c13ca74c7e43f6ce1e4ed38e",
+      "sha256": "d4d9d98a45d75c3c533f6c16972b024c2ca6833e55cbc96fbc72c6d3b3aec3c4",
       "expectedRule": "FX-SCH-A-000539",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2363,7 +2363,7 @@
     },
     {
       "path": "FX-SCH-A-000541-success.xml",
-      "sha256": "a4bba3245f56630cc05754c9660c3d51679bd24c726fa1b9f8d18c0572f62e59",
+      "sha256": "708d4dcbebe627972829b25102ad764e1df93c222e41a12bf24fd1e6306bce4b",
       "expectedRule": "FX-SCH-A-000541",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2383,7 +2383,7 @@
     },
     {
       "path": "FX-SCH-A-000543-success.xml",
-      "sha256": "c427baf7af341c82efd7ca9a4976b5e59375e1d2ce7cd129680d7621fe3830d8",
+      "sha256": "c6a1db8f742b475d1b1be496a395f322dfdd2afcf6b08b5fbd5622d4c3a49e48",
       "expectedRule": "FX-SCH-A-000543",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2403,7 +2403,7 @@
     },
     {
       "path": "FX-SCH-A-000544-success.xml",
-      "sha256": "c427baf7af341c82efd7ca9a4976b5e59375e1d2ce7cd129680d7621fe3830d8",
+      "sha256": "c6a1db8f742b475d1b1be496a395f322dfdd2afcf6b08b5fbd5622d4c3a49e48",
       "expectedRule": "FX-SCH-A-000544",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2423,7 +2423,7 @@
     },
     {
       "path": "FX-SCH-A-000546-success.xml",
-      "sha256": "d5adab2eabe23a95048a08c4fdf013cef30d2494cef5bb3ca82fd11f888c4879",
+      "sha256": "38130a240176612849aa2410694eeecf08a2413d343a9530f39bfcd7d3ab90ab",
       "expectedRule": "FX-SCH-A-000546",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2443,7 +2443,7 @@
     },
     {
       "path": "FX-SCH-A-000547-success.xml",
-      "sha256": "d5adab2eabe23a95048a08c4fdf013cef30d2494cef5bb3ca82fd11f888c4879",
+      "sha256": "38130a240176612849aa2410694eeecf08a2413d343a9530f39bfcd7d3ab90ab",
       "expectedRule": "FX-SCH-A-000547",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2463,7 +2463,7 @@
     },
     {
       "path": "FX-SCH-A-000549-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000549",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2483,7 +2483,7 @@
     },
     {
       "path": "FX-SCH-A-000550-success.xml",
-      "sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "FX-SCH-A-000550",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2503,7 +2503,7 @@
     },
     {
       "path": "FX-SCH-A-000551-success.xml",
-      "sha256": "fa8cf8e3c032754fb5c59852cadf4dfc4918e4736c2753173359773bb504581c",
+      "sha256": "61d83a1c5aea978459bbde4597abd23c2cc8e9cd26beb31ed8d15fae3773d338",
       "expectedRule": "FX-SCH-A-000551",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,

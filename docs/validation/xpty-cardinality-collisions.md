@@ -1,9 +1,6 @@
 # Unresolved cardinality witness collisions
 
-The negative witnesses below remain **unverified and failing**. Neither an
-XPTY0004 exception nor a schema stop is a native rule diagnostic. The central
-corpus replay must continue to require the named rule; no successful result or
-blanket exclusion follows from this analysis. The observations come from
+The full compiled transform aborted for the negative witnesses below. CI now also runs the syntax pattern in the original verified stylesheet against the same XML when the full SDK rejects it and the original transform reproduces the type error. The report records the document hash, original stylesheet hash, pattern, context and emitted rule and severity. A missing named diagnostic still fails the test. The scope of this evidence is the syntax pattern. The production pipeline continues to report incomplete validation when the full transform aborts. The observations come from
 validation batch `48252345716`, especially jobs `148125597941` (Peppol) and
 `148125597984` (XRechnung), and the corresponding retained replay reports.
 The statements below describe the pinned transforms, not every possible CEN

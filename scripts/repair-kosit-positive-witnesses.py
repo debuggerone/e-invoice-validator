@@ -39,5 +39,9 @@ for profile in ('xrechnung-ubl-invoice','xrechnung-ubl-creditnote','xrechnung-ci
   reorder(tree)
   payload=ET.tostring(tree,encoding='utf-8',xml_declaration=True)
   if outcome=='success':payload=complete(schema,payload,'#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_' in identity)
-  tree=ET.fromstring(payload);reorder(tree);payload=ET.tostring(tree,encoding='utf-8',xml_declaration=True)+b'\n';path.write_bytes(payload);case['sha256']=hashlib.sha256(payload).hexdigest();case['qualification']='Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81).'
+  tree=ET.fromstring(payload)
+  if rid=='BR-CL-15' and syntax.startswith('ubl-'):
+   for item in tree.iter(cac+'Item'):
+    for duplicate in item.findall(cac+'OriginCountry')[1:]:item.remove(duplicate)
+  reorder(tree);payload=ET.tostring(tree,encoding='utf-8',xml_declaration=True)+b'\n';path.write_bytes(payload);case['sha256']=hashlib.sha256(payload).hexdigest();case['qualification']='Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81).'
  manifest.write_text(json.dumps(data,indent=2)+'\n')

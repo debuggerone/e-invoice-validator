@@ -146,270 +146,6 @@
       "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
     },
     {
-      "path": "BR-CO-03-active-business-success.xml",
-      "sha256": "6da36ecafa6a35d01317e0d016392d947b458f3375447d009cf65f960c633faa",
-      "expectedRule": "BR-CO-03",
-      "expectedRuleOutcome": "success",
-      "expectedSeverity": null,
-      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
-      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
-      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-03-active-business-error.xml",
-      "sha256": "f13c3b7b1b21bf738ad91a6dd289d5fed0a2671f6c33eaac356400bb39d736cd",
-      "expectedRule": "BR-CO-03",
-      "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
-      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
-      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
-      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-04-active-business-success.xml",
-      "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756",
-      "expectedRule": "BR-CO-04",
-      "expectedRuleOutcome": "success",
-      "expectedSeverity": null,
-      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
-      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
-      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-04-active-business-error.xml",
-      "sha256": "34d0a7b04caa20aa800f9435fcd408c3c99a10e473e3f12b15733db4b0266307",
-      "expectedRule": "BR-CO-04",
-      "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
-      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
-      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
-      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-09-active-business-success.xml",
-      "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756",
-      "expectedRule": "BR-CO-09",
-      "expectedRuleOutcome": "success",
-      "expectedSeverity": null,
-      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
-      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
-      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-09-active-business-error.xml",
-      "sha256": "9da614a0aa8ae04f3adc87aac850322809fb7f186517f6c94225fdb451577ee7",
-      "expectedRule": "BR-CO-09",
-      "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
-      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
-      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
-      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-18-active-business-success.xml",
-      "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756",
-      "expectedRule": "BR-CO-18",
-      "expectedRuleOutcome": "success",
-      "expectedSeverity": null,
-      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
-      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
-      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-18-active-business-error.xml",
-      "sha256": "cdd747f84d0434832da4cf8390145314c511daeda33399948af9e7def1150b46",
-      "expectedRule": "BR-CO-18",
-      "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
-      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
-      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
-      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-19-active-business-success.xml",
-      "sha256": "5ef5efe68fd7f3dea6df3c2739e53dd2d688770b537490d193f43e8eae556ba9",
-      "expectedRule": "BR-CO-19",
-      "expectedRuleOutcome": "success",
-      "expectedSeverity": null,
-      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
-      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
-      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-19-active-business-error.xml",
-      "sha256": "a9c93152391f9b9f1a292a0351b54e1fe07f6b93d7ca1db741ea19b23fced7ce",
-      "expectedRule": "BR-CO-19",
-      "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
-      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
-      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
-      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-20-active-business-success.xml",
-      "sha256": "0ac44a0fc7240107c085c77663b32c71664a42cac1f4e5339788ed33b1c9afa0",
-      "expectedRule": "BR-CO-20",
-      "expectedRuleOutcome": "success",
-      "expectedSeverity": null,
-      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
-      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
-      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-20-active-business-error.xml",
-      "sha256": "14f722e4b1a9e980b094d06b6a9d0134765f12e76bff3a3f266f707a1b204842",
-      "expectedRule": "BR-CO-20",
-      "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
-      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
-      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
-      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-21-active-business-success.xml",
-      "sha256": "fc863bc0872c1e5550a3cc808febc45b716d60b3b25f8fb6dcde247612eaf143",
-      "expectedRule": "BR-CO-21",
-      "expectedRuleOutcome": "success",
-      "expectedSeverity": null,
-      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
-      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
-      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-21-active-business-error.xml",
-      "sha256": "09080a692eff0a9d416393efc0ba01b25f7af82fd48c790ef67596976356b026",
-      "expectedRule": "BR-CO-21",
-      "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
-      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
-      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
-      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-22-active-business-success.xml",
-      "sha256": "a9b42d4db3d1b423e66bc544c01006b8de960b5c7e06f79b1135470b2ada1338",
-      "expectedRule": "BR-CO-22",
-      "expectedRuleOutcome": "success",
-      "expectedSeverity": null,
-      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
-      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
-      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-22-active-business-error.xml",
-      "sha256": "84f284886a093858628b8f3529219baba4b88609e0bc94b6225a4a7e394f302a",
-      "expectedRule": "BR-CO-22",
-      "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
-      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
-      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
-      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-23-active-business-success.xml",
-      "sha256": "e820f979d762f59454cc0e7cdb15fe59468928e795b70143f892b1be573b9393",
-      "expectedRule": "BR-CO-23",
-      "expectedRuleOutcome": "success",
-      "expectedSeverity": null,
-      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
-      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
-      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-23-active-business-error.xml",
-      "sha256": "3b5b26be0ae764fd64b79b78d8c66c4586e7d831cf9375519c60209a602ee6b3",
-      "expectedRule": "BR-CO-23",
-      "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
-      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
-      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
-      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-24-active-business-success.xml",
-      "sha256": "b07b513a66c147bc4460250939789b14126817333183df175182b8917f8ce420",
-      "expectedRule": "BR-CO-24",
-      "expectedRuleOutcome": "success",
-      "expectedSeverity": null,
-      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
-      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
-      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-24-active-business-error.xml",
-      "sha256": "4e737c80395548a02d52ed92701fe07d35e6e0f1062e363fc8809bdd9f3062e7",
-      "expectedRule": "BR-CO-24",
-      "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
-      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
-      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
-      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-26-active-business-success.xml",
-      "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756",
-      "expectedRule": "BR-CO-26",
-      "expectedRuleOutcome": "success",
-      "expectedSeverity": null,
-      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
-      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
-      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-26-active-business-error.xml",
-      "sha256": "aa9eead36768e4f2cdd39236fba429355cc330becee2c550681e7cca1a93f653",
-      "expectedRule": "BR-CO-26",
-      "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
-      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
-      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
-      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
       "path": "BR-AE-01-category-success.xml",
       "sha256": "3070d13ea1108b065c9286b5b848c24dcc6fb75c2dac4c09938b138a7b5e7311",
       "expectedRule": "BR-AE-01",
@@ -471,7 +207,7 @@
     },
     {
       "path": "BR-AE-08-category-error.xml",
-      "sha256": "287aefba0e823670f1135b1f44ee2339063aea0180f43538d10c5a9a3f2ceca6",
+      "sha256": "e49132641f99543a9a64d0a0867f6adbce77d9ec7a36c6ab8d15a99cb5b1289d",
       "expectedRule": "BR-AE-08",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -591,7 +327,7 @@
     },
     {
       "path": "BR-E-08-category-error.xml",
-      "sha256": "f456a970b4108392198df10747feb79d811d87fa02bd08aa7d7caafef97ac23d",
+      "sha256": "ea5482184a11e3dbf56c5d630a5b128b870e8113081605824b846581a518f83b",
       "expectedRule": "BR-E-08",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -711,7 +447,7 @@
     },
     {
       "path": "BR-Z-08-category-error.xml",
-      "sha256": "e35258a4d04cdd9c4238eb8aaff27df1923cb6575087a2fc28c4d36922249ca3",
+      "sha256": "1e6751866ce9ad5b67aedf692e74b3ca7de471f01723043445f642a0a0abe2e8",
       "expectedRule": "BR-Z-08",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1275,7 +1011,7 @@
     },
     {
       "path": "BR-DEC-24-active-precision-success.xml",
-      "sha256": "e820f979d762f59454cc0e7cdb15fe59468928e795b70143f892b1be573b9393",
+      "sha256": "78c463db24ba10bd7d5026ccf2fdeba0bb017d3669b54f0a61b85978ff1b411d",
       "expectedRule": "BR-DEC-24",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1287,7 +1023,7 @@
     },
     {
       "path": "BR-DEC-24-active-precision-error.xml",
-      "sha256": "d85897937edacf8e5b4ddf63d1b2dc3fd8eef184a3012d682a125198549b7a41",
+      "sha256": "aa5f46871b1182a65a31fa5166206e8dd2713ee7eac8c002e3ddabab9234b851",
       "expectedRule": "BR-DEC-24",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1323,7 +1059,7 @@
     },
     {
       "path": "BR-DEC-27-active-precision-success.xml",
-      "sha256": "b07b513a66c147bc4460250939789b14126817333183df175182b8917f8ce420",
+      "sha256": "e757d8ccfadbe79bd701348528d8c3e6388192f25f393df6bea2cbe28b3313e8",
       "expectedRule": "BR-DEC-27",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1335,7 +1071,7 @@
     },
     {
       "path": "BR-DEC-27-active-precision-error.xml",
-      "sha256": "cdbfb909fcda7a3d013a970c700229c18799c98b422f60851465c044972145bc",
+      "sha256": "a1a563bf93cd6682da5db59fbeb8888d67e8598f9126a1d0c8aeb3ffcdb51431",
       "expectedRule": "BR-DEC-27",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1368,6 +1104,270 @@
       "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
       "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
+    },
+    {
+      "path": "BR-CO-03-active-business-success.xml",
+      "sha256": "6da36ecafa6a35d01317e0d016392d947b458f3375447d009cf65f960c633faa",
+      "expectedRule": "BR-CO-03",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
+      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-03-active-business-error.xml",
+      "sha256": "f13c3b7b1b21bf738ad91a6dd289d5fed0a2671f6c33eaac356400bb39d736cd",
+      "expectedRule": "BR-CO-03",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
+      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-04-active-business-success.xml",
+      "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756",
+      "expectedRule": "BR-CO-04",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
+      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-04-active-business-error.xml",
+      "sha256": "34d0a7b04caa20aa800f9435fcd408c3c99a10e473e3f12b15733db4b0266307",
+      "expectedRule": "BR-CO-04",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
+      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-09-active-business-success.xml",
+      "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756",
+      "expectedRule": "BR-CO-09",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
+      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-09-active-business-error.xml",
+      "sha256": "9da614a0aa8ae04f3adc87aac850322809fb7f186517f6c94225fdb451577ee7",
+      "expectedRule": "BR-CO-09",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
+      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-18-active-business-success.xml",
+      "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756",
+      "expectedRule": "BR-CO-18",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
+      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-18-active-business-error.xml",
+      "sha256": "cdd747f84d0434832da4cf8390145314c511daeda33399948af9e7def1150b46",
+      "expectedRule": "BR-CO-18",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
+      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-19-active-business-success.xml",
+      "sha256": "5ef5efe68fd7f3dea6df3c2739e53dd2d688770b537490d193f43e8eae556ba9",
+      "expectedRule": "BR-CO-19",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
+      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-19-active-business-error.xml",
+      "sha256": "a9c93152391f9b9f1a292a0351b54e1fe07f6b93d7ca1db741ea19b23fced7ce",
+      "expectedRule": "BR-CO-19",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
+      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-20-active-business-success.xml",
+      "sha256": "0ac44a0fc7240107c085c77663b32c71664a42cac1f4e5339788ed33b1c9afa0",
+      "expectedRule": "BR-CO-20",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
+      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-20-active-business-error.xml",
+      "sha256": "14f722e4b1a9e980b094d06b6a9d0134765f12e76bff3a3f266f707a1b204842",
+      "expectedRule": "BR-CO-20",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
+      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-21-active-business-success.xml",
+      "sha256": "fc863bc0872c1e5550a3cc808febc45b716d60b3b25f8fb6dcde247612eaf143",
+      "expectedRule": "BR-CO-21",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
+      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-21-active-business-error.xml",
+      "sha256": "09080a692eff0a9d416393efc0ba01b25f7af82fd48c790ef67596976356b026",
+      "expectedRule": "BR-CO-21",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
+      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-22-active-business-success.xml",
+      "sha256": "a9b42d4db3d1b423e66bc544c01006b8de960b5c7e06f79b1135470b2ada1338",
+      "expectedRule": "BR-CO-22",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
+      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-22-active-business-error.xml",
+      "sha256": "84f284886a093858628b8f3529219baba4b88609e0bc94b6225a4a7e394f302a",
+      "expectedRule": "BR-CO-22",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
+      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-23-active-business-success.xml",
+      "sha256": "78c463db24ba10bd7d5026ccf2fdeba0bb017d3669b54f0a61b85978ff1b411d",
+      "expectedRule": "BR-CO-23",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
+      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-23-active-business-error.xml",
+      "sha256": "3c0a76ac5aee831fedc4afcc5be6c2a3fc5949e9136b6b49ad26d55d95410e9c",
+      "expectedRule": "BR-CO-23",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
+      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-24-active-business-success.xml",
+      "sha256": "e757d8ccfadbe79bd701348528d8c3e6388192f25f393df6bea2cbe28b3313e8",
+      "expectedRule": "BR-CO-24",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
+      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-24-active-business-error.xml",
+      "sha256": "8254fa36e16b4622daf21996730563be0320af770862b310f731c15751e7ec84",
+      "expectedRule": "BR-CO-24",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
+      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-26-active-business-success.xml",
+      "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756",
+      "expectedRule": "BR-CO-26",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
+      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-26-active-business-error.xml",
+      "sha256": "aa9eead36768e4f2cdd39236fba429355cc330becee2c550681e7cca1a93f653",
+      "expectedRule": "BR-CO-26",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/en16931-cii-source-runtime-1.3.17.json",
+      "sourceRuntimeSha256": "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+      "seed": "tests/Conformance/generated/en16931-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
     },
     {
       "path": "BR-S-01-active-success.xml",
@@ -1563,7 +1563,7 @@
     },
     {
       "path": "BR-AE-01-active-success.xml",
-      "sha256": "83ad672be03288154265102ca80f22f0cfdea9503fb2975ee623d6d05628288b",
+      "sha256": "50f65eac53353e17115137ae1ef6dc7a1d6073600f9df1c552341fb01a8cdb69",
       "expectedRule": "BR-AE-01",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1575,7 +1575,7 @@
     },
     {
       "path": "BR-AE-01-active-error.xml",
-      "sha256": "0d5966d69ccea0d719dd4d723784f29f65f6f030da0ea89e1f24ebe7377e8920",
+      "sha256": "43ebf5c57495f5ce23255a841ef75f2058cc92971a5855b6782f28a6bb3ebb47",
       "expectedRule": "BR-AE-01",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1587,7 +1587,7 @@
     },
     {
       "path": "BR-AE-02-active-success.xml",
-      "sha256": "83ad672be03288154265102ca80f22f0cfdea9503fb2975ee623d6d05628288b",
+      "sha256": "50f65eac53353e17115137ae1ef6dc7a1d6073600f9df1c552341fb01a8cdb69",
       "expectedRule": "BR-AE-02",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1599,7 +1599,7 @@
     },
     {
       "path": "BR-AE-02-active-error.xml",
-      "sha256": "e463ab6b2d365b13d20f82d5ac5cfec086ebe846512bb2650fb9cd15a5782f95",
+      "sha256": "33f4cb190f46755b38fbe749109431260a1b24ba3589e04303a6606a23bcc910",
       "expectedRule": "BR-AE-02",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1611,7 +1611,7 @@
     },
     {
       "path": "BR-AE-03-active-success.xml",
-      "sha256": "ea6af1263484dd864d87ecc4d0a30e704c3e7f60a7db62737fa57f8a442afd62",
+      "sha256": "5d5bc5aed75092ec90298ce578c554716e47b94396b7d1561d3392e9d109d83c",
       "expectedRule": "BR-AE-03",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1623,7 +1623,7 @@
     },
     {
       "path": "BR-AE-03-active-error.xml",
-      "sha256": "c9b2f1691a190c5d3d6ff25adad1de694c3b195268c5fe531ef4eb07dd21a786",
+      "sha256": "54c4ca3e89bea71dd1813b5a5b29ff8a938ac4e83b0d7c8fada54a1709a93938",
       "expectedRule": "BR-AE-03",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1635,7 +1635,7 @@
     },
     {
       "path": "BR-AE-04-active-success.xml",
-      "sha256": "efd605f6a598a95cc3ea293288141b8ad16a3c3fdfadce9163484ff08abff0e4",
+      "sha256": "a41d3d268d7b11e9c392435986ac0a2573ccd2342b1a6ecafa8332e3bf26fde8",
       "expectedRule": "BR-AE-04",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1647,7 +1647,7 @@
     },
     {
       "path": "BR-AE-04-active-error.xml",
-      "sha256": "d07e4a238f38625f6a2fe5559c12b5bb6ac9cf121a037123eb7049e7c8051b13",
+      "sha256": "850675a86ee5fc7a4c000c4a6a45f9bbb88b5b4877bedb18c2086891a4df5029",
       "expectedRule": "BR-AE-04",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1659,7 +1659,7 @@
     },
     {
       "path": "BR-AE-05-active-success.xml",
-      "sha256": "83ad672be03288154265102ca80f22f0cfdea9503fb2975ee623d6d05628288b",
+      "sha256": "50f65eac53353e17115137ae1ef6dc7a1d6073600f9df1c552341fb01a8cdb69",
       "expectedRule": "BR-AE-05",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1671,7 +1671,7 @@
     },
     {
       "path": "BR-AE-05-active-error.xml",
-      "sha256": "3bca2ea4b0be580297d6cc259ebbfe580226cad5251e541f175e01457247b54d",
+      "sha256": "f0e64368495aa880ee159484974e6018c93bba327a8aa642d25550a6190bf621",
       "expectedRule": "BR-AE-05",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1683,7 +1683,7 @@
     },
     {
       "path": "BR-AE-06-active-success.xml",
-      "sha256": "ea6af1263484dd864d87ecc4d0a30e704c3e7f60a7db62737fa57f8a442afd62",
+      "sha256": "5d5bc5aed75092ec90298ce578c554716e47b94396b7d1561d3392e9d109d83c",
       "expectedRule": "BR-AE-06",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1695,7 +1695,7 @@
     },
     {
       "path": "BR-AE-06-active-error.xml",
-      "sha256": "085cc7f81256b94d1fbb5051473dc8b886a9fbd65a3bb749cb805d66a20a4318",
+      "sha256": "ea4e4ff7d27071f742f6c3f4e2b3672da43d57ebe664a7b919a0f3c2494eb01c",
       "expectedRule": "BR-AE-06",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1707,7 +1707,7 @@
     },
     {
       "path": "BR-AE-07-active-success.xml",
-      "sha256": "efd605f6a598a95cc3ea293288141b8ad16a3c3fdfadce9163484ff08abff0e4",
+      "sha256": "a41d3d268d7b11e9c392435986ac0a2573ccd2342b1a6ecafa8332e3bf26fde8",
       "expectedRule": "BR-AE-07",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1719,7 +1719,7 @@
     },
     {
       "path": "BR-AE-07-active-error.xml",
-      "sha256": "6e1fb71f7425a6799e453edf6dd8ef802ad4ffc2bee47a4f63b1709590a45dd5",
+      "sha256": "225adac838f2abff2c6ed0de63f49391f81972565c3d02ea244481c56756fbdd",
       "expectedRule": "BR-AE-07",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1731,7 +1731,7 @@
     },
     {
       "path": "BR-AE-08-active-success.xml",
-      "sha256": "83ad672be03288154265102ca80f22f0cfdea9503fb2975ee623d6d05628288b",
+      "sha256": "50f65eac53353e17115137ae1ef6dc7a1d6073600f9df1c552341fb01a8cdb69",
       "expectedRule": "BR-AE-08",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1743,7 +1743,7 @@
     },
     {
       "path": "BR-AE-08-active-error.xml",
-      "sha256": "1138a3dc9334edeb7d9d22ee57ccdfd96cab31fed320389c573e6103507ed486",
+      "sha256": "d764c141acaa237d1f4b4b8f159a2fc03c838bf01bdd0410a647128d02382c00",
       "expectedRule": "BR-AE-08",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1755,7 +1755,7 @@
     },
     {
       "path": "BR-AE-09-active-success.xml",
-      "sha256": "83ad672be03288154265102ca80f22f0cfdea9503fb2975ee623d6d05628288b",
+      "sha256": "50f65eac53353e17115137ae1ef6dc7a1d6073600f9df1c552341fb01a8cdb69",
       "expectedRule": "BR-AE-09",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1767,7 +1767,7 @@
     },
     {
       "path": "BR-AE-09-active-error.xml",
-      "sha256": "85a8de091a48ebbb5c7a663ea62a27dbb7627c34425972fdde6eeec05c02f824",
+      "sha256": "5a7f4170dc6705f6e6850e323cb701fb8e08839d54ba737e1d904f0a529a2085",
       "expectedRule": "BR-AE-09",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1779,7 +1779,7 @@
     },
     {
       "path": "BR-AE-10-active-success.xml",
-      "sha256": "83ad672be03288154265102ca80f22f0cfdea9503fb2975ee623d6d05628288b",
+      "sha256": "50f65eac53353e17115137ae1ef6dc7a1d6073600f9df1c552341fb01a8cdb69",
       "expectedRule": "BR-AE-10",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1791,7 +1791,7 @@
     },
     {
       "path": "BR-AE-10-active-error.xml",
-      "sha256": "788f5bf95e1f9274fbe9169b3e4c81b83c1ef76003c6c5a35620cdb0ef82eef0",
+      "sha256": "4fa4acbad65c8a6ac2448f5255589744dcaa91249152e03201a27e50b22993fe",
       "expectedRule": "BR-AE-10",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1803,7 +1803,7 @@
     },
     {
       "path": "BR-E-01-active-success.xml",
-      "sha256": "fd65f86c61f6c4f3ae580072bec9dfe440caba3c8f4c8dc814568d304d3c8c56",
+      "sha256": "cb7ded08532e4b253b700a87f3f78d805d34aeb4c2a5b94f5066bc23b86bb512",
       "expectedRule": "BR-E-01",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1815,7 +1815,7 @@
     },
     {
       "path": "BR-E-01-active-error.xml",
-      "sha256": "26a65bf9e116b198ac5cba32178d2441ea732ea77873d09b3e3a121f306d6bc5",
+      "sha256": "ff4a6b0c71f7982ee6a87d73392d968debf1e32ad4deb2ceb19dabdac643adc5",
       "expectedRule": "BR-E-01",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1827,7 +1827,7 @@
     },
     {
       "path": "BR-E-02-active-success.xml",
-      "sha256": "fd65f86c61f6c4f3ae580072bec9dfe440caba3c8f4c8dc814568d304d3c8c56",
+      "sha256": "cb7ded08532e4b253b700a87f3f78d805d34aeb4c2a5b94f5066bc23b86bb512",
       "expectedRule": "BR-E-02",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1839,7 +1839,7 @@
     },
     {
       "path": "BR-E-02-active-error.xml",
-      "sha256": "64c0c4f9950f189b6a34fad91a3d1f76ba4cde8838eb423d07929d9fc6b125a2",
+      "sha256": "e7351f7d60d410219fcef0bcf0b5395723c931337e34134c1c1b732c1cb505d5",
       "expectedRule": "BR-E-02",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1851,7 +1851,7 @@
     },
     {
       "path": "BR-E-03-active-success.xml",
-      "sha256": "d6da182bb3d0c49bbbc252c19c56bce55dd53f91eecff4f72daa47af8ae5b615",
+      "sha256": "b07599c9f92685e56aec5bcaad352ca075e67fb9bb25c4b43760b7eb4f40f005",
       "expectedRule": "BR-E-03",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1863,7 +1863,7 @@
     },
     {
       "path": "BR-E-03-active-error.xml",
-      "sha256": "c80a0dcf9b9ce0c5e9947c98d62806871b55d8d65dc1262d8862b6cbea58e315",
+      "sha256": "a8be471f2340cbafaafe60802b44a1e103bfa92a53fc2251972009c199890b89",
       "expectedRule": "BR-E-03",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1875,7 +1875,7 @@
     },
     {
       "path": "BR-E-04-active-success.xml",
-      "sha256": "43970f15a52b44eab12e1b6f4e98273e335d6a35fe39132ec35e0d78e17cd7ec",
+      "sha256": "9150f8afb81d56ad15539b10821d90f74ac7cff969bff88b198405b024acc8a9",
       "expectedRule": "BR-E-04",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1887,7 +1887,7 @@
     },
     {
       "path": "BR-E-04-active-error.xml",
-      "sha256": "e01f83b27778a25e0fef6a932d4811485ca4a753e717d5df443b12d619e6e072",
+      "sha256": "768fd9ded317ea16da6f05209abe6243073127d0e35ba0c1b628a1ec8a08d5ad",
       "expectedRule": "BR-E-04",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1899,7 +1899,7 @@
     },
     {
       "path": "BR-E-05-active-success.xml",
-      "sha256": "fd65f86c61f6c4f3ae580072bec9dfe440caba3c8f4c8dc814568d304d3c8c56",
+      "sha256": "cb7ded08532e4b253b700a87f3f78d805d34aeb4c2a5b94f5066bc23b86bb512",
       "expectedRule": "BR-E-05",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1911,7 +1911,7 @@
     },
     {
       "path": "BR-E-05-active-error.xml",
-      "sha256": "7efd1a4ad3ae451c15273d4b6773eec282a4d2dedbf8478aa11d9c117fd42ad2",
+      "sha256": "d7de7e97e0975327a8bde421ea80db1b4117f62638667fb1c2ab77bf6b94978e",
       "expectedRule": "BR-E-05",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1923,7 +1923,7 @@
     },
     {
       "path": "BR-E-06-active-success.xml",
-      "sha256": "d6da182bb3d0c49bbbc252c19c56bce55dd53f91eecff4f72daa47af8ae5b615",
+      "sha256": "b07599c9f92685e56aec5bcaad352ca075e67fb9bb25c4b43760b7eb4f40f005",
       "expectedRule": "BR-E-06",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1935,7 +1935,7 @@
     },
     {
       "path": "BR-E-06-active-error.xml",
-      "sha256": "92bc14f0d3f5438811f2cd9752d06d9d26a21a91958b9f33e0152c8ab791fa30",
+      "sha256": "5d3b32b7c15b4b6ad04ba97a1d90f1658bbcf022b366be48f6a6e0ce93818fe7",
       "expectedRule": "BR-E-06",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1947,7 +1947,7 @@
     },
     {
       "path": "BR-E-07-active-success.xml",
-      "sha256": "43970f15a52b44eab12e1b6f4e98273e335d6a35fe39132ec35e0d78e17cd7ec",
+      "sha256": "9150f8afb81d56ad15539b10821d90f74ac7cff969bff88b198405b024acc8a9",
       "expectedRule": "BR-E-07",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1959,7 +1959,7 @@
     },
     {
       "path": "BR-E-07-active-error.xml",
-      "sha256": "5bc3b9fe8356fd6bf49659801f8a877fe9adfdc030e0fb69956c2a376b0b4031",
+      "sha256": "b3a0de1bd6f65ac98fbc23865dce0530c2fd4d239bb7a51c2d4d915e2a37e2d5",
       "expectedRule": "BR-E-07",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1971,7 +1971,7 @@
     },
     {
       "path": "BR-E-08-active-success.xml",
-      "sha256": "fd65f86c61f6c4f3ae580072bec9dfe440caba3c8f4c8dc814568d304d3c8c56",
+      "sha256": "cb7ded08532e4b253b700a87f3f78d805d34aeb4c2a5b94f5066bc23b86bb512",
       "expectedRule": "BR-E-08",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1983,7 +1983,7 @@
     },
     {
       "path": "BR-E-08-active-error.xml",
-      "sha256": "464edf2471670e6456ad0affda4a9ea1cbf93cb90aba1ef8d3486762b075fc64",
+      "sha256": "ea5482184a11e3dbf56c5d630a5b128b870e8113081605824b846581a518f83b",
       "expectedRule": "BR-E-08",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1995,7 +1995,7 @@
     },
     {
       "path": "BR-E-09-active-success.xml",
-      "sha256": "fd65f86c61f6c4f3ae580072bec9dfe440caba3c8f4c8dc814568d304d3c8c56",
+      "sha256": "cb7ded08532e4b253b700a87f3f78d805d34aeb4c2a5b94f5066bc23b86bb512",
       "expectedRule": "BR-E-09",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2007,7 +2007,7 @@
     },
     {
       "path": "BR-E-09-active-error.xml",
-      "sha256": "cdf29e5aa0b270a40efa8f27bc1449585c807ded16dba0451377e705eae57c26",
+      "sha256": "671c60ac4ea0d4caeb30b62da0dca281490f811da1f089194e45a2d04183ec0c",
       "expectedRule": "BR-E-09",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2019,7 +2019,7 @@
     },
     {
       "path": "BR-E-10-active-success.xml",
-      "sha256": "fd65f86c61f6c4f3ae580072bec9dfe440caba3c8f4c8dc814568d304d3c8c56",
+      "sha256": "cb7ded08532e4b253b700a87f3f78d805d34aeb4c2a5b94f5066bc23b86bb512",
       "expectedRule": "BR-E-10",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2031,7 +2031,7 @@
     },
     {
       "path": "BR-E-10-active-error.xml",
-      "sha256": "6584d9edf42f1fe006bfc7c34ffbf3d5552cf1ff7e836ec9acf7099ef049bcca",
+      "sha256": "988b1d2779172bc6e97145fb58ffde70d71fbe37bf504645a5b80e8e668fbff9",
       "expectedRule": "BR-E-10",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2223,7 +2223,7 @@
     },
     {
       "path": "BR-Z-08-active-error.xml",
-      "sha256": "e35258a4d04cdd9c4238eb8aaff27df1923cb6575087a2fc28c4d36922249ca3",
+      "sha256": "1e6751866ce9ad5b67aedf692e74b3ca7de471f01723043445f642a0a0abe2e8",
       "expectedRule": "BR-Z-08",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2283,7 +2283,7 @@
     },
     {
       "path": "BR-G-01-active-success.xml",
-      "sha256": "81f79eb9ab477d54261447ab3b71172c868f1a2ea82283b7d017b1b2165765b8",
+      "sha256": "338d22aac7e8d0d1e305064e7cf5c9dfdfd302ca5aac5ce509244009856a1302",
       "expectedRule": "BR-G-01",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2295,7 +2295,7 @@
     },
     {
       "path": "BR-G-01-active-error.xml",
-      "sha256": "fc8f0d5181620685e422e57ad6b369f8c52ee2b9a57b586e83ff40364cebfb77",
+      "sha256": "9ef806d8ae214573ba4d6ec72a7d073b73a5fb816d94f03d8d2c78ad98c55a00",
       "expectedRule": "BR-G-01",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2307,7 +2307,7 @@
     },
     {
       "path": "BR-G-02-active-success.xml",
-      "sha256": "81f79eb9ab477d54261447ab3b71172c868f1a2ea82283b7d017b1b2165765b8",
+      "sha256": "338d22aac7e8d0d1e305064e7cf5c9dfdfd302ca5aac5ce509244009856a1302",
       "expectedRule": "BR-G-02",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2319,7 +2319,7 @@
     },
     {
       "path": "BR-G-02-active-error.xml",
-      "sha256": "efb4367b6b2c85979f949e0f8de7d6b57075611445616b791937764892073d9d",
+      "sha256": "62b7372538f46694dcd0c45f83667adb60bd3c21fd3e51c1bdb2ff66e24628b6",
       "expectedRule": "BR-G-02",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2331,7 +2331,7 @@
     },
     {
       "path": "BR-G-03-active-success.xml",
-      "sha256": "6122034012a865305ace833164bd62a4025e454627bda0e6dbd3bf7fca773cbe",
+      "sha256": "ac7324a62e974c616d992564a8d0e2600b8f7d2be9523cc74bd8bc958bebe4f6",
       "expectedRule": "BR-G-03",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2343,7 +2343,7 @@
     },
     {
       "path": "BR-G-03-active-error.xml",
-      "sha256": "ea156325f4725f616f13dade40a38a98c30f94a2fb4fd918919834d4afe85554",
+      "sha256": "7d3fd00a4c7c251579a199fc779c40a1f261e2568ce8d00750d8e05e127a936b",
       "expectedRule": "BR-G-03",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2355,7 +2355,7 @@
     },
     {
       "path": "BR-G-04-active-success.xml",
-      "sha256": "2deda86dd4dc158962a059a51a5bced1cd445de72a32b8351e95a9c6b87ed67e",
+      "sha256": "588a876037e1aceb2bacf1cd44d02da3a0b189f77adc5a2cba2fbe2c61ed47b5",
       "expectedRule": "BR-G-04",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2367,7 +2367,7 @@
     },
     {
       "path": "BR-G-04-active-error.xml",
-      "sha256": "65715263645f0fb6d0e660b3f86cc23bdb0bfa5cdf3cd3bc16e8fbeee7479ec3",
+      "sha256": "da6750ea142f5ba256dc3c6d7b087ed184728869b6e8a9c38c07f81983cd34b5",
       "expectedRule": "BR-G-04",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2379,7 +2379,7 @@
     },
     {
       "path": "BR-G-05-active-success.xml",
-      "sha256": "81f79eb9ab477d54261447ab3b71172c868f1a2ea82283b7d017b1b2165765b8",
+      "sha256": "338d22aac7e8d0d1e305064e7cf5c9dfdfd302ca5aac5ce509244009856a1302",
       "expectedRule": "BR-G-05",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2391,7 +2391,7 @@
     },
     {
       "path": "BR-G-05-active-error.xml",
-      "sha256": "ac042e676cd37beb9c44c80f1867d585436235acbfe8ccd74247d2bd69425096",
+      "sha256": "ac3a22e3c8f127975780fc0ecd40993c0bd3cb93a8e4d407c81e68e5f40e602c",
       "expectedRule": "BR-G-05",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2403,7 +2403,7 @@
     },
     {
       "path": "BR-G-06-active-success.xml",
-      "sha256": "6122034012a865305ace833164bd62a4025e454627bda0e6dbd3bf7fca773cbe",
+      "sha256": "ac7324a62e974c616d992564a8d0e2600b8f7d2be9523cc74bd8bc958bebe4f6",
       "expectedRule": "BR-G-06",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2415,7 +2415,7 @@
     },
     {
       "path": "BR-G-06-active-error.xml",
-      "sha256": "9475377b45deb6177d1eb9ac50170db6b8c169d5ae8b8d52847bbe5e33db71dd",
+      "sha256": "6fec5f8e465ac239e10fdae277c34571cd923402ac0b3d0a9de08f77b91a739e",
       "expectedRule": "BR-G-06",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2427,7 +2427,7 @@
     },
     {
       "path": "BR-G-07-active-success.xml",
-      "sha256": "2deda86dd4dc158962a059a51a5bced1cd445de72a32b8351e95a9c6b87ed67e",
+      "sha256": "588a876037e1aceb2bacf1cd44d02da3a0b189f77adc5a2cba2fbe2c61ed47b5",
       "expectedRule": "BR-G-07",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2439,7 +2439,7 @@
     },
     {
       "path": "BR-G-07-active-error.xml",
-      "sha256": "7e58b0bcf834ea7b87731e5656309cd6429e3c94f565d0a1b857106390b76927",
+      "sha256": "4a27d2276c8980258e224d86d8f4c4049f9d2bebf7256a25563b469e97aabdaf",
       "expectedRule": "BR-G-07",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2451,7 +2451,7 @@
     },
     {
       "path": "BR-G-08-active-success.xml",
-      "sha256": "81f79eb9ab477d54261447ab3b71172c868f1a2ea82283b7d017b1b2165765b8",
+      "sha256": "338d22aac7e8d0d1e305064e7cf5c9dfdfd302ca5aac5ce509244009856a1302",
       "expectedRule": "BR-G-08",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2463,7 +2463,7 @@
     },
     {
       "path": "BR-G-08-active-error.xml",
-      "sha256": "5cf2eb1f23d2b5c1b757c2467bedaa45f2e4bb5e27e7926f0416ddac05d5aa18",
+      "sha256": "f9b25f17dffc5196fea557bcd4454ede2c0cea140c2e9f6417fe9d81643f0f97",
       "expectedRule": "BR-G-08",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2475,7 +2475,7 @@
     },
     {
       "path": "BR-G-09-active-success.xml",
-      "sha256": "81f79eb9ab477d54261447ab3b71172c868f1a2ea82283b7d017b1b2165765b8",
+      "sha256": "338d22aac7e8d0d1e305064e7cf5c9dfdfd302ca5aac5ce509244009856a1302",
       "expectedRule": "BR-G-09",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2487,7 +2487,7 @@
     },
     {
       "path": "BR-G-09-active-error.xml",
-      "sha256": "8f1df0f8a135a4e4e56cb55743e7eeb1bc9cb37d5fc5f06e949a1ad98806da84",
+      "sha256": "cd16250cca7b8d7611e18404412e659de95bdfcab49886799761e5f65f610a43",
       "expectedRule": "BR-G-09",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2499,7 +2499,7 @@
     },
     {
       "path": "BR-G-10-active-success.xml",
-      "sha256": "81f79eb9ab477d54261447ab3b71172c868f1a2ea82283b7d017b1b2165765b8",
+      "sha256": "338d22aac7e8d0d1e305064e7cf5c9dfdfd302ca5aac5ce509244009856a1302",
       "expectedRule": "BR-G-10",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2511,7 +2511,7 @@
     },
     {
       "path": "BR-G-10-active-error.xml",
-      "sha256": "3f5b80b8ffb442b839ec433c8f2f09b7a7ace3898880ef095e7a15c7e62f141b",
+      "sha256": "1c9c7fc297e582d54137b6bf3382019921a930d470e31a883c82af1737d11e03",
       "expectedRule": "BR-G-10",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2523,7 +2523,7 @@
     },
     {
       "path": "BR-IC-01-active-success.xml",
-      "sha256": "eeca7e694ef229cefa0a9eb633a56551bb7af863337794d7cfd7006ecb0d1c09",
+      "sha256": "1a818155b5dfd0930b7843c8bdc29c75841e59a4b4edbe147c46f351dc8d1187",
       "expectedRule": "BR-IC-01",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2535,7 +2535,7 @@
     },
     {
       "path": "BR-IC-01-active-error.xml",
-      "sha256": "25e0f318b9b41d7253ef1247d297bd6e302022dac3dc79a5985135efd85f92e1",
+      "sha256": "d32cb32a18540da19d4dc0843c77c9a4ee48213df97075d328aeb252d7acbcac",
       "expectedRule": "BR-IC-01",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2547,7 +2547,7 @@
     },
     {
       "path": "BR-IC-02-active-success.xml",
-      "sha256": "eeca7e694ef229cefa0a9eb633a56551bb7af863337794d7cfd7006ecb0d1c09",
+      "sha256": "1a818155b5dfd0930b7843c8bdc29c75841e59a4b4edbe147c46f351dc8d1187",
       "expectedRule": "BR-IC-02",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2559,7 +2559,7 @@
     },
     {
       "path": "BR-IC-02-active-error.xml",
-      "sha256": "a74fcf644624f90282b62f0d15a75c624317f2100b384208afb47b01220b9c11",
+      "sha256": "da44363c03d5d88ac99a2c9e07c84a8a2d945de6461f62fccb1a62813fc0be67",
       "expectedRule": "BR-IC-02",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2571,7 +2571,7 @@
     },
     {
       "path": "BR-IC-03-active-success.xml",
-      "sha256": "e8fa8382b16ae9c219d03b0b1630292e59577acf6245ce6451dff9f5c6be2c5d",
+      "sha256": "f4332d579185ba2065c9c7a32ddce8a9659a49c0ae1e14bac7bd6e8d64f2a31a",
       "expectedRule": "BR-IC-03",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2583,7 +2583,7 @@
     },
     {
       "path": "BR-IC-03-active-error.xml",
-      "sha256": "72f7e2187c7926aee0e3a244e6e46caddf409c6f49c002e44562173f8503b259",
+      "sha256": "234b95e6f14733369b8477b69ee441287d4abbdc693b55df3ae9cef4ac25bbc2",
       "expectedRule": "BR-IC-03",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2595,7 +2595,7 @@
     },
     {
       "path": "BR-IC-04-active-success.xml",
-      "sha256": "b5a87e06736086c21616a335d81c88a87a17e30b98fc96a2758ef3d20950dad3",
+      "sha256": "a42e49bc729f8f7913cb289a55c1f9bb968e13b3a937a2ae90fd5270d2bc2a2d",
       "expectedRule": "BR-IC-04",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2607,7 +2607,7 @@
     },
     {
       "path": "BR-IC-04-active-error.xml",
-      "sha256": "237cadc3ff81745e69b1a2119858cf323d6ef3f7d3c3759ea5760c7d2d569ea8",
+      "sha256": "4e1acc619eb4e52c9a6d21bf850e49518ace4207144e4f5107037ee661957495",
       "expectedRule": "BR-IC-04",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2619,7 +2619,7 @@
     },
     {
       "path": "BR-IC-05-active-success.xml",
-      "sha256": "eeca7e694ef229cefa0a9eb633a56551bb7af863337794d7cfd7006ecb0d1c09",
+      "sha256": "1a818155b5dfd0930b7843c8bdc29c75841e59a4b4edbe147c46f351dc8d1187",
       "expectedRule": "BR-IC-05",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2631,7 +2631,7 @@
     },
     {
       "path": "BR-IC-05-active-error.xml",
-      "sha256": "8d7916520a7d9d117610ebb93db264b54fdaed2f936b0fc931b5ef4eaba7f870",
+      "sha256": "7bedf8b51f3fac3c78d2741c797f8347d3b62e362290d234b09930fe3e8352c6",
       "expectedRule": "BR-IC-05",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2643,7 +2643,7 @@
     },
     {
       "path": "BR-IC-06-active-success.xml",
-      "sha256": "e8fa8382b16ae9c219d03b0b1630292e59577acf6245ce6451dff9f5c6be2c5d",
+      "sha256": "f4332d579185ba2065c9c7a32ddce8a9659a49c0ae1e14bac7bd6e8d64f2a31a",
       "expectedRule": "BR-IC-06",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2655,7 +2655,7 @@
     },
     {
       "path": "BR-IC-06-active-error.xml",
-      "sha256": "f4bdc98af15f1311b14bbcb306e9ff4d108d4991486ef7755598176bd520abe6",
+      "sha256": "fde2cdaacd12f083525869ab1d0be7316a676f10e48731124144b17e193d723a",
       "expectedRule": "BR-IC-06",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2667,7 +2667,7 @@
     },
     {
       "path": "BR-IC-07-active-success.xml",
-      "sha256": "b5a87e06736086c21616a335d81c88a87a17e30b98fc96a2758ef3d20950dad3",
+      "sha256": "a42e49bc729f8f7913cb289a55c1f9bb968e13b3a937a2ae90fd5270d2bc2a2d",
       "expectedRule": "BR-IC-07",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2679,7 +2679,7 @@
     },
     {
       "path": "BR-IC-07-active-error.xml",
-      "sha256": "5975d95493049044dc4198993a090682d2a8cac762279750e83ce9d0b14e7ebb",
+      "sha256": "b4e9131efc8708d6b518dea8fe4ee57e9dd8bdd5d3de8b54af56c4cc4a42766f",
       "expectedRule": "BR-IC-07",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2691,7 +2691,7 @@
     },
     {
       "path": "BR-IC-08-active-success.xml",
-      "sha256": "eeca7e694ef229cefa0a9eb633a56551bb7af863337794d7cfd7006ecb0d1c09",
+      "sha256": "1a818155b5dfd0930b7843c8bdc29c75841e59a4b4edbe147c46f351dc8d1187",
       "expectedRule": "BR-IC-08",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2703,7 +2703,7 @@
     },
     {
       "path": "BR-IC-08-active-error.xml",
-      "sha256": "8af0fcb777a5b48d3cd977ad080c4668a743b1beca14a5d987da1876cdc65f70",
+      "sha256": "6551b76346b26d946afda2d86697d3644fc3fa1b5f5bf0a038719aaaecf2ab44",
       "expectedRule": "BR-IC-08",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2715,7 +2715,7 @@
     },
     {
       "path": "BR-IC-09-active-success.xml",
-      "sha256": "eeca7e694ef229cefa0a9eb633a56551bb7af863337794d7cfd7006ecb0d1c09",
+      "sha256": "1a818155b5dfd0930b7843c8bdc29c75841e59a4b4edbe147c46f351dc8d1187",
       "expectedRule": "BR-IC-09",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2727,7 +2727,7 @@
     },
     {
       "path": "BR-IC-09-active-error.xml",
-      "sha256": "e2813cb1b2135624aadf6fdf7751bc7a75b48c77295613191004beacdcc17c77",
+      "sha256": "bc501d3a6d1220bbec682f60e66275e73715e2ce5dfaf8eb167ffcc531d1f5b7",
       "expectedRule": "BR-IC-09",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2739,7 +2739,7 @@
     },
     {
       "path": "BR-IC-10-active-success.xml",
-      "sha256": "eeca7e694ef229cefa0a9eb633a56551bb7af863337794d7cfd7006ecb0d1c09",
+      "sha256": "1a818155b5dfd0930b7843c8bdc29c75841e59a4b4edbe147c46f351dc8d1187",
       "expectedRule": "BR-IC-10",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2751,7 +2751,7 @@
     },
     {
       "path": "BR-IC-10-active-error.xml",
-      "sha256": "7868c9ed81ddcee0b9159e93680e74c5ee9e110120fca7f8699a97ccc599a1f1",
+      "sha256": "d8a22c2039267703548ff53ed1651a5b1b657fa1806f81ed1d7a341dd80d2e61",
       "expectedRule": "BR-IC-10",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2763,7 +2763,7 @@
     },
     {
       "path": "BR-IC-11-active-success.xml",
-      "sha256": "9609811bdc7dd5250625b5269cb454be2d76ee8989d2d7f30f2d9d61f7a3153d",
+      "sha256": "26a631323b6c0c0590f78388133debee76b1e19edf45eb92e48f76bb15b56b97",
       "expectedRule": "BR-IC-11",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2775,7 +2775,7 @@
     },
     {
       "path": "BR-IC-11-active-error.xml",
-      "sha256": "eeca7e694ef229cefa0a9eb633a56551bb7af863337794d7cfd7006ecb0d1c09",
+      "sha256": "b11db2aee5a5c067992f7b164786a7ce5e4d9a1cef6f4d2fe6b26f0342635a68",
       "expectedRule": "BR-IC-11",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2787,7 +2787,7 @@
     },
     {
       "path": "BR-IC-12-active-success.xml",
-      "sha256": "7853f8ea07baec982c0f54169638e4192fe5680e94d888fa9f068e6a0f154af8",
+      "sha256": "1a818155b5dfd0930b7843c8bdc29c75841e59a4b4edbe147c46f351dc8d1187",
       "expectedRule": "BR-IC-12",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2799,7 +2799,7 @@
     },
     {
       "path": "BR-IC-12-active-error.xml",
-      "sha256": "3965cda0b27ba3cc1ff33bee9b1fcb0eacd1a673dde9c48c27a8d99443f25c82",
+      "sha256": "8b33d078b1ce458e48a3f7d35d85921f58261fe5d85b0fab5add000bfca5ab6e",
       "expectedRule": "BR-IC-12",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2991,7 +2991,7 @@
     },
     {
       "path": "BR-IG-08-active-error.xml",
-      "sha256": "7c0eb6ada9e913a01a96e67783189da0aed9522d6278d8cb77cdaf1c2497cbdf",
+      "sha256": "cdc78ee289dd37abc8b32a9da515b404059b375d0fabf528eceeb9d56dd12f7d",
       "expectedRule": "BR-IG-08",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -3231,7 +3231,7 @@
     },
     {
       "path": "BR-IP-08-active-error.xml",
-      "sha256": "d221ec94648c89a949f63d8b0de771b9bab65d0cc667dbddd084132de6d25102",
+      "sha256": "8a4d20e566ba2023d4430d6051b4a03fc60beb61412f1a2b7f92ad3e26063156",
       "expectedRule": "BR-IP-08",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -3291,7 +3291,7 @@
     },
     {
       "path": "BR-O-01-active-success.xml",
-      "sha256": "eeee45912c4feaeb309af9255b90538b1e435cad356605fcfd2b69ef77408555",
+      "sha256": "6b86937ec1866237ffec8b5428a5aa4c921703d3e004596185a45a862a95e4af",
       "expectedRule": "BR-O-01",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3303,7 +3303,7 @@
     },
     {
       "path": "BR-O-01-active-error.xml",
-      "sha256": "d6afbd85b44792592b024eaff1195773d0f5eac8af893968806e73b35e9359ff",
+      "sha256": "32bcdbfc240aa0251d19023bfc2831458a9adadbd6b32a6eba93623d0a36aa66",
       "expectedRule": "BR-O-01",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -3315,7 +3315,7 @@
     },
     {
       "path": "BR-O-02-active-success.xml",
-      "sha256": "eeee45912c4feaeb309af9255b90538b1e435cad356605fcfd2b69ef77408555",
+      "sha256": "6b86937ec1866237ffec8b5428a5aa4c921703d3e004596185a45a862a95e4af",
       "expectedRule": "BR-O-02",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3327,7 +3327,7 @@
     },
     {
       "path": "BR-O-02-active-error.xml",
-      "sha256": "cc5e9425b832f4a09a369b0c3b6b724afc32b78a564d6be949f2eb498c5ee30a",
+      "sha256": "91137109563fb8c53929c34d9ded4ef60b30a2deb5d7281b8da39de85c6e8ae4",
       "expectedRule": "BR-O-02",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -3339,7 +3339,7 @@
     },
     {
       "path": "BR-O-03-active-success.xml",
-      "sha256": "3d250a702a9c79e20126ee2aa305702d58c292ab3cd79094a6aedcb5ded3276d",
+      "sha256": "54a62938575dc8b7b368a9fc899894edb9d7022c36dcc5c7a39d00dbffffa770",
       "expectedRule": "BR-O-03",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3351,7 +3351,7 @@
     },
     {
       "path": "BR-O-03-active-error.xml",
-      "sha256": "430abd6e1b0541cd0c0af56eded759fef77132c30d442494546b38b8536bf62b",
+      "sha256": "e27008e7732060ba6ecfc53b31225dc6c9304d71b2fcfbb22a9bb98ee4ea3f84",
       "expectedRule": "BR-O-03",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -3363,7 +3363,7 @@
     },
     {
       "path": "BR-O-04-active-success.xml",
-      "sha256": "d77979ca9ddc8f51222f7d5b2fe69d8cbc77ec9701cb1abc850c0a7e382b4bf3",
+      "sha256": "3c7a4be3b5e90d51b95baca26df0e28d1f51b1fa716ff5f66aba6d332131f02a",
       "expectedRule": "BR-O-04",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3375,7 +3375,7 @@
     },
     {
       "path": "BR-O-04-active-error.xml",
-      "sha256": "583b063001490f8da9e3657929df21b9a37789d7b7029fac871141f54fe5c5fd",
+      "sha256": "eaf1565782d95983256f13037106fe05bc4e22a30bf4d4c63604ca444b9783aa",
       "expectedRule": "BR-O-04",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -3387,7 +3387,7 @@
     },
     {
       "path": "BR-O-05-active-success.xml",
-      "sha256": "eeee45912c4feaeb309af9255b90538b1e435cad356605fcfd2b69ef77408555",
+      "sha256": "6b86937ec1866237ffec8b5428a5aa4c921703d3e004596185a45a862a95e4af",
       "expectedRule": "BR-O-05",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3399,7 +3399,7 @@
     },
     {
       "path": "BR-O-05-active-error.xml",
-      "sha256": "30e5a8d5ec6d9fde46364177f2bd3c2c6b8e61f94a443654942e9493e08dc464",
+      "sha256": "865762a46f65eadfd1a8149d4c6fac97495904006e72e659caa06a46abebcf6d",
       "expectedRule": "BR-O-05",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -3411,7 +3411,7 @@
     },
     {
       "path": "BR-O-06-active-success.xml",
-      "sha256": "3d250a702a9c79e20126ee2aa305702d58c292ab3cd79094a6aedcb5ded3276d",
+      "sha256": "54a62938575dc8b7b368a9fc899894edb9d7022c36dcc5c7a39d00dbffffa770",
       "expectedRule": "BR-O-06",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3423,7 +3423,7 @@
     },
     {
       "path": "BR-O-06-active-error.xml",
-      "sha256": "ea215b06e74b70316ae3503ea5152258feec079ef586f0add046a13c43213ced",
+      "sha256": "f318a8dc1407a39ebc321fb96fec321f6be7a834e867ba9909d8135e5e6bdb81",
       "expectedRule": "BR-O-06",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -3435,7 +3435,7 @@
     },
     {
       "path": "BR-O-07-active-success.xml",
-      "sha256": "d77979ca9ddc8f51222f7d5b2fe69d8cbc77ec9701cb1abc850c0a7e382b4bf3",
+      "sha256": "3c7a4be3b5e90d51b95baca26df0e28d1f51b1fa716ff5f66aba6d332131f02a",
       "expectedRule": "BR-O-07",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3447,7 +3447,7 @@
     },
     {
       "path": "BR-O-07-active-error.xml",
-      "sha256": "1b0b1c700a007d1d306f1ce2523aeb7d91279e435acc201d63f8b273a2dbf51f",
+      "sha256": "992531c8b203fa99c204e59d8d6c763e588d67c93c3a89d1e220189e48f7f949",
       "expectedRule": "BR-O-07",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -3459,7 +3459,7 @@
     },
     {
       "path": "BR-O-08-active-success.xml",
-      "sha256": "eeee45912c4feaeb309af9255b90538b1e435cad356605fcfd2b69ef77408555",
+      "sha256": "6b86937ec1866237ffec8b5428a5aa4c921703d3e004596185a45a862a95e4af",
       "expectedRule": "BR-O-08",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3471,7 +3471,7 @@
     },
     {
       "path": "BR-O-08-active-error.xml",
-      "sha256": "f05bddd5090ac6a92b957f9d8825f53d6845512e6b71c2b1a583ecaeb8b2b361",
+      "sha256": "b00bfe35939b34f490cb8a4351b4e2ceeed2981f9d7288b7e6d99955f43e036f",
       "expectedRule": "BR-O-08",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -3483,7 +3483,7 @@
     },
     {
       "path": "BR-O-09-active-success.xml",
-      "sha256": "eeee45912c4feaeb309af9255b90538b1e435cad356605fcfd2b69ef77408555",
+      "sha256": "6b86937ec1866237ffec8b5428a5aa4c921703d3e004596185a45a862a95e4af",
       "expectedRule": "BR-O-09",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3495,7 +3495,7 @@
     },
     {
       "path": "BR-O-09-active-error.xml",
-      "sha256": "a8cec9fd67f25627508834e1e24effd5dd26d584ca51f6e27080792b1c2052d6",
+      "sha256": "5896c3e87bcd3187fcaf2f05fc749fa5f67b1307817f77aefd3f76b4b6df5367",
       "expectedRule": "BR-O-09",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -3507,7 +3507,7 @@
     },
     {
       "path": "BR-O-10-active-success.xml",
-      "sha256": "eeee45912c4feaeb309af9255b90538b1e435cad356605fcfd2b69ef77408555",
+      "sha256": "6b86937ec1866237ffec8b5428a5aa4c921703d3e004596185a45a862a95e4af",
       "expectedRule": "BR-O-10",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3519,7 +3519,7 @@
     },
     {
       "path": "BR-O-10-active-error.xml",
-      "sha256": "31c2cb76fef0e46dc6c497e249cef8988b7ae6fa2ae932adfa36b6975fe61559",
+      "sha256": "1cd002712e854e69d49b3570755f32895a5c5e9a02c4b2889017deec1d0352f1",
       "expectedRule": "BR-O-10",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -3531,7 +3531,7 @@
     },
     {
       "path": "BR-O-11-active-success.xml",
-      "sha256": "eeee45912c4feaeb309af9255b90538b1e435cad356605fcfd2b69ef77408555",
+      "sha256": "6b86937ec1866237ffec8b5428a5aa4c921703d3e004596185a45a862a95e4af",
       "expectedRule": "BR-O-11",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3543,7 +3543,7 @@
     },
     {
       "path": "BR-O-11-active-error.xml",
-      "sha256": "02d6e9fe7e57805ec9d36d5e4a0a704c8bd471c2efb0d282663f167d53c421cf",
+      "sha256": "60268168a2640432c84513a17d5fe1d1297ac43cdab76efaff9e4152f16b51ff",
       "expectedRule": "BR-O-11",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -3555,7 +3555,7 @@
     },
     {
       "path": "BR-O-12-active-success.xml",
-      "sha256": "eeee45912c4feaeb309af9255b90538b1e435cad356605fcfd2b69ef77408555",
+      "sha256": "6b86937ec1866237ffec8b5428a5aa4c921703d3e004596185a45a862a95e4af",
       "expectedRule": "BR-O-12",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3567,7 +3567,7 @@
     },
     {
       "path": "BR-O-12-active-error.xml",
-      "sha256": "bc986bf7411a38c62834aac285bb244bd4e6627ae63afa526b3a095a7820999a",
+      "sha256": "a536d08603ef2fc3f6b1feb01e6644fc83fb20b94e59e0b39598a203011cb25f",
       "expectedRule": "BR-O-12",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -3579,7 +3579,7 @@
     },
     {
       "path": "BR-O-13-active-success.xml",
-      "sha256": "3d250a702a9c79e20126ee2aa305702d58c292ab3cd79094a6aedcb5ded3276d",
+      "sha256": "54a62938575dc8b7b368a9fc899894edb9d7022c36dcc5c7a39d00dbffffa770",
       "expectedRule": "BR-O-13",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3591,7 +3591,7 @@
     },
     {
       "path": "BR-O-13-active-error.xml",
-      "sha256": "5b7e9a7f35cf8b6ded401170590436de485b203e8434d333508bc5ad6495fd29",
+      "sha256": "ae88f5757ab47be695c2322279be64fa10b859a4e19375d52c36c6bacbcbcad5",
       "expectedRule": "BR-O-13",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -3603,7 +3603,7 @@
     },
     {
       "path": "BR-O-14-active-success.xml",
-      "sha256": "d77979ca9ddc8f51222f7d5b2fe69d8cbc77ec9701cb1abc850c0a7e382b4bf3",
+      "sha256": "3c7a4be3b5e90d51b95baca26df0e28d1f51b1fa716ff5f66aba6d332131f02a",
       "expectedRule": "BR-O-14",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3615,7 +3615,7 @@
     },
     {
       "path": "BR-O-14-active-error.xml",
-      "sha256": "6115a821815148bcc18f8b7bb00187118d4d76d628a7cd0433b406ee4bdafd8f",
+      "sha256": "c2e653f4f67fd085b42ed3edbbbbd16bc8fa95bdb1ae913dd99aa44499b53bfc",
       "expectedRule": "BR-O-14",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",

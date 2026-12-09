@@ -171,7 +171,7 @@
           "applicability": "needs_context_reconciliation",
           "reachability": "not_established",
           "pair_status": "both_declared_unverified",
-          "declared_positive_count": 4,
+          "declared_positive_count": 2,
           "declared_negative_count": 4,
           "upstream_fragment_count": 0
         },
@@ -180,7 +180,7 @@
           "applicability": "needs_context_reconciliation",
           "reachability": "not_established",
           "pair_status": "both_declared_unverified",
-          "declared_positive_count": 4,
+          "declared_positive_count": 2,
           "declared_negative_count": 4,
           "upstream_fragment_count": 0
         },
@@ -189,7 +189,7 @@
           "applicability": "needs_context_reconciliation",
           "reachability": "not_established",
           "pair_status": "both_declared_unverified",
-          "declared_positive_count": 4,
+          "declared_positive_count": 2,
           "declared_negative_count": 4,
           "upstream_fragment_count": 0
         },
@@ -288,7 +288,7 @@
           "applicability": "needs_context_reconciliation",
           "reachability": "not_established",
           "pair_status": "both_declared_unverified",
-          "declared_positive_count": 4,
+          "declared_positive_count": 2,
           "declared_negative_count": 4,
           "upstream_fragment_count": 0
         },
@@ -297,7 +297,7 @@
           "applicability": "needs_context_reconciliation",
           "reachability": "not_established",
           "pair_status": "both_declared_unverified",
-          "declared_positive_count": 4,
+          "declared_positive_count": 2,
           "declared_negative_count": 4,
           "upstream_fragment_count": 0
         },
@@ -306,7 +306,7 @@
           "applicability": "needs_context_reconciliation",
           "reachability": "not_established",
           "pair_status": "both_declared_unverified",
-          "declared_positive_count": 4,
+          "declared_positive_count": 2,
           "declared_negative_count": 4,
           "upstream_fragment_count": 0
         },
@@ -315,7 +315,7 @@
           "applicability": "needs_context_reconciliation",
           "reachability": "not_established",
           "pair_status": "both_declared_unverified",
-          "declared_positive_count": 4,
+          "declared_positive_count": 2,
           "declared_negative_count": 4,
           "upstream_fragment_count": 0
         },
@@ -324,7 +324,7 @@
           "applicability": "needs_context_reconciliation",
           "reachability": "not_established",
           "pair_status": "both_declared_unverified",
-          "declared_positive_count": 4,
+          "declared_positive_count": 2,
           "declared_negative_count": 4,
           "upstream_fragment_count": 0
         },
@@ -333,7 +333,7 @@
           "applicability": "needs_context_reconciliation",
           "reachability": "not_established",
           "pair_status": "both_declared_unverified",
-          "declared_positive_count": 4,
+          "declared_positive_count": 2,
           "declared_negative_count": 4,
           "upstream_fragment_count": 0
         },
@@ -477,7 +477,7 @@
           "applicability": "needs_context_reconciliation",
           "reachability": "not_established",
           "pair_status": "both_declared_unverified",
-          "declared_positive_count": 4,
+          "declared_positive_count": 2,
           "declared_negative_count": 4,
           "upstream_fragment_count": 0
         },
@@ -10345,9 +10345,9 @@
           "id": "BR-03",
           "applicability": "profile_transform",
           "reachability": "not_established",
-          "pair_status": "positive_and_negative_missing",
+          "pair_status": "positive_missing",
           "declared_positive_count": 0,
-          "declared_negative_count": 0,
+          "declared_negative_count": 1,
           "upstream_fragment_count": 0
         },
         {
@@ -10856,7 +10856,7 @@
           "reachability": "not_established",
           "pair_status": "both_declared_unverified",
           "declared_positive_count": 1,
-          "declared_negative_count": 1,
+          "declared_negative_count": 2,
           "upstream_fragment_count": 0
         },
         {
@@ -13372,7 +13372,7 @@
           "reachability": "not_established",
           "pair_status": "both_declared_unverified",
           "declared_positive_count": 1,
-          "declared_negative_count": 1,
+          "declared_negative_count": 2,
           "upstream_fragment_count": 0
         },
         {
@@ -13774,7 +13774,7 @@
         {
           "id": "BR-54",
           "applicability": "profile_transform",
-          "reachability": "not_established",
+          "reachability": "unreachable_by_schema",
           "pair_status": "both_declared_unverified",
           "declared_positive_count": 1,
           "declared_negative_count": 1,
@@ -13846,7 +13846,7 @@
         {
           "id": "BR-65",
           "applicability": "profile_transform",
-          "reachability": "not_established",
+          "reachability": "unreachable_by_schema",
           "pair_status": "both_declared_unverified",
           "declared_positive_count": 1,
           "declared_negative_count": 1,
@@ -14143,7 +14143,7 @@
         {
           "id": "BR-CO-03",
           "applicability": "profile_transform",
-          "reachability": "not_established",
+          "reachability": "unreachable_by_schema",
           "pair_status": "both_declared_unverified",
           "declared_positive_count": 1,
           "declared_negative_count": 1,
@@ -14458,7 +14458,7 @@
         {
           "id": "BR-DEC-17",
           "applicability": "profile_transform",
-          "reachability": "not_established",
+          "reachability": "unreachable_by_schema",
           "pair_status": "both_declared_unverified",
           "declared_positive_count": 1,
           "declared_negative_count": 1,
@@ -16851,7 +16851,7 @@
           "reachability": "not_established",
           "pair_status": "both_declared_unverified",
           "declared_positive_count": 1,
-          "declared_negative_count": 1,
+          "declared_negative_count": 2,
           "upstream_fragment_count": 0
         },
         {
@@ -48530,7 +48530,7 @@
         {
           "id": "BR-IG-08",
           "applicability": "syntax_transform",
-          "reachability": "not_established",
+          "reachability": "unreachable_by_schema",
           "pair_status": "both_declared_unverified",
           "declared_positive_count": 1,
           "declared_negative_count": 1,
@@ -48620,7 +48620,7 @@
         {
           "id": "BR-IP-08",
           "applicability": "syntax_transform",
-          "reachability": "not_established",
+          "reachability": "unreachable_by_schema",
           "pair_status": "both_declared_unverified",
           "declared_positive_count": 1,
           "declared_negative_count": 1,
@@ -49034,7 +49034,7 @@
         {
           "id": "CII-DT-010",
           "applicability": "syntax_transform",
-          "reachability": "not_established",
+          "reachability": "unreachable_as_failure_in_source",
           "pair_status": "both_declared_unverified",
           "declared_positive_count": 1,
           "declared_negative_count": 1,
@@ -49043,7 +49043,7 @@
         {
           "id": "CII-DT-011",
           "applicability": "syntax_transform",
-          "reachability": "not_established",
+          "reachability": "unreachable_as_failure_in_source",
           "pair_status": "both_declared_unverified",
           "declared_positive_count": 1,
           "declared_negative_count": 1,
@@ -49052,7 +49052,7 @@
         {
           "id": "CII-DT-012",
           "applicability": "syntax_transform",
-          "reachability": "not_established",
+          "reachability": "unreachable_as_failure_in_source",
           "pair_status": "both_declared_unverified",
           "declared_positive_count": 1,
           "declared_negative_count": 1,
@@ -73961,7 +73961,7 @@
         {
           "id": "BR-AF-08",
           "applicability": "syntax_transform",
-          "reachability": "not_established",
+          "reachability": "unreachable_by_schema",
           "pair_status": "both_declared_unverified",
           "declared_positive_count": 2,
           "declared_negative_count": 2,
@@ -74051,7 +74051,7 @@
         {
           "id": "BR-AG-08",
           "applicability": "syntax_transform",
-          "reachability": "not_established",
+          "reachability": "unreachable_by_schema",
           "pair_status": "both_declared_unverified",
           "declared_positive_count": 2,
           "declared_negative_count": 2,
@@ -75842,7 +75842,7 @@
         {
           "id": "CII-DT-010",
           "applicability": "syntax_transform",
-          "reachability": "not_established",
+          "reachability": "unreachable_as_failure_in_source",
           "pair_status": "both_declared_unverified",
           "declared_positive_count": 1,
           "declared_negative_count": 1,
@@ -75851,7 +75851,7 @@
         {
           "id": "CII-DT-011",
           "applicability": "syntax_transform",
-          "reachability": "not_established",
+          "reachability": "unreachable_as_failure_in_source",
           "pair_status": "both_declared_unverified",
           "declared_positive_count": 1,
           "declared_negative_count": 1,
@@ -75860,7 +75860,7 @@
         {
           "id": "CII-DT-012",
           "applicability": "syntax_transform",
-          "reachability": "not_established",
+          "reachability": "unreachable_as_failure_in_source",
           "pair_status": "both_declared_unverified",
           "declared_positive_count": 1,
           "declared_negative_count": 1,

@@ -4,7 +4,7 @@
   "cases": [
     {
       "path": "BR-12-success.xml",
-      "sha256": "e710964d880c8628ebd85b547dd0f1a8ecede637e38ff25bb38e81e79c47b370",
+      "sha256": "d2f8de9068fb8299c710b778fd5d9174116e97bad5f6bdf74107f78b0a0d1075",
       "expectedRule": "BR-12",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -30,11 +30,13 @@
       "seedPath": "tests/Conformance/generated/zugferd-extended/positive.xml",
       "seedSha256": "e710964d880c8628ebd85b547dd0f1a8ecede637e38ff25bb38e81e79c47b370",
       "verified": false,
-      "qualification": "Static presence-predicate adaptation; seed profile/XSD validity, context firing, severity and overlapping failures require CI replay. Removing the element may fail XSD before Schematron."
+      "qualification": "Static presence-predicate adaptation; seed profile/XSD validity, context firing, severity and overlapping failures require CI replay. Removing the element may fail XSD before Schematron.",
+      "expectedStage": "xsd",
+      "schemaStageEvidence": "GitHub Actions run 48255831671; original target-rule replay remains required"
     },
     {
       "path": "BR-13-success.xml",
-      "sha256": "e710964d880c8628ebd85b547dd0f1a8ecede637e38ff25bb38e81e79c47b370",
+      "sha256": "d2f8de9068fb8299c710b778fd5d9174116e97bad5f6bdf74107f78b0a0d1075",
       "expectedRule": "BR-13",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -60,11 +62,13 @@
       "seedPath": "tests/Conformance/generated/zugferd-extended/positive.xml",
       "seedSha256": "e710964d880c8628ebd85b547dd0f1a8ecede637e38ff25bb38e81e79c47b370",
       "verified": false,
-      "qualification": "Static presence-predicate adaptation; seed profile/XSD validity, context firing, severity and overlapping failures require CI replay. Removing the element may fail XSD before Schematron."
+      "qualification": "Static presence-predicate adaptation; seed profile/XSD validity, context firing, severity and overlapping failures require CI replay. Removing the element may fail XSD before Schematron.",
+      "expectedStage": "xsd",
+      "schemaStageEvidence": "GitHub Actions run 48255831671; original target-rule replay remains required"
     },
     {
       "path": "BR-14-success.xml",
-      "sha256": "e710964d880c8628ebd85b547dd0f1a8ecede637e38ff25bb38e81e79c47b370",
+      "sha256": "d2f8de9068fb8299c710b778fd5d9174116e97bad5f6bdf74107f78b0a0d1075",
       "expectedRule": "BR-14",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -90,11 +94,13 @@
       "seedPath": "tests/Conformance/generated/zugferd-extended/positive.xml",
       "seedSha256": "e710964d880c8628ebd85b547dd0f1a8ecede637e38ff25bb38e81e79c47b370",
       "verified": false,
-      "qualification": "Static presence-predicate adaptation; seed profile/XSD validity, context firing, severity and overlapping failures require CI replay. Removing the element may fail XSD before Schematron."
+      "qualification": "Static presence-predicate adaptation; seed profile/XSD validity, context firing, severity and overlapping failures require CI replay. Removing the element may fail XSD before Schematron.",
+      "expectedStage": "xsd",
+      "schemaStageEvidence": "GitHub Actions run 48255831671; original target-rule replay remains required"
     },
     {
       "path": "BR-15-success.xml",
-      "sha256": "e710964d880c8628ebd85b547dd0f1a8ecede637e38ff25bb38e81e79c47b370",
+      "sha256": "d2f8de9068fb8299c710b778fd5d9174116e97bad5f6bdf74107f78b0a0d1075",
       "expectedRule": "BR-15",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -120,11 +126,13 @@
       "seedPath": "tests/Conformance/generated/zugferd-extended/positive.xml",
       "seedSha256": "e710964d880c8628ebd85b547dd0f1a8ecede637e38ff25bb38e81e79c47b370",
       "verified": false,
-      "qualification": "Static presence-predicate adaptation; seed profile/XSD validity, context firing, severity and overlapping failures require CI replay. Removing the element may fail XSD before Schematron."
+      "qualification": "Static presence-predicate adaptation; seed profile/XSD validity, context firing, severity and overlapping failures require CI replay. Removing the element may fail XSD before Schematron.",
+      "expectedStage": "xsd",
+      "schemaStageEvidence": "GitHub Actions run 48255831671; original target-rule replay remains required"
     },
     {
       "path": "BR-45-success.xml",
-      "sha256": "e710964d880c8628ebd85b547dd0f1a8ecede637e38ff25bb38e81e79c47b370",
+      "sha256": "d2f8de9068fb8299c710b778fd5d9174116e97bad5f6bdf74107f78b0a0d1075",
       "expectedRule": "BR-45",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -154,7 +162,7 @@
     },
     {
       "path": "BR-46-success.xml",
-      "sha256": "e710964d880c8628ebd85b547dd0f1a8ecede637e38ff25bb38e81e79c47b370",
+      "sha256": "d2f8de9068fb8299c710b778fd5d9174116e97bad5f6bdf74107f78b0a0d1075",
       "expectedRule": "BR-46",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -184,7 +192,7 @@
     },
     {
       "path": "BR-47-success.xml",
-      "sha256": "e710964d880c8628ebd85b547dd0f1a8ecede637e38ff25bb38e81e79c47b370",
+      "sha256": "d2f8de9068fb8299c710b778fd5d9174116e97bad5f6bdf74107f78b0a0d1075",
       "expectedRule": "BR-47",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -214,7 +222,7 @@
     },
     {
       "path": "BR-CO-18-success.xml",
-      "sha256": "e710964d880c8628ebd85b547dd0f1a8ecede637e38ff25bb38e81e79c47b370",
+      "sha256": "d2f8de9068fb8299c710b778fd5d9174116e97bad5f6bdf74107f78b0a0d1075",
       "expectedRule": "BR-CO-18",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -240,7 +248,9 @@
       "seedPath": "tests/Conformance/generated/zugferd-extended/positive.xml",
       "seedSha256": "e710964d880c8628ebd85b547dd0f1a8ecede637e38ff25bb38e81e79c47b370",
       "verified": false,
-      "qualification": "Static presence-predicate adaptation; seed profile/XSD validity, context firing, severity and overlapping failures require CI replay. Removing the element may fail XSD before Schematron."
+      "qualification": "Static presence-predicate adaptation; seed profile/XSD validity, context firing, severity and overlapping failures require CI replay. Removing the element may fail XSD before Schematron.",
+      "expectedStage": "xsd",
+      "schemaStageEvidence": "GitHub Actions run 48255831671; original target-rule replay remains required"
     }
   ]
 }

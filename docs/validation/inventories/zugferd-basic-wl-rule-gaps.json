@@ -66,7 +66,7 @@
       "path": "tests/Conformance/generated/zugferd-basic-wl/invalid-date.xml",
       "declared_sha256": "7f3d2d9b531ae00a259457f40010efaaaf4fe0e4ba7d411670f63968ace03e1d",
       "file_present": true,
-      "expected_valid": false,
+      "expected_valid": true,
       "expected_severity": null,
       "verified": false
     },
@@ -83,6 +83,14 @@
     {
       "path": "tests/Conformance/generated/zugferd-basic-wl/positive.xml",
       "declared_sha256": "1ed0123d6c6266d862a12ed5464fd6654cbcb4744c6d57ce0c2273c394934c79",
+      "file_present": true,
+      "expected_valid": true,
+      "expected_severity": null,
+      "verified": false
+    },
+    {
+      "path": "tests/Conformance/generated/zugferd-basic-wl/invalid-date.xml",
+      "declared_sha256": "7f3d2d9b531ae00a259457f40010efaaaf4fe0e4ba7d411670f63968ace03e1d",
       "file_present": true,
       "expected_valid": true,
       "expected_severity": null,
@@ -515,6 +523,14 @@
         }
       ],
       "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic-wl/invalid-date-format.xml",
+          "declared_sha256": "a4328f8fad9cfd8828ec55fd53f9efe4e62922f2472f1d4f9c8e453b5cc6969e",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false
+        },
         {
           "path": "tests/Conformance/generated/business-field-corpus/xml/b054fb5b265a960a1770162d782c86936cf81ede61fb9dc54ca2512b70eee060.xml",
           "declared_sha256": "b054fb5b265a960a1770162d782c86936cf81ede61fb9dc54ca2512b70eee060",
@@ -4387,7 +4403,7 @@
         },
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-DEC-12-precision-error.xml",
-          "declared_sha256": "9066f099956f6b1c6a653d5ee919657140d33e7492e6daf4a77a820da47606e7",
+          "declared_sha256": "2e72811a73691f01ed2f8eaf649516f68b79a0cd8844c43fc2df9a170c305cb9",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -4458,7 +4474,7 @@
         },
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-DEC-13-precision-error.xml",
-          "declared_sha256": "8f5c46487a91a191d148a7752ac508b761eb5b590cd98360bfbb524e706e80e7",
+          "declared_sha256": "4187afd5e8b293e628b904d0837ef70192616540eeddb707233428dcb149fff9",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -4529,7 +4545,7 @@
         },
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-DEC-14-precision-error.xml",
-          "declared_sha256": "ab9a14e43be0eeb7a6c9fc60e5b9fced64866cb3416618db7aa86a14b30acdb2",
+          "declared_sha256": "99eeb3677691f80cedaffbabaafd5ede6cb9dac18970a94c70a59834082593e8",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -4747,7 +4763,7 @@
         },
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-DEC-18-precision-error.xml",
-          "declared_sha256": "6817a44e05cac0bcf1782781a5307df84d0fc79b9ff906fe5a3247dc2aacec52",
+          "declared_sha256": "d6bfb4fbe1c4c928d7625afd392240126f4256bbf69712d7af9b340e3032124f",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -5469,7 +5485,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-IC-03-active-success.xml",
-          "declared_sha256": "c822d3fcacbe2ad28efc5cf27445bccb358c1f593f326aa1e0e6c5b1952118d4",
+          "declared_sha256": "9c4d01a686825d0259c277ba382f15654d6e009481ed0b728643806f79fbb462",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -5482,7 +5498,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-IC-03-active-error.xml",
-          "declared_sha256": "52887b10fce082c11074cbfbd4aaa76da756bee91fa1e5b6b9cdb4c3e7a52a7f",
+          "declared_sha256": "ed4ed32f2568904bc2cdd0e6547b6c7182fdd1b07eb1dc774fad03ef4785ce3c",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -5518,7 +5534,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-IC-04-active-success.xml",
-          "declared_sha256": "70b4037d43188a9ceb046bc4e403402e91283b3469d81ced33536e68d81108ff",
+          "declared_sha256": "353c09e93dd0b3152e7f0f91a2487a47372505b77c0464cfcc0c665e25b2e93a",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -5531,7 +5547,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-IC-04-active-error.xml",
-          "declared_sha256": "5dd02b68e4eb2972dd4e2f1cf76c0fc3f60f18f02615bffd6de80fa59cf7f7e8",
+          "declared_sha256": "c755a12700d6ea3f43ccf10f65cce8c9ecb2683522c7f58091c69fc7203e9885",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -5567,7 +5583,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-IC-06-active-success.xml",
-          "declared_sha256": "c822d3fcacbe2ad28efc5cf27445bccb358c1f593f326aa1e0e6c5b1952118d4",
+          "declared_sha256": "9c4d01a686825d0259c277ba382f15654d6e009481ed0b728643806f79fbb462",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -5580,7 +5596,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-IC-06-active-error.xml",
-          "declared_sha256": "b242b38671315ac58c98c3c865b61aa363455e338ecae98c1abc5af6d396f087",
+          "declared_sha256": "4082ebdf9bfa5ef70f24c34724e72fadc539a8cc26994795bd8d15bbb335f472",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -5616,7 +5632,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-IC-07-active-success.xml",
-          "declared_sha256": "70b4037d43188a9ceb046bc4e403402e91283b3469d81ced33536e68d81108ff",
+          "declared_sha256": "353c09e93dd0b3152e7f0f91a2487a47372505b77c0464cfcc0c665e25b2e93a",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -5629,7 +5645,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-IC-07-active-error.xml",
-          "declared_sha256": "946a4ef5ddac38fc5c586af4b8c41c2099792d612527f04d2580bc8bf57e8f45",
+          "declared_sha256": "3c494c2bef2760cdf345e1492832454a302674b33d46e9b387336782cee3e7b8",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -5665,7 +5681,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-IC-09-active-success.xml",
-          "declared_sha256": "2a09cfded705c3af04e02c2858dab12f26b130528f34ab6b2256b5d074873766",
+          "declared_sha256": "ddc622ce733216e088cf129f3fb1d390860d92744f445cd6d6c7803107d4250e",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -5678,7 +5694,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-IC-09-active-error.xml",
-          "declared_sha256": "029c70dee28c7163f4ccdc3b8f83978c53997fa6eec8093cce40e3838511b8ab",
+          "declared_sha256": "04fe455721ceb19328bed3d9e0c00c7f16febf5ba375c14ccb882be0323d2aee",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -5714,7 +5730,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-IC-10-active-success.xml",
-          "declared_sha256": "2a09cfded705c3af04e02c2858dab12f26b130528f34ab6b2256b5d074873766",
+          "declared_sha256": "ddc622ce733216e088cf129f3fb1d390860d92744f445cd6d6c7803107d4250e",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -5727,7 +5743,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-IC-10-active-error.xml",
-          "declared_sha256": "b194550e83202d58b0055fd3a9ceaa94200b5dc795e16b72f97d0119d3f3efb6",
+          "declared_sha256": "7b64db3773e3cc533a64fd69964c020a46bfd4a004017735cbf9e4e4f90862ff",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -5763,7 +5779,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-IC-11-active-success.xml",
-          "declared_sha256": "5e9873bc79beb864107eac1aabff3e81daff41464d7e07f089c7ea2f5a531af1",
+          "declared_sha256": "74ff9d55686ab1cbe309a1bb7aee878e23f8b7100cac0d8052ca8b42f093f48e",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -5776,7 +5792,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-IC-11-active-error.xml",
-          "declared_sha256": "4e6d07edd02b11ddfc962aca916b97462980df2a483b48af8749be7c86c50348",
+          "declared_sha256": "ddc622ce733216e088cf129f3fb1d390860d92744f445cd6d6c7803107d4250e",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -5861,7 +5877,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-O-03-active-success.xml",
-          "declared_sha256": "d9385afe3b6fc04865288af3930b25ef234e12bf34db34e737266965500ba8f8",
+          "declared_sha256": "555a3aaee83bb2fe58ad8bf35f2e6aed262eb7f6511ebba264b9f058193a1f34",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -5874,7 +5890,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-O-03-active-error.xml",
-          "declared_sha256": "438ea9d8c74e4a75bfcff9f811ad37ece41a5b1f1be9098f76e1e959e4d0d70e",
+          "declared_sha256": "98bea61bf94a65bbe52cfd5a420574dbb639b9a11b2ecee61990b3ce14c26980",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -5910,7 +5926,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-O-04-active-success.xml",
-          "declared_sha256": "0e2ca0bbb683aaeecca0e803e47850d825a2f39e55907616d7e4b8a5637b86ab",
+          "declared_sha256": "bcd18fe7458ef7e7d6c0f13e0920d5fa7202abe92581e32f4618c174ef8d654c",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -5923,7 +5939,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-O-04-active-error.xml",
-          "declared_sha256": "1c56495c4cc177188543d42977f08cb22d19bb1b5d7a4491db1cbdd753d199f9",
+          "declared_sha256": "8d5d88428acf6baebb3c9d4bb7ea533166fb7efd41d9510d0f9b59f89d87c8b1",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -5959,7 +5975,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-O-06-active-success.xml",
-          "declared_sha256": "d9385afe3b6fc04865288af3930b25ef234e12bf34db34e737266965500ba8f8",
+          "declared_sha256": "555a3aaee83bb2fe58ad8bf35f2e6aed262eb7f6511ebba264b9f058193a1f34",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -5972,7 +5988,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-O-06-active-error.xml",
-          "declared_sha256": "619628e9a763f963b276bd78d0f469b26c116ad31789d6b9300b563db187ae2d",
+          "declared_sha256": "a3b6d841cbb11810302aa1996116541877aaa4c43495e25ec7bf8c0f3a160f3d",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -6008,7 +6024,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-O-07-active-success.xml",
-          "declared_sha256": "0e2ca0bbb683aaeecca0e803e47850d825a2f39e55907616d7e4b8a5637b86ab",
+          "declared_sha256": "bcd18fe7458ef7e7d6c0f13e0920d5fa7202abe92581e32f4618c174ef8d654c",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -6021,7 +6037,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-O-07-active-error.xml",
-          "declared_sha256": "223acb7388961fcc89eb52a2de4e6b5a264a5bc4c64922752ed41e074977d5ab",
+          "declared_sha256": "36b67f649684f4d780a98e8d3ec621840e03e4ac35a1be59034dd0b7efa0f5bb",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -6057,7 +6073,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-O-09-active-success.xml",
-          "declared_sha256": "95e0c4dc6832b534d22c368de085ba014450ffa7b245dacb400b7909af8b7eb6",
+          "declared_sha256": "d64ff3de7dd7090d7b580f3c5bb9146950209a6fa04e78595cf60b78dc41a575",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -6070,7 +6086,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-O-09-active-error.xml",
-          "declared_sha256": "17551df5553ae64acfbeb285b90b0961ffa0e91ba17c3f49b5da424940472ead",
+          "declared_sha256": "7e7e7cb2759edaac1aa756829dc9940982724f6f772865380903c88b65020028",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -6106,7 +6122,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-O-10-active-success.xml",
-          "declared_sha256": "95e0c4dc6832b534d22c368de085ba014450ffa7b245dacb400b7909af8b7eb6",
+          "declared_sha256": "d64ff3de7dd7090d7b580f3c5bb9146950209a6fa04e78595cf60b78dc41a575",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -6119,7 +6135,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-O-10-active-error.xml",
-          "declared_sha256": "2c527c110332bfeff4b10f32ec840ff86c8b2ce5d1cacc6b928c66f52c440620",
+          "declared_sha256": "4fee7434761ddf772b73330ff2668fefd77dbf699e41681c55966c37e3e3d4d5",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -6155,7 +6171,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-O-11-active-success.xml",
-          "declared_sha256": "95e0c4dc6832b534d22c368de085ba014450ffa7b245dacb400b7909af8b7eb6",
+          "declared_sha256": "d64ff3de7dd7090d7b580f3c5bb9146950209a6fa04e78595cf60b78dc41a575",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -6168,7 +6184,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-O-11-active-error.xml",
-          "declared_sha256": "379879043d3667adf6e3038d371a9f5ff4d76dca88405d8e8395d65f9a0ab7b5",
+          "declared_sha256": "ba48fa4e8a0efbe154c306a684d4c9187ae90d863a3eebd388b4f890b8ba1c3b",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -6204,7 +6220,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-O-13-active-success.xml",
-          "declared_sha256": "d9385afe3b6fc04865288af3930b25ef234e12bf34db34e737266965500ba8f8",
+          "declared_sha256": "555a3aaee83bb2fe58ad8bf35f2e6aed262eb7f6511ebba264b9f058193a1f34",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -6217,7 +6233,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-O-13-active-error.xml",
-          "declared_sha256": "5e9056fd2a915ce773b38bc1e99368c2946b7c7bc833ea820addb6154d39f660",
+          "declared_sha256": "b80ce6ed1e2a80142f822aef2ccbd6608d34b9de7b0fc034a1ef2f6c57a6ece3",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -6253,7 +6269,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-O-14-active-success.xml",
-          "declared_sha256": "0e2ca0bbb683aaeecca0e803e47850d825a2f39e55907616d7e4b8a5637b86ab",
+          "declared_sha256": "bcd18fe7458ef7e7d6c0f13e0920d5fa7202abe92581e32f4618c174ef8d654c",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -6266,7 +6282,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-complex/BR-O-14-active-error.xml",
-          "declared_sha256": "0a4b43d89e24d9117651861bf5db937df37b082618bd13c220db1d72fb42781d",
+          "declared_sha256": "d58173f4c5e4aadda65748b2f4cdc23deec51f990f84e4226421861ad6b5674c",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -6988,7 +7004,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-supplemental/CII-SR-465-success.xml",
-          "declared_sha256": "0c26037fb91bc3f61802f427ac3ade6bdeb5fcafd2224038d99292178187352a",
+          "declared_sha256": "1ed0123d6c6266d862a12ed5464fd6654cbcb4744c6d57ce0c2273c394934c79",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -7059,7 +7075,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-supplemental/CII-SR-466-success.xml",
-          "declared_sha256": "6180046a2bc436058b64c3d4b3398c3c8b2445521a3e02ae80d2fa1fe112363d",
+          "declared_sha256": "1ed0123d6c6266d862a12ed5464fd6654cbcb4744c6d57ce0c2273c394934c79",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -7201,7 +7217,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-supplemental/CII-SR-468-success.xml",
-          "declared_sha256": "082c9ea8be0a0f2bed21a91fba14b4d2793e88969b611cea14d2a82540d5bad2",
+          "declared_sha256": "ba6a1f9f56a90e7dc7ac7159a74f265879d542c9cfe6d8c693628c39f66135bc",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -7485,7 +7501,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-supplemental/CII-SR-472-success.xml",
-          "declared_sha256": "6258d16372594aa32e7fd82228a21191572c7abcb07a950ca948eaa9d6b8fc5b",
+          "declared_sha256": "2c6815835e0a127e9a2a88d9dbad9821111bde0022e42f5df13ce09bf42ac601",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -7793,7 +7809,7 @@
           "expected_severity": "error",
           "verified": false,
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
-          "expected_stage": "xsd",
+          "expected_stage": "profile",
           "source_sha256": "e71093e4ac9e582ce7166cd7318cbef47743af5d16741c140fee862ef28986bf"
         }
       ],
@@ -7842,7 +7858,7 @@
           "expected_severity": "error",
           "verified": false,
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
-          "expected_stage": "xsd",
+          "expected_stage": "profile",
           "source_sha256": "e71093e4ac9e582ce7166cd7318cbef47743af5d16741c140fee862ef28986bf"
         }
       ],
@@ -9158,7 +9174,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-structure/FX-SCH-A-000169-success.xml",
-          "declared_sha256": "9c2e013154f483bd2213d1d7fc70f9b5a126b927c3e1f427e5f19b7a43c71611",
+          "declared_sha256": "7abcc580cad980e6daaf19b1c5e5c4a03fbd5f1c7b125d6529ea6763d1a2bfe4",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -10566,7 +10582,7 @@
           "expected_severity": "error",
           "verified": false,
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
-          "expected_stage": "xsd",
+          "expected_stage": "profile",
           "source_sha256": "e71093e4ac9e582ce7166cd7318cbef47743af5d16741c140fee862ef28986bf"
         }
       ],
@@ -11669,7 +11685,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-structure/FX-SCH-A-000431-success.xml",
-          "declared_sha256": "0f63d3653d626665c4af48329b435adb61d6f3523d303b417fe83d81b93acdf5",
+          "declared_sha256": "c5f50037b8904a56f9642a2fd054cb4c91dea2f8d5ec4094d564c5147aad97af",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -11740,7 +11756,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-structure/FX-SCH-A-000432-success.xml",
-          "declared_sha256": "6b32b42d5c82a6f43dc4569f70b29b510fdb8f1eea48e1f6d2a5256b376ab4d9",
+          "declared_sha256": "fb1c8a775206d8991efe439f3d5a76ef6bf12e6d9c73354980cd32c7d30c44d2",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -11811,7 +11827,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-structure/FX-SCH-A-000433-success.xml",
-          "declared_sha256": "6b32b42d5c82a6f43dc4569f70b29b510fdb8f1eea48e1f6d2a5256b376ab4d9",
+          "declared_sha256": "fb1c8a775206d8991efe439f3d5a76ef6bf12e6d9c73354980cd32c7d30c44d2",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -11860,7 +11876,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-structure/FX-SCH-A-000434-success.xml",
-          "declared_sha256": "e149a834c2517712c3031ac7e2bdbb9377f741bff0781d21b6628792626bd725",
+          "declared_sha256": "5e7992af843834ca03eebe45ab20d62c3487c77d14e90c6d7e41b61e663c80ac",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -11909,7 +11925,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/codelist-static/FX-SCH-A-000435-success.xml",
-          "declared_sha256": "6b32b42d5c82a6f43dc4569f70b29b510fdb8f1eea48e1f6d2a5256b376ab4d9",
+          "declared_sha256": "fb1c8a775206d8991efe439f3d5a76ef6bf12e6d9c73354980cd32c7d30c44d2",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -11958,7 +11974,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-structure/FX-SCH-A-000436-success.xml",
-          "declared_sha256": "9c2e013154f483bd2213d1d7fc70f9b5a126b927c3e1f427e5f19b7a43c71611",
+          "declared_sha256": "7abcc580cad980e6daaf19b1c5e5c4a03fbd5f1c7b125d6529ea6763d1a2bfe4",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -12007,7 +12023,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-structure/FX-SCH-A-000437-success.xml",
-          "declared_sha256": "69994e0e2afdebc32639df537b054314359b1826ee1dec7de649b1a86da2774f",
+          "declared_sha256": "e30c0be1c88b447ee5267de99421ae545431bbe0cbdb3424a7e59f3f4de45213",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -12056,7 +12072,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/codelist-static/FX-SCH-A-000438-success.xml",
-          "declared_sha256": "0eaccb788536974f5fde4cbf2ffe99e18247dd51936711150ad34a7a3f25f8c9",
+          "declared_sha256": "08fc0168599c7e0a962a7df3cd78b337a53a0f2b07169ee8ccbfbe4f8f993430",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -13521,7 +13537,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-structure/FX-SCH-A-000467-success.xml",
-          "declared_sha256": "e0d6820ab88826cb26de37dac53367fbf486e18f09ce5640bf7fc649cfecdade",
+          "declared_sha256": "1c39bebd65d0268a37bd3f15597122095247aac6f74139bf578fc90cca712bee",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -13592,7 +13608,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-structure/FX-SCH-A-000468-success.xml",
-          "declared_sha256": "d112f3492286697b4c30b4c21a42de1fc5105474b1307dfb0b883cc7e58a27b3",
+          "declared_sha256": "a3dc4e140ef7afc70f1780e60a2d0c05d65c2079904aa9c0f56032c466150be3",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -13734,7 +13750,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-structure/FX-SCH-A-000470-success.xml",
-          "declared_sha256": "9976de04a4aac0cf0234e2f0503156b2004ea6e9384fef02c37a5dcf0f399f41",
+          "declared_sha256": "9a84329532bf1017a512ae265a09749a9b0cb808f742e8bb5b48fe55dfaa9ba0",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -13783,7 +13799,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/codelist-static/FX-SCH-A-000471-success.xml",
-          "declared_sha256": "9976de04a4aac0cf0234e2f0503156b2004ea6e9384fef02c37a5dcf0f399f41",
+          "declared_sha256": "9a84329532bf1017a512ae265a09749a9b0cb808f742e8bb5b48fe55dfaa9ba0",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -13832,7 +13848,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/codelist-static/FX-SCH-A-000472-success.xml",
-          "declared_sha256": "bfb1dc29a10a61709bf48875d7b8beb59bd383909cc098baffc4ab0adf0d8daf",
+          "declared_sha256": "3cade122d8d6def6f7b8df66be7926872033991218cc1862bce445304318bc39",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,

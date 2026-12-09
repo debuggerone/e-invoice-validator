@@ -114,6 +114,19 @@ def author(folder):
             locate(good,account+"/ram:IBANID").text="DE89370400440532013000"
             bad=copy.deepcopy(good);locate(bad,account+"/ram:ProprietaryID").text="SECOND-ID"
         else:continue
+        # These optional contexts are prohibited by the selected FeRD XSD.
+        # Keep the surrounding rule context active in the positive witness;
+        # the negative remains the explicit schema-first counterexample.
+        forbidden = None
+        if number == "472": forbidden = ("SpecifiedTradeAllowanceCharge", "RateApplicablePercent")
+        elif folder in ("zugferd-basic-wl", "zugferd-basic") and number in ("465", "466"):
+            forbidden = (("SellerTradeParty" if number == "465" else "BuyerTradeParty"), "DefinedTradeContact")
+        elif folder in ("zugferd-basic-wl", "zugferd-basic") and number == "468":
+            forbidden = ("SpecifiedTradeSettlementPaymentMeans", "Information")
+        if forbidden:
+            for parent in good.iter(cii.qualified("ram:" + forbidden[0])):
+                for child in list(parent):
+                    if child.tag == cii.qualified("ram:" + forbidden[1]): parent.remove(child)
         for outcome,doc in (("success",good),("error",bad)):
             xml=ET.tostring(doc,encoding="utf-8",xml_declaration=True);filename=rule+"-"+outcome+".xml";(dest/filename).write_bytes(xml)
             cases.append({"path":filename,"sha256":cii.sha(xml),"expectedRule":rule,"expectedRuleOutcome":outcome,

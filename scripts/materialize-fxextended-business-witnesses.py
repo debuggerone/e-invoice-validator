@@ -22,7 +22,7 @@ def case(seed,rule,outcome):
     elif rule=='BR-FXEXT-04':
         product=line.find(RAM+'SpecifiedTradeProduct'); prop=ET.SubElement(product,RAM+'ApplicableProductCharacteristic'); ET.SubElement(prop,RAM+'TypeCode').text='COLOR_TEXT' if outcome=='success' else 'INVALID_EXAMPLE_CODE'; ET.SubElement(prop,RAM+'Value').text='Blue'
     elif rule in ('BR-FXEXT-08','BR-FXEXT-12'):
-        ET.SubElement(line_doc,RAM+'LineStatusReasonCode').text='GROUP'; child=copy.deepcopy(line); child_doc=child.find(RAM+'AssociatedDocumentLineDocument'); child_doc.find(RAM+'LineID').text='2'; ET.SubElement(child_doc,RAM+'ParentLineID').text='1'
+        ET.SubElement(line_doc,RAM+'LineStatusReasonCode').text='GROUP'; child=copy.deepcopy(line); child_doc=child.find(RAM+'AssociatedDocumentLineDocument'); child_doc.find(RAM+'LineID').text='2'; parent=ET.Element(RAM+'ParentLineID'); parent.text='1'; child_doc.insert(list(child_doc).index(child_doc.find(RAM+'LineStatusReasonCode')),parent)
         child_doc.find(RAM+'LineStatusReasonCode').text='GROUP' if rule.endswith('12') else 'DETAIL'; transaction.insert(list(transaction).index(line)+1,child)
         if outcome=='error':
             if rule.endswith('08'): line_settle.find(RAM+'SpecifiedTradeSettlementLineMonetarySummation/'+RAM+'LineTotalAmount').text='101.00'

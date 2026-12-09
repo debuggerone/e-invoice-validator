@@ -33,6 +33,8 @@ def qualified(name):
 
 def sample(name, type_name):
     if name == "DateTimeString": return "20261201"
+    if name == "AttachmentBinaryObject": return "U3ludGhldGlj"
+    if name == "ConversionRate": return "1"
     if name == "CountryID": return "DE"
     if name == "InvoiceCurrencyCode": return "EUR"
     if "Indicator" in name or type_name.endswith("boolean"): return "false"
@@ -313,7 +315,7 @@ def structural(profile, seed, schema, xml):
                 (dest/filename).write_bytes(data)
                 cases.append({"path":filename,"sha256":sha(data),"expectedRule":rule,"expectedRuleOutcome":outcome,
                               "expectedSeverity":("warning" if severity=="warning" else "error") if outcome=="error" else None,
-                              "expectedStage":("profile" if "GuidelineSpecifiedDocumentContextParameter" in path and count else
+                              "expectedStage":("profile" if count and ("GuidelineSpecifiedDocumentContextParameter" in path or "BusinessProcessSpecifiedDocumentContextParameter" in path or path.endswith("/rsm:ExchangedDocumentContext")) else
                                                "xsd" if schema_first else "rule-or-schema") if outcome=="error" else "schematron",
                               "sourceRuleSha256":sha(xml),"verified":False})
             used.add(rule)

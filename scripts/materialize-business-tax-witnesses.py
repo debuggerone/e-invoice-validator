@@ -52,7 +52,7 @@ def make_case(seed, syntax, category, number, outcome):
         if outcome == 'error':
             if number == '01': settlement.remove(tax)
             elif number == '05': line_tax.find(RAM+'RateApplicablePercent').text = '5'
-            elif number == '08': tax.find(RAM+'BasisAmount').text = '101.00'
+            elif number == '08': tax.find(RAM+'BasisAmount').text = '102.00'
             elif number == '09': tax.find(RAM+'CalculatedAmount').text = '1.00'
             elif number == '10': tax.remove(tax.find(RAM+'ExemptionReason'))
     else:

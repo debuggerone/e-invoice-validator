@@ -51,7 +51,7 @@ internal static class HybridPdfProcess
         }
         else throw new PlatformNotSupportedException("Hybrid PDF process resource limits are not configured for this operating system.");
         if (java)
-            start.Environment["JAVA_TOOL_OPTIONS"] = "-XX:ActiveProcessorCount=2 -XX:+UseSerialGC -XX:MaxMetaspaceSize=256m -XX:ReservedCodeCacheSize=128m";
+            start.Environment["JAVA_TOOL_OPTIONS"] = "-Xms32m -Xmx512m -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -XX:MaxMetaspaceSize=256m -XX:CompressedClassSpaceSize=128m -XX:ReservedCodeCacheSize=128m";
         return start;
     }
 }

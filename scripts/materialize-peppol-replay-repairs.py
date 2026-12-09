@@ -28,7 +28,7 @@ for kind in ('invoice','creditnote'):
   elif rid=='BR-56':
    tax=neg.find(cac('TaxRepresentativeParty')+'/'+cac('PartyTaxScheme'));tax.remove(tax.find(cbc('CompanyID')))
   elif rid=='BR-CO-03':
-   point=ET.Element(cbc('TaxPointDate'));point.text='2026-01-01';ubl.insert_before(neg,point,cbc('DocumentCurrencyCode'));period=neg.find(cac('InvoicePeriod'));code=ET.Element(cbc('DescriptionCode'));code.text='3';period.append(code)
+   point=ET.Element(cbc('TaxPointDate'));point.text='2026-01-01';ubl.insert_before(neg,point,cbc('CreditNoteTypeCode') if kind=='creditnote' else cbc('DocumentCurrencyCode'));period=neg.find(cac('InvoicePeriod'));code=ET.Element(cbc('DescriptionCode'));code.text='3';period.append(code)
   elif rid=='BR-DEC-13':neg.find(cac('TaxTotal')+'/'+cbc('TaxAmount')).text='19.001'
   else:neg.findall(cac('TaxTotal'))[-1].find(cbc('TaxAmount')).text='19.001'
   refs=[]

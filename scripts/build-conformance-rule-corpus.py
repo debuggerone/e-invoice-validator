@@ -18,6 +18,8 @@ bounds_path=Path('docs/validation/inventories/ubl-sr-xsd-bounds.json')
 bounds_groups={g['profile']:{proof['id']:proof for proof in g['proofs']} for g in json.loads(bounds_path.read_text())['profiles']} if bounds_path.exists() else {}
 minimum_bounds=json.loads(Path('docs/validation/inventories/zugferd-minimum-xsd-exclusions.json').read_text())
 bounds_groups[minimum_bounds['profile']]={proof['id']:{**proof,'reason':proof['reason']+' Pinned XSD SHA-256: '+minimum_bounds['schema_sha256']} for proof in minimum_bounds['proofs']}
+basic_bounds=json.loads(Path('docs/validation/inventories/zugferd-basic-business-xsd-exclusions.json').read_text())
+bounds_groups[basic_bounds['profile']]={proof['id']:{**proof,'reason':proof['reason']+' Pinned XSD SHA-256: '+basic_bounds['schema_sha256']+'; runtime SHA-256: '+basic_bounds['runtime_sha256']} for proof in basic_bounds['proofs']}
 shared_groups=collections.defaultdict(list)
 for name in SHARED:
  shared_path=Path('docs/validation/inventories')/name

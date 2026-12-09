@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "profile": "zugferd-basic",
+  "release": "2.5.2",
+  "schema_asset": "BASIC/Factur-X_1.09.2_BASIC_urn_un_unece_uncefact_data_standard_ReusableAggregateBusinessInformationEntity_100.xsd",
+  "schema_sha256": "2ca9ab167afd99ae0455db1d7119007ab1de27941752dcc55e9e24bec0511c61",
+  "runtime_asset": "BASIC/_XSLT_BASIC/FACTUR-X_BASIC.xslt",
+  "runtime_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
+  "proofs": [
+    {"id":"BR-54","kind":"context_unreachable","reason":"The BASIC XSD does not permit ApplicableProductCharacteristic in SpecifiedTradeProduct. The target rule matches that element, so its context cannot fire in an XSD-valid BASIC document."},
+    {"id":"BR-65","kind":"failure_unreachable","reason":"The BASIC XSD does not permit DesignatedProductClassification in SpecifiedTradeProduct. The target predicate's absence alternative is therefore always true in an XSD-valid BASIC document."},
+    {"id":"BR-CO-03","kind":"failure_unreachable","reason":"The BASIC XSD does not permit TaxPointDate in ApplicableTradeTax. The target predicate covers both presence and absence of DueDateTypeCode when TaxPointDate is absent, so it cannot fail in an XSD-valid BASIC document."},
+    {"id":"BR-DEC-17","kind":"failure_unreachable","reason":"The BASIC XSD does not permit RoundingAmount in SpecifiedTradeSettlementHeaderMonetarySummation. The target substring-after is empty and its length is zero, so it cannot exceed two in an XSD-valid BASIC document."}
+  ],
+  "qualification": "Static source-and-schema proof, not a passed positive or negative test. Direct unvalidated rule execution and independent source parity remain CI verification work."
+}

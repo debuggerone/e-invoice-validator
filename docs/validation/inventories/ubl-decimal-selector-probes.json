@@ -1,0 +1,453 @@
+{
+  "schema_version": 1,
+  "profiles": [
+    {
+      "profile": "en16931-xrechnung-ubl-invoice",
+      "inventory_profile": "xrechnung-ubl-invoice",
+      "family": "xrechnung",
+      "document_identifier": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0",
+      "rules": [
+        {
+          "id": "BR-CO-03",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "36b852bbaf76f211196dac3fc257d3ac8964ba73c14b85a934404ea79ed60c8f",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/87199b07fba6bf909337fb98d25f69801a31212018616a9f757c5292cc1208d6.xml",
+            "sha256": "87199b07fba6bf909337fb98d25f69801a31212018616a9f757c5292cc1208d6"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/a169066ededa3fc83fd394015432fe0cbdb2f25870327fe87e9cab7df3d308b8.xml",
+            "sha256": "a169066ededa3fc83fd394015432fe0cbdb2f25870327fe87e9cab7df3d308b8",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted tax-point and invoice-period conflict; actual outcomes await central replay."
+        },
+        {
+          "id": "BR-DEC-13",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "9bb0413e666e2f2067273370f692d3190f5c282635ace341816e47e88b96017c",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/87199b07fba6bf909337fb98d25f69801a31212018616a9f757c5292cc1208d6.xml",
+            "sha256": "87199b07fba6bf909337fb98d25f69801a31212018616a9f757c5292cc1208d6"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/b57caf608d9e9b69c13a5127fdc91b85c30ec01bb59409a341820439f8d10673.xml",
+            "sha256": "b57caf608d9e9b69c13a5127fdc91b85c30ec01bb59409a341820439f8d10673",
+            "severity": "error",
+            "expected_stage": "xsd"
+          },
+          "qualification": "BR-DEC negative is intentionally XSD-invalid to reach the original relative currency selector; replay must additionally observe the exact rule in the original stylesheet. No outcome is assumed."
+        },
+        {
+          "id": "BR-DEC-15",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "f4350f52d57b367adade8e3d8da1d66d1430afea774c9a6014329804496018f1",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/87199b07fba6bf909337fb98d25f69801a31212018616a9f757c5292cc1208d6.xml",
+            "sha256": "87199b07fba6bf909337fb98d25f69801a31212018616a9f757c5292cc1208d6"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/b90e53763f0c6cfa7de0664cb24689c888d20797a43d8fff68d8ebdab6aafa3d.xml",
+            "sha256": "b90e53763f0c6cfa7de0664cb24689c888d20797a43d8fff68d8ebdab6aafa3d",
+            "severity": "error",
+            "expected_stage": "xsd"
+          },
+          "qualification": "BR-DEC negative is intentionally XSD-invalid to reach the original relative currency selector; replay must additionally observe the exact rule in the original stylesheet. No outcome is assumed."
+        }
+      ]
+    },
+    {
+      "profile": "en16931-xrechnung-extension-ubl-invoice",
+      "inventory_profile": "xrechnung-ubl-invoice",
+      "family": "xrechnung",
+      "document_identifier": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0",
+      "rules": [
+        {
+          "id": "BR-CO-03",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "36b852bbaf76f211196dac3fc257d3ac8964ba73c14b85a934404ea79ed60c8f",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/5a227b24f7230e7458a7406fbf3bbece6bc25a4ba18919f7bd1cb581e6af01a8.xml",
+            "sha256": "5a227b24f7230e7458a7406fbf3bbece6bc25a4ba18919f7bd1cb581e6af01a8"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/1dee59c60ee770bb1b188c2788262b532261172a067e161811c2100f96e437ca.xml",
+            "sha256": "1dee59c60ee770bb1b188c2788262b532261172a067e161811c2100f96e437ca",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted tax-point and invoice-period conflict; actual outcomes await central replay."
+        },
+        {
+          "id": "BR-DEC-13",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "9bb0413e666e2f2067273370f692d3190f5c282635ace341816e47e88b96017c",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/5a227b24f7230e7458a7406fbf3bbece6bc25a4ba18919f7bd1cb581e6af01a8.xml",
+            "sha256": "5a227b24f7230e7458a7406fbf3bbece6bc25a4ba18919f7bd1cb581e6af01a8"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/679706d409b8d21d9f4669f01644e928f0cfda2611bb6dd63a376bb5a4ac8e82.xml",
+            "sha256": "679706d409b8d21d9f4669f01644e928f0cfda2611bb6dd63a376bb5a4ac8e82",
+            "severity": "error",
+            "expected_stage": "xsd"
+          },
+          "qualification": "BR-DEC negative is intentionally XSD-invalid to reach the original relative currency selector; replay must additionally observe the exact rule in the original stylesheet. No outcome is assumed."
+        },
+        {
+          "id": "BR-DEC-15",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "f4350f52d57b367adade8e3d8da1d66d1430afea774c9a6014329804496018f1",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/5a227b24f7230e7458a7406fbf3bbece6bc25a4ba18919f7bd1cb581e6af01a8.xml",
+            "sha256": "5a227b24f7230e7458a7406fbf3bbece6bc25a4ba18919f7bd1cb581e6af01a8"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/e6a362003635c0ef1e0c1d38db852164d63aba49fa025ccad7af8f885b651b05.xml",
+            "sha256": "e6a362003635c0ef1e0c1d38db852164d63aba49fa025ccad7af8f885b651b05",
+            "severity": "error",
+            "expected_stage": "xsd"
+          },
+          "qualification": "BR-DEC negative is intentionally XSD-invalid to reach the original relative currency selector; replay must additionally observe the exact rule in the original stylesheet. No outcome is assumed."
+        }
+      ]
+    },
+    {
+      "profile": "en16931-xrechnung-cvd-ubl-invoice",
+      "inventory_profile": "xrechnung-ubl-invoice",
+      "family": "xrechnung",
+      "document_identifier": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9",
+      "rules": [
+        {
+          "id": "BR-CO-03",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "36b852bbaf76f211196dac3fc257d3ac8964ba73c14b85a934404ea79ed60c8f",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/1ec7167099233b71efa85f980d1ff8c7d00e8b82c0cc7cb5f4af6cff0aa63046.xml",
+            "sha256": "1ec7167099233b71efa85f980d1ff8c7d00e8b82c0cc7cb5f4af6cff0aa63046"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/20fd0b9a10c8bd5229fefe60dbbf6405072a1c5f8c37ae41d704a4038d40b3ec.xml",
+            "sha256": "20fd0b9a10c8bd5229fefe60dbbf6405072a1c5f8c37ae41d704a4038d40b3ec",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted tax-point and invoice-period conflict; actual outcomes await central replay."
+        },
+        {
+          "id": "BR-DEC-13",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "9bb0413e666e2f2067273370f692d3190f5c282635ace341816e47e88b96017c",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/1ec7167099233b71efa85f980d1ff8c7d00e8b82c0cc7cb5f4af6cff0aa63046.xml",
+            "sha256": "1ec7167099233b71efa85f980d1ff8c7d00e8b82c0cc7cb5f4af6cff0aa63046"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/bf937525e3835f04bf0fa390924c278457889604e338f8002dd408128e868f1d.xml",
+            "sha256": "bf937525e3835f04bf0fa390924c278457889604e338f8002dd408128e868f1d",
+            "severity": "error",
+            "expected_stage": "xsd"
+          },
+          "qualification": "BR-DEC negative is intentionally XSD-invalid to reach the original relative currency selector; replay must additionally observe the exact rule in the original stylesheet. No outcome is assumed."
+        },
+        {
+          "id": "BR-DEC-15",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "f4350f52d57b367adade8e3d8da1d66d1430afea774c9a6014329804496018f1",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/1ec7167099233b71efa85f980d1ff8c7d00e8b82c0cc7cb5f4af6cff0aa63046.xml",
+            "sha256": "1ec7167099233b71efa85f980d1ff8c7d00e8b82c0cc7cb5f4af6cff0aa63046"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/da9542244959fa68e6ddcc33191d7cf8572fd631ce42c7a2e0f8319df4770c1e.xml",
+            "sha256": "da9542244959fa68e6ddcc33191d7cf8572fd631ce42c7a2e0f8319df4770c1e",
+            "severity": "error",
+            "expected_stage": "xsd"
+          },
+          "qualification": "BR-DEC negative is intentionally XSD-invalid to reach the original relative currency selector; replay must additionally observe the exact rule in the original stylesheet. No outcome is assumed."
+        }
+      ]
+    },
+    {
+      "profile": "en16931-xrechnung-ubl-creditnote",
+      "inventory_profile": "xrechnung-ubl-creditnote",
+      "family": "xrechnung",
+      "document_identifier": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0",
+      "rules": [
+        {
+          "id": "BR-CO-03",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "36b852bbaf76f211196dac3fc257d3ac8964ba73c14b85a934404ea79ed60c8f",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/032469695ea46c01e1441c0a203a456f94f244c5b76c01243ed8f15e00dc1920.xml",
+            "sha256": "032469695ea46c01e1441c0a203a456f94f244c5b76c01243ed8f15e00dc1920"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/dd255ff00b6c3c7c08db8bbb1e98f1984a5d689f81a4d10c83ce6acec7107acb.xml",
+            "sha256": "dd255ff00b6c3c7c08db8bbb1e98f1984a5d689f81a4d10c83ce6acec7107acb",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted tax-point and invoice-period conflict; actual outcomes await central replay."
+        },
+        {
+          "id": "BR-DEC-13",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "9bb0413e666e2f2067273370f692d3190f5c282635ace341816e47e88b96017c",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/032469695ea46c01e1441c0a203a456f94f244c5b76c01243ed8f15e00dc1920.xml",
+            "sha256": "032469695ea46c01e1441c0a203a456f94f244c5b76c01243ed8f15e00dc1920"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/e831b8436efda9eb25d18189a7b62f736ef7555d5d43b8437c14e1f539c3d2dc.xml",
+            "sha256": "e831b8436efda9eb25d18189a7b62f736ef7555d5d43b8437c14e1f539c3d2dc",
+            "severity": "error",
+            "expected_stage": "xsd"
+          },
+          "qualification": "BR-DEC negative is intentionally XSD-invalid to reach the original relative currency selector; replay must additionally observe the exact rule in the original stylesheet. No outcome is assumed."
+        },
+        {
+          "id": "BR-DEC-15",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "f4350f52d57b367adade8e3d8da1d66d1430afea774c9a6014329804496018f1",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/032469695ea46c01e1441c0a203a456f94f244c5b76c01243ed8f15e00dc1920.xml",
+            "sha256": "032469695ea46c01e1441c0a203a456f94f244c5b76c01243ed8f15e00dc1920"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/38dd7719c5576d3c5c178affe09bf1e409a2dee949f4e6dd62dc19e3caeb1b2b.xml",
+            "sha256": "38dd7719c5576d3c5c178affe09bf1e409a2dee949f4e6dd62dc19e3caeb1b2b",
+            "severity": "error",
+            "expected_stage": "xsd"
+          },
+          "qualification": "BR-DEC negative is intentionally XSD-invalid to reach the original relative currency selector; replay must additionally observe the exact rule in the original stylesheet. No outcome is assumed."
+        }
+      ]
+    },
+    {
+      "profile": "en16931-xrechnung-cvd-ubl-creditnote",
+      "inventory_profile": "xrechnung-ubl-creditnote",
+      "family": "xrechnung",
+      "document_identifier": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9",
+      "rules": [
+        {
+          "id": "BR-CO-03",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "36b852bbaf76f211196dac3fc257d3ac8964ba73c14b85a934404ea79ed60c8f",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/596e4fc63b033a15ef5c2067173fb9b2c26540713df6fd4a88af1c8d100a37bf.xml",
+            "sha256": "596e4fc63b033a15ef5c2067173fb9b2c26540713df6fd4a88af1c8d100a37bf"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/b6a14317b7e1eae7ac7964e3d45822cd2ee938e60901157a37aa902a1e9091ae.xml",
+            "sha256": "b6a14317b7e1eae7ac7964e3d45822cd2ee938e60901157a37aa902a1e9091ae",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted tax-point and invoice-period conflict; actual outcomes await central replay."
+        },
+        {
+          "id": "BR-DEC-13",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "9bb0413e666e2f2067273370f692d3190f5c282635ace341816e47e88b96017c",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/596e4fc63b033a15ef5c2067173fb9b2c26540713df6fd4a88af1c8d100a37bf.xml",
+            "sha256": "596e4fc63b033a15ef5c2067173fb9b2c26540713df6fd4a88af1c8d100a37bf"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/b39ecebbe5c0aadd334c88ea063616e194c02192ceb6931630a7b8be9947d974.xml",
+            "sha256": "b39ecebbe5c0aadd334c88ea063616e194c02192ceb6931630a7b8be9947d974",
+            "severity": "error",
+            "expected_stage": "xsd"
+          },
+          "qualification": "BR-DEC negative is intentionally XSD-invalid to reach the original relative currency selector; replay must additionally observe the exact rule in the original stylesheet. No outcome is assumed."
+        },
+        {
+          "id": "BR-DEC-15",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "f4350f52d57b367adade8e3d8da1d66d1430afea774c9a6014329804496018f1",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/596e4fc63b033a15ef5c2067173fb9b2c26540713df6fd4a88af1c8d100a37bf.xml",
+            "sha256": "596e4fc63b033a15ef5c2067173fb9b2c26540713df6fd4a88af1c8d100a37bf"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/5da2ab89fed7109c2cbf9548011cb110563e1463722faa41ce4a15dcd1843a62.xml",
+            "sha256": "5da2ab89fed7109c2cbf9548011cb110563e1463722faa41ce4a15dcd1843a62",
+            "severity": "error",
+            "expected_stage": "xsd"
+          },
+          "qualification": "BR-DEC negative is intentionally XSD-invalid to reach the original relative currency selector; replay must additionally observe the exact rule in the original stylesheet. No outcome is assumed."
+        }
+      ]
+    },
+    {
+      "profile": "peppol-bis-billing-invoice",
+      "inventory_profile": "peppol-bis-billing",
+      "family": "peppol",
+      "document_identifier": "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0",
+      "rules": [
+        {
+          "id": "BR-CO-03",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "36b852bbaf76f211196dac3fc257d3ac8964ba73c14b85a934404ea79ed60c8f",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/3871a47cb1f2413cf85a6ec9ab4b44295549aeebeb71e739ac4f20add163af49.xml",
+            "sha256": "3871a47cb1f2413cf85a6ec9ab4b44295549aeebeb71e739ac4f20add163af49"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/9ba248708d0a7abbae912847a53997af12362c2a001edba88741182b88513f6d.xml",
+            "sha256": "9ba248708d0a7abbae912847a53997af12362c2a001edba88741182b88513f6d",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted tax-point and invoice-period conflict; actual outcomes await central replay."
+        },
+        {
+          "id": "BR-DEC-13",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "9bb0413e666e2f2067273370f692d3190f5c282635ace341816e47e88b96017c",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/3871a47cb1f2413cf85a6ec9ab4b44295549aeebeb71e739ac4f20add163af49.xml",
+            "sha256": "3871a47cb1f2413cf85a6ec9ab4b44295549aeebeb71e739ac4f20add163af49"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/ce9d13629a1f638634b58219c912860db9274c733e7a66d4c607260ec320c0b0.xml",
+            "sha256": "ce9d13629a1f638634b58219c912860db9274c733e7a66d4c607260ec320c0b0",
+            "severity": "error",
+            "expected_stage": "xsd"
+          },
+          "qualification": "BR-DEC negative is intentionally XSD-invalid to reach the original relative currency selector; replay must additionally observe the exact rule in the original stylesheet. No outcome is assumed."
+        },
+        {
+          "id": "BR-DEC-15",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "f4350f52d57b367adade8e3d8da1d66d1430afea774c9a6014329804496018f1",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/3871a47cb1f2413cf85a6ec9ab4b44295549aeebeb71e739ac4f20add163af49.xml",
+            "sha256": "3871a47cb1f2413cf85a6ec9ab4b44295549aeebeb71e739ac4f20add163af49"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/126e93a35babf154550832ad77f5e57edf82220eae1e151e616123606c77a070.xml",
+            "sha256": "126e93a35babf154550832ad77f5e57edf82220eae1e151e616123606c77a070",
+            "severity": "error",
+            "expected_stage": "xsd"
+          },
+          "qualification": "BR-DEC negative is intentionally XSD-invalid to reach the original relative currency selector; replay must additionally observe the exact rule in the original stylesheet. No outcome is assumed."
+        }
+      ]
+    },
+    {
+      "profile": "peppol-bis-billing-creditnote",
+      "inventory_profile": "peppol-bis-billing",
+      "family": "peppol",
+      "document_identifier": "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0",
+      "rules": [
+        {
+          "id": "BR-CO-03",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "36b852bbaf76f211196dac3fc257d3ac8964ba73c14b85a934404ea79ed60c8f",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/008d3e485d612e4acf16259c507c16e4302d99cea5f688e2816c00674f6c4d62.xml",
+            "sha256": "008d3e485d612e4acf16259c507c16e4302d99cea5f688e2816c00674f6c4d62"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/625a9c644b444cebe78feeacce86e9498a151009aca8b0a4a8e6c661504b4cc5.xml",
+            "sha256": "625a9c644b444cebe78feeacce86e9498a151009aca8b0a4a8e6c661504b4cc5",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted tax-point and invoice-period conflict; actual outcomes await central replay."
+        },
+        {
+          "id": "BR-DEC-13",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "9bb0413e666e2f2067273370f692d3190f5c282635ace341816e47e88b96017c",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/008d3e485d612e4acf16259c507c16e4302d99cea5f688e2816c00674f6c4d62.xml",
+            "sha256": "008d3e485d612e4acf16259c507c16e4302d99cea5f688e2816c00674f6c4d62"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/01bbba4a4aacabcf71eeecb4daf86f04ce5eabf134bf01f8df1031b23bb16f9b.xml",
+            "sha256": "01bbba4a4aacabcf71eeecb4daf86f04ce5eabf134bf01f8df1031b23bb16f9b",
+            "severity": "error",
+            "expected_stage": "xsd"
+          },
+          "qualification": "BR-DEC negative is intentionally XSD-invalid to reach the original relative currency selector; replay must additionally observe the exact rule in the original stylesheet. No outcome is assumed."
+        },
+        {
+          "id": "BR-DEC-15",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "f4350f52d57b367adade8e3d8da1d66d1430afea774c9a6014329804496018f1",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/008d3e485d612e4acf16259c507c16e4302d99cea5f688e2816c00674f6c4d62.xml",
+            "sha256": "008d3e485d612e4acf16259c507c16e4302d99cea5f688e2816c00674f6c4d62"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-decimal-selector-probes/xml/f7c396f0e7b727b00556868fc3c15d0e89a5532b54ea7d5e5b0da33963b4bc46.xml",
+            "sha256": "f7c396f0e7b727b00556868fc3c15d0e89a5532b54ea7d5e5b0da33963b4bc46",
+            "severity": "error",
+            "expected_stage": "xsd"
+          },
+          "qualification": "BR-DEC negative is intentionally XSD-invalid to reach the original relative currency selector; replay must additionally observe the exact rule in the original stylesheet. No outcome is assumed."
+        }
+      ]
+    }
+  ]
+}

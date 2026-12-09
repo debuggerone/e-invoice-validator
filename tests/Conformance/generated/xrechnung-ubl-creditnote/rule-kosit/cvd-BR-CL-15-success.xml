@@ -138,7 +138,7 @@
       <ns2:OriginCountry>
         <ns1:IdentificationCode>DK</ns1:IdentificationCode>
       </ns2:OriginCountry>
-      <ns2:OriginCountry><ns1:IdentificationCode>DE</ns1:IdentificationCode></ns2:OriginCountry><ns2:CommodityClassification><ns1:ItemClassificationCode listID="CVD">M1</ns1:ItemClassificationCode></ns2:CommodityClassification><ns2:ClassifiedTaxCategory>
+      <ns2:CommodityClassification><ns1:ItemClassificationCode listID="CVD">M1</ns1:ItemClassificationCode></ns2:CommodityClassification><ns2:ClassifiedTaxCategory>
         <ns1:ID>S</ns1:ID>
         <ns1:Percent>25</ns1:Percent>
         <ns2:TaxScheme>

@@ -39,7 +39,26 @@ internal static class Integration
         var reader = new HybridInvoiceReader(new QpdfHybridBackend(qpdf, qpdfWork), new VeraPdfValidator(veraPdf, veraWork, level: level), limits, jurisdiction);
         var extracted = reader.Read(output);
         if (!extracted.Succeeded || extracted.Xml is null || !invoice.AsSpan().SequenceEqual(extracted.Xml))
+        {
+            if (generateTemplate && Environment.GetEnvironmentVariable("EINVOICE_SYNTHETIC_HYBRID_DIAGNOSTICS") == "1")
+            {
+                Console.Error.WriteLine("Synthetic veraPDF adapter result: " + string.Join("; ", extracted.PdfA?.Diagnostics ?? Array.Empty<string>()));
+                // The input is the synthetic CI fixture only. Retain the report under
+                // the ignored project-local runtime directory for diagnosis.
+                var pdfPath = Path.Combine(privateRoot, "synthetic-diagnostic.pdf");
+                File.WriteAllBytes(pdfPath, output);
+                var start = new System.Diagnostics.ProcessStartInfo(veraPdf) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
+                foreach (var arg in new[] { "--format", "xml", "--flavour", "3b", "--maxfailuresdisplayed", "1", pdfPath }) start.ArgumentList.Add(arg);
+                using var process = System.Diagnostics.Process.Start(start) ?? throw new InvalidOperationException("Could not start synthetic veraPDF diagnosis.");
+                var stdout = process.StandardOutput.ReadToEndAsync();
+                var stderr = process.StandardError.ReadToEndAsync();
+                if (!process.WaitForExit(120000)) { process.Kill(true); throw new TimeoutException("Synthetic veraPDF diagnosis timed out."); }
+                var report = stdout.GetAwaiter().GetResult().Replace(privateRoot, "[private-work-directory]", StringComparison.Ordinal);
+                var errors = stderr.GetAwaiter().GetResult().Replace(privateRoot, "[private-work-directory]", StringComparison.Ordinal);
+                Console.Error.WriteLine($"Synthetic veraPDF exit {process.ExitCode}: {new string(report.Take(12000).ToArray())} {new string(errors.Take(2000).ToArray())}");
+            }
             throw new InvalidDataException("Hybrid writer/reader or PDF/A validation failed: " + string.Join("; ", extracted.Issues.Select(i => i.Message)));
+        }
         if (extracted.Metadata?.ConformanceLevel != profile)
             throw new InvalidDataException("Hybrid profile metadata did not round-trip.");
         Console.WriteLine("qpdf embedding, association, XMP, XML identity and independent veraPDF check passed.");

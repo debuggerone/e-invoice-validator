@@ -77,7 +77,7 @@
       "expectedRule": "FX-SCH-A-000024",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
-      "expectedStage": "xsd",
+      "expectedStage": "profile",
       "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
       "verified": false
     },
@@ -97,7 +97,7 @@
       "expectedRule": "FX-SCH-A-000025",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
-      "expectedStage": "xsd",
+      "expectedStage": "profile",
       "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
       "verified": false
     },
@@ -117,7 +117,7 @@
       "expectedRule": "FX-SCH-A-000406",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
-      "expectedStage": "xsd",
+      "expectedStage": "profile",
       "sourceRuleSha256": "81d75c0f1a38363e4f77dde732bdb01e1aa4810dd03c16f61e1319af76228793",
       "verified": false
     },

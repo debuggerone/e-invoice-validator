@@ -111,7 +111,9 @@ def make(seed, syntax, group, number, outcome):
         sums.find(RAM+'DuePayableAmount').text='119.00'
     if group in ('G','IC','O'): set_reason(p['tax'],syntax,True)
     if group in ('IP','IG','AF','AG','Z'): set_reason(p['tax'],syntax,False)
-    if syntax == 'cii' and group in ('AE','E','G','IC','O'):
+    cii_identity=(seed.find(RSM+'ExchangedDocumentContext/'+RAM+'GuidelineSpecifiedDocumentContextParameter/'+RAM+'ID').text if syntax=='cii' else None)
+    ferd_restricted = cii_identity in ('urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic','urn:cen.eu:en16931:2017') and syntax=='cii'
+    if syntax == 'cii' and group in ('AE','E','G','IC','O') and not ferd_restricted:
         header_reason = p['tax'].find(RAM+'ExemptionReason')
         if header_reason is not None:
             line_reason = ET.Element(RAM+'ExemptionReason'); line_reason.text = header_reason.text
@@ -119,9 +121,30 @@ def make(seed, syntax, group, number, outcome):
     if group in ('AE','IC') and syntax == 'cii' and not p['buyer'].findall(RAM+'SpecifiedTaxRegistration'): add_vat(p['buyer'],syntax)
     if group == 'O':
         remove_vat(p['seller'],syntax); remove_vat(p['buyer'],syntax)
+        # Removing VAT registrations must not also remove the seller's only
+        # business identifier required by BR-CO-26.
+        if syntax == 'cii' and p['seller'].find(RAM+'ID') is None:
+            identifier=ET.Element(RAM+'ID');identifier.text='SELLER-001';p['seller'].insert(0,identifier)
         for node in (p['line_tax'],p['tax']):
             rate = node.find(RAM+'RateApplicablePercent' if syntax == 'cii' else CBC+'Percent')
             if rate is not None: node.remove(rate)
+    if group == 'IC' and syntax == 'cii':
+        transaction=doc.find(RSM+'SupplyChainTradeTransaction');delivery=transaction.find(RAM+'ApplicableHeaderTradeDelivery')
+        if number!='12' and delivery.find(RAM+'ShipToTradeParty') is None:
+            ship=ET.Element(RAM+'ShipToTradeParty');address=ET.SubElement(ship,RAM+'PostalTradeAddress');ET.SubElement(address,RAM+'CountryID').text='DE';delivery.insert(0,ship)
+        if number!='11' and delivery.find(RAM+'ActualDeliverySupplyChainEvent') is None:
+            event=ET.SubElement(delivery,RAM+'ActualDeliverySupplyChainEvent');date=ET.SubElement(event,RAM+'OccurrenceDateTime');ET.SubElement(date,UDT+'DateTimeString',{'format':'102'}).text='20260101'
+    if group == 'IC' and syntax == 'ubl' and number!='12':
+        delivery=doc.find(CAC+'Delivery')
+        if delivery is None:
+            delivery=ET.Element(CAC+'Delivery');anchor=doc.find(CAC+'PaymentMeans');doc.insert(list(doc).index(anchor),delivery)
+        location=delivery.find(CAC+'DeliveryLocation')
+        if location is None:location=ET.SubElement(delivery,CAC+'DeliveryLocation')
+        address=location.find(CAC+'Address')
+        if address is None:address=ET.SubElement(location,CAC+'Address')
+        country=address.find(CAC+'Country')
+        if country is None:country=ET.SubElement(address,CAC+'Country')
+        if country.find(CBC+'IdentificationCode') is None:ET.SubElement(country,CBC+'IdentificationCode').text='DE'
     if group == 'IC' and number in ('11','12'):
         if syntax == 'cii':
             transaction = doc.find(RSM+'SupplyChainTradeTransaction'); delivery = transaction.find(RAM+'ApplicableHeaderTradeDelivery')
@@ -133,7 +156,7 @@ def make(seed, syntax, group, number, outcome):
                 p['settlement'].insert(list(p['settlement']).index(anchor),period)
                 if outcome == 'error': p['settlement'].remove(period)
             else:
-                ship = ET.SubElement(delivery,RAM+'ShipToTradeParty'); address = ET.SubElement(ship,RAM+'PostalTradeAddress')
+                ship = ET.Element(RAM+'ShipToTradeParty'); delivery.insert(0,ship); address = ET.SubElement(ship,RAM+'PostalTradeAddress')
                 country = ET.SubElement(address,RAM+'CountryID'); country.text = 'DE'
                 if outcome == 'error': address.remove(country)
         else:
@@ -184,9 +207,14 @@ def make(seed, syntax, group, number, outcome):
     if outcome == 'error':
         if number == '01':
             if group == 'O':
-                # BR-O-01 is conditioned on a header O breakdown: retain it,
-                # and remove the matching line/adjustment category instead.
-                p['line_tax'].find(RAM+'CategoryCode' if syntax == 'cii' else CBC+'ID').text='S'
+                if syntax == 'cii':
+                    # The CII assertion requires an O breakdown but no O line.
+                    p['line_tax'].find(RAM+'CategoryCode').text='S'
+                else:
+                    # The UBL assertion counts header O breakdowns and requires
+                    # exactly one; retain the O line and create a second one.
+                    total = doc.find(CAC+'TaxTotal')
+                    total.append(copy.deepcopy(total.find(CAC+'TaxSubtotal')))
             elif syntax == 'cii': p['settlement'].remove(p['tax'])
             else: doc.find(CAC+'TaxTotal').remove(doc.find(CAC+'TaxTotal/'+CAC+'TaxSubtotal'))
         elif number == '02':
@@ -200,7 +228,7 @@ def make(seed, syntax, group, number, outcome):
                 else: p['line_tax'].insert(list(p['line_tax']).index(p['line_tax'].find(CAC+'TaxScheme')),added)
             else: rate.text = '-1' if group in ('IP','IG','AF','AG') else '5'
         elif number == '08':
-            (p['tax'].find(RAM+'BasisAmount') if syntax == 'cii' else doc.find(CAC+'TaxTotal/'+CAC+'TaxSubtotal/'+CBC+'TaxableAmount')).text = '101.00'
+            (p['tax'].find(RAM+'BasisAmount') if syntax == 'cii' else doc.find(CAC+'TaxTotal/'+CAC+'TaxSubtotal/'+CBC+'TaxableAmount')).text = '102.00'
         elif number == '09':
             (p['tax'].find(RAM+'CalculatedAmount') if syntax == 'cii' else doc.find(CAC+'TaxTotal/'+CAC+'TaxSubtotal/'+CBC+'TaxAmount')).text = '1.00'
         elif number == '10': set_reason(p['tax'],syntax,group in ('IP','IG','AF','AG','Z'))

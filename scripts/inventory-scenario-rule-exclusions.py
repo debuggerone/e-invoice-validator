@@ -118,4 +118,13 @@ for name in ("ubl-cr-static-candidates.json", "cii-structural-static-candidates.
                 profiles.setdefault(group["profile"], {})[row["id"]] = source_reason(
                     row["reason"], "unreachable_as_source_failure", [row["source_sha256"]])
 
+for edition in load("cii-pinned-rule-reachability.json"):
+    folders = ["en16931-cii"] if edition["edition"] == "en16931" else [
+        re.sub("[^a-z0-9]+", "-", s["name"].lower()).strip("-")
+        for s in load("xrechnung-all-scenarios-2026-08-31.json")["scenarios"] if s["syntax"] == "cii"]
+    for folder in folders:
+        for rule, proof in edition["rules"].items():
+            profiles.setdefault(folder, {})[rule] = source_reason(
+                proof["reason"], proof["status"], [edition[key]["sha256"] for key in ("source","runtime","schema")])
+
 (inventory / "scenario-rule-exclusions.json").write_text(json.dumps(profiles, sort_keys=True, indent=2) + "\n")

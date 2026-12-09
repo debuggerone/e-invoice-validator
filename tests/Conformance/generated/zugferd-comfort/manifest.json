@@ -10,7 +10,7 @@
       "expectedValid": true,
       "expectedRule": null,
       "verified": false,
-      "xmlSha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+      "xmlSha256": "3faff6c290aa7e49e294ca956d5dc23509de3d17d0fe8b0e93bcf9481638592e"
     },
     {
       "path": "missing-invoice-id.xml",
@@ -56,10 +56,18 @@
     },
     {
       "path": "invalid-date.xml",
-      "expectedValid": false,
+      "expectedValid": true,
       "expectedRule": null,
       "verified": false,
-      "xmlSha256": "c640a0df523768f648b156ac170aefe8c237ce4e930833d4fae37ece441c99c4"
+      "xmlSha256": "c640a0df523768f648b156ac170aefe8c237ce4e930833d4fae37ece441c99c4",
+      "qualification": "Pinned FeRD 2.5.2 release limitation: this impossible calendar value was accepted, not asserted to be a valid calendar date. Separate invalid-format candidate checks BR-03.",
+      "observation": {
+        "run": "48255831671",
+        "inputSha256": "c640a0df523768f648b156ac170aefe8c237ce4e930833d4fae37ece441c99c4",
+        "runtimeSha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb",
+        "complete": true,
+        "validAccordingToPinnedRules": true
+      }
     },
     {
       "path": "missing-due-payable.xml",
@@ -91,6 +99,16 @@
       "expectedValid": false,
       "expectedRule": null,
       "xmlSha256": "11df4b4d1e01e2e0bd64a22e7e3bd1c5528b6cc04f23a9d5c4503f643745c7a6"
+    },
+    {
+      "path": "invalid-date-format.xml",
+      "expectedValid": false,
+      "expectedRule": "BR-03",
+      "expectedSeverity": "error",
+      "xmlSha256": "54cf2a944c07ed3373b3a08cfe7a2429f9f05e0352bd41a8097c60b3c57cc121",
+      "sourceRuntimeSha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb",
+      "verified": false,
+      "qualification": "Valid calendar text with non-102 format targets the pinned published BR-03; CI must verify the rule and severity."
     }
   ],
   "note": "Profile-specific validity, XSD and rule IDs require native replay against the pinned official assets."

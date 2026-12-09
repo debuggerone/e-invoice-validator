@@ -21,6 +21,13 @@ for group in report['profiles']:
   legal=supplier.find(cac('PartyLegalEntity'));company=legal.find(cbc('CompanyID'))
   if company is None:company=ubl.add(legal,B,'CompanyID','5560160680' if country=='SE' else '12345678',schemeID='0184')
   if country=='DK':company.text='12345678';company.set('schemeID','0184')
+  if country=='SE':
+   company.text='5560160680';company.set('schemeID','0007')
+   for category in pos.iter(cac('ClassifiedTaxCategory')):category.find(cbc('Percent')).text='25'
+   for category in pos.iter(cac('TaxCategory')):category.find(cbc('Percent')).text='25'
+   for amount in pos.findall(cac('TaxTotal')+'/'+cbc('TaxAmount'))+pos.findall(cac('TaxTotal')+'/'+cac('TaxSubtotal')+'/'+cbc('TaxAmount')):amount.text='25.00'
+   totals=pos.find(cac('LegalMonetaryTotal'));totals.find(cbc('TaxInclusiveAmount')).text='125.00';totals.find(cbc('PayableAmount')).text='125.00'
+  if country=='DK':payment.find(cbc('PaymentMeansCode')).text='58'
   if rid in ('DK-R-017',):
    legal2=buyer.find(cac('PartyLegalEntity'));node=legal2.find(cbc('CompanyID'))
    if node is None:node=ubl.add(legal2,B,'CompanyID','87654321',schemeID='0184')
@@ -43,7 +50,7 @@ for group in report['profiles']:
   if rid=='DK-R-003':
    item=line.find(cac('Item'));cc=ET.Element(cac('CommodityClassification'));ubl.add(cc,B,'ItemClassificationCode','X',listID='TST',listVersionID='19.05.01');ubl.insert_before(item,cc,cac('ClassifiedTaxCategory'))
   if rid=='DK-R-004':
-   ubl.target(pos,kind,'allowance');allowance=pos.find(cac('AllowanceCharge'));allowance.find(cbc('AllowanceChargeReasonCode')).text='ZZZ';node=ET.Element(cbc('AllowanceChargeReason'));node.text='1234';ubl.insert_before(allowance,node,cbc('Amount'))
+   ubl.target(pos,kind,'allowance');allowance=pos.find(cac('AllowanceCharge'));allowance.find(cbc('ChargeIndicator')).text='true';allowance.find(cbc('AllowanceChargeReasonCode')).text='ZZZ';allowance.find(cbc('Amount')).text='0.00';node=ET.Element(cbc('AllowanceChargeReason'));node.text='1234';ubl.insert_before(allowance,node,cbc('Amount'));total=pos.find(cac('LegalMonetaryTotal'));charge=ET.Element(cbc('ChargeTotalAmount'),{'currencyID':'EUR'});charge.text='0.00';ubl.insert_before(total,charge,cbc('PayableAmount'))
   neg=copy.deepcopy(pos);supplier=neg.find(cac('AccountingSupplierParty')+'/'+cac('Party'));buyer=neg.find(cac('AccountingCustomerParty')+'/'+cac('Party'));payment=neg.find(cac('PaymentMeans'));line=neg.find(cac('InvoiceLine' if kind=='invoice' else 'CreditNoteLine'));tax=supplier.find(cac('PartyTaxScheme'));company=supplier.find(cac('PartyLegalEntity')+'/'+cbc('CompanyID'))
   if rid=='NO-R-001':tax.find(cbc('CompanyID')).text='NO123MVA'
   elif rid=='NO-R-002':supplier.findall(cac('PartyTaxScheme'))[-1].find(cbc('CompanyID')).text='wrong'

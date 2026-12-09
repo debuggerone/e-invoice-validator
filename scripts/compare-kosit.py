@@ -138,11 +138,7 @@ def reference_batch(jar, config, out, paths):
                                  + str(proc.returncode) + ' versus ' + str(failed))
     return results
 
-def main():
-    jar, config, out, suite = map(lambda p: pathlib.Path(p).resolve(), sys.argv[1:])
-    out.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["dotnet", "build", "tests/Smoke"], check=True)
-    summary = []
+def extract_official(suite, out):
     official = []
     with zipfile.ZipFile(suite) as archive:
         for entry in archive.infolist():
@@ -167,6 +163,14 @@ def main():
     if not official:
         raise ValueError("No official invoice fixtures found")
     (out/"official-inventory.json").write_text(json.dumps({p.name: name for p, name in official}, indent=2))
+    return official
+
+def main():
+    jar, config, out, suite = map(lambda p: pathlib.Path(p).resolve(), sys.argv[1:])
+    out.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["dotnet", "build", "tests/Smoke"], check=True)
+    summary = []
+    official = extract_official(suite, out)
     all_fixtures = list(fixtures(out)) + [p for p, _ in official]
     inputs = out / 'native-batch-input.json'
     outputs = out / 'native-batch-output.json'

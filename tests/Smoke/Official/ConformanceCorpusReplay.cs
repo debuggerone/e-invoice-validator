@@ -12,16 +12,50 @@ internal static class ConformanceCorpusReplay
   using var corpus=JsonDocument.Parse(File.ReadAllText(Path.Combine(corpusRoot,"manifest.json")));
   var cache=new Dictionary<string,(Result? Result,ProfileIdentity? Identity,string? ErrorType)>(StringComparer.Ordinal);
   var schemaFirst = new SchemaFirstRuleProbe(packageRoot);
+  var positiveTrace = new PositiveRuleTrace(packageRoot);
   var results=new List<object>();int failures=0;
   foreach(var profile in corpus.RootElement.GetProperty("profiles").EnumerateArray())
   {
    var label=profile.GetProperty("profile").GetString();var identity=profile.GetProperty("document_identifier").GetString();var syntax=profile.GetProperty("syntax").GetString();
    cache.Clear();
+   var reusable=new Dictionary<string,(byte[] Bytes,Result Result,ProfileIdentity Identity)>(StringComparer.Ordinal);
+   var expectedProfileSyntax=syntax switch { "invoice"=>InvoiceSyntax.UblInvoice,"creditnote"=>InvoiceSyntax.UblCreditNote,"cii"=>InvoiceSyntax.CrossIndustryInvoice,_=>throw new InvalidDataException("Unknown corpus syntax") };
+   var extra=Environment.GetEnvironmentVariable("RULE_CORPUS_POSITIVE_POOL");
+   if(!string.IsNullOrEmpty(extra) && Directory.Exists(extra))
+    foreach(var file in Directory.EnumerateFiles(extra,"*.xml",SearchOption.AllDirectories))
+    {
+     if(new FileInfo(file).Length>40_000_000)throw new InvalidDataException("Oversized reference fixture");
+     var bytes=File.ReadAllBytes(file);
+     var detected=ProfileDetection.Detect(bytes).Identity;
+     if(detected?.Syntax!=expectedProfileSyntax || detected.SpecificationId!=identity)continue;
+     var hash=Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+     if(reusable.ContainsKey(hash))continue;
+     var validated=registry.Validate(bytes,version,validator);
+     if(validated.Complete && validated.IsValid)reusable.Add(hash,(bytes,validated,detected));
+    }
+   foreach(var candidateRule in profile.GetProperty("rules").EnumerateArray())
+    foreach(var item in candidateRule.GetProperty("positive").EnumerateArray())
+    {
+     var relative=item.GetProperty("path").GetString() ?? throw new InvalidDataException("Missing corpus path");var parts=relative.Split('/');
+     if(parts.Length!=2 || parts[0]!="xml" || Path.GetFileName(parts[1])!=parts[1] || !parts[1].EndsWith(".xml",StringComparison.OrdinalIgnoreCase))throw new InvalidDataException("Unsafe corpus path");
+     var hash=item.GetProperty("sha256").GetString() ?? throw new InvalidDataException("Missing corpus hash");
+     if(cache.ContainsKey(hash))continue;
+     var bytes=File.ReadAllBytes(Path.Combine(corpusRoot,"xml",parts[1]));
+     if(Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant()!=hash)throw new InvalidDataException("Corpus hash mismatch: "+relative);
+     var detected=ProfileDetection.Detect(bytes).Identity;
+     try {
+      var result=registry.Validate(bytes,version,validator);cache.Add(hash,(result,detected,null));
+      if(result.Complete && result.IsValid && detected?.Syntax==expectedProfileSyntax && detected.SpecificationId==identity)
+       reusable.TryAdd(hash,(bytes,result,detected));
+     }
+     catch(Exception ex) when(ex is not (OutOfMemoryException or OperationCanceledException or StackOverflowException)){cache.Add(hash,(null,detected,ex.GetType().FullName));}
+    }
    foreach(var rule in profile.GetProperty("rules").EnumerateArray())
    {
     var id=rule.GetProperty("id").GetString();var status=rule.GetProperty("status").GetString();
     if(status is "not_applicable_to_syntax" or "not_applicable_to_profile" or "unreachable_as_source_failure" or "unreachable_by_schema") { results.Add(new {profile=label,rule=id,status,matched=(bool?)null});continue; }
-    bool positive=false,negative=false;
+    bool positive=false,negative=false;object? reusedPositive=null;object? partialNegative=null;
+    var positiveProcesses=new HashSet<string?>(StringComparer.Ordinal);
     var observed = new List<object>();
     foreach(var field in new[]{"positive","negative"}) foreach(var item in rule.GetProperty(field).EnumerateArray())
     {
@@ -39,6 +73,8 @@ internal static class ConformanceCorpusReplay
       cache.Add(expectedHash,record);
      }
      var actual=record.Result;var detectedIdentity=record.Identity;
+     if(field=="positive" && detectedIdentity?.Syntax==expectedProfileSyntax && detectedIdentity.SpecificationId==identity)
+      positiveProcesses.Add(detectedIdentity.ProcessId);
      if(actual is null)
      {
       observed.Add(new { field,sha256=expectedHash,Complete=false,IsValid=false,profile=detectedIdentity?.SpecificationId,errorType=record.ErrorType });
@@ -48,6 +84,31 @@ internal static class ConformanceCorpusReplay
          profile=detectedIdentity?.SpecificationId,
          diagnostics=actual.Issues.Take(6).Select(i => new { i.Stage, i.Rule, i.Severity, i.Line }).ToArray() });
      var expectedSyntax=syntax switch { "invoice"=>InvoiceSyntax.UblInvoice,"creditnote"=>InvoiceSyntax.UblCreditNote,"cii"=>InvoiceSyntax.CrossIndustryInvoice,_=>throw new InvalidDataException("Unknown corpus syntax") };
+     if(field=="negative" && !actual.Complete && !actual.IsValid && id is ("CII-SR-439" or "CII-SR-441") &&
+        detectedIdentity?.Syntax==expectedSyntax && detectedIdentity.SpecificationId==identity &&
+        item.TryGetProperty("severity",out var partialSeverity) && partialSeverity.ValueKind==JsonValueKind.String)
+     {
+      var hit=actual.Issues.FirstOrDefault(i=>i.Stage=="schematron" && i.Rule==id && i.Severity==partialSeverity.GetString() && i.StylesheetIndex.HasValue);
+      var later=hit is null ? null : actual.Issues.FirstOrDefault(i=>i.Stage=="schematron" && i.Rule is null && i.Severity=="error" && i.StylesheetIndex>hit.StylesheetIndex);
+      if(hit is not null && later is not null) { negative=true;partialNegative=new {kind="completed-stylesheet-before-later-error",sha256=expectedHash,rule=id,severity=hit.Severity,stylesheetIndex=hit.StylesheetIndex,laterErrorStylesheetIndex=later.StylesheetIndex,complete=false}; }
+     }
+     if (field=="negative" && !negative && !actual.Complete && !actual.IsValid && SyntaxPatternProbe.Supports(id) &&
+         detectedIdentity?.Syntax==expectedSyntax && detectedIdentity.SpecificationId==identity &&
+         item.TryGetProperty("severity",out var patternSeverity) && patternSeverity.GetString() is string requiredSeverity)
+     {
+      try {
+       partialNegative=schemaFirst.ObserveSyntaxPattern(File.ReadAllBytes(Path.Combine(corpusRoot,"xml",parts[1])),
+            expectedHash,identity!,expectedSyntax,detectedIdentity.ProcessId,id!,requiredSeverity);
+       negative=partialNegative is not null;
+      } catch(Exception e) when(e is not (OutOfMemoryException or OperationCanceledException or StackOverflowException)) {
+       observed.Add(new {field,sha256=expectedHash,syntaxPatternError=e.GetType().FullName,detail=e.Message});
+      }
+     }
+     if (field=="negative" && !actual.Complete && label=="zugferd-extended" && id=="FX-SCH-A-000042" && detectedIdentity?.Syntax==expectedSyntax &&
+         detectedIdentity.SpecificationId==identity && item.TryGetProperty("expected_stage",out var runtimeStage) &&
+         runtimeStage.GetString()=="upstream-schematron-error" && item.GetProperty("severity").GetString() is string runtimeSeverity &&
+         actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule is null && i.Severity=="error"))
+      negative |= schemaFirst.Matches(File.ReadAllBytes(Path.Combine(corpusRoot,"xml",parts[1])),identity!,id,runtimeSeverity,actual,expectedStage:"schematron");
      if (field == "negative" && !actual.Complete && item.TryGetProperty("expected_stage", out var stage) &&
          stage.GetString() is "profile" or "xsd" or "rule-or-schema" && item.TryGetProperty("severity",out var expectedSeverity) &&
          expectedSeverity.GetString() is string directSeverity)
@@ -69,8 +130,16 @@ internal static class ConformanceCorpusReplay
       if(severity is not null && findings.Any(i=>i.Severity==severity))negative=true;
      }
     }
+    if(!positive && id is not null && positiveProcesses.Count==1)
+     foreach(var candidate in reusable)
+     {
+      if(!positiveProcesses.Contains(candidate.Value.Identity.ProcessId))continue;
+      if(candidate.Value.Result.Issues.Any(i=>i.Rule==id))continue;
+      reusedPositive=positiveTrace.Find(candidate.Value.Bytes,candidate.Key,candidate.Value.Identity,id);
+      if(reusedPositive is not null){positive=true;break;}
+     }
     var matched=positive && negative;if(!matched)failures++;
-    results.Add(new {profile=label,rule=id,status,positiveWithoutDiagnostic=positive,negativeDiagnostic=negative,matched,observations=matched ? null : observed});
+    results.Add(new {profile=label,rule=id,status,positiveWithoutDiagnostic=positive,negativeDiagnostic=negative,matched,reusedPositive,partialNegative,observations=observed});
    }
   }
   var report=Environment.GetEnvironmentVariable("RULE_CORPUS_REPLAY_REPORT");

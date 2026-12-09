@@ -35653,22 +35653,22 @@
         {
           "id": "CII-SR-282",
           "status": "pair_materialized_unverified",
-          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
-          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "source_path": "resources/cii/16b/xsl/EN16931-CII-validation.xsl",
+          "source_sha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
           "context_sha256": "94ce659691fa67377ce162b3e2099aa6e7c05c28276d0e795cccddc699e0b1fa",
-          "predicate_sha256": "83984285e7d9d41df2ee4838d49ccc4381f5a2adb934eac462d62ce01e18dd6f",
+          "predicate_sha256": "e86fdb2cc41034c984936266123796b8aa11e95cbec0f7a36a50dce9c4df1e4d",
           "positive": {
             "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
             "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/d92e7f8682b92349345dd9b6b9f73e7bd9876d5e104008da673099a3f5d24e0a.xml",
-            "sha256": "d92e7f8682b92349345dd9b6b9f73e7bd9876d5e104008da673099a3f5d24e0a",
+            "path": "tests/Conformance/generated/kosit-cii-sr282/xml/add123d7e90b6daa158cd52c00e46d6a7eee06e107900b052eeef1c02f8e3913.xml",
+            "sha256": "add123d7e90b6daa158cd52c00e46d6a7eee06e107900b052eeef1c02f8e3913",
             "severity": "warning",
             "expected_stage": "schematron"
           },
-          "qualification": "Synthetic full-document candidate; rule-or-schema negatives may be rejected before Schematron. Schema validity, interactions and outcomes require #81 replay."
+          "qualification": "KoSIT 2026-08-31 bundled CII runtime assertion; buyer representative is inserted in D16B schema order. Runtime/source difference is intentional; independent replay remains required."
         },
         {
           "id": "CII-SR-283",
@@ -47883,22 +47883,22 @@
         {
           "id": "CII-SR-282",
           "status": "pair_materialized_unverified",
-          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
-          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "source_path": "resources/cii/16b/xsl/EN16931-CII-validation.xsl",
+          "source_sha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
           "context_sha256": "94ce659691fa67377ce162b3e2099aa6e7c05c28276d0e795cccddc699e0b1fa",
-          "predicate_sha256": "83984285e7d9d41df2ee4838d49ccc4381f5a2adb934eac462d62ce01e18dd6f",
+          "predicate_sha256": "e86fdb2cc41034c984936266123796b8aa11e95cbec0f7a36a50dce9c4df1e4d",
           "positive": {
             "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
             "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/254b67835f15ace875c2176ae556403d55c60161f97f9bd823ccae9566c793e3.xml",
-            "sha256": "254b67835f15ace875c2176ae556403d55c60161f97f9bd823ccae9566c793e3",
+            "path": "tests/Conformance/generated/kosit-cii-sr282/xml/f2b44cac91ef76bd1b7bb87b90ce7c1f768db7651c8f5d4c88c18ea51a7067de.xml",
+            "sha256": "f2b44cac91ef76bd1b7bb87b90ce7c1f768db7651c8f5d4c88c18ea51a7067de",
             "severity": "warning",
             "expected_stage": "schematron"
           },
-          "qualification": "Synthetic full-document candidate; rule-or-schema negatives may be rejected before Schematron. Schema validity, interactions and outcomes require #81 replay."
+          "qualification": "KoSIT 2026-08-31 bundled CII runtime assertion; buyer representative is inserted in D16B schema order. Runtime/source difference is intentional; independent replay remains required."
         },
         {
           "id": "CII-SR-283",
@@ -60113,22 +60113,22 @@
         {
           "id": "CII-SR-282",
           "status": "pair_materialized_unverified",
-          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
-          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "source_path": "resources/cii/16b/xsl/EN16931-CII-validation.xsl",
+          "source_sha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
           "context_sha256": "94ce659691fa67377ce162b3e2099aa6e7c05c28276d0e795cccddc699e0b1fa",
-          "predicate_sha256": "83984285e7d9d41df2ee4838d49ccc4381f5a2adb934eac462d62ce01e18dd6f",
+          "predicate_sha256": "e86fdb2cc41034c984936266123796b8aa11e95cbec0f7a36a50dce9c4df1e4d",
           "positive": {
             "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
             "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765",
             "expected_stage": "schematron"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/db43b705f6e3c59430078e7a768941e360fef86a7a2aabc679a4be5fdc391d39.xml",
-            "sha256": "db43b705f6e3c59430078e7a768941e360fef86a7a2aabc679a4be5fdc391d39",
+            "path": "tests/Conformance/generated/kosit-cii-sr282/xml/2b62192844ccc2d3e50bf06393666dbf8515f5576f4c374f454b160a0ed3afff.xml",
+            "sha256": "2b62192844ccc2d3e50bf06393666dbf8515f5576f4c374f454b160a0ed3afff",
             "severity": "warning",
             "expected_stage": "schematron"
           },
-          "qualification": "Synthetic full-document candidate; rule-or-schema negatives may be rejected before Schematron. Schema validity, interactions and outcomes require #81 replay."
+          "qualification": "KoSIT 2026-08-31 bundled CII runtime assertion; buyer representative is inserted in D16B schema order. Runtime/source difference is intentional; independent replay remains required."
         },
         {
           "id": "CII-SR-283",

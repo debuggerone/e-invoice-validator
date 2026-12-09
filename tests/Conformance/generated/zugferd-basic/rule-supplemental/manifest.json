@@ -3,7 +3,7 @@
   "cases": [
     {
       "path": "PEPPOL-EN16931-R008-success.xml",
-      "sha256": "01a338efc8c2f8ed30bfb2d8b24091e417c75e7d118f95caf388ad3b1fe08fce",
+      "sha256": "e12b1d86f21ccdbc84a6ad4895a12749819b18fc2711a0b5f153697aa78b1864",
       "expectedRule": "PEPPOL-EN16931-R008",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
@@ -23,13 +23,14 @@
     },
     {
       "path": "CII-SR-472-success.xml",
-      "sha256": "2480d0ba955d168ebdbcae6d420c32d2a278b4dcce1e16b70ff058c2dcd396ef",
+      "sha256": "2bbbed847e1fcb217d632f0c31be08116055b61fc2c7166e0e22a20f96e01705",
       "expectedRule": "CII-SR-472",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
       "expectedSeverity": null,
       "sourceRuleSha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
-      "verified": false
+      "verified": false,
+      "qualification": "Positive activates the parent context with the optional field absent; the pinned profile XSD excludes this child."
     },
     {
       "path": "CII-SR-472-error.xml",
@@ -43,7 +44,7 @@
     },
     {
       "path": "CII-SR-471-success.xml",
-      "sha256": "157e6b42a5a76ab53f20d63d46f0a1da73a4f23c1a93b20d17458af19b2a64b3",
+      "sha256": "bdeae379ffaa475ebaad9880ef5a365e9e9bfc28cfe389d656c794c4227239fb",
       "expectedRule": "CII-SR-471",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
@@ -63,7 +64,7 @@
     },
     {
       "path": "CII-SR-473-success.xml",
-      "sha256": "a2acd6f130417c75a130c0d2835aa3a8a1b044dd32b81e7ce580607336a92366",
+      "sha256": "a85c1458257d8948a96a0f46787ec63216e5bec6dcff88b255d1072881e16b82",
       "expectedRule": "CII-SR-473",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
@@ -83,7 +84,7 @@
     },
     {
       "path": "CII-SR-463-success.xml",
-      "sha256": "00cc2f1f85f73aeaec3576110ca697092c74f880c6aa4de3ca5c1d73c2987f10",
+      "sha256": "2bbbed847e1fcb217d632f0c31be08116055b61fc2c7166e0e22a20f96e01705",
       "expectedRule": "CII-SR-463",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
@@ -103,7 +104,7 @@
     },
     {
       "path": "CII-SR-470-success.xml",
-      "sha256": "324287db4015c4949ae08bb8c1c4dd21f856784eef0128615127f0895fd922ec",
+      "sha256": "1008f62947a5d3e8938329d03742418d2247aada7af161d917d2c80e6e63fa76",
       "expectedRule": "CII-SR-470",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
@@ -123,7 +124,7 @@
     },
     {
       "path": "CII-SR-467-success.xml",
-      "sha256": "ed377ce482d07344323fc4ee3ab25628838d73944e76de993b2c7432fcaa6792",
+      "sha256": "e47ec0314d00f3a29afdeded955a68f28bda500cd12b20907741a06dfd9b6644",
       "expectedRule": "CII-SR-467",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
@@ -143,13 +144,14 @@
     },
     {
       "path": "CII-SR-468-success.xml",
-      "sha256": "b3647bfc2e06385afa82e0c790c663f738957de6ad58a796e4c479018b6ec742",
+      "sha256": "8d5af326d0044a4f03b5980f7671a7b8d712bf8c17cc8ae65aa299db148e3d6f",
       "expectedRule": "CII-SR-468",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
       "expectedSeverity": null,
       "sourceRuleSha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
-      "verified": false
+      "verified": false,
+      "qualification": "Positive activates the parent context with the optional field absent; the pinned profile XSD excludes this child."
     },
     {
       "path": "CII-SR-468-error.xml",
@@ -163,7 +165,7 @@
     },
     {
       "path": "CII-SR-469-success.xml",
-      "sha256": "0240fa2f9ebf0868e52525e1fdcf1212c92c6d2cd32022c9b71af059bc557414",
+      "sha256": "a49b9660f8f83c271d427a751ccba13563bae04e383f0f6f164cc0440fb31ff4",
       "expectedRule": "CII-SR-469",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
@@ -183,7 +185,7 @@
     },
     {
       "path": "BR-B-01-success.xml",
-      "sha256": "1eba90a761ca0b9875bda6362425376089ec5837938a6d4bad4a1c79941c1bda",
+      "sha256": "e9f4163a945428423bb8c598f0ab763576ab899499127ab787648be8b6b1f55c",
       "expectedRule": "BR-B-01",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
@@ -203,7 +205,7 @@
     },
     {
       "path": "BR-B-02-success.xml",
-      "sha256": "1eba90a761ca0b9875bda6362425376089ec5837938a6d4bad4a1c79941c1bda",
+      "sha256": "e9f4163a945428423bb8c598f0ab763576ab899499127ab787648be8b6b1f55c",
       "expectedRule": "BR-B-02",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
@@ -223,13 +225,14 @@
     },
     {
       "path": "CII-SR-465-success.xml",
-      "sha256": "e514f8a67b4024b0e1f8cda31acdb1b36f260c8bca879880b33c45ee8a419f68",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "CII-SR-465",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
       "expectedSeverity": null,
       "sourceRuleSha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
-      "verified": false
+      "verified": false,
+      "qualification": "Positive activates the parent context with the optional field absent; the pinned profile XSD excludes this child."
     },
     {
       "path": "CII-SR-465-error.xml",
@@ -243,13 +246,14 @@
     },
     {
       "path": "CII-SR-466-success.xml",
-      "sha256": "e5658bcf1ebaf9b1679627e3bebfe461493fd6aad59e580e2d7eb6f5c79c71c5",
+      "sha256": "eb4de1b140d9afa92f06c8cd81dd30568f31e10742a47d93a47fe34a0a62b05f",
       "expectedRule": "CII-SR-466",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
       "expectedSeverity": null,
       "sourceRuleSha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
-      "verified": false
+      "verified": false,
+      "qualification": "Positive activates the parent context with the optional field absent; the pinned profile XSD excludes this child."
     },
     {
       "path": "CII-SR-466-error.xml",

@@ -60,9 +60,14 @@ public sealed class VeraPdfValidator : IPdfAValidator
                 process.WaitForExitAsync(cancellation.Token).GetAwaiter().GetResult();
                 var report = output.GetAwaiter().GetResult();
                 var errorOutput = errors.GetAwaiter().GetResult();
-                if (process.ExitCode != 0 || report.Truncated || errorOutput.Truncated)
+                if (process.ExitCode is not (0 or 1) || report.Truncated || errorOutput.Truncated)
                     return Failed("veraPDF exited unsuccessfully or exceeded its output limit.");
-                return ParseReport(report.Value, flavour);
+                var parsed = ParseReport(report.Value, flavour);
+                // Exit 1 denotes nonconformance, but may also occur on some
+                // execution failures. Never accept it as a compliant document.
+                if (process.ExitCode == 1 && (!parsed.Complete || parsed.IsConformant))
+                    return Failed("veraPDF exit code disagrees with a complete nonconformance report.");
+                return parsed;
             }
             catch
             {
@@ -110,7 +115,7 @@ public sealed class VeraPdfValidator : IPdfAValidator
             if (summary is null || (string?)summary.Attribute("totalJobs") != "1" ||
                 new[] { "failedToParse", "encrypted", "outOfMemory", "veraExceptions" }.Any(a => (string?)summary.Attribute(a) != "0") ||
                 reports is null || (string?)reports.Attribute("failedJobs") != "0" || reports.Value != "1" ||
-                report is null || (string?)report.Attribute("profileName") != "PDF/A-" + flavour + " validation profile")
+                report is null || !string.Equals((string?)report.Attribute("profileName"), "PDF/A-" + flavour + " validation profile", StringComparison.OrdinalIgnoreCase))
                 return Failed("veraPDF report is incomplete or does not contain the expected PDF/A-" + flavour + " result.");
             return (string?)report.Attribute("isCompliant") switch
             {

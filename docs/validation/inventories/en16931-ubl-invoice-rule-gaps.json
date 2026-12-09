@@ -5286,7 +5286,7 @@
         },
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-AE-08-active-error.xml",
-          "declared_sha256": "9d60721d9b8abe1f79e1677a0052375b31961b9c117b84acf470b14cae85a5a2",
+          "declared_sha256": "d209dc576043d99a2e3bd13b2566a64a7a01bfc569c03bd893dc407cd392a6ef",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -9890,13 +9890,13 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-DEC-13-precision-error.xml",
-          "declared_sha256": "a059806c69db3ed05e38d625ad6107a542dbdde49e697828bda333f93a2bf9bf",
+          "declared_sha256": "da40c5468620e57452f0411a62b0389251e8d4b41e5b197b8e9adfc0a928fcf4",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
           "verified": false,
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
-          "expected_stage": "schematron",
+          "expected_stage": "xsd",
           "source_sha256": "fc4e6cfa8596bba0c2abd19038a98960c6ee9fc1f44566787c115efd4f4aca7c"
         }
       ],
@@ -9992,13 +9992,13 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-DEC-15-active-precision-error.xml",
-          "declared_sha256": "2c022b7efb225a0e06c9fe33af8402a05fc3fcbe4bca1bf35e235ca8c6facd0f",
+          "declared_sha256": "a7b82b9dcef48108ee484d69b3143037d96fa8b350eb82e95e0021cfda0d979f",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
           "verified": false,
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
-          "expected_stage": "schematron",
+          "expected_stage": "xsd",
           "source_sha256": "fc4e6cfa8596bba0c2abd19038a98960c6ee9fc1f44566787c115efd4f4aca7c"
         }
       ],
@@ -11271,7 +11271,7 @@
         },
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-E-08-active-error.xml",
-          "declared_sha256": "640651445f21f0d9c8db9a36b0ea754a0cf6d8df115edf3b8651ce20f6a2af3e",
+          "declared_sha256": "acdf228ab0339289302d23acd043a6e168b46332bead172ce7f78ba135dd89f2",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -12259,7 +12259,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-G-08-active-error.xml",
-          "declared_sha256": "3bbddb2e8f457b3693ef3302f99196480ef4f17e13adbec351488385d9e1fe5a",
+          "declared_sha256": "46468cf3824d3dfc59baa2e787d3fe854c2acfd90d97085bc37979bb6d287610",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -12555,7 +12555,7 @@
         },
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IC-01-active-success.xml",
-          "declared_sha256": "f5a4c646ce78481ba0ab26a2e974edcf70ef8cd6517405000172c533ba5ee25a",
+          "declared_sha256": "aec9754bd346fabfa0a9f4162419b1b91d711cce982e1c6b53ba89b7b132c50e",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -12579,7 +12579,7 @@
         },
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IC-01-active-error.xml",
-          "declared_sha256": "3d0e1ceb38b3fea49b80d31e7d818c16b382eb048a0526e43604bad32162fd48",
+          "declared_sha256": "f0e991cebb9679cf47c5053dfd602312ada2a5ca3f89660011992ab93cdf7d16",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -12675,7 +12675,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IC-02-active-success.xml",
-          "declared_sha256": "f5a4c646ce78481ba0ab26a2e974edcf70ef8cd6517405000172c533ba5ee25a",
+          "declared_sha256": "aec9754bd346fabfa0a9f4162419b1b91d711cce982e1c6b53ba89b7b132c50e",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -12688,7 +12688,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IC-02-active-error.xml",
-          "declared_sha256": "b14b8b5f80b785f7725f1788d2fa39e4b4017b34782c6b7ea851285a68c7eb74",
+          "declared_sha256": "1122418d5f49c546597a7e472129e13c1a80f8b59d19e74435e08d812380e342",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -12778,7 +12778,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IC-03-active-success.xml",
-          "declared_sha256": "1d19f15e5aa56a428a585a2ad3b672b9374f53e0beb283644533ae0eaa94eb3c",
+          "declared_sha256": "2a93fe5cc135ce3935f2bf41a5f5f649ce0efcabdbcb42daf5efad33771cf9d4",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -12791,7 +12791,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IC-03-active-error.xml",
-          "declared_sha256": "582e4055d06e26fd92c6463d903d2c713ef06868e5f8ccb3c88f5cb45f488151",
+          "declared_sha256": "f3cdece7d423bbff02291611c95e9725e258941be60b56cf70e4d59a5b8cb34b",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -12881,7 +12881,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IC-04-active-success.xml",
-          "declared_sha256": "9798fc881b10fe80be2268f08e92a03b2f89f00f88422f02f41ad2def5a2c547",
+          "declared_sha256": "34f2fc8b8473b185b127ba9a7ab2f7e6fe0e60a510bf2344971eddc903445788",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -12894,7 +12894,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IC-04-active-error.xml",
-          "declared_sha256": "6448e23f3912af5ffcf68ee1de0cddf7259313f690b54af834491ad2b6767e8f",
+          "declared_sha256": "7d7ead4078b2f73d4ee00cde66b4b18d2d575cf9cc7416fa1c9175ff527c935a",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -12991,7 +12991,7 @@
         },
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IC-05-active-success.xml",
-          "declared_sha256": "f5a4c646ce78481ba0ab26a2e974edcf70ef8cd6517405000172c533ba5ee25a",
+          "declared_sha256": "aec9754bd346fabfa0a9f4162419b1b91d711cce982e1c6b53ba89b7b132c50e",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -13026,7 +13026,7 @@
         },
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IC-05-active-error.xml",
-          "declared_sha256": "0f28c21b9ed1a7f949a10d7e092efcd1d72cbfbd359ac961256bbd0e828e0f3a",
+          "declared_sha256": "3577d1d84723322474c32ccc74a22b889f685aae3049fbc91694a9c91eda986e",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -13082,7 +13082,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IC-06-active-success.xml",
-          "declared_sha256": "1d19f15e5aa56a428a585a2ad3b672b9374f53e0beb283644533ae0eaa94eb3c",
+          "declared_sha256": "2a93fe5cc135ce3935f2bf41a5f5f649ce0efcabdbcb42daf5efad33771cf9d4",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -13095,7 +13095,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IC-06-active-error.xml",
-          "declared_sha256": "b5500e8ba97d7a862c70c0b0c07949dcfe3cb605c3c9108594945c481cf3087d",
+          "declared_sha256": "dfff31a38391bc29ab927963ea42d5b884d22b237c4a4355bf458c24082e5710",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -13151,7 +13151,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IC-07-active-success.xml",
-          "declared_sha256": "9798fc881b10fe80be2268f08e92a03b2f89f00f88422f02f41ad2def5a2c547",
+          "declared_sha256": "34f2fc8b8473b185b127ba9a7ab2f7e6fe0e60a510bf2344971eddc903445788",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -13164,7 +13164,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IC-07-active-error.xml",
-          "declared_sha256": "cd501b20bbce34350dc950a439996531720deeb501527d34231e7960f616f37f",
+          "declared_sha256": "77080bee084706e48ce8e390bfa049d82f2a5cd4f9fdee487a9a71ae606c1650",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -13220,7 +13220,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IC-08-active-success.xml",
-          "declared_sha256": "f5a4c646ce78481ba0ab26a2e974edcf70ef8cd6517405000172c533ba5ee25a",
+          "declared_sha256": "aec9754bd346fabfa0a9f4162419b1b91d711cce982e1c6b53ba89b7b132c50e",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -13233,7 +13233,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IC-08-active-error.xml",
-          "declared_sha256": "ddd30b85d9d69af6d8225cb54db06d9229abec25b08948d44d5bd9ea08f29c1d",
+          "declared_sha256": "90b18f2f3d95d14310536c945adbdccb6106329657cfb5d09c6515d34ba06f91",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -13348,7 +13348,7 @@
         },
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IC-09-active-success.xml",
-          "declared_sha256": "f5a4c646ce78481ba0ab26a2e974edcf70ef8cd6517405000172c533ba5ee25a",
+          "declared_sha256": "aec9754bd346fabfa0a9f4162419b1b91d711cce982e1c6b53ba89b7b132c50e",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -13383,7 +13383,7 @@
         },
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IC-09-active-error.xml",
-          "declared_sha256": "b77fe2744aa4109196f7b9f56ad98f9ae6d6951e2b6b03b9ffbbf3186cb5a36c",
+          "declared_sha256": "11ce7b37d6c8ab704f877e0ae69bc7ebe9f34995fcc46089871ca9090a82c027",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -13439,7 +13439,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IC-10-active-success.xml",
-          "declared_sha256": "f5a4c646ce78481ba0ab26a2e974edcf70ef8cd6517405000172c533ba5ee25a",
+          "declared_sha256": "aec9754bd346fabfa0a9f4162419b1b91d711cce982e1c6b53ba89b7b132c50e",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -13452,7 +13452,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IC-10-active-error.xml",
-          "declared_sha256": "c4f9329989d1f663405484187eae7a000fec9702e6092e316bb4dfce0f935bce",
+          "declared_sha256": "7246b2f1407c255efe6fd1832a109b205a0ee7f73c53e7889d5fd93dceaf474a",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -13503,7 +13503,7 @@
         },
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IC-11-active-success.xml",
-          "declared_sha256": "f5a4c646ce78481ba0ab26a2e974edcf70ef8cd6517405000172c533ba5ee25a",
+          "declared_sha256": "aec9754bd346fabfa0a9f4162419b1b91d711cce982e1c6b53ba89b7b132c50e",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -13549,7 +13549,7 @@
         },
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IC-11-active-error.xml",
-          "declared_sha256": "6bcc18dc168704f24996466b1597efdb31e48c4ca6c6bc94c3530bd2adac3a7f",
+          "declared_sha256": "88a0091aee93ce4390d99d6eac1224c84cefdebb8dcbe8180996fece209cdbf6",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -14475,7 +14475,7 @@
         },
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IG-08-active-error.xml",
-          "declared_sha256": "0a309d426d6e4fe88964775aeb1bd2f7b93fcf449f7974eeb40c9e7c87ae8a4a",
+          "declared_sha256": "7d93586314032c24f9eb006d28924d6d1bdca38ae04c7baeb66365fdaf6588a9",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -15449,7 +15449,7 @@
         },
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IP-08-active-error.xml",
-          "declared_sha256": "e2866ee43996ca33c482f064d05aa5c94ec6b1c7025f67c163c41372a1d7368c",
+          "declared_sha256": "19c6bd00a5a95079e016484ccca3c72c439828cb249de541d2db908d63e53427",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -15783,7 +15783,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-O-01-active-error.xml",
-          "declared_sha256": "215438860ec072361be5f0a12e77c26797ecc5ab76d6e61883f71270f72596f3",
+          "declared_sha256": "6fe7d845525ef3dc985e6ee396a3013c5fa997e367d0a7d626e78093b7b12152",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -16314,7 +16314,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-O-08-active-error.xml",
-          "declared_sha256": "f5140b926361c8b08c425f1b6330d4852427c0a9e1c3f19fefd275249f8b2b21",
+          "declared_sha256": "593383dd44d698635655471fabdbaf41268bc5dd5c0221ce405777ab139fb733",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -18678,7 +18678,7 @@
         },
         {
           "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-Z-08-active-error.xml",
-          "declared_sha256": "24254ec88548dee863ac5a6f73debd016d3d854e13fb12986f4e067a84a94671",
+          "declared_sha256": "30221e2ac2f3c1189517eb63625959c2daa35cc0d851b0587037c670d5bb656d",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",

@@ -347,6 +347,10 @@ def main():
    row,p,n=selected;ph=sha(p);nh=sha(n);(xml_dir/(ph+'.xml')).write_bytes(p);(xml_dir/(nh+'.xml')).write_bytes(n);severity=scenario.get('overrides',{}).get(rid,'warning' if row['severity']=='warning' else 'error').replace('fatal','error')
    results_rules.append({'id':rid,'status':'pair_materialized_unverified','source_path':source_path,'source_sha256':sha(data),'context_sha256':sha(row['context'].encode()),'predicate_sha256':sha(row['test'].encode()),'positive':{'path':str(xml_dir/(ph+'.xml')),'sha256':ph,'expected_stage':'schematron'},'negative':{'path':str(xml_dir/(nh+'.xml')),'sha256':nh,'severity':severity,'expected_stage':stage},'qualification':'Synthetic full-document candidate; rule-or-schema negatives may be rejected before Schematron. Schema validity, interactions and outcomes require #81 replay.'})
   results.append({'profile':folder,'inventory_profile':profile,'document_identifier':scenario['identity'],'schema_assets':model.asset_hashes,'rules':results_rules})
- Path('docs/validation/inventories/cii-structural-static-candidates.json').write_text(json.dumps({'schema_version':1,'profiles':results},indent=2)+'\n')
+ # KoSIT ships a distinct, SHA-pinned CII-SR-282 predicate.
+ import importlib.util
+ spec=importlib.util.spec_from_file_location('kosit_cii_sr282',Path('scripts/materialize-kosit-cii-sr282.py'));binding=importlib.util.module_from_spec(spec);spec.loader.exec_module(binding)
+ corpus=binding.apply({'schema_version':1,'profiles':results})
+ Path('docs/validation/inventories/cii-structural-static-candidates.json').write_text(json.dumps(corpus,indent=2)+'\n')
 
 if __name__=='__main__':main()

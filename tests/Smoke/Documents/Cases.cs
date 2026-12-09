@@ -123,8 +123,10 @@ internal static class Cases
             "Conversion refuses duplicate singleton fields");
         var rounding = UblInvoice.Replace("<cbc:PayableAmount currencyID=\"EUR\">23.80</cbc:PayableAmount>",
             "<cbc:PayableRoundingAmount currencyID=\"EUR\">0.01</cbc:PayableRoundingAmount><cbc:PayableAmount currencyID=\"EUR\">23.81</cbc:PayableAmount>", StringComparison.Ordinal);
-        check(!InvoiceConverter.Convert(Bytes(rounding), InvoiceSyntax.CrossIndustryInvoice).Succeeded,
-            "Conversion refuses unmapped payable rounding");
+        var roundingConversion = InvoiceConverter.Convert(Bytes(rounding), InvoiceSyntax.CrossIndustryInvoice);
+        check(roundingConversion.Succeeded && roundingConversion.Xml is not null &&
+            InvoiceXml.Read(roundingConversion.Xml).Document is { Totals.PayableRoundingAmount: 0.01m, Totals.PayableAmount: 23.81m },
+            "Conversion preserves payable rounding and payable amount");
         var missingCategory = UblInvoice.Replace("<cbc:ID>S</cbc:ID><cbc:Percent>19</cbc:Percent>", "<cbc:Percent>19</cbc:Percent>", StringComparison.Ordinal);
         check(!InvoiceConverter.Convert(Bytes(missingCategory), InvoiceSyntax.CrossIndustryInvoice).Succeeded,
             "Conversion detects modeled values omitted by target serialization");
@@ -144,6 +146,8 @@ internal static class Cases
         check(!failedRules.Write(pdf, Bytes(cii), "EN 16931").Succeeded, "Hybrid writer rejects failed invoice rules");
         const string veraReport = "<report><jobs><job><validationReport profileName=\"PDF/A-3b validation profile\" isCompliant=\"true\"/></job></jobs><batchSummary totalJobs=\"1\" failedToParse=\"0\" encrypted=\"0\" outOfMemory=\"0\" veraExceptions=\"0\"><validationReports compliant=\"1\" nonCompliant=\"0\" failedJobs=\"0\">1</validationReports></batchSummary></report>";
         check(VeraPdfValidator.ParseReport(veraReport) is { Complete: true, IsConformant: true }, "veraPDF adapter accepts complete PDF/A-3b report");
+        check(VeraPdfValidator.ParseReport(veraReport.Replace("PDF/A-3b", "PDF/A-3B", StringComparison.Ordinal)) is { Complete: true, IsConformant: true }, "veraPDF adapter accepts historic uppercase profile labels");
+        check(VeraPdfValidator.ParseReport(veraReport.Replace("isCompliant=\"true\"", "isCompliant=\"false\"", StringComparison.Ordinal).Replace("compliant=\"1\" nonCompliant=\"0\"", "compliant=\"0\" nonCompliant=\"1\"", StringComparison.Ordinal)) is { Complete: true, IsConformant: false }, "veraPDF adapter reports complete nonconformance");
         check(VeraPdfValidator.ParseReport(veraReport.Replace("PDF/A-3b", "PDF/A-1b", StringComparison.Ordinal)) is { Complete: false }, "veraPDF adapter rejects wrong PDF/A profile");
         check(VeraPdfValidator.ParseReport(veraReport.Replace("PDF/A-3b", "PDF/A-3a", StringComparison.Ordinal), "3a") is { Complete: true, IsConformant: true }, "veraPDF adapter accepts explicitly selected PDF/A-3a");
         check(VeraPdfValidator.ParseReport(veraReport.Replace("PDF/A-3b", "PDF/A-3u", StringComparison.Ordinal), "3u") is { Complete: true, IsConformant: true }, "veraPDF adapter accepts explicitly selected PDF/A-3u");

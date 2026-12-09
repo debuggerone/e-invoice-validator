@@ -3,7 +3,7 @@
   "cases": [
     {
       "path": "PEPPOL-EN16931-R008-success.xml",
-      "sha256": "17822ef8281e064a43eb0bfd198995dac76b80de428fe4ea3a86c22cbcfd2b6d",
+      "sha256": "f00d92bfb40ae2735751241fbbdeb29bde5dd204952244bab1293d755c4220dd",
       "expectedRule": "PEPPOL-EN16931-R008",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
@@ -23,13 +23,14 @@
     },
     {
       "path": "CII-SR-472-success.xml",
-      "sha256": "0d49b492b7c93a95a1905dd32df19fbecd3f073392c08312c59e94148901fe6c",
+      "sha256": "40db79505712f6045639dab19b35c690b8b2d1e532bf287ec27c8734dcee1381",
       "expectedRule": "CII-SR-472",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
       "expectedSeverity": null,
       "sourceRuleSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
-      "verified": false
+      "verified": false,
+      "qualification": "Positive activates the parent context with the optional field absent; the pinned profile XSD excludes this child."
     },
     {
       "path": "CII-SR-472-error.xml",
@@ -43,7 +44,7 @@
     },
     {
       "path": "CII-SR-471-success.xml",
-      "sha256": "2f4a51ab88df4031248b57f4d85cca443c102202a8147f66ac0680e4c5b32ff9",
+      "sha256": "9144f5f1892f3a289332d5c72c9c5055c11609fcd2cb132c4144fdee3803f6c1",
       "expectedRule": "CII-SR-471",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
@@ -63,7 +64,7 @@
     },
     {
       "path": "CII-SR-473-success.xml",
-      "sha256": "e3bda1b46b67df145375822716899a99a1baf5da006f82f9e14228d22f28395a",
+      "sha256": "282475d0d245ed89f97d1a41f770ce0d9e0fbce3a6ec7925c0fa166a990c2222",
       "expectedRule": "CII-SR-473",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
@@ -83,7 +84,7 @@
     },
     {
       "path": "CII-SR-463-success.xml",
-      "sha256": "82ddd5d2c66eb665a59bfff5c0cf6204a36c89c0db055e73300bcbc951bd5aae",
+      "sha256": "40db79505712f6045639dab19b35c690b8b2d1e532bf287ec27c8734dcee1381",
       "expectedRule": "CII-SR-463",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
@@ -103,7 +104,7 @@
     },
     {
       "path": "CII-DT-097-success.xml",
-      "sha256": "ee105a77638b6875a8e9a3bea35a83cbf2849760150d143de15c2a8050d9a799",
+      "sha256": "bc8e8039f5b787758f40c6102446321faec7b377b261bb58b84bc54a5949c4cb",
       "expectedRule": "CII-DT-097",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
@@ -123,7 +124,7 @@
     },
     {
       "path": "CII-SR-467-success.xml",
-      "sha256": "db1f7a59b9acf7552ca08fd884eb7f810e736ff880018514460ed2eccb46b83c",
+      "sha256": "3683cdaddcb06f10fdfb60e6b19f691cbef6be28dc1cab8e38af07dc130f3f66",
       "expectedRule": "CII-SR-467",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
@@ -143,7 +144,7 @@
     },
     {
       "path": "CII-SR-468-success.xml",
-      "sha256": "72ab4e2ac29ca546ca56498d4f87f18df4fa6527a7689d67ca9bec8ba313a67a",
+      "sha256": "e313aefc4c9ecfbf6d8597425c0d70df37693f825f72a56bb33c36963bdfbf32",
       "expectedRule": "CII-SR-468",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
@@ -163,7 +164,7 @@
     },
     {
       "path": "CII-SR-469-success.xml",
-      "sha256": "06cc7a2ef359142c1896ed146621ca9abeceadf1b1100934aee04895d26fe153",
+      "sha256": "fc9bf2eb8d2762b0e6dd0089a57a103afc3cd139290ec7f395d718da18bfd25e",
       "expectedRule": "CII-SR-469",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
@@ -183,7 +184,7 @@
     },
     {
       "path": "BR-B-01-success.xml",
-      "sha256": "7bab5a44ff64e2db34fd1e2207709f4497d25b94801f99c1d153d32b6ad7cb3c",
+      "sha256": "01f18dde1c07255f899db05a7a5681cb8ecc475fafb30438504f19dcb208cd31",
       "expectedRule": "BR-B-01",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
@@ -203,7 +204,7 @@
     },
     {
       "path": "BR-B-02-success.xml",
-      "sha256": "7bab5a44ff64e2db34fd1e2207709f4497d25b94801f99c1d153d32b6ad7cb3c",
+      "sha256": "01f18dde1c07255f899db05a7a5681cb8ecc475fafb30438504f19dcb208cd31",
       "expectedRule": "BR-B-02",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
@@ -223,7 +224,7 @@
     },
     {
       "path": "CII-SR-475-success.xml",
-      "sha256": "318d8d2a711e4f6e6892545e7d3110d9357a4718b77f50052772aa144bdadf0c",
+      "sha256": "0bb147e402ef2ab946cb97aee8e35c676589a37bf7887b8b2574b165fa5ea135",
       "expectedRule": "CII-SR-475",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
@@ -243,7 +244,7 @@
     },
     {
       "path": "CII-SR-476-success.xml",
-      "sha256": "229ef068591170362a4951a16e357595fe3b27b5032a799f2d5018ae4d94f64c",
+      "sha256": "8cd94a5ebe44781016c98f90580a27d7841b0b7a6869300e40b375db4738b553",
       "expectedRule": "CII-SR-476",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
@@ -263,7 +264,7 @@
     },
     {
       "path": "CII-SR-465-success.xml",
-      "sha256": "48748615089920166811c179d907e67473e49a2f2c2981664656c2f9827657bb",
+      "sha256": "a149139a904ad8d8f2a19f85549ae8faf37db1f9a7ada4607a1f82f0f78d300e",
       "expectedRule": "CII-SR-465",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",
@@ -283,7 +284,7 @@
     },
     {
       "path": "CII-SR-466-success.xml",
-      "sha256": "721e818c74371b3ec972c4dee331f6b0f2002bd24c7bc163aaf2b519c033540b",
+      "sha256": "a0890341a1dba20b80393967183ae7a016fa15bba50ec16d6d00082d5d79b113",
       "expectedRule": "CII-SR-466",
       "expectedRuleOutcome": "success",
       "expectedStage": "rule-or-schema",

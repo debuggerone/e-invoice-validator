@@ -31,13 +31,18 @@ The second command is an intentional failure. Look for `BR-CL-04` in the JSON `I
 
 ## Install packages
 
-The packages target .NET 10. Install the standalone validation engine when you want to supply your own trusted schemas and rule stylesheets:
+The five packages target .NET 10. To install the standalone validator from a GitHub Release, download its package into your application's local package feed, add the reference, and restore its dependencies. Run these commands in the directory containing your project file.
 
 ```bash
-dotnet add package EInvoice.Validation
+version=0.1.0
+mkdir -p var/nuget-feed
+gh release download "v$version" --repo debuggerone/e-invoice-validator \
+  --pattern "EInvoice.Validation.$version.nupkg" --dir var/nuget-feed
+dotnet add package EInvoice.Validation --version "$version" --no-restore
+dotnet restore --source ./var/nuget-feed --source https://api.nuget.org/v3/index.json
 ```
 
-For the higher-level invoice SDK used in the example below, install `EInvoice.SDK` instead. Packages are available from the configured NuGet source once published; signed release assets are also provided through [GitHub Releases](https://github.com/debuggerone/e-invoice-validator/releases).
+For the higher-level invoice SDK in the next example, download all five packages from the same release into that feed and reference `EInvoice.SDK`. Each release links its validation run and provides the package checksums. [GitHub Releases](https://github.com/debuggerone/e-invoice-validator/releases)
 
 | Package | Purpose |
 | --- | --- |

@@ -7111,7 +7111,7 @@
     },
     {
       "path": "cius-BR-CL-15-success.xml",
-      "sha256": "386738ba241739e1162d6ec903b3593d99429123908a83059a73f5f1d9ee4aa8",
+      "sha256": "07d502fff6e6401f5a1df89b41ad19d0665befdc4cf226589a3f04b826537a33",
       "expectedRule": "BR-CL-15",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -7359,7 +7359,7 @@
     },
     {
       "path": "extension-BR-CL-15-success.xml",
-      "sha256": "193d4bad80ddec7b8b11a0f687c52df8113b9f3d4cd889c68226a82ba3aef48b",
+      "sha256": "a7589515a57cb5b52e40f6bb93c816ff5032e0923f110e72ad21e4fca4d96afb",
       "expectedRule": "BR-CL-15",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -7607,7 +7607,7 @@
     },
     {
       "path": "cvd-BR-CL-15-success.xml",
-      "sha256": "d55d14f0a03a219a972685f7d515597d77899606f785cda024facf004e967eff",
+      "sha256": "a1b3d3b1d6d051752d7b31bc2a2d1ae21fa1338b5d06c797f0a84bfbe21436d3",
       "expectedRule": "BR-CL-15",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,

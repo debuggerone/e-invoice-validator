@@ -27,7 +27,9 @@ def construct(seed,syntax,number,outcome):
         else:
             line = transaction.find(RAM+'IncludedSupplyChainTradeLineItem'); line_settlement = line.find(RAM+'SpecifiedLineTradeSettlement')
             group = ET.Element(RAM+'SpecifiedTradeAllowanceCharge'); indicator = ET.SubElement(group,RAM+'ChargeIndicator'); ET.SubElement(indicator,UDT+'Indicator').text='true' if charge else 'false'
-            basis = ET.SubElement(group,RAM+'BasisAmount'); basis.text='100.00'; amount = ET.SubElement(group,RAM+'ActualAmount'); amount.text='0.00'; ET.SubElement(group,RAM+'Reason').text='Example line adjustment'
+            basis = None
+            if number in ('25','28'): basis = ET.SubElement(group,RAM+'BasisAmount'); basis.text='100.00'
+            amount = ET.SubElement(group,RAM+'ActualAmount'); amount.text='0.00'; ET.SubElement(group,RAM+'Reason').text='Example line adjustment'
             line_settlement.insert(list(line_settlement).index(line_settlement.find(RAM+'SpecifiedTradeSettlementLineMonetarySummation')),group)
             node = basis if number in ('25','28') else amount
     else:

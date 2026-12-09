@@ -1,4 +1,69 @@
 {
+  "en16931-cii": {
+    "BR-IG-08": {
+      "reason": "The context is ApplicableTradeTax. Its parent HeaderTradeSettlementType has no RateApplicablePercent child in the pinned XSD. The quantified rate sequence is empty, so every ... satisfies is true for every schema-valid invoice.",
+      "source_sha256": [
+        "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2"
+      ],
+      "status": "unreachable_by_schema"
+    },
+    "BR-IG-09": {
+      "reason": "The original Schematron assertion and its compiled test are the literal true().",
+      "source_sha256": [
+        "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-IP-08": {
+      "reason": "The context is ApplicableTradeTax. Its parent HeaderTradeSettlementType has no RateApplicablePercent child in the pinned XSD. The quantified rate sequence is empty, so every ... satisfies is true for every schema-valid invoice.",
+      "source_sha256": [
+        "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2"
+      ],
+      "status": "unreachable_by_schema"
+    },
+    "BR-IP-09": {
+      "reason": "The original Schematron assertion and its compiled test are the literal true().",
+      "source_sha256": [
+        "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "CII-DT-010": {
+      "reason": "The earlier //ram:TypeCode rule in EN16931-CII-Syntax also matches this document TypeCode. Its compiled template has higher priority in the same mode, shadowing the more specific assertion.",
+      "source_sha256": [
+        "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "CII-DT-011": {
+      "reason": "The earlier //ram:TypeCode rule in EN16931-CII-Syntax also matches this document TypeCode. Its compiled template has higher priority in the same mode, shadowing the more specific assertion.",
+      "source_sha256": [
+        "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "CII-DT-012": {
+      "reason": "The earlier //ram:TypeCode rule in EN16931-CII-Syntax also matches this document TypeCode. Its compiled template has higher priority in the same mode, shadowing the more specific assertion.",
+      "source_sha256": [
+        "0757f07909938b1b297b8356ab7b66406c89f1b342325385d6a2def998c817f0",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2"
+      ],
+      "status": "unreachable_as_source_failure"
+    }
+  },
   "en16931-ubl-creditnote": {
     "UBL-CR-412": {
       "reason": "The pinned assertion explicitly permits CreditNote; no CreditNote instance can falsify this branch.",
@@ -9,18 +74,38 @@
     }
   },
   "en16931-xrechnung-cii": {
-    "BR-AF-09": {
-      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+    "BR-AF-08": {
+      "reason": "The context is ApplicableTradeTax. Its parent HeaderTradeSettlementType has no RateApplicablePercent child in the pinned XSD. The quantified rate sequence is empty, so every ... satisfies is true for every schema-valid invoice.",
       "source_sha256": [
         "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_by_schema"
+    },
+    "BR-AF-09": {
+      "reason": "The original Schematron assertion and its compiled test are the literal true().",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
         "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
       ],
       "status": "unreachable_as_source_failure"
     },
-    "BR-AG-09": {
-      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+    "BR-AG-08": {
+      "reason": "The context is ApplicableTradeTax. Its parent HeaderTradeSettlementType has no RateApplicablePercent child in the pinned XSD. The quantified rate sequence is empty, so every ... satisfies is true for every schema-valid invoice.",
       "source_sha256": [
         "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_by_schema"
+    },
+    "BR-AG-09": {
+      "reason": "The original Schematron assertion and its compiled test are the literal true().",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
         "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
       ],
       "status": "unreachable_as_source_failure"
@@ -206,21 +291,68 @@
         "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
       ],
       "status": "not_applicable_to_profile"
-    }
-  },
-  "en16931-xrechnung-cvd-cii": {
-    "BR-AF-09": {
-      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+    },
+    "CII-DT-010": {
+      "reason": "The earlier //ram:TypeCode rule in EN16931-CII-Syntax also matches this document TypeCode. Its compiled template has higher priority in the same mode, shadowing the more specific assertion.",
       "source_sha256": [
         "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
         "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
       ],
       "status": "unreachable_as_source_failure"
     },
-    "BR-AG-09": {
-      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+    "CII-DT-011": {
+      "reason": "The earlier //ram:TypeCode rule in EN16931-CII-Syntax also matches this document TypeCode. Its compiled template has higher priority in the same mode, shadowing the more specific assertion.",
       "source_sha256": [
         "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "CII-DT-012": {
+      "reason": "The earlier //ram:TypeCode rule in EN16931-CII-Syntax also matches this document TypeCode. Its compiled template has higher priority in the same mode, shadowing the more specific assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    }
+  },
+  "en16931-xrechnung-cvd-cii": {
+    "BR-AF-08": {
+      "reason": "The context is ApplicableTradeTax. Its parent HeaderTradeSettlementType has no RateApplicablePercent child in the pinned XSD. The quantified rate sequence is empty, so every ... satisfies is true for every schema-valid invoice.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_by_schema"
+    },
+    "BR-AF-09": {
+      "reason": "The original Schematron assertion and its compiled test are the literal true().",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-AG-08": {
+      "reason": "The context is ApplicableTradeTax. Its parent HeaderTradeSettlementType has no RateApplicablePercent child in the pinned XSD. The quantified rate sequence is empty, so every ... satisfies is true for every schema-valid invoice.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_by_schema"
+    },
+    "BR-AG-09": {
+      "reason": "The original Schematron assertion and its compiled test are the literal true().",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
         "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
       ],
       "status": "unreachable_as_source_failure"
@@ -326,6 +458,33 @@
         "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
       ],
       "status": "not_applicable_to_profile"
+    },
+    "CII-DT-010": {
+      "reason": "The earlier //ram:TypeCode rule in EN16931-CII-Syntax also matches this document TypeCode. Its compiled template has higher priority in the same mode, shadowing the more specific assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "CII-DT-011": {
+      "reason": "The earlier //ram:TypeCode rule in EN16931-CII-Syntax also matches this document TypeCode. Its compiled template has higher priority in the same mode, shadowing the more specific assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "CII-DT-012": {
+      "reason": "The earlier //ram:TypeCode rule in EN16931-CII-Syntax also matches this document TypeCode. Its compiled template has higher priority in the same mode, shadowing the more specific assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
     }
   },
   "en16931-xrechnung-cvd-ubl-creditnote": {
@@ -684,18 +843,38 @@
     }
   },
   "en16931-xrechnung-extension-cii": {
-    "BR-AF-09": {
-      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+    "BR-AF-08": {
+      "reason": "The context is ApplicableTradeTax. Its parent HeaderTradeSettlementType has no RateApplicablePercent child in the pinned XSD. The quantified rate sequence is empty, so every ... satisfies is true for every schema-valid invoice.",
       "source_sha256": [
         "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_by_schema"
+    },
+    "BR-AF-09": {
+      "reason": "The original Schematron assertion and its compiled test are the literal true().",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
         "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
       ],
       "status": "unreachable_as_source_failure"
     },
-    "BR-AG-09": {
-      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+    "BR-AG-08": {
+      "reason": "The context is ApplicableTradeTax. Its parent HeaderTradeSettlementType has no RateApplicablePercent child in the pinned XSD. The quantified rate sequence is empty, so every ... satisfies is true for every schema-valid invoice.",
       "source_sha256": [
         "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_by_schema"
+    },
+    "BR-AG-09": {
+      "reason": "The original Schematron assertion and its compiled test are the literal true().",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
         "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
       ],
       "status": "unreachable_as_source_failure"
@@ -811,6 +990,33 @@
         "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
       ],
       "status": "not_applicable_to_profile"
+    },
+    "CII-DT-010": {
+      "reason": "The earlier //ram:TypeCode rule in EN16931-CII-Syntax also matches this document TypeCode. Its compiled template has higher priority in the same mode, shadowing the more specific assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "CII-DT-011": {
+      "reason": "The earlier //ram:TypeCode rule in EN16931-CII-Syntax also matches this document TypeCode. Its compiled template has higher priority in the same mode, shadowing the more specific assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "CII-DT-012": {
+      "reason": "The earlier //ram:TypeCode rule in EN16931-CII-Syntax also matches this document TypeCode. Its compiled template has higher priority in the same mode, shadowing the more specific assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
     }
   },
   "en16931-xrechnung-extension-ubl-invoice": {

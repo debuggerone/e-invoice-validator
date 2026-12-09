@@ -16,7 +16,26 @@ env:
   GOPATH: ${{ github.workspace }}/var/ci/go
   GOCACHE: ${{ github.workspace }}/var/ci/go-cache
 jobs:
+  kosit-validator:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch KoSIT validator once for all comparisons
+        run: |
+          set -euo pipefail
+          base=https://repo.maven.apache.org/maven2/org/kosit/validator/1.6.3
+          jar=validator-1.6.3-standalone.jar
+          mkdir -p "$GITHUB_WORKSPACE/var/ci"
+          curl -fsSL --retry 8 --retry-delay 15 --retry-all-errors "$base/$jar" -o "$GITHUB_WORKSPACE/var/ci/$jar"
+          curl -fsSL --retry 8 --retry-delay 15 --retry-all-errors "$base/$jar.sha1" -o "$GITHUB_WORKSPACE/var/ci/$jar.sha1"
+          cd "$GITHUB_WORKSPACE/var/ci"
+          printf '%s  %s\n' "$(cat "$jar.sha1")" "$jar" | sha1sum --check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alternative-kosit-validator
+          path: ${{ github.workspace }}/var/ci/validator-1.6.3-standalone.jar*
+          if-no-files-found: error
   compare:
+    needs: kosit-validator
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -36,14 +55,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Fetch pinned KoSIT validator
+      - uses: actions/download-artifact@v4
+        with:
+          name: alternative-kosit-validator
+          path: ${{ github.workspace }}/var/ci
+      - name: Verify downloaded KoSIT validator
         run: |
-          base=https://repo.maven.apache.org/maven2/org/kosit/validator/1.6.3
-          jar=validator-1.6.3-standalone.jar
-          curl -fsSL --retry 3 "$base/$jar" -o "$GITHUB_WORKSPACE/var/ci/$jar"
-          curl -fsSL --retry 3 "$base/$jar.sha1" -o "$GITHUB_WORKSPACE/var/ci/$jar.sha1"
           cd "$GITHUB_WORKSPACE/var/ci"
-          printf '%s  %s\n' "$(cat "$jar.sha1")" "$jar" | sha1sum --check
+          printf '%s  %s\n' "$(cat validator-1.6.3-standalone.jar.sha1)" validator-1.6.3-standalone.jar | sha1sum --check
       - if: matrix.validator == 'mustang'
         run: |
           base=https://repo.maven.apache.org/maven2/org/mustangproject/Mustang-CLI/2.26.0

@@ -1715,8 +1715,8 @@
           "status": "pair_materialized_unverified",
           "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
           "positive": {
-            "path": "tests/Conformance/generated/business-field-corpus/xml/aa22fc82bee23fb2ed35323c84ad1f11fc8a37af7ca6aed337bbdd4028a753d2.xml",
-            "sha256": "aa22fc82bee23fb2ed35323c84ad1f11fc8a37af7ca6aed337bbdd4028a753d2",
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/eeead498b922ab639e4315f93996a26b4c589d606f57a7c8832a0884e54e8246.xml",
+            "sha256": "eeead498b922ab639e4315f93996a26b4c589d606f57a7c8832a0884e54e8246",
             "severity": null,
             "expected_stage": "schematron"
           },
@@ -1732,8 +1732,8 @@
           "status": "pair_materialized_unverified",
           "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
           "positive": {
-            "path": "tests/Conformance/generated/business-field-corpus/xml/1120e0eafe2a42901a9f124621f65988eae3ab1276f94815055c055be7a1fc41.xml",
-            "sha256": "1120e0eafe2a42901a9f124621f65988eae3ab1276f94815055c055be7a1fc41",
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/3a8fd05e53517f867f8a85b9fe4e12dc7b518c9e576a7059bfdbdae6d078a92f.xml",
+            "sha256": "3a8fd05e53517f867f8a85b9fe4e12dc7b518c9e576a7059bfdbdae6d078a92f",
             "severity": null,
             "expected_stage": "schematron"
           },
@@ -1749,8 +1749,8 @@
           "status": "pair_materialized_unverified",
           "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
           "positive": {
-            "path": "tests/Conformance/generated/business-field-corpus/xml/9b55b07a5d56256a2d77850829086786effb637216e00b63f8f2d01aa00e76d8.xml",
-            "sha256": "9b55b07a5d56256a2d77850829086786effb637216e00b63f8f2d01aa00e76d8",
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/b23ea05d6e0eebfeda501638f35182326c2c025ea048a53acdcd564931fcec77.xml",
+            "sha256": "b23ea05d6e0eebfeda501638f35182326c2c025ea048a53acdcd564931fcec77",
             "severity": null,
             "expected_stage": "schematron"
           },
@@ -2072,8 +2072,8 @@
           "status": "pair_materialized_unverified",
           "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
           "positive": {
-            "path": "tests/Conformance/generated/business-field-corpus/xml/35dcd4079db9e977ccd601fa4932ab3c8a63ad1d69ab1b2dfbd7f301cc105a24.xml",
-            "sha256": "35dcd4079db9e977ccd601fa4932ab3c8a63ad1d69ab1b2dfbd7f301cc105a24",
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/61e3431374c0878b4f0f388c8b35ccee7735029d398773375e00ee4c5ebaef55.xml",
+            "sha256": "61e3431374c0878b4f0f388c8b35ccee7735029d398773375e00ee4c5ebaef55",
             "severity": null,
             "expected_stage": "schematron"
           },
@@ -2174,8 +2174,8 @@
           "status": "pair_materialized_unverified",
           "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
           "positive": {
-            "path": "tests/Conformance/generated/business-field-corpus/xml/540d3ee0bc0c74d12d1a809aa8c125a50ec539dfd23d4e0f3f61c975cd3efab8.xml",
-            "sha256": "540d3ee0bc0c74d12d1a809aa8c125a50ec539dfd23d4e0f3f61c975cd3efab8",
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/a344b5aef1fc8378306e3ffdcf87852550f3705325eeefd244b79b63c2e1079f.xml",
+            "sha256": "a344b5aef1fc8378306e3ffdcf87852550f3705325eeefd244b79b63c2e1079f",
             "severity": null,
             "expected_stage": "schematron"
           },
@@ -2191,8 +2191,8 @@
           "status": "pair_materialized_unverified",
           "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
           "positive": {
-            "path": "tests/Conformance/generated/business-field-corpus/xml/a9e3918addfd9e8fdf38c3c82d97f9e693fc6557e9680b10bd5048260f85cc9a.xml",
-            "sha256": "a9e3918addfd9e8fdf38c3c82d97f9e693fc6557e9680b10bd5048260f85cc9a",
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/265d777372342a40816b5d394b1d64aa00e53a43c92b502a8126d0a8fc4b1419.xml",
+            "sha256": "265d777372342a40816b5d394b1d64aa00e53a43c92b502a8126d0a8fc4b1419",
             "severity": null,
             "expected_stage": "schematron"
           },
@@ -2208,8 +2208,8 @@
           "status": "pair_materialized_unverified",
           "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
           "positive": {
-            "path": "tests/Conformance/generated/business-field-corpus/xml/1b8b2bbe46e08215ede9388c818b13df228d9c95bfc9fbe1877497b183123feb.xml",
-            "sha256": "1b8b2bbe46e08215ede9388c818b13df228d9c95bfc9fbe1877497b183123feb",
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/d5f74e034a412e172d84266b8cb865b77142bc094ae76d0e42030679f3861f74.xml",
+            "sha256": "d5f74e034a412e172d84266b8cb865b77142bc094ae76d0e42030679f3861f74",
             "severity": null,
             "expected_stage": "schematron"
           },
@@ -2225,8 +2225,8 @@
           "status": "pair_materialized_unverified",
           "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
           "positive": {
-            "path": "tests/Conformance/generated/business-field-corpus/xml/169fa2e8dff36107fa46c989cdfca393b64c37f24a9867aa1d9426745fd27c6b.xml",
-            "sha256": "169fa2e8dff36107fa46c989cdfca393b64c37f24a9867aa1d9426745fd27c6b",
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/fbdf3a945f3b3451926f521604d024e81b2495adfe8699597fbe018e790fefc0.xml",
+            "sha256": "fbdf3a945f3b3451926f521604d024e81b2495adfe8699597fbe018e790fefc0",
             "severity": null,
             "expected_stage": "schematron"
           },
@@ -2242,8 +2242,8 @@
           "status": "pair_materialized_unverified",
           "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
           "positive": {
-            "path": "tests/Conformance/generated/business-field-corpus/xml/d510789c720c6f17ef1c74a5f08aa9dccb4ead151fd3f8d95ff6ab4c8153b6ab.xml",
-            "sha256": "d510789c720c6f17ef1c74a5f08aa9dccb4ead151fd3f8d95ff6ab4c8153b6ab",
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/591c7c73fc2a0dd724381d4d5396f0f99a1ba3d62555f898698f48c01ec6cdf6.xml",
+            "sha256": "591c7c73fc2a0dd724381d4d5396f0f99a1ba3d62555f898698f48c01ec6cdf6",
             "severity": null,
             "expected_stage": "schematron"
           },
@@ -2259,8 +2259,8 @@
           "status": "pair_materialized_unverified",
           "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
           "positive": {
-            "path": "tests/Conformance/generated/business-field-corpus/xml/cdd44f84ed34ea5f8167dcde6f64139096e621bae7a4a6492819379bccb135b0.xml",
-            "sha256": "cdd44f84ed34ea5f8167dcde6f64139096e621bae7a4a6492819379bccb135b0",
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/aabf5cead6b6cc299e323fadca39c83666b4b550cd8c7529a3a1468d83cb3ff2.xml",
+            "sha256": "aabf5cead6b6cc299e323fadca39c83666b4b550cd8c7529a3a1468d83cb3ff2",
             "severity": null,
             "expected_stage": "schematron"
           },
@@ -4549,8 +4549,8 @@
           "status": "pair_materialized_unverified",
           "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
           "positive": {
-            "path": "tests/Conformance/generated/business-field-corpus/xml/8e3ccb062f719936b9bef4e897ac4894da832fb5e1e9e627d47a3555bde6c8f3.xml",
-            "sha256": "8e3ccb062f719936b9bef4e897ac4894da832fb5e1e9e627d47a3555bde6c8f3",
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/27da634af8788dffa355c1029b58e3edccc70ebede0dee8bb5f696b841ba50e7.xml",
+            "sha256": "27da634af8788dffa355c1029b58e3edccc70ebede0dee8bb5f696b841ba50e7",
             "severity": null,
             "expected_stage": "schematron"
           },
@@ -4566,8 +4566,8 @@
           "status": "pair_materialized_unverified",
           "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
           "positive": {
-            "path": "tests/Conformance/generated/business-field-corpus/xml/d82aa14f9698fc87a5f1d9a27a6495008cc922bf9376126635372d978a1ae63e.xml",
-            "sha256": "d82aa14f9698fc87a5f1d9a27a6495008cc922bf9376126635372d978a1ae63e",
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/2df60fc68812ca30aa8b64695b866c7e06f3dd6f919080d9236ef3359569473a.xml",
+            "sha256": "2df60fc68812ca30aa8b64695b866c7e06f3dd6f919080d9236ef3359569473a",
             "severity": null,
             "expected_stage": "schematron"
           },
@@ -4583,8 +4583,8 @@
           "status": "pair_materialized_unverified",
           "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
           "positive": {
-            "path": "tests/Conformance/generated/business-field-corpus/xml/d75166bd2575acf05bc098cfa955a093b13e0b9ebd031be21e077a6ca3dfa37f.xml",
-            "sha256": "d75166bd2575acf05bc098cfa955a093b13e0b9ebd031be21e077a6ca3dfa37f",
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/997d93148a915506995222e177f5b2034bf8c9bf8bbf18234f988c7e983f1b6e.xml",
+            "sha256": "997d93148a915506995222e177f5b2034bf8c9bf8bbf18234f988c7e983f1b6e",
             "severity": null,
             "expected_stage": "schematron"
           },
@@ -4906,8 +4906,8 @@
           "status": "pair_materialized_unverified",
           "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
           "positive": {
-            "path": "tests/Conformance/generated/business-field-corpus/xml/37d15a1f56e61daf88bf59681eb734746086368cba207c94bb7151dd4dd99741.xml",
-            "sha256": "37d15a1f56e61daf88bf59681eb734746086368cba207c94bb7151dd4dd99741",
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/1fe4e7a956db12ea2a72718af5006932763630650c19a459d89be12e7399aea4.xml",
+            "sha256": "1fe4e7a956db12ea2a72718af5006932763630650c19a459d89be12e7399aea4",
             "severity": null,
             "expected_stage": "schematron"
           },
@@ -5008,8 +5008,8 @@
           "status": "pair_materialized_unverified",
           "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
           "positive": {
-            "path": "tests/Conformance/generated/business-field-corpus/xml/b259935665e9cc5ede3645103a4289354935649c72ea1ec0998a9f237ed1abb4.xml",
-            "sha256": "b259935665e9cc5ede3645103a4289354935649c72ea1ec0998a9f237ed1abb4",
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/2ec7c30316d38a020629125ed046edead8bd26d3f787d0736fa2b985ba5efd7e.xml",
+            "sha256": "2ec7c30316d38a020629125ed046edead8bd26d3f787d0736fa2b985ba5efd7e",
             "severity": null,
             "expected_stage": "schematron"
           },
@@ -5025,8 +5025,8 @@
           "status": "pair_materialized_unverified",
           "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
           "positive": {
-            "path": "tests/Conformance/generated/business-field-corpus/xml/34410ee208cbb8439c12477208127562752c589cac05e56f25bffca2bd5458f4.xml",
-            "sha256": "34410ee208cbb8439c12477208127562752c589cac05e56f25bffca2bd5458f4",
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/19c1b50e5ad6155b245d5faf1e6088a906fbcafe6121acb628601c627a03b13b.xml",
+            "sha256": "19c1b50e5ad6155b245d5faf1e6088a906fbcafe6121acb628601c627a03b13b",
             "severity": null,
             "expected_stage": "schematron"
           },
@@ -5042,8 +5042,8 @@
           "status": "pair_materialized_unverified",
           "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
           "positive": {
-            "path": "tests/Conformance/generated/business-field-corpus/xml/a7a70a63252b23ceec6b6d02f92d075f9c2add2a9583629300e988e9adb669a2.xml",
-            "sha256": "a7a70a63252b23ceec6b6d02f92d075f9c2add2a9583629300e988e9adb669a2",
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/952776e084af79ad9822b1f79ffb693e1369839459a42962a20f9328a5522f2c.xml",
+            "sha256": "952776e084af79ad9822b1f79ffb693e1369839459a42962a20f9328a5522f2c",
             "severity": null,
             "expected_stage": "schematron"
           },
@@ -5059,8 +5059,8 @@
           "status": "pair_materialized_unverified",
           "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
           "positive": {
-            "path": "tests/Conformance/generated/business-field-corpus/xml/25887ad3260ab9d890c85e64a99a1c0b45ef4e3190b40ebc8c6787e5c0090110.xml",
-            "sha256": "25887ad3260ab9d890c85e64a99a1c0b45ef4e3190b40ebc8c6787e5c0090110",
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/4b9a2b9f044102c3f666bf5dad3e1fb9e3f13e8fef75d231ca559a00e46b689d.xml",
+            "sha256": "4b9a2b9f044102c3f666bf5dad3e1fb9e3f13e8fef75d231ca559a00e46b689d",
             "severity": null,
             "expected_stage": "schematron"
           },
@@ -5076,8 +5076,8 @@
           "status": "pair_materialized_unverified",
           "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
           "positive": {
-            "path": "tests/Conformance/generated/business-field-corpus/xml/c39503cb6d8a88acebed7b2443f3a17a57073971ed628ec6fcd2ae40c0731ac5.xml",
-            "sha256": "c39503cb6d8a88acebed7b2443f3a17a57073971ed628ec6fcd2ae40c0731ac5",
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/fbb51b976d5056033d2ea380c0151c765e71b8dc76508934fa9b17dd7134772f.xml",
+            "sha256": "fbb51b976d5056033d2ea380c0151c765e71b8dc76508934fa9b17dd7134772f",
             "severity": null,
             "expected_stage": "schematron"
           },
@@ -5093,8 +5093,8 @@
           "status": "pair_materialized_unverified",
           "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
           "positive": {
-            "path": "tests/Conformance/generated/business-field-corpus/xml/2d4eb5b4cd2fe6853888fff1cde4cb0ef9ccf5768a93ef9fec9c38d2b98a7d23.xml",
-            "sha256": "2d4eb5b4cd2fe6853888fff1cde4cb0ef9ccf5768a93ef9fec9c38d2b98a7d23",
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/0228a093e0e7cf548fe3e4cbdd1dfe0047e37bc4ee5f15b8670b14f106d6deef.xml",
+            "sha256": "0228a093e0e7cf548fe3e4cbdd1dfe0047e37bc4ee5f15b8670b14f106d6deef",
             "severity": null,
             "expected_stage": "schematron"
           },

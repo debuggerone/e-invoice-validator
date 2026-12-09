@@ -10,6 +10,7 @@ internal static class En16931Candidates
  {
   var registry=PortableRulePackage.Load(packageRoot);
   var validator=new Validator(SaxonSchematron.ForVerifiedBatch());
+  var directProbe = new SchemaFirstRuleProbe(packageRoot);
   var fixtures = new FixtureValidationCache(registry, "1.3.17", validator);
   using var proof=JsonDocument.Parse(File.ReadAllText(Path.Combine("docs","validation","inventories","en16931-cii-source-runtime-1.3.17.json")));
   using var package=JsonDocument.Parse(File.ReadAllText(Path.Combine(packageRoot,"manifest.json")));
@@ -21,6 +22,7 @@ internal static class En16931Candidates
     r.GetProperty("source").GetArrayLength()>0 && r.GetProperty("runtime").GetArrayLength()>0 &&
     r.GetProperty("source").EnumerateArray().All(a=>a.GetProperty("constant_true").GetBoolean()) &&
     r.GetProperty("runtime").EnumerateArray().All(a=>a.GetProperty("constant_true").GetBoolean()));
+  var reachability = CiiReachability.ForPackage(packageRoot, "en16931");
   var output=new List<object>();
   int mismatches=0;
   foreach(var folder in new[]{"en16931-ubl-invoice","en16931-ubl-creditnote","en16931-cii"})
@@ -70,6 +72,11 @@ internal static class En16931Candidates
     if(string.IsNullOrWhiteSpace(expectedRule) || outcome is not ("success" or "error")) throw new InvalidDataException("Invalid VEFA rule expectation");
     var expectedSeverity=item.TryGetProperty("expectedSeverity",out var severity) && severity.ValueKind==JsonValueKind.String ? severity.GetString() : null;
     if(outcome=="error" && string.IsNullOrWhiteSpace(expectedSeverity)) throw new InvalidDataException("Missing VEFA severity");
+    if (cii && outcome=="error" && expectedRule is not null && reachability.TryGetValue(expectedRule,out var sourceProof))
+    {
+     output.Add(new { profile=folder,fixture=corpus+"/"+file,sha256=hash,expectedRule,expectedRuleOutcome=outcome,matched=(bool?)null,sourceProof });
+     continue;
+    }
     if(cii && outcome=="error" && ProvenUnreachable(expectedRule))
     {
      output.Add(new { profile=folder,fixture=corpus+"/"+file,sha256=hash,expectedRule,expectedRuleOutcome=outcome,
@@ -82,6 +89,14 @@ internal static class En16931Candidates
     bool executionFailed=!actual.Complete || actual.Issues.Any(i=>i.Stage=="configuration" || i.Stage=="validation" || i.Stage=="schematron" && i.Rule is null && i.Severity=="error");
     bool found=actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule);
     bool matched=!executionFailed && (outcome=="success" ? !found : actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule && i.Severity==expectedSeverity));
+    if (!matched && outcome=="error" && !actual.Complete && expectedSeverity is not null &&
+        item.TryGetProperty("expectedStage",out var declaredStage) && declaredStage.GetString() is "xsd" or "rule-or-schema")
+    {
+     var bound=ProfileDetection.Detect(bytes).Identity;
+     var syntax=cii ? InvoiceSyntax.CrossIndustryInvoice : folder.EndsWith("creditnote",StringComparison.Ordinal) ? InvoiceSyntax.UblCreditNote : InvoiceSyntax.UblInvoice;
+     if (bound?.Syntax==syntax && bound.SpecificationId=="urn:cen.eu:en16931:2017")
+      matched=directProbe.Matches(bytes,bound.SpecificationId,expectedRule!,expectedSeverity,actual,syntax,"xsd",bound.ProcessId);
+    }
     if(!matched) mismatches++;
     output.Add(new { profile=folder, fixture=corpus+"/"+file, sha256=hash, expectedRule, expectedRuleOutcome=outcome, expectedSeverity, actualValid=actual.IsValid, actualComplete=actual.Complete, matched, issues=actual.Issues });
     Console.WriteLine($"{(matched ? "PASS" : "FAIL")} {folder}/{corpus}/{file}: rule={expectedRule} outcome={outcome} complete={actual.Complete}");

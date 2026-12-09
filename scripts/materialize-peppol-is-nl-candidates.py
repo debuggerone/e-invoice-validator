@@ -25,9 +25,9 @@ for group in report['profiles']:
    if kind=='invoice':
     if due is None:due=ET.Element(cbc('DueDate'));ubl.insert_before(pos,due,cbc('InvoiceTypeCode'))
     due.text='2026-02-10'
-   elif rid in ('IS-R-009','IS-R-010'):
+   elif rid in ('IS-R-008','IS-R-009','IS-R-010'):
     pos.remove(doc)
-  if rid=='NL-R-001':
+  if country=='NL' and kind=='creditnote':
    ref=ET.Element(cac('BillingReference'));ubl.add(ubl.add(ref,C,'InvoiceDocumentReference'),B,'ID','ORIGINAL');ubl.insert_before(pos,ref,cac('AccountingSupplierParty'))
   if rid=='NL-R-006':
    rep=ET.Element(cac('TaxRepresentativeParty'));address=ubl.add(rep,C,'PostalAddress');ubl.add(address,B,'StreetName','Street');ubl.add(address,B,'CityName','City');ubl.add(address,B,'PostalZone','1234AA');ubl.add(ubl.add(address,C,'Country'),B,'IdentificationCode','NL');ubl.insert_before(pos,rep,cac('PaymentMeans'))
@@ -40,7 +40,9 @@ for group in report['profiles']:
   elif rid in ('IS-R-003','NL-R-002'):address=supplier.find(cac('PostalAddress'));address.remove(address.find(cbc('StreetName')))
   elif rid in ('IS-R-005','NL-R-004'):address=buyer.find(cac('PostalAddress'));address.remove(address.find(cbc('StreetName')))
   elif rid in ('IS-R-006','IS-R-007'):payment.find(cac('PayeeFinancialAccount')+'/'+cbc('ID')).text='123'
-  elif rid=='IS-R-008':neg.find(cac('AdditionalDocumentReference')+'/'+cbc('ID')).text='not-a-date'
+  elif rid=='IS-R-008':
+   if kind=='creditnote':ubl.insert_before(neg,copy.deepcopy(doc),cac('AccountingSupplierParty'))
+   neg.find(cac('AdditionalDocumentReference')+'/'+cbc('ID')).text='not-a-date'
   elif rid=='IS-R-009':
    if kind=='invoice':neg.remove(neg.find(cbc('DueDate')))
    else:ubl.insert_before(neg,copy.deepcopy(doc),cac('AccountingSupplierParty'))

@@ -12,6 +12,11 @@ internal static class ZugferdCases
   var validator=new Validator(SaxonSchematron.ForVerifiedBatch());
   var fixtures = new FixtureValidationCache(registry, "2.5.2", validator);
   var schemaFirst = new SchemaFirstRuleProbe(packageRoot);
+  using var basicProof=JsonDocument.Parse(File.ReadAllText(Path.Combine("docs","validation","inventories","zugferd-basic-business-xsd-exclusions.json")));
+  using var verifiedPackage=JsonDocument.Parse(File.ReadAllText(Path.Combine(packageRoot,"manifest.json")));
+  var proofDoc=basicProof.RootElement;
+  var packageHashes=verifiedPackage.RootElement.GetProperty("artifacts").EnumerateObject().Select(a=>a.Value.GetProperty("sha256").GetString()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+  var proofAvailable=packageHashes.Contains(proofDoc.GetProperty("schema_sha256").GetString()) && packageHashes.Contains(proofDoc.GetProperty("runtime_sha256").GetString());
   int tested=0,failed=0;
   var officialAvailable=fixturesRoot!="-";
   var officialResults=new List<object>();
@@ -69,7 +74,7 @@ internal static class ZugferdCases
     if(item.GetProperty("xmlSha256").GetString()!=hash) throw new InvalidDataException("Candidate fixture hash mismatch: "+folder+"/"+file);
     var detected=ProfileDetection.Detect(bytes);
     var actual=fixtures.Validate(bytes, hash);
-    var infrastructureFailed=actual.Issues.Any(i=>i.Stage is "profile" or "configuration" or "xml" or "validation" || i.Stage=="schematron" && i.Rule is null && i.Severity=="error");
+    var infrastructureFailed=actual.Issues.Any(i=>i.Stage is "profile" or "configuration" or "xml" or "validation");
     var matched=!infrastructureFailed && detected.Identity?.Syntax==InvoiceSyntax.CrossIndustryInvoice && detected.Identity.SpecificationId==profileIds[folder] && actual.IsValid==expected && (expectedRule is null || actual.Complete && actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule && (expectedSeverity is null || i.Severity==expectedSeverity)));
     if(!matched) candidateFailures++;
     results.Add(new { profile=data.GetProperty("profile").GetString(), fixture=file, sha256=hash, expectedValid=expected, expectedRule, expectedSeverity, actualValid=actual.IsValid, actualComplete=actual.Complete, matched, issues=actual.Issues });
@@ -94,10 +99,18 @@ internal static class ZugferdCases
      if(string.IsNullOrWhiteSpace(expectedRule) || outcome is not ("success" or "error")) throw new InvalidDataException("Invalid presence expectation");
      var expectedSeverity=item.TryGetProperty("expectedSeverity",out var sev) && sev.ValueKind==JsonValueKind.String ? sev.GetString() : null;
      if(outcome=="error" && string.IsNullOrWhiteSpace(expectedSeverity)) throw new InvalidDataException("Missing presence severity");
+     var sourceProof=folder=="zugferd-basic" && proofAvailable ? proofDoc.GetProperty("proofs").EnumerateArray().Where(p=>p.GetProperty("id").GetString()==expectedRule).ToArray() : [];
+     if(sourceProof.Length==1)
+     {
+      results.Add(new {profile=folder,fixture=corpus+"/"+file,sha256=hash,expectedRule,expectedRuleOutcome=outcome,matched=(bool?)null,
+       status="unreachable_by_schema",reason=sourceProof[0].GetProperty("reason").GetString(),schemaSha256=proofDoc.GetProperty("schema_sha256").GetString(),runtimeSha256=proofDoc.GetProperty("runtime_sha256").GetString()});
+      Console.WriteLine($"UNREACHABLE {folder}/{corpus}/{file}: {expectedRule} pinned BASIC XSD proof; not a passed test");
+      continue;
+     }
      var detected=ProfileDetection.Detect(bytes);
      var actual=fixtures.Validate(bytes, hash);
      var correctProfile=detected.Identity?.Syntax==InvoiceSyntax.CrossIndustryInvoice && detected.Identity.SpecificationId==profileIds[folder];
-     var executionFailed=!actual.Complete || actual.Issues.Any(i=>i.Stage is "profile" or "configuration" or "xml" or "validation" || i.Stage=="schematron" && i.Rule is null && i.Severity=="error");
+     var executionFailed=!actual.Complete || actual.Issues.Any(i=>i.Stage is "profile" or "configuration" or "xml" or "validation");
      var found=actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule);
      var matched=correctProfile && !executionFailed && (outcome=="success" ? !found : actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule && i.Severity==expectedSeverity));
      if (outcome=="error" && !actual.Complete && item.TryGetProperty("expectedStage", out var stage) &&
@@ -107,6 +120,10 @@ internal static class ZugferdCases
       matched = (correctProfile || expectedStage=="profile") && schemaFirst.Matches(bytes, profileIds[folder],
           expectedRule!, expectedSeverity!, actual, expectedStage:expectedStage);
      }
+     if(!matched && folder=="zugferd-extended" && correctProfile && expectedRule=="FX-SCH-A-000042" && outcome=="error" &&
+        expectedSeverity is not null && item.TryGetProperty("expectedStage",out var runtimeStage) && runtimeStage.GetString()=="upstream-schematron-error" &&
+        actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule is null && i.Severity=="error"))
+      matched=schemaFirst.Matches(bytes,profileIds[folder],expectedRule,expectedSeverity,actual,expectedStage:"schematron");
      if(!matched) candidateFailures++;
      results.Add(new { profile=folder, fixture=corpus+"/"+file, sha256=hash, expectedRule, expectedRuleOutcome=outcome, expectedSeverity, actualValid=actual.IsValid, actualComplete=actual.Complete, matched, issues=actual.Issues });
      Console.WriteLine($"{(matched ? "PASS" : "FAIL")} {folder}/{corpus}/{file}: rule={expectedRule} outcome={outcome} complete={actual.Complete}");

@@ -10,7 +10,7 @@
       "expectedValid": true,
       "expectedRule": null,
       "verified": false,
-      "xmlSha256": "e710964d880c8628ebd85b547dd0f1a8ecede637e38ff25bb38e81e79c47b370"
+      "xmlSha256": "d2f8de9068fb8299c710b778fd5d9174116e97bad5f6bdf74107f78b0a0d1075"
     },
     {
       "path": "missing-invoice-id.xml",

@@ -56,6 +56,23 @@ internal sealed class SchemaFirstRuleProbe
         }
     }
 
+    private readonly SyntaxPatternProbe patterns = new();
+    private readonly FerdPatternProbe ferdPatterns = new();
+
+    internal object? ObserveSyntaxPattern(byte[] xml, string hash, string profileId, InvoiceSyntax syntax,
+        string? process, string rule, string severity)
+    {
+        if (!profiles.TryGetValue((syntax, profileId), out var entries)) return null;
+        var selected = entries.SingleOrDefault(p => p.Process == process) ?? entries.SingleOrDefault(p => p.Process is null);
+        if (selected is null) return null;
+        foreach (var step in selected.Steps)
+        {
+            var evidence = patterns.Observe(xml, hash, step.Stylesheet, step.Assets, rule, severity, selected.Overrides.GetValueOrDefault(rule));
+            if (evidence is not null) return evidence;
+        }
+        return null;
+    }
+
     internal bool Matches(byte[] xml, string profileId, string rule, string severity, Result pipeline,
         InvoiceSyntax syntax = InvoiceSyntax.CrossIndustryInvoice, string expectedStage = "xsd", string? process = null)
     {
@@ -70,9 +87,9 @@ internal sealed class SchemaFirstRuleProbe
             try { report = saxon.Evaluate(xml, step.Stylesheet, step.Assets); }
             catch (Exception e) when (e is not (OutOfMemoryException or OperationCanceledException or StackOverflowException))
             {
-                // A schema-invalid candidate can also cause a dynamic XPath error.
-                // It is not a rule witness; continue replaying other candidates.
-                return false;
+                // For the enumerated FeRD cases, an observed XPTY0004 in an
+                // earlier mode may hide the original, independently run syntax pattern.
+                return ferdPatterns.Matches(xml, step.Stylesheet, step.Assets, rule, severity, e);
             }
             if (report.Root?.Name != Svrl + "schematron-output") throw new InvalidDataException("Expected SVRL");
             foreach (var finding in report.Descendants().Where(n => n.Name==Svrl+"failed-assert" || n.Name==Svrl+"successful-report"))

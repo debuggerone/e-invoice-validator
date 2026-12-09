@@ -191,8 +191,8 @@
             "sha256": "008d3e485d612e4acf16259c507c16e4302d99cea5f688e2816c00674f6c4d62"
           },
           "negative": {
-            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/2773b32447edb24729bffdf33e8feb576f2a944ef079dd3296e685dba6835750.xml",
-            "sha256": "2773b32447edb24729bffdf33e8feb576f2a944ef079dd3296e685dba6835750",
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/625a9c644b444cebe78feeacce86e9498a151009aca8b0a4a8e6c661504b4cc5.xml",
+            "sha256": "625a9c644b444cebe78feeacce86e9498a151009aca8b0a4a8e6c661504b4cc5",
             "severity": "error"
           },
           "qualification": "Project-authored rule-context repair of observed CI mismatch; schema and rule outcome remain to be verified."

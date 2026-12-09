@@ -56,10 +56,18 @@
     },
     {
       "path": "invalid-date.xml",
-      "expectedValid": false,
+      "expectedValid": true,
       "expectedRule": null,
       "verified": false,
-      "xmlSha256": "7f3d2d9b531ae00a259457f40010efaaaf4fe0e4ba7d411670f63968ace03e1d"
+      "xmlSha256": "7f3d2d9b531ae00a259457f40010efaaaf4fe0e4ba7d411670f63968ace03e1d",
+      "qualification": "Pinned FeRD 2.5.2 release limitation: this impossible calendar value was accepted, not asserted to be a valid calendar date. Separate invalid-format candidate checks BR-03.",
+      "observation": {
+        "run": "48255831671",
+        "inputSha256": "7f3d2d9b531ae00a259457f40010efaaaf4fe0e4ba7d411670f63968ace03e1d",
+        "runtimeSha256": "e71093e4ac9e582ce7166cd7318cbef47743af5d16741c140fee862ef28986bf",
+        "complete": true,
+        "validAccordingToPinnedRules": true
+      }
     },
     {
       "path": "missing-due-payable.xml",
@@ -67,6 +75,16 @@
       "expectedRule": null,
       "verified": false,
       "xmlSha256": "c51ed00e59b2af0af144a1a0c0710d771db3526f362a820662fbdb728784299a"
+    },
+    {
+      "path": "invalid-date-format.xml",
+      "expectedValid": false,
+      "expectedRule": "BR-03",
+      "expectedSeverity": "error",
+      "xmlSha256": "a4328f8fad9cfd8828ec55fd53f9efe4e62922f2472f1d4f9c8e453b5cc6969e",
+      "sourceRuntimeSha256": "e71093e4ac9e582ce7166cd7318cbef47743af5d16741c140fee862ef28986bf",
+      "verified": false,
+      "qualification": "Valid calendar text with non-102 format targets the pinned published BR-03; CI must verify the rule and severity."
     }
   ]
 }

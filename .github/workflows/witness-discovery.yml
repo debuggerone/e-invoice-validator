@@ -160,10 +160,36 @@ jobs:
         if: ${{ !cancelled() && steps.seeds.outcome == 'success' }}
         run: |
           python3 scripts/build-conformance-rule-corpus.py --seeds var/discovery/seeds --native var/discovery/integration --output var/discovery/corpus --require-complete
+      - name: Stage official KoSIT examples for positive rule-context evidence
+        if: inputs.standard == 'xrechnung'
+        run: |
+          curl --fail --location --retry 3 --max-time 100 --max-filesize 5586900 --output var/ci/official-xrechnung-suite.zip https://github.com/itplr-kosit/xrechnung-testsuite/releases/download/v2026-08-31/xrechnung-3.0.2-testsuite-2026-08-31.zip
+          python3 scripts/stage-xrechnung-positive-pool.py var/ci/official-xrechnung-suite.zip var/ci/positive-pool
+      - name: Stage the 57 verified FeRD examples for positive rule-context evidence
+        if: ${{ inputs.standard == 'zugferd' }}
+        env:
+          ZUGFERD_EXAMPLES_PARTS: ${{ secrets.ZUGFERD_EXAMPLES_PARTS }}
+          ZUGFERD_EXAMPLES_1: ${{ secrets.ZUGFERD_EXAMPLES_1 }}
+          ZUGFERD_EXAMPLES_2: ${{ secrets.ZUGFERD_EXAMPLES_2 }}
+          ZUGFERD_EXAMPLES_3: ${{ secrets.ZUGFERD_EXAMPLES_3 }}
+          ZUGFERD_EXAMPLES_4: ${{ secrets.ZUGFERD_EXAMPLES_4 }}
+          ZUGFERD_EXAMPLES_5: ${{ secrets.ZUGFERD_EXAMPLES_5 }}
+          ZUGFERD_EXAMPLES_6: ${{ secrets.ZUGFERD_EXAMPLES_6 }}
+          ZUGFERD_EXAMPLES_7: ${{ secrets.ZUGFERD_EXAMPLES_7 }}
+          ZUGFERD_EXAMPLES_8: ${{ secrets.ZUGFERD_EXAMPLES_8 }}
+          ZUGFERD_EXAMPLES_9: ${{ secrets.ZUGFERD_EXAMPLES_9 }}
+          ZUGFERD_EXAMPLES_10: ${{ secrets.ZUGFERD_EXAMPLES_10 }}
+          ZUGFERD_EXAMPLES_11: ${{ secrets.ZUGFERD_EXAMPLES_11 }}
+          ZUGFERD_EXAMPLES_12: ${{ secrets.ZUGFERD_EXAMPLES_12 }}
+        run: |
+          if [ -n "$ZUGFERD_EXAMPLES_PARTS" ]; then
+            python3 scripts/zugferd-ci-examples.py restore "$GITHUB_WORKSPACE/var/ci/positive-pool"
+          fi
       - name: Replay assembled conformance corpus
         if: ${{ !cancelled() && steps.runner_build.outcome == 'success' && steps.assembly.outcome != 'skipped' }}
         env:
           STANDARD: ${{ inputs.standard }}
+          RULE_CORPUS_POSITIVE_POOL: ${{ inputs.standard == 'peppol' && 'resources/validation-rules/tests/conformance/peppol' || 'var/ci/positive-pool' }}
           RULE_CORPUS_REPLAY_REPORT: ${{ github.workspace }}/var/discovery/corpus-replay.json
         run: |
           set -euo pipefail
