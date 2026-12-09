@@ -52,10 +52,19 @@ jobs:
         run: |
           baseline_dir="$GITHUB_WORKSPACE/var/ci/compat-packages"
           mkdir -p "$baseline_dir"
+          # A command-line PackageId propagates to project references and makes
+          # their restore identities collide. Change only the SDK baseline project.
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          project = Path('var/ci/compat-source/src/EInvoice.SDK/EInvoice.SDK.csproj')
+          tree = ET.parse(project)
+          group = ET.SubElement(tree.getroot(), 'PropertyGroup')
+          ET.SubElement(group, 'PackageId').text = 'EInvoice.Validator.SDK'
+          tree.write(project, encoding='utf-8', xml_declaration=True)
+          PYCODE
           for id in EInvoice.Validation Peppol.Core Peppol.Discovery Peppol.Client EInvoice.SDK; do
-            package_id="$id"
-            if [[ "$id" == EInvoice.SDK ]]; then package_id=EInvoice.Validator.SDK; fi
-            dotnet pack "var/ci/compat-source/src/$id/$id.csproj" -c Release -o "$baseline_dir" /p:Version=0.0.0-compat /p:PackageId="$package_id"
+            dotnet pack "var/ci/compat-source/src/$id/$id.csproj" -c Release -o "$baseline_dir" /p:Version=0.0.0-compat
           done
       - name: Create packages
         env:

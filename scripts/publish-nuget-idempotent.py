@@ -95,12 +95,19 @@ def main():
         raise ValueError('Release version must be a normalized three-component SemVer')
     api_key=os.environ.get('NUGET_API_KEY','')
     if not api_key:raise ValueError('NuGet API key is missing')
+    release_mode=os.environ.get('RELEASE_MODE')
+    if release_mode not in ('author-signature','github-attestation'):
+        raise ValueError('Select the verified release mode before publishing')
     packages={}
     for path in folder.glob('*.nupkg'):
         name,actual_version=package_identity(path)
         if name not in IDS or name in packages or actual_version.lower()!=version.lower():raise ValueError('Unexpected or duplicate local package: '+name)
-        if '.signature.p7s' not in entries(path):raise ValueError('Missing NuGet author signature: '+name)
-        subprocess.run(['dotnet','nuget','verify',str(path),'--all'],check=True)
+        if release_mode=='author-signature':
+            if '.signature.p7s' not in entries(path):raise ValueError('Missing NuGet author signature: '+name)
+            subprocess.run(['dotnet','nuget','verify',str(path),'--all'],check=True)
+        else:
+            subprocess.run(['gh','attestation','verify',str(path),'--repo','debuggerone/e-invoice-validator',
+                            '--signer-workflow','debuggerone/e-invoice-validator/.github/workflows/release.yml'],check=True)
         packages[name]=path
     if set(packages)!=set(IDS):raise ValueError('Release does not contain the five required package IDs')
     work=folder.parent/'nuget-preflight';work.mkdir(parents=True,exist_ok=True)
@@ -120,14 +127,16 @@ def main():
         remote_path=work/(package_id+'.nupkg');remote_path.write_bytes(remote)
         subprocess.run(['dotnet','nuget','verify',str(remote_path),'--all'],check=True)
         local_entries=entries(packages[name]);remote_entries=entries(remote_path)
-        if '.signature.p7s' not in local_entries or '.signature.p7s' not in remote_entries:
-            raise ValueError('Expected signed local and repository packages: '+name)
-        local_entries.pop('.signature.p7s');remote_entries.pop('.signature.p7s')
+        if '.signature.p7s' not in remote_entries:
+            raise ValueError('Expected NuGet.org repository signature: '+name)
+        local_entries.pop('.signature.p7s',None);remote_entries.pop('.signature.p7s')
         if local_entries!=remote_entries:raise ValueError('Published version has different package content: '+name)
         print(name+': confirmed owner and identical package content; skipping existing version',flush=True)
     for name in todo:
         print('Publishing '+name+' '+version,flush=True)
         # No --skip-duplicate: a concurrent upload or ownership conflict must fail.
-        subprocess.run(['dotnet','nuget','push',str(packages[name]),'--source',SOURCE,'--api-key',api_key],check=True)
+        pushed=subprocess.run(['dotnet','nuget','push',str(packages[name]),'--source',SOURCE,'--api-key',api_key])
+        if pushed.returncode:
+            raise SystemExit('NuGet push failed for '+name)
 
 if __name__=='__main__':main()
