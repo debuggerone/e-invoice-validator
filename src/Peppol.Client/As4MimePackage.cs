@@ -28,6 +28,10 @@ public static class As4MimePackage
             soapEnvelope.Descendants(soap + "Header").Count() != 1 ||
             soapEnvelope.Descendants(soap + "Body").Count() != 1)
             throw new ArgumentException("Nested SOAP envelope structures are not supported", nameof(soapEnvelope));
+        var soapChildren = soapEnvelope.Root.Elements().ToArray();
+        if (soapChildren.Length != 2 || soapChildren[0].Name != soap + "Header" ||
+            soapChildren[1].Name != soap + "Body")
+            throw new ArgumentException("SOAP Header must precede SOAP Body", nameof(soapEnvelope));
         var rootId = As4ContentId.Normalize(rootContentId);
         var payloadId = As4ContentId.Normalize(payloadContentId);
         As4ContentId.EnsureUnique(new[] { rootId, payloadId });
