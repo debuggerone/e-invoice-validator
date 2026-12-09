@@ -1,0 +1,41 @@
+using System;
+using System.Collections.Generic;
+using System.Security.Cryptography;
+
+namespace Peppol.Client;
+
+/// <summary>
+/// Validates AS4 MIME Content-ID tokens before serialization or attachment lookup.
+/// This does not implement MIME parsing or establish Peppol profile conformance.
+/// </summary>
+public static class As4ContentId
+{
+    public static string Normalize(string contentId)
+    {
+        ArgumentNullException.ThrowIfNull(contentId);
+        var value = contentId.Trim();
+        if (value.StartsWith("<", StringComparison.Ordinal) &&
+            value.EndsWith(">", StringComparison.Ordinal))
+            value = value[1..^1];
+        if (value.Length is 0 or > 998)
+            throw new ArgumentException("Content-ID length is invalid", nameof(contentId));
+        foreach (var ch in value)
+        {
+            if (ch <= 32 || ch >= 127 || ch is '<' or '>' or '"' or '\\')
+                throw new ArgumentException("Content-ID contains an unsafe character", nameof(contentId));
+        }
+        if (!value.Contains('@', StringComparison.Ordinal) || value.StartsWith('@') ||
+            value.EndsWith('@') || value.IndexOf('@') != value.LastIndexOf('@'))
+            throw new ArgumentException("Content-ID must contain one address separator", nameof(contentId));
+        return value;
+    }
+
+    public static void EnsureUnique(IEnumerable<string> contentIds)
+    {
+        ArgumentNullException.ThrowIfNull(contentIds);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var id in contentIds)
+            if (!seen.Add(Normalize(id)))
+                throw new CryptographicException("Duplicate AS4 MIME Content-ID");
+    }
+}
