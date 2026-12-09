@@ -7,6 +7,7 @@ positive context firing, schema validity or independent reference parity.
 import argparse,hashlib,json,collections,shutil
 from functools import lru_cache
 from xrechnung_fixture_context import ci_schema, complete
+from scenario_inventory_common import SHARED
 from pathlib import Path
 from xml.etree import ElementTree as ET
 sha=lambda x:hashlib.sha256(x).hexdigest()
@@ -18,7 +19,7 @@ bounds_groups={g['profile']:{proof['id']:proof for proof in g['proofs']} for g i
 minimum_bounds=json.loads(Path('docs/validation/inventories/zugferd-minimum-xsd-exclusions.json').read_text())
 bounds_groups[minimum_bounds['profile']]={proof['id']:{**proof,'reason':proof['reason']+' Pinned XSD SHA-256: '+minimum_bounds['schema_sha256']} for proof in minimum_bounds['proofs']}
 shared_groups=collections.defaultdict(list)
-for name in ('business-field-static-candidates.json','scenario-business-static-candidates.json','ubl-cr-static-candidates.json','ubl-sr-static-candidates.json','ubl-sr-context-static-candidates.json','peppol-national-static-candidates.json','cii-structural-static-candidates.json','cii-cardinality-static-candidates.json','cii-datatype-context-static-candidates.json','datatype-static-candidates.json','datatype-xsd-first-static-candidates.json'):
+for name in SHARED:
  shared_path=Path('docs/validation/inventories')/name
  if shared_path.exists():
   for group in json.loads(shared_path.read_text())['profiles']:shared_groups[group['profile']].append(group)
