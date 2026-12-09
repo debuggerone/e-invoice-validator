@@ -21,7 +21,11 @@ public static class As4HttpSender
             AllowAutoRedirect = false,
             UseCookies = false,
             AutomaticDecompression = DecompressionMethods.None
-        });
+        })
+        {
+            Timeout = TimeSpan.FromSeconds(60),
+            MaxResponseContentBufferSize = 1024 * 1024
+        };
     }
 
     public static async Task<HttpResponseMessage> SendAsync(
