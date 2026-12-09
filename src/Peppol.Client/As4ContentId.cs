@@ -26,7 +26,7 @@ public static class As4ContentId
             if (ch <= 32 || ch >= 127 || ch is '<' or '>' or '"' or '\\')
                 throw new ArgumentException("Content-ID contains an unsafe character", nameof(contentId));
         }
-        if (!value.Contains('@', StringComparison.Ordinal) || value.StartsWith('@') ||
+        if (!value.Contains('@') || value.StartsWith('@') ||
             value.EndsWith('@') || value.IndexOf('@') != value.LastIndexOf('@'))
             throw new ArgumentException("Content-ID must contain one address separator", nameof(contentId));
         return value;
