@@ -30,6 +30,9 @@ public static class As4SoapBodyVerifier
             throw new CryptographicException("Exactly one SOAP Body required");
         if (document.GetElementsByTagName("Body", Soap).Count != 1)
             throw new CryptographicException("Nested or duplicate SOAP Body rejected");
+        var headers = document.SelectNodes("/s:Envelope/s:Header", ns);
+        if (headers?.Count != 1 || document.GetElementsByTagName("Header", Soap).Count != 1)
+            throw new CryptographicException("Exactly one SOAP Header required");
         var signatures = document.SelectNodes("/s:Envelope/s:Header/w:Security/*[local-name()='Signature' and namespace-uri()='http://www.w3.org/2000/09/xmldsig#']", ns);
         if (signatures?.Count != 1 || signatures[0] is not XmlElement signature ||
             document.GetElementsByTagName("Signature", SignedXml.XmlDsigNamespaceUrl).Count != 1)
