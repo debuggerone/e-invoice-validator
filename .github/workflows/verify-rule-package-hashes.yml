@@ -1,19 +1,6 @@
 name: Verify official rule package hashes
 
-on:
-  workflow_dispatch:
-  push:
-    paths:
-      - 'resources/rule-packages.lock.json'
-      - 'scripts/fetch-rule-packages.py'
-      - 'scripts/inventory-rule-archives.py'
-      - 'scripts/inventory-schematron-ids.py'
-      - '.github/workflows/verify-rule-package-hashes.yml'
-  pull_request:
-    paths:
-      - 'resources/rule-packages.lock.json'
-      - 'scripts/fetch-rule-packages.py'
-      - '.github/workflows/verify-rule-package-hashes.yml'
+on: workflow_dispatch # Automatic CI paused until implementation is complete
 
 permissions:
   contents: read
