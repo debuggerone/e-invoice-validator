@@ -1,0 +1,161 @@
+{
+  "profile": "EN16931-CII",
+  "issue": 29,
+  "status": "unverified",
+  "fixtures": [
+    {
+      "file": "missing-context.xml",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": false,
+        "validationValid": false
+      },
+      "purpose": "Missing ExchangedDocumentContext and SupplyChainTradeTransaction",
+      "ruleIds": [],
+      "ruleIdsVerified": false
+    },
+    {
+      "file": "missing-document.xml",
+      "purpose": "Missing ExchangedDocument",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": false,
+        "validationValid": false
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
+    },
+    {
+      "file": "missing-transaction.xml",
+      "purpose": "Missing SupplyChainTradeTransaction",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": false,
+        "validationValid": false
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
+    },
+    {
+      "file": "wrong-root.xml",
+      "purpose": "Wrong document root",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": false,
+        "validationValid": false
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
+    },
+    {
+      "file": "wrong-namespace.xml",
+      "purpose": "Wrong root namespace",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": false,
+        "validationValid": false
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
+    },
+    {
+      "file": "reference-candidate.xml",
+      "purpose": "Positive EN16931 CII reference candidate, pending native XSD/Schematron verification",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": null,
+        "validationValid": null
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
+    },
+    {
+      "file": "missing-invoice-id.xml",
+      "purpose": "Invoice identifier omitted",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": null,
+        "validationValid": false
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
+    },
+    {
+      "file": "missing-currency.xml",
+      "purpose": "Invoice currency omitted",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": null,
+        "validationValid": false
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
+    },
+    {
+      "file": "negative-payable.xml",
+      "purpose": "Payable amount inconsistent with total",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": null,
+        "validationValid": false
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
+    },
+    {
+      "file": "incorrect-tax-total.xml",
+      "purpose": "Tax total inconsistent with tax breakdown",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": null,
+        "validationValid": false
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
+    },
+    {
+      "file": "missing-seller-name.xml",
+      "purpose": "Seller name omitted",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": null,
+        "validationValid": false
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
+    },
+    {
+      "file": "missing-buyer-name.xml",
+      "purpose": "Buyer name omitted",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": null,
+        "validationValid": false
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
+    },
+    {
+      "file": "missing-issue-date.xml",
+      "purpose": "Invoice issue date omitted",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": null,
+        "validationValid": false
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
+    },
+    {
+      "file": "wrong-line-total.xml",
+      "purpose": "Line net total inconsistent with header",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": null,
+        "validationValid": false
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
+    }
+  ]
+}
