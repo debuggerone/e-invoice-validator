@@ -128,6 +128,10 @@ public static class InvoiceXml
         {
             return Failure("Invalid invoice value: " + ex.Message);
         }
+        catch (OverflowException ex)
+        {
+            return Failure("Invoice value exceeds the supported numeric range: " + ex.Message);
+        }
     }
 
     public static byte[] Write(InvoiceDocument document)
@@ -147,7 +151,7 @@ public static class InvoiceXml
     private static InvoiceReadResult ReadUbl(XElement root, InvoiceSyntax syntax)
     {
         var unsupported = new List<string>();
-        CollectUblLosses(root, syntax, unsupported, "/"+root.Name.LocalName);
+        CollectUblLosses(root, syntax, unsupported, "/"+root.Name.LocalName, Text(root.Element(Cbc+"DocumentCurrencyCode")));
 
         var parties = ReadUblParties(root);
         var linesName = syntax == InvoiceSyntax.UblInvoice ? Cac+"InvoiceLine" : Cac+"CreditNoteLine";
@@ -214,7 +218,7 @@ public static class InvoiceXml
             Text(category?.Element(Cac+"TaxScheme")?.Element(Cbc+"ID")));
     }
 
-    private static void CollectUblLosses(XElement element, InvoiceSyntax syntax, List<string> losses, string path)
+    private static void CollectUblLosses(XElement element, InvoiceSyntax syntax, List<string> losses, string path, string? documentCurrency)
     {
         HashSet<XName> supported = element.Name switch
         {
@@ -256,7 +260,18 @@ public static class InvoiceXml
         {
             var childPath = path+"/"+child.Name.LocalName;
             if (!supported.Contains(child.Name)) losses.Add(childPath);
-            else CollectUblLosses(child, syntax, losses, childPath);
+            else CollectUblLosses(child, syntax, losses, childPath, documentCurrency);
+        }
+        foreach (var attribute in element.Attributes().Where(x => !x.IsNamespaceDeclaration))
+        {
+            var modeled = attribute.Name.LocalName switch
+            {
+                "currencyID" => string.Equals(attribute.Value, documentCurrency, StringComparison.Ordinal),
+                "schemeID" => element.Name == Cbc + "EndpointID",
+                "unitCode" => element.Name == Cbc + "InvoicedQuantity" || element.Name == Cbc + "CreditedQuantity",
+                _ => false
+            };
+            if (!modeled) losses.Add(path + "/@" + attribute.Name.LocalName);
         }
     }
 
@@ -573,9 +588,11 @@ public static class InvoiceXml
     }
     private static decimal? CiiAmount(XElement? parent, string name) => Decimal(parent?.Element(Ram+name));
     private static string? Text(XElement? element) => element is null ? null : element.HasElements ? throw new FormatException("Expected simple text content.") : element.Value.Trim();
-    private static DateOnly? Date(XElement? element) => element is null ? null : DateOnly.Parse(Text(element)!, System.Globalization.CultureInfo.InvariantCulture);
+    private static DateOnly? Date(XElement? element) => element is null ? null : DateOnly.ParseExact(Text(element)!, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
     private static DateOnly? CiiDate(XElement? element) => element is null ? null : DateOnly.ParseExact(Text(element)!, "yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture);
-    private static decimal? Decimal(XElement? element) => element is null ? null : decimal.Parse(Text(element)!, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture);
+    private static decimal? Decimal(XElement? element) => element is null ? null : decimal.Parse(Text(element)!,
+        System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
+        System.Globalization.CultureInfo.InvariantCulture);
     private static decimal? Amount(XElement? element) => Decimal(element);
     private static string? Format(decimal? value) => value?.ToString(System.Globalization.CultureInfo.InvariantCulture);
     private static InvoiceReadResult Failure(string message) => new(null, Array.Empty<string>(), [new Issue("document", "error", message)]);
