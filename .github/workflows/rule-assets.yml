@@ -1,5 +1,5 @@
 name: Official rule assets
-on: [push, pull_request]
+on: workflow_dispatch # Automatic CI paused until implementation is complete
 permissions:
   contents: read
 jobs:
