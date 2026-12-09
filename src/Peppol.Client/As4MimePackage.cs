@@ -31,6 +31,8 @@ public static class As4MimePackage
             new NameValueHeaderValue("type", "\"application/soap+xml\""));
         multipart.Headers.ContentType.Parameters.Add(
             new NameValueHeaderValue("start", "\"<" + rootId + ">\""));
+        multipart.Headers.ContentType.Parameters.Add(
+            new NameValueHeaderValue("start-info", "\"application/soap+xml\""));
         var soap = new ByteArrayContent(Encoding.UTF8.GetBytes(soapEnvelope.ToString(SaveOptions.DisableFormatting)));
         soap.Headers.ContentType = MediaTypeHeaderValue.Parse("application/soap+xml; charset=utf-8");
         soap.Headers.TryAddWithoutValidation("Content-ID", As4ContentId.ToHeaderValue(rootId));
