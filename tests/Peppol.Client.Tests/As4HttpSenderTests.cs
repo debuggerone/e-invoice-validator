@@ -36,6 +36,25 @@ public sealed class As4HttpSenderTests
         Assert.Equal("https", handler.Endpoint!.Scheme);
     }
 
+    [Fact]
+    public async Task RejectsRedirectResponse()
+    {
+        using var client = As4HttpSender.CreateClient(new RedirectHandler());
+        using var message = new ByteArrayContent(new byte[] { 1 });
+        await Assert.ThrowsAsync<HttpRequestException>(() => As4HttpSender.SendAsync(
+            client, new Uri("https://access-point.example.org/as4"), message));
+    }
+
+    private sealed class RedirectHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.Redirect)
+            {
+                Headers = { Location = new Uri("https://other.example.org/as4") }
+            });
+    }
+
     [Theory]
     [InlineData("http://access-point.example.org/as4")]
     [InlineData("https://user:pass@access-point.example.org/as4")]
