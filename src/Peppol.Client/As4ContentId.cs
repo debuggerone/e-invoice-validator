@@ -23,6 +23,9 @@ public static class As4ContentId
                 !value.EndsWith(">", StringComparison.Ordinal))
                 throw new ArgumentException("Unbalanced Content-ID brackets", nameof(contentId));
             value = value[1..^1];
+            // Bracketed values must not hide whitespace inside the brackets.
+            if (value.Length > 0 && (value[0] is ' ' or '\t' || value[^1] is ' ' or '\t'))
+                throw new ArgumentException("Whitespace inside Content-ID brackets", nameof(contentId));
         }
         if (value.Length is 0 or > 998)
             throw new ArgumentException("Content-ID length is invalid", nameof(contentId));
