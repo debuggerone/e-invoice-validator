@@ -28,9 +28,9 @@ public static class As4MimePackage
         As4ContentId.EnsureUnique(new[] { rootId, payloadId });
         var multipart = new MultipartContent("related");
         multipart.Headers.ContentType!.Parameters.Add(
-            new NameValueHeaderValue("type", "\\\"application/soap+xml\\\""));
+            new NameValueHeaderValue("type", "\"application/soap+xml\""));
         multipart.Headers.ContentType.Parameters.Add(
-            new NameValueHeaderValue("start", "\\\"<" + rootId + ">\\\""));
+            new NameValueHeaderValue("start", "\"<" + rootId + ">\""));
         var soap = new ByteArrayContent(Encoding.UTF8.GetBytes(soapEnvelope.ToString(SaveOptions.DisableFormatting)));
         soap.Headers.ContentType = MediaTypeHeaderValue.Parse("application/soap+xml; charset=utf-8");
         soap.Headers.TryAddWithoutValidation("Content-ID", As4ContentId.ToHeaderValue(rootId));
