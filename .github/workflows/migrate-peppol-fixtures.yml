@@ -1,0 +1,39 @@
+name: Migrate Peppol fixture folders
+on:
+  push:
+    branches:
+      - refactor/peppol-rule-organized-fixtures
+    paths:
+      - scripts/organize-peppol-fixtures.py
+      - .github/workflows/migrate-peppol-fixtures.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Move XML fixtures and update manifests
+        run: python3 scripts/organize-peppol-fixtures.py
+      - name: Check migrated manifest paths
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("tests/Conformance/generated/peppol-bis-billing")
+          data = json.loads((root / "manifest.json").read_text())
+          missing = [c["path"] for c in data["cases"] if "path" in c and not (root / c["path"]).is_file()]
+          if missing:
+              raise SystemExit("Missing fixtures: " + repr(missing[:10]))
+          assert not list(root.glob("manual-batch-*"))
+          print("All manifest fixture paths exist")
+          PY
+      - name: Commit migrated fixture tree to PR branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/Conformance/generated/peppol-bis-billing
+          git diff --cached --quiet || (git commit -m "Organize Peppol fixtures by target rule" && git push)

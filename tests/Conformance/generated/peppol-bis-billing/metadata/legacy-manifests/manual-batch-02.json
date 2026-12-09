@@ -1,0 +1,306 @@
+{
+  "status": "unverified candidates",
+  "source": "CEN-EN16931-UBL.xslt",
+  "cases": [
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-001/manual-batch-02--UBL-CR-001.xml",
+      "targetRule": "UBL-CR-001",
+      "expectedSeverity": "warning",
+      "xpath": "ext:UBLExtensions"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-002/manual-batch-02--UBL-CR-002.xml",
+      "targetRule": "UBL-CR-002",
+      "expectedSeverity": "warning",
+      "xpath": "cbc:UBLVersionID"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-003/manual-batch-02--UBL-CR-003.xml",
+      "targetRule": "UBL-CR-003",
+      "expectedSeverity": "warning",
+      "xpath": "cbc:ProfileExecutionID"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-004/manual-batch-02--UBL-CR-004.xml",
+      "targetRule": "UBL-CR-004",
+      "expectedSeverity": "warning",
+      "xpath": "cbc:CopyIndicator"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-005/manual-batch-02--UBL-CR-005.xml",
+      "targetRule": "UBL-CR-005",
+      "expectedSeverity": "warning",
+      "xpath": "cbc:UUID"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-006/manual-batch-02--UBL-CR-006.xml",
+      "targetRule": "UBL-CR-006",
+      "expectedSeverity": "warning",
+      "xpath": "cbc:IssueTime"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-007/manual-batch-02--UBL-CR-007.xml",
+      "targetRule": "UBL-CR-007",
+      "expectedSeverity": "warning",
+      "xpath": "cbc:PricingCurrencyCode"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-008/manual-batch-02--UBL-CR-008.xml",
+      "targetRule": "UBL-CR-008",
+      "expectedSeverity": "warning",
+      "xpath": "cbc:PaymentCurrencyCode"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-009/manual-batch-02--UBL-CR-009.xml",
+      "targetRule": "UBL-CR-009",
+      "expectedSeverity": "warning",
+      "xpath": "cbc:PaymentAlternativeCurrencyCode"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-010/manual-batch-02--UBL-CR-010.xml",
+      "targetRule": "UBL-CR-010",
+      "expectedSeverity": "warning",
+      "xpath": "cbc:AccountingCostCode"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-011/manual-batch-02--UBL-CR-011.xml",
+      "targetRule": "UBL-CR-011",
+      "expectedSeverity": "warning",
+      "xpath": "cbc:LineCountNumeric"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-012/manual-batch-02--UBL-CR-012.xml",
+      "targetRule": "UBL-CR-012",
+      "expectedSeverity": "warning",
+      "xpath": "cac:InvoicePeriod/cbc:StartTime"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-013/manual-batch-02--UBL-CR-013.xml",
+      "targetRule": "UBL-CR-013",
+      "expectedSeverity": "warning",
+      "xpath": "cac:InvoicePeriod/cbc:EndTime"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-014/manual-batch-02--UBL-CR-014.xml",
+      "targetRule": "UBL-CR-014",
+      "expectedSeverity": "warning",
+      "xpath": "cac:InvoicePeriod/cbc:DurationMeasure"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-015/manual-batch-02--UBL-CR-015.xml",
+      "targetRule": "UBL-CR-015",
+      "expectedSeverity": "warning",
+      "xpath": "cac:InvoicePeriod/cbc:Description"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-016/manual-batch-02--UBL-CR-016.xml",
+      "targetRule": "UBL-CR-016",
+      "expectedSeverity": "warning",
+      "xpath": "cac:OrderReference/cbc:CopyIndicator"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-017/manual-batch-02--UBL-CR-017.xml",
+      "targetRule": "UBL-CR-017",
+      "expectedSeverity": "warning",
+      "xpath": "cac:OrderReference/cbc:UUID"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-018/manual-batch-02--UBL-CR-018.xml",
+      "targetRule": "UBL-CR-018",
+      "expectedSeverity": "warning",
+      "xpath": "cac:OrderReference/cbc:IssueDate"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-019/manual-batch-02--UBL-CR-019.xml",
+      "targetRule": "UBL-CR-019",
+      "expectedSeverity": "warning",
+      "xpath": "cac:OrderReference/cbc:IssueTime"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-020/manual-batch-02--UBL-CR-020.xml",
+      "targetRule": "UBL-CR-020",
+      "expectedSeverity": "warning",
+      "xpath": "cac:OrderReference/cbc:CustomerReference"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-021/manual-batch-02--UBL-CR-021.xml",
+      "targetRule": "UBL-CR-021",
+      "expectedSeverity": "warning",
+      "xpath": "cac:OrderReference/cbc:OrderTypeCode"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-022/manual-batch-02--UBL-CR-022.xml",
+      "targetRule": "UBL-CR-022",
+      "expectedSeverity": "warning",
+      "xpath": "cac:OrderReference/cac:DocumentReference"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-023/manual-batch-02--UBL-CR-023.xml",
+      "targetRule": "UBL-CR-023",
+      "expectedSeverity": "warning",
+      "xpath": "cac:BillingReference/cac:InvoiceDocumentReference/cbc:CopyIndicator"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-024/manual-batch-02--UBL-CR-024.xml",
+      "targetRule": "UBL-CR-024",
+      "expectedSeverity": "warning",
+      "xpath": "cac:BillingReference/cac:InvoiceDocumentReference/cbc:UUID"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-025/manual-batch-02--UBL-CR-025.xml",
+      "targetRule": "UBL-CR-025",
+      "expectedSeverity": "warning",
+      "xpath": "cac:BillingReference/cac:InvoiceDocumentReference/cbc:IssueTime"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-026/manual-batch-02--UBL-CR-026.xml",
+      "targetRule": "UBL-CR-026",
+      "expectedSeverity": "warning",
+      "xpath": "cac:BillingReference/cac:InvoiceDocumentReference/cbc:DocumentTypeCode"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-027/manual-batch-02--UBL-CR-027.xml",
+      "targetRule": "UBL-CR-027",
+      "expectedSeverity": "warning",
+      "xpath": "cac:BillingReference/cac:InvoiceDocumentReference/cbc:DocumentType"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-028/manual-batch-02--UBL-CR-028.xml",
+      "targetRule": "UBL-CR-028",
+      "expectedSeverity": "warning",
+      "xpath": "cac:BillingReference/cac:InvoiceDocumentReference/cbc:XPath"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-029/manual-batch-02--UBL-CR-029.xml",
+      "targetRule": "UBL-CR-029",
+      "expectedSeverity": "warning",
+      "xpath": "cac:BillingReference/cac:InvoiceDocumentReference/cbc:LanguageID"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-030/manual-batch-02--UBL-CR-030.xml",
+      "targetRule": "UBL-CR-030",
+      "expectedSeverity": "warning",
+      "xpath": "cac:BillingReference/cac:InvoiceDocumentReference/cbc:LocaleCode"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-031/manual-batch-02--UBL-CR-031.xml",
+      "targetRule": "UBL-CR-031",
+      "expectedSeverity": "warning",
+      "xpath": "cac:BillingReference/cac:InvoiceDocumentReference/cbc:VersionID"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-032/manual-batch-02--UBL-CR-032.xml",
+      "targetRule": "UBL-CR-032",
+      "expectedSeverity": "warning",
+      "xpath": "cac:BillingReference/cac:InvoiceDocumentReference/cbc:DocumentStatusCode"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-033/manual-batch-02--UBL-CR-033.xml",
+      "targetRule": "UBL-CR-033",
+      "expectedSeverity": "warning",
+      "xpath": "cac:BillingReference/cac:InvoiceDocumentReference/cbc:DocumentDescription"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-034/manual-batch-02--UBL-CR-034.xml",
+      "targetRule": "UBL-CR-034",
+      "expectedSeverity": "warning",
+      "xpath": "cac:BillingReference/cac:InvoiceDocumentReference/cac:Attachment"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-035/manual-batch-02--UBL-CR-035.xml",
+      "targetRule": "UBL-CR-035",
+      "expectedSeverity": "warning",
+      "xpath": "cac:BillingReference/cac:InvoiceDocumentReference/cac:ValidityPeriod"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-036/manual-batch-02--UBL-CR-036.xml",
+      "targetRule": "UBL-CR-036",
+      "expectedSeverity": "warning",
+      "xpath": "cac:BillingReference/cac:InvoiceDocumentReference/cac:IssuerParty"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-037/manual-batch-02--UBL-CR-037.xml",
+      "targetRule": "UBL-CR-037",
+      "expectedSeverity": "warning",
+      "xpath": "cac:BillingReference/cac:InvoiceDocumentReference/cac:ResultOfVerification"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-038/manual-batch-02--UBL-CR-038.xml",
+      "targetRule": "UBL-CR-038",
+      "expectedSeverity": "warning",
+      "xpath": "cac:BillingReference/cac:SelfBilledInvoiceDocumentReference"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-039/manual-batch-02--UBL-CR-039.xml",
+      "targetRule": "UBL-CR-039",
+      "expectedSeverity": "warning",
+      "xpath": "cac:BillingReference/cac:CreditNoteDocumentReference"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-040/manual-batch-02--UBL-CR-040.xml",
+      "targetRule": "UBL-CR-040",
+      "expectedSeverity": "warning",
+      "xpath": "cac:BillingReference/cac:SelfBilledCreditNoteDocumentReference"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-041/manual-batch-02--UBL-CR-041.xml",
+      "targetRule": "UBL-CR-041",
+      "expectedSeverity": "warning",
+      "xpath": "cac:BillingReference/cac:DebitNoteDocumentReference"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-042/manual-batch-02--UBL-CR-042.xml",
+      "targetRule": "UBL-CR-042",
+      "expectedSeverity": "warning",
+      "xpath": "cac:BillingReference/cac:ReminderDocumentReference"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-043/manual-batch-02--UBL-CR-043.xml",
+      "targetRule": "UBL-CR-043",
+      "expectedSeverity": "warning",
+      "xpath": "cac:BillingReference/cac:AdditionalDocumentReference"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-044/manual-batch-02--UBL-CR-044.xml",
+      "targetRule": "UBL-CR-044",
+      "expectedSeverity": "warning",
+      "xpath": "cac:BillingReference/cac:BillingReferenceLine"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-045/manual-batch-02--UBL-CR-045.xml",
+      "targetRule": "UBL-CR-045",
+      "expectedSeverity": "warning",
+      "xpath": "cac:DespatchDocumentReference/cbc:CopyIndicator"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-046/manual-batch-02--UBL-CR-046.xml",
+      "targetRule": "UBL-CR-046",
+      "expectedSeverity": "warning",
+      "xpath": "cac:DespatchDocumentReference/cbc:UUID"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-047/manual-batch-02--UBL-CR-047.xml",
+      "targetRule": "UBL-CR-047",
+      "expectedSeverity": "warning",
+      "xpath": "cac:DespatchDocumentReference/cbc:IssueDate"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-048/manual-batch-02--UBL-CR-048.xml",
+      "targetRule": "UBL-CR-048",
+      "expectedSeverity": "warning",
+      "xpath": "cac:DespatchDocumentReference/cbc:IssueTime"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-049/manual-batch-02--UBL-CR-049.xml",
+      "targetRule": "UBL-CR-049",
+      "expectedSeverity": "warning",
+      "xpath": "cac:DespatchDocumentReference/cbc:DocumentTypeCode"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-050/manual-batch-02--UBL-CR-050.xml",
+      "targetRule": "UBL-CR-050",
+      "expectedSeverity": "warning",
+      "xpath": "cac:DespatchDocumentReference/cbc:DocumentType"
+    }
+  ]
+}

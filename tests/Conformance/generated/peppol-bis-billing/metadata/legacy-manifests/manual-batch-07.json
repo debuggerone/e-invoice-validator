@@ -1,0 +1,306 @@
+{
+  "status": "unverified candidates",
+  "source": "CEN-EN16931-UBL.xslt",
+  "cases": [
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-252/manual-batch-07--UBL-CR-252.xml",
+      "targetRule": "UBL-CR-252",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cac:ShareholderParty"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-253/manual-batch-07--UBL-CR-253.xml",
+      "targetRule": "UBL-CR-253",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:Contact/cbc:ID"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-254/manual-batch-07--UBL-CR-254.xml",
+      "targetRule": "UBL-CR-254",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:Contact/cbc:Telefax"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-255/manual-batch-07--UBL-CR-255.xml",
+      "targetRule": "UBL-CR-255",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:Contact/cbc:Note"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-256/manual-batch-07--UBL-CR-256.xml",
+      "targetRule": "UBL-CR-256",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:Contact/cac:OtherCommunication"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-257/manual-batch-07--UBL-CR-257.xml",
+      "targetRule": "UBL-CR-257",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:Person"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-258/manual-batch-07--UBL-CR-258.xml",
+      "targetRule": "UBL-CR-258",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:AgentParty"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-259/manual-batch-07--UBL-CR-259.xml",
+      "targetRule": "UBL-CR-259",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:ServiceProviderParty"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-260/manual-batch-07--UBL-CR-260.xml",
+      "targetRule": "UBL-CR-260",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:PowerOfAttorney"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-261/manual-batch-07--UBL-CR-261.xml",
+      "targetRule": "UBL-CR-261",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:Party/cac:FinancialAccount"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-262/manual-batch-07--UBL-CR-262.xml",
+      "targetRule": "UBL-CR-262",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:DeliveryContact"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-263/manual-batch-07--UBL-CR-263.xml",
+      "targetRule": "UBL-CR-263",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:AccountingContact"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-264/manual-batch-07--UBL-CR-264.xml",
+      "targetRule": "UBL-CR-264",
+      "expectedSeverity": "warning",
+      "xpath": "cac:AccountingCustomerParty/cac:BuyerContact"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-265/manual-batch-07--UBL-CR-265.xml",
+      "targetRule": "UBL-CR-265",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cbc:MarkCareIndicator"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-266/manual-batch-07--UBL-CR-266.xml",
+      "targetRule": "UBL-CR-266",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cbc:MarkAttentionIndicator"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-267/manual-batch-07--UBL-CR-267.xml",
+      "targetRule": "UBL-CR-267",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cbc:WebsiteURI"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-268/manual-batch-07--UBL-CR-268.xml",
+      "targetRule": "UBL-CR-268",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cbc:LogoReferenceID"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-269/manual-batch-07--UBL-CR-269.xml",
+      "targetRule": "UBL-CR-269",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cbc:EndpointID"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-270/manual-batch-07--UBL-CR-270.xml",
+      "targetRule": "UBL-CR-270",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cbc:IndustryClassificationCode"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-271/manual-batch-07--UBL-CR-271.xml",
+      "targetRule": "UBL-CR-271",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cac:Language"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-272/manual-batch-07--UBL-CR-272.xml",
+      "targetRule": "UBL-CR-272",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cac:PostalAddress"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-273/manual-batch-07--UBL-CR-273.xml",
+      "targetRule": "UBL-CR-273",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cac:PhysicalLocation"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-274/manual-batch-07--UBL-CR-274.xml",
+      "targetRule": "UBL-CR-274",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cac:PartyTaxScheme"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-275/manual-batch-07--UBL-CR-275.xml",
+      "targetRule": "UBL-CR-275",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cac:PartyLegalEntity/cbc:RegistrationName"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-276/manual-batch-07--UBL-CR-276.xml",
+      "targetRule": "UBL-CR-276",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cac:PartyLegalEntity/cbc:RegistrationDate"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-277/manual-batch-07--UBL-CR-277.xml",
+      "targetRule": "UBL-CR-277",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cac:PartyLegalEntity/cbc:RegistrationExpirationDate"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-278/manual-batch-07--UBL-CR-278.xml",
+      "targetRule": "UBL-CR-278",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cac:PartyLegalEntity/cbc:CompanyLegalFormCode"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-279/manual-batch-07--UBL-CR-279.xml",
+      "targetRule": "UBL-CR-279",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cac:PartyLegalEntity/cbc:CompanyLegalForm"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-280/manual-batch-07--UBL-CR-280.xml",
+      "targetRule": "UBL-CR-280",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cac:PartyLegalEntity/cbc:SoleProprietorshipIndicator"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-281/manual-batch-07--UBL-CR-281.xml",
+      "targetRule": "UBL-CR-281",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cac:PartyLegalEntity/cbc:CompanyLiquidationStatusCode"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-282/manual-batch-07--UBL-CR-282.xml",
+      "targetRule": "UBL-CR-282",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cac:PartyLegalEntity/cbc:CorporateStockAmount"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-283/manual-batch-07--UBL-CR-283.xml",
+      "targetRule": "UBL-CR-283",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cac:PartyLegalEntity/cbc:FullyPaidSharesIndicator"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-284/manual-batch-07--UBL-CR-284.xml",
+      "targetRule": "UBL-CR-284",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cac:PartyLegalEntity/cac:RegistrationAddress"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-285/manual-batch-07--UBL-CR-285.xml",
+      "targetRule": "UBL-CR-285",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cac:PartyLegalEntity/cac:CorporateRegistrationScheme"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-286/manual-batch-07--UBL-CR-286.xml",
+      "targetRule": "UBL-CR-286",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cac:PartyLegalEntity/cac:HeadOfficeParty"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-287/manual-batch-07--UBL-CR-287.xml",
+      "targetRule": "UBL-CR-287",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cac:PartyLegalEntity/cac:ShareholderParty"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-288/manual-batch-07--UBL-CR-288.xml",
+      "targetRule": "UBL-CR-288",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cac:Contact"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-289/manual-batch-07--UBL-CR-289.xml",
+      "targetRule": "UBL-CR-289",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cac:Person"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-290/manual-batch-07--UBL-CR-290.xml",
+      "targetRule": "UBL-CR-290",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cac:AgentParty"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-291/manual-batch-07--UBL-CR-291.xml",
+      "targetRule": "UBL-CR-291",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cac:ServiceProviderParty"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-292/manual-batch-07--UBL-CR-292.xml",
+      "targetRule": "UBL-CR-292",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cac:PowerOfAttorney"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-293/manual-batch-07--UBL-CR-293.xml",
+      "targetRule": "UBL-CR-293",
+      "expectedSeverity": "warning",
+      "xpath": "cac:PayeeParty/cac:FinancialAccount"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-294/manual-batch-07--UBL-CR-294.xml",
+      "targetRule": "UBL-CR-294",
+      "expectedSeverity": "warning",
+      "xpath": "cac:BuyerCustomerParty"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-295/manual-batch-07--UBL-CR-295.xml",
+      "targetRule": "UBL-CR-295",
+      "expectedSeverity": "warning",
+      "xpath": "cac:SellerSupplierParty"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-296/manual-batch-07--UBL-CR-296.xml",
+      "targetRule": "UBL-CR-296",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cbc:MarkCareIndicator"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-297/manual-batch-07--UBL-CR-297.xml",
+      "targetRule": "UBL-CR-297",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cbc:MarkAttentionIndicator"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-298/manual-batch-07--UBL-CR-298.xml",
+      "targetRule": "UBL-CR-298",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cbc:WebsiteURI"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-299/manual-batch-07--UBL-CR-299.xml",
+      "targetRule": "UBL-CR-299",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cbc:LogoReferenceID"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-300/manual-batch-07--UBL-CR-300.xml",
+      "targetRule": "UBL-CR-300",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cbc:EndpointID"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-301/manual-batch-07--UBL-CR-301.xml",
+      "targetRule": "UBL-CR-301",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cbc:IndustryClassificationCode"
+    }
+  ]
+}

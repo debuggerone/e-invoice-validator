@@ -1,0 +1,306 @@
+{
+  "status": "unverified candidates",
+  "source": "CEN-EN16931-UBL.xslt",
+  "cases": [
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-302/manual-batch-08--UBL-CR-302.xml",
+      "targetRule": "UBL-CR-302",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PartyIdentification"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-303/manual-batch-08--UBL-CR-303.xml",
+      "targetRule": "UBL-CR-303",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:Language"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-304/manual-batch-08--UBL-CR-304.xml",
+      "targetRule": "UBL-CR-304",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PostalAddress/cbc:ID"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-305/manual-batch-08--UBL-CR-305.xml",
+      "targetRule": "UBL-CR-305",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PostalAddress/cbc:AddressTypeCode"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-306/manual-batch-08--UBL-CR-306.xml",
+      "targetRule": "UBL-CR-306",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PostalAddress/cbc:AddressFormatCode"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-307/manual-batch-08--UBL-CR-307.xml",
+      "targetRule": "UBL-CR-307",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PostalAddress/cbc:Postbox"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-308/manual-batch-08--UBL-CR-308.xml",
+      "targetRule": "UBL-CR-308",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PostalAddress/cbc:Floor"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-309/manual-batch-08--UBL-CR-309.xml",
+      "targetRule": "UBL-CR-309",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PostalAddress/cbc:Room"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-310/manual-batch-08--UBL-CR-310.xml",
+      "targetRule": "UBL-CR-310",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PostalAddress/cbc:BlockName"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-311/manual-batch-08--UBL-CR-311.xml",
+      "targetRule": "UBL-CR-311",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PostalAddress/cbc:BuildingName"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-312/manual-batch-08--UBL-CR-312.xml",
+      "targetRule": "UBL-CR-312",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PostalAddress/cbc:BuildingNumber"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-313/manual-batch-08--UBL-CR-313.xml",
+      "targetRule": "UBL-CR-313",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PostalAddress/cbc:InhouseMail"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-314/manual-batch-08--UBL-CR-314.xml",
+      "targetRule": "UBL-CR-314",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PostalAddress/cbc:Department"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-315/manual-batch-08--UBL-CR-315.xml",
+      "targetRule": "UBL-CR-315",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PostalAddress/cbc:MarkAttention"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-316/manual-batch-08--UBL-CR-316.xml",
+      "targetRule": "UBL-CR-316",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PostalAddress/cbc:MarkCare"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-317/manual-batch-08--UBL-CR-317.xml",
+      "targetRule": "UBL-CR-317",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PostalAddress/cbc:PlotIdentification"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-318/manual-batch-08--UBL-CR-318.xml",
+      "targetRule": "UBL-CR-318",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PostalAddress/cbc:CitySubdivisionName"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-319/manual-batch-08--UBL-CR-319.xml",
+      "targetRule": "UBL-CR-319",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PostalAddress/cbc:CountrySubentityCode"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-320/manual-batch-08--UBL-CR-320.xml",
+      "targetRule": "UBL-CR-320",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PostalAddress/cbc:Region"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-321/manual-batch-08--UBL-CR-321.xml",
+      "targetRule": "UBL-CR-321",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PostalAddress/cbc:District"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-322/manual-batch-08--UBL-CR-322.xml",
+      "targetRule": "UBL-CR-322",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PostalAddress/cbc:TimezoneOffset"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-323/manual-batch-08--UBL-CR-323.xml",
+      "targetRule": "UBL-CR-323",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PostalAddress/cac:Country/cbc:Name"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-324/manual-batch-08--UBL-CR-324.xml",
+      "targetRule": "UBL-CR-324",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PostalAddress/cac:LocationCoordinate"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-325/manual-batch-08--UBL-CR-325.xml",
+      "targetRule": "UBL-CR-325",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PhysicalLocation"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-326/manual-batch-08--UBL-CR-326.xml",
+      "targetRule": "UBL-CR-326",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PartyTaxScheme/cbc:RegistrationName"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-327/manual-batch-08--UBL-CR-327.xml",
+      "targetRule": "UBL-CR-327",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PartyTaxScheme/cbc:TaxLevelCode"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-328/manual-batch-08--UBL-CR-328.xml",
+      "targetRule": "UBL-CR-328",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PartyTaxScheme/cbc:ExemptionReasonCode"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-329/manual-batch-08--UBL-CR-329.xml",
+      "targetRule": "UBL-CR-329",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PartyTaxScheme/cbc:ExemptionReason"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-330/manual-batch-08--UBL-CR-330.xml",
+      "targetRule": "UBL-CR-330",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PartyTaxScheme/cac:RegistrationAddress"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-331/manual-batch-08--UBL-CR-331.xml",
+      "targetRule": "UBL-CR-331",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PartyTaxScheme/cac:TaxScheme/cbc:Name"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-332/manual-batch-08--UBL-CR-332.xml",
+      "targetRule": "UBL-CR-332",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PartyTaxScheme/cac:TaxScheme/cbc:TaxTypeCode"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-333/manual-batch-08--UBL-CR-333.xml",
+      "targetRule": "UBL-CR-333",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PartyTaxScheme/cac:TaxScheme/cbc:CurrencyCode"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-334/manual-batch-08--UBL-CR-334.xml",
+      "targetRule": "UBL-CR-334",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PartyTaxScheme/cac:TaxScheme/cac:JurisdictionRegionAddress"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-335/manual-batch-08--UBL-CR-335.xml",
+      "targetRule": "UBL-CR-335",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PartyLegalEntity"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-336/manual-batch-08--UBL-CR-336.xml",
+      "targetRule": "UBL-CR-336",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:Contact"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-337/manual-batch-08--UBL-CR-337.xml",
+      "targetRule": "UBL-CR-337",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:Person"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-338/manual-batch-08--UBL-CR-338.xml",
+      "targetRule": "UBL-CR-338",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:AgentParty"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-339/manual-batch-08--UBL-CR-339.xml",
+      "targetRule": "UBL-CR-339",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:ServiceProviderParty"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-340/manual-batch-08--UBL-CR-340.xml",
+      "targetRule": "UBL-CR-340",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:PowerOfAttorney"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-341/manual-batch-08--UBL-CR-341.xml",
+      "targetRule": "UBL-CR-341",
+      "expectedSeverity": "warning",
+      "xpath": "cac:TaxRepresentativeParty/cac:FinancialAccount"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-342/manual-batch-08--UBL-CR-342.xml",
+      "targetRule": "UBL-CR-342",
+      "expectedSeverity": "warning",
+      "xpath": "cac:Delivery/cbc:ID"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-343/manual-batch-08--UBL-CR-343.xml",
+      "targetRule": "UBL-CR-343",
+      "expectedSeverity": "warning",
+      "xpath": "cac:Delivery/cbc:Quantity"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-344/manual-batch-08--UBL-CR-344.xml",
+      "targetRule": "UBL-CR-344",
+      "expectedSeverity": "warning",
+      "xpath": "cac:Delivery/cbc:MinimumQuantity"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-345/manual-batch-08--UBL-CR-345.xml",
+      "targetRule": "UBL-CR-345",
+      "expectedSeverity": "warning",
+      "xpath": "cac:Delivery/cbc:MaximumQuantity"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-346/manual-batch-08--UBL-CR-346.xml",
+      "targetRule": "UBL-CR-346",
+      "expectedSeverity": "warning",
+      "xpath": "cac:Delivery/cbc:ActualDeliveryTime"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-347/manual-batch-08--UBL-CR-347.xml",
+      "targetRule": "UBL-CR-347",
+      "expectedSeverity": "warning",
+      "xpath": "cac:Delivery/cbc:LatestDeliveryDate"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-348/manual-batch-08--UBL-CR-348.xml",
+      "targetRule": "UBL-CR-348",
+      "expectedSeverity": "warning",
+      "xpath": "cac:Delivery/cbc:LatestDeliveryTime"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-349/manual-batch-08--UBL-CR-349.xml",
+      "targetRule": "UBL-CR-349",
+      "expectedSeverity": "warning",
+      "xpath": "cac:Delivery/cbc:ReleaseID"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-350/manual-batch-08--UBL-CR-350.xml",
+      "targetRule": "UBL-CR-350",
+      "expectedSeverity": "warning",
+      "xpath": "cac:Delivery/cbc:TrackingID"
+    },
+    {
+      "path": "../../rules/ubl-cr/UBL-CR-351/manual-batch-08--UBL-CR-351.xml",
+      "targetRule": "UBL-CR-351",
+      "expectedSeverity": "warning",
+      "xpath": "cac:Delivery/cac:DeliveryLocation/cbc:Description"
+    }
+  ]
+}
