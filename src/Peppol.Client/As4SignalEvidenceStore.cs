@@ -26,7 +26,9 @@ public sealed class As4SignalEvidenceStore
         var path = EndpointPath(message.Id) + ".mime";
         await using var guard = new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
         if (File.Exists(path + ".pruned")) throw new InvalidOperationException("Protected submission has expired.");
-        var metadata = JsonSerializer.SerializeToUtf8Bytes(new { message.Id, message.Sender, message.Receiver, message.Capability });
+        var metadata = message.SenderCountry is null
+            ? JsonSerializer.SerializeToUtf8Bytes(new { message.Id, message.Sender, message.Receiver, message.Capability })
+            : JsonSerializer.SerializeToUtf8Bytes(new { message.Id, message.Sender, message.Receiver, message.Capability, message.SenderCountry });
         using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         digest.AppendData(SHA256.HashData(metadata)); digest.AppendData(message.Payload);
         var businessDigest = Convert.ToHexString(digest.GetHashAndReset());

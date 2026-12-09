@@ -1,9 +1,9 @@
-# AS4 security and post-quantum extension status (Issue #12)
+# Peppol AS4 security
 
-The current implementation provides an SBDH builder, an ebMS3 SOAP-envelope builder, and an explicit security-provider boundary. **Neither AS4 interoperability nor production cryptographic protection is implemented or verified.** Do not transmit invoices using these builders alone.
+The outgoing access point resolves the service through signed SMP metadata, validates the environment-specific AP certificate, signs the ebMS Messaging header, SOAP Body and compressed attachment, encrypts the attachment and sends a one-way push over HTTPS. Delivery requires a correlated, authenticated receipt with the expected message-part digests. The durable outbox retains the original wire bytes for retransmission and records signed errors separately.
 
-The `HybridPostQuantum` option is intentionally fail-closed unless a configured provider implements it. No post-quantum cryptography is claimed by this PR.
+Outgoing applications supply `Message.SenderCountry` or configure `PeppolProtectedPackageFactory.ResolveSenderCountry` from their participant directory. The receiver checks the mandatory COUNTRY_C1 business-sender country in the signed envelope.
 
-A production implementation must implement and test the applicable Peppol AS4 profile (including WS-Security signatures, encryption, certificate handling, MIME packaging, reliable receipts, retries, duplicate detection and interoperable error handling) before any hybrid PQC extension. A hybrid design should negotiate capabilities and preserve classical protection, using vetted standards-based KEM/signature implementations rather than homemade cryptography. Peppol interoperability must be confirmed independently; a non-standard PQC-only wire format must not silently replace the mandated profile.
+The receiver checks the addressed certificate, decrypts the attachment, verifies the sender and signed routing metadata, and binds them to the SBDH before inbox delivery. The receiver can retain overlapping keys during a certificate rollover. The duplicate ledger and retained receipt cover retries. Authenticated routing and processing failures produce correlated error signals. Operators must provision trust roots, keys, recipient routes and the rule packages applicable to the traffic.
 
-If “Postscript” refers to a separate protocol or file format, it has not been implemented here.
+Bilateral endpoints can additionally require a TLS 1.3 hybrid key exchange and ML-DSA handshake authentication. See the [negotiation policy](AS4-HYBRID-NEGOTIATION-POLICY.md). Independent interoperability and operational evidence are tracked in [#81](https://github.com/debuggerone/e-invoice-validator/issues/81).

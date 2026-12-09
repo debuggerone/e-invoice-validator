@@ -57,6 +57,8 @@ public sealed class ConfiguredPeppolStatisticsClassifier : IPeppolStatisticsClas
         cancellationToken.ThrowIfCancellationRequested();
         if (!Enum.IsDefined(direction)) throw new ArgumentOutOfRangeException(nameof(direction));
         var sender = Find(message.Sender);
+        if (message.SenderCountry is { } country && sender.Country != country)
+            throw new InvalidDataException("Authenticated SBDH sender country differs from the reporting directory.");
         var receiver = Find(message.Receiver);
         var local = direction == PeppolTransactionDirection.Outgoing ? sender : receiver;
         var remote = direction == PeppolTransactionDirection.Outgoing ? receiver : sender;
@@ -79,6 +81,8 @@ public sealed class ConfiguredPeppolStatisticsClassifier : IPeppolStatisticsClas
             capability.DocumentTypeScheme, capability.DocumentType, capability.ProcessScheme, capability.Process);
         return Task.FromResult(new StatisticsClassification(transaction, [endUser]));
     }
+
+    public string ResolveSenderCountry(Participant sender) => Find(sender).Country;
 
     private StatisticsParticipant Find(Participant participant) =>
         _participants.TryGetValue(PeppolIdentifiers.ParticipantId(participant), out var entry)

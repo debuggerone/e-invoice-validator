@@ -11,16 +11,18 @@ public static class As4SoapResponseParser
 {
     private const string Soap = "http://www.w3.org/2003/05/soap-envelope";
 
-    public static XmlDocument Parse(byte[] bytes)
+    public static XmlDocument Parse(byte[] bytes) => Parse(bytes, As4HttpResponseReader.DefaultMaxBytes);
+
+    internal static XmlDocument Parse(byte[] bytes, int maxBytes)
     {
         ArgumentNullException.ThrowIfNull(bytes);
-        if (bytes.Length is 0 or > As4HttpResponseReader.DefaultMaxBytes)
+        if (bytes.Length == 0 || bytes.Length > maxBytes)
             throw new InvalidDataException("SOAP response size outside permitted bounds");
         var settings = new XmlReaderSettings
         {
             DtdProcessing = DtdProcessing.Prohibit,
             XmlResolver = null,
-            MaxCharactersInDocument = As4HttpResponseReader.DefaultMaxBytes,
+            MaxCharactersInDocument = maxBytes,
             MaxCharactersFromEntities = 0,
             IgnoreWhitespace = false
         };

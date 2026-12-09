@@ -21,8 +21,9 @@ public static class PeppolSbdh
             throw new ArgumentException("Invalid SBDH message identifier or timestamp.", nameof(message));
         if (message.Payload is null || message.Payload.Length is 0 or > 20_000_000)
             throw new ArgumentException("Invalid SBDH business document size.", nameof(message));
-        if (senderCountry is not null && (senderCountry.Length != 2 || senderCountry.Any(c => c is < 'A' or > 'Z')))
-            throw new ArgumentException("Sender country must be a two-letter uppercase code.", nameof(senderCountry));
+        senderCountry ??= message.SenderCountry;
+        if (!PeppolReportingCountries.EndUser(senderCountry))
+            throw new ArgumentException("The SBDH requires a recognized country code for the original sender.", nameof(senderCountry));
         using var input = new MemoryStream(message.Payload, writable: false);
         using var reader = XmlReader.Create(input, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit,
             XmlResolver = null, MaxCharactersInDocument = 20_000_000 });
@@ -43,7 +44,7 @@ public static class PeppolSbdh
         var scopes = new XElement(Ns + "BusinessScope",
             Scope("DOCUMENTID", documentId, message.Capability.DocumentTypeScheme),
             Scope("PROCESSID", message.Capability.Process, message.Capability.ProcessScheme));
-        if (senderCountry is not null) scopes.Add(Scope("COUNTRY_C1", senderCountry));
+        scopes.Add(Scope("COUNTRY_C1", senderCountry!));
         var header = new XElement(Ns + "StandardBusinessDocumentHeader", new XElement(Ns + "HeaderVersion", "1.0"),
             new XElement(Ns + "Sender", new XElement(Ns + "Identifier", new XAttribute("Authority", message.Sender.Scheme), message.Sender.Value)),
             new XElement(Ns + "Receiver", new XElement(Ns + "Identifier", new XAttribute("Authority", message.Receiver.Scheme), message.Receiver.Value)),

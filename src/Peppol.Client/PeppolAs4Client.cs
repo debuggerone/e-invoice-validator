@@ -21,11 +21,18 @@ public sealed class PeppolAs4Client
     public PeppolAs4Client(IDiscovery discovery, As4Transport transport, PersistentOutbox outbox, string codeListDirectory, string billingRulePackageRoot,
         PeppolStatisticsJournal? statistics = null, string? responseRulePackageRoot = null,
         string? reportingRulePackageRoot = null, Participant? reportingAuthority = null)
+        : this(discovery, transport, outbox, codeListDirectory, billingRulePackageRoot, statistics,
+            responseRulePackageRoot, reportingRulePackageRoot, reportingAuthority, null) { }
+
+    public PeppolAs4Client(IDiscovery discovery, As4Transport transport, PersistentOutbox outbox, string codeListDirectory,
+        string billingRulePackageRoot, PeppolStatisticsJournal? statistics, string? responseRulePackageRoot,
+        string? reportingRulePackageRoot, Participant? reportingAuthority, Func<Message, Endpoint, bool>? satisfiesEndpointPolicy)
     {
         _transport = transport ?? throw new ArgumentNullException(nameof(transport));
         if (!transport.RetainsSignals) throw new ArgumentException("Durable AS4 client requires a persistent signal evidence store.", nameof(transport));
         _outbox = outbox ?? throw new ArgumentNullException(nameof(outbox));
-        _client = new Client(discovery ?? throw new ArgumentNullException(nameof(discovery)), transport);
+        ArgumentNullException.ThrowIfNull(discovery);
+        _client = satisfiesEndpointPolicy is null ? new Client(discovery, transport) : new Client(discovery, transport, satisfiesEndpointPolicy);
         _reconciliation = new As4DeliveryReconciliation(outbox.States, statistics, transport.Signals);
         _codeLists = OpenPeppolCodeLists.Load(codeListDirectory);
         _billing = new PeppolBillingValidation(billingRulePackageRoot);

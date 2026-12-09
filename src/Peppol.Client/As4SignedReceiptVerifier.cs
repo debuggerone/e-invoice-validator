@@ -63,9 +63,9 @@ public sealed class As4SignedReceiptVerifier : IAs4ReceiptVerifier, IAs4ErrorVer
 
     private (XmlDocument Document, XmlElement Messaging, XmlNamespaceManager Namespaces) VerifySignature(ReadOnlyMemory<byte> receipt)
     {
-        if (receipt.IsEmpty || receipt.Length > As4HttpResponseReader.DefaultMaxBytes)
+        if (receipt.IsEmpty || receipt.Length > 16 * 1024 * 1024)
             throw new InvalidDataException("Invalid receipt size.");
-        var document = As4SoapResponseParser.Parse(receipt.ToArray());
+        var document = As4SoapResponseParser.Parse(receipt.ToArray(), 16 * 1024 * 1024);
         var ns = new XmlNamespaceManager(document.NameTable);
         ns.AddNamespace("s", Soap); ns.AddNamespace("eb", Eb); ns.AddNamespace("wsse", Wsse); ns.AddNamespace("ds", SignedXml.XmlDsigNamespaceUrl);
         var body = Single(document, "/s:Envelope/s:Body", ns);

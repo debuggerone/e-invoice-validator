@@ -97,7 +97,7 @@ public sealed class As4Transport : ITransport, IReceiptTrustPolicy, IDisposable
         var media = response.Content.Headers.ContentType!;
         if (string.Equals(media.MediaType, "multipart/related", StringComparison.OrdinalIgnoreCase))
             responseBytes = As4MimeReader.ReadSignal(responseBytes, media.ToString(), _maxReceiptBytes);
-        var envelope = As4SoapResponseParser.Parse(responseBytes);
+        var envelope = As4SoapResponseParser.Parse(responseBytes, _maxReceiptBytes);
         var hasErrorSignal = envelope.GetElementsByTagName("Error", "http://docs.oasis-open.org/ebxml-msg/ebms/v3.0/ns/core/200704/").Count != 0;
         if (!hasErrorSignal && As4SoapResponseParser.FaultCode(envelope) is string faultCode)
             throw new As4SoapFaultException(faultCode, response.StatusCode);

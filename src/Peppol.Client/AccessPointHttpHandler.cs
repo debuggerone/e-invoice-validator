@@ -111,15 +111,17 @@ public sealed class AccessPointHttpHandler
             if (classification is not null) _statistics!.Record(classification, receipt);
             outcome = AccessPointRoutingOutcome.Accepted;
         }
+        catch (AuthenticatedAs4Failure ex)
+        {
+            outcome = AccessPointRoutingOutcome.InvalidRequest;
+            await WriteFailureAsync(context.Response, _errors.CreateFailure(ex.MessageId, DateTimeOffset.UtcNow, ex.ErrorCode), ct).ConfigureAwait(false);
+        }
         catch (UnservicedRecipientException ex)
         {
             // This exception is produced only after signature and AP identity verification.
             var signal = _errors.CreateNotServiced(ex.MessageId, DateTimeOffset.UtcNow);
             outcome = AccessPointRoutingOutcome.NotServiced;
-            context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
-            context.Response.ContentType = "application/soap+xml; charset=utf-8";
-            context.Response.ContentLength64 = signal.Length;
-            await context.Response.OutputStream.WriteAsync(signal, ct).ConfigureAwait(false);
+            await WriteFailureAsync(context.Response, signal, ct).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
@@ -147,4 +149,19 @@ public sealed class AccessPointHttpHandler
             catch (Exception) { /* Observability must not change the delivery result. */ }
         }
     }
+
+    private static async Task WriteFailureAsync(HttpListenerResponse response, byte[] signal, CancellationToken cancellationToken)
+    {
+        response.StatusCode = (int)HttpStatusCode.InternalServerError;
+        response.ContentType = "application/soap+xml; charset=utf-8";
+        response.ContentLength64 = signal.Length;
+        await response.OutputStream.WriteAsync(signal, cancellationToken).ConfigureAwait(false);
+    }
+}
+
+internal sealed class AuthenticatedAs4Failure(string messageId, string errorCode, Exception cause)
+    : Exception("The authenticated ebMS message could not be processed.", cause)
+{
+    internal string MessageId { get; } = messageId;
+    internal string ErrorCode { get; } = errorCode;
 }

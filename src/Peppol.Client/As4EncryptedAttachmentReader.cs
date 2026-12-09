@@ -21,8 +21,16 @@ public static class As4EncryptedAttachmentReader
 
     public static byte[] Decrypt(As4MimeParts parts, X509Certificate2 recipient)
     {
-        ArgumentNullException.ThrowIfNull(parts);
         ArgumentNullException.ThrowIfNull(recipient);
+        var (tokenBytes, encrypted) = Read(parts);
+        if (!CryptographicOperations.FixedTimeEquals(tokenBytes, recipient.RawData))
+            throw new CryptographicException("Encrypted attachment is not addressed to this certificate.");
+        return As4AttachmentEncryption.Decrypt(encrypted, recipient);
+    }
+
+    internal static (byte[] RecipientDer, As4EncryptedAttachment Attachment) Read(As4MimeParts parts)
+    {
+        ArgumentNullException.ThrowIfNull(parts);
         var document = As4SoapResponseParser.Parse(parts.Soap);
         var ns = new XmlNamespaceManager(document.NameTable);
         ns.AddNamespace("s", Soap); ns.AddNamespace("wsse", Wsse); ns.AddNamespace("wsu", Wsu);
@@ -74,9 +82,7 @@ public static class As4EncryptedAttachmentReader
             wrapped = Convert.FromBase64String(Single(key, "x:CipherData/x:CipherValue", ns).InnerText);
         }
         catch (FormatException ex) { throw new CryptographicException("Invalid AS4 encryption data encoding.", ex); }
-        if (!CryptographicOperations.FixedTimeEquals(tokenBytes, recipient.RawData))
-            throw new CryptographicException("Encrypted attachment is not addressed to this certificate.");
-        return As4AttachmentEncryption.Decrypt(new As4EncryptedAttachment(parts.Attachment, wrapped), recipient);
+        return (tokenBytes, new As4EncryptedAttachment(parts.Attachment, wrapped));
     }
 
     private static XmlElement Single(XmlNode parent, string path, XmlNamespaceManager ns)
