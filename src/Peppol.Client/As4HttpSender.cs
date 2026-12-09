@@ -31,6 +31,8 @@ public static class As4HttpSender
         ArgumentNullException.ThrowIfNull(endpoint);
         ArgumentNullException.ThrowIfNull(message);
         if (!endpoint.IsAbsoluteUri || endpoint.Scheme != Uri.UriSchemeHttps ||
+            endpoint.HostNameType == UriHostNameType.Unknown ||
+            endpoint.AbsolutePath.Contains("//", StringComparison.Ordinal) ||
             !string.IsNullOrEmpty(endpoint.UserInfo) || !string.IsNullOrEmpty(endpoint.Fragment))
             throw new ArgumentException("AS4 endpoint must be an absolute HTTPS URI without credentials or fragment",
                 nameof(endpoint));
