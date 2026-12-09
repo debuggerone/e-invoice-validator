@@ -45,12 +45,20 @@ public sealed class As4SignedReceiptVerifier : IAs4ReceiptVerifier, IAs4ErrorVer
         cancellationToken.ThrowIfCancellationRequested();
         var (document, messaging, ns) = VerifySignature(signal);
         var id = Single(messaging, "eb:SignalMessage/eb:MessageInfo/eb:RefToMessageId", ns).InnerText;
-        var error = Single(messaging, "eb:SignalMessage/eb:Error", ns);
-        if (string.IsNullOrWhiteSpace(id) || id.Any(char.IsControl) || document.GetElementsByTagName("Error", Eb).Count != 1 ||
-            document.GetElementsByTagName("Receipt", Eb).Count != 0 || error.GetAttribute("severity") != "failure" ||
-            string.IsNullOrWhiteSpace(error.GetAttribute("errorCode")))
+        var errors = messaging.SelectNodes("eb:SignalMessage/eb:Error", ns)!.OfType<XmlElement>().ToArray();
+        if (string.IsNullOrWhiteSpace(id) || id.Any(char.IsControl) || errors.Length is 0 or > 64 ||
+            document.GetElementsByTagName("Error", Eb).Count != errors.Length || document.GetElementsByTagName("Receipt", Eb).Count != 0 ||
+            errors.Any(e => string.IsNullOrWhiteSpace(e.GetAttribute("errorCode")) ||
+                e.GetAttribute("severity") is not ("failure" or "warning") ||
+                e.HasAttribute("refToMessageInError") && e.GetAttribute("refToMessageInError") != id))
             throw new CryptographicException("Invalid AS4 signed error signal.");
-        return Task.FromResult(new As4RemoteError(id, error.GetAttribute("errorCode"), error.GetAttribute("errorDetail")));
+        var failure = errors.FirstOrDefault(e => e.GetAttribute("severity") == "failure")
+            ?? throw new InvalidDataException("A warning signal does not attest delivery or terminal failure.");
+        return Task.FromResult(new As4RemoteError(id, failure.GetAttribute("errorCode"), failure.GetAttribute("errorDetail"))
+        {
+            Diagnostics = errors.Select(e => new As4ErrorDiagnostic(e.GetAttribute("errorCode"), e.GetAttribute("severity"),
+                e.GetAttribute("errorDetail"))).ToArray()
+        });
     }
 
     private (XmlDocument Document, XmlElement Messaging, XmlNamespaceManager Namespaces) VerifySignature(ReadOnlyMemory<byte> receipt)

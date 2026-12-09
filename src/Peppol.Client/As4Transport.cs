@@ -72,7 +72,9 @@ public sealed class As4Transport : ITransport, IReceiptTrustPolicy, IDisposable
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
         deadline.CancelAfter(_timeout);
         ct = deadline.Token;
-        using var content = await _packages.CreateAsync(message, endpoint, ct).ConfigureAwait(false);
+        using var content = _signals is null
+            ? await _packages.CreateAsync(message, endpoint, ct).ConfigureAwait(false)
+            : await _signals.OpenSubmissionAsync(message, () => _packages.CreateAsync(message, endpoint, ct), false, ct).ConfigureAwait(false);
         if (content is null || !string.Equals(content.Headers.ContentType?.MediaType, "multipart/related", StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("AS4 protector must return a multipart/related message.");
         var verifier = _receiptVerifier(message, endpoint) ?? throw new InvalidOperationException("Missing receipt verifier.");
@@ -90,7 +92,7 @@ public sealed class As4Transport : ITransport, IReceiptTrustPolicy, IDisposable
                 throw new InvalidDataException("Outgoing statistics classification does not match the message.");
             _statistics.Prepare(classification);
         }
-        using var response = await As4HttpSender.SendAsync(_http, endpoint.Address, content, ct).ConfigureAwait(false);
+        using var response = await SendProtectedAsync(endpoint.Address, content, ct).ConfigureAwait(false);
         var responseBytes = await As4HttpResponseReader.ReadAsync(response, _maxReceiptBytes, ct).ConfigureAwait(false);
         var media = response.Content.Headers.ContentType!;
         if (string.Equals(media.MediaType, "multipart/related", StringComparison.OrdinalIgnoreCase))
@@ -123,6 +125,31 @@ public sealed class As4Transport : ITransport, IReceiptTrustPolicy, IDisposable
     }
 
     /// <summary>Consumes the receipt attestation created by this transport instance.</summary>
+    private async Task<HttpResponseMessage> SendProtectedAsync(Uri address, HttpContent content, CancellationToken ct)
+    {
+        if (_signals is null) return await As4HttpSender.SendAsync(_http, address, content, ct).ConfigureAwait(false);
+        var bytes = await content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
+        async Task<HttpResponseMessage> Attempt(CancellationToken token)
+        {
+            using var copy = new ByteArrayContent(bytes);
+            copy.Headers.ContentType = content.Headers.ContentType;
+            var response = await As4HttpSender.SendAsync(_http, address, copy, token).ConfigureAwait(false);
+            // An ebMS signal or SOAP fault in an error response must be processed before any retry.
+            if (response.StatusCode is System.Net.HttpStatusCode.BadGateway or System.Net.HttpStatusCode.ServiceUnavailable
+                    or System.Net.HttpStatusCode.GatewayTimeout && response.Content.Headers.ContentLength == 0)
+            {
+                var status = response.StatusCode;
+                response.Dispose();
+                throw new HttpRequestException("Temporary AS4 gateway failure.", null, status);
+            }
+            return response;
+        }
+        return await As4Retry.ExecuteAsync(Attempt, ex => ex is HttpRequestException http &&
+            (http.HttpRequestError is HttpRequestError.ConnectionError or HttpRequestError.NameResolutionError ||
+             http.StatusCode is System.Net.HttpStatusCode.BadGateway or System.Net.HttpStatusCode.ServiceUnavailable or System.Net.HttpStatusCode.GatewayTimeout),
+            maxAttempts: 3, initialDelay: TimeSpan.FromSeconds(1), cancellationToken: ct).ConfigureAwait(false);
+    }
+
     public Task VerifyAsync(Message message, Receipt receipt, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(message);

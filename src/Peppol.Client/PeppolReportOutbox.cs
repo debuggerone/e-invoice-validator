@@ -15,12 +15,16 @@ public sealed class PeppolReportOutbox
     private readonly PeppolStatisticsJournal _journal;
     private readonly PersistentOutbox _outbox;
     private readonly PeppolReportingRules? _rules;
+    private readonly Participant? _authority;
 
-    public PeppolReportOutbox(PeppolStatisticsJournal journal, PersistentOutbox outbox, PeppolReportingRules? rules = null)
+    public PeppolReportOutbox(PeppolStatisticsJournal journal, PersistentOutbox outbox, PeppolReportingRules? rules = null,
+        Participant? reportingAuthority = null)
     {
         _journal = journal ?? throw new ArgumentNullException(nameof(journal));
         _outbox = outbox ?? throw new ArgumentNullException(nameof(outbox));
         _rules = rules;
+        if (reportingAuthority is not null) _ = PeppolIdentifiers.ParticipantId(reportingAuthority);
+        _authority = reportingAuthority;
     }
 
     public Task<As4DurableDeliveryState.Snapshot> EnqueueTransactionReportAsync(string reporterId, DateOnly month,
@@ -57,6 +61,10 @@ public sealed class PeppolReportOutbox
     {
         _ = PeppolIdentifiers.ParticipantId(sender);
         _ = PeppolIdentifiers.ParticipantId(recipient);
+        if (_authority is null || !string.Equals(PeppolIdentifiers.ParticipantId(_authority), PeppolIdentifiers.ParticipantId(recipient), StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Report recipient does not match the configured reporting authority.");
+        if (month == default || month.Day != 1 || month.AddMonths(1) > DateOnly.FromDateTime(DateTime.UtcNow))
+            throw new ArgumentException("The reporting month must be complete before submission.", nameof(month));
         var reports = _journal.CreateMonthlyReports(reporterId, month);
         if (_rules is null) throw new InvalidOperationException("Pinned reporting rules are required before queuing a report.");
         var payload = transaction ? reports.TransactionReport : reports.EndUserReport;

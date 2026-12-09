@@ -16,6 +16,7 @@ public sealed record AcceptedAs4Message(Message Message, byte[] Receipt)
 {
     public EInvoice.Validation.Result? BillingValidation { get; init; }
     public EInvoice.Validation.Result? ResponseValidation { get; init; }
+    public EInvoice.Validation.Result? ReportingValidation { get; init; }
     public string? PeerAccessPointId { get; init; }
 }
 
@@ -56,6 +57,6 @@ public sealed class AccessPointIngress
             token => _receipts.CreateAsync(copy, contentType, message, token), ct, verified.ReceiptBinding).ConfigureAwait(false);
         if (receipt is null || receipt.Length == 0 || receipt.Length > _maxReceiptBytes)
             throw new InvalidDataException("Invalid AS4 receipt generated.");
-        return new AcceptedAs4Message(message, receipt) { BillingValidation = verified.BillingValidation, ResponseValidation = verified.ResponseValidation, PeerAccessPointId = verified.PeerAccessPointId };
+        return new AcceptedAs4Message(message, receipt) { BillingValidation = verified.BillingValidation, ResponseValidation = verified.ResponseValidation, ReportingValidation = verified.ReportingValidation, PeerAccessPointId = verified.PeerAccessPointId };
     }
 }

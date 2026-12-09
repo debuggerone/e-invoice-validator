@@ -26,11 +26,14 @@ public sealed class PeppolInboundMessageVerifier : IInboundMessageVerifierWithDi
     private readonly PeppolBillingValidation? _billing;
     private readonly OpenPeppolCodeLists? _codeLists;
     private readonly PeppolResponseRules? _responses;
+    private readonly PeppolReportingRules? _reporting;
+    private readonly Participant? _reportingAuthority;
 
     public PeppolInboundMessageVerifier(X509Certificate2 recipient, As4SignedMessageVerifier signature,
         PeppolParticipantRegistry participants, int maxDecompressedBytes = 20_000_000,
         PeppolCapabilityRegistry? capabilities = null, PeppolBillingValidation? billing = null,
-        string? codeListDirectory = null, PeppolResponseRules? responses = null)
+        string? codeListDirectory = null, PeppolResponseRules? responses = null,
+        PeppolReportingRules? reporting = null, Participant? reportingAuthority = null)
     {
         _recipient = recipient ?? throw new ArgumentNullException(nameof(recipient));
         _signature = signature ?? throw new ArgumentNullException(nameof(signature));
@@ -41,6 +44,8 @@ public sealed class PeppolInboundMessageVerifier : IInboundMessageVerifierWithDi
         _billing = billing;
         _codeLists = codeListDirectory is null ? null : OpenPeppolCodeLists.Load(codeListDirectory);
         _responses = responses;
+        _reporting = reporting;
+        _reportingAuthority = reportingAuthority;
         if (maxDecompressedBytes <= 0) throw new ArgumentOutOfRangeException(nameof(maxDecompressedBytes));
         _maxDecompressedBytes = maxDecompressedBytes;
     }
@@ -94,7 +99,18 @@ public sealed class PeppolInboundMessageVerifier : IInboundMessageVerifierWithDi
                 responseResult = responseKind == 111 ? _responses.ValidateInvoiceResponse(message.Payload) : _responses.ValidateMessageResponse(message.Payload);
                 if (!responseResult.IsValid) throw new InvalidDataException("Response failed the configured profile validation rules.");
             }
-            return new VerifiedInboundMessage(message, result) { ResponseValidation = responseResult, PeerAccessPointId = peer, ReceiptBinding = binding };
+            EInvoice.Validation.Result? reportingResult = null;
+            if (PeppolReportingDocument.IsStatistics(message))
+            {
+                if (_codeLists is null || _reporting is null) throw new InvalidOperationException("Pinned code lists and reporting rules are required for report reception.");
+                _codeLists.Participants.Validate(message.Sender);
+                _codeLists.Participants.Validate(message.Receiver);
+                _codeLists.Capabilities.Validate(message.Capability);
+                var transaction = PeppolReportingProfile.ValidateRouting(message, _reportingAuthority, peer);
+                reportingResult = transaction ? _reporting.ValidateTransaction(message.Payload) : _reporting.ValidateEndUser(message.Payload);
+                if (!reportingResult.IsValid) throw new InvalidDataException("Report failed the configured reporting profile rules.");
+            }
+            return new VerifiedInboundMessage(message, result) { ResponseValidation = responseResult, ReportingValidation = reportingResult, PeerAccessPointId = peer, ReceiptBinding = binding };
         }
         finally { CryptographicOperations.ZeroMemory(compressed); }
     }

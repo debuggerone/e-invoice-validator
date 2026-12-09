@@ -13,11 +13,14 @@ public sealed class PeppolAs4Client
     private readonly OpenPeppolCodeLists _codeLists;
     private readonly PeppolBillingValidation _billing;
     private readonly PeppolResponseRules? _responses;
+    private readonly PeppolReportingRules? _reporting;
+    private readonly Participant? _reportingAuthority;
     public string? SenderAccessPointId => _transport.SenderAccessPointId;
     internal bool UsesOutbox(PersistentOutbox outbox) => ReferenceEquals(_outbox, outbox);
 
     public PeppolAs4Client(IDiscovery discovery, As4Transport transport, PersistentOutbox outbox, string codeListDirectory, string billingRulePackageRoot,
-        PeppolStatisticsJournal? statistics = null, string? responseRulePackageRoot = null)
+        PeppolStatisticsJournal? statistics = null, string? responseRulePackageRoot = null,
+        string? reportingRulePackageRoot = null, Participant? reportingAuthority = null)
     {
         _transport = transport ?? throw new ArgumentNullException(nameof(transport));
         if (!transport.RetainsSignals) throw new ArgumentException("Durable AS4 client requires a persistent signal evidence store.", nameof(transport));
@@ -27,6 +30,8 @@ public sealed class PeppolAs4Client
         _codeLists = OpenPeppolCodeLists.Load(codeListDirectory);
         _billing = new PeppolBillingValidation(billingRulePackageRoot);
         _responses = responseRulePackageRoot is null ? null : new PeppolResponseRules(responseRulePackageRoot);
+        _reporting = reportingRulePackageRoot is null ? null : new PeppolReportingRules(reportingRulePackageRoot);
+        _reportingAuthority = reportingAuthority;
     }
 
     /// <summary>Stores an idempotent outgoing message and returns its local status.</summary>
@@ -43,6 +48,18 @@ public sealed class PeppolAs4Client
             ?? throw new InvalidOperationException("Outbox payload is missing.");
         Validate(message);
         return await _outbox.SendReservedAsync(messageId, _client, _transport, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Retransmit an uncertain message with the same signed and encrypted bytes after recovery.</summary>
+    public async Task<Receipt> RetransmitUncertainAsync(string messageId, CancellationToken cancellationToken = default)
+    {
+        var message = await _outbox.ReadAsync(messageId, cancellationToken).ConfigureAwait(false)
+            ?? throw new InvalidOperationException("Outbox payload is missing.");
+        Validate(message);
+        using var retained = await _transport.Signals!.OpenSubmissionAsync(message,
+            () => throw new InvalidOperationException("Retransmission requires previously frozen bytes."), true, cancellationToken).ConfigureAwait(false);
+        return await new DurablePeppolSender(_client, _outbox.States, _transport)
+            .SendClaimedAsync(message, true, cancellationToken).ConfigureAwait(false);
     }
 
     private void Validate(Message message)
@@ -63,6 +80,13 @@ public sealed class PeppolAs4Client
             if (_responses is null) throw new InvalidOperationException("Pinned response rules are required for sending responses.");
             var result = responseKind == 111 ? _responses.ValidateInvoiceResponse(message.Payload) : _responses.ValidateMessageResponse(message.Payload);
             if (!result.IsValid) throw new InvalidDataException("Response failed the configured profile validation rules.");
+        }
+        if (PeppolReportingDocument.IsStatistics(message))
+        {
+            if (_reporting is null) throw new InvalidOperationException("Pinned reporting rules are required for sending reports.");
+            var transaction = PeppolReportingProfile.ValidateRouting(message, _reportingAuthority, SenderAccessPointId);
+            var result = transaction ? _reporting.ValidateTransaction(message.Payload) : _reporting.ValidateEndUser(message.Payload);
+            if (!result.IsValid) throw new InvalidDataException("Report failed the configured reporting profile rules.");
         }
     }
 

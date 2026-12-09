@@ -56,4 +56,30 @@ public sealed class FileMessageLevelResponseStore
         }
         finally { if (File.Exists(temp)) File.Delete(temp); }
     }
+
+    /// <summary>Returns archived responses for an original envelope after checking each stored record.</summary>
+    public async Task<IReadOnlyList<StoredResponse>> FindByOriginalAsync(string originalMessageId, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(originalMessageId) || originalMessageId.Length > 1024 || originalMessageId.Any(char.IsControl))
+            throw new ArgumentException("Invalid original message identifier.", nameof(originalMessageId));
+        var result = new List<StoredResponse>();
+        foreach (var path in Directory.EnumerateFiles(_directory, "*.json"))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            if (stream.Length > 6 * 1024 * 1024) throw new InvalidDataException("Message response record too large.");
+            var stored = await JsonSerializer.DeserializeAsync<StoredResponse>(stream, cancellationToken: cancellationToken).ConfigureAwait(false)
+                ?? throw new InvalidDataException("Invalid message response record.");
+            if (string.IsNullOrWhiteSpace(stored.SenderId) || string.IsNullOrWhiteSpace(stored.ResponseId) || stored.Xml is null)
+                throw new InvalidDataException("Invalid message response record.");
+            var key = JsonSerializer.SerializeToUtf8Bytes(new[] { stored.SenderId.ToLowerInvariant(), stored.ResponseId });
+            if (!string.Equals(Path.GetFileName(path), Convert.ToHexString(SHA256.HashData(key)) + ".json", StringComparison.Ordinal))
+                throw new InvalidDataException("Message response record filename mismatch.");
+            var parsed = PeppolMessageLevelResponse.Parse(stored.Xml);
+            if (parsed.ResponseId != stored.ResponseId || parsed.OriginalEnvelopeId != stored.OriginalMessageId || parsed.StatusCode != stored.StatusCode)
+                throw new InvalidDataException("Message response content mismatch.");
+            if (stored.OriginalMessageId == originalMessageId) result.Add(stored);
+        }
+        return result.AsReadOnly();
+    }
 }

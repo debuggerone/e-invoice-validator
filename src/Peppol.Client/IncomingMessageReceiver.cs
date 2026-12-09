@@ -11,6 +11,7 @@ public interface IInboundMessageVerifier
 public sealed record VerifiedInboundMessage(Message Message, EInvoice.Validation.Result? BillingValidation)
 {
     public EInvoice.Validation.Result? ResponseValidation { get; init; }
+    public EInvoice.Validation.Result? ReportingValidation { get; init; }
     public string? PeerAccessPointId { get; init; }
     public byte[]? ReceiptBinding { get; init; }
 }

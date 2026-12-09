@@ -84,19 +84,22 @@ public sealed class As4DurableDeliveryState
     }
 
     /// <summary>Atomically claims a reserved delivery; false means another worker already moved it.</summary>
-    public bool TryClaim(string messageId, DateTimeOffset now, out Snapshot? claimed)
+    public bool TryClaim(string messageId, DateTimeOffset now, out Snapshot? claimed) =>
+        TryClaim(messageId, now, false, out claimed);
+
+    internal bool TryClaim(string messageId, DateTimeOffset now, bool retransmission, out Snapshot? claimed)
     {
         if (now == default) throw new ArgumentOutOfRangeException(nameof(now));
         var path = PathFor(messageId);
         using var guard = new FileStream(path + ".lock", FileMode.OpenOrCreate,
             FileAccess.ReadWrite, FileShare.None);
         var previous = Read(messageId);
-        if (previous?.State != Status.Reserved)
+        if (previous?.State != (retransmission ? Status.Uncertain : Status.Reserved))
         {
             claimed = null;
             return false;
         }
-        claimed = TransitionLocked(messageId, Status.Sending, now, path);
+        claimed = TransitionLocked(messageId, Status.Sending, now, path, retransmission);
         return true;
     }
 
@@ -118,7 +121,7 @@ public sealed class As4DurableDeliveryState
         return TransitionLocked(messageId, Status.Uncertain, now, path);
     }
 
-    private Snapshot TransitionLocked(string messageId, Status next, DateTimeOffset now, string path)
+    private Snapshot TransitionLocked(string messageId, Status next, DateTimeOffset now, string path, bool retransmission = false)
     {
         var previous = Read(messageId);
         var valid = previous is null
@@ -128,7 +131,7 @@ public sealed class As4DurableDeliveryState
                 Status.Reserved => next is Status.Sending or Status.Failed,
                 Status.Sending => next is Status.AwaitingReceipt or Status.Uncertain,
                 Status.AwaitingReceipt => next is Status.Delivered or Status.Failed or Status.Uncertain,
-                Status.Uncertain => next is Status.Delivered or Status.Failed,
+                Status.Uncertain => next is Status.Delivered or Status.Failed || retransmission && next == Status.Sending,
                 _ => false
             };
         if (!valid || previous is not null && now < previous.UpdatedAt)

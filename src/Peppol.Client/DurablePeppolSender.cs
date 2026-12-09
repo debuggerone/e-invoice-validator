@@ -30,12 +30,15 @@ public sealed class DurablePeppolSender(Client client, As4DurableDeliveryState s
     }
 
     /// <summary>Sends a previously reserved message; competing workers cannot both enter Sending.</summary>
-    public async Task<Receipt> SendReservedAsync(Message message, CancellationToken cancellationToken = default)
+    public Task<Receipt> SendReservedAsync(Message message, CancellationToken cancellationToken = default) =>
+        SendClaimedAsync(message, false, cancellationToken);
+
+    internal async Task<Receipt> SendClaimedAsync(Message message, bool retransmission, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(message);
         cancellationToken.ThrowIfCancellationRequested();
         using var lease = _state.AcquireLease(message.Id);
-        if (!_state.TryClaim(message.Id, DateTimeOffset.UtcNow, out _))
+        if (!_state.TryClaim(message.Id, DateTimeOffset.UtcNow, retransmission, out _))
             throw new InvalidOperationException("Delivery is not reserved or has already been claimed.");
         try
         {

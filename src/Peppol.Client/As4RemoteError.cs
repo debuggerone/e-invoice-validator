@@ -1,6 +1,10 @@
 namespace Peppol.Client;
 
-public sealed record As4RemoteError(string RefToMessageId, string ErrorCode, string? Detail);
+public sealed record As4ErrorDiagnostic(string Code, string Severity, string? Detail);
+public sealed record As4RemoteError(string RefToMessageId, string ErrorCode, string? Detail)
+{
+    public IReadOnlyList<As4ErrorDiagnostic> Diagnostics { get; init; } = Array.Empty<As4ErrorDiagnostic>();
+}
 
 /// <summary>Authenticates and extracts one AS4 error signal.</summary>
 public interface IAs4ErrorVerifier

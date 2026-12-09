@@ -63,6 +63,21 @@ public static class As4ContentId
         return value;
     }
 
+    internal static bool MatchesWireReference(string value, string contentId)
+    {
+        if (!value.StartsWith("cid:", StringComparison.OrdinalIgnoreCase)) return false;
+        var encoded = value[4..];
+        if (encoded.Contains('?') || encoded.Contains('#') || encoded.Length > 3000) return false;
+        for (var i = 0; i < encoded.Length; i++)
+            if (encoded[i] == '%')
+            {
+                if (i + 2 >= encoded.Length || !Uri.IsHexDigit(encoded[i + 1]) || !Uri.IsHexDigit(encoded[i + 2])) return false;
+                i += 2;
+            }
+        // Decode the URI form exactly once; the MIME header supplies the unescaped identifier.
+        return string.Equals(Uri.UnescapeDataString(encoded), contentId, StringComparison.Ordinal);
+    }
+
     /// <summary>Creates a canonical MIME Content-ID header value.</summary>
     public static string ToHeaderValue(string contentId) => "<" + Normalize(contentId) + ">";
 

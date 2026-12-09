@@ -48,7 +48,7 @@ public static class As4EncryptedAttachmentReader
             throw new CryptographicException("Unsupported AS4 encryption algorithms.");
         if (Single(key, "x:ReferenceList/x:DataReference", ns).GetAttribute("URI") != "#" + dataId ||
             Single(data, "ds:KeyInfo/wsse:SecurityTokenReference/wsse:Reference", ns).GetAttribute("URI") != "#" + keyId ||
-            Single(data, "x:CipherData/x:CipherReference", ns).GetAttribute("URI") != "cid:" + parts.AttachmentContentId ||
+            !As4ContentId.MatchesWireReference(Single(data, "x:CipherData/x:CipherReference", ns).GetAttribute("URI"), parts.AttachmentContentId) ||
             Single(data, "x:CipherData/x:CipherReference/x:Transforms/ds:Transform", ns).GetAttribute("Algorithm") != Swa + "Attachment-Ciphertext-Transform")
             throw new CryptographicException("AS4 encrypted-part references do not match.");
         var recipientLink = Single(key, "ds:KeyInfo/wsse:SecurityTokenReference/wsse:Reference", ns);

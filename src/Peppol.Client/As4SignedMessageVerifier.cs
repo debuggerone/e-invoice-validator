@@ -52,17 +52,25 @@ public sealed class As4SignedMessageVerifier
         if (doc.GetElementsByTagName("Security", Wsse).Count != 1 || doc.GetElementsByTagName("Signature", Ds).Count != 1 ||
             doc.GetElementsByTagName("Messaging", Eb).Count != 1)
             throw new CryptographicException("Ambiguous AS4 signature structure.");
+        if (body.ChildNodes.OfType<XmlElement>().Any() || messaging.SelectNodes("eb:UserMessage", ns)?.Count != 1 ||
+            messaging.SelectNodes("eb:SignalMessage", ns)?.Count != 0)
+            throw new CryptographicException("Invalid One-Way/Push message envelope.");
+        foreach (XmlElement header in messaging.ParentNode!.ChildNodes.OfType<XmlElement>())
+            if (header != messaging && !(header.NamespaceURI == Wsse && header.LocalName == "Security") &&
+                header.GetAttribute("mustUnderstand", Soap) is "1" or "true" &&
+                header.GetAttribute("role", Soap) is "" or "http://www.w3.org/2003/05/soap-envelope/role/ultimateReceiver" or "http://www.w3.org/2003/05/soap-envelope/role/next")
+                throw new CryptographicException("Unrecognized mandatory SOAP header.");
         var bodyId = body.GetAttribute("Id", Wsu);
         var messagingId = messaging.GetAttribute("Id", Wsu);
         if (string.IsNullOrWhiteSpace(bodyId) || string.IsNullOrWhiteSpace(messagingId) || bodyId == messagingId)
             throw new CryptographicException("Missing or duplicate AS4 signed IDs.");
         CheckUniqueId(doc, body, bodyId); CheckUniqueId(doc, messaging, messagingId);
         var part = Single(messaging, "eb:UserMessage/eb:PayloadInfo/eb:PartInfo", ns);
-        if (part.GetAttribute("href") != "cid:" + parts.AttachmentContentId)
+        if (!As4ContentId.MatchesWireReference(part.GetAttribute("href"), parts.AttachmentContentId))
             throw new CryptographicException("Signed payload reference does not match MIME attachment.");
         var signedInfo = Single(signature, "ds:SignedInfo", ns);
         var canonicalMethod = Single(signedInfo, "ds:CanonicalizationMethod", ns);
-        if (canonicalMethod.GetAttribute("Algorithm") != SignedXml.XmlDsigExcC14NTransformUrl || canonicalMethod.ChildNodes.OfType<XmlElement>().Any() ||
+        if (canonicalMethod.GetAttribute("Algorithm") != SignedXml.XmlDsigExcC14NTransformUrl ||
             Single(signedInfo, "ds:SignatureMethod", ns).GetAttribute("Algorithm") != SignedXml.XmlDsigRSASHA256Url)
             throw new CryptographicException("Unsupported AS4 signature algorithm.");
         var references = signedInfo.SelectNodes("ds:Reference", ns);
@@ -72,20 +80,21 @@ public sealed class As4SignedMessageVerifier
         {
             if (node is not XmlElement reference) throw new CryptographicException("Invalid AS4 signature reference.");
             var uri = reference.GetAttribute("URI");
-            if (!seen.Add(uri)) throw new CryptographicException("Duplicate AS4 signature reference.");
-            var expectedTransform = uri == "cid:" + parts.AttachmentContentId
+            var isAttachment = As4ContentId.MatchesWireReference(uri, parts.AttachmentContentId);
+            if (!seen.Add(isAttachment ? "cid:" + parts.AttachmentContentId : uri)) throw new CryptographicException("Duplicate AS4 signature reference.");
+            var expectedTransform = isAttachment
                 ? As4AttachmentContentSignatureTransform.AlgorithmUri : SignedXml.XmlDsigExcC14NTransformUrl;
             var transform = Single(reference, "ds:Transforms/ds:Transform", ns);
             if (Single(reference, "ds:DigestMethod", ns).GetAttribute("Algorithm") != SignedXml.XmlDsigSHA256Url ||
-                transform.GetAttribute("Algorithm") != expectedTransform || transform.ChildNodes.OfType<XmlElement>().Any())
+                transform.GetAttribute("Algorithm") != expectedTransform || isAttachment && transform.ChildNodes.OfType<XmlElement>().Any())
                 throw new CryptographicException("Unsupported AS4 reference transform or digest.");
             byte[] expected;
             try { expected = Convert.FromBase64String(Single(reference, "ds:DigestValue", ns).InnerText); }
             catch (FormatException ex) { throw new CryptographicException("Invalid AS4 digest encoding.", ex); }
             byte[] actual;
-            if (uri == "#" + bodyId) actual = CanonicalHash(body);
-            else if (uri == "#" + messagingId) actual = CanonicalHash(messaging);
-            else if (uri == "cid:" + parts.AttachmentContentId) actual = SHA256.HashData(decryptedCompressedAttachment);
+            if (uri == "#" + bodyId) actual = CanonicalHash(body, transform);
+            else if (uri == "#" + messagingId) actual = CanonicalHash(messaging, transform);
+            else if (isAttachment) actual = SHA256.HashData(decryptedCompressedAttachment);
             else throw new CryptographicException("Unexpected AS4 signed reference.");
             if (expected.Length != 32 || !CryptographicOperations.FixedTimeEquals(expected, actual))
                 throw new CryptographicException("AS4 signed-part digest mismatch.");
@@ -104,7 +113,7 @@ public sealed class As4SignedMessageVerifier
         byte[] signatureValue;
         try { signatureValue = Convert.FromBase64String(Single(signature, "ds:SignatureValue", ns).InnerText); }
         catch (FormatException ex) { throw new CryptographicException("Invalid signature encoding.", ex); }
-        using var canonicalInfo = Canonicalize(signedInfo);
+        using var canonicalInfo = Canonicalize(signedInfo, canonicalMethod);
         if (!rsa.VerifyData(canonicalInfo, signatureValue, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1))
             throw new CryptographicException("AS4 signature verification failed.");
         var timestampText = Single(messaging, "eb:UserMessage/eb:MessageInfo/eb:Timestamp", ns).InnerText;
@@ -119,16 +128,22 @@ public sealed class As4SignedMessageVerifier
         return doc;
     }
 
-    private static byte[] CanonicalHash(XmlElement element)
+    private static byte[] CanonicalHash(XmlElement element, XmlElement method)
     {
-        using var stream = Canonicalize(element);
+        using var stream = Canonicalize(element, method);
         return SHA256.HashData(stream);
     }
-    private static Stream Canonicalize(XmlElement element)
+    private static Stream Canonicalize(XmlElement element, XmlElement method)
     {
         var nodes = element.SelectNodes(". | .//node() | .//@* | .//namespace::*")
             ?? throw new CryptographicException("Cannot canonicalize signed element.");
-        var transform = new XmlDsigExcC14NTransform();
+        var parameters = method.ChildNodes.OfType<XmlElement>().ToArray();
+        if (parameters.Length > 1 || parameters.Any(e => e.LocalName != "InclusiveNamespaces" ||
+            e.NamespaceURI != SignedXml.XmlDsigExcC14NTransformUrl || !e.HasAttribute("PrefixList") || e.HasChildNodes))
+            throw new CryptographicException("Invalid exclusive canonicalization parameters.");
+        var prefixes = parameters.SingleOrDefault()?.GetAttribute("PrefixList");
+        if (prefixes?.Length > 1024) throw new CryptographicException("Canonicalization prefix list exceeds limit.");
+        var transform = new XmlDsigExcC14NTransform(false, prefixes);
         transform.LoadInput(nodes);
         return (Stream)transform.GetOutput(typeof(Stream));
     }

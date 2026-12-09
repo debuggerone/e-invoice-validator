@@ -18,6 +18,73 @@ public sealed class As4SignalEvidenceStore
         _directory = Path.GetFullPath(directory);
         Directory.CreateDirectory(_directory);
     }
+    private sealed record WireImage(string MessageId, string BusinessDigest, string ContentType, byte[] Body, DateTimeOffset Created);
+
+    internal async Task<HttpContent> OpenSubmissionAsync(Message message, Func<Task<HttpContent>> create,
+        bool existingOnly, CancellationToken ct)
+    {
+        var path = EndpointPath(message.Id) + ".mime";
+        await using var guard = new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        if (File.Exists(path + ".pruned")) throw new InvalidOperationException("Protected submission has expired.");
+        var metadata = JsonSerializer.SerializeToUtf8Bytes(new { message.Id, message.Sender, message.Receiver, message.Capability });
+        using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        digest.AppendData(SHA256.HashData(metadata)); digest.AppendData(message.Payload);
+        var businessDigest = Convert.ToHexString(digest.GetHashAndReset());
+        WireImage image;
+        if (File.Exists(path))
+        {
+            await using var file = File.OpenRead(path);
+            if (file.Length > 46 * 1024 * 1024) throw new InvalidDataException("Protected submission exceeds size limit.");
+            image = await JsonSerializer.DeserializeAsync<WireImage>(file, cancellationToken: ct).ConfigureAwait(false)
+                ?? throw new InvalidDataException("Empty protected submission.");
+        }
+        else
+        {
+            if (existingOnly) throw new InvalidOperationException("No retained protected message is available for retransmission.");
+            using var content = await create().ConfigureAwait(false);
+            if (content.Headers.ContentType is not { } type || !string.Equals(type.MediaType, "multipart/related", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Expected a complete AS4 multipart.");
+            await content.LoadIntoBufferAsync(32 * 1024 * 1024).ConfigureAwait(false);
+            var bytes = await content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
+            image = new WireImage(message.Id, businessDigest, type.ToString(), bytes, DateTimeOffset.UtcNow);
+            var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                await using (var file = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
+                {
+                    await JsonSerializer.SerializeAsync(file, image, cancellationToken: ct).ConfigureAwait(false);
+                    file.Flush(true);
+                }
+                File.Move(temp, path);
+            }
+            finally { if (File.Exists(temp)) File.Delete(temp); }
+        }
+        if (image.MessageId != message.Id || image.BusinessDigest != businessDigest || image.Body is not { Length: > 0 and <= 33554432 } ||
+            image.Created > DateTimeOffset.UtcNow || DateTimeOffset.UtcNow - image.Created >= TimeSpan.FromDays(1))
+            throw new InvalidDataException("Protected submission mismatches this message or is too old for retransmission.");
+        var replay = new ByteArrayContent(image.Body);
+        replay.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse(image.ContentType);
+        return replay;
+    }
+
+    /// <summary>Removes retained encrypted wire bytes after final delivery and the configured retention period.</summary>
+    public bool PruneSubmission(string messageId, As4DurableDeliveryState states, DateTimeOffset cutoff)
+    {
+        ArgumentNullException.ThrowIfNull(states);
+        if (cutoff == default || cutoff > DateTimeOffset.UtcNow) throw new ArgumentOutOfRangeException(nameof(cutoff));
+        using var lease = states.AcquireLease(messageId);
+        var state = states.Read(messageId);
+        if (state is null || state.State is not (As4DurableDeliveryState.Status.Delivered or As4DurableDeliveryState.Status.Failed) ||
+            state.UpdatedAt > cutoff) return false;
+        var path = EndpointPath(messageId) + ".mime";
+        using var guard = new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        if (!File.Exists(path)) return false;
+        using (var tombstone = new FileStream(path + ".pruned", FileMode.OpenOrCreate, FileAccess.Write, FileShare.None, 1, FileOptions.WriteThrough))
+            tombstone.Flush(true);
+        File.Delete(path);
+        return true;
+    }
+
     /// <summary>Persists the selected endpoint and certificate before transmission for later verification.</summary>
     public void StoreEndpoint(string messageId, Endpoint endpoint)
     {

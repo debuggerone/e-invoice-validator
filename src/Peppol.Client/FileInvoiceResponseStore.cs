@@ -15,7 +15,10 @@ namespace Peppol.Client;
 public sealed class FileInvoiceResponseStore
 {
     public sealed record StoredResponse(string SenderId, string ReceiverId, string ResponseId, string InvoiceId,
-        string StatusCode, byte[] Xml);
+        string StatusCode, byte[] Xml)
+    {
+        public string? OriginalMessageId { get; init; }
+    }
     private static readonly XNamespace Cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
     private static readonly XNamespace Cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
     private readonly string _directory;
@@ -34,12 +37,15 @@ public sealed class FileInvoiceResponseStore
         ArgumentNullException.ThrowIfNull(message);
         if (_outbox is null) throw new InvalidOperationException("Outbox is required to correlate invoice responses.");
         var response = PeppolInvoiceResponse.Parse(message.Payload);
-        if (await _outbox.FindInvoiceAsync(response, message.Sender, message.Receiver, cancellationToken).ConfigureAwait(false) is null)
+        var original = await _outbox.FindInvoiceAsync(response, message.Sender, message.Receiver, cancellationToken).ConfigureAwait(false);
+        if (original is null)
             throw new InvalidDataException("Invoice response does not match a retained outgoing invoice.");
-        StoreAuthenticated(message);
+        StoreAuthenticatedCore(message, original.Id);
     }
 
-    public void StoreAuthenticated(Message message)
+    public void StoreAuthenticated(Message message) => StoreAuthenticatedCore(message, null);
+
+    private void StoreAuthenticatedCore(Message message, string? originalMessageId)
     {
         ArgumentNullException.ThrowIfNull(message);
         var sender = PeppolIdentifiers.ParticipantId(message.Sender);
@@ -52,7 +58,8 @@ public sealed class FileInvoiceResponseStore
         var root = XDocument.Load(reader).Root ?? throw new InvalidDataException("Invalid invoice response.");
         EnsureEndpoint(root, "SenderParty", message.Sender);
         EnsureEndpoint(root, "ReceiverParty", message.Receiver);
-        var data = new StoredResponse(sender, receiver, response.ResponseId, response.InvoiceId, response.StatusCode, (byte[])message.Payload.Clone());
+        var data = new StoredResponse(sender, receiver, response.ResponseId, response.InvoiceId, response.StatusCode, (byte[])message.Payload.Clone())
+        { OriginalMessageId = originalMessageId };
         var bytes = JsonSerializer.SerializeToUtf8Bytes(data);
         var path = PathFor(sender, response.ResponseId);
         var temp = Path.Combine(_directory, "." + Guid.NewGuid().ToString("N") + ".tmp");

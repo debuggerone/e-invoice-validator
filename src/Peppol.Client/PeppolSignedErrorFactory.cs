@@ -15,7 +15,10 @@ public sealed class PeppolSignedErrorFactory
     private readonly X509Certificate2 _certificate;
     public PeppolSignedErrorFactory(X509Certificate2 certificate) => _certificate = certificate ?? throw new ArgumentNullException(nameof(certificate));
 
-    public byte[] CreateNotServiced(string authenticatedMessageId, DateTimeOffset timestamp)
+    public byte[] CreateNotServiced(string authenticatedMessageId, DateTimeOffset timestamp) =>
+        CreateFailure(authenticatedMessageId, timestamp, "EBMS:0004", "PEPPOL:NOT_SERVICED");
+
+    internal byte[] CreateFailure(string authenticatedMessageId, DateTimeOffset timestamp, string code, string? detail = null)
     {
         if (string.IsNullOrWhiteSpace(authenticatedMessageId) || authenticatedMessageId.Length > 1024 || authenticatedMessageId.Any(char.IsControl) || timestamp == default)
             throw new ArgumentException("Invalid authenticated message identifier or timestamp.");
@@ -31,8 +34,9 @@ public sealed class PeppolSignedErrorFactory
         AddText(doc, info, "MessageId", Guid.NewGuid().ToString("N") + "@peppol.local");
         AddText(doc, info, "RefToMessageId", authenticatedMessageId);
         var error = doc.CreateElement("eb", "Error", Eb);
-        error.SetAttribute("errorCode", "EBMS:0004"); error.SetAttribute("severity", "failure");
-        error.SetAttribute("errorDetail", "PEPPOL:NOT_SERVICED"); signal.AppendChild(error);
+        error.SetAttribute("errorCode", code); error.SetAttribute("severity", "failure");
+        if (detail is not null) error.SetAttribute("errorDetail", detail);
+        error.SetAttribute("refToMessageInError", authenticatedMessageId); signal.AppendChild(error);
         var security = doc.CreateElement("wsse", "Security", Wsse); security.SetAttribute("mustUnderstand", Soap, "true"); header.AppendChild(security);
         security.AppendChild(PeppolBinarySecurityToken.Create(doc, _certificate, "error-signing-token"));
         var body = doc.CreateElement("s", "Body", Soap); body.SetAttribute("Id", Wsu, "error-body"); envelope.AppendChild(body);

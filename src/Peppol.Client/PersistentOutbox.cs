@@ -44,7 +44,7 @@ public sealed class PersistentOutbox
 
     public Task<Message?> ReadAsync(string messageId, CancellationToken ct = default) => _payloads.ReadAsync(messageId, ct);
 
-    /// <summary>Finds a unique retained UBL invoice matching an authenticated response and its parties.</summary>
+    /// <summary>Finds a unique retained UBL or CII invoice matching an authenticated response and its parties.</summary>
     public async Task<Message?> FindInvoiceAsync(PeppolInvoiceResponse response, Participant responder, Participant recipient,
         CancellationToken ct = default)
     {
@@ -57,6 +57,9 @@ public sealed class PersistentOutbox
         System.Xml.Linq.XNamespace invoice = "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2";
         System.Xml.Linq.XNamespace credit = "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2";
         System.Xml.Linq.XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+        System.Xml.Linq.XNamespace rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+        System.Xml.Linq.XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+        System.Xml.Linq.XNamespace udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
         await foreach (var message in _payloads.EnumerateAsync(ct).ConfigureAwait(false))
         {
             var state = _states.Read(message.Id);
@@ -68,16 +71,23 @@ public sealed class PersistentOutbox
             using var reader = System.Xml.XmlReader.Create(source, new System.Xml.XmlReaderSettings { DtdProcessing = System.Xml.DtdProcessing.Prohibit,
                 XmlResolver = null, MaxCharactersInDocument = 20_000_000 });
             var root = System.Xml.Linq.XDocument.Load(reader).Root;
-            if (root is null || root.Name != invoice + "Invoice" && root.Name != credit + "CreditNote") continue;
-            var ids = root.Elements(cbc + "ID").Take(2).ToArray();
+            if (root is null) continue;
+            var isCii = root.Name == rsm + "CrossIndustryInvoice";
+            if (!isCii && root.Name != invoice + "Invoice" && root.Name != credit + "CreditNote") continue;
+            var document = isCii ? root.Elements(rsm + "ExchangedDocument").Take(2).ToArray() : new[] { root };
+            if (document.Length != 1) continue;
+            var ids = document[0].Elements(isCii ? ram + "ID" : cbc + "ID").Take(2).ToArray();
             if (ids.Length != 1 || ids[0].Value != response.InvoiceId) continue;
-            var typeName = root.Name == invoice + "Invoice" ? cbc + "InvoiceTypeCode" : cbc + "CreditNoteTypeCode";
-            var types = root.Elements(typeName).Take(2).ToArray();
+            var typeName = isCii ? ram + "TypeCode" : root.Name == invoice + "Invoice" ? cbc + "InvoiceTypeCode" : cbc + "CreditNoteTypeCode";
+            var types = document[0].Elements(typeName).Take(2).ToArray();
             if (response.DocumentTypeCode is not null && (types.Length != 1 || types[0].Value != response.DocumentTypeCode)) continue;
             if (response.InvoiceIssueDate is not null)
             {
-                var dates = root.Elements(cbc + "IssueDate").Take(2).ToArray();
-                if (dates.Length != 1 || dates[0].Value != response.InvoiceIssueDate.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)) continue;
+                var dates = isCii
+                    ? document[0].Elements(ram + "IssueDateTime").SelectMany(x => x.Elements(udt + "DateTimeString")).Take(2).ToArray()
+                    : document[0].Elements(cbc + "IssueDate").Take(2).ToArray();
+                var expected = response.InvoiceIssueDate.Value.ToString(isCii ? "yyyyMMdd" : "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+                if (dates.Length != 1 || dates[0].Value != expected || isCii && (string?)dates[0].Attribute("format") != "102") continue;
             }
             if (match is not null) throw new InvalidDataException("Invoice response matches multiple outgoing invoices.");
             match = message;
