@@ -39,14 +39,22 @@ public sealed record HybridInvoiceResult(byte[]? Xml, InvoiceDocument? Document,
 /// Orchestrates extraction using an explicit trusted PDF backend and independent PDF/A validator.
 /// This class does not implement a PDF parser or claim PDF/A or Factur-X conformance by itself.
 /// </summary>
+public enum HybridInvoiceJurisdiction { FacturX, Germany }
+
 public sealed class HybridInvoiceReader
 {
     private readonly IHybridPdfBackend backend;
     private readonly IPdfAValidator validator;
     private readonly HybridPdfLimits limits;
 
+    private readonly HybridInvoiceJurisdiction jurisdiction;
     public HybridInvoiceReader(IHybridPdfBackend backend, IPdfAValidator validator, HybridPdfLimits? limits = null)
+        : this(backend, validator, limits, HybridInvoiceJurisdiction.FacturX) { }
+
+    public HybridInvoiceReader(IHybridPdfBackend backend, IPdfAValidator validator, HybridPdfLimits? limits, HybridInvoiceJurisdiction jurisdiction)
     {
+        if (!Enum.IsDefined(jurisdiction)) throw new ArgumentOutOfRangeException(nameof(jurisdiction));
+        this.jurisdiction = jurisdiction;
         this.backend = backend ?? throw new ArgumentNullException(nameof(backend));
         this.validator = validator ?? throw new ArgumentNullException(nameof(validator));
         this.limits = limits ?? new();
@@ -68,12 +76,11 @@ public sealed class HybridInvoiceReader
             // Names are compared literally; a sender cannot introduce a path or alternate platform separator.
             if (contents.Attachments.Any(a => string.IsNullOrEmpty(a.FileName) || a.FileName.Contains('/') || a.FileName.Contains('\\') || a.FileName.Contains('\0')))
                 return Failure("PDF contains an unsafe attachment name.");
-            var candidates = contents.Attachments.Where(a =>
-                string.Equals(a.FileName, "factur-x.xml", StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(a.FileName, "zugferd-invoice.xml", StringComparison.OrdinalIgnoreCase)).ToArray();
+            var candidates = contents.Attachments.Where(a => HybridProfiles.IsInvoiceName(a.FileName)).ToArray();
             if (candidates.Length != 1) return Failure("Expected exactly one recognized invoice XML attachment.");
             var attachment = candidates[0];
-            if (contents.Metadata is null || !string.Equals(contents.Metadata.FileName, attachment.FileName, StringComparison.Ordinal))
+            if (contents.Metadata is null || !string.Equals(contents.Metadata.FileName, attachment.FileName, StringComparison.Ordinal) ||
+                !HybridProfiles.MatchesAttachment(contents.Metadata, attachment.FileName))
                 return Failure("Hybrid metadata does not identify the attached invoice XML.");
             if (!string.Equals(attachment.MediaType, "text/xml", StringComparison.OrdinalIgnoreCase))
                 return Failure("Invoice attachment has an unsupported media type.");
@@ -83,10 +90,10 @@ public sealed class HybridInvoiceReader
             if (!invoice.Succeeded || invoice.Document?.Syntax != InvoiceSyntax.CrossIndustryInvoice)
                 return Failure("Invoice attachment is not a readable CII invoice.");
             var expectedGuideline = HybridProfiles.Guideline(contents.Metadata.ConformanceLevel);
-            if (expectedGuideline is null || contents.Metadata.Version != "1.0" || contents.Metadata.DocumentType != "INVOICE" ||
+            if (expectedGuideline is null || contents.Metadata.DocumentType != "INVOICE" ||
                 !HybridProfiles.Matches(contents.Metadata.ConformanceLevel, invoice.Document.CustomizationId))
                 return Failure("Invoice guideline and supported hybrid metadata do not match.");
-            if (!HybridProfiles.IsAllowedRelationship(contents.Metadata.ConformanceLevel, attachment.Relationship))
+            if (!HybridProfiles.IsAllowedRelationship(contents.Metadata.ConformanceLevel, attachment.Relationship, jurisdiction))
                 return Failure("Associated-file relationship is not supported for the declared hybrid profile.");
             var pdfa = validator.Validate(snapshot);
             if (!pdfa.Complete || !pdfa.IsConformant)
@@ -136,7 +143,7 @@ public sealed class HybridInvoiceWriter
         ArgumentNullException.ThrowIfNull(invoiceXml);
         if (sourcePdf.Length > limits.MaxPdfBytes || invoiceXml.Length > limits.MaxAttachmentBytes)
             return Failure("Input exceeds configured size limits.");
-        if (conformanceLevel is not ("MINIMUM" or "BASIC WL" or "BASIC" or "EN 16931" or "EXTENDED"))
+        if (HybridProfiles.Guideline(conformanceLevel) is null)
             return Failure("Unknown hybrid invoice conformance level.");
         try
         {
@@ -171,16 +178,31 @@ public sealed class HybridInvoiceWriter
 
 internal static class HybridProfiles
 {
+    public static string Version(string? level) => level == "XRECHNUNG" ? "3p0" : "1.0";
+
+    public static string FileName(string? level) => level == "XRECHNUNG" ? "xrechnung.xml" : "factur-x.xml";
+
+    public static bool MatchesAttachment(HybridPdfMetadata metadata, string fileName) =>
+        metadata.Version == "2p0" ? metadata.ConformanceLevel != "XRECHNUNG" && fileName == "zugferd-invoice.xml" :
+        metadata.Version == Version(metadata.ConformanceLevel) && fileName == FileName(metadata.ConformanceLevel);
+
+    public static bool IsInvoiceName(string? value) =>
+        string.Equals(value, "factur-x.xml", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(value, "xrechnung.xml", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(value, "zugferd-invoice.xml", StringComparison.OrdinalIgnoreCase);
+
     public static string DefaultRelationship(string level) => level switch
     {
         "MINIMUM" or "BASIC WL" => "Data",
-        "BASIC" or "EN 16931" or "EXTENDED" => "Alternative",
+        "BASIC" or "EN 16931" or "EXTENDED" or "XRECHNUNG" => "Alternative",
         _ => throw new ArgumentOutOfRangeException(nameof(level))
     };
 
-    public static bool IsAllowedRelationship(string? level, string? relationship) => level switch
+    public static bool IsAllowedRelationship(string? level, string? relationship, HybridInvoiceJurisdiction jurisdiction = HybridInvoiceJurisdiction.FacturX) => level switch
     {
         "MINIMUM" or "BASIC WL" => relationship == "Data",
+        "XRECHNUNG" => relationship == "Alternative",
+        "BASIC" or "EN 16931" or "EXTENDED" when jurisdiction == HybridInvoiceJurisdiction.Germany => relationship == "Alternative",
         "BASIC" or "EN 16931" or "EXTENDED" => relationship is "Data" or "Source" or "Alternative",
         _ => false
     };
@@ -197,6 +219,7 @@ internal static class HybridProfiles
         "BASIC WL" => "urn:factur-x.eu:1p0:basicwl",
         "BASIC" => "urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic",
         "EN 16931" => "urn:cen.eu:en16931:2017",
+        "XRECHNUNG" => "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0",
         "EXTENDED" => "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended",
         _ => null
     };

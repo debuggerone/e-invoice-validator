@@ -116,6 +116,11 @@ public sealed class HybridInvoiceGenerator
                 lines.Add(path + ": " + Value(value));
                 return;
             }
+            if (value is byte[] bytes)
+            {
+                lines.Add(path + ": BINARY CONTENT (" + bytes.Length.ToString(CultureInfo.InvariantCulture) + " BYTES), SEE EMBEDDED XML");
+                return;
+            }
             if (value is System.Collections.IEnumerable collection)
             {
                 var index = 0;

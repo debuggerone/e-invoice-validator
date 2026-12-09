@@ -49,7 +49,7 @@ public sealed class VeraPdfValidator : IPdfAValidator
             var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.None };
             if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
             using (var file = new FileStream(path, options)) file.Write(pdf);
-            var start = new ProcessStartInfo(executable) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
+            var start = HybridPdfProcess.Command(executable, timeout, MaxPdfBytes, java: true);
             foreach (var arg in new[] { "--format", "xml", "--flavour", flavour, "--maxfailuresdisplayed", "1", path }) start.ArgumentList.Add(arg);
             using var process = Process.Start(start) ?? throw new InvalidOperationException("Could not start validator.");
             using var cancellation = new CancellationTokenSource(timeout);

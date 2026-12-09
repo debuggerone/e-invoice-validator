@@ -96,7 +96,7 @@ public static class PdfA3TemplateGenerator
 
     private static void WriteAscii(Stream output, string text) => output.Write(Encoding.ASCII.GetBytes(text));
 
-    private static string BuildXmp(string profile) => """
+    internal static string BuildXmp(string profile) => """
         <?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>
         <x:xmpmeta xmlns:x="adobe:ns:meta/">
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
@@ -118,5 +118,7 @@ public static class PdfA3TemplateGenerator
           </rdf:RDF>
         </x:xmpmeta>
         <?xpacket end="w"?>
-        """.Replace("PROFILE_PLACEHOLDER", profile, StringComparison.Ordinal);
+        """.Replace("PROFILE_PLACEHOLDER", profile, StringComparison.Ordinal)
+            .Replace("factur-x.xml", HybridProfiles.FileName(profile), StringComparison.Ordinal)
+            .Replace("fx:Version=\"1.0\"", "fx:Version=\"" + HybridProfiles.Version(profile) + "\"", StringComparison.Ordinal);
 }

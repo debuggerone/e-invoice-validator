@@ -69,3 +69,17 @@ Select the invoice rule package and version from trusted application configurati
 | `BASIC` | `urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic` |
 | `EN 16931` | `urn:cen.eu:en16931:2017` |
 | `EXTENDED` | `urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended` |
+
+## ZUGFeRD 2.5.2 / Factur-X 1.09.2
+
+The PDF adapter checks the catalog association, consistent F/UF filenames, a unique embedded invoice stream, the RDF extension property declarations and the matching CII guideline. It retains unrelated catalog attachments when adding the invoice to an unsigned template. A plain PDF/A template with an RDF graph can acquire the required extension automatically. The name tree is resolved by qpdf, including nested Kids. PDF/A validation runs on the final bytes.
+
+| Profile | Invoice filename | Allowed association |
+| --- | --- | --- |
+| MINIMUM, BASIC WL | factur-x.xml | Data |
+| BASIC, EN 16931, EXTENDED | factur-x.xml | Alternative in Germany. The French profile also permits Source and Data according to the relationship of the visual invoice to the XML. |
+| XRECHNUNG, CII 3.0 | xrechnung.xml | Alternative, XMP version 3p0 |
+
+Use the jurisdiction overload of HybridInvoiceReader for German association rules. Legacy ZUGFeRD 2.0 metadata uses the zugferd namespace, version 2p0, and zugferd-invoice.xml. Current output uses the Factur-X namespace. [FeRD German 2.5.2 publication, chapters 6 and 7.7](https://www.ferd-net.de/publikationen-produkte/publikationen/detailseite/zugferd-252-deutsch)
+
+Linux qpdf and veraPDF subprocesses run through util-linux prlimit with hard CPU, virtual-address-space and output-file limits. The SDK also bounds wall time, stdout/stderr, inputs and returned attachment bytes. Windows deployments supply OS job or container resource limits when executing these external tools. PDF/A-3a and 3u use appropriately prepared source documents and their respective veraPDF flavours. The native template generator produces 3b candidates.

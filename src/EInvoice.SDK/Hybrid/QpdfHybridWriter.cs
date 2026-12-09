@@ -49,22 +49,26 @@ public sealed class QpdfHybridWriter : IHybridPdfWriter
             var initialJson = qpdf.Run(["--json", "--json-key=attachments", "--json-key=encrypt", "--json-key=qpdf", source], 8_000_000);
             var initial = JsonNode.Parse(initialJson) ?? throw new InvalidDataException("Missing template index.");
             if (initial["encrypt"]?["encrypted"]?.GetValue<bool>() != false) throw new InvalidDataException("Encrypted template is not accepted.");
-            if (initial["attachments"]?.AsObject().Count != 0) throw new InvalidDataException("Template must not contain existing attachments.");
+            var existing = initial["attachments"]?.AsObject() ?? throw new InvalidDataException("Missing attachment index.");
+            if (existing.Count >= limits.MaxAttachments || existing.Any(entry => HybridProfiles.IsInvoiceName(entry.Key) ||
+                    HybridProfiles.IsInvoiceName(entry.Value?["preferredname"]?.GetValue<string>())))
+                throw new InvalidDataException("Template already contains an invoice or exceeds the attachment limit.");
+            var invoiceName = HybridProfiles.FileName(conformanceLevel);
             var initialObjects = initial["qpdf"]?[1] as JsonObject ?? throw new InvalidDataException("Missing template objects.");
             if (ContainsSignature(initialObjects)) throw new InvalidDataException("Signed or certified templates are not supported.");
             var initialCatalogRef = initialObjects["trailer"]?["value"]?["/Root"]?.GetValue<string>() ?? throw new InvalidDataException("Missing template catalog.");
             if (!Reference(initialCatalogRef)) throw new InvalidDataException("Invalid template catalog reference.");
             var initialCatalog = initialObjects["obj:" + initialCatalogRef]?["value"]?.AsObject() ?? throw new InvalidDataException("Invalid template catalog.");
-            if (initialCatalog.ContainsKey("/AF") || initialCatalog.ContainsKey("/Perms")) throw new InvalidDataException("Associated-file or certified templates are not supported.");
+            if (initialCatalog.ContainsKey("/Perms")) throw new InvalidDataException("Associated-file or certified templates are not supported.");
             // qpdf refuses an existing attachment with this key; no attachment is silently replaced.
-            qpdf.Run([source, "--add-attachment", xml, "--key=factur-x.xml", "--filename=factur-x.xml", "--mimetype=text/xml", "--", intermediate], 100_000);
+            qpdf.Run([source, "--add-attachment", xml, "--key=" + invoiceName, "--filename=" + invoiceName, "--mimetype=text/xml", "--", intermediate], 100_000);
             if (new FileInfo(intermediate).Length > limits.MaxPdfBytes) throw new InvalidDataException("Intermediate PDF exceeds the configured limit.");
             var json = qpdf.Run(["--json", "--json-key=attachments", "--json-key=encrypt", "--json-key=qpdf", intermediate], 8_000_000);
             var document = JsonNode.Parse(json) ?? throw new InvalidDataException("Missing qpdf object index.");
             if (document["encrypt"]?["encrypted"]?.GetValue<bool>() != false) throw new InvalidDataException("Encrypted PDF is not accepted.");
             var attachmentIndex = document["attachments"]?.AsObject() ?? throw new InvalidDataException("Missing attachment index.");
-            if (attachmentIndex.Count != 1 || !attachmentIndex.TryGetPropertyValue("factur-x.xml", out var attachment) || attachment is null)
-                throw new InvalidDataException("Template must not contain existing attachments.");
+            if (attachmentIndex.Count != existing.Count + 1 || !attachmentIndex.TryGetPropertyValue(invoiceName, out var attachment) || attachment is null)
+                throw new InvalidDataException("Generated attachment index is inconsistent.");
             var fileSpec = attachment["filespec"]?.GetValue<string>() ?? throw new InvalidDataException("Missing file specification.");
             if (!Reference(fileSpec)) throw new InvalidDataException("Invalid file specification reference.");
             var qpdfData = document["qpdf"]?.AsArray() ?? throw new InvalidDataException("Missing qpdf object data.");
@@ -74,10 +78,19 @@ public sealed class QpdfHybridWriter : IHybridPdfWriter
             if (!Reference(catalogReference)) throw new InvalidDataException("Invalid PDF catalog reference.");
             var catalogEntry = objects["obj:" + catalogReference]?.DeepClone() ?? throw new InvalidDataException("Missing catalog object.");
             var catalog = catalogEntry["value"]?.AsObject() ?? throw new InvalidDataException("Invalid catalog object.");
-            // This constrained writer does not rewrite existing associated-file arrays or signatures.
-            if (catalog.ContainsKey("/AF")) throw new InvalidDataException("Template already contains associated files.");
-            if (catalog.ContainsKey("/Perms")) throw new InvalidDataException("Signed or certified templates are not supported.");
-            catalog["/AF"] = new JsonArray(JsonValue.Create(fileSpec));
+            if (catalog.ContainsKey("/Perms")) throw new InvalidDataException("Certified templates cannot be modified.");
+            // Preserve all existing associations, including arrays stored as indirect objects.
+            var prior = catalog["/AF"];
+            if (prior is JsonValue pointer && pointer.TryGetValue<string>(out var arrayReference) && Reference(arrayReference))
+                prior = objects["obj:" + arrayReference]?["value"] ?? throw new InvalidDataException("Missing associated-file array.");
+            var associated = prior is null ? new JsonArray() :
+                prior.DeepClone() as JsonArray ?? throw new InvalidDataException("Invalid associated-file array.");
+            if (associated.Count >= limits.MaxAttachments ||
+                associated.Any(item => item is not JsonValue id || !id.TryGetValue<string>(out var reference) ||
+                    !Reference(reference) || reference == fileSpec || objects["obj:" + reference]?["value"] is not JsonObject))
+                throw new InvalidDataException("Invalid existing associated-file reference.");
+            associated.Add(JsonValue.Create(fileSpec));
+            catalog["/AF"] = associated;
             var fileEntry = objects["obj:" + fileSpec]?.DeepClone() ?? throw new InvalidDataException("Missing file specification object.");
             var fileValue = fileEntry["value"]?.AsObject() ?? throw new InvalidDataException("Invalid file specification object.");
             fileValue["/AFRelationship"] = "/" + HybridProfiles.DefaultRelationship(conformanceLevel);
@@ -119,10 +132,50 @@ public sealed class QpdfHybridWriter : IHybridPdfWriter
         using var reader = XmlReader.Create(input, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 1_000_000 });
         var xmp = XDocument.Load(reader, LoadOptions.PreserveWhitespace);
         var fieldNames = new HashSet<string>(StringComparer.Ordinal) { "DocumentFileName", "ConformanceLevel", "Version", "DocumentType" };
+        XNamespace rdf = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
+        XNamespace extension = "http://www.aiim.org/pdfa/ns/extension/";
+        XNamespace schema = "http://www.aiim.org/pdfa/ns/schema#";
+        const string current = "urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#";
+        var graphs = xmp.Descendants(rdf + "RDF").ToArray();
+        if (graphs.Length != 1) throw new InvalidDataException("A single RDF metadata graph is required.");
+        XNamespace legacy = "urn:zugferd:pdfa:CrossIndustryDocument:invoice:1p0#";
+        var legacyElements = graphs[0].Descendants().Where(e => e.Name.Namespace == legacy && fieldNames.Contains(e.Name.LocalName)).ToArray();
+        var legacyAttributes = graphs[0].Descendants().Attributes().Where(a => a.Name.Namespace == legacy && fieldNames.Contains(a.Name.LocalName)).ToArray();
+        if (legacyElements.Length + legacyAttributes.Length != 0)
+        {
+            if (graphs[0].Descendants().Select(e => e.Name).Concat(graphs[0].Descendants().Attributes().Select(a => a.Name))
+                .Any(n => namespaces.Contains(n.NamespaceName) && fieldNames.Contains(n.LocalName)))
+                throw new InvalidDataException("Ambiguous hybrid metadata namespaces.");
+            foreach (var element in legacyElements) element.Name = XName.Get(element.Name.LocalName, current);
+            foreach (var attribute in legacyAttributes)
+            {
+                var parent = attribute.Parent!;
+                parent.SetAttributeValue(XName.Get(attribute.Name.LocalName, current), attribute.Value);
+                attribute.Remove();
+            }
+        }
+        var supplied = XDocument.Parse(PdfA3TemplateGenerator.BuildXmp(profile));
+        var existingFx = graphs[0].DescendantsAndSelf().Any(node =>
+            namespaces.Contains(node.Name.NamespaceName) || node.Attributes().Any(a => namespaces.Contains(a.Name.NamespaceName)));
+        if (!existingFx)
+        {
+            var fields = supplied.Descendants(rdf + "Description").Single(d => d.Attributes().Any(a => a.Name.NamespaceName == current));
+            graphs[0].Add(new XElement(fields));
+        }
         var usedNamespaces = xmp.Descendants().Select(e => e.Name).Concat(xmp.Descendants().Attributes().Select(a => a.Name))
             .Where(n => fieldNames.Contains(n.LocalName) && namespaces.Contains(n.NamespaceName))
             .Select(n => n.NamespaceName).Distinct(StringComparer.Ordinal).ToArray();
         if (usedNamespaces.Length != 1) throw new InvalidDataException("Factur-X XMP fields must use one consistent namespace.");
+        if (!xmp.Descendants(schema + "namespaceURI").Any(e => e.Value == usedNamespaces[0]) &&
+            !xmp.Descendants().Attributes(schema + "namespaceURI").Any(a => a.Value == usedNamespaces[0]))
+        {
+            if (usedNamespaces[0] != current) throw new InvalidDataException("Missing legacy PDF/A extension definition.");
+            var definition = supplied.Descendants(extension + "schemas").Single();
+            var existing = graphs[0].Descendants(extension + "schemas").Elements(rdf + "Bag").ToArray();
+            if (existing.Length == 0) graphs[0].Add(new XElement(definition.Parent!));
+            else if (existing.Length == 1) existing[0].Add(new XElement(definition.Element(rdf + "Bag")!.Element(rdf + "li")!));
+            else throw new InvalidDataException("Ambiguous PDF/A extension schema collection.");
+        }
         void Set(string name, string value)
         {
             var elements = xmp.Descendants().Where(e => e.Name.LocalName == name && e.Name.NamespaceName == usedNamespaces[0]).ToArray();
@@ -132,8 +185,8 @@ public sealed class QpdfHybridWriter : IHybridPdfWriter
             else attributes[0].Value = value;
         }
         Set("DocumentType", "INVOICE");
-        Set("DocumentFileName", "factur-x.xml");
-        Set("Version", "1.0");
+        Set("DocumentFileName", HybridProfiles.FileName(profile));
+        Set("Version", HybridProfiles.Version(profile));
         Set("ConformanceLevel", profile);
         using var output = new MemoryStream();
         using (var writer = XmlWriter.Create(output, new XmlWriterSettings { Encoding = new System.Text.UTF8Encoding(false), CloseOutput = false })) xmp.Save(writer);

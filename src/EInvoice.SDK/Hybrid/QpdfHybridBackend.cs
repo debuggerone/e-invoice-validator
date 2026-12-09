@@ -14,6 +14,7 @@ public sealed class QpdfHybridBackend : IHybridPdfBackend
     private static readonly HashSet<string> MetadataNamespaces = new(StringComparer.Ordinal)
     {
         "urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#",
+        "urn:zugferd:pdfa:CrossIndustryDocument:invoice:1p0#",
         "urn:ferd:pdfa:CrossIndustryDocument:invoice:1p0#"
     };
     private readonly string executable;
@@ -52,7 +53,7 @@ public sealed class QpdfHybridBackend : IHybridPdfBackend
             var attachments = root.GetProperty("attachments").EnumerateObject().Where(e =>
             {
                 var name = e.Value.GetProperty("preferredname").GetString();
-                return string.Equals(name, "factur-x.xml", StringComparison.OrdinalIgnoreCase) || string.Equals(name, "zugferd-invoice.xml", StringComparison.OrdinalIgnoreCase);
+                return HybridProfiles.IsInvoiceName(name);
             }).ToArray();
             if (attachments.Length != 1) throw new InvalidDataException("Ambiguous invoice attachments.");
             var attachment = attachments[0].Value;
@@ -65,6 +66,14 @@ public sealed class QpdfHybridBackend : IHybridPdfBackend
             var associated = Resolve(objects, catalog.GetProperty("/AF"));
             if (associated.ValueKind != JsonValueKind.Array || associated.EnumerateArray().Count(x => x.ValueKind == JsonValueKind.String && x.GetString() == fileSpec) != 1)
                 throw new InvalidDataException("Invoice file must be associated with the PDF catalog exactly once.");
+            foreach (var other in associated.EnumerateArray())
+            {
+                if (other.ValueKind == JsonValueKind.String && other.GetString() == fileSpec) continue;
+                var spec = Resolve(objects, other);
+                foreach (var key in new[] { "/F", "/UF" })
+                    if (spec.TryGetProperty(key, out var item) && PdfFileName(item) is string otherName && HybridProfiles.IsInvoiceName(otherName))
+                        throw new InvalidDataException("A second invoice file is associated with the catalog.");
+            }
             var fileSpecObject = Resolve(objects, JsonSerializer.SerializeToElement(fileSpec));
             var relationship = fileSpecObject.GetProperty("/AFRelationship").GetString();
             if (relationship is not ("/Alternative" or "/Source" or "/Data")) throw new InvalidDataException("Unsupported associated-file relationship.");
@@ -76,13 +85,32 @@ public sealed class QpdfHybridBackend : IHybridPdfBackend
             if (!IsReference(metadataReference)) throw new InvalidDataException("Invalid XMP reference.");
             var numbers = metadataReference.Split(' ');
             var xmp = extractor.Run(["--show-object=" + numbers[0] + "," + numbers[1], "--filtered-stream-data", path], 1_000_000);
-            var metadata = ReadMetadata(xmp);
+            var metadata = ReadMetadata(xmp, requireExtension: true);
+            // The invoice's PDF file specification, name tree and all EF keys must identify the same bytes.
+            var f = PdfFileName(fileSpecObject.GetProperty("/F"));
+            if (f != name || (fileSpecObject.TryGetProperty("/UF", out var unicodeName) && PdfFileName(unicodeName) != f))
+                throw new InvalidDataException("Invoice file specification has inconsistent names.");
+            var embedded = Resolve(objects, fileSpecObject.GetProperty("/EF"));
+            var refs = embedded.EnumerateObject().Select(x => x.Value.GetString()).Distinct(StringComparer.Ordinal).ToArray();
+            if (refs.Length != 1 || refs[0] is null || !IsReference(refs[0]!))
+                throw new InvalidDataException("Invoice file specification refers to different attachment streams.");
             return new HybridPdfContents([new PdfAttachment(name, mediaTypes[0], relationship[1..], extracted.Xml)], metadata);
         }
         finally
         {
             if (path is not null) { try { File.Delete(path); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         }
+    }
+
+    private static string? PdfFileName(JsonElement value)
+    {
+        if (value.ValueKind != JsonValueKind.String || value.GetString() is not string text) return null;
+        if (text.StartsWith("u:", StringComparison.Ordinal)) return text[2..];
+        if (!text.StartsWith("b:", StringComparison.Ordinal)) return null;
+        var bytes = Convert.FromHexString(text.AsSpan(2));
+        if (bytes.AsSpan().StartsWith(System.Text.Encoding.BigEndianUnicode.Preamble))
+            return System.Text.Encoding.BigEndianUnicode.GetString(bytes, 2, bytes.Length - 2);
+        return System.Text.Encoding.Latin1.GetString(bytes);
     }
 
     private static bool IsReference(string value) => Regex.IsMatch(value, @"^[0-9]{1,10} [0-9]{1,5} R$", RegexOptions.CultureInvariant);
@@ -99,7 +127,7 @@ public sealed class QpdfHybridBackend : IHybridPdfBackend
         return value;
     }
 
-    internal static HybridPdfMetadata ReadMetadata(byte[] xml)
+    internal static HybridPdfMetadata ReadMetadata(byte[] xml, bool requireExtension = false)
     {
         using var stream = new MemoryStream(xml, writable: false);
         using var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 1_000_000 });
@@ -116,6 +144,39 @@ public sealed class QpdfHybridBackend : IHybridPdfBackend
                 .ToArray();
             return values.Length == 1 && !string.IsNullOrWhiteSpace(values[0]) ? values[0] : throw new InvalidDataException("Missing or ambiguous XMP " + localName + ".");
         }
+        if (requireExtension)
+        {
+            ValidateExtension(xmp, namespaces[0], fieldNames);
+            var expectedVersion = namespaces[0].StartsWith("urn:zugferd:", StringComparison.Ordinal) ? "2p0" : HybridProfiles.Version(Find("ConformanceLevel"));
+            if (Find("Version") != expectedVersion) throw new InvalidDataException("Unexpected hybrid schema version.");
+        }
         return new HybridPdfMetadata(Find("DocumentFileName"), Find("ConformanceLevel"), Find("Version"), Find("DocumentType"));
     }
+    private static void ValidateExtension(XDocument xmp, string schemaUri, HashSet<string> required)
+    {
+        XNamespace rdf = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
+        XNamespace ext = "http://www.aiim.org/pdfa/ns/extension/";
+        XNamespace schema = "http://www.aiim.org/pdfa/ns/schema#";
+        XNamespace prop = "http://www.aiim.org/pdfa/ns/property#";
+        static string? Field(XElement element, XName name)
+        {
+            var values = element.Elements(name).Select(e => e.Value).Concat(element.Attributes(name).Select(a => a.Value)).ToArray();
+            return values.Length == 1 ? values[0] : null;
+        }
+        var entries = xmp.Descendants(ext + "schemas").Elements(rdf + "Bag").Elements(rdf + "li")
+            .Select(e => e.Element(rdf + "Description") ?? e).Where(e => Field(e, schema + "namespaceURI") == schemaUri).ToArray();
+        if (entries.Length != 1 || string.IsNullOrWhiteSpace(Field(entries[0], schema + "schema")) ||
+            string.IsNullOrWhiteSpace(Field(entries[0], schema + "prefix")))
+            throw new InvalidDataException("Missing or ambiguous PDF/A extension schema for the embedded invoice.");
+        var definitions = entries[0].Elements(schema + "property").Elements(rdf + "Seq").Elements(rdf + "li")
+            .Select(e => e.Element(rdf + "Description") ?? e).ToArray();
+        foreach (var name in required)
+        {
+            var matches = definitions.Where(e => Field(e, prop + "name") == name).ToArray();
+            if (matches.Length != 1 || Field(matches[0], prop + "valueType") != "Text" ||
+                Field(matches[0], prop + "category") != "external" || string.IsNullOrWhiteSpace(Field(matches[0], prop + "description")))
+                throw new InvalidDataException("Missing or invalid PDF/A extension property: " + name);
+        }
+    }
+
 }

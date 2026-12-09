@@ -63,7 +63,7 @@ public sealed class QpdfAttachmentExtractor
             var entries = attachments.EnumerateObject().ToArray();
             if (entries.Length > limits.MaxAttachments) return Failed("Too many attachments.");
             var matches = entries.Where(e => e.Value.TryGetProperty("preferredname", out var name) && name.ValueKind == JsonValueKind.String &&
-                (string.Equals(name.GetString(), "factur-x.xml", StringComparison.OrdinalIgnoreCase) || string.Equals(name.GetString(), "zugferd-invoice.xml", StringComparison.OrdinalIgnoreCase))).ToArray();
+                HybridProfiles.IsInvoiceName(name.GetString())).ToArray();
             if (matches.Length != 1) return Failed("Expected exactly one recognized invoice attachment.");
             var key = matches[0].Name;
             if (key.Length > 1024 || key.Contains('\0')) return Failed("Invalid attachment key.");
@@ -84,7 +84,7 @@ public sealed class QpdfAttachmentExtractor
 
     internal byte[] Run(string[] arguments, int maxBytes)
     {
-        var start = new ProcessStartInfo(executable) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
+        var start = HybridPdfProcess.Command(executable, timeout, limits.MaxPdfBytes);
         foreach (var arg in arguments) start.ArgumentList.Add(arg);
         using var process = Process.Start(start) ?? throw new InvalidOperationException("Could not start qpdf.");
         using var cancellation = new CancellationTokenSource(timeout);
