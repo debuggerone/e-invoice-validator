@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Security.Cryptography;
 
 namespace Peppol.Client;
@@ -47,6 +48,10 @@ public static class As4ContentId
         foreach (var ch in value)
             if (!(char.IsAsciiLetterOrDigit(ch) || ch is '.' or '-' or '_' or '@' or '+'))
                 throw new ArgumentException("Unsupported Content-ID address character", nameof(contentId));
+        if (domain.StartsWith('-') || domain.EndsWith('-') ||
+            domain.Split('.').Any(label => label.Length is 0 or > 63 ||
+                label.StartsWith('-') || label.EndsWith('-')))
+            throw new ArgumentException("Content-ID domain label is invalid", nameof(contentId));
         if (local.StartsWith('.') || local.EndsWith('.') || local.Contains("..", StringComparison.Ordinal) ||
             domain.StartsWith('.') || domain.EndsWith('.') || domain.Contains("..", StringComparison.Ordinal))
             throw new ArgumentException("Content-ID address contains invalid dot placement", nameof(contentId));
