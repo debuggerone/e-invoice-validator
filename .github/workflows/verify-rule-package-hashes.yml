@@ -1,0 +1,45 @@
+name: Verify official rule package hashes
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'resources/rule-packages.lock.json'
+      - 'scripts/fetch-rule-packages.py'
+      - '.github/workflows/verify-rule-package-hashes.yml'
+  pull_request:
+    paths:
+      - 'resources/rule-packages.lock.json'
+      - 'scripts/fetch-rule-packages.py'
+      - '.github/workflows/verify-rule-package-hashes.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and verify pinned upstream bytes
+        run: python3 scripts/fetch-rule-packages.py
+      - name: Publish verified hashes and sizes
+        run: |
+          python3 - <<'PY' > rule-package-verification.txt
+          import hashlib, json, pathlib
+          lock=json.loads(pathlib.Path('resources/rule-packages.lock.json').read_text())
+          for p in lock['packages']:
+              data=pathlib.Path('resources/downloads',p['name']).read_bytes()
+              actual=hashlib.sha256(data).hexdigest()
+              assert len(data)==p['size'] and actual==p['sha256'], p['name']
+              print(f"PASS {p['name']} size={len(data)} sha256={actual}")
+          PY
+          cat rule-package-verification.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rule-package-hash-report
+          path: rule-package-verification.txt
+          if-no-files-found: warn
+          retention-days: 30
