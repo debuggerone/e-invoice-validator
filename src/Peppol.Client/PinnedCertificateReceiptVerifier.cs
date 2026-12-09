@@ -13,11 +13,13 @@ namespace Peppol.Client;
 public sealed class PinnedCertificateReceiptVerifier : IAs4ReceiptVerifier
 {
     private readonly X509Certificate2 _trustedCertificate;
+    private readonly As4CertificateTrust _trust;
 
-    public PinnedCertificateReceiptVerifier(X509Certificate2 trustedCertificate)
+    public PinnedCertificateReceiptVerifier(X509Certificate2 trustedCertificate, As4CertificateTrust trust)
     {
         ArgumentNullException.ThrowIfNull(trustedCertificate);
         _trustedCertificate = trustedCertificate;
+        _trust = trust ?? throw new ArgumentNullException(nameof(trust));
     }
 
     public Task<As4ReceiptResult> VerifyAsync(ReadOnlyMemory<byte> receipt,
@@ -36,6 +38,7 @@ public sealed class PinnedCertificateReceiptVerifier : IAs4ReceiptVerifier
         var signatures = document.GetElementsByTagName("Signature", SignedXml.XmlDsigNamespaceUrl);
         if (signatures.Count != 1 || signatures[0] is not XmlElement signature)
             throw new CryptographicException("Exactly one XML signature is required");
+        _trust.Validate(_trustedCertificate);
         var signed = new SignedXml(document);
         signed.LoadXml(signature);
         if (signed.SignedInfo?.References.Count != 1)
