@@ -15,7 +15,7 @@ public static class As4ContentId
         ArgumentNullException.ThrowIfNull(contentId);
         // Only MIME linear whitespace around the field value may be ignored.
         // Do not trim CR/LF: they can smuggle additional MIME headers.
-        var value = contentId.Trim(' ', '\\t');
+        var value = contentId.Trim(' ', '\t');
         if (value.StartsWith("<", StringComparison.Ordinal) &&
             value.EndsWith(">", StringComparison.Ordinal))
             value = value[1..^1];
