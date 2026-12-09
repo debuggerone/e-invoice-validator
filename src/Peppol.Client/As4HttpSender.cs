@@ -44,6 +44,9 @@ public static class As4HttpSender
             VersionPolicy = HttpVersionPolicy.RequestVersionOrLower
         };
         request.Headers.ExpectContinue = false;
+        request.Headers.Referrer = null;
+        request.Headers.Authorization = null;
+        request.Headers.ProxyAuthorization = null;
         // Use CreateClient() for redirect-safe defaults. An externally supplied
         // HttpClient must also disable automatic redirects at handler level.
         var response = await client.SendAsync(request,
