@@ -41,6 +41,8 @@ public static class As4HttpResponseReader
                 throw new InvalidDataException("AS4 response exceeds configured size limit");
             buffer.Write(chunk, 0, count);
         }
+        if (response.Content.Headers.ContentLength is long expected && expected != buffer.Length)
+            throw new InvalidDataException("AS4 response Content-Length mismatch");
         return buffer.ToArray();
     }
 }
