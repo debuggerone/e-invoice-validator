@@ -47,6 +47,7 @@ public static class As4HttpSender
             VersionPolicy = HttpVersionPolicy.RequestVersionExact
         };
         request.Headers.ExpectContinue = false;
+        request.Headers.ConnectionClose = true;
         request.Headers.Referrer = null;
         request.Headers.Authorization = null;
         request.Headers.ProxyAuthorization = null;
