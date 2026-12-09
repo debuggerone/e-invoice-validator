@@ -13,6 +13,7 @@ if (string.IsNullOrWhiteSpace(apiKey) || string.IsNullOrWhiteSpace(packageRoot) 
     throw new InvalidOperationException("EINVOICE_API_KEY, EINVOICE_RULE_PACKAGE_PATH, and EINVOICE_RULE_VERSION must be configured.");
 
 var sdk = EInvoiceSdk.FromRulePackage(packageRoot);
+if (string.Equals(Environment.GetEnvironmentVariable("EINVOICE_PREWARM_RULES"), "true", StringComparison.OrdinalIgnoreCase)) sdk.Prewarm();
 var workerPath = Environment.GetEnvironmentVariable("EINVOICE_VALIDATION_WORKER");
 var cgroupRoot = Environment.GetEnvironmentVariable("EINVOICE_VALIDATION_CGROUP_ROOT");
 if (string.IsNullOrWhiteSpace(cgroupRoot)) cgroupRoot = null;

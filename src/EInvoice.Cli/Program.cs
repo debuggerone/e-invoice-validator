@@ -18,9 +18,17 @@ static byte[] ReadInput(string path)
     const int limit = 40_000_000;
     using var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
     if (input.Length > limit) throw new InvalidDataException("Invoice input exceeds the 40 MB limit.");
+    var bytes = new byte[checked((int)input.Length)];
+    int filled = 0, read;
+    while (filled < bytes.Length && (read = input.Read(bytes, filled, bytes.Length - filled)) != 0) filled += read;
+    if (filled < bytes.Length) { Array.Resize(ref bytes, filled); return bytes; }
+    int next = input.ReadByte();
+    if (next < 0) return bytes;
+    if (bytes.Length == limit) throw new InvalidDataException("Invoice input exceeds the 40 MB limit.");
     using var output = new MemoryStream();
+    output.Write(bytes);
+    output.WriteByte((byte)next);
     var buffer = new byte[65536];
-    int read;
     while ((read = input.Read(buffer, 0, buffer.Length)) != 0)
     {
         if (output.Length + read > limit) throw new InvalidDataException("Invoice input exceeds the 40 MB limit.");

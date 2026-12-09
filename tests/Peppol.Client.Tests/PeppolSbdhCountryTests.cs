@@ -20,7 +20,7 @@ public sealed class PeppolSbdhCountryTests
         using var stream = new MemoryStream(xml);
         var document = XDocument.Load(stream);
         XNamespace s = "http://www.unece.org/cefact/namespaces/StandardBusinessDocumentHeader";
-        var scope = Assert.Single(document.Descendants(s + "Scope").Where(x => (string?)x.Element(s + "Type") == "COUNTRY_C1"));
+        var scope = Assert.Single(document.Descendants(s + "Scope"), x => (string?)x.Element(s + "Type") == "COUNTRY_C1");
         Assert.Equal(country, (string?)scope.Element(s + "InstanceIdentifier"));
     }
 

@@ -27,6 +27,8 @@ internal static class Cases {
    ("UBL nested spoof",U("<nested>"+spec+"</nested>"),null,null,null),
    ("UBL wrong identifier namespace",U("<CustomizationID>urn:test:spec</CustomizationID>"),null,null,null),
    ("UBL nested identifier content",U("<c:CustomizationID><x>urn:test:spec</x></c:CustomizationID>"),null,null,null),
+   ("UBL split simple text",U("<c:CustomizationID>urn:<![CDATA[test:]]><!-- ignored -->spec</c:CustomizationID>"),InvoiceSyntax.UblInvoice,"urn:test:spec",null),
+   ("UBL mixed text",U("<c:CustomizationID>urn:<x/>test:spec</c:CustomizationID>"),null,null,null),
    ("CII profile",C(Context(guideline+process)),InvoiceSyntax.CrossIndustryInvoice,"urn:test:cii","urn:test:process"),
    ("CII optional process",C(Context(guideline)),InvoiceSyntax.CrossIndustryInvoice,"urn:test:cii",null),
    ("CII missing context",C(""),null,null,null),
@@ -47,6 +49,12 @@ internal static class Cases {
   var excessive=U(spec+string.Concat(Enumerable.Repeat("<c:X/>",500_001)));
   var bounded=ProfileDetection.Detect(System.Text.Encoding.UTF8.GetBytes(excessive));
   check(bounded.Identity is null && bounded.Error?.Message=="XML node count exceeds limit","Profiles reject excessive node count before building a tree");
-  return cases.Length+1;
+  var lateMalformed=ProfileDetection.Detect(System.Text.Encoding.UTF8.GetBytes(U(spec+spec)+"<broken>"));
+  check(lateMalformed.Error?.Stage=="xml","Malformed trailing XML takes priority over duplicate profiles");
+  var unsupportedMalformed=ProfileDetection.Detect(System.Text.Encoding.UTF8.GetBytes("<unknown><broken></unknown>"));
+  check(unsupportedMalformed.Error?.Stage=="xml","Malformed XML takes priority over unsupported root");
+  var tooDeep=U(spec+string.Concat(Enumerable.Repeat("<x>",130))+string.Concat(Enumerable.Repeat("</x>",130)));
+  check(ProfileDetection.Detect(System.Text.Encoding.UTF8.GetBytes(tooDeep)).Error?.Message=="XML nesting exceeds depth limit","Profiles reject excessive depth");
+  return cases.Length+4;
  }
 }

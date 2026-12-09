@@ -10,6 +10,17 @@ public sealed class ProfileRuleRegistry
 {
  private readonly Dictionary<(ProfileIdentity Identity,string Version),ProfileRuleBundle> bundles = new();
 
+ /// <summary>Compile registered verified stylesheets before accepting requests.</summary>
+ public void Prewarm(SaxonSchematron engine)
+ {
+  ArgumentNullException.ThrowIfNull(engine);
+  foreach(var bundle in bundles.Values)
+  {
+   if(bundle.StylesheetAssets is null) throw new InvalidOperationException("Prewarming requires verified stylesheet assets");
+   for(var i=0;i<bundle.Stylesheets.Count;i++) engine.Prewarm(bundle.Stylesheets[i],bundle.StylesheetAssets[i]);
+  }
+ }
+
  public ProfileRuleRegistry(IEnumerable<ProfileRuleBundle> registrations)
  {
   ArgumentNullException.ThrowIfNull(registrations);

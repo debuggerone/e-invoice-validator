@@ -43,6 +43,14 @@ def main():
     expected=pinned[0]
     if len(data)!=expected['size'] or hashlib.sha256(data).hexdigest()!=expected['sha256'] or hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()!=expected['gitBlobSha1']:
         raise ValueError('Rule source is not the pinned Peppol blob')
+    acceptance_path=PROJECT/'resources/peppol-3.0.22-currency-discrepancy.json'
+    acceptance=json.loads(acceptance_path.read_text(encoding='utf-8'))
+    if (acceptance['release']!='3.0.22' or rule_lock['version']!=acceptance['release'] or
+        acceptance['commit']!=rule_lock['commit'] or acceptance['commit']!=lock['commit'] or
+        acceptance['currencyList']!={'path':source['path'],'sha256':source['sha256']} or
+        acceptance['ruleSource']!={'path':expected['path'],'sha256':expected['sha256']} or
+        acceptance['rules']!=['BR-CL-03','BR-CL-04','BR-CL-05']):
+        raise ValueError('Currency discrepancy acceptance does not match both pinned release sources')
     tree=ET.fromstring(data)
     findings={}
     for rule in ('BR-CL-03','BR-CL-04','BR-CL-05'):
@@ -64,15 +72,27 @@ def main():
         raise ValueError('Invalid local currency list')
     reference=set(ids)
     comparisons={rule:{'ruleCount':len(codes),'missingFromRule':sorted(reference-codes),'extraInRule':sorted(codes-reference)} for rule,codes in findings.items()}
+    expected_difference=acceptance['expectedDifference']
+    if expected_difference!={'missingFromRule':['STN'],'extraInRule':['STD']}:
+        raise ValueError('The release-specific acceptance must describe only the STN/STD difference')
+    local_difference={'missingFromRule':sorted(reference-set(local)),'extraInRule':sorted(set(local)-reference)}
+    accepted=(local_difference==expected_difference and all(
+        {'missingFromRule':item['missingFromRule'],'extraInRule':item['extraInRule']}==expected_difference
+        for item in comparisons.values()))
     report={'source':source,'sourceVersion':xml.findtext(CL+'Version'),
             'sourceCount':len(reference),'localSha256':hashlib.sha256(local_path.read_bytes()).hexdigest(),
             'localCount':len(local),'missingLocally':sorted(reference-set(local)),'extraLocally':sorted(set(local)-reference),
             'rules':comparisons,'localProvenance':'Derived at runtime from the hash-verified BR-CL-03 source; not an independent transcription.',
+            'ruleSource':expected,'release':rule_lock['version'],
+            'rawValues':{'source':sorted(reference),'local':sorted(local),'rules':{rule:sorted(codes) for rule,codes in findings.items()}},
+            'discrepancyAcceptance':{'path':str(acceptance_path.relative_to(PROJECT)),
+                                     'sha256':hashlib.sha256(acceptance_path.read_bytes()).hexdigest(),
+                                     'expectedDifference':expected_difference,'matchedExactly':accepted},
             'scope':'Code list reconciliation only; does not establish validator execution or conformance.'}
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
-    if report['missingLocally'] or report['extraLocally'] or any(x['missingFromRule'] or x['extraInRule'] for x in comparisons.values()):
-        raise SystemExit('Currency list mismatch; inspect reconciliation artifact')
+    if not accepted:
+        raise SystemExit('Currency list differs from the exact pinned discrepancy; inspect reconciliation artifact')
 
 
 if __name__=='__main__': main()

@@ -72,12 +72,16 @@ def extract_cases(archive_path, output, lock):
                             raise ValueError(f"Empty expected rule in {rel}#{index}")
                         expected.append({"rule": rule, "outcome": assertion.localName})
                 [invoice] = [node for node in elements(case) if node is not assertions]
-                if not expected or invoice.localName != spec["root"] or invoice.namespaceURI != SYNTAX[spec["root"]]:
+                # The upstream UBL credit-note suite also contains invoice-rooted
+                # fragments. Preserve the actual root and report the discrepancy.
+                actual_root = invoice.localName
+                allowed_roots = ("Invoice", "CreditNote") if spec["syntax"] == "ubl" else ("CrossIndustryInvoice",)
+                if not expected or actual_root not in allowed_roots or invoice.namespaceURI != SYNTAX[actual_root]:
                     raise ValueError(f"Missing expectation or incorrect syntax in {rel}#{index}")
                 name = f"case-{len(cases):04}.xml"
                 syntax = spec["syntax"]
                 write_fragment(invoice, output / syntax / "inputs" / name)
-                cases.append({"source": str(rel), "case": index, "syntax": syntax, "file": name, "expected": expected})
+                cases.append({"source": str(rel), "case": index, "syntax": syntax, "sourceSuiteRoot": spec["root"], "actualRoot": actual_root, "file": name, "expected": expected})
                 counts[suite] += 1
             doc.unlink()
     for suite, spec in lock["suites"].items():

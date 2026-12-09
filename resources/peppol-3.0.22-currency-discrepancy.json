@@ -1,0 +1,18 @@
+{
+  "profile": "Peppol BIS Billing",
+  "release": "3.0.22",
+  "commit": "38d693d71d28d813781323a6ca97324edcc4d239",
+  "currencyList": {
+    "path": "structure/codelist/ISO4217_2015.xml",
+    "sha256": "c349388cb3c474d13db4fd6ec6c8e44dd6d8d366c7664790a0f5a4a679bb392d"
+  },
+  "ruleSource": {
+    "path": "rules/sch/CEN-EN16931-UBL.sch",
+    "sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3"
+  },
+  "expectedDifference": {
+    "missingFromRule": ["STN"],
+    "extraInRule": ["STD"]
+  },
+  "rules": ["BR-CL-03", "BR-CL-04", "BR-CL-05"]
+}

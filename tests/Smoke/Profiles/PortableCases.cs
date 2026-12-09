@@ -26,6 +26,21 @@ internal static class PortableCases
   var registry=PortableRulePackage.Load(root);
   var validator=new Validator(new SaxonSchematron());
   byte[] Invoice(string id)=>System.Text.Encoding.UTF8.GetBytes($"""<r:CrossIndustryInvoice xmlns:r="{ns}" xmlns:a="{ram}"><r:ExchangedDocumentContext><a:GuidelineSpecifiedDocumentContextParameter><a:ID>{id}</a:ID></a:GuidelineSpecifiedDocumentContextParameter></r:ExchangedDocumentContext></r:CrossIndustryInvoice>""");
+  registry.Prewarm(new SaxonSchematron());
+  var parallel=new bool[32];
+  Parallel.For(0,parallel.Length,i=>parallel[i]=registry.Validate(Invoice(ids[i%ids.Length]),"2.5.2",validator).IsValid);
+  check(parallel.All(x=>x),"Portable cached profiles validate concurrently without cross-contamination");
+  PortableRulePackage.InvalidateCaches();
+  check(PortableRulePackage.Load(root).Validate(Invoice(ids[0]),"2.5.2",validator).IsValid,"Portable package recompiles after cache invalidation");
+  var originalSchema=File.ReadAllBytes(xsd);
+  File.AppendAllText(xsd," ");
+  bool schemaRejected=false;
+  try { PortableRulePackage.Load(root); } catch(InvalidDataException) { schemaRejected=true; }
+  check(schemaRejected,"Cached schema does not bypass package hash verification");
+  File.WriteAllBytes(xsd,originalSchema);
+  for(int i=0;i<10;i++) { manifest["version"]="cache-"+i; Save(); PortableRulePackage.Load(root); }
+  manifest["version"]="2.5.2"; Save();
+  check(PortableRulePackage.Load(root).Validate(Invoice(ids[0]),"2.5.2",validator).IsValid,"Portable schemas reload after bounded cache eviction");
   foreach(var id in ids) check(registry.Validate(Invoice(id),"2.5.2",validator).IsValid,"Portable profile "+id);
   var processXml=System.Text.Encoding.UTF8.GetBytes(System.Text.Encoding.UTF8.GetString(Invoice(ids[0])).Replace("<a:GuidelineSpecifiedDocumentContextParameter>","<a:BusinessProcessSpecifiedDocumentContextParameter><a:ID>urn:test:process</a:ID></a:BusinessProcessSpecifiedDocumentContextParameter><a:GuidelineSpecifiedDocumentContextParameter>"));
   check(registry.Validate(processXml,"2.5.2",validator).IsValid,"ZUGFeRD optional process ID");

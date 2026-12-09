@@ -1,5 +1,5 @@
+using System.Text;
 using System.Xml;
-using System.Xml.Linq;
 
 namespace EInvoice.Validation;
 
@@ -10,61 +10,78 @@ public sealed record ProfileDetectionResult(ProfileIdentity? Identity, Issue? Er
 /// <summary>Extracts declared identifiers; does not assert compliance or select a fallback profile.</summary>
 public static class ProfileDetection
 {
- private static readonly XNamespace Cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
- private static readonly XNamespace Rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
- private static readonly XNamespace Ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+ private const string Cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+ private const string Rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+ private const string Ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
 
  public static ProfileDetectionResult Detect(byte[] xml)
  {
   ArgumentNullException.ThrowIfNull(xml);
   static ProfileDetectionResult Fail(string message) => new(null,new Issue("profile","error",message));
-  // Detection precedes Validator.Validate, so enforce the same byte limit here.
-  if(xml.Length > 40_000_000) return new(null,new Issue("xml","error","XML input exceeds byte limit"));
+  static ProfileDetectionResult XmlFail(string message) => new(null,new Issue("xml","error",message));
+  if(xml.Length > 40_000_000) return XmlFail("XML input exceeds byte limit");
   try
   {
-   // Detection builds a tree before the validation pipeline runs. Check depth
-   // before allocating that tree, using the same DTD and character limits.
-   using(var scanStream=new MemoryStream(xml,false))
-   using(var scan=XmlReader.Create(scanStream,new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit, XmlResolver=null, MaxCharactersInDocument=20_000_000 })) {
-    int nodes=0;
-    while(scan.Read()) {
-     if(scan.Depth > 128) return new(null,new Issue("xml","error","XML nesting exceeds depth limit"));
-     nodes+=1+scan.AttributeCount;
-     if(nodes > 500_000) return new(null,new Issue("xml","error","XML node count exceeds limit"));
-    }
-   }
    using var stream=new MemoryStream(xml,false);
    using var reader=XmlReader.Create(stream,new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit, XmlResolver=null, MaxCharactersInDocument=20_000_000 });
-   var root=XDocument.Load(reader).Root;
-   if(root is null) return Fail("Missing document root");
-   InvoiceSyntax syntax;
-   XElement[] specifications, processes;
-   if(root.Name==XName.Get("Invoice","urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
-      root.Name==XName.Get("CreditNote","urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
+   InvoiceSyntax? syntax=null;
+   bool sawRoot=false, inContext=false, inGuideline=false, inProcess=false, mixed=false;
+   int contexts=0, guidelines=0, processes=0, specs=0, processIds=0, captureDepth=-1, nodes=0;
+   var specification=new StringBuilder(); var process=new StringBuilder(); StringBuilder? capture=null;
+   while(reader.Read())
    {
-    syntax=root.Name.LocalName=="Invoice"?InvoiceSyntax.UblInvoice:InvoiceSyntax.UblCreditNote;
-    specifications=root.Elements(Cbc+"CustomizationID").ToArray();
-    processes=root.Elements(Cbc+"ProfileID").ToArray();
+    if(reader.Depth > 128) return XmlFail("XML nesting exceeds depth limit");
+    nodes+=1+reader.AttributeCount;
+    if(nodes > 500_000) return XmlFail("XML node count exceeds limit");
+    if(reader.NodeType==XmlNodeType.Element)
+    {
+     if(capture is not null && reader.Depth>captureDepth) mixed=true;
+     if(reader.Depth==0)
+     {
+      sawRoot=true;
+      if(reader.LocalName=="Invoice" && reader.NamespaceURI=="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") syntax=InvoiceSyntax.UblInvoice;
+      else if(reader.LocalName=="CreditNote" && reader.NamespaceURI=="urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2") syntax=InvoiceSyntax.UblCreditNote;
+      else if(reader.LocalName=="CrossIndustryInvoice" && reader.NamespaceURI==Rsm) syntax=InvoiceSyntax.CrossIndustryInvoice;
+     }
+     else if((syntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) && reader.Depth==1 && reader.NamespaceURI==Cbc)
+     {
+      if(reader.LocalName=="CustomizationID") { specs++; if(specs==1) { capture=specification; captureDepth=reader.Depth; } }
+      else if(reader.LocalName=="ProfileID") { processIds++; if(processIds==1) { capture=process; captureDepth=reader.Depth; } }
+     }
+     else if(syntax==InvoiceSyntax.CrossIndustryInvoice)
+     {
+      if(reader.Depth==1 && reader.NamespaceURI==Rsm && reader.LocalName=="ExchangedDocumentContext") { contexts++; inContext=!reader.IsEmptyElement; }
+      else if(inContext && reader.Depth==2 && reader.NamespaceURI==Ram && reader.LocalName=="GuidelineSpecifiedDocumentContextParameter") { guidelines++; inGuideline=!reader.IsEmptyElement; }
+      else if(inContext && reader.Depth==2 && reader.NamespaceURI==Ram && reader.LocalName=="BusinessProcessSpecifiedDocumentContextParameter") { processes++; inProcess=!reader.IsEmptyElement; }
+      else if(reader.Depth==3 && reader.NamespaceURI==Ram && reader.LocalName=="ID")
+      {
+       if(inGuideline) { specs++; if(specs==1) { capture=specification; captureDepth=reader.Depth; } }
+       else if(inProcess) { processIds++; if(processIds==1) { capture=process; captureDepth=reader.Depth; } }
+      }
+     }
+     if(reader.IsEmptyElement && capture is not null && reader.Depth==captureDepth) { capture=null; captureDepth=-1; }
+    }
+    else if(capture is not null && reader.NodeType is (XmlNodeType.Text or XmlNodeType.CDATA or XmlNodeType.SignificantWhitespace)) capture.Append(reader.Value);
+    if(reader.NodeType==XmlNodeType.EndElement)
+    {
+     if(capture is not null && reader.Depth==captureDepth) { capture=null; captureDepth=-1; }
+     if(syntax==InvoiceSyntax.CrossIndustryInvoice && reader.Depth==2) { inGuideline=false; inProcess=false; }
+     if(syntax==InvoiceSyntax.CrossIndustryInvoice && reader.Depth==1) inContext=false;
+    }
    }
-   else if(root.Name==Rsm+"CrossIndustryInvoice")
+   if(!sawRoot) return Fail("Missing document root");
+   if(syntax is null) return Fail("Unsupported document root");
+   if(syntax==InvoiceSyntax.CrossIndustryInvoice)
    {
-    syntax=InvoiceSyntax.CrossIndustryInvoice;
-    var contexts=root.Elements(Rsm+"ExchangedDocumentContext").ToArray();
-    if(contexts.Length!=1) return Fail("Expected exactly one document context");
-    var guideline=contexts[0].Elements(Ram+"GuidelineSpecifiedDocumentContextParameter").ToArray();
-    var process=contexts[0].Elements(Ram+"BusinessProcessSpecifiedDocumentContextParameter").ToArray();
-    if(guideline.Length!=1 || process.Length>1) return Fail("Missing or ambiguous context parameter");
-    specifications=guideline[0].Elements(Ram+"ID").ToArray();
-    processes=process.SelectMany(x=>x.Elements(Ram+"ID")).ToArray();
-    if(process.Length==1 && processes.Length!=1) return Fail("Missing or ambiguous business process ID");
+    if(contexts!=1) return Fail("Expected exactly one document context");
+    if(guidelines!=1 || processes>1) return Fail("Missing or ambiguous context parameter");
+    if(processes==1 && processIds!=1) return Fail("Missing or ambiguous business process ID");
    }
-   else return Fail("Unsupported document root");
-   if(specifications.Length!=1 || processes.Length>1) return Fail("Missing or ambiguous profile identifiers");
-   if(specifications[0].HasElements || processes.Any(x=>x.HasElements)) return Fail("Profile identifiers must be simple text");
-   var spec=specifications[0].Value;
-   var proc=processes.SingleOrDefault()?.Value;
+   if(specs!=1 || processIds>1) return Fail("Missing or ambiguous profile identifiers");
+   if(mixed) return Fail("Profile identifiers must be simple text");
+   var spec=specification.ToString(); var proc=processIds==0?null:process.ToString();
    if(string.IsNullOrWhiteSpace(spec) || (proc is not null && string.IsNullOrWhiteSpace(proc))) return Fail("Empty profile identifier");
-   return new(new(syntax,spec,proc),null);
+   return new(new(syntax.Value,spec,proc),null);
   }
   catch(XmlException e) { return new(null,new Issue("xml","error",e.Message){Line=e.LineNumber,Column=e.LinePosition}); }
  }

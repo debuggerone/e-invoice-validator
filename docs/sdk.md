@@ -2,6 +2,37 @@
 
 `EInvoiceSdk` is the public .NET entry point. It provides typed invoice read/write operations, profile-package validation, arithmetic diagnostics, and guarded conversion between the supported UBL Invoice, UBL CreditNote and CII model shapes.
 
+## Bounded batch validation
+
+`EInvoiceSdk.CreateBatchValidator(options)` creates an optional streaming batch validator; the existing `Validate` method remains available. Supply an `IAsyncEnumerable<BatchValidationDocument>` with a caller-provided correlation ID, tenant ID, XML bytes and explicit rule version. Each emitted `BatchValidationResult` carries the input index, IDs, a status and, only for completed validation, the ordinary `Result`. Results can arrive out of input order; use the index or correlation ID to associate them with requests. A completed result is valid only when its `Validation.IsValid` is true; rejected, failed, timed-out, incomplete and cancelled work must not be treated as valid.
+
+```csharp
+using EInvoice.SDK.Batch;
+
+var batch = sdk.CreateBatchValidator(new BatchValidationOptions
+{
+    MaximumWorkers = 4,
+    MaximumCpuWorkers = 4,
+    QueueCapacity = 32,
+    MaximumQueuedBytes = 64 * 1024 * 1024,
+    MaximumQueuedPerTenant = 8,
+    MaximumWorkersPerTenant = 2,
+    ResultCapacity = 8
+});
+
+await foreach (var item in batch.ValidateAsync(documents, cancellationToken))
+{
+    // Match item.Index or item.CorrelationId to the submitted document.
+    // Check item.Status and item.Validation before using the result.
+}
+```
+
+One validator instance permits one active batch enumeration; concurrent enumerations are explicitly rejected so its tenant limits cannot be bypassed through that instance. Create and manage additional instances only when their combined resource budgets are controlled externally. Each instance limits input count and bytes, result buffering, tenant count, queued work per tenant and active workers per tenant. A single pending source read and the caller's source storage are outside the queue byte count. Accepted XML is copied; active documents and validation-engine allocations are additional to the queue budget. Oversized input, a full tenant queue, the tenant limit or a full byte budget produces an individual `Rejected` result. A full input or result queue applies backpressure. Worker admission rotates among tenants with queued documents; it does not guarantee a service-wide tenant quota across independent instances.
+
+The worker target grows or shrinks with backlog within configured minimum and maximum values. The maximum is additionally capped by `MaximumCpuWorkers` and the configured worker-memory budget divided by `EstimatedBytesPerWorker`; these are operator-supplied admission estimates, not live CPU or memory measurements. The underlying synchronous validator cannot interrupt an in-flight XML or Saxon operation. Cancellation stops further admission and waits for running calls before cleanup; source iterators must also honor cancellation. `DocumentTimeout` measures execution and marks a late result `TimedOut` after the underlying call returns, with no validation result exposed; it is not a hard execution deadline. Disposing an enumeration cancels its batch. An input-enumerator failure ends the stream with an exception after any results already delivered; individual validation exceptions instead produce `Failed` results without exposing exception contents.
+
+The caller supplies trusted, stable registry configuration. Do not mutate registered schema sets while batches or single validations use them. Benchmarking, cancellation latency and conformance parity remain subject to the central verification work.
+
 ## Trusted rule packages
 
 Invoice XML never selects its own schema or Schematron. Load a package from a trusted local directory with `PortableRulePackage.Load`; the loader verifies declared asset hashes before registering the explicit profile and version. Do not load schemas, stylesheets or manifests supplied by an invoice sender.

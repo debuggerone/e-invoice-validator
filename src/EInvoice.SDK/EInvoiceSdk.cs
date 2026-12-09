@@ -1,4 +1,5 @@
 using EInvoice.SDK.Invoices;
+using EInvoice.SDK.Batch;
 using EInvoice.Validation;
 
 namespace EInvoice.SDK;
@@ -18,6 +19,9 @@ public sealed class EInvoiceSdk
     public static EInvoiceSdk FromRulePackage(string trustedPackageRoot) =>
         new(PortableRulePackage.Load(trustedPackageRoot));
 
+    /// <summary>Precompile all verified stylesheets in the registered rule packages.</summary>
+    public void Prewarm() => rules.Prewarm(new SaxonSchematron());
+
     public InvoiceReadResult Read(byte[] xml) => InvoiceXml.Read(xml);
 
     public byte[] Write(InvoiceDocument document) => InvoiceXml.Write(document);
@@ -29,4 +33,7 @@ public sealed class EInvoiceSdk
         InvoiceArithmetic.Check(document, currencyScale);
 
     public Result Validate(byte[] xml, string ruleVersion) => rules.Validate(xml, ruleVersion, validator);
+
+    /// <summary>Create an optional bounded streaming batch validator.</summary>
+    public InvoiceBatchValidator CreateBatchValidator(BatchValidationOptions? options = null) => new(this, options);
 }

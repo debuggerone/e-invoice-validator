@@ -44,6 +44,7 @@ if(args.Length==3 && args[0]=="--compare-xrechnung") {
  return;
 }
 SmokeCases.Amounts.ArithmeticProperties.Run();
+await SmokeCases.Batch.Cases.Run();
 PersistenceCases.RunAsync().GetAwaiter().GetResult();
 WebhookCases.Run();
 var validator = new Validator(new SaxonSchematron());

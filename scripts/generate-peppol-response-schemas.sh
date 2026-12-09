@@ -11,7 +11,7 @@ test -z "$(git -C "$source_dir" status --porcelain --untracked-files=all)"
 test ! -e "$source_dir/target"
 mkdir "$source_dir/target"
 docker run --rm --user "$(id -u):$(id -g)" --network none \
-  -v "$source_dir:/src:ro" -v "$source_dir/target:/target" \
+  -v "$source_dir:/src:ro" -v "$source_dir/target:/src/target" \
   difi/vefa-structure@sha256:fcdf4a433b3f1dda97040a404b3cba251b758941912e2d975d412da017a231c8
 test -s "$source_dir/target/generated/T111-basic.sch"
 test -s "$source_dir/target/generated/T71-basic.sch"

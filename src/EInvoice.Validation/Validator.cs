@@ -1,8 +1,6 @@
 using System.Xml;
 using System.Xml.Schema;
 using System.Xml.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
 namespace EInvoice.Validation;
 public record Issue(string Stage, string Severity, string Message, string? Rule = null) {
  public int? Line { get; init; }
@@ -21,6 +19,22 @@ public sealed class Validator(ISchematron schematron) {
  // otherwise produce an exceptionally large number of schema or rule messages.
  private const int MaxDiagnostics = 1000;
  private sealed class DiagnosticLimitException : Exception { }
+ private struct TemporalSuffix {
+  private char a,b,c,d,e,f,sa,sb,sc,sd,se,sf;
+  private int length, savedLength;
+  public void Append(string value) {
+   foreach(char ch in value) {
+    a=b; b=c; c=d; d=e; e=f; f=ch;
+    if(length<6) length++;
+    if(!char.IsWhiteSpace(ch)) { sa=a; sb=b; sc=c; sd=d; se=e; sf=f; savedLength=length; }
+   }
+  }
+  public bool InvalidOffset() {
+   if(savedLength<6 || sa is not ('+' or '-') || sd!=':' || sb is <'0' or >'9' || sc is <'0' or >'9' || se is <'0' or >'9' || sf is <'0' or >'9') return false;
+   int hours=(sb-'0')*10+sc-'0', minutes=(se-'0')*10+sf-'0';
+   return hours>14 || minutes>59 || (hours==14 && minutes!=0);
+  }
+ }
  public Result Validate(byte[] xml, XmlSchemaSet schemas, IReadOnlyList<string> stylesheets) => Validate(xml,schemas,stylesheets,null);
  public Result Validate(byte[] xml, XmlSchemaSet schemas, IReadOnlyList<string> stylesheets, IReadOnlyDictionary<string,string>? severityOverrides) =>
   Validate(xml,schemas,stylesheets,severityOverrides,null);
@@ -43,15 +57,11 @@ public sealed class Validator(ISchematron schematron) {
   };
   // Some platform XSD parsers accept offsets beyond the XML Schema limit.
   // Check only schema-typed temporal values, never arbitrary invoice strings.
-  var elementText = new Stack<StringBuilder>();
-  void CheckTimezone(string value, IXmlSchemaInfo? info) {
+  var elementText = new Stack<TemporalSuffix>();
+  void CheckTimezone(TemporalSuffix value, IXmlSchemaInfo? info) {
    var code = (info?.MemberType ?? info?.SchemaType)?.Datatype?.TypeCode;
    if (code is not (XmlTypeCode.Date or XmlTypeCode.DateTime or XmlTypeCode.Time or XmlTypeCode.GYear or XmlTypeCode.GYearMonth or XmlTypeCode.GMonth or XmlTypeCode.GMonthDay or XmlTypeCode.GDay)) return;
-   var match = Regex.Match(value.Trim(), @"[+-]([0-9]{2}):([0-9]{2})$");
-   if (!match.Success) return;
-   int hours = int.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
-   int minutes = int.Parse(match.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture);
-   if (hours > 14 || minutes > 59 || (hours == 14 && minutes != 0)) {
+   if (value.InvalidOffset()) {
     if (issues.Count >= MaxDiagnostics) throw new DiagnosticLimitException();
     issues.Add(new("xsd","error","Timezone offset exceeds XML Schema limits"));
    }
@@ -66,15 +76,15 @@ public sealed class Validator(ISchematron schematron) {
    if (reader.NodeType == XmlNodeType.Element) {
     bool empty = reader.IsEmptyElement;
     if (reader.HasAttributes) {
-     while (reader.MoveToNextAttribute()) CheckTimezone(reader.Value, reader.SchemaInfo);
+     while (reader.MoveToNextAttribute()) { var suffix=new TemporalSuffix(); suffix.Append(reader.Value); CheckTimezone(suffix, reader.SchemaInfo); }
      reader.MoveToElement();
     }
-    if (empty) CheckTimezone("",reader.SchemaInfo);
-    else elementText.Push(new StringBuilder());
+    if (empty) CheckTimezone(default,reader.SchemaInfo);
+    else elementText.Push(default);
    } else if (reader.NodeType == XmlNodeType.EndElement && elementText.Count > 0) {
-    CheckTimezone(elementText.Pop().ToString(),reader.SchemaInfo);
+    CheckTimezone(elementText.Pop(),reader.SchemaInfo);
    } else if (elementText.Count > 0 && reader.NodeType is (XmlNodeType.Text or XmlNodeType.CDATA or XmlNodeType.Whitespace or XmlNodeType.SignificantWhitespace)) {
-    elementText.Peek().Append(reader.Value);
+    var suffix=elementText.Pop(); suffix.Append(reader.Value); elementText.Push(suffix);
    }
   } }
   catch(XmlException e) { issues.Add(new Issue("xml","error",e.Message) { Line=e.LineNumber, Column=e.LinePosition }); }
@@ -84,7 +94,9 @@ public sealed class Validator(ISchematron schematron) {
   for(int index=0; index<stylesheets.Count; index++) {
    XDocument report;
    try {
-    if(stylesheetAssets is not null) {
+    if(schematron is SaxonSchematron saxon) {
+     report=saxon.EvaluateForValidation(xml,stylesheets[index],stylesheetAssets?[index],MaxDiagnostics-issues.Count+1);
+    } else if(stylesheetAssets is not null) {
      if(schematron is not IVerifiedSchematron verified) throw new InvalidOperationException("Verified stylesheet execution required");
      report=verified.Evaluate(xml,stylesheets[index],stylesheetAssets[index]);
     } else report = schematron.Evaluate(xml,stylesheets[index]);

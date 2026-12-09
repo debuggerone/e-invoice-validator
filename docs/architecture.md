@@ -13,7 +13,7 @@ Run the synthetic benchmark with:
 dotnet run --project tests/Smoke -c Release -- --benchmark
 ```
 
-The benchmark warms up five validations, then validates 100 identical synthetic documents per configuration with one and four workers. It reports wall-clock elapsed time, throughput, amortized time per document, total managed allocations per document and process peak working set. The latter is cumulative over the process lifetime, not an isolated per-configuration measurement. The benchmark includes stylesheet compilation and does not represent official invoice workloads. Amortized time is not individual request latency. CI runs it on pushes to main; no performance threshold or verified baseline has yet been established. Official fixture measurements, resource isolation and production load testing remain outstanding.
+The synthetic smoke benchmark reports throughput and allocations, but does not represent official invoice workloads. A separate paired workload and preliminary regression gate are described in [performance.md](performance.md); their CI results and thresholds have not yet been verified. External equivalent-scope and production load measurements remain outstanding.
 
 ## Persistence and notifications
 

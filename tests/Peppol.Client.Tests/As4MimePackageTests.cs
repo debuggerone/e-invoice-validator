@@ -39,13 +39,13 @@ public sealed class As4MimePackageTests
             As4MimePackage.Create(XDocument.Parse(xml), new byte[] { 1 }));
 
     [Fact]
-    public void SnapshotsAttachmentBytes()
+    public async Task SnapshotsAttachmentBytes()
     {
         var bytes = new byte[] { 1, 2, 3 };
         using var multipart = As4MimePackage.Create(Envelope(), bytes);
         bytes[0] = 99;
         Assert.Equal(new byte[] { 1, 2, 3 },
-            multipart.Skip(1).Single().ReadAsByteArrayAsync().GetAwaiter().GetResult());
+            await multipart.Skip(1).Single().ReadAsByteArrayAsync());
     }
 
     [Fact]

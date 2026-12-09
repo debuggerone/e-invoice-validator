@@ -6,6 +6,13 @@ namespace EInvoice.Validation;
 /// <summary>Adapts a trusted local portable v1 package to the existing validation registry.</summary>
 public static class PortableRulePackage
 {
+ /// <summary>Retire cached compilations after changing the trusted package or policy.
+ /// Existing registries remain immutable snapshots and should be replaced as well.</summary>
+ public static void InvalidateCaches()
+ {
+  VerifiedSchemaCache.Invalidate();
+  SaxonSchematron.InvalidateCache();
+ }
  private sealed record Asset(string Path,string Sha256,string Source,string License,string Distribution,string? LicenseEvidence);
  private sealed record Step(string Id,string Type,string Artifact,string[]? Dependencies,string? ResultFormat,string? OnFailure,string? XsltVersion,string[]? PreloadedSchemas,string[]? TrustedInternalDtdSchemas);
  private sealed record Profile(string Syntax,string[] DocumentIdentifiers,Step[] Steps,string[]? ProcessIdentifiers,Dictionary<string,string>? SeverityOverrides);
@@ -73,7 +80,7 @@ public static class PortableRulePackage
    var internalDtd=ResolveSchemaOptions(steps[0].TrustedInternalDtdSchemas);
    if(internalDtd.Any(p=>!preloaded.Contains(p,StringComparer.Ordinal)))
     throw new InvalidDataException("Internal DTD schemas must be explicitly preloaded");
-   var schemas=VerifiedSchemaLoader.Load(root,verified,Resolve(steps[0].Artifact),preloaded,internalDtd,(steps[0].Dependencies ?? []).Select(Resolve).ToArray());
+   var schemas=VerifiedSchemaCache.Get(root,verified,Resolve(steps[0].Artifact),preloaded,internalDtd,(steps[0].Dependencies ?? []).Select(Resolve).ToArray());
    var sheets=steps.Skip(1).Select(s=>Path.Combine(root,Resolve(s.Artifact))).ToArray();
    var stylesheetAssets=steps.Skip(1).Select(step => (IReadOnlyDictionary<string,string>)
     new[] { step.Artifact }.Concat(step.Dependencies ?? []).Distinct(StringComparer.Ordinal)

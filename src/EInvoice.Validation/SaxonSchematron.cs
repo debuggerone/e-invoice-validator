@@ -18,14 +18,28 @@ public sealed class SaxonSchematron : IVerifiedSchematron
         public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer,CancellationToken cancellationToken=default) { Ensure(buffer.Length); return base.WriteAsync(buffer,cancellationToken); }
         public override void SetLength(long value) { if(value>Limit) throw new InvalidDataException("SVRL output exceeds byte limit"); base.SetLength(value); }
     }
-    private readonly object gate = new();
     private sealed record Prepared(Processor Processor, XsltExecutable Stylesheet);
-    private readonly Dictionary<string, Prepared>? snapshots;
-    public SaxonSchematron() { }
-    private SaxonSchematron(bool batch) { if (batch) snapshots = new(StringComparer.Ordinal); }
+    private static readonly object CacheGate = new();
+    private static readonly Dictionary<string, Lazy<Prepared>> Cache = new(StringComparer.Ordinal);
+    private static readonly LinkedList<string> CacheOrder = new();
+    private const int CacheCapacity = 8;
+    private static long cacheGeneration;
 
-    /// <summary>Retain immutable, hash-verified stylesheet inputs for repeated validation of one trusted batch.</summary>
+    private readonly Dictionary<string, (long Generation, Prepared Prepared)>? batchSnapshots;
+    private readonly object batchGate = new();
+    public SaxonSchematron() { }
+    private SaxonSchematron(bool batch) { if (batch) batchSnapshots = new(StringComparer.Ordinal); }
     public static SaxonSchematron ForVerifiedBatch() => new(true);
+
+    /// <summary>Discard compiled stylesheets after a trust-policy or package change.</summary>
+    public static void InvalidateCache()
+    {
+        lock (CacheGate) { cacheGeneration++; Cache.Clear(); CacheOrder.Clear(); }
+    }
+
+    /// <summary>Compile verified stylesheets ahead of validation without creating document state.</summary>
+    public void Prewarm(string stylesheet, IReadOnlyDictionary<string,string> verifiedAssets) =>
+        _ = Prepare(stylesheet, verifiedAssets);
 
     private static Processor ConfigureProcessor(Func<Uri, byte[]> resolve)
     {
@@ -66,72 +80,140 @@ public sealed class SaxonSchematron : IVerifiedSchematron
 
     public XDocument Evaluate(byte[] xml, string trustedStylesheet, IReadOnlyDictionary<string,string> verifiedAssets) => EvaluateCore(xml,trustedStylesheet,verifiedAssets);
 
-    private XDocument EvaluateCore(byte[] xml, string trustedStylesheet, IReadOnlyDictionary<string,string>? verifiedAssets)
+    private Prepared Prepare(string trustedStylesheet, IReadOnlyDictionary<string,string>? verifiedAssets)
     {
-        ArgumentNullException.ThrowIfNull(xml);
         var path = Path.GetFullPath(trustedStylesheet);
         var sheet = new Uri(path);
-        lock (gate)
+        if (verifiedAssets is null)
         {
-            var assets = verifiedAssets?.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
-            if (assets is not null && !assets.ContainsKey(sheet.AbsoluteUri))
-                throw new InvalidDataException("Principal stylesheet is not verified");
-            Prepared prepared;
-            if (snapshots is not null)
+            if (batchSnapshots is not null) throw new InvalidDataException("Verified batch requires a bounded asset manifest.");
+            var engine = ConfigureProcessor(_ => throw new InvalidDataException("Resource is not a declared stylesheet dependency"));
+            using var stream = File.OpenRead(path);
+            using var reader = XmlReader.Create(stream, ReaderSettings(), sheet.AbsoluteUri);
+            return new Prepared(engine, engine.NewXsltCompiler().Compile(reader));
+        }
+        var assets = verifiedAssets.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
+        if (assets.Count is 0 or > 1024 || !assets.ContainsKey(sheet.AbsoluteUri))
+            throw new InvalidDataException("Verified stylesheet requires a bounded asset manifest including the principal stylesheet.");
+        var identity = System.Text.Json.JsonSerializer.Serialize(new { Sheet = sheet.AbsoluteUri, Assets = assets.OrderBy(p => p.Key, StringComparer.Ordinal), Engine = typeof(Processor).Assembly.FullName, Policy = "verified-local-no-dtd-v1" });
+        if (batchSnapshots is not null)
+        {
+            lock (batchGate)
             {
-                if (assets is null || assets.Count is 0 or > 1024) throw new InvalidDataException("Verified batch requires a bounded asset manifest.");
-                var key = System.Text.Json.JsonSerializer.Serialize(new { Sheet = sheet.AbsoluteUri, Assets = assets.OrderBy(p => p.Key, StringComparer.Ordinal) });
-                if (!snapshots.TryGetValue(key, out var cached))
+                long generation;
+                lock (CacheGate) generation = cacheGeneration;
+                if (batchSnapshots.TryGetValue(identity, out var saved) && saved.Generation == generation) return saved.Prepared;
+                var result = PrepareVerified(sheet, assets, identity);
+                // If invalidation raced with compilation, do not preserve the old generation.
+                lock (CacheGate) if (generation == cacheGeneration)
                 {
+                    if (batchSnapshots.Count >= 3 && !batchSnapshots.ContainsKey(identity)) batchSnapshots.Clear();
+                    batchSnapshots[identity] = (generation, result);
+                }
+                return result;
+            }
+        }
+        return PrepareVerified(sheet, assets, identity);
+    }
+
+    private static Prepared PrepareVerified(Uri sheet, Dictionary<string,string> assets, string identity)
+    {
+        long total = 0;
+        foreach (var asset in assets)
+        {
+            var uri = new Uri(asset.Key, UriKind.Absolute);
+            if (!uri.IsFile || uri.Query.Length != 0 || uri.Fragment.Length != 0) throw new InvalidDataException("Local stylesheet assets required.");
+            if (asset.Value.Length != 64 || !asset.Value.All(Uri.IsHexDigit)) throw new InvalidDataException("Invalid stylesheet digest");
+            using var input = File.OpenRead(uri.LocalPath);
+            long length = input.Length;
+            if (length > 64_000_000) throw new InvalidDataException("Stylesheet asset exceeds byte limit");
+            total += length;
+            if (total > 96_000_000) throw new InvalidDataException("Stylesheet assets exceed byte limit.");
+            var digest = System.Security.Cryptography.SHA256.HashData(input);
+            if (input.Length != length || input.Position != length || !System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(digest, Convert.FromHexString(asset.Value)))
+                throw new InvalidDataException("Stylesheet asset checksum mismatch");
+        }
+        Lazy<Prepared> pending;
+        lock (CacheGate)
+        {
+            var key = cacheGeneration.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + identity;
+            if (!Cache.TryGetValue(key, out pending!))
+            {
+                pending = new Lazy<Prepared>(() => {
                     var bytes = new Dictionary<string, byte[]>(StringComparer.Ordinal);
-                    long total = 0;
+                    long snapshotSize = 0;
                     foreach (var asset in assets)
                     {
-                        var uri = new Uri(asset.Key, UriKind.Absolute);
-                        if (!uri.IsFile || uri.Query.Length != 0 || uri.Fragment.Length != 0) throw new InvalidDataException("Local batch assets required.");
-                        var file = ReadVerified(uri.LocalPath, asset.Value);
-                        total += file.Length;
-                        if (total > 96_000_000) throw new InvalidDataException("Batch stylesheet assets exceed byte limit.");
+                        var file = ReadVerified(new Uri(asset.Key).LocalPath, asset.Value);
+                        snapshotSize += file.Length;
+                        if (snapshotSize > 96_000_000) throw new InvalidDataException("Stylesheet assets exceed byte limit.");
                         bytes.Add(asset.Key, file);
                     }
-                    var engine = ConfigureProcessor(uri => bytes.TryGetValue(uri.AbsoluteUri, out var file) ? file :
-                        throw new InvalidDataException("Resource is not a declared stylesheet dependency"));
+                    var engine = ConfigureProcessor(uri => bytes.TryGetValue(uri.AbsoluteUri, out var file) ? file : throw new InvalidDataException("Resource is not a declared stylesheet dependency"));
                     using var stream = new MemoryStream(bytes[sheet.AbsoluteUri], false);
                     using var reader = XmlReader.Create(stream, ReaderSettings(), sheet.AbsoluteUri);
-                    cached = new Prepared(engine, engine.NewXsltCompiler().Compile(reader));
-                    if (snapshots.Count >= 3) snapshots.Clear();
-                    snapshots.Add(key, cached);
-                }
-                prepared = cached;
+                    return new Prepared(engine, engine.NewXsltCompiler().Compile(reader));
+                }, System.Threading.LazyThreadSafetyMode.ExecutionAndPublication);
+                while (Cache.Count >= CacheCapacity) { var oldest=CacheOrder.First!.Value; CacheOrder.RemoveFirst(); Cache.Remove(oldest); }
+                Cache.Add(key, pending);
             }
-            else
-            {
-                var engine = ConfigureProcessor(uri => assets is not null && assets.TryGetValue(uri.AbsoluteUri, out var hash)
-                    ? ReadVerified(uri.LocalPath, hash) : throw new InvalidDataException("Resource is not a declared stylesheet dependency"));
-                using Stream stream = assets is null ? File.OpenRead(path) : new MemoryStream(ReadVerified(path, assets[sheet.AbsoluteUri]), false);
-                using var sheetReader = XmlReader.Create(stream, ReaderSettings(), sheet.AbsoluteUri);
-                prepared = new Prepared(engine, engine.NewXsltCompiler().Compile(sheetReader));
-            }
-            var processor = prepared.Processor;
-            using var source = new MemoryStream(xml, writable: false);
-            using var inputReader = XmlReader.Create(source, ReaderSettings());
-            var input = processor.NewDocumentBuilder().Build(inputReader);
-            var transformer = prepared.Stylesheet.Load30();
-            transformer.ResultDocumentHandler = (_,_) => throw new InvalidDataException("Secondary stylesheet output is prohibited");
-            // ApplyTemplates does not set the global context used by stylesheet variables.
-            transformer.GlobalContextItem = input;
-            using var output = new BoundedOutput();
-            var serializer = processor.NewSerializer();
-            serializer.OutputStream = output;
-            transformer.ApplyTemplates(input, serializer);
-            using var reportStream = new MemoryStream(output.ToArray(), writable: false);
-            using var reportReader = XmlReader.Create(reportStream, new XmlReaderSettings
-            {
-                DtdProcessing = DtdProcessing.Prohibit,
-                XmlResolver = null,
-                MaxCharactersInDocument = 20_000_000
-            });
-            return XDocument.Load(reportReader);
+            else CacheOrder.Remove(key);
+            CacheOrder.AddLast(key);
         }
+        try { return pending.Value; }
+        catch { lock (CacheGate) {
+            foreach (var pair in Cache.Where(p => ReferenceEquals(p.Value, pending)).ToArray()) Cache.Remove(pair.Key);
+            var live = CacheOrder.Where(Cache.ContainsKey).ToArray(); CacheOrder.Clear();
+            foreach (var key in live) CacheOrder.AddLast(key);
+        } throw; }
+    }
+
+    internal XDocument EvaluateForValidation(byte[] xml, string stylesheet, IReadOnlyDictionary<string,string>? assets,
+        int findingLimit) => EvaluateCore(xml, stylesheet, assets, findingLimit);
+
+    private XDocument EvaluateCore(byte[] xml, string trustedStylesheet,
+        IReadOnlyDictionary<string,string>? verifiedAssets, int? findingLimit = null)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        var prepared = Prepare(trustedStylesheet, verifiedAssets);
+        var processor = prepared.Processor;
+        using var source = new MemoryStream(xml, writable: false);
+        using var inputReader = XmlReader.Create(source, ReaderSettings());
+        var input = processor.NewDocumentBuilder().Build(inputReader);
+        var transformer = prepared.Stylesheet.Load30();
+        transformer.ResultDocumentHandler = (_,_) => throw new InvalidDataException("Secondary stylesheet output is prohibited");
+        transformer.GlobalContextItem = input;
+        using var output = new BoundedOutput();
+        var serializer = processor.NewSerializer();
+        serializer.OutputStream = output;
+        transformer.ApplyTemplates(input, serializer);
+
+        // A separate read cursor also works when the serializer closes its cursor.
+        if (!output.TryGetBuffer(out var bytes)) throw new InvalidOperationException("SVRL buffer is unavailable");
+        using var reportStream = new MemoryStream(bytes.Array!, bytes.Offset, bytes.Count, writable: false);
+        using var reader = XmlReader.Create(reportStream, ReaderSettings());
+        return findingLimit.HasValue ? ReadFindings(reader, findingLimit.Value) : XDocument.Load(reader);
+    }
+
+    private static XDocument ReadFindings(XmlReader reader, int limit)
+    {
+        const string svrl = "http://purl.oclc.org/dsdl/svrl";
+        if (reader.MoveToContent() != XmlNodeType.Element) throw new XmlException("Missing SVRL root");
+        var root = new XElement(XName.Get(reader.LocalName, reader.NamespaceURI));
+        bool validRoot = root.Name == XName.Get("schematron-output", svrl);
+        int retained = 0;
+        reader.Read();
+        while (!reader.EOF)
+        {
+            if (validRoot && retained < limit && reader.NodeType == XmlNodeType.Element &&
+                reader.NamespaceURI == svrl && reader.LocalName is "failed-assert" or "successful-report")
+            {
+                // Keep the whole finding, including marked-up svrl:text and nested reports.
+                root.Add(XNode.ReadFrom(reader));
+                retained++;
+            }
+            else reader.Read();
+        }
+        return new XDocument(root);
     }
 }

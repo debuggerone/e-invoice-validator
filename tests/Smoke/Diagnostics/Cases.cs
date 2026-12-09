@@ -61,7 +61,7 @@ internal static class Cases {
   var sharedOutcomes=new bool[64];
   Parallel.For(0,sharedOutcomes.Length,i=>{
    var valid=i%2==0;
-   var actual=parallelValidator.Validate(Encoding.UTF8.GetBytes(valid?"<invoice>1</invoice>":"<invoice>bad</invoice>"),sharedSchemas,["first"]);
+   var actual=parallelValidator.Validate(System.Text.Encoding.UTF8.GetBytes(valid?"<invoice>1</invoice>":"<invoice>bad</invoice>"),sharedSchemas,["first"]);
    sharedOutcomes[i]=valid ? actual.IsValid && actual.Complete : !actual.IsValid && !actual.Complete;
   });
   check(sharedOutcomes.All(x=>x),"Parallel validation supports a shared schema set");
@@ -71,7 +71,7 @@ internal static class Cases {
   check(!noisy.Complete && !noisy.IsValid && noisy.Issues.Count==1001 && noisy.Issues.Last().Message=="Diagnostic limit exceeded","Excessive rule diagnostics fail closed");
   var repeatedSchemas=new XmlSchemaSet { XmlResolver=null };
   using(var reader=XmlReader.Create(new StringReader("""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="invoice"><xs:complexType><xs:sequence><xs:element name="item" type="xs:int" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element></xs:schema>"""))) repeatedSchemas.Add(null,reader);
-  var repeated=Encoding.UTF8.GetBytes("<invoice>"+string.Concat(Enumerable.Repeat("<item>bad</item>",1001))+"</invoice>");
+  var repeated=System.Text.Encoding.UTF8.GetBytes("<invoice>"+string.Concat(Enumerable.Repeat("<item>bad</item>",1001))+"</invoice>");
   var repeatedResult=parallelValidator.Validate(repeated,repeatedSchemas,["first"]);
   check(!repeatedResult.Complete && repeatedResult.Issues.Last().Message=="Diagnostic limit exceeded","Excessive XSD diagnostics fail closed");
   var temp=Path.Combine("var","tests","saxon-security-"+Guid.NewGuid().ToString("N"));
@@ -90,13 +90,38 @@ internal static class Cases {
    File.WriteAllText(allowed,"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output><xsl:if test="doc('codes.xml')/codes/code != 'ok'"><svrl:failed-assert id="CODE"/></xsl:if></svrl:schematron-output></xsl:template></xsl:stylesheet>""");
    string Hash(string path)=>Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(path))).ToLowerInvariant();
    var assets=new Dictionary<string,string> { [new Uri(allowed).AbsoluteUri]=Hash(allowed), [new Uri(codes).AbsoluteUri]=Hash(codes) };
+   var streamingSheet=Path.GetFullPath(Path.Combine(temp,"diagnostics.xsl"));
+   File.WriteAllText(streamingSheet,"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output><svrl:fired-rule context="invoice"/><svrl:failed-assert id="FIRST" flag="warning"><svrl:text>One <b>two</b></svrl:text></svrl:failed-assert><svrl:successful-report id="NEXT" role="info">Three</svrl:successful-report></svrl:schematron-output></xsl:template></xsl:stylesheet>""");
+   var streamingEngine=new SaxonSchematron();
+   var rawReport=streamingEngine.Evaluate(xml,streamingSheet);
+   var allIssues=new Validator(new Stub(_=>rawReport)).Validate(xml,schemas,[streamingSheet]);
+   var streamed=new Validator(streamingEngine).Validate(xml,schemas,[streamingSheet]);
+   check(rawReport.Descendants(XName.Get("fired-rule","http://purl.oclc.org/dsdl/svrl")).Any() &&
+         streamed.Complete && streamed.Issues.Count==2 && streamed.Issues.SequenceEqual(allIssues.Issues),
+         "Streaming SVRL diagnostics preserve adjacent findings, mixed text, severity and order");
    var verifiedEngine=new SaxonSchematron();
+   verifiedEngine.Prewarm(allowed,assets);
    var good=verifiedEngine.Evaluate(xml,allowed,assets);
    check(!good.Descendants(XName.Get("failed-assert","http://purl.oclc.org/dsdl/svrl")).Any(),"Verified stylesheet dependency resolves");
+   var parallelReports=new bool[32];
+   Parallel.For(0,parallelReports.Length,i=> {
+    var parallelReport=verifiedEngine.Evaluate(System.Text.Encoding.UTF8.GetBytes("<invoice>"+i+"</invoice>"),allowed,assets);
+    parallelReports[i]=parallelReport.Root?.Name==XName.Get("schematron-output","http://purl.oclc.org/dsdl/svrl") && !parallelReport.Descendants(XName.Get("failed-assert","http://purl.oclc.org/dsdl/svrl")).Any();
+   });
+   check(parallelReports.All(x=>x),"Concurrent cached stylesheet executions isolate state");
+   SaxonSchematron.InvalidateCache();
+   check(verifiedEngine.Evaluate(xml,allowed,assets).Root?.Name==XName.Get("schematron-output","http://purl.oclc.org/dsdl/svrl"),"Invalidated stylesheet recompiles");
+   var batchEngine=SaxonSchematron.ForVerifiedBatch();
+   batchEngine.Prewarm(allowed,assets);
    File.WriteAllText(codes,"<codes><code>modified</code></codes>");
+   check(!batchEngine.Evaluate(xml,allowed,assets).Descendants(XName.Get("failed-assert","http://purl.oclc.org/dsdl/svrl")).Any(),"Verified batch retains its immutable dependency snapshot");
    bool rejected=false;
    try { verifiedEngine.Evaluate(xml,allowed,assets); } catch(Exception e) when(e is not OutOfMemoryException) { rejected=true; }
    check(rejected,"Modified stylesheet dependency is rejected");
+   SaxonSchematron.InvalidateCache();
+   rejected=false;
+   try { batchEngine.Evaluate(xml,allowed,assets); } catch(Exception e) when(e is not OutOfMemoryException) { rejected=true; }
+   check(rejected,"Batch invalidation forces dependency verification");
    var include=Path.GetFullPath(Path.Combine(temp,"included.xsl"));
    File.WriteAllText(include,"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template name="check"/></xsl:stylesheet>""");
    var includeMain=Path.GetFullPath(Path.Combine(temp,"include-main.xsl"));
