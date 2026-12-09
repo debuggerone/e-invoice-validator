@@ -1,0 +1,63 @@
+{
+  "standard": "EN16931",
+  "syntax": "UBL CreditNote",
+  "status": "unverified",
+  "provenance": "Synthetic exploratory CreditNote mutations of draft UBL Invoice; not official XML",
+  "warning": "Structural candidates only. Baseline is not confirmed valid; expected rule IDs/severity and schema compliance require CI.",
+  "cases": [
+    {
+      "path": "baseline.xml",
+      "expectedValid": true,
+      "expectedRule": null,
+      "verified": false
+    },
+    {
+      "path": "missing-creditnote-id.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "verified": false
+    },
+    {
+      "path": "missing-issue-date.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "verified": false
+    },
+    {
+      "path": "invalid-creditnote-type.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "verified": false
+    },
+    {
+      "path": "missing-currency.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "verified": false
+    },
+    {
+      "path": "invalid-currency.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "verified": false
+    },
+    {
+      "path": "missing-supplier.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "verified": false
+    },
+    {
+      "path": "missing-customer.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "verified": false
+    },
+    {
+      "path": "missing-creditnote-line.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "verified": false
+    }
+  ]
+}
