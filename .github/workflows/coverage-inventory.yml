@@ -23,9 +23,17 @@ jobs:
         run: python tools/coverage/inventory_rules.py --root . --output coverage-inventory.json
       - name: Build issue-by-issue provisional summary
         run: python tools/coverage/summarize_profiles.py --inventory coverage-inventory.json --output coverage-by-issue.json
+      - name: Checkout Issue 21 fixture PR
+        uses: actions/checkout@v4
+        with:
+          ref: refs/pull/62/head
+          path: issue21-pr62
+      - name: Audit Issue 21 manifest and XML well-formedness
+        run: python tools/coverage/audit_issue21.py --root issue21-pr62 --output issue21-audit.json
       - uses: actions/upload-artifact@v4
         with:
           name: coverage-inventory
           path: |
             coverage-inventory.json
             coverage-by-issue.json
+            issue21-audit.json
