@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 LOCK = ROOT / "resources" / "rule-packages.lock.json"
-CACHE = ROOT / "resources" / "downloads"
+CACHE = ROOT / "var" / "ci" / "downloads"
 
 def main():
     packages = json.loads(LOCK.read_text(encoding="utf-8"))["packages"]

@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="../Peppol.Core/Peppol.Core.csproj" />
+    <ProjectReference Include="../Peppol.Discovery/Peppol.Discovery.csproj" />
+    <ProjectReference Include="../EInvoice.Validation/EInvoice.Validation.csproj" />
     <PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.13" />
   </ItemGroup>
 </Project>

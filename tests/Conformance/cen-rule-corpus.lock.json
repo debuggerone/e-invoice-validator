@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "release": "validation-1.3.17",
+  "commit": "d0dea7300c2ad60d50af4a4f31e122fdbf7c0ed3",
+  "url": "https://codeload.github.com/ConnectingEurope/eInvoicing-EN16931/zip/d0dea7300c2ad60d50af4a4f31e122fdbf7c0ed3",
+  "size": 4134951,
+  "sha256": "8959abf8e6b09aa026c41e1a800569babb3c46b02b533e7beb48d0efe84721d3",
+  "license": "EUPL-1.2",
+  "suites": {
+    "test/Invoice-unit-UBL": {"syntax": "ubl", "root": "Invoice", "files": 206, "cases": 915},
+    "test/CreditNote-unit-UBL": {"syntax": "ubl", "root": "CreditNote", "files": 71, "cases": 216},
+    "test/cii": {"syntax": "cii", "root": "CrossIndustryInvoice", "files": 2, "cases": 9}
+  }
+}

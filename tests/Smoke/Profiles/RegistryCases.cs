@@ -62,6 +62,13 @@ internal static class RegistryCases {
   var infoRegistry=new ProfileRuleRegistry([first with { SeverityOverrides=new Dictionary<string,string>{{"TEST-LEVEL","information"}} }]);
   check(infoRegistry.Validate(Xml(),"v1",levelValidator).IsValid,"Registry information is non-blocking");
   check(Throws(()=>new ProfileRuleRegistry([first with { SeverityOverrides=new Dictionary<string,string>{{"TEST-LEVEL","unknown"}} }])), "Registry rejects unknown severity override");
-  return 22;
+  var independent=first with { Identity=identity with { ProcessId=null }, IgnoreProcessId=true, Stylesheets=new[]{"generic"} };
+  var combined=new ProfileRuleRegistry([first,independent]);
+  engine.Calls.Clear();
+  check(combined.Validate(Xml(),"v1",validator).IsValid && engine.Calls.SequenceEqual(["first"]),"Exact process registration takes precedence");
+  engine.Calls.Clear();
+  check(combined.Validate(Xml(process:"urn:other"),"v1",validator).IsValid && engine.Calls.SequenceEqual(["generic"]),"Explicitly process-independent UBL registration applies");
+  check(Throws(()=>new ProfileRuleRegistry([first with { IgnoreProcessId=true }])),"Process-independent registration requires null process");
+  return 25;
  }
 }

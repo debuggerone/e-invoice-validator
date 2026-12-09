@@ -1,0 +1,113 @@
+name: Sign and release
+on:
+  workflow_dispatch:
+    inputs:
+      validation_run_id: { description: 'Successful complete validation-batch run ID', required: true, type: string }
+      version: { description: 'Exact validated package version and tag without v', required: true, type: string }
+      timestamp_url: { description: 'Trusted HTTPS RFC 3161 timestamp service', required: true, type: string }
+      publish: { description: 'Publish signed packages to NuGet', required: true, default: false, type: boolean }
+      deploy:
+        description: 'Deploy the validated API image to the configured production runner'
+        required: true
+        default: false
+        type: boolean
+permissions:
+  contents: read
+  actions: read
+  issues: read
+jobs:
+  release:
+    environment: release
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
+      RELEASE_RUN: ${{ inputs.validation_run_id }}
+      RELEASE_VERSION: ${{ inputs.version }}
+      TIMESTAMP_URL: ${{ inputs.timestamp_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Require matching complete validation and licensing review
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_RUN" =~ ^[0-9]+$ ]]
+          [[ "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]]
+          [[ "$GITHUB_REF" == "refs/tags/v$RELEASE_VERSION" ]]
+          [[ "$TIMESTAMP_URL" == https://* ]]
+          workflow_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/validation-batch.yml" --jq .id)
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RELEASE_RUN" | jq -e \
+            --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" --argjson workflow "$workflow_id" \
+            '.status == "completed" and .conclusion == "success" and .event == "workflow_dispatch" and .head_sha == $sha and .workflow_id == $workflow and .head_repository.full_name == $repo' >/dev/null
+          gh issue view 96 --json state | jq -e '.state == "CLOSED"' >/dev/null
+      - name: Retrieve and verify exact CI artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/var/ci/release-input"
+          gh run download "$RELEASE_RUN" --name nuget-packages --dir "$GITHUB_WORKSPACE/var/ci/release-input"
+          cd "$GITHUB_WORKSPACE/var/ci/release-input"
+          sha256sum --check SHA256SUMS
+          cd "$GITHUB_WORKSPACE"
+          python3 scripts/verify-release-artifacts.py var/ci/release-input "$RELEASE_VERSION"
+          python3 scripts/check-package-contents.py var/ci/release-input
+      - name: Sign validated packages
+        shell: bash
+        env:
+          SIGNING_PFX_BASE64: ${{ secrets.NUGET_SIGNING_PFX_BASE64 }}
+          SIGNING_PASSWORD: ${{ secrets.NUGET_SIGNING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [[ -n "$SIGNING_PFX_BASE64" && -n "$SIGNING_PASSWORD" ]]
+          umask 077
+          mkdir -p "$GITHUB_WORKSPACE/var/ci/release-secrets" "$GITHUB_WORKSPACE/var/ci/release-output"
+          trap 'rm -f "$GITHUB_WORKSPACE/var/ci/release-secrets/signing.pfx"' EXIT
+          printf '%s' "$SIGNING_PFX_BASE64" | base64 --decode > "$GITHUB_WORKSPACE/var/ci/release-secrets/signing.pfx"
+          dotnet nuget sign "$GITHUB_WORKSPACE"/var/ci/release-input/*.nupkg --certificate-path "$GITHUB_WORKSPACE/var/ci/release-secrets/signing.pfx" --certificate-password "$SIGNING_PASSWORD" --timestamper "$TIMESTAMP_URL" --output "$GITHUB_WORKSPACE/var/ci/release-output"
+          for package in "$GITHUB_WORKSPACE"/var/ci/release-output/*.nupkg; do dotnet nuget verify "$package" --all; done
+          cp "$GITHUB_WORKSPACE"/var/ci/release-input/*.snupkg "$GITHUB_WORKSPACE/var/ci/release-output/"
+          cp "$GITHUB_WORKSPACE/var/ci/release-input/dependency-license-inventory.json" "$GITHUB_WORKSPACE/var/ci/release-input/validation-worker-linux-x64.tar.gz" "$GITHUB_WORKSPACE/var/ci/release-output/"
+          (cd "$GITHUB_WORKSPACE/var/ci/release-output" && sha256sum * > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-release-packages
+          path: ${{ github.workspace }}/var/ci/release-output/*
+          if-no-files-found: error
+      - name: Publish to NuGet
+        if: ${{ inputs.publish }}
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          set -euo pipefail
+          [[ -n "$NUGET_API_KEY" ]]
+          for package in "$GITHUB_WORKSPACE"/var/ci/release-output/*.nupkg; do
+            dotnet nuget push "$package" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
+          done
+  deploy:
+    needs: release
+    if: ${{ inputs.deploy }}
+    environment: production
+    concurrency:
+      group: einvoice-api-production
+      cancel-in-progress: false
+    runs-on: [self-hosted, linux, x64, einvoice-deploy]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.validation_run_id }}
+          name: api-container
+          path: ${{ github.workspace }}/var/ci/deploy/${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Deploy exact image and check service health
+        env:
+          EINVOICE_API_KEY: ${{ secrets.EINVOICE_API_KEY }}
+          EINVOICE_RULE_PACKAGE_PATH: ${{ vars.EINVOICE_RULE_PACKAGE_PATH }}
+          EINVOICE_RULE_VERSION: ${{ vars.EINVOICE_RULE_VERSION }}
+        run: bash scripts/deploy-api.sh "var/ci/deploy/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA"

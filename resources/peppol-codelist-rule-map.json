@@ -1,0 +1,126 @@
+{
+  "scope": "Peppol BIS Billing 3.0.22, pinned CEN UBL Schematron; mappings do not constitute rule coverage",
+  "ruleSource": {
+    "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/38d693d71d28d813781323a6ca97324edcc4d239/rules/sch/CEN-EN16931-UBL.sch",
+    "gitBlobSha1": "58de2a5dd398b192dac1ec54d0caf3bd3b1423dc"
+  },
+  "codelistLock": "resources/validation-rules/resources/validation-rules/peppol/3.0.22/codelists.lock.json",
+  "mappings": [
+    {
+      "list": "structure/codelist/ISO4217_2015.xml",
+      "rules": [
+        "BR-CL-03",
+        "BR-CL-04",
+        "BR-CL-05"
+      ]
+    },
+    {
+      "list": "structure/codelist/ISO3166-1_Alpha2.xml",
+      "rules": [
+        "BR-CL-14",
+        "BR-CL-15"
+      ]
+    },
+    {
+      "list": "structure/codelist/UNCL4461.xml",
+      "rules": [
+        "BR-CL-16"
+      ]
+    },
+    {
+      "list": "structure/codelist/UNCL5305.xml",
+      "rules": [
+        "BR-CL-17",
+        "BR-CL-18"
+      ]
+    },
+    {
+      "list": "structure/codelist/UNECERec20-11e.xml",
+      "rules": [
+        "BR-CL-23"
+      ]
+    },
+    {
+      "list": "structure/codelist/UNCL1001-cn.xml",
+      "rules": [
+        "BR-CL-01"
+      ]
+    },
+    {
+      "list": "structure/codelist/UNCL1001-inv.xml",
+      "rules": [
+        "BR-CL-01"
+      ]
+    },
+    {
+      "list": "structure/codelist/UNCL2005.xml",
+      "rules": [
+        "BR-CL-06"
+      ]
+    },
+    {
+      "list": "structure/codelist/UNCL1153.xml",
+      "rules": [
+        "BR-CL-07"
+      ]
+    },
+    {
+      "list": "structure/codelist/icd.xml",
+      "rules": [
+        "BR-CL-10",
+        "BR-CL-11",
+        "BR-CL-21",
+        "BR-CL-26"
+      ]
+    },
+    {
+      "list": "structure/codelist/UNCL7143.xml",
+      "rules": [
+        "BR-CL-13"
+      ]
+    },
+    {
+      "list": "structure/codelist/UNCL5189.xml",
+      "rules": [
+        "BR-CL-19"
+      ]
+    },
+    {
+      "list": "structure/codelist/UNCL7161.xml",
+      "rules": [
+        "BR-CL-20"
+      ]
+    },
+    {
+      "list": "structure/codelist/VATEX.xml",
+      "rules": [
+        "BR-CL-22"
+      ]
+    },
+    {
+      "list": "structure/codelist/MimeCode.xml",
+      "rules": [
+        "BR-CL-24"
+      ]
+    },
+    {
+      "list": "structure/codelist/eas.xml",
+      "rules": [
+        "BR-CL-25"
+      ]
+    },
+    {
+      "list": "structure/codelist/UNCL4451-BR-CL-08-derived.txt",
+      "rules": [
+        "BR-CL-08"
+      ],
+      "derivation": "Embedded acceptance subset from the pinned BR-CL-08 Schematron expression; generated locally, not a complete UNCL4451 release."
+    }
+  ],
+  "limitations": [
+    "Only explicitly mapped rules are listed; this file is not a complete codelist applicability inventory.",
+    "Code-list identifiers and Schematron lists can differ; exact set and version comparisons remain to be verified.",
+    "An upstream source may contain additional codes or derived subsets; do not infer acceptance from the XML list alone.",
+    "UNCL4451 is represented by the embedded BR-CL-08 subset, generated locally from pinned Schematron; complete UN/CEFACT list and redistribution rights remain separate."
+  ]
+}

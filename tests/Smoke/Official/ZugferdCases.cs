@@ -1,6 +1,7 @@
 using EInvoice.Validation;
 using System.Xml;
 using System.Xml.Linq;
+using System.Text.Json;
 
 namespace SmokeCases.Official;
 internal static class ZugferdCases
@@ -28,6 +29,49 @@ internal static class ZugferdCases
    else Console.WriteLine("PASS "+relative);
   }
   Console.WriteLine($"Official ZUGFeRD XML fixtures: {tested-failed}/{tested} passed");
-  if(tested!=57 || failed!=0) throw new InvalidDataException("Official ZUGFeRD conformance run incomplete or failed");
+  // Replay every committed profile corpus against its exact registered package.
+  // These are candidate expectations; only exact rule-ID matches can support
+  // future rule-level evidence, and schema failures are reported separately.
+  int candidateFailures=0;
+  var results=new List<object>();
+  var corpusRoot=Path.GetFullPath("tests/Conformance/generated");
+  var profileIds=new Dictionary<string,string> {
+   ["zugferd-minimum"]="urn:factur-x.eu:1p0:minimum",
+   ["zugferd-basic-wl"]="urn:factur-x.eu:1p0:basicwl",
+   ["zugferd-basic"]="urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic",
+   ["zugferd-comfort"]="urn:cen.eu:en16931:2017",
+   ["zugferd-extended"]="urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended"
+  };
+  foreach(var folder in new[]{"zugferd-minimum","zugferd-basic-wl","zugferd-basic","zugferd-comfort","zugferd-extended"})
+  {
+   var root=Path.Combine(corpusRoot,folder);
+   using var manifest=JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"manifest.json")));
+   var data=manifest.RootElement;
+   if(data.GetProperty("version").GetString()!="2.5.2") throw new InvalidDataException("Unexpected candidate corpus version: "+folder);
+   var cases=data.GetProperty("cases");
+   if(cases.GetArrayLength()==0) throw new InvalidDataException("Empty candidate corpus: "+folder);
+   foreach(var item in cases.EnumerateArray())
+   {
+    var file=item.GetProperty("path").GetString() ?? throw new InvalidDataException("Missing fixture path");
+    if(Path.GetFileName(file)!=file || !file.EndsWith(".xml",StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Invalid fixture path");
+    var expected=item.GetProperty("expectedValid").GetBoolean();
+    var expectedRule=item.TryGetProperty("expectedRule",out var rule) && rule.ValueKind==JsonValueKind.String ? rule.GetString() : null;
+    var expectedSeverity=item.TryGetProperty("expectedSeverity",out var severity) && severity.ValueKind==JsonValueKind.String ? severity.GetString() : null;
+    var bytes=File.ReadAllBytes(Path.Combine(root,file));
+    var hash=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)).ToLowerInvariant();
+    if(item.GetProperty("xmlSha256").GetString()!=hash) throw new InvalidDataException("Candidate fixture hash mismatch: "+folder+"/"+file);
+    var detected=ProfileDetection.Detect(bytes);
+    var actual=registry.Validate(bytes,"2.5.2",validator);
+    var infrastructureFailed=actual.Issues.Any(i=>i.Stage is "profile" or "configuration" or "xml" or "validation" || i.Stage=="schematron" && i.Rule is null && i.Severity=="error");
+    var matched=!infrastructureFailed && detected.Identity?.Syntax==InvoiceSyntax.CrossIndustryInvoice && detected.Identity.SpecificationId==profileIds[folder] && actual.IsValid==expected && (expectedRule is null || actual.Complete && actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule && (expectedSeverity is null || i.Severity==expectedSeverity)));
+    if(!matched) candidateFailures++;
+    results.Add(new { profile=data.GetProperty("profile").GetString(), fixture=file, sha256=hash, expectedValid=expected, expectedRule, expectedSeverity, actualValid=actual.IsValid, actualComplete=actual.Complete, matched, issues=actual.Issues });
+    Console.WriteLine($"{(matched ? "PASS" : "FAIL")} candidate {folder}/{file}: valid={actual.IsValid} complete={actual.Complete}");
+    foreach(var issue in actual.Issues) Console.WriteLine($"  {issue.Stage}: {issue.Severity}: {issue.Rule} {issue.Message}");
+   }
+  }
+  var reportPath=Environment.GetEnvironmentVariable("ZUGFERD_CANDIDATE_REPORT");
+  if(!string.IsNullOrWhiteSpace(reportPath)) File.WriteAllText(reportPath,JsonSerializer.Serialize(results,new JsonSerializerOptions{WriteIndented=true}));
+  if(tested!=57 || failed!=0 || candidateFailures!=0) throw new InvalidDataException($"ZUGFeRD conformance incomplete or failed: official={failed}/{tested}, candidate mismatches={candidateFailures}");
  }
 }

@@ -2,8 +2,9 @@ using System.Xml.Schema;
 
 namespace EInvoice.Validation;
 
-/// <summary>A trusted, explicitly versioned rule bundle. Versions are selected by the caller, never by invoice data.</summary>
-public sealed record ProfileRuleBundle(ProfileIdentity Identity, string Version, XmlSchemaSet Schemas, IReadOnlyList<string> Stylesheets, bool IgnoreProcessId = false, IReadOnlyDictionary<string,string>? SeverityOverrides = null);
+/// <summary>A trusted, explicitly versioned rule bundle. Versions are selected by the caller, never by invoice data. Process-independent matching is an explicit opt-in.</summary>
+[method: System.Text.Json.Serialization.JsonConstructor]
+public sealed partial record ProfileRuleBundle(ProfileIdentity Identity, string Version, XmlSchemaSet Schemas, IReadOnlyList<string> Stylesheets, bool IgnoreProcessId = false, IReadOnlyDictionary<string,string>? SeverityOverrides = null, IReadOnlyList<IReadOnlyDictionary<string,string>>? StylesheetAssets = null);
 
 public sealed class ProfileRuleRegistry
 {
@@ -21,11 +22,14 @@ public sealed class ProfileRuleRegistry
    if(string.IsNullOrWhiteSpace(bundle.Version) || string.IsNullOrWhiteSpace(bundle.Identity.SpecificationId)
       || bundle.Schemas.Count==0 || bundle.Stylesheets.Count==0 || bundle.Stylesheets.Any(string.IsNullOrWhiteSpace))
     throw new ArgumentException("Incomplete profile rule registration",nameof(registrations));
-   if(bundle.IgnoreProcessId && (bundle.Identity.Syntax!=InvoiceSyntax.CrossIndustryInvoice || bundle.Identity.ProcessId is not null))
-    throw new ArgumentException("Process-independent registration requires CII and a null process ID");
+   if(bundle.IgnoreProcessId && bundle.Identity.ProcessId is not null)
+    throw new ArgumentException("Process-independent registration requires a null process ID");
    if(bundle.SeverityOverrides is not null && bundle.SeverityOverrides.Any(p=>string.IsNullOrWhiteSpace(p.Key) || p.Value is not ("error" or "fatal" or "warning" or "information")))
     throw new ArgumentException("Invalid severity overrides",nameof(registrations));
-   if(!bundles.TryAdd((bundle.Identity,bundle.Version),bundle with { Stylesheets=Array.AsReadOnly(bundle.Stylesheets.ToArray()), SeverityOverrides=bundle.SeverityOverrides is null ? null : new System.Collections.ObjectModel.ReadOnlyDictionary<string,string>(bundle.SeverityOverrides.ToDictionary(p=>p.Key,p=>p.Value,StringComparer.Ordinal)) }))
+   if(bundle.StylesheetAssets is not null && bundle.StylesheetAssets.Count!=bundle.Stylesheets.Count)
+    throw new ArgumentException("Stylesheet asset registration mismatch",nameof(registrations));
+   var copiedAssets=bundle.StylesheetAssets?.Select(a=>(IReadOnlyDictionary<string,string>)new System.Collections.ObjectModel.ReadOnlyDictionary<string,string>(a.ToDictionary(p=>p.Key,p=>p.Value,StringComparer.Ordinal))).ToArray();
+   if(!bundles.TryAdd((bundle.Identity,bundle.Version),bundle with { Stylesheets=Array.AsReadOnly(bundle.Stylesheets.ToArray()), SeverityOverrides=bundle.SeverityOverrides is null ? null : new System.Collections.ObjectModel.ReadOnlyDictionary<string,string>(bundle.SeverityOverrides.ToDictionary(p=>p.Key,p=>p.Value,StringComparer.Ordinal)), StylesheetAssets=copiedAssets is null ? null : Array.AsReadOnly(copiedAssets) }))
     throw new ArgumentException("Duplicate profile rule registration",nameof(registrations));
   }
  }
@@ -41,6 +45,6 @@ public sealed class ProfileRuleRegistry
   if(!bundles.TryGetValue((detected.Identity,version),out var bundle) &&
      !(detected.Identity.ProcessId is not null && bundles.TryGetValue((detected.Identity with { ProcessId=null },version),out bundle) && bundle.IgnoreProcessId))
    return new([new("profile","error","No registered rule bundle for exact syntax, profile, process and version")],false);
-  return validator.Validate(xml,bundle!.Schemas,bundle.Stylesheets,bundle.SeverityOverrides);
+  return validator.Validate(xml,bundle!.Schemas,bundle.Stylesheets,bundle.SeverityOverrides,bundle.StylesheetAssets);
  }
 }

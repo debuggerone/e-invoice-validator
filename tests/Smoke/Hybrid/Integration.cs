@@ -1,0 +1,32 @@
+using EInvoice.SDK.Hybrid;
+using EInvoice.SDK.Invoices;
+using EInvoice.Validation;
+
+namespace SmokeCases.Hybrid;
+
+internal static class Integration
+{
+    // These are integration checks for external PDF engines and packaging. Official invoice
+    // rule validation is a separate suite and is not simulated or claimed here.
+    public static void Run(string qpdf, string veraPdf, string templatePath, string invoicePath, string privateRoot, string profile, bool generateTemplate = false)
+    {
+        var source = File.ReadAllBytes(templatePath);
+        var template = generateTemplate ? PdfA3TemplateGenerator.Create(source, profile) : source;
+        var invoice = File.ReadAllBytes(invoicePath);
+        var invoiceModel = InvoiceXml.Read(invoice);
+        if (!invoiceModel.Succeeded || invoiceModel.Document?.Syntax != InvoiceSyntax.CrossIndustryInvoice)
+            throw new InvalidDataException("Integration XML is not readable CII.");
+        var limits = new HybridPdfLimits();
+        var qpdfWork = Path.Combine(privateRoot, "qpdf");
+        var veraWork = Path.Combine(privateRoot, "verapdf");
+        var embedding = new QpdfHybridWriter(qpdf, qpdfWork);
+        var output = embedding.Embed(template, invoice, profile, limits);
+        var reader = new HybridInvoiceReader(new QpdfHybridBackend(qpdf, qpdfWork), new VeraPdfValidator(veraPdf, veraWork));
+        var extracted = reader.Read(output);
+        if (!extracted.Succeeded || extracted.Xml is null || !invoice.AsSpan().SequenceEqual(extracted.Xml))
+            throw new InvalidDataException("Hybrid writer/reader or PDF/A validation failed: " + string.Join("; ", extracted.Issues.Select(i => i.Message)));
+        if (extracted.Metadata?.ConformanceLevel != profile)
+            throw new InvalidDataException("Hybrid profile metadata did not round-trip.");
+        Console.WriteLine("qpdf embedding, association, XMP, XML identity and independent veraPDF check passed.");
+    }
+}

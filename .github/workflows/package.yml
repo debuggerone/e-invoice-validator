@@ -1,0 +1,88 @@
+name: Package
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Package version (for example 0.1.0-rc.1)'
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+permissions:
+  contents: read
+env:
+  NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Validate version
+        env:
+          PACKAGE_VERSION: ${{ inputs.version }}
+        run: |
+          if [[ ! "$PACKAGE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]]; then
+            echo 'Invalid package version' >&2
+            exit 1
+          fi
+      - name: Build and verify
+        env:
+          PACKAGE_VERSION: ${{ inputs.version }}
+        run: |
+          dotnet build EInvoice.slnx -c Release /p:Version="$PACKAGE_VERSION"
+          dotnet run --project tests/Smoke -c Release --no-build
+          dotnet test tests/Peppol.Client.Tests/Peppol.Client.Tests.csproj -c Release /p:Version="$PACKAGE_VERSION"
+          dotnet build examples/ValidateInvoice/ValidateInvoice.csproj -c Release /p:Version="$PACKAGE_VERSION"
+      - name: Check out the public API baseline
+        uses: actions/checkout@v4
+        with:
+          ref: ed43668dd12d2dd371b52e6b27eba490420f4e30
+          path: var/ci/compat-source
+          persist-credentials: false
+      - name: Build baseline packages for binary compatibility
+        run: |
+          baseline_dir="$GITHUB_WORKSPACE/var/ci/compat-packages"
+          mkdir -p "$baseline_dir"
+          for id in EInvoice.Validation Peppol.Core Peppol.Discovery Peppol.Client EInvoice.SDK; do
+            dotnet pack "var/ci/compat-source/src/$id/$id.csproj" -c Release -o "$baseline_dir" /p:Version=0.0.0-compat
+          done
+      - name: Create packages
+        env:
+          PACKAGE_VERSION: ${{ inputs.version }}
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/var/ci/packages"
+          for project in src/EInvoice.Validation src/Peppol.Core src/Peppol.Discovery src/Peppol.Client src/EInvoice.SDK; do
+            baseline="$GITHUB_WORKSPACE/var/ci/compat-packages/$(basename "$project").0.0.0-compat.nupkg"
+            test -f "$baseline"
+            dotnet pack "$project" -c Release --no-build /p:EnablePackageValidation=true /p:PackageValidationBaselinePath="$baseline" /p:ApiCompatEnableRuleCannotChangeParameterName=true -o "$GITHUB_WORKSPACE/var/ci/packages" /p:Version="$PACKAGE_VERSION" /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
+          done
+          dotnet publish src/EInvoice.Validation.Worker/EInvoice.Validation.Worker.csproj -c Release -o "$GITHUB_WORKSPACE/var/ci/validation-worker" /p:Version="$PACKAGE_VERSION"
+          tar --sort=name --mtime="@$(git log -1 --format=%ct)" --owner=0 --group=0 --numeric-owner -C "$GITHUB_WORKSPACE/var/ci/validation-worker" -czf "$GITHUB_WORKSPACE/var/ci/packages/validation-worker-linux-x64.tar.gz" .
+          python3 scripts/check-package-contents.py "$GITHUB_WORKSPACE/var/ci/packages"
+          python3 scripts/inventory-nuget-licenses.py > "$GITHUB_WORKSPACE/var/ci/packages/dependency-license-inventory.json"
+          (cd "$GITHUB_WORKSPACE/var/ci/packages" && sha256sum * > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nuget-packages
+          path: ${{ github.workspace }}/var/ci/packages/*
+          if-no-files-found: error
+      - name: Build deployment image from pinned base images
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/var/ci/container"
+          mkdir -p "$out"
+          image="einvoice-api:git-$GITHUB_SHA"
+          docker build --platform linux/amd64 --label "org.opencontainers.image.revision=$GITHUB_SHA" --iidfile "$out/image.id" --tag "$image" .
+          docker image save "$image" | gzip -n > "$out/api-image.tar.gz"
+          (cd "$out" && sha256sum api-image.tar.gz image.id > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: api-container
+          path: ${{ github.workspace }}/var/ci/container/*
+          if-no-files-found: error

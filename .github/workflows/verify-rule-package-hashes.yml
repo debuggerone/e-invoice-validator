@@ -1,6 +1,8 @@
 name: Verify official rule package hashes
 
-on: workflow_dispatch # Automatic CI paused until implementation is complete
+on:
+  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -14,28 +16,28 @@ jobs:
       - name: Fetch and verify pinned upstream bytes
         run: python3 scripts/fetch-rule-packages.py
       - name: Inventory verified archive members
-        run: python3 scripts/inventory-rule-archives.py --output rule-asset-inventory.json
+        run: python3 scripts/inventory-rule-archives.py --output var/ci/rule-asset-inventory.json
       - name: Inventory declared Schematron IDs
-        run: python3 scripts/inventory-schematron-ids.py --output schematron-rule-ids.json
+        run: python3 scripts/inventory-schematron-ids.py --output var/ci/schematron-rule-ids.json
       - name: Publish verified hashes and sizes
         run: |
-          python3 - <<'PY' > rule-package-verification.txt
+          python3 - <<'PY' > var/ci/rule-package-verification.txt
           import hashlib, json, pathlib
           lock=json.loads(pathlib.Path('resources/rule-packages.lock.json').read_text())
           for p in lock['packages']:
-              data=pathlib.Path('resources/downloads',p['name']).read_bytes()
+              data=pathlib.Path('var/ci/downloads',p['name']).read_bytes()
               actual=hashlib.sha256(data).hexdigest()
               assert len(data)==p['size'] and actual==p['sha256'], p['name']
               print(f"PASS {p['name']} size={len(data)} sha256={actual}")
           PY
-          cat rule-package-verification.txt
+          cat var/ci/rule-package-verification.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: rule-package-hash-report
           path: |
-            rule-package-verification.txt
-            rule-asset-inventory.json
-            schematron-rule-ids.json
+            var/ci/rule-package-verification.txt
+            var/ci/rule-asset-inventory.json
+            var/ci/schematron-rule-ids.json
           if-no-files-found: warn
           retention-days: 30

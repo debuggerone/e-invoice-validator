@@ -73,13 +73,16 @@ public static class PortableRulePackage
    var internalDtd=ResolveSchemaOptions(steps[0].TrustedInternalDtdSchemas);
    if(internalDtd.Any(p=>!preloaded.Contains(p,StringComparer.Ordinal)))
     throw new InvalidDataException("Internal DTD schemas must be explicitly preloaded");
-   var schemas=VerifiedSchemaLoader.Load(root,verified,Resolve(steps[0].Artifact),preloaded,internalDtd);
+   var schemas=VerifiedSchemaLoader.Load(root,verified,Resolve(steps[0].Artifact),preloaded,internalDtd,(steps[0].Dependencies ?? []).Select(Resolve).ToArray());
    var sheets=steps.Skip(1).Select(s=>Path.Combine(root,Resolve(s.Artifact))).ToArray();
+   var stylesheetAssets=steps.Skip(1).Select(step => (IReadOnlyDictionary<string,string>)
+    new[] { step.Artifact }.Concat(step.Dependencies ?? []).Distinct(StringComparer.Ordinal)
+     .ToDictionary(key=>new Uri(Path.Combine(root,Resolve(key))).AbsoluteUri,key=>manifest.Artifacts[key].Sha256,StringComparer.Ordinal)).ToArray();
    foreach(var identity in profile.DocumentIdentifiers)
    {
     if(string.IsNullOrWhiteSpace(identity)) throw new InvalidDataException("Missing document identifier");
     foreach(var process in processes?.Cast<string?>() ?? new string?[]{null})
-     bundles.Add(new(new(syntax,identity,process),manifest.Version,schemas,sheets,IgnoreProcessId: manifest.Standard=="zugferd", SeverityOverrides: profile.SeverityOverrides));
+     bundles.Add(new(new(syntax,identity,process),manifest.Version,schemas,sheets,IgnoreProcessId: (manifest.Standard is "zugferd" or "xrechnung" or "en16931") && processes is null, SeverityOverrides: profile.SeverityOverrides, StylesheetAssets:stylesheetAssets));
    }
   }
   return new ProfileRuleRegistry(bundles);

@@ -84,7 +84,7 @@ internal static class Cases {
    Console.WriteLine("Official Schematron emitted failed assertions for "+name);
   }
   // The fixture files are downloaded from a pinned upstream release and verified before execution.
-  var fixtureRoot=Path.GetFullPath("tests/Conformance/downloads");
+  var fixtureRoot=Path.GetFullPath("var/ci/cen-fixtures");
   var fixtureLock=System.Text.Json.JsonDocument.Parse(File.ReadAllText("tests/Conformance/cen-fixtures.lock.json"));
   foreach(var fixture in fixtureLock.RootElement.GetProperty("fixtures").EnumerateArray()) {
    var name=Path.GetFileName(fixture.GetProperty("path").GetString())!;
@@ -103,7 +103,9 @@ internal static class Cases {
     if(string.IsNullOrWhiteSpace(evidencePath)) return;
     var source=Path.Combine(extracted,sheet);
     var sha=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(source))).ToLowerInvariant();
-    var row=System.Text.Json.JsonSerializer.Serialize(new { standard="EN16931", version="1.3.17", syntax, fixture=name, source=Path.GetFileName(source), sha256=sha, rule_id=rule, test, outcome="expected-negative-confirmed" });
+    // This path executes the stylesheet directly; it does not establish that
+    // the witness passes XSD or the complete native validation pipeline.
+    var row=System.Text.Json.JsonSerializer.Serialize(new { standard="EN16931", version="1.3.17", profile=syntax, syntax, fixture=name, source=$"xslt/{Path.GetFileName(source)}", sha256=sha, rule_id=rule, test, outcome="schematron-negative-confirmed" });
     File.AppendAllText(evidencePath,row+Environment.NewLine);
    }
 

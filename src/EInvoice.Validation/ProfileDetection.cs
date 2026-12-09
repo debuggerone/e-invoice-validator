@@ -18,8 +18,21 @@ public static class ProfileDetection
  {
   ArgumentNullException.ThrowIfNull(xml);
   static ProfileDetectionResult Fail(string message) => new(null,new Issue("profile","error",message));
+  // Detection precedes Validator.Validate, so enforce the same byte limit here.
+  if(xml.Length > 40_000_000) return new(null,new Issue("xml","error","XML input exceeds byte limit"));
   try
   {
+   // Detection builds a tree before the validation pipeline runs. Check depth
+   // before allocating that tree, using the same DTD and character limits.
+   using(var scanStream=new MemoryStream(xml,false))
+   using(var scan=XmlReader.Create(scanStream,new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit, XmlResolver=null, MaxCharactersInDocument=20_000_000 })) {
+    int nodes=0;
+    while(scan.Read()) {
+     if(scan.Depth > 128) return new(null,new Issue("xml","error","XML nesting exceeds depth limit"));
+     nodes+=1+scan.AttributeCount;
+     if(nodes > 500_000) return new(null,new Issue("xml","error","XML node count exceeds limit"));
+    }
+   }
    using var stream=new MemoryStream(xml,false);
    using var reader=XmlReader.Create(stream,new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit, XmlResolver=null, MaxCharactersInDocument=20_000_000 });
    var root=XDocument.Load(reader).Root;

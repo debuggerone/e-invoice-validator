@@ -1,0 +1,23 @@
+{
+  "release": "validation-1.3.17",
+  "standard": "EN 16931 UBL",
+  "rule": "BR-CL-08",
+  "license": "EUPL-1.2",
+  "files": [
+    {
+      "name": "EN16931-UBL-validation-preprocessed.sch",
+      "url": "https://raw.githubusercontent.com/ConnectingEurope/eInvoicing-EN16931/validation-1.3.17/ubl/schematron/preprocessed/EN16931-UBL-validation-preprocessed.sch",
+      "size": 310906,
+      "gitBlobSha1": "59f7e38423231a322d49617284f333f978cde3bc",
+      "sha256": "64b93f26acadd19de9792cec9e085628271c6fe3870ecacbf4e7271272f2ef08"
+    },
+    {
+      "name": "LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/ConnectingEurope/eInvoicing-EN16931/validation-1.3.17/LICENSE.txt",
+      "size": 13871,
+      "gitBlobSha1": "6881212dba6e221b1b061d2e55da5ca4f40e4e19",
+      "sha256": "fc22ec1dcd8bee4636a395fb332e2308cde870fb3fdc71a2e260b919877cdef5"
+    }
+  ],
+  "note": "The EUPL-1.2 source contains BR-CL-08's embedded acceptance subset; it is not a full independently versioned UN/CEFACT UNCL4451 list. Compare it with the pinned Peppol subset before treating the sets as identical."
+}

@@ -15,20 +15,32 @@ public record Result(IReadOnlyList<Issue> Issues, bool Complete) {
  public bool IsValid => Complete && !Issues.Any(x => x.Severity is not ("warning" or "information"));
 }
 public interface ISchematron { XDocument Evaluate(byte[] xml, string trustedStylesheet); }
+public interface IVerifiedSchematron : ISchematron { XDocument Evaluate(byte[] xml, string trustedStylesheet, IReadOnlyDictionary<string,string> verifiedAssets); }
 public sealed class Validator(ISchematron schematron) {
+ // Bound diagnostic accumulation as well as input size: a small invalid document can
+ // otherwise produce an exceptionally large number of schema or rule messages.
+ private const int MaxDiagnostics = 1000;
+ private sealed class DiagnosticLimitException : Exception { }
  public Result Validate(byte[] xml, XmlSchemaSet schemas, IReadOnlyList<string> stylesheets) => Validate(xml,schemas,stylesheets,null);
- public Result Validate(byte[] xml, XmlSchemaSet schemas, IReadOnlyList<string> stylesheets, IReadOnlyDictionary<string,string>? severityOverrides) {
+ public Result Validate(byte[] xml, XmlSchemaSet schemas, IReadOnlyList<string> stylesheets, IReadOnlyDictionary<string,string>? severityOverrides) =>
+  Validate(xml,schemas,stylesheets,severityOverrides,null);
+ public Result Validate(byte[] xml, XmlSchemaSet schemas, IReadOnlyList<string> stylesheets, IReadOnlyDictionary<string,string>? severityOverrides, IReadOnlyList<IReadOnlyDictionary<string,string>>? stylesheetAssets = null) {
   if(severityOverrides is not null && severityOverrides.Any(p=>string.IsNullOrWhiteSpace(p.Key) || p.Value is not ("error" or "fatal" or "warning" or "information")))
    throw new ArgumentException("Invalid trusted severity override",nameof(severityOverrides));
   ArgumentNullException.ThrowIfNull(xml);
   var issues = new List<Issue>();
   if (xml.Length > 40_000_000) return new([new("xml","error","XML input exceeds byte limit")],false);
   if (schemas.Count == 0 || stylesheets.Count == 0) return new([new("configuration","error","Missing rule bundle")],false);
-  try { schemas.Compile(); }
+  if(stylesheetAssets is not null && stylesheetAssets.Count!=stylesheets.Count) return new([new("configuration","error","Stylesheet asset registration mismatch")],false);
+  // XmlSchemaSet.Compile mutates the set. Registries reuse a set across requests.
+  try { lock (schemas) { if (!schemas.IsCompiled) schemas.Compile(); } }
   catch(XmlSchemaException e) { return new([new Issue("configuration","error","Schema compilation failed") { Line=e.LineNumber, Column=e.LinePosition }],false); }
   var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 20_000_000, ValidationType = ValidationType.Schema, Schemas = schemas };
   settings.ValidationFlags |= XmlSchemaValidationFlags.ReportValidationWarnings;
-  settings.ValidationEventHandler += (_, e) => issues.Add(new Issue("xsd", e.Severity == XmlSeverityType.Error ? "error" : "warning", e.Message) { Line=e.Exception?.LineNumber, Column=e.Exception?.LinePosition });
+  settings.ValidationEventHandler += (_, e) => {
+   if (issues.Count >= MaxDiagnostics) throw new DiagnosticLimitException();
+   issues.Add(new Issue("xsd", e.Severity == XmlSeverityType.Error ? "error" : "warning", e.Message) { Line=e.Exception?.LineNumber, Column=e.Exception?.LinePosition });
+  };
   // Some platform XSD parsers accept offsets beyond the XML Schema limit.
   // Check only schema-typed temporal values, never arbitrary invoice strings.
   var elementText = new Stack<StringBuilder>();
@@ -39,11 +51,15 @@ public sealed class Validator(ISchematron schematron) {
    if (!match.Success) return;
    int hours = int.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
    int minutes = int.Parse(match.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture);
-   if (hours > 14 || minutes > 59 || (hours == 14 && minutes != 0))
+   if (hours > 14 || minutes > 59 || (hours == 14 && minutes != 0)) {
+    if (issues.Count >= MaxDiagnostics) throw new DiagnosticLimitException();
     issues.Add(new("xsd","error","Timezone offset exceeds XML Schema limits"));
+   }
   }
-  try { using var stream = new MemoryStream(xml); using var reader = XmlReader.Create(stream,settings); while(reader.Read()) {
+  try { using var stream = new MemoryStream(xml); using var reader = XmlReader.Create(stream,settings); int nodes=0; while(reader.Read()) {
    if (reader.Depth > 128) { issues.Add(new("xml","error","XML nesting exceeds depth limit")); return new(issues,false); }
+   nodes+=1+reader.AttributeCount;
+   if (nodes > 500_000) { issues.Add(new("xml","error","XML node count exceeds limit")); return new(issues,false); }
    if (reader.NodeType == XmlNodeType.Element && reader.Depth == 0 && !schemas.GlobalElements.Contains(new XmlQualifiedName(reader.LocalName, reader.NamespaceURI))) {
     issues.Add(new("xsd","error","Root element is not declared in the selected schema bundle"));
    }
@@ -62,17 +78,24 @@ public sealed class Validator(ISchematron schematron) {
    }
   } }
   catch(XmlException e) { issues.Add(new Issue("xml","error",e.Message) { Line=e.LineNumber, Column=e.LinePosition }); }
+  catch(DiagnosticLimitException) { issues.Add(new("validation","error","Diagnostic limit exceeded")); return new(issues,false); }
   if(issues.Any(x=>x.Severity=="error")) return new(issues,false);
   XNamespace svrl = "http://purl.oclc.org/dsdl/svrl";
   for(int index=0; index<stylesheets.Count; index++) {
    XDocument report;
-   try { report = schematron.Evaluate(xml,stylesheets[index]); }
+   try {
+    if(stylesheetAssets is not null) {
+     if(schematron is not IVerifiedSchematron verified) throw new InvalidOperationException("Verified stylesheet execution required");
+     report=verified.Evaluate(xml,stylesheets[index],stylesheetAssets[index]);
+    } else report = schematron.Evaluate(xml,stylesheets[index]);
+   }
    catch(Exception e) when (e is not (OutOfMemoryException or OperationCanceledException or StackOverflowException)) {
     issues.Add(new Issue("schematron","error","Rule execution failed (" + e.GetType().Name + ")") { StylesheetIndex=index });
     return new(issues,false);
    }
    if(report.Root?.Name != svrl+"schematron-output") { issues.Add(new Issue("schematron","error","Invalid SVRL output") { StylesheetIndex=index }); return new(issues,false); }
    foreach(var item in report.Descendants().Where(x=>x.Name==svrl+"failed-assert" || x.Name==svrl+"successful-report")) {
+    if (issues.Count >= MaxDiagnostics) { issues.Add(new("validation","error","Diagnostic limit exceeded")); return new(issues,false); }
     var flag = ((string?)item.Attribute("flag") ?? (string?)item.Attribute("role") ?? "").ToLowerInvariant();
     var rule=(string?)item.Attribute("id");
     var severity=flag switch { "warning" or "warn"=>"warning", "information" or "info"=>"information", _=>"error" };

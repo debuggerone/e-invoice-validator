@@ -1,0 +1,90 @@
+name: Validation batch
+on:
+  workflow_dispatch:
+    inputs:
+      zugferd_archive_url:
+        description: Optional HTTPS URL for the authorized ZUGFeRD 2.5.2 archive
+        required: false
+        type: string
+      package_version:
+        description: Optional intended package version; defaults to a run-specific CI prerelease
+        required: false
+        type: string
+      pdf_config:
+        description: Optional PDF dependency override; defaults to pinned public tools and generated template
+        required: false
+        default: '{}'
+        type: string
+permissions:
+  contents: read
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+  packages:
+    uses: ./.github/workflows/package.yml
+    with:
+      version: ${{ inputs.package_version != '' && inputs.package_version || format('0.0.0-ci.{0}', github.run_number) }}
+  rule_hashes:
+    uses: ./.github/workflows/verify-rule-package-hashes.yml
+  official_assets:
+    uses: ./.github/workflows/rule-assets.yml
+    secrets: inherit
+  alternative_references:
+    uses: ./.github/workflows/alternative-reference-validators.yml
+  zugferd:
+    uses: ./.github/workflows/zugferd-conformance.yml
+    with:
+      archive_url: ${{ inputs.zugferd_archive_url }}
+    secrets: inherit
+  hybrid_pdf:
+    uses: ./.github/workflows/hybrid-pdf-integration.yml
+    with:
+      bundle_url: ${{ fromJSON(inputs.pdf_config || '{}').bundle_url }}
+      bundle_sha256: ${{ fromJSON(inputs.pdf_config || '{}').bundle_sha256 }}
+      bundle_version: ${{ fromJSON(inputs.pdf_config || '{}').bundle_version }}
+      qpdf_version: ${{ fromJSON(inputs.pdf_config || '{}').qpdf_version }}
+      verapdf_version: ${{ fromJSON(inputs.pdf_config || '{}').verapdf_version }}
+      java_version: ${{ fromJSON(inputs.pdf_config || '{}').java_version }}
+      template_url: ${{ fromJSON(inputs.pdf_config || '{}').template_url }}
+      template_sha256: ${{ fromJSON(inputs.pdf_config || '{}').template_sha256 }}
+      template_is_hybrid: ${{ fromJSON(inputs.pdf_config || '{}').template_is_hybrid || false }}
+  summary:
+    if: ${{ always() }}
+    needs: [build, packages, rule_hashes, official_assets, alternative_references, zugferd, hybrid_pdf]
+    runs-on: ubuntu-latest
+    env:
+      BUILD: ${{ needs.build.result }}
+      PACKAGES: ${{ needs.packages.result }}
+      HASHES: ${{ needs.rule_hashes.result }}
+      OFFICIAL: ${{ needs.official_assets.result }}
+      ALTERNATIVES: ${{ needs.alternative_references.result }}
+      ZUGFERD: ${{ needs.zugferd.result }}
+      HYBRID_PDF: ${{ needs.hybrid_pdf.result }}
+    steps:
+      - name: Summarize all validation jobs
+        run: |
+          {
+            echo '## Validation batch'
+            echo '| Job | Result |'
+            echo '| --- | --- |'
+            echo "| Build and smoke | $BUILD |"
+            echo "| Package build | $PACKAGES |"
+            echo "| Rule package hashes | $HASHES |"
+            echo "| Official assets and reference comparison | $OFFICIAL |"
+            echo "| Alternative reference adapters | $ALTERNATIVES |"
+            echo "| ZUGFeRD official archive | $ZUGFERD |"
+            if [ "$HYBRID_PDF" = skipped ]; then
+              echo '| Hybrid PDF integration | outstanding: verified bundle and template inputs required |'
+            else
+              echo "| Hybrid PDF integration | $HYBRID_PDF |"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$BUILD" != success ] || [ "$PACKAGES" != success ] || [ "$HASHES" != success ] || [ "$OFFICIAL" != success ] || [ "$ALTERNATIVES" != success ]; then
+            exit 1
+          fi
+          if [ "$ZUGFERD" != success ]; then
+            exit 1
+          fi
+          if [ "$HYBRID_PDF" != success ]; then
+            exit 1
+          fi

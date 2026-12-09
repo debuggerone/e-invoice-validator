@@ -3,21 +3,25 @@
 import hashlib
 import json
 import pathlib
+import urllib.parse
 import urllib.request
 import sys
 
-COMMIT = "38d693d71d28d813781323a6ca97324edcc4d239"
-FILES = [["CEN-EN16931-UBL.sch","58de2a5dd398b192dac1ec54d0caf3bd3b1423dc",309768],["PEPPOL-EN16931-UBL.sch","378399b4008b0520d2097832d5abb876d3b5b53b",94286]]
+LOCK = json.loads((pathlib.Path(__file__).resolve().parents[1] / "resources/validation-rules/resources/validation-rules/peppol/3.0.22/source-lock.json").read_text(encoding="utf-8"))
+COMMIT = LOCK["commit"]
+FILES = [(pathlib.PurePosixPath(item["path"]).name,item["gitBlobSha1"],item["size"],item["sha256"]) for item in LOCK["files"]]
 BASE = "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/" + COMMIT + "/rules/sch/"
 
 def main():
     root = pathlib.Path(sys.argv[1])
     root.mkdir(parents=True, exist_ok=True)
     inventory = {}
-    for name, expected, size in FILES:
+    for name, expected, size, expected_sha256 in FILES:
         with urllib.request.urlopen(BASE + name, timeout=60) as response:
+            if urllib.parse.urlsplit(response.geturl()).scheme != "https":
+                raise ValueError("Rule source redirected outside HTTPS")
             data = response.read(size + 1)
-        if len(data) != size or hashlib.sha1(f"blob {size}\\0".replace("\\0", "\x00").encode() + data).hexdigest() != expected:
+        if len(data) != size or hashlib.sha256(data).hexdigest() != expected_sha256 or hashlib.sha1(f"blob {size}\\0".replace("\\0", "\x00").encode() + data).hexdigest() != expected:
             raise ValueError("Upstream source mismatch: " + name)
         (root / name).write_bytes(data)
         inventory[name] = hashlib.sha256(data).hexdigest()

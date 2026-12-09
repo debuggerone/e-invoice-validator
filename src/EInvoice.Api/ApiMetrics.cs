@@ -1,0 +1,46 @@
+using System.Text;
+
+internal sealed class ApiMetrics
+{
+    private static readonly string[] Operations = ["inspect", "validate", "convert"];
+    private static readonly string[] StatusClasses = ["2xx", "3xx", "4xx", "5xx", "other"];
+    private readonly long[] counts = new long[Operations.Length * StatusClasses.Length];
+    private readonly long[] validationCounts = new long[3];
+
+    public void Record(int operation, int status)
+    {
+        var bucket = status switch
+        {
+            >= 200 and < 300 => 0,
+            >= 300 and < 400 => 1,
+            >= 400 and < 500 => 2,
+            >= 500 and < 600 => 3,
+            _ => 4
+        };
+        Interlocked.Increment(ref counts[operation * StatusClasses.Length + bucket]);
+    }
+
+    public void RecordValidation(bool complete, bool valid) =>
+        Interlocked.Increment(ref validationCounts[!complete ? 2 : valid ? 0 : 1]);
+
+    public string Render()
+    {
+        var output = new StringBuilder("# HELP einvoice_api_requests_total Invoice API requests by operation and status class.\n# TYPE einvoice_api_requests_total counter\n");
+        for (var operation = 0; operation < Operations.Length; operation++)
+        {
+            for (var status = 0; status < StatusClasses.Length; status++)
+            {
+                var value = Interlocked.Read(ref counts[operation * StatusClasses.Length + status]);
+                output.Append("einvoice_api_requests_total{operation=\"").Append(Operations[operation])
+                    .Append("\",status_class=\"").Append(StatusClasses[status]).Append("\"} ")
+                    .Append(value.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append('\n');
+            }
+        }
+        output.Append("# HELP einvoice_validation_results_total Completed and incomplete validation results.\n# TYPE einvoice_validation_results_total counter\n");
+        string[] outcomes = ["valid", "invalid", "incomplete"];
+        for (var index = 0; index < outcomes.Length; index++)
+            output.Append("einvoice_validation_results_total{outcome=\"").Append(outcomes[index]).Append("\"} ")
+                .Append(Interlocked.Read(ref validationCounts[index]).ToString(System.Globalization.CultureInfo.InvariantCulture)).Append('\n');
+        return output.ToString();
+    }
+}

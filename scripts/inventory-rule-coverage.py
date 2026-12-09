@@ -81,11 +81,13 @@ def main():
         for line in args.evidence.read_text(encoding="utf-8").splitlines():
             event = json.loads(line)
             if event["outcome"] == "expected-negative-confirmed":
-                evidence.add((event["standard"], event["version"], event["syntax"], event["source"], event["sha256"], event["rule_id"]))
-        known = {(r[0], r[1], r[3], Path(r[4]).name, r[5], r[6]) for r in rows}
+                # Coverage belongs to one profile and one asset path, not every
+                # profile sharing its syntax or a same-named stylesheet.
+                evidence.add((event["standard"], event["version"], event["profile"], event["syntax"], event["source"], event["sha256"], event["rule_id"]))
+        known = {(r[0], r[1], r[2], r[3], r[4], r[5], r[6]) for r in rows}
         if evidence - known:
             raise ValueError("Evidence does not match current rule inventory")
-        rows = [r[:-1] + ("targeted-negative-confirmed",) if (r[0], r[1], r[3], Path(r[4]).name, r[5], r[6]) in evidence else r for r in rows]
+        rows = [r[:-1] + ("targeted-negative-confirmed",) if (r[0], r[1], r[2], r[3], r[4], r[5], r[6]) in evidence else r for r in rows]
     if not rows:
         raise ValueError("No rule assets selected")
     args.output.parent.mkdir(parents=True,exist_ok=True)

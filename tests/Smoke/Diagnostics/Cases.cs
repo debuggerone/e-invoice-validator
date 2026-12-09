@@ -55,6 +55,59 @@ internal static class Cases {
                      : !actual.IsValid && !actual.Complete && actual.Issues.Any(x=>x.Stage=="xsd");
   });
   check(outcomes.All(x=>x),"Parallel validation isolates per-document diagnostics");
-  return 17;
+  // A registry shares its compiled schemas across requests, unlike the test above.
+  var sharedSchemas=new XmlSchemaSet { XmlResolver=null };
+  using(var reader=XmlReader.Create(new StringReader("""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="invoice" type="xs:decimal"/></xs:schema>"""))) sharedSchemas.Add(null,reader);
+  var sharedOutcomes=new bool[64];
+  Parallel.For(0,sharedOutcomes.Length,i=>{
+   var valid=i%2==0;
+   var actual=parallelValidator.Validate(Encoding.UTF8.GetBytes(valid?"<invoice>1</invoice>":"<invoice>bad</invoice>"),sharedSchemas,["first"]);
+   sharedOutcomes[i]=valid ? actual.IsValid && actual.Complete : !actual.IsValid && !actual.Complete;
+  });
+  check(sharedOutcomes.All(x=>x),"Parallel validation supports a shared schema set");
+  var noisyReport=new XDocument(new XElement(XName.Get("schematron-output","http://purl.oclc.org/dsdl/svrl"),
+   Enumerable.Range(0,1001).Select(_=>new XElement(XName.Get("failed-assert","http://purl.oclc.org/dsdl/svrl")))));
+  var noisy=new Validator(new Stub(_=>noisyReport)).Validate(xml,schemas,["first"]);
+  check(!noisy.Complete && !noisy.IsValid && noisy.Issues.Count==1001 && noisy.Issues.Last().Message=="Diagnostic limit exceeded","Excessive rule diagnostics fail closed");
+  var repeatedSchemas=new XmlSchemaSet { XmlResolver=null };
+  using(var reader=XmlReader.Create(new StringReader("""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="invoice"><xs:complexType><xs:sequence><xs:element name="item" type="xs:int" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element></xs:schema>"""))) repeatedSchemas.Add(null,reader);
+  var repeated=Encoding.UTF8.GetBytes("<invoice>"+string.Concat(Enumerable.Repeat("<item>bad</item>",1001))+"</invoice>");
+  var repeatedResult=parallelValidator.Validate(repeated,repeatedSchemas,["first"]);
+  check(!repeatedResult.Complete && repeatedResult.Issues.Last().Message=="Diagnostic limit exceeded","Excessive XSD diagnostics fail closed");
+  var temp=Path.Combine("var","tests","saxon-security-"+Guid.NewGuid().ToString("N"));
+  Directory.CreateDirectory(temp);
+  try {
+   var secret=Path.GetFullPath(Path.Combine(temp,"secret.txt"));
+   File.WriteAllText(secret,"private-marker");
+   var sheet=Path.Combine(temp,"external.xsl");
+   var uri=System.Security.SecurityElement.Escape(new Uri(secret).AbsoluteUri);
+   File.WriteAllText(sheet,$"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output><svrl:failed-assert><svrl:text><xsl:value-of select="unparsed-text('{uri}')"/></svrl:text></svrl:failed-assert></svrl:schematron-output></xsl:template></xsl:stylesheet>""");
+   var blocked=new Validator(new SaxonSchematron()).Validate(xml,schemas,[sheet]);
+   check(!blocked.Complete && !blocked.IsValid && blocked.Issues.All(i=>!i.Message.Contains("private-marker")),"Stylesheet cannot read external file");
+   var codes=Path.GetFullPath(Path.Combine(temp,"codes.xml"));
+   File.WriteAllText(codes,"<codes><code>ok</code></codes>");
+   var allowed=Path.GetFullPath(Path.Combine(temp,"allowed.xsl"));
+   File.WriteAllText(allowed,"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output><xsl:if test="doc('codes.xml')/codes/code != 'ok'"><svrl:failed-assert id="CODE"/></xsl:if></svrl:schematron-output></xsl:template></xsl:stylesheet>""");
+   string Hash(string path)=>Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(path))).ToLowerInvariant();
+   var assets=new Dictionary<string,string> { [new Uri(allowed).AbsoluteUri]=Hash(allowed), [new Uri(codes).AbsoluteUri]=Hash(codes) };
+   var verifiedEngine=new SaxonSchematron();
+   var good=verifiedEngine.Evaluate(xml,allowed,assets);
+   check(!good.Descendants(XName.Get("failed-assert","http://purl.oclc.org/dsdl/svrl")).Any(),"Verified stylesheet dependency resolves");
+   File.WriteAllText(codes,"<codes><code>modified</code></codes>");
+   bool rejected=false;
+   try { verifiedEngine.Evaluate(xml,allowed,assets); } catch(Exception e) when(e is not OutOfMemoryException) { rejected=true; }
+   check(rejected,"Modified stylesheet dependency is rejected");
+   var include=Path.GetFullPath(Path.Combine(temp,"included.xsl"));
+   File.WriteAllText(include,"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template name="check"/></xsl:stylesheet>""");
+   var includeMain=Path.GetFullPath(Path.Combine(temp,"include-main.xsl"));
+   File.WriteAllText(includeMain,"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:include href="included.xsl"/><xsl:template match="/"><svrl:schematron-output><xsl:call-template name="check"/></svrl:schematron-output></xsl:template></xsl:stylesheet>""");
+   var includedAssets=new Dictionary<string,string> { [new Uri(includeMain).AbsoluteUri]=Hash(includeMain), [new Uri(include).AbsoluteUri]=Hash(include) };
+   check(verifiedEngine.Evaluate(xml,includeMain,includedAssets).Root?.Name==XName.Get("schematron-output","http://purl.oclc.org/dsdl/svrl"),"Verified stylesheet include resolves");
+   includedAssets.Remove(new Uri(include).AbsoluteUri);
+   rejected=false;
+   try { verifiedEngine.Evaluate(xml,includeMain,includedAssets); } catch(Exception e) when(e is not OutOfMemoryException) { rejected=true; }
+   check(rejected,"Undeclared stylesheet include is rejected");
+  } finally { Directory.Delete(temp,true); }
+  return 25;
  }
 }

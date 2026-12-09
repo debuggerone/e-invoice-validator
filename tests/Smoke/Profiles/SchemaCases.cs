@@ -15,6 +15,12 @@ internal static class SchemaCases {
   bool Reject(RuleAssetManifest m,string entry) { try { VerifiedSchemaLoader.Load(root,m,entry); return false; } catch(Exception e) when(e is XmlException or XmlSchemaException or InvalidDataException or IOException) { return true; } }
   var schema=VerifiedSchemaLoader.Load(root,Manifest("main.xsd","child.xsd"),"main.xsd");
   check(schema.IsCompiled&&schema.GlobalElements.Contains(new XmlQualifiedName("invoice")),"Verified schema includes");
+  bool undeclaredRejected=false;
+  try { VerifiedSchemaLoader.Load(root,Manifest("main.xsd","child.xsd"),"main.xsd",declaredDependencies:[]); }
+  catch(Exception e) when(e is XmlException or XmlSchemaException or InvalidDataException or IOException) { undeclaredRejected=true; }
+  check(undeclaredRejected,"Verified schema rejects undeclared dependency even if present in package");
+  var scoped=VerifiedSchemaLoader.Load(root,Manifest("main.xsd","child.xsd"),"main.xsd",declaredDependencies:["child.xsd"]);
+  check(scoped.IsCompiled,"Verified schema accepts explicitly declared dependency");
   check(Reject(Manifest("main.xsd"),"main.xsd"),"Verified schema rejects unlisted include");
   check(Reject(Manifest("main.xsd","child.xsd"),"absent.xsd"),"Verified schema rejects unknown entry");
   File.WriteAllText(Path.Combine(root,"main.xsd"),Main("https://example.org/child.xsd"));
@@ -56,6 +62,6 @@ internal static class SchemaCases {
   try { VerifiedSchemaLoader.Load(root,Manifest("signature.xsd","importing.xsd","external.txt"),"importing.xsd",["signature.xsd"],["signature.xsd"]); }
   catch(Exception e) when(e is XmlException or XmlSchemaException) { externalRejected=true; }
   check(externalRejected,"Verified schema external entity not expanded");
-  return 13;
+  return 15;
  }
 }

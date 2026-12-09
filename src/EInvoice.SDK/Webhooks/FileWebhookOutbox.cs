@@ -1,0 +1,99 @@
+using System.Net;
+using System.Text.Json;
+
+namespace EInvoice.SDK.Webhooks;
+
+public sealed record WebhookDelivery(Guid Id, HttpStatusCode? Status, string? Error);
+
+/// <summary>Single-instance durable queue; receivers must deduplicate event IDs.</summary>
+public sealed class FileWebhookOutbox
+{
+    private readonly string directory;
+    private readonly SemaphoreSlim gate = new(1, 1);
+    private readonly SemaphoreSlim dispatchGate = new(1, 1);
+    private const int MaxEventBytes = 64 * 1024;
+
+    public FileWebhookOutbox(string directory)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(directory);
+        this.directory = Path.GetFullPath(directory);
+        Directory.CreateDirectory(this.directory);
+    }
+
+    public async Task EnqueueAsync(WebhookEvent notification, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(notification);
+        if (notification.Id == Guid.Empty || string.IsNullOrWhiteSpace(notification.Type) || string.IsNullOrWhiteSpace(notification.ResourceId))
+            throw new ArgumentException("Event ID, type and resource ID are required.", nameof(notification));
+        var payload = JsonSerializer.SerializeToUtf8Bytes(notification);
+        if (payload.Length > MaxEventBytes) throw new ArgumentException("Event exceeds the size limit.", nameof(notification));
+        var target = EventPath(notification.Id);
+        await gate.WaitAsync(cancellationToken);
+        try
+        {
+            if (File.Exists(target))
+            {
+                if (new FileInfo(target).Length > MaxEventBytes) throw new InvalidDataException("Stored event exceeds the size limit.");
+                var existing = await File.ReadAllBytesAsync(target, cancellationToken);
+                if (!existing.AsSpan().SequenceEqual(payload)) throw new InvalidOperationException("Event ID already exists with different content.");
+                return;
+            }
+            var temporary = Path.Combine(directory, "." + Guid.NewGuid().ToString("N") + ".tmp");
+            try
+            {
+                await using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.Asynchronous | FileOptions.WriteThrough))
+                {
+                    await stream.WriteAsync(payload, cancellationToken);
+                    await stream.FlushAsync(cancellationToken);
+                    stream.Flush(flushToDisk: true);
+                }
+                File.Move(temporary, target);
+            }
+            finally { if (File.Exists(temporary)) File.Delete(temporary); }
+        }
+        finally { gate.Release(); }
+    }
+
+    public async Task<IReadOnlyList<WebhookDelivery>> DispatchAsync(IWebhookSender sender, int limit, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(sender);
+        if (limit is <= 0 or > 1000) throw new ArgumentOutOfRangeException(nameof(limit));
+        await dispatchGate.WaitAsync(cancellationToken);
+        try
+        {
+            var results = new List<WebhookDelivery>();
+            foreach (var path in Directory.EnumerateFiles(directory, "*.json").OrderBy(x => x, StringComparer.Ordinal).Take(limit))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (new FileInfo(path).Length > MaxEventBytes) throw new InvalidDataException("Stored event exceeds the size limit.");
+                var payload = await File.ReadAllBytesAsync(path, cancellationToken);
+                var notification = JsonSerializer.Deserialize<WebhookEvent>(payload) ?? throw new InvalidDataException("Empty event record.");
+                if (notification.Id == Guid.Empty || string.IsNullOrWhiteSpace(notification.Type) || string.IsNullOrWhiteSpace(notification.ResourceId) || !string.Equals(path, EventPath(notification.Id), StringComparison.Ordinal))
+                    throw new InvalidDataException("Event filename does not match its ID.");
+                try
+                {
+                    var status = await sender.SendAsync(notification, cancellationToken);
+                    if ((int)status is >= 200 and < 300)
+                    {
+                        await gate.WaitAsync(cancellationToken);
+                        try { File.Delete(path); }
+                        finally { gate.Release(); }
+                    }
+                    results.Add(new(notification.Id, status, null));
+                }
+                catch (HttpRequestException)
+                {
+                    results.Add(new(notification.Id, null, "Delivery failed; the event remains queued."));
+                }
+                catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+                {
+                    results.Add(new(notification.Id, null, "Delivery timed out; the event remains queued."));
+                }
+            }
+            return results;
+        }
+        finally { dispatchGate.Release(); }
+    }
+
+    private string EventPath(Guid id) => Path.Combine(directory, id.ToString("N") + ".json");
+}

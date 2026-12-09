@@ -25,7 +25,7 @@ MAX_XML = 20_000_000
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--lock", type=Path, default=ROOT / "resources/rule-packages.lock.json")
-    parser.add_argument("--cache", type=Path, default=ROOT / "resources/downloads")
+    parser.add_argument("--cache", type=Path, default=ROOT / "var/ci/downloads")
     parser.add_argument("--output", type=Path, default=Path("schematron-rule-ids.json"))
     args = parser.parse_args()
     assets = inventory(args.lock, args.cache)

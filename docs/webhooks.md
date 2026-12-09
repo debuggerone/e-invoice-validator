@@ -1,0 +1,11 @@
+# Outbound webhook primitive
+
+`WebhookSender` sends an event to a single operator-configured HTTPS URL. Generate a distinct random signing key of at least 32 bytes for each receiver, store it as a secret and pass it to the constructor. The payload is JSON containing the event ID, type, occurrence time and resource identifier; it does not contain invoice contents. The sender returns the HTTP status; it does not queue or retry events. The application must persist events, decide which responses are successful, retry safely and retain the same event ID on retry.
+
+The `X-EInvoice-Timestamp` header is Unix seconds and `X-EInvoice-Signature` is `v1=` followed by the lowercase hexadecimal HMAC-SHA256 of the UTF-8 timestamp, a period, and the exact request-body bytes. Receivers should verify the signature in constant time before processing, enforce a suitable timestamp window and deduplicate by event ID. A retry gets a new signature timestamp. Redirects and cookies are disabled and the request has a bounded timeout.
+
+Configure endpoints through a trusted operator, never directly from untrusted input. Restrict outbound access with network policy: HTTPS alone does not prevent an endpoint from resolving to an internal address. This primitive does not provide tenant administration, key rotation, event persistence, delivery scheduling, a delivery history or a complete webhook API.
+
+.NET receivers can use `WebhookSignature.Verify` with the raw request body, current time and an explicit tolerance. Verification does not perform event-ID deduplication; persist the ID before applying side effects.
+
+`FileWebhookOutbox` offers a single-instance local queue: enqueue before delivery, call `DispatchAsync` on a schedule, and retain non-2xx or failed deliveries for retry. A crash or lost response after delivery can cause the same event to be sent again, so receiver-side deduplication is mandatory. The outbox is not transactionally coupled to invoice operations, is not encrypted, has no multi-process locking or built-in retention/backoff policy, and does not guarantee directory metadata survives a power failure. Restrict its directory and manage scheduling, capacity, backup and alerting externally. It does not expose a webhook administration API.

@@ -65,13 +65,24 @@ internal static class PortableCases
    profiles["ubl"]!.AsObject().Remove("processIdentifiers");
    Save();
    check(Reject(),"Portable "+syntax+" rejects missing manifest process");
-   ublChecks+=4;
+   manifest["standard"]="xrechnung";
+   manifest["version"]="2026-08-31";
+   Save();
+   var xrRegistry=PortableRulePackage.Load(root);
+   check(xrRegistry.Validate(Ubl("urn:alternative:process"),"2026-08-31",validator).IsValid,"XRechnung "+syntax+" selection allows alternative process for rule evaluation");
+   check(xrRegistry.Validate(Ubl(null),"2026-08-31",validator).IsValid,"XRechnung "+syntax+" selection defers missing process to rules");
+   manifest["standard"]="en16931";
+   manifest["version"]="1.3.17";
+   Save();
+   var enRegistry=PortableRulePackage.Load(root);
+   check(enRegistry.Validate(Ubl("urn:alternative:process"),"1.3.17",validator).IsValid,"EN16931 "+syntax+" selection allows alternative process for rule evaluation");
+   ublChecks+=7;
   }
   return 11+ublChecks;
  }
  private sealed class TemporaryPackage:IDisposable
  {
-  public string Root {get;}=Directory.CreateTempSubdirectory("portable-rules-").FullName;
+  public string Root {get;}=Directory.CreateDirectory(Path.Combine("var","tests","portable-rules-"+Guid.NewGuid().ToString("N"))).FullName;
   public void Dispose()=>Directory.Delete(Root,true);
  }
 }

@@ -1,0 +1,15 @@
+# API compatibility and versions
+
+Use explicit package versions and rule-package versions. Package versions follow SemVer; before 1.0, releases may change the API and consumers should review release notes and pin the version they have integrated. A stable 1.0 release requires a reviewed public API baseline, compatibility checks and documented migration guidance. For 1.0 and later, breaking changes require a major version; compatible additions use a minor version, and compatible fixes use a patch version. Security fixes may change behavior where accepting previously unsafe input would be incorrect; describe such changes in release notes.
+
+`EInvoiceSdk` is the documented .NET entry point: construct it with an explicitly configured profile registry or `FromRulePackage`, then use `Read`, `Write`, `Convert`, `CheckArithmetic` and `Validate`. Result diagnostics and incomplete validation are part of the contract; callers must not treat incomplete validation as valid. The invoice model is partial and conversion reports unsupported or ambiguous fields. A new rule version is selected explicitly and does not silently replace a pinned bundle.
+
+The HTTP contract is versioned under `/v1`. Additive JSON properties may appear, so clients should ignore fields they do not recognize. Existing fields and endpoint behavior must not be changed incompatibly within the same major API version. The CLI uses exit code 0 for successful operations, 2 for invalid input, invalid or incomplete validation, and operational errors, and 64 for incorrect command usage. `--help` returns 0. Review and test exact error cases against the CLI release before depending on finer distinctions.
+
+## Public API baseline
+
+The five published libraries use the public surface of repository commit `ed43668dd12d2dd371b52e6b27eba490420f4e30` as their initial compatibility baseline. The package job packs that exact commit into a private local directory and supplies each baseline package directly to .NET package validation. Removed public members and renamed parameters fail packaging. The original positional constructors and deconstruction overloads remain available for invoice parties, lines, tax subtotals and rule bundles. Existing schema-loader and validator overloads delegate to the extended implementations. CI evidence for this baseline belongs to #81.
+
+`Ebms3Envelope.Create` continues to construct the generic ebMS header. The Peppol transport uses `PeppolAs4Envelope` with explicit Access Point identities. A caller of the original two-argument `PinnedCertificateReceiptVerifier` can verify the signature but must provide an outbound evidence validator through the three-argument constructor to confirm delivery. Applications must check the receipt result before changing delivery state.
+
+At the first published stable version, review migration notes and advance the baseline to the exact released package set. [Microsoft .NET package validation](https://learn.microsoft.com/en-us/dotnet/fundamentals/apicompat/package-validation/overview)

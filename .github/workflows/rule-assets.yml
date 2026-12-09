@@ -1,65 +1,93 @@
 name: Official rule assets
-on: workflow_dispatch # Automatic CI paused until implementation is complete
+on:
+  workflow_dispatch:
+  workflow_call:
+    secrets:
+      RULES_READ_TOKEN:
+        required: true
 permissions:
   contents: read
+env:
+  NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
+  DOTNET_CLI_HOME: ${{ github.workspace }}/var/ci/dotnet-home
+  DOTNET_INSTALL_DIR: ${{ github.workspace }}/var/ci/dotnet
+  RUNNER_TOOL_CACHE: ${{ github.workspace }}/var/ci/tool-cache
+  TMPDIR: ${{ github.workspace }}/var/ci/tmp
+  XDG_CACHE_HOME: ${{ github.workspace }}/var/ci/cache
 jobs:
   verify:
+    environment: test
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/fetch-peppol-rules.py "$RUNNER_TEMP/peppol-rules"
+        with:
+          submodules: recursive
+          token: ${{ secrets.RULES_READ_TOKEN }}
+          persist-credentials: false
+      - run: mkdir -p "$GITHUB_WORKSPACE/var/ci/tmp" "$GITHUB_WORKSPACE/var/ci/cache" "$GITHUB_WORKSPACE/var/ci/dotnet-home" "$GITHUB_WORKSPACE/var/ci/tool-cache"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: python3 scripts/fetch-peppol-rules.py "$GITHUB_WORKSPACE/var/ci/peppol-rules"
+      - run: python3 scripts/fetch-peppol-codelists.py "$GITHUB_WORKSPACE/var/ci/peppol-codelists"
+      - run: python3 scripts/fetch-en16931-uncl4451-source.py "$GITHUB_WORKSPACE/var/ci/en16931-uncl4451-source"
       - uses: actions/upload-artifact@v4
         with:
           name: peppol-source-checksums
-          path: ${{ runner.temp }}/peppol-rules/sha256-observed.json
+          path: ${{ github.workspace }}/var/ci/peppol-rules/sha256-observed.json
       - name: Retrieve pinned Schematron compiler on CI runner
         run: |
-          git init "$RUNNER_TEMP/schematron"
-          git -C "$RUNNER_TEMP/schematron" remote add origin https://github.com/Schematron/schematron.git
-          git -C "$RUNNER_TEMP/schematron" fetch --depth=1 origin 77dcd36c53d12ed786c144ece3b2af7694abdc56
-          git -C "$RUNNER_TEMP/schematron" checkout --detach FETCH_HEAD
-          test "$(git -C "$RUNNER_TEMP/schematron" rev-parse HEAD)" = 77dcd36c53d12ed786c144ece3b2af7694abdc56
-          sudo apt-get update
-          sudo apt-get install -y libsaxonhe-java
+          git init "$GITHUB_WORKSPACE/var/ci/schematron"
+          git -C "$GITHUB_WORKSPACE/var/ci/schematron" remote add origin https://github.com/Schematron/schematron.git
+          git -C "$GITHUB_WORKSPACE/var/ci/schematron" fetch --depth=1 origin 77dcd36c53d12ed786c144ece3b2af7694abdc56
+          git -C "$GITHUB_WORKSPACE/var/ci/schematron" checkout --detach FETCH_HEAD
+          test "$(git -C "$GITHUB_WORKSPACE/var/ci/schematron" rev-parse HEAD)" = 77dcd36c53d12ed786c144ece3b2af7694abdc56
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize 5754909 --output "$GITHUB_WORKSPACE/var/ci/Saxon-HE-10.9.jar" https://repo.maven.apache.org/maven2/net/sf/saxon/Saxon-HE/10.9/Saxon-HE-10.9.jar
+          printf '%s  %s\n' 491d8edf4ec811d15c2b2417b007218b9b938f15e4dfbad004025beb4e70e960 "$GITHUB_WORKSPACE/var/ci/Saxon-HE-10.9.jar" | sha256sum --check --status
       - name: Compile official Peppol Schematron rules to SVRL XSLT
         shell: bash
         run: |
           set -euo pipefail
-          compiler="$(find "$RUNNER_TEMP/schematron" -name iso_svrl_for_xslt2.xsl -print -quit)"
-          test -n "$compiler"
-          compiler="$(dirname "$compiler")"
-          for stage in iso_dsdl_include iso_abstract_expand iso_svrl_for_xslt2; do
-            test -f "$compiler/$stage.xsl"
-          done
-          for rule in CEN-EN16931-UBL PEPPOL-EN16931-UBL; do
-            dir="$RUNNER_TEMP/peppol-rules"
-            java -cp /usr/share/java/Saxon-HE.jar net.sf.saxon.Transform -s:"$dir/$rule.sch" -xsl:"$compiler/iso_dsdl_include.xsl" -o:"$dir/$rule.included.xml"
-            java -cp /usr/share/java/Saxon-HE.jar net.sf.saxon.Transform -s:"$dir/$rule.included.xml" -xsl:"$compiler/iso_abstract_expand.xsl" -o:"$dir/$rule.expanded.xml"
-            java -cp /usr/share/java/Saxon-HE.jar net.sf.saxon.Transform -s:"$dir/$rule.expanded.xml" -xsl:"$compiler/iso_svrl_for_xslt2.xsl" -o:"$dir/$rule.xslt"
-            test -s "$dir/$rule.xslt"
-          done
-          sha256sum "$RUNNER_TEMP/peppol-rules/"*.xslt
+          scripts/compile-peppol-rules.sh "$GITHUB_WORKSPACE/var/ci/peppol-rules" "$GITHUB_WORKSPACE/var/ci/schematron" "$GITHUB_WORKSPACE/var/ci/Saxon-HE-10.9.jar"
+          sha256sum "$GITHUB_WORKSPACE/var/ci/peppol-rules/"*.xslt
       - run: python3 scripts/test-rule-extraction.py
       - run: python3 scripts/fetch-rule-packages.py
       - run: python3 scripts/extract-rule-packages.py
-      - run: python3 scripts/prepare-xrechnung-package.py resources/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31
+      - run: python3 scripts/prepare-xrechnung-package.py var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31
+      - run: python3 scripts/prepare-en16931-package.py var/ci/extracted "$GITHUB_WORKSPACE/var/ci/en16931-portable"
+      - run: python3 scripts/prepare-peppol-package.py var/ci/extracted "$GITHUB_WORKSPACE/var/ci/peppol-rules" "$GITHUB_WORKSPACE/var/ci/peppol-portable" --codelists "$GITHUB_WORKSPACE/var/ci/peppol-codelists" --cen-source "$GITHUB_WORKSPACE/var/ci/en16931-uncl4451-source"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uncl4451-source-comparison
+          path: ${{ github.workspace }}/var/ci/peppol-portable/cen-provenance/UNCL4451-source-comparison.json
       - name: Inventory official rule coverage
-        run: python3 scripts/inventory-rule-coverage.py --extracted resources/extracted --peppol "$RUNNER_TEMP/peppol-rules" --output "$RUNNER_TEMP/rule-coverage.csv"
+        run: python3 scripts/inventory-rule-coverage.py --extracted var/ci/extracted --peppol "$GITHUB_WORKSPACE/var/ci/peppol-rules" --output "$GITHUB_WORKSPACE/var/ci/rule-coverage.csv"
       - uses: actions/upload-artifact@v4
         with:
           name: official-rule-coverage
-          path: ${{ runner.temp }}/rule-coverage.csv
+          path: ${{ github.workspace }}/var/ci/rule-coverage.csv
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          global-json-file: global.json
       - run: python3 scripts/fetch-cen-fixtures.py
+      - name: Replay official CEN rule-scoped positive and negative cases
+        if: always()
+        run: python3 scripts/replay-cen-rule-corpus.py var/ci/extracted var/ci/Saxon-HE-10.9.jar var/ci/cen-official-rule-corpus
+      - name: Retain upstream expectations and rule differences
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cen-official-rule-comparison
+          path: var/ci/cen-official-rule-corpus/comparison.json
+          if-no-files-found: warn
       - name: Download official KoSIT reference validator
         run: |
           set -euo pipefail
           base=https://repo.maven.apache.org/maven2/org/kosit/validator/1.6.3
           jar=validator-1.6.3-standalone.jar
-          cd "$RUNNER_TEMP"
+          cd "$GITHUB_WORKSPACE/var/ci"
           curl --fail --location --retry 3 "$base/$jar" -o "$jar"
           curl --fail --location --retry 3 "$base/$jar.sha1" -o "$jar.sha1"
           printf '%s  %s\n' "$(cat "$jar.sha1")" "$jar" | sha1sum --check
@@ -69,20 +97,82 @@ jobs:
           asset=xrechnung-3.0.2-testsuite-2026-08-31.zip
           # SHA-256 from upstream release asset 541266854.
           digest=1e81ef7563e0fa04c0e0b0631318a7e0843a3c0beb57d83ef95ac0c4a095e3d7
-          curl --fail --location --retry 3 "https://github.com/itplr-kosit/xrechnung-testsuite/releases/download/v2026-08-31/$asset" -o "$RUNNER_TEMP/xrechnung-testsuite.zip"
-          test "$(wc -c < "$RUNNER_TEMP/xrechnung-testsuite.zip")" -eq 5586900
-          printf '%s  %s\n' "$digest" "$RUNNER_TEMP/xrechnung-testsuite.zip" | sha256sum --check
-          printf '%s\n' "$digest" > "$RUNNER_TEMP/xrechnung-testsuite.sha256"
+          curl --fail --location --retry 3 "https://github.com/itplr-kosit/xrechnung-testsuite/releases/download/v2026-08-31/$asset" -o "$GITHUB_WORKSPACE/var/ci/xrechnung-testsuite.zip"
+          test "$(wc -c < "$GITHUB_WORKSPACE/var/ci/xrechnung-testsuite.zip")" -eq 5586900
+          printf '%s  %s\n' "$digest" "$GITHUB_WORKSPACE/var/ci/xrechnung-testsuite.zip" | sha256sum --check
+          printf '%s\n' "$digest" > "$GITHUB_WORKSPACE/var/ci/xrechnung-testsuite.sha256"
       - uses: actions/upload-artifact@v4
         with:
           name: xrechnung-testsuite-checksum
-          path: ${{ runner.temp }}/xrechnung-testsuite.sha256
+          path: ${{ github.workspace }}/var/ci/xrechnung-testsuite.sha256
       - name: Compare all emitted KoSIT and native diagnostics
+        if: always()
         run: |
-          python3 scripts/compare-kosit.py "$RUNNER_TEMP/validator-1.6.3-standalone.jar" resources/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31 "$RUNNER_TEMP/kosit-comparison" "$RUNNER_TEMP/xrechnung-testsuite.zip"
+          python3 scripts/compare-kosit.py "$GITHUB_WORKSPACE/var/ci/validator-1.6.3-standalone.jar" var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31 "$GITHUB_WORKSPACE/var/ci/kosit-comparison" "$GITHUB_WORKSPACE/var/ci/xrechnung-testsuite.zip"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: kosit-reference-comparison
-          path: ${{ runner.temp }}/kosit-comparison/
-      - run: dotnet run --project tests/Smoke -- --official-assets resources/extracted
+          path: |
+            ${{ github.workspace }}/var/ci/kosit-comparison/comparison.json
+            ${{ github.workspace }}/var/ci/kosit-comparison/official-inventory.json
+      - run: dotnet run --project tests/Smoke -- --official-assets var/ci/extracted
+        if: always()
+      - name: Replay XRechnung candidate profiles
+        if: always()
+        env:
+          XRECHNUNG_CANDIDATE_REPORT: ${{ github.workspace }}/var/ci/xrechnung-candidate-results.json
+        run: dotnet run --project tests/Smoke -- --xrechnung-candidates var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31
+      - name: Retain XRechnung candidate diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xrechnung-candidate-results
+          path: ${{ github.workspace }}/var/ci/xrechnung-candidate-results.json
+          if-no-files-found: warn
+      - name: Replay EN 16931 candidate profiles
+        if: always()
+        env:
+          EN16931_CANDIDATE_REPORT: ${{ github.workspace }}/var/ci/en16931-candidate-results.json
+        run: dotnet run --project tests/Smoke -- --en16931-candidates "$GITHUB_WORKSPACE/var/ci/en16931-portable"
+      - name: Retain EN 16931 candidate diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: en16931-candidate-results
+          path: ${{ github.workspace }}/var/ci/en16931-candidate-results.json
+          if-no-files-found: warn
+      - name: Replay Peppol package registration
+        if: always()
+        env:
+          PEPPOL_PACKAGE_REPORT: ${{ github.workspace }}/var/ci/peppol-package-results.json
+        run: dotnet run --project tests/Smoke -- --peppol-package "$GITHUB_WORKSPACE/var/ci/peppol-portable"
+      - name: Retain Peppol package diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: peppol-package-results
+          path: ${{ github.workspace }}/var/ci/peppol-package-results.json
+          if-no-files-found: warn
+      - name: Replay shared Peppol contract fixtures
+        if: always()
+        env:
+          SHARED_FIXTURE_REPORT: ${{ github.workspace }}/var/ci/shared-peppol-fixtures.json
+        run: dotnet run --project tests/Smoke -- --shared-contract-fixtures "$GITHUB_WORKSPACE/var/ci/peppol-portable" peppol 3.0.22
+      - name: Retain shared Peppol fixture results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shared-peppol-fixtures
+          path: ${{ github.workspace }}/var/ci/shared-peppol-fixtures.json
+          if-no-files-found: warn
+      - name: Reconcile pinned currency lists and rules
+        if: always()
+        run: python3 scripts/reconcile-peppol-codelists.py --rules "$GITHUB_WORKSPACE/var/ci/peppol-rules" --codelists "$GITHUB_WORKSPACE/var/ci/peppol-codelists" --output "$GITHUB_WORKSPACE/var/ci/peppol-currency-reconciliation.json"
+      - name: Retain currency reconciliation
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: peppol-currency-reconciliation
+          path: ${{ github.workspace }}/var/ci/peppol-currency-reconciliation.json
+          if-no-files-found: warn

@@ -21,8 +21,16 @@ AppDomain.CurrentDomain.UnhandledException += (_, e) => {
  Console.Error.WriteLine("Unhandled smoke test exception: " + e.ExceptionObject);
  Console.Error.Flush();
 };
+if(args.Length==7 && args[0]=="--hybrid-integration-from-icc") { SmokeCases.Hybrid.Integration.Run(args[1],args[2],args[3],args[4],args[5],args[6],true); return; }
+if(args.Length==7 && args[0]=="--hybrid-integration") { SmokeCases.Hybrid.Integration.Run(args[1],args[2],args[3],args[4],args[5],args[6]); return; }
+if(args.Length==4 && args[0]=="--shared-contract-fixtures") { SmokeCases.Official.SharedContractFixtures.Run(args[1],args[2],args[3]); return; }
 if(args.Length==2 && args[0]=="--official-assets") { SmokeCases.Official.Cases.Run(args[1]); return; }
 if(args.Length==3 && args[0]=="--zugferd") { SmokeCases.Official.ZugferdCases.Run(args[1],args[2]); return; }
+if(args.Length==2 && args[0]=="--xrechnung-candidates") { SmokeCases.Official.XrechnungCandidates.Run(args[1]); return; }
+if(args.Length==2 && args[0]=="--en16931-candidates") { SmokeCases.Official.En16931Candidates.Run(args[1]); return; }
+if(args.Length==2 && args[0]=="--peppol-package") { SmokeCases.Official.PeppolPackageCases.Run(args[1]); return; }
+if(args.Length==5 && args[0]=="--discover-rule-witnesses") { SmokeCases.Official.RuleWitnessDiscovery.Run(args[1],args[2],args[3],args[4]); return; }
+if(args.Length==4 && args[0]=="--compare-xrechnung-batch") { SmokeCases.Official.XrechnungBatch.Run(args[1],args[2],args[3]); return; }
 // Machine-readable native result for independent reference comparisons (#4).
 if(args.Length==3 && args[0]=="--compare-xrechnung") {
  var registry=PortableRulePackage.Load(args[1]);
@@ -33,6 +41,9 @@ if(args.Length==3 && args[0]=="--compare-xrechnung") {
  }));
  return;
 }
+SmokeCases.Amounts.ArithmeticProperties.Run();
+PersistenceCases.RunAsync().GetAwaiter().GetResult();
+WebhookCases.Run();
 var validator = new Validator(new SaxonSchematron());
 Check(!validator.Validate([],new XmlSchemaSet(),[]).IsValid,"Missing rules");
 var schemas = new XmlSchemaSet { XmlResolver = null };

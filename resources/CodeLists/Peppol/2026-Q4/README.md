@@ -1,2 +1,4 @@
 Currency codes transcribed from Peppol BIS Billing 3.0 November 2026 rule BR-CL-03. This is a release-specific acceptance list, not a live ISO registry. Source: https://docs.peppol.eu/poacc/billing/3.0/2026-Q4/rules/ubl-tc434/BR-CL-03/
 Verify against https://docs.peppol.eu/poacc/billing/3.0/2026-Q4/codelist/ISO4217/ before release.
+
+Pinned source files and their rule relationships are recorded in `resources/validation-rules/resources/validation-rules/peppol/3.0.22/codelists.lock.json` and `resources/peppol-codelist-rule-map.json`. These metadata do not establish that this transcription matches the release source. The BR-CL-08 UNCL4451 subset is embedded in the pinned Schematron; the separately pinned CEN 1.3.17 source and EUPL-1.2 license are recorded in `resources/en16931-uncl4451-source.lock.json`. The locally derived Peppol and CEN subsets must be compared before equivalence is claimed.

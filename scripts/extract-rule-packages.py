@@ -50,12 +50,12 @@ def extract(archive, destination):
 
 def main():
     packages = json.loads((ROOT / "resources/rule-packages.lock.json").read_text())["packages"]
-    base = ROOT / "resources/extracted"
+    base = ROOT / "var/ci/extracted"
     for item in packages:
         name = item["name"]
         if pathlib.Path(name).name != name or not name.endswith(".zip"):
             raise ValueError("Invalid archive name")
-        archive = ROOT / "resources/downloads" / name
+        archive = ROOT / "var/ci/downloads" / name
         with archive.open("rb") as stream:
             if archive.stat().st_size != item["size"] or hashlib.file_digest(stream, "sha256").hexdigest() != item["sha256"]:
                 raise ValueError("Unverified archive: " + name)

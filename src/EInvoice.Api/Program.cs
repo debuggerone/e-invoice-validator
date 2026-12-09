@@ -3,6 +3,7 @@ using System.Text;
 using EInvoice.SDK;
 using EInvoice.SDK.Invoices;
 using EInvoice.Validation;
+using EInvoice.SDK.Webhooks;
 
 var apiKey = Environment.GetEnvironmentVariable("EINVOICE_API_KEY");
 var packageRoot = Environment.GetEnvironmentVariable("EINVOICE_RULE_PACKAGE_PATH");
@@ -11,10 +12,52 @@ if (string.IsNullOrWhiteSpace(apiKey) || string.IsNullOrWhiteSpace(packageRoot) 
     throw new InvalidOperationException("EINVOICE_API_KEY, EINVOICE_RULE_PACKAGE_PATH, and EINVOICE_RULE_VERSION must be configured.");
 
 var sdk = EInvoiceSdk.FromRulePackage(packageRoot);
+var workerPath = Environment.GetEnvironmentVariable("EINVOICE_VALIDATION_WORKER");
+var cgroupRoot = Environment.GetEnvironmentVariable("EINVOICE_VALIDATION_CGROUP_ROOT");
+if (string.IsNullOrWhiteSpace(cgroupRoot)) cgroupRoot = null;
+IsolatedValidator? isolatedValidator = null;
+if (!string.IsNullOrWhiteSpace(workerPath))
+{
+    if (!Path.IsPathFullyQualified(workerPath)) throw new InvalidOperationException("EINVOICE_VALIDATION_WORKER must be an absolute path.");
+    isolatedValidator = new IsolatedValidator(new ValidationWorkerOptions(workerPath, [], TimeSpan.FromSeconds(30), 1_000_000_000, 512_000_000, cgroupRoot));
+}
+else if (cgroupRoot is not null) throw new InvalidOperationException("EINVOICE_VALIDATION_CGROUP_ROOT requires a validation worker.");
 var expectedKey = Encoding.UTF8.GetBytes(apiKey);
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = ApiLimits.MaxRequestBytes);
+FileWebhookOutbox? webhookOutbox = null;
+var webhookUrl = Environment.GetEnvironmentVariable("EINVOICE_WEBHOOK_URL");
+var webhookKey = Environment.GetEnvironmentVariable("EINVOICE_WEBHOOK_KEY_BASE64");
+var webhookDirectory = Environment.GetEnvironmentVariable("EINVOICE_WEBHOOK_OUTBOX_PATH");
+if (webhookUrl is not null || webhookKey is not null || webhookDirectory is not null)
+{
+    if (string.IsNullOrWhiteSpace(webhookUrl) || string.IsNullOrWhiteSpace(webhookKey) || string.IsNullOrWhiteSpace(webhookDirectory) || !Path.IsPathFullyQualified(webhookDirectory))
+        throw new InvalidOperationException("Webhook URL, base64 key and absolute outbox path must all be configured.");
+    var secret = Convert.FromBase64String(webhookKey);
+    WebhookSender sender;
+    try { sender = new WebhookSender(new Uri(webhookUrl), secret, TimeSpan.FromSeconds(15)); }
+    finally { CryptographicOperations.ZeroMemory(secret); }
+    webhookOutbox = new FileWebhookOutbox(webhookDirectory);
+    builder.Services.AddSingleton<IWebhookSender>(_ => sender);
+    builder.Services.AddSingleton(webhookOutbox);
+    builder.Services.AddHostedService<WebhookDeliveryWorker>();
+}
 var app = builder.Build();
+var metrics = new ApiMetrics();
+app.Use(async (HttpContext context, RequestDelegate next) =>
+{
+    var operation = context.Request.Path.Value switch
+    {
+        "/v1/invoices/inspect" => 0,
+        "/v1/invoices/validate" => 1,
+        "/v1/invoices/convert" => 2,
+        _ => -1
+    };
+    if (operation < 0) { await next(context); return; }
+    var status = 500;
+    try { await next(context); status = context.Response.StatusCode; }
+    finally { metrics.Record(operation, status); }
+});
 
 app.MapGet("/healthz", () => Results.Ok(new { status = "ok" }));
 
@@ -29,6 +72,8 @@ var invoices = app.MapGroup("/v1/invoices").AddEndpointFilter(async (context, ne
         return Results.Unauthorized();
     return await next(context);
 });
+
+invoices.MapGet("/metrics", () => Results.Text(metrics.Render(), "text/plain; version=0.0.4; charset=utf-8"));
 
 invoices.MapPost("/inspect", async (HttpRequest request, CancellationToken cancellationToken) =>
 {
@@ -46,8 +91,17 @@ invoices.MapPost("/validate", async (HttpRequest request, CancellationToken canc
     if (!HasXmlContentType(request)) return Results.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, title: "Expected an XML content type.");
     var input = await ReadBoundedAsync(request, cancellationToken);
     if (input.Error is not null) return ProblemFor(input.Error);
-    var result = sdk.Validate(input.Bytes!, ruleVersion);
-    return Results.Ok(new { result.Complete, result.IsValid, result.Issues });
+    var result = isolatedValidator is null
+        ? sdk.Validate(input.Bytes!, ruleVersion)
+        : await isolatedValidator.ValidateAsync(input.Bytes!, packageRoot, ruleVersion, cancellationToken);
+    metrics.RecordValidation(result.Complete, result.IsValid);
+    Guid? operationId = null;
+    if (webhookOutbox is not null)
+    {
+        operationId = Guid.NewGuid();
+        await webhookOutbox.EnqueueAsync(new WebhookEvent(operationId.Value, result.Complete ? "invoice.validation.completed" : "invoice.validation.incomplete", DateTimeOffset.UtcNow, operationId.Value.ToString("D")), cancellationToken);
+    }
+    return Results.Ok(new { result.Complete, result.IsValid, result.Issues, operationId });
 });
 
 invoices.MapPost("/convert", async (HttpRequest request, string target, bool? allowLossy, CancellationToken cancellationToken) =>

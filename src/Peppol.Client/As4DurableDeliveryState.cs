@@ -73,6 +73,28 @@ public sealed class As4DurableDeliveryState
         // by the caller, never treated as an absent delivery record.
         using var guard = new FileStream(path + ".lock", FileMode.OpenOrCreate,
             FileAccess.ReadWrite, FileShare.None);
+        return TransitionLocked(messageId, next, now, path);
+    }
+
+    /// <summary>Atomically claims a reserved delivery; false means another worker already moved it.</summary>
+    public bool TryClaim(string messageId, DateTimeOffset now, out Snapshot? claimed)
+    {
+        if (now == default) throw new ArgumentOutOfRangeException(nameof(now));
+        var path = PathFor(messageId);
+        using var guard = new FileStream(path + ".lock", FileMode.OpenOrCreate,
+            FileAccess.ReadWrite, FileShare.None);
+        var previous = Read(messageId);
+        if (previous?.State != Status.Reserved)
+        {
+            claimed = null;
+            return false;
+        }
+        claimed = TransitionLocked(messageId, Status.Sending, now, path);
+        return true;
+    }
+
+    private Snapshot TransitionLocked(string messageId, Status next, DateTimeOffset now, string path)
+    {
         var previous = Read(messageId);
         var valid = previous is null
             ? next == Status.Reserved

@@ -277,7 +277,7 @@ def main():
             inventory[source] = {"sha256":sha(sheet.read_bytes()), "ids":sorted(ids)}
         if len(executables) != 2:
             raise ValueError("Expected exactly two Peppol rule layers")
-        for fixture in sorted(pathlib.Path("tests/Conformance/downloads").glob("*")):
+        for fixture in sorted(pathlib.Path("var/ci/cen-fixtures").glob("*")):
             if fixture.suffix.lower() != ".xml":
                 continue
             root = ET.parse(str(fixture), parser).getroot()

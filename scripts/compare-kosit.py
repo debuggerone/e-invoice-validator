@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Compare native and official XRechnung decisions and all emitted business-rule diagnostics."""
 import collections
+import hashlib
+from reference_discrepancies import classify
 import json
 import pathlib
 import subprocess
@@ -40,24 +42,27 @@ def reference(report):
         for rule in (entry.text or "").split():
             overrides[rule] = severity(entry.attrib["level"])
     counts = collections.Counter()
+    stages = {}
     for step in matched.iter(REP + "validationStepResult"):
         if step.get("id") in ("val-xml", "val-xsd"):
-            if step.get("valid") != "true":
-                raise ValueError("Fixture did not pass reference XML/XSD stage")
+            state = step.get("valid")
+            if state not in ("true", "false"):
+                raise ValueError("Missing reference XML/XSD stage verdict")
+            stages[step.get("id")] = state == "true"
             continue
         for msg in step.iter(REP + "message"):
             rule = msg.attrib["code"]
             if rule == "PROCESSING_ERROR":
                 raise ValueError("Reference execution failed")
             counts[rule, overrides.get(rule, severity(msg.attrib["level"]))] += 1
-    return accept, counts
+    return accept, counts, stages
 
 def rows(counter):
     return [{"rule": rule, "severity": level, "count": count}
             for (rule, level), count in sorted(counter.items())]
 
 def fixtures(out):
-    base = pathlib.Path("tests/Conformance/downloads")
+    base = pathlib.Path("var/ci/cen-fixtures")
     for name in ("BIS3_Invoice_positive.XML", "BIS3_Invoice_negativ.XML",
                  "ubl-tc434-creditnote1.xml", "CII_example1.xml"):
         for mutation in ("baseline", "currency"):
@@ -116,34 +121,64 @@ def main():
     if not official:
         raise ValueError("No official invoice fixtures found")
     (out/"official-inventory.json").write_text(json.dumps({p.name: name for p, name in official}, indent=2))
-    for fixture in list(fixtures(out)) + [p for p, _ in official]:
-        item = {"fixture": fixture.name}
+    all_fixtures = list(fixtures(out)) + [p for p, _ in official]
+    inputs = out / 'native-batch-input.json'
+    outputs = out / 'native-batch-output.json'
+    inputs.write_text(json.dumps([str(path) for path in all_fixtures]), encoding='utf-8')
+    batch_error = None
+    native_by_path = {}
+    try:
+        native = subprocess.run(['dotnet', 'run', '--no-build', '--project', 'tests/Smoke', '--',
+            '--compare-xrechnung-batch', str(config), str(inputs), str(outputs)],
+            capture_output=True, text=True, timeout=1800)
+        (out/'native-batch.log').write_text(native.stdout + native.stderr, encoding='utf-8')
+        native.check_returncode()
+        batch_rows = json.loads(outputs.read_text(encoding='utf-8'))
+        native_by_path = {row['path']: row for row in batch_rows}
+        if len(native_by_path) != len(all_fixtures) or set(native_by_path) != {str(p) for p in all_fixtures}:
+            raise ValueError('Native batch omitted or duplicated fixtures')
+    except (ValueError, OSError, KeyError, subprocess.SubprocessError) as exc:
+        batch_error = str(exc)
+    upstream = {path: name for path, name in official}
+    for fixture in all_fixtures:
+        item = {"fixture": fixture.name, "source": upstream.get(fixture, "CEN-derived XRechnung mutation"),
+                "sha256": hashlib.sha256(fixture.read_bytes()).hexdigest()}
         try:
             proc = subprocess.run(["java", "-jar", str(jar), "-s", str(config/"scenarios.xml"),
                 "-r", str(config), "-o", str(out), str(fixture)], capture_output=True, text=True, timeout=90)
             (out/(fixture.stem+".kosit.log")).write_text(proc.stdout + proc.stderr)
             if proc.returncode not in (0, 1):
                 raise ValueError("Reference exit code " + str(proc.returncode))
-            valid, expected = reference(out/(fixture.stem+"-report.xml"))
+            valid, expected, stages = reference(out/(fixture.stem+"-report.xml"))
             if valid != (proc.returncode == 0):
                 raise ValueError("Reference exit code disagrees with report")
-            native = subprocess.run(["dotnet", "run", "--no-build", "--project", "tests/Smoke",
-                "--", "--compare-xrechnung", str(config), str(fixture)],
-                capture_output=True, text=True, timeout=90)
-            (out/(fixture.stem+".native.log")).write_text(native.stderr)
-            (out/(fixture.stem+".native.json")).write_text(native.stdout)
-            native.check_returncode()
-            result = json.loads(native.stdout)
-            if not result["complete"]:
+            if batch_error:
+                raise ValueError('Native batch failed: ' + batch_error)
+            result = native_by_path[str(fixture)]
+            (out/(fixture.stem+".native.json")).write_text(json.dumps(result,indent=2),encoding='utf-8')
+            if result.get('error'):
+                raise ValueError('Native batch validation error: '+result['error'])
+            native_errors=[i for i in result["issues"] if i["severity"] in ("error", "fatal")]
+            infrastructure=[i for i in native_errors if i["stage"] in ("configuration", "validation") or i["stage"] == "schematron" and not i["rule"]]
+            if infrastructure:
+                raise ValueError("Native execution failure: " + json.dumps(infrastructure, sort_keys=True))
+            native_xml=not any(i["stage"] in ("xml", "profile") for i in native_errors)
+            native_schema=native_xml and not any(i["stage"] == "xsd" for i in native_errors)
+            if stages.get("val-xml", True) and stages.get("val-xsd", True) and not result["complete"]:
                 raise ValueError("Native validation incomplete: " + json.dumps(result["issues"], sort_keys=True))
             actual = collections.Counter((i["rule"] or "UNSPECIFIC", severity(i["severity"]))
                                          for i in result["issues"] if i["stage"] == "schematron")
+            reference_xml=stages.get("val-xml", True)
+            reference_schema=stages.get("val-xsd", reference_xml)
             item.update(referenceValid=valid, nativeValid=result["valid"],
+                referenceXmlValid=reference_xml, nativeXmlValid=native_xml,
+                referenceSchemaValid=reference_schema, nativeSchemaValid=native_schema,
                 reference=rows(expected), native=rows(actual),
                 missing=rows(expected-actual), extra=rows(actual-expected),
-                match=valid == result["valid"] and expected == actual)
+                match=valid == result["valid"] and reference_xml == native_xml and reference_schema == native_schema and expected == actual)
         except (ValueError, OSError, KeyError, subprocess.SubprocessError, ET.ParseError) as exc:
             item.update(match=False, error=str(exc))
+        item["classification"] = classify(item, "reference")
         summary.append(item)
         print(f"{fixture.name}: {'match' if item['match'] else 'mismatch'}")
         if not item["match"]:

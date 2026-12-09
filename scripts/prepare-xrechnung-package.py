@@ -33,20 +33,30 @@ for scenario in ET.parse(root / "scenarios.xml").getroot().findall("s:scenario",
     if syntax is None or len(sheets) != 2 or any(k not in artifacts for k in [schema, *sheets]):
         raise ValueError("Unsupported scenario assets: " + name)
     step = dict(id="schema", type="xsd", artifact=schema, resultFormat="schema-diagnostics", onFailure="stop")
+    syntax_dir = "resources/ubl/2.1/xsd/" if syntax.startswith("Ubl") else "resources/cii/16b/xsd/"
+    step["dependencies"] = [key for key in artifacts if key.startswith(syntax_dir) and key != schema]
     if syntax.startswith("Ubl"):
-        step.update(dependencies=[signature], preloadedSchemas=[signature], trustedInternalDtdSchemas=[signature])
+        step.update(preloadedSchemas=[signature], trustedInternalDtdSchemas=[signature])
     overrides = {}
     for entry in scenario.findall("s:createReport/s:customLevel", ns):
-        key, level = entry.text.strip(), entry.attrib["level"]
-        if key in overrides or level not in ("warning", "information", "error", "fatal"):
+        keys, level = (entry.text or "").split(), entry.attrib["level"]
+        if not keys or level not in ("warning", "information", "error", "fatal"):
             raise ValueError("Invalid severity override: " + name)
-        overrides[key] = level
+        for key in keys:
+            if key in overrides:
+                raise ValueError("Duplicate severity override: " + name + ": " + key)
+            overrides[key] = level
     if name in profiles:
         raise ValueError("Duplicate XRechnung scenario: " + name)
+    # KoSIT selects these scenarios by syntax and specification ID. Process
+    # requirements belong to the rules, not to an extra registry restriction.
     profiles[name] = dict(syntax=syntax, documentIdentifiers=ids,
-        processIdentifiers=["urn:fdc:peppol.eu:2017:poacc:billing:01:1.0"],
         severityOverrides=overrides, steps=[step] + [
-        dict(id="rules-" + str(i), type="xslt", artifact=k, resultFormat="svrl", onFailure="continue")
+        # KoSIT release resources are all covered by the pinned archive hash;
+        # declare them explicitly so the runtime's verified resolver can serve
+        # stylesheet includes or codelists without direct filesystem access.
+        dict(id="rules-" + str(i), type="xslt", artifact=k,
+             dependencies=[asset for asset in artifacts if asset != k], resultFormat="svrl", onFailure="continue")
         for i,k in enumerate(sheets)])
 required = {"UblInvoice", "UblCreditNote", "CrossIndustryInvoice"}
 registered = {profile["syntax"] for profile in profiles.values()}
@@ -55,7 +65,7 @@ if registered != required:
 identities = [(profile["syntax"], identifier, process)
               for profile in profiles.values()
               for identifier in profile["documentIdentifiers"]
-              for process in profile["processIdentifiers"]]
+              for process in profile.get("processIdentifiers", [None])]
 if len(identities) != len(set(identities)):
     raise ValueError("Duplicate XRechnung profile identity")
 (root / "manifest.json").write_text(json.dumps(dict(schemaVersion=1, standard="xrechnung",

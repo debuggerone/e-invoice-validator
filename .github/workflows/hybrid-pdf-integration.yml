@@ -1,0 +1,116 @@
+name: Hybrid PDF integration
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_url: { description: 'HTTPS URL of the pinned qpdf, veraPDF and JRE test bundle', required: false, type: string }
+      bundle_sha256: { description: 'SHA-256 of that bundle', required: false, type: string }
+      bundle_version: { description: 'Recorded bundle version', required: false, type: string }
+      qpdf_version: { description: 'Expected qpdf version', required: false, type: string }
+      verapdf_version: { description: 'Expected veraPDF version', required: false, type: string }
+      java_version: { description: 'Expected Java version', required: false, type: string }
+      template_url: { description: 'HTTPS URL of the PDF/A-3 template with Factur-X XMP extension placeholders', required: false, type: string }
+      template_sha256: { description: 'SHA-256 of that template or licensed hybrid sample', required: false, type: string }
+      template_is_hybrid: { description: 'Derive the template from a licensed hybrid sample', required: false, default: false, type: boolean }
+  workflow_call:
+    inputs:
+      bundle_url: { required: false, type: string }
+      bundle_sha256: { required: false, type: string }
+      bundle_version: { required: false, type: string }
+      qpdf_version: { required: false, type: string }
+      verapdf_version: { required: false, type: string }
+      java_version: { required: false, type: string }
+      template_url: { required: false, type: string }
+      template_sha256: { required: false, type: string }
+      template_is_hybrid: { required: false, default: false, type: boolean }
+permissions:
+  contents: read
+jobs:
+  hybrid-pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
+      DOTNET_CLI_HOME: ${{ github.workspace }}/var/dotnet-home
+      DOTNET_INSTALL_DIR: ${{ github.workspace }}/var/dotnet
+      RUNNER_TOOL_CACHE: ${{ github.workspace }}/var/tool-cache
+      TMPDIR: ${{ github.workspace }}/var/ci/tmp
+      XDG_CACHE_HOME: ${{ github.workspace }}/var/ci/cache
+      BUNDLE_URL: ${{ inputs.bundle_url }}
+      BUNDLE_HASH: ${{ inputs.bundle_sha256 }}
+      BUNDLE_VERSION: ${{ inputs.bundle_version }}
+      QPDF_VERSION: ${{ inputs.qpdf_version }}
+      VERAPDF_VERSION: ${{ inputs.verapdf_version }}
+      JAVA_VERSION: ${{ inputs.java_version }}
+      TEMPLATE_URL: ${{ inputs.template_url }}
+      TEMPLATE_HASH: ${{ inputs.template_sha256 }}
+      TEMPLATE_IS_HYBRID: ${{ inputs.template_is_hybrid }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare project-local runtime
+        run: mkdir -p "$GITHUB_WORKSPACE/var/ci/tmp" "$GITHUB_WORKSPACE/var/ci/cache" "$GITHUB_WORKSPACE/var/dependencies" "$GITHUB_WORKSPACE/var/runtime/hybrid"
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Install official CLI tools and ICC profile
+        if: ${{ !inputs.bundle_url }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$BUNDLE_HASH$BUNDLE_VERSION$QPDF_VERSION$VERAPDF_VERSION$JAVA_VERSION$TEMPLATE_URL$TEMPLATE_HASH" || "$TEMPLATE_IS_HYBRID" == true ]]; then
+            echo 'Custom PDF inputs require a complete bundle and template configuration' >&2
+            exit 1
+          fi
+          bash scripts/hybrid/install-ci-tools.sh
+          echo "LD_LIBRARY_PATH=$GITHUB_WORKSPACE/var/dependencies/hybrid/qpdf/lib" >> "$GITHUB_ENV"
+      - name: Download and verify explicitly pinned dependencies and template
+        if: ${{ inputs.bundle_url != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$BUNDLE_VERSION" =~ ^[A-Za-z0-9._+-]{1,80}$ ]]
+          [[ "$QPDF_VERSION" =~ ^[0-9][A-Za-z0-9._+-]{0,40}$ && "$VERAPDF_VERSION" =~ ^[0-9][A-Za-z0-9._+-]{0,40}$ && "$JAVA_VERSION" =~ ^[0-9][A-Za-z0-9._+-]{0,40}$ ]]
+          [[ "$BUNDLE_HASH" =~ ^[A-Fa-f0-9]{64}$ && "$TEMPLATE_HASH" =~ ^[A-Fa-f0-9]{64}$ ]]
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-filesize 1000000000 "$BUNDLE_URL" -o var/dependencies/hybrid-bundle
+          printf '%s  %s\n' "$BUNDLE_HASH" var/dependencies/hybrid-bundle | sha256sum --check --status
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-filesize 50000000 "$TEMPLATE_URL" -o var/dependencies/hybrid-template.pdf
+          printf '%s  %s\n' "$TEMPLATE_HASH" var/dependencies/hybrid-template.pdf | sha256sum --check --status
+          python3 scripts/hybrid/unpack-bundle.py var/dependencies/hybrid-bundle var/dependencies/hybrid
+          printf 'Verified hybrid test bundle version %s, sha256 %s; template sha256 %s\n' "$BUNDLE_VERSION" "$BUNDLE_HASH" "$TEMPLATE_HASH"
+          test -x var/dependencies/hybrid/qpdf/bin/qpdf
+          test -x var/dependencies/hybrid/verapdf/verapdf
+          test -x var/dependencies/hybrid/jre/bin/java
+          export JAVA_HOME="$GITHUB_WORKSPACE/var/dependencies/hybrid/jre"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          var/dependencies/hybrid/qpdf/bin/qpdf --version > var/runtime/hybrid/qpdf-version.txt 2>&1
+          var/dependencies/hybrid/verapdf/verapdf --version > var/runtime/hybrid/verapdf-version.txt 2>&1
+          "$JAVA_HOME/bin/java" -version > var/runtime/hybrid/java-version.txt 2>&1
+          python3 scripts/hybrid/verify-versions.py
+      - name: Build integration runner
+        run: dotnet build tests/Smoke/Smoke.csproj
+      - name: Exercise qpdf and veraPDF on a real hybrid invoice
+        shell: bash
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$GITHUB_WORKSPACE/var/dependencies/hybrid/jre"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          export _JAVA_OPTIONS='-Xmx512m'
+          ulimit -t 120
+          ulimit -f 200000
+          mode=--hybrid-integration
+          template_path="$GITHUB_WORKSPACE/var/dependencies/hybrid-template.pdf"
+          if [[ -z "$BUNDLE_URL" ]]; then
+            mode=--hybrid-integration-from-icc
+            template_path="$GITHUB_WORKSPACE/var/dependencies/hybrid/downloads/srgb.icc"
+          fi
+          if [[ "$TEMPLATE_IS_HYBRID" == 'true' ]]; then
+            template_path="$GITHUB_WORKSPACE/var/runtime/hybrid/derived-template.pdf"
+            python3 scripts/hybrid/derive-template.py "$GITHUB_WORKSPACE/var/dependencies/hybrid/qpdf/bin/qpdf" \
+              "$GITHUB_WORKSPACE/var/dependencies/hybrid-template.pdf" "$template_path"
+            printf 'Derived template SHA-256 (informational, not an upstream attestation): '
+            sha256sum "$template_path"
+          fi
+          dotnet run --project tests/Smoke --no-build -- "$mode" \
+            "$GITHUB_WORKSPACE/var/dependencies/hybrid/qpdf/bin/qpdf" \
+            "$GITHUB_WORKSPACE/var/dependencies/hybrid/verapdf/verapdf" \
+            "$template_path" \
+            "$GITHUB_WORKSPACE/tests/Conformance/generated/zugferd-minimum/positive.xml" \
+            "$GITHUB_WORKSPACE/var/runtime/hybrid" MINIMUM

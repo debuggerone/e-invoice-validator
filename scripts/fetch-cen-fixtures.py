@@ -7,7 +7,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 lock = json.loads((ROOT / "tests/Conformance/cen-fixtures.lock.json").read_text())
-out = ROOT / "tests/Conformance/downloads"
+out = ROOT / "var/ci/cen-fixtures"
 out.mkdir(parents=True, exist_ok=True)
 for item in lock["fixtures"]:
     url = "https://raw.githubusercontent.com/ConnectingEurope/eInvoicing-EN16931/" + lock["tag"] + "/" + item["path"]

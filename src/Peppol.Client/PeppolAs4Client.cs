@@ -1,0 +1,88 @@
+using Peppol.Core;
+using EInvoice.Validation;
+
+namespace Peppol.Client;
+
+/// <summary>Durable client for the supported Peppol AS4 over HTTPS transport.</summary>
+public sealed class PeppolAs4Client
+{
+    private readonly PersistentOutbox _outbox;
+    private readonly Client _client;
+    private readonly As4Transport _transport;
+    private readonly As4DeliveryReconciliation _reconciliation;
+    private readonly OpenPeppolCodeLists _codeLists;
+    private readonly PeppolBillingValidation _billing;
+    private readonly PeppolResponseRules? _responses;
+
+    public PeppolAs4Client(IDiscovery discovery, As4Transport transport, PersistentOutbox outbox, string codeListDirectory, string billingRulePackageRoot,
+        PeppolStatisticsJournal? statistics = null, string? responseRulePackageRoot = null)
+    {
+        _transport = transport ?? throw new ArgumentNullException(nameof(transport));
+        _outbox = outbox ?? throw new ArgumentNullException(nameof(outbox));
+        _client = new Client(discovery ?? throw new ArgumentNullException(nameof(discovery)), transport);
+        _reconciliation = new As4DeliveryReconciliation(outbox.States, statistics);
+        _codeLists = OpenPeppolCodeLists.Load(codeListDirectory);
+        _billing = new PeppolBillingValidation(billingRulePackageRoot);
+        _responses = responseRulePackageRoot is null ? null : new PeppolResponseRules(responseRulePackageRoot);
+    }
+
+    /// <summary>Stores an idempotent outgoing message and returns its local status.</summary>
+    public Task<As4DurableDeliveryState.Snapshot> EnqueueAsync(Message message, CancellationToken cancellationToken = default)
+    {
+        Validate(message);
+        return _outbox.EnqueueAsync(message, cancellationToken);
+    }
+
+    /// <summary>Sends a reserved message and authenticates the correlated AS4 receipt.</summary>
+    public async Task<Receipt> SendAsync(string messageId, CancellationToken cancellationToken = default)
+    {
+        var message = await _outbox.ReadAsync(messageId, cancellationToken).ConfigureAwait(false)
+            ?? throw new InvalidOperationException("Outbox payload is missing.");
+        Validate(message);
+        return await _outbox.SendReservedAsync(messageId, _client, _transport, cancellationToken).ConfigureAwait(false);
+    }
+
+    private void Validate(Message message)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        _codeLists.Participants.Validate(message.Sender);
+        _codeLists.Participants.Validate(message.Receiver);
+        _codeLists.Capabilities.Validate(message.Capability);
+        if (PeppolBillingParticipantRules.Applies(message.Capability))
+        {
+            var result = _billing.Validate(message);
+            if (!result.IsValid) throw new InvalidDataException("Billing document failed the configured 3.0.22 validation rules.");
+        }
+        var responseKind = PeppolResponseRulesProfile.Kind(message.Capability);
+        if (responseKind != 0)
+        {
+            if (_responses is null) throw new InvalidOperationException("Pinned response rules are required for sending responses.");
+            var result = responseKind == 111 ? _responses.ValidateInvoiceResponse(message.Payload) : _responses.ValidateMessageResponse(message.Payload);
+            if (!result.IsValid) throw new InvalidDataException("Response failed the configured profile validation rules.");
+        }
+    }
+
+    /// <summary>Returns complete Billing validation diagnostics, including warnings.</summary>
+    public Result InspectBilling(Message message) => _billing.Validate(message);
+
+    public Result InspectResponse(Message message)
+    {
+        if (_responses is null) throw new InvalidOperationException("Pinned response rules are required.");
+        return PeppolResponseRulesProfile.Kind(message.Capability) switch
+        {
+            111 => _responses.ValidateInvoiceResponse(message.Payload), 71 => _responses.ValidateMessageResponse(message.Payload),
+            _ => throw new ArgumentException("Unsupported response profile.", nameof(message))
+        };
+    }
+
+    /// <summary>Reads local delivery state by the original ebMS message identifier.</summary>
+    public As4DurableDeliveryState.Snapshot? GetStatus(string messageId) => _outbox.States.Read(messageId);
+
+    public Task<As4DurableDeliveryState.Snapshot> ReconcileReceiptAsync(string messageId, ReadOnlyMemory<byte> signedReceipt,
+        IAs4ReceiptVerifier verifier, CancellationToken cancellationToken = default) =>
+        _reconciliation.ConfirmReceiptAsync(messageId, signedReceipt, verifier, cancellationToken);
+
+    public Task<As4DurableDeliveryState.Snapshot> ReconcileErrorAsync(string messageId, ReadOnlyMemory<byte> signedError,
+        IAs4ErrorVerifier verifier, CancellationToken cancellationToken = default) =>
+        _reconciliation.ConfirmRemoteFailureAsync(messageId, signedError, verifier, cancellationToken);
+}

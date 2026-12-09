@@ -1,0 +1,17 @@
+{
+  "repository": "https://github.com/OpenPEPPOL/poacc-upgrade-3",
+  "commit": "08e0408427c858f7bebc372ea92f34252f799ce9",
+  "files": [
+    { "path": "structure/syntax/ubl-invoiceresponse.xml", "sha256": "e548a5162686bf239ddc46505c7f1103c15c72bac836eb83de82aa2583cc89b7" },
+    { "path": "structure/syntax/ubl-mlr.xml", "sha256": "b389aea151b09636235f1aff923484002e1247216861c136db21685452a8c300" },
+    { "path": "rules/sch/parts/PEPPOL-M-T111.sch", "sha256": "c1475da78b5423267efde8ccaf540696cca9b2f627f3766f31b6f88ef2d5c289" },
+    { "path": "rules/sch/parts/PEPPOL-M-T71.sch", "sha256": "2346eb04ef046f35f94c8549ce524d07744d5ab9ae6aac16a5e6cd533e01ad0b" }
+  ],
+  "reportingRepository": "https://github.com/OpenPEPPOL/edec-reporting",
+  "reportingCommit": "5829a42e67f57c7c17de762a14cd202127b4a1d7",
+  "reportingCountryLists": [
+    { "path": "src/eusr/trn-end_user_statistics/codelist/ISO3166.yaml", "sha256": "a801605fedfd656580ae3da9bd35d3f0107ab0911e7d91471b07218b98e485b9" },
+    { "path": "src/tsr/trn-transaction_statistics/codelist/ISO3166.yaml", "sha256": "56597d6825ed8eefa32f7a8ddd4cb5963885e6dd305163e2aa116360c9e317ce" }
+  ],
+  "note": "Source provenance only. Complete compiled XSD, Schematron and code-list packages are not provided by this lock."
+}

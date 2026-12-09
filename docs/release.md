@@ -1,0 +1,29 @@
+# Packaging and deployment
+
+The manually dispatched Package workflow builds the solution, runs the smoke suite and produces versioned NuGet packages, symbols and SHA-256 checksums as a CI artifact. Review the artifact, dependency and license reports, provenance and all applicable conformance and security results before publishing. The workflow does not publish or sign packages. A successful package job alone is not a release approval or a conformance claim. Keep package signing keys and publishing credentials in the release environment, never in the repository.
+
+The root Dockerfile builds the HTTP API for .NET 10 and runs it as the runtime image's unprivileged user. Configure the API's required environment variables described in `api.md`; mount the trusted verified rule package read-only, and supply the API key via the deployment's secret mechanism. Terminate TLS at a trusted proxy and restrict network access. The container does not implement a Peppol Access Point. The Dockerfile pins the SDK and ASP.NET image digests. Update those digests alongside the SDK version in `global.json` when upgrading the runtime.
+
+`compose.yaml` provides a local deployment starting point: set `EINVOICE_RULE_PACKAGE_PATH` to an absolute host directory containing the trusted rule package, and set `EINVOICE_RULE_VERSION` and `EINVOICE_API_KEY` before starting it. The API binds to host loopback and the rules mount is read-only. Environment variables can be visible to privileged local users and container administrators; use the deployment platform's secret controls and access restrictions in production. Add TLS, network policy and observability appropriate to the target environment.
+
+## Release procedure
+
+Choose a SemVer package version; use a prerelease suffix until compatibility and release gates are satisfied. Run the package workflow only after the integrated implementation is ready for validation. Retain the package artifact and checksum list together with the source commit, CI run, SDK version, dependency inventory and applicable rule-package provenance. Verify the release artifact independently before signing and publishing all related packages at the same version. Never place registry credentials or signing keys in workflow output. Record published package hashes and maintain a revocation and rollback procedure.
+
+Version SDK API changes independently from rule packages: callers must select an explicit rule version, and a new official rule release must not silently change a previously pinned bundle. Keep source URLs, licenses, checksums and effective-version information with each bundle. Changes to exported .NET APIs require compatibility review; until the public surface is declared stable, consumers should pin a package version and review release notes before upgrading.
+
+The package job also publishes the Linux x64 validation-worker artifact. Deploy the worker alongside the service and set `EINVOICE_VALIDATION_WORKER` to its absolute executable path when subprocess validation is desired. The container includes and enables it. Enforce operating-system memory and CPU boundaries separately; see `api.md`.
+
+## Signing and publishing
+
+The manually dispatched `Sign and release` workflow accepts a completed `Validation batch` run ID, the exact version, an HTTPS RFC 3161 timestamp service, and a publish flag. Run it against tag `v<version>` after the matching commit's complete validation run succeeds and the licensing work in #96 is closed. Set `package_version` to the intended version when starting the validation batch. The workflow retrieves that run's artifacts, verifies checksums, package IDs, versions, notices and licensing inventory, signs and verifies the packages, and uploads a signed artifact. It publishes to NuGet only when the explicit publish flag is set.
+
+Configure `NUGET_SIGNING_PFX_BASE64` and `NUGET_SIGNING_PASSWORD` as protected secrets; configure `NUGET_API_KEY` only when publishing. The private key file is created with restricted permissions under the job's project-local `var/` and removed after signing. The timestamp service and code-signing certificate must be trusted by the release environment. The workflow itself has not yet been executed; its verification is tracked in #81. See [Microsoft's NuGet signing documentation](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-nuget-sign) for certificate and trust requirements.
+
+## Deploying a validated API image
+
+The package job saves the Linux x64 image, its image ID and SHA-256 checksums in the `api-container` artifact. The image carries the source commit as an OCI revision label. The release workflow consumes the successful validation run for the same tagged commit. A release therefore deploys the archived bytes even if an upstream tag changes later. Timestamped package signatures can differ across signing operations. Retain the signed artifact and its checksums for replay.
+
+Select `deploy` on the release workflow to roll out that image. Configure a dedicated production runner with labels `self-hosted`, `linux`, `x64` and `einvoice-deploy`, Docker with Compose v2, curl, a production environment secret `EINVOICE_API_KEY` and environment variables `EINVOICE_RULE_PACKAGE_PATH` and `EINVOICE_RULE_VERSION`. Keep the persistent rule package in the deployment project's private directory outside the disposable Actions checkout. Restrict access to the runner and the release and production environments to trusted releases. The runner needs access to its host Docker daemon.
+
+The deployment verifies the artifact checksum, image ID and source revision before replacing the `api` service. It polls the local health endpoint and restores the previous image if startup fails. On an unsuccessful first installation it stops the service. Rollback reuses the supplied rule package and service configuration. Keep previous versions of both when changing rules or configuration.

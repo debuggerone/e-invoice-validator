@@ -44,6 +44,9 @@ internal static class Cases {
    var result=ProfileDetection.Detect(System.Text.Encoding.UTF8.GetBytes(item.Xml));
    check(item.Syntax is null ? result.Identity is null && result.Error is not null : result.Error is null && result.Identity==new ProfileIdentity(item.Syntax.Value,item.Spec!,item.Process),"Profiles "+item.Name);
   }
-  return cases.Length;
+  var excessive=U(spec+string.Concat(Enumerable.Repeat("<c:X/>",500_001)));
+  var bounded=ProfileDetection.Detect(System.Text.Encoding.UTF8.GetBytes(excessive));
+  check(bounded.Identity is null && bounded.Error?.Message=="XML node count exceeds limit","Profiles reject excessive node count before building a tree");
+  return cases.Length+1;
  }
 }

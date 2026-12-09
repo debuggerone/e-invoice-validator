@@ -3,25 +3,53 @@ using EInvoice.SDK;
 using EInvoice.SDK.Invoices;
 using EInvoice.Validation;
 
-static int Usage()
+static int Usage(int exitCode = 64)
 {
-    Console.Error.WriteLine("Usage:");
-    Console.Error.WriteLine("  einvoice inspect <invoice.xml>");
-    Console.Error.WriteLine("  einvoice convert <UblInvoice|UblCreditNote|CrossIndustryInvoice> <source.xml> <output.xml> [--allow-lossy]");
-    Console.Error.WriteLine("  einvoice validate <rule-package-root> <rule-version> <invoice.xml>");
-    return 64;
+    var output = exitCode == 0 ? Console.Out : Console.Error;
+    output.WriteLine("Usage:");
+    output.WriteLine("  einvoice inspect <invoice.xml>");
+    output.WriteLine("  einvoice convert <UblInvoice|UblCreditNote|CrossIndustryInvoice> <source.xml> <output.xml> [--allow-lossy]");
+    output.WriteLine("  einvoice validate <rule-package-root> <rule-version> <invoice.xml>");
+    return exitCode;
 }
 
 static byte[] ReadInput(string path)
 {
-    var file = new FileInfo(path);
-    if (!file.Exists) throw new FileNotFoundException("Invoice input was not found.", path);
-    if (file.Length > 40_000_000) throw new InvalidDataException("Invoice input exceeds the 40 MB limit.");
-    return File.ReadAllBytes(path);
+    const int limit = 40_000_000;
+    using var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+    if (input.Length > limit) throw new InvalidDataException("Invoice input exceeds the 40 MB limit.");
+    using var output = new MemoryStream();
+    var buffer = new byte[65536];
+    int read;
+    while ((read = input.Read(buffer, 0, buffer.Length)) != 0)
+    {
+        if (output.Length + read > limit) throw new InvalidDataException("Invoice input exceeds the 40 MB limit.");
+        output.Write(buffer, 0, read);
+    }
+    return output.ToArray();
+}
+
+static async Task WriteOutputAsync(string path, byte[] content)
+{
+    var destination = Path.GetFullPath(path);
+    var directory = Path.GetDirectoryName(destination)!;
+    var temporary = Path.Combine(directory, ".einvoice-" + Guid.NewGuid().ToString("N") + ".tmp");
+    try
+    {
+        await using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536, FileOptions.Asynchronous | FileOptions.WriteThrough))
+        {
+            await stream.WriteAsync(content);
+            await stream.FlushAsync();
+            stream.Flush(flushToDisk: true);
+        }
+        File.Move(temporary, destination, overwrite: true);
+    }
+    finally { if (File.Exists(temporary)) File.Delete(temporary); }
 }
 
 try
 {
+    if (args.Length == 1 && (args[0] == "--help" || args[0] == "-h")) return Usage(0);
     if (args.Length == 2 && args[0] == "inspect")
     {
         var result = InvoiceXml.Read(ReadInput(args[1]));
@@ -41,7 +69,7 @@ try
             Console.Error.WriteLine(JsonSerializer.Serialize(new { converted.Losses, converted.Issues }, new JsonSerializerOptions { WriteIndented = true }));
             return 2;
         }
-        await File.WriteAllBytesAsync(args[3], converted.Xml!);
+        await WriteOutputAsync(args[3], converted.Xml!);
         Console.WriteLine(JsonSerializer.Serialize(new { output = Path.GetFullPath(args[3]), converted.Losses }, new JsonSerializerOptions { WriteIndented = true }));
         return 0;
     }
@@ -56,7 +84,7 @@ try
 
     return Usage();
 }
-catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException || ex is ArgumentException)
 {
     Console.Error.WriteLine(ex.Message);
     return 2;

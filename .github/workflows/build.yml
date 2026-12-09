@@ -1,17 +1,53 @@
 name: Build
-on: workflow_dispatch # Automatic CI paused until implementation is complete
+on:
+  workflow_dispatch:
+  workflow_call:
+env:
+  NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
+  DOTNET_CLI_HOME: ${{ github.workspace }}/var/ci/dotnet-home
+  DOTNET_INSTALL_DIR: ${{ github.workspace }}/var/ci/dotnet
+  RUNNER_TOOL_CACHE: ${{ github.workspace }}/var/ci/tool-cache
+  TMPDIR: ${{ github.workspace }}/var/ci/tmp
+  XDG_CACHE_HOME: ${{ github.workspace }}/var/ci/cache
 jobs:
   build:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - name: Prepare project-local runtime directories
+        shell: pwsh
+        run: |
+          foreach ($dir in @('tmp', 'cache', 'dotnet-home', 'tool-cache')) {
+            New-Item -ItemType Directory -Force -Path (Join-Path $env:GITHUB_WORKSPACE "var/ci/$dir") | Out-Null
+          }
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          global-json-file: global.json
       - run: dotnet build EInvoice.slnx
+      - run: dotnet build examples/ValidateInvoice/ValidateInvoice.csproj
+        if: ${{ always() }}
       - run: dotnet run --project tests/Smoke --no-build
+        if: ${{ always() }}
+      - run: dotnet test tests/Peppol.Client.Tests/Peppol.Client.Tests.csproj
+        if: ${{ always() }}
       - run: bash tests/Smoke/cli-syntax.sh
+        if: ${{ always() && runner.os == 'Linux' }}
+      - name: Check CLI syntax on Windows
+        if: ${{ always() && runner.os == 'Windows' }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          foreach ($target in @('0', '999')) {
+            dotnet run --project src/EInvoice.Cli --no-build -- convert $target missing.xml output.xml 2>&1 | Out-Null
+            if ($LASTEXITCODE -ne 64) { throw "Expected usage exit code for target $target, got $LASTEXITCODE" }
+          }
       - name: Check ZUGFeRD MINIMUM static corpus manifest
+        if: ${{ always() && runner.os == 'Linux' }}
+        shell: bash
         run: |
           python3 - <<'PY'
           import json
@@ -37,9 +73,9 @@ jobs:
               print("MINIMUM corpus: 9 static, well-formed XML fixtures and manifest checked")
           PY
       - name: Build benchmark in Release mode
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: runner.os == 'Linux'
         run: dotnet build tests/Smoke -c Release
       - name: Measure validation throughput and memory
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: runner.os == 'Linux'
         timeout-minutes: 5
         run: dotnet run --project tests/Smoke -c Release --no-build -- --benchmark
