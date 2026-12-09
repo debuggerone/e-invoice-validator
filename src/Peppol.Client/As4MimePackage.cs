@@ -50,14 +50,16 @@ public static class As4MimePackage
         var soap = new ByteArrayContent(Encoding.UTF8.GetBytes(soapEnvelope.ToString(SaveOptions.DisableFormatting)));
         soap.Headers.ContentType = MediaTypeHeaderValue.Parse("application/soap+xml; charset=utf-8");
         soap.Headers.TryAddWithoutValidation("Content-Transfer-Encoding", "binary");
-        soap.Headers.TryAddWithoutValidation("Content-ID", As4ContentId.ToHeaderValue(rootId));
+        if (!soap.Headers.TryAddWithoutValidation("Content-ID", As4ContentId.ToHeaderValue(rootId)))
+            throw new InvalidOperationException("Failed to set SOAP Content-ID");
         multipart.Add(soap);
         // The caller may reuse or clear its buffer after this method returns.
         // Freeze the bytes included in the MIME message.
         var attachment = new ByteArrayContent((byte[])payload.Clone());
         attachment.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
         attachment.Headers.TryAddWithoutValidation("Content-Transfer-Encoding", "binary");
-        attachment.Headers.TryAddWithoutValidation("Content-ID", As4ContentId.ToHeaderValue(payloadId));
+        if (!attachment.Headers.TryAddWithoutValidation("Content-ID", As4ContentId.ToHeaderValue(payloadId)))
+            throw new InvalidOperationException("Failed to set payload Content-ID");
         multipart.Add(attachment);
         return multipart;
     }
