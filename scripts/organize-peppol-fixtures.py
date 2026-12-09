@@ -1,18 +1,13 @@
 #!/usr/bin/env python3
-"""Move Peppol manual batches into rule-family folders without losing fixture identity.
-
-Run from repository root: python3 scripts/organize-peppol-fixtures.py
-Review the diff and run the conformance suite before merging.
-"""
+"""One-time migration of Peppol fixture batches to rule-based directories."""
 import json
 import re
 import shutil
 from pathlib import Path
 
 ROOT = Path("tests/Conformance/generated/peppol-bis-billing")
-LEGACY = re.compile(r"manual-batch-\d+$")
 
-def family(rule):
+def category(rule):
     if rule.startswith("UBL-"):
         return "ubl-" + rule.split("-")[1].lower()
     if rule.startswith("PEPPOL-"):
@@ -24,47 +19,54 @@ def family(rule):
     return "other-rules"
 
 def main():
-    batches = sorted(p for p in ROOT.iterdir() if p.is_dir() and LEGACY.fullmatch(p.name))
+    batches = sorted(p for p in ROOT.iterdir() if p.is_dir() and re.fullmatch(r"manual-batch-\d+", p.name))
     if not batches:
-        print("No legacy batch folders remain.")
+        print("No legacy batch folders remain")
         return
-    mapping = {}
+    moves = {}
+    manifests = {}
     for batch in batches:
-        data = json.loads((batch / "manifest.json").read_text(encoding="utf-8"))
-        for case in data["cases"]:
-            old = batch / case["path"]
-            if not old.is_file():
-                raise FileNotFoundError(old)
-            rule = case.get("targetRule") or old.stem
-            dest = ROOT / "rules" / family(rule) / rule / (batch.name + "--" + old.name)
+        manifest_path = batch / "manifest.json"
+        data = json.loads(manifest_path.read_text()) if manifest_path.exists() else None
+        if data is not None:
+            manifests[batch.name] = data
+        for source in sorted(batch.glob("*.xml")):
+            rule = source.stem
+            dest = ROOT / "rules" / category(rule) / rule / (batch.name + "--" + source.name)
             if dest.exists():
                 raise FileExistsError(dest)
-            mapping[old.relative_to(ROOT).as_posix()] = dest.relative_to(ROOT).as_posix()
-    # Validate all paths and collisions before any writes.
-    if len(set(mapping.values())) != len(mapping):
+            moves[source.relative_to(ROOT).as_posix()] = dest.relative_to(ROOT).as_posix()
+    if len(set(moves.values())) != len(moves):
         raise ValueError("Destination collision")
+    root_manifest_path = ROOT / "manifest.json"
+    root_manifest = json.loads(root_manifest_path.read_text())
+    for case in root_manifest.get("cases", []):
+        if case.get("path") in moves:
+            case["path"] = moves[case["path"]]
+    for batch, data in manifests.items():
+        for case in data.get("cases", []):
+            old = batch + "/" + case["path"]
+            if old not in moves:
+                raise FileNotFoundError(old)
+            case["path"] = "../../" + moves[old]
+        if data.get("baseline", "").startswith("../"):
+            data["baseline"] = "../../" + data["baseline"][3:]
+    for old, new in moves.items():
+        target = ROOT / new
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(ROOT / old), str(target))
+    for batch, data in manifests.items():
+        target = ROOT / "metadata" / "legacy-manifests" / (batch + ".json")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    root_manifest_path.write_text(json.dumps(root_manifest, indent=2, ensure_ascii=False) + "\n")
     for batch in batches:
-        data = json.loads((batch / "manifest.json").read_text(encoding="utf-8"))
-        for case in data["cases"]:
-            case["path"] = "../../" + mapping[batch.name + "/" + case["path"]]
-        data["baseline"] = "../../positive-BIS3_Invoice_positive.xml"
-        dest = ROOT / "metadata" / "legacy-manifests" / (batch.name + ".json")
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    for source, target in mapping.items():
-        dest = ROOT / target
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(ROOT / source), str(dest))
-    top = ROOT / "manifest.json"
-    if top.exists():
-        raw = top.read_text(encoding="utf-8")
-        for old, new in mapping.items():
-            raw = raw.replace(old, new)
-        top.write_text(raw, encoding="utf-8")
-    for batch in batches:
-        (batch / "manifest.json").unlink()
+        manifest = batch / "manifest.json"
+        if manifest.exists():
+            manifest.unlink()
         batch.rmdir()
-    print(f"Moved {len(mapping)} XML files from {len(batches)} batch folders.")
+    assert all((ROOT / p).is_file() for p in moves.values())
+    print(f"Moved {len(moves)} XML files from {len(batches)} batches")
 
 if __name__ == "__main__":
     main()
