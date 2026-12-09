@@ -269,7 +269,8 @@
       "seed": "tests/Conformance/generated/xrechnung-cii/baseline.xml",
       "seedSha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03",
       "verified": false,
-      "qualification": "Full independent candidate based on a unique context and direct predicate; seed validity, profile selector, rule firing and schema stop behaviour await CI."
+      "qualification": "Full independent candidate based on a unique context and direct predicate; seed validity, profile selector, rule firing and schema stop behaviour await CI.",
+      "expectedStage": "xsd"
     },
     {
       "path": "BR-45-success.xml",

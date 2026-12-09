@@ -16,9 +16,22 @@ spec = importlib.util.spec_from_file_location("kosit", pathlib.Path(__file__).wi
 kosit = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(kosit)
 
+class UnsupportedReferenceProfile(ValueError):
+    pass
+
 def main():
     engine, temp, config = sys.argv[1:]
     temp, config = pathlib.Path(temp), pathlib.Path(config).resolve()
+    scenario_inventory=json.loads(pathlib.Path('docs/validation/inventories/xrechnung-all-scenarios-2026-08-31.json').read_text(encoding='utf-8'))
+    scenario_bytes=(config/'scenarios.xml').read_bytes()
+    if hashlib.sha256(scenario_bytes).hexdigest()!=scenario_inventory['scenario_asset_sha256']:
+        raise ValueError('Scenario override source does not match the pinned KoSIT configuration')
+    scenario_overrides={}
+    for scenario in scenario_inventory['scenarios']:
+        for identity in scenario['document_identifiers']:
+            key=(scenario['syntax'],identity)
+            if key in scenario_overrides: raise ValueError('Ambiguous pinned XRechnung scenario')
+            scenario_overrides[key]={entry['rule_id']:kosit.severity(entry['level']) for entry in scenario['severity_overrides']}
     out = temp / "alternative-comparison"
     out.mkdir(parents=True, exist_ok=True)
     cases = list(kosit.fixtures(out))
@@ -60,6 +73,14 @@ def main():
             raise ValueError("Native batch omitted or duplicated fixtures")
     except (ValueError,OSError,KeyError,subprocess.SubprocessError) as exc:
         batch_error=str(exc)
+    limitations=json.loads(pathlib.Path('docs/validation/alternative-reference-known-differences.json').read_text(encoding='utf-8'))
+    known={(entry['engine'],entry['fixtureSha256']):entry for entry in limitations['entries']}
+    if len(known)!=len(limitations['entries']):
+        raise ValueError('Duplicate known alternative reference difference')
+    reference_dir=out/'kosit'
+    reference_dir.mkdir(exist_ok=True)
+    jar=temp/'validator-1.6.3-standalone.jar'
+    reference_results=kosit.reference_batch(jar,config,reference_dir,cases)
     rows = []
     for path in cases:
         row = {"fixture": path.name, "engine": engine, "match": False,
@@ -72,6 +93,26 @@ def main():
             (out / (path.stem + ".native.json")).write_text(json.dumps(report,indent=2),encoding="utf-8")
             if report.get("error"):
                 raise ValueError("Native batch validation error: " + report["error"])
+            ref_valid,ref_diagnostics,stages,reference_file=reference_results[row['sha256']]
+            if hashlib.sha256(path.read_bytes()).hexdigest()!=row['sha256']:
+                raise ValueError('Fixture identity changed after KoSIT validation')
+            native_errors=[i for i in report['issues'] if i['severity'] in ('error','fatal')]
+            if any(i['stage'] in ('configuration','validation') or i['stage']=='schematron' and not i.get('rule') for i in native_errors):
+                raise ValueError('Native execution failure')
+            native_xml=not any(i['stage'] in ('xml','profile') for i in native_errors)
+            native_xsd=native_xml and not any(i['stage']=='xsd' for i in native_errors)
+            ref_xml=stages.get('val-xml',True)
+            ref_xsd=stages.get('val-xsd',ref_xml)
+            if ref_xml and ref_xsd and not report['complete']:
+                raise ValueError('Native validation incomplete')
+            native_ref=collections.Counter((i['rule'] or 'UNSPECIFIC',kosit.severity(i['severity'])) for i in report['issues'] if i['stage']=='schematron')
+            ref_match=ref_valid==report['valid'] and ref_xml==native_xml and ref_xsd==native_xsd and ref_diagnostics==native_ref
+            row['kositReference']={'fixtureSha256':row['sha256'],'validatorVersion':'1.6.3',
+                'validatorSha256':hashlib.sha256(jar.read_bytes()).hexdigest(),
+                'scenarioSha256':hashlib.sha256(scenario_bytes).hexdigest(),
+                'reportSha256':hashlib.sha256(reference_file.read_bytes()).hexdigest(),
+                'valid':ref_valid,'xmlValid':ref_xml,'schemaValid':ref_xsd,
+                'diagnostics':kosit.rows(ref_diagnostics),'nativeMatch':ref_match}
             if engine == "mustang":
                 cmd = ["java", "-jar", str(temp / "Mustang-CLI-2.26.0.jar"), "--action", "validate", "--source", str(path)]
             elif engine == "rust":
@@ -108,6 +149,8 @@ def main():
                         else:
                             other_errors.append(message)
                 if other_errors:
+                    if all(message.startswith('Unsupported XR version') for message in other_errors):
+                        raise UnsupportedReferenceProfile('Unmapped Mustang execution or validation errors: ' + '; '.join(other_errors))
                     raise ValueError("Unmapped Mustang execution or validation errors: " + "; ".join(other_errors))
                 row["externalSchemaValid"] = not schema_error
             else:
@@ -143,6 +186,16 @@ def main():
                     row["externalSchemaValid"] = not document.get("schema_errors")
                 if valid != (result.returncode == 0):
                     raise ValueError("External exit code disagrees with report")
+            raw_diagnostics=diagnostics.copy()
+            invoice=ET.fromstring(path.read_bytes());root_name=invoice.tag
+            if root_name=='{urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100}CrossIndustryInvoice':
+                document_syntax='cii';identifier=invoice.findtext('{urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100}ExchangedDocumentContext/{urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100}GuidelineSpecifiedDocumentContextParameter/{urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100}ID')
+            else:
+                document_syntax='ubl-creditnote' if root_name=='{urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2}CreditNote' else 'ubl-invoice';identifier=invoice.findtext(kosit.CBC+'CustomizationID')
+            overrides=scenario_overrides.get((document_syntax,identifier))
+            if overrides is not None:
+                diagnostics=collections.Counter()
+                for (rule,level),count in raw_diagnostics.items(): diagnostics[rule,overrides.get(rule,level)]+=count
             native_diagnostics = collections.Counter((issue["rule"], kosit.severity(issue["severity"]))
                 for issue in report["issues"] if issue["stage"] == "schematron" and issue.get("rule"))
             native_errors = [issue for issue in report["issues"] if issue["severity"] in ("error", "fatal")]
@@ -157,14 +210,45 @@ def main():
                        match=report["valid"] == valid and (schema_rejected or comparable and native_diagnostics == diagnostics))
             if comparable:
                 row.update(nativeDiagnostics=kosit.rows(native_diagnostics), externalDiagnostics=kosit.rows(diagnostics),
+                           externalRawDiagnostics=kosit.rows(raw_diagnostics),
+                           rawDiagnosticMatch=native_diagnostics==raw_diagnostics,
+                           rawMissing=kosit.rows(raw_diagnostics-native_diagnostics),
+                           rawExtra=kosit.rows(native_diagnostics-raw_diagnostics),
+                           appliedScenarioOverrides=overrides,
+                           diagnosticComparisonPolicy='Raw external findings are retained; comparison applies only the exact pinned KoSIT scenario severity overrides.',
                            missing=kosit.rows(diagnostics-native_diagnostics), extra=kosit.rows(native_diagnostics-diagnostics))
+        except UnsupportedReferenceProfile as exc:
+            row['error']=str(exc)
+            row['externalCapability']='unsupported-profile'
         except (ValueError, OSError, KeyError, subprocess.SubprocessError, ET.ParseError) as exc:
             row["error"] = str(exc)
-        row["classification"] = classify(row, "external")
+        # Match the entire original observation, scoped to this engine and exact
+        # fixture, and require a fresh official result equal to the recorded one.
+        entry=known.get((engine,row['sha256']))
+        reference=row.get('kositReference',{})
+        reference_original=entry['kositOriginal'] if entry else {}
+        reference_same=(reference.get('valid')==reference_original.get('referenceValid') and
+            reference.get('xmlValid')==reference_original.get('referenceXmlValid') and
+            reference.get('schemaValid')==reference_original.get('referenceSchemaValid') and
+            reference.get('diagnostics')==reference_original.get('reference'))
+        original=entry['originalResult'] if entry else {}
+        if 'error' in original:
+            observation_same=(row.get('externalCapability')=='unsupported-profile' and
+                row.get('error')==original['error'])
+        else:
+            observation_same=all(row.get(key)==original.get(key) for key in
+                ('nativeValid','externalValid','nativeSchemaValid','externalSchemaValid','nativeDiagnostics')) and \
+                row.get('externalRawDiagnostics')==original.get('externalDiagnostics') and \
+                row.get('rawMissing')==original.get('missing') and row.get('rawExtra')==original.get('extra')
+        raw_difference=row.get('rawDiagnosticMatch') is False or not row['match']
+        known_difference=bool(entry and raw_difference and observation_same and reference_same and reference.get('nativeMatch'))
+        row['knownReferenceLimitation']=entry['reason'] if known_difference else None
+        row['accepted']=bool(reference.get('nativeMatch') and (known_difference or row['match'] and not raw_difference))
+        row["classification"] = ['unsupported-reference-profile'] if row.get('externalCapability')=='unsupported-profile' else classify(row, "external")
         rows.append(row)
         print(json.dumps(row), flush=True)
     (out / "summary.json").write_text(json.dumps(rows, indent=2) + "\n")
-    if not rows or not all(row["match"] for row in rows):
+    if not rows or not all(row["accepted"] for row in rows):
         sys.exit(1)
 
 if __name__ == "__main__":

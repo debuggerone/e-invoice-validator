@@ -5,6 +5,8 @@ This runs in CI after discovery. A candidate is not proof of rule reachability,
 positive context firing, schema validity or independent reference parity.
 """
 import argparse,hashlib,json,collections,shutil
+from functools import lru_cache
+from xrechnung_fixture_context import ci_schema, complete
 from pathlib import Path
 from xml.etree import ElementTree as ET
 sha=lambda x:hashlib.sha256(x).hexdigest()
@@ -13,6 +15,8 @@ if a.output.exists():raise FileExistsError(a.output)
 selection=json.loads((a.seeds/'selection.json').read_text());a.output.mkdir(parents=True);assets=a.output/'xml';assets.mkdir();profiles=[];all_missing=0
 bounds_path=Path('docs/validation/inventories/ubl-sr-xsd-bounds.json')
 bounds_groups={g['profile']:{proof['id']:proof for proof in g['proofs']} for g in json.loads(bounds_path.read_text())['profiles']} if bounds_path.exists() else {}
+minimum_bounds=json.loads(Path('docs/validation/inventories/zugferd-minimum-xsd-exclusions.json').read_text())
+bounds_groups[minimum_bounds['profile']]={proof['id']:{**proof,'reason':proof['reason']+' Pinned XSD SHA-256: '+minimum_bounds['schema_sha256']} for proof in minimum_bounds['proofs']}
 shared_groups=collections.defaultdict(list)
 for name in ('business-field-static-candidates.json','scenario-business-static-candidates.json','ubl-cr-static-candidates.json','ubl-sr-static-candidates.json','ubl-sr-context-static-candidates.json','peppol-national-static-candidates.json','cii-structural-static-candidates.json','cii-cardinality-static-candidates.json','cii-datatype-context-static-candidates.json','datatype-static-candidates.json','datatype-xsd-first-static-candidates.json'):
  shared_path=Path('docs/validation/inventories')/name
@@ -50,6 +54,13 @@ def eligible_static(entry,expected_root):
  if result['syntax_root']!=expected_root:return None
  result.update({'kind':'static-declaration','expected_stage':entry.get('expected_stage','schematron'),'source_sha256':entry.get('source_sha256') or entry.get('source_xsl_sha256'),'severity':entry.get('expected_severity'),'verified':False})
  return result
+
+@lru_cache(maxsize=None)
+def completed_xrechnung(digest, cvd):
+ data=complete(ci_schema(),(assets/(digest+'.xml')).read_bytes(),cvd)
+ completed=sha(data);path=assets/(completed+'.xml')
+ if not path.exists():path.write_bytes(data)
+ return {'path':'xml/'+completed+'.xml','sha256':completed,'derived_from_sha256':digest,'kind':'completed-xrechnung-context'}
 
 for profile in selection['profiles']:
  folder=profile['folder'];gap=json.loads(Path(profile['inventory_file']).read_text());native_dir=a.native/folder;native_file=native_dir/'manifest.json';native=json.loads(native_file.read_text()) if native_file.exists() else {'rules':[],'pairs':[]};native_rules={r['id']:r for r in native['rules']}
@@ -97,6 +108,8 @@ for profile in selection['profiles']:
    pos=include(native_dir/posname,pair['positive_sha256']);neg=include(native_dir/negname,pair['negative_sha256'])
    if pos['syntax_root']!=expected_root or neg['syntax_root']!=expected_root:raise ValueError('Native pair has wrong syntax')
    pos.update({'kind':'native-candidate','source_sha256':pair['source_sha256'],'severity':None,'verified':False});neg.update({'kind':'native-candidate','source_sha256':pair['source_sha256'],'severity':pair['severity'],'verified':False});positive.append(pos);negative.append(neg)
+  if selection['standard']=='xrechnung':
+   positive.extend([{**case, **completed_xrechnung(case['sha256'], '-cvd-' in folder)} for case in positive])
   positive=list({(x['sha256'],x.get('severity')):x for x in positive}.values());negative=list({(x['sha256'],x.get('severity')):x for x in negative}.values())
   reachability=rule.get('reachability',{});scope=rule.get('applicability',{})
   if id in scenario_exclusions.get(folder,{}):

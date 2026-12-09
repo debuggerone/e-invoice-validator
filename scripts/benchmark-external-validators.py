@@ -52,4 +52,10 @@ for i in range(a.iterations):
  except (ValueError,KeyError,IndexError,ET.ParseError) as exc:error=str(exc)
  samples.append({'iteration':i,'fixture':str(path),'sha256':digest,'exitCode':exit_code,'milliseconds':elapsed,'cpuMs':cpu_ms,'maxRssKiB':rss,'maxThreads':max_threads,'valid':valid,'nativeValid':expected.get(digest),'decisionMatches':None if digest not in expected or valid is None else valid==expected[digest],'error':error})
 values=sorted(x['milliseconds'] for x in samples);q=lambda v:values[max(0,math.ceil(v*len(values))-1)];result={'engine':a.engine,'mode':'fresh-process-per-document','os':os.name,'resourceSampler':'psutil 7.0.0 (20ms sampled process tree; CPU is a lower bound)','iterations':a.iterations,'p50Ms':q(.5),'p95Ms':q(.95),'p99Ms':q(.99),'throughputPerSecond':1000*a.iterations/sum(values),'samples':samples,'nativeReferenceAvailable':native is not None,'comparisonEligible':False,'reason':'Decision agreement alone does not establish identical rules and diagnostics; Go explicitly skips calculation.','unavailableMetrics':['managed allocation','GC pauses','persistent warm validation']};(a.workdir/'external-performance.json').write_text(json.dumps(result,indent=2)+'\n')
-if any(x['error'] or x['exitCode'] not in (0,1,2) for x in samples):raise SystemExit('External validator did not produce usable results')
+def accepted_exit(sample):
+ if a.engine=='mustang':
+  # Mustang's CLI returns System.exit(-1), observed as 255 on Unix, for an
+  # explicitly invalid document. Only accept it with a parsed invalid verdict.
+  return sample['exitCode']==0 if sample['valid'] is True else sample['valid'] is False and sample['exitCode'] in (1,2,255)
+ return sample['exitCode'] in (0,1,2)
+if any(x['error'] or not accepted_exit(x) for x in samples):raise SystemExit('External validator did not produce usable results')

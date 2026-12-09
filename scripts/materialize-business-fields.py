@@ -136,7 +136,7 @@ def materialize(group, seed, schema, rules, source_hash):
             if number==53:
                 currency=route.split("ram:SpecifiedTradeSettlementHeaderMonetarySummation")[0]+"ram:TaxCurrencyCode" if kind=="cii" else "cbc:TaxCurrencyCode"
                 locate(good,currency).text="USD"
-            if number==61:
+            if number in (50,61):
                 means=route.split("ram:PayeePartyCreditorFinancialAccount")[0]+"ram:TypeCode" if kind=="cii" else "cac:PaymentMeans/cbc:PaymentMeansCode"
                 locate(good,means).text="30"
             if number == 56 and kind!="cii": locate(good,"cac:TaxRepresentativeParty/cac:PartyTaxScheme/cac:TaxScheme/cbc:ID").text="VAT"
@@ -158,7 +158,7 @@ def materialize(group, seed, schema, rules, source_hash):
                     clone=ET.Element(parent.tag);second=copy.deepcopy(node);clone.append(second)
                     good.insert(list(good).index(parent)+1,clone)
                 second.set("currencyID","USD");second.text="20.00"
-            elif number==61: node.text="DE89370400440532013000"
+            elif number in (50,61): node.text="DE89370400440532013000"
             elif number==17: node.text="Separate payment recipient"
             elif number in (27,28): node.text="100.00"
             elif number==51: node.text="1234567890"
@@ -171,12 +171,15 @@ def materialize(group, seed, schema, rules, source_hash):
             elif number==53:
                 for other in bad.iter(changed.tag):
                     if other.get("currencyID")=="USD":other.set("currencyID","GBP")
-            elif number==61:
+            elif number in (50,61):
                 parent=locate(bad,elem.rsplit("/",1)[0])
                 for child in list(parent):
                     if child.tag in ({cii.qualified("ram:IBANID"),cii.qualified("ram:ProprietaryID")} if kind=="cii" else {ubl.expand("cbc:ID")}):parent.remove(child)
             elif number in (27,28):changed.text="-1.00"
             elif number==51:changed.text="12345678901"
+            elif number==17 or (number in (55,56) and kind!='cii'):
+                # These UBL assertions test element existence, not its text.
+                parent=locate(bad,elem.rsplit('/',1)[0]);parent.remove(changed)
             elif number in (1,2,3,4,5,6,7,9,11,17,18,20,21,25,52,55,56):
                 changed.text=""
             else:

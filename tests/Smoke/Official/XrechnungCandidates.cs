@@ -14,6 +14,7 @@ internal static class XrechnungCandidates
   const string process = "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0";
   var registry = PortableRulePackage.Load(packageRoot);
   var validator = new Validator(SaxonSchematron.ForVerifiedBatch());
+  var fixtures = new FixtureValidationCache(registry, version, validator);
   var earlyStageProbe = new SchemaFirstRuleProbe(packageRoot);
   var output = new List<object>();
   int mismatches = 0;
@@ -39,7 +40,7 @@ internal static class XrechnungCandidates
     var expectedRule = item.TryGetProperty("expectedRule", out var rule) && rule.ValueKind == JsonValueKind.String ? rule.GetString() : null;
     var expectedSeverity = item.TryGetProperty("expectedSeverity", out var severity) && severity.ValueKind == JsonValueKind.String ? severity.GetString() : null;
     var identity = ProfileDetection.Detect(bytes).Identity;
-    var result = registry.Validate(bytes, version, validator);
+    var result = fixtures.Validate(bytes, hash);
     var infrastructureFailed = result.Issues.Any(i => i.Stage is "profile" or "configuration" or "xml" or "validation" || i.Stage == "schematron" && i.Rule is null && i.Severity == "error");
     var matched = !infrastructureFailed && identity?.Syntax == syntax && identity.SpecificationId == profile && identity.ProcessId == process && result.IsValid == expected &&
       (expectedRule is null || result.Complete && result.Issues.Any(i => i.Stage == "schematron" && i.Rule == expectedRule && (expectedSeverity is null || i.Severity == expectedSeverity)));
@@ -66,7 +67,7 @@ internal static class XrechnungCandidates
     var severity=item.TryGetProperty("expectedSeverity",out var sev) && sev.ValueKind==JsonValueKind.String ? sev.GetString() : null;
     if(outcome=="error" && string.IsNullOrWhiteSpace(severity)) throw new InvalidDataException("Missing direct severity");
     var expectedProfile=item.TryGetProperty("expectedSpecificationId",out var spec) && spec.ValueKind==JsonValueKind.String ? spec.GetString() : profile;
-    var identity=ProfileDetection.Detect(bytes).Identity;var actual=registry.Validate(bytes,version,validator);
+    var identity=ProfileDetection.Detect(bytes).Identity;var actual=fixtures.Validate(bytes, hash);
     var failed=!actual.Complete || actual.Issues.Any(i=>i.Stage is "profile" or "configuration" or "xml" or "validation" || i.Stage=="schematron" && i.Rule is null && i.Severity=="error");
     var found=actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule);
     var matched=!failed && identity?.Syntax==syntax && identity.SpecificationId==expectedProfile && (outcome=="success" ? !found : actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule && i.Severity==severity));

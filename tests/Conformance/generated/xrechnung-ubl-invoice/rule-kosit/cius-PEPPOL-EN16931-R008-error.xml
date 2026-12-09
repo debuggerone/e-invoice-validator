@@ -7,7 +7,7 @@
   <ns1:DueDate>2019-02-24</ns1:DueDate>
   <ns1:InvoiceTypeCode>380</ns1:InvoiceTypeCode>
   <ns1:Note>text</ns1:Note>
-  <ns1:DocumentCurrencyCode>DKK</ns1:DocumentCurrencyCode>
+  <ns1:Note /><ns1:DocumentCurrencyCode>DKK</ns1:DocumentCurrencyCode>
   <ns1:AccountingCost>n/a</ns1:AccountingCost>
   <ns1:BuyerReference>n/a</ns1:BuyerReference>
   <ns2:InvoicePeriod>
@@ -151,4 +151,4 @@
       <ns1:PriceAmount currencyID="DKK">625743.54</ns1:PriceAmount>
     </ns2:Price>
   </ns2:InvoiceLine>
-<ns1:Note /></ns0:Invoice>
+</ns0:Invoice>

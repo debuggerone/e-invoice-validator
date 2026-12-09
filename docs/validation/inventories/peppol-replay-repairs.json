@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "profiles": [
+    {
+      "profile": "peppol-bis-billing-invoice",
+      "family": "peppol",
+      "kind": "invoice",
+      "document_identifier": "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0",
+      "rules": [
+        {
+          "id": "BR-17",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "6f9230645c37c8b5280f5c3e5bb2b5b01522723752f0ce9f6296e1413bad1047",
+          "predicate_sha256": "67b0bb61dcf2017445d64677bed05f84498805b08289f06945816545d3e8be6e",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/8e18b0c66e0d53643c9539610d7d722f465cce589e27a02b2561d8aed22c046a.xml",
+            "sha256": "8e18b0c66e0d53643c9539610d7d722f465cce589e27a02b2561d8aed22c046a"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/6a34a28c6bd92ad6677845349994b2eec69681cdbe0217e1d4fdedfb86709b0e.xml",
+            "sha256": "6a34a28c6bd92ad6677845349994b2eec69681cdbe0217e1d4fdedfb86709b0e",
+            "severity": "error"
+          },
+          "qualification": "Project-authored rule-context repair of observed CI mismatch; schema and rule outcome remain to be verified."
+        },
+        {
+          "id": "BR-55",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "57a3a1909fb648e353600edc376a4ffb8d8e187b09d2f842298d3bce3c10bc75",
+          "predicate_sha256": "ae823655ff8b91be2c057206f15d6d0257a74e7ccf4d78b856c6bb562ab1ff21",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/8b0504367f919858d88dd42763dd3f6a3e0bb3022ca72efd01bf1df08e7944ab.xml",
+            "sha256": "8b0504367f919858d88dd42763dd3f6a3e0bb3022ca72efd01bf1df08e7944ab"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/cf4ee5af8107adc7004f706c1c9109a01200caba09564d8305d048dbeb00f208.xml",
+            "sha256": "cf4ee5af8107adc7004f706c1c9109a01200caba09564d8305d048dbeb00f208",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          },
+          "qualification": "Project-authored rule-context repair of observed CI mismatch; schema and rule outcome remain to be verified."
+        },
+        {
+          "id": "BR-56",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "b562aa299a1fad987c0cff75d8b48c342b09845e0404733811fc81ee49353d10",
+          "predicate_sha256": "2673cbca9a7f579d145182dd5ff07b4fb2e8a71f9f622f8fe08f6e8e0ed374e3",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/0b88c54890e0082711ceaff28efdf9e45c1e338f6ce3274cb0c8bb149f331aa8.xml",
+            "sha256": "0b88c54890e0082711ceaff28efdf9e45c1e338f6ce3274cb0c8bb149f331aa8"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/f2d7ae312cfd9b53fb84e4be2005f3b8044c11b057798d85586ef9e0f12f4a4b.xml",
+            "sha256": "f2d7ae312cfd9b53fb84e4be2005f3b8044c11b057798d85586ef9e0f12f4a4b",
+            "severity": "error"
+          },
+          "qualification": "Project-authored rule-context repair of observed CI mismatch; schema and rule outcome remain to be verified."
+        },
+        {
+          "id": "BR-CO-03",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "36b852bbaf76f211196dac3fc257d3ac8964ba73c14b85a934404ea79ed60c8f",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/3871a47cb1f2413cf85a6ec9ab4b44295549aeebeb71e739ac4f20add163af49.xml",
+            "sha256": "3871a47cb1f2413cf85a6ec9ab4b44295549aeebeb71e739ac4f20add163af49"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/9ba248708d0a7abbae912847a53997af12362c2a001edba88741182b88513f6d.xml",
+            "sha256": "9ba248708d0a7abbae912847a53997af12362c2a001edba88741182b88513f6d",
+            "severity": "error"
+          },
+          "qualification": "Project-authored rule-context repair of observed CI mismatch; schema and rule outcome remain to be verified."
+        },
+        {
+          "id": "BR-DEC-13",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "9bb0413e666e2f2067273370f692d3190f5c282635ace341816e47e88b96017c",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/3871a47cb1f2413cf85a6ec9ab4b44295549aeebeb71e739ac4f20add163af49.xml",
+            "sha256": "3871a47cb1f2413cf85a6ec9ab4b44295549aeebeb71e739ac4f20add163af49"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/4950e71d3fc9a87b8403fae201c379b9763e18fdfcb31f70da78adf778712d47.xml",
+            "sha256": "4950e71d3fc9a87b8403fae201c379b9763e18fdfcb31f70da78adf778712d47",
+            "severity": "error"
+          },
+          "qualification": "Project-authored rule-context repair of observed CI mismatch; schema and rule outcome remain to be verified."
+        },
+        {
+          "id": "BR-DEC-15",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "f4350f52d57b367adade8e3d8da1d66d1430afea774c9a6014329804496018f1",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/45015e0e7052f8700f82a2c52ac4d8eed9416c93d0ee3ea524877eff8c68884d.xml",
+            "sha256": "45015e0e7052f8700f82a2c52ac4d8eed9416c93d0ee3ea524877eff8c68884d"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/cbb0b06a2f7cca05da4b9112a50f95a1f56de8b2e05c317de63a0f52a00009f7.xml",
+            "sha256": "cbb0b06a2f7cca05da4b9112a50f95a1f56de8b2e05c317de63a0f52a00009f7",
+            "severity": "error"
+          },
+          "qualification": "Project-authored rule-context repair of observed CI mismatch; schema and rule outcome remain to be verified."
+        }
+      ]
+    },
+    {
+      "profile": "peppol-bis-billing-creditnote",
+      "family": "peppol",
+      "kind": "creditnote",
+      "document_identifier": "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0",
+      "rules": [
+        {
+          "id": "BR-17",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "6f9230645c37c8b5280f5c3e5bb2b5b01522723752f0ce9f6296e1413bad1047",
+          "predicate_sha256": "67b0bb61dcf2017445d64677bed05f84498805b08289f06945816545d3e8be6e",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/a855debde1a7f9178a3a1730320c82ce39bd700ab104f4937ede019ebb258797.xml",
+            "sha256": "a855debde1a7f9178a3a1730320c82ce39bd700ab104f4937ede019ebb258797"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/fcb3a36e4b7b865d6d17bc121ae1c95ea245bf505dfef42f0947b2e4bf3a3401.xml",
+            "sha256": "fcb3a36e4b7b865d6d17bc121ae1c95ea245bf505dfef42f0947b2e4bf3a3401",
+            "severity": "error"
+          },
+          "qualification": "Project-authored rule-context repair of observed CI mismatch; schema and rule outcome remain to be verified."
+        },
+        {
+          "id": "BR-55",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "57a3a1909fb648e353600edc376a4ffb8d8e187b09d2f842298d3bce3c10bc75",
+          "predicate_sha256": "ae823655ff8b91be2c057206f15d6d0257a74e7ccf4d78b856c6bb562ab1ff21",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/4cbcb331d369afa54bb9417707ccf78d1c225601205644e365e2a85fe73fe8b6.xml",
+            "sha256": "4cbcb331d369afa54bb9417707ccf78d1c225601205644e365e2a85fe73fe8b6"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/f917d5a6a1b7997a5f805ccf4739630af1fab3b0e97bd0a465a4c04c3f7fdf00.xml",
+            "sha256": "f917d5a6a1b7997a5f805ccf4739630af1fab3b0e97bd0a465a4c04c3f7fdf00",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          },
+          "qualification": "Project-authored rule-context repair of observed CI mismatch; schema and rule outcome remain to be verified."
+        },
+        {
+          "id": "BR-56",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "b562aa299a1fad987c0cff75d8b48c342b09845e0404733811fc81ee49353d10",
+          "predicate_sha256": "2673cbca9a7f579d145182dd5ff07b4fb2e8a71f9f622f8fe08f6e8e0ed374e3",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/05f7bc2f3f04187976bc308dcd0af47d1222809cabad8d7b2983c861193667c0.xml",
+            "sha256": "05f7bc2f3f04187976bc308dcd0af47d1222809cabad8d7b2983c861193667c0"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/14359ba2020adf539af0e3f21845014d1ae62fa1860765c154cde930731917d7.xml",
+            "sha256": "14359ba2020adf539af0e3f21845014d1ae62fa1860765c154cde930731917d7",
+            "severity": "error"
+          },
+          "qualification": "Project-authored rule-context repair of observed CI mismatch; schema and rule outcome remain to be verified."
+        },
+        {
+          "id": "BR-CO-03",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "36b852bbaf76f211196dac3fc257d3ac8964ba73c14b85a934404ea79ed60c8f",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/008d3e485d612e4acf16259c507c16e4302d99cea5f688e2816c00674f6c4d62.xml",
+            "sha256": "008d3e485d612e4acf16259c507c16e4302d99cea5f688e2816c00674f6c4d62"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/2773b32447edb24729bffdf33e8feb576f2a944ef079dd3296e685dba6835750.xml",
+            "sha256": "2773b32447edb24729bffdf33e8feb576f2a944ef079dd3296e685dba6835750",
+            "severity": "error"
+          },
+          "qualification": "Project-authored rule-context repair of observed CI mismatch; schema and rule outcome remain to be verified."
+        },
+        {
+          "id": "BR-DEC-13",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "9bb0413e666e2f2067273370f692d3190f5c282635ace341816e47e88b96017c",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/008d3e485d612e4acf16259c507c16e4302d99cea5f688e2816c00674f6c4d62.xml",
+            "sha256": "008d3e485d612e4acf16259c507c16e4302d99cea5f688e2816c00674f6c4d62"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/5be5b835c529c27d56a5651150892165a835e5443f1e84119a60e349671d5cff.xml",
+            "sha256": "5be5b835c529c27d56a5651150892165a835e5443f1e84119a60e349671d5cff",
+            "severity": "error"
+          },
+          "qualification": "Project-authored rule-context repair of observed CI mismatch; schema and rule outcome remain to be verified."
+        },
+        {
+          "id": "BR-DEC-15",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "f4350f52d57b367adade8e3d8da1d66d1430afea774c9a6014329804496018f1",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/aa2930018dda7af039e3a087c95e3c25ae5b65c6d9be40cd3104325f359c0f25.xml",
+            "sha256": "aa2930018dda7af039e3a087c95e3c25ae5b65c6d9be40cd3104325f359c0f25"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/4e2cb611f4204d8b6d29cfd7313b29b9be193def0bac8bb1e466a8bb41745cb4.xml",
+            "sha256": "4e2cb611f4204d8b6d29cfd7313b29b9be193def0bac8bb1e466a8bb41745cb4",
+            "severity": "error"
+          },
+          "qualification": "Project-authored rule-context repair of observed CI mismatch; schema and rule outcome remain to be verified."
+        }
+      ]
+    }
+  ]
+}

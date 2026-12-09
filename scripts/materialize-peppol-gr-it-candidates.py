@@ -16,6 +16,7 @@ for group in report['profiles']:
   for party in (supplier,buyer):
    party.find(cac('PostalAddress')+'/'+cac('Country')+'/'+cbc('IdentificationCode')).text=country
    if country=='GR':party.find(cac('PartyTaxScheme')+'/'+cbc('CompanyID')).text='EL123456783';endpoint=party.find(cbc('EndpointID'));endpoint.set('schemeID','9933');endpoint.text='123456783'
+   else:party.find(cac('PartyTaxScheme')+'/'+cbc('CompanyID')).text='IT00000000000'
   if country=='GR':
    pos.find(cbc('ID')).text='123456783|01/01/2026|1|1.1|SERIES|1'
    for description,value in (('##M.AR.K##','12345'),('##INVOICE|URL##','REF')):
@@ -23,7 +24,7 @@ for group in report['profiles']:
     if description=='##INVOICE|URL##':external=ubl.add(ubl.add(ref,C,'Attachment'),C,'ExternalReference');ubl.add(external,B,'URI','https://example.invalid/invoice')
     ubl.insert_before(pos,ref,cac('AccountingSupplierParty'))
   if rid=='IT-R-001':
-   other=ubl.add(supplier,C,'PartyTaxScheme');ubl.add(other,B,'CompanyID','12345678901');ubl.add(ubl.add(other,C,'TaxScheme'),B,'ID','TAX')
+   other=ET.Element(cac('PartyTaxScheme'));ubl.add(other,B,'CompanyID','12345678901');ubl.add(ubl.add(other,C,'TaxScheme'),B,'ID','TAX');ubl.insert_before(supplier,other,cac('PartyLegalEntity'))
   neg=copy.deepcopy(pos);supplier=neg.find(cac('AccountingSupplierParty')+'/'+cac('Party'));buyer=neg.find(cac('AccountingCustomerParty')+'/'+cac('Party'))
   if rid.startswith('GR-R-001-'):
    index=int(rid[-1]);parts=neg.find(cbc('ID')).text.split('|');

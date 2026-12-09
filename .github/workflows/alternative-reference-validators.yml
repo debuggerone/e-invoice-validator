@@ -25,15 +25,25 @@ jobs:
         validator: [mustang, rust, go]
     steps:
       - uses: actions/checkout@v4
+      - name: Restore reviewed public dependencies
+        id: public_dependencies
+        uses: ./.github/actions/restore-public-dependencies
       - run: mkdir -p "$GITHUB_WORKSPACE/var/ci/tmp" "$GITHUB_WORKSPACE/var/ci/cache" "$GITHUB_WORKSPACE/var/ci/dotnet-home" "$GITHUB_WORKSPACE/var/ci/tool-cache"
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
-      - if: matrix.validator == 'mustang'
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
+      - name: Fetch pinned KoSIT validator
+        run: |
+          base=https://repo.maven.apache.org/maven2/org/kosit/validator/1.6.3
+          jar=validator-1.6.3-standalone.jar
+          curl -fsSL --retry 3 "$base/$jar" -o "$GITHUB_WORKSPACE/var/ci/$jar"
+          curl -fsSL --retry 3 "$base/$jar.sha1" -o "$GITHUB_WORKSPACE/var/ci/$jar.sha1"
+          cd "$GITHUB_WORKSPACE/var/ci"
+          printf '%s  %s\n' "$(cat "$jar.sha1")" "$jar" | sha1sum --check
       - if: matrix.validator == 'mustang'
         run: |
           base=https://repo.maven.apache.org/maven2/org/mustangproject/Mustang-CLI/2.26.0
@@ -67,4 +77,17 @@ jobs:
         if: always()
         with:
           name: comparison-${{ matrix.validator }}
-          path: ${{ github.workspace }}/var/ci/alternative-comparison/summary.json
+          path: |
+            ${{ github.workspace }}/var/ci/alternative-comparison/summary.json
+            ${{ github.workspace }}/var/ci/alternative-comparison/*.external.txt
+            ${{ github.workspace }}/var/ci/alternative-comparison/*.external.log
+            ${{ github.workspace }}/var/ci/alternative-comparison/kosit/*-report.xml
+            ${{ github.workspace }}/var/ci/alternative-comparison/kosit/kosit-batch-*.log
+      - name: Save reviewed public dependencies
+        if: ${{ always() && steps.public_dependencies.outcome == 'success' }}
+        uses: ./.github/actions/save-public-dependencies
+        with:
+          nuget-key: ${{ steps.public_dependencies.outputs.nuget-key }}
+          nuget-hit: ${{ steps.public_dependencies.outputs.nuget-hit }}
+          rules-key: ${{ steps.public_dependencies.outputs.rules-key }}
+          rules-hit: ${{ steps.public_dependencies.outputs.rules-hit }}

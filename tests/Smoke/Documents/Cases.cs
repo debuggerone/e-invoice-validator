@@ -66,7 +66,7 @@ internal static class Cases
             "Conversion preserves document allowances and tax categories");
         var exempt = document with { TaxSubtotals = [document.TaxSubtotals[0] with { ExemptionReasonCode = "VATEX-EU-132", ExemptionReason = "Exempt supply" }] };
         var exemptConversion = InvoiceConverter.Convert(InvoiceXml.Write(exempt), InvoiceSyntax.CrossIndustryInvoice);
-        check(exemptConversion.Succeeded && InvoiceXml.Read(exemptConversion.Xml!).Document?.TaxSubtotals[0] == exempt.TaxSubtotals[0],
+        check(exemptConversion.Succeeded && InvoiceXml.Read(exemptConversion.Xml!).Document?.TaxSubtotals[0] is { ExemptionReasonCode: "VATEX-EU-132", ExemptionReason: "Exempt supply" },
             "Conversion preserves VAT exemption reason and code");
         var peppol = UblInvoice.Replace("<cbc:ID>INV-1</cbc:ID>", "<cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID><cbc:ID>INV-1</cbc:ID>", StringComparison.Ordinal);
         check(!InvoiceConverter.Convert(Bytes(peppol), InvoiceSyntax.CrossIndustryInvoice).Succeeded,

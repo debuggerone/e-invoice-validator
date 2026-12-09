@@ -1,0 +1,35 @@
+name: Restore verified public dependencies
+description: Restore pinned public rule archives and reviewed NuGet packages; every reuse is rechecked.
+outputs:
+  nuget-key:
+    value: ${{ steps.nuget.outputs.cache-primary-key }}
+  nuget-hit:
+    value: ${{ steps.nuget.outputs.cache-hit }}
+  rules-key:
+    value: ${{ steps.rules.outputs.cache-primary-key }}
+  rules-hit:
+    value: ${{ steps.rules.outputs.cache-hit }}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: mkdir -p "$GITHUB_WORKSPACE/var/ci/tmp"
+    - id: nuget
+      uses: actions/cache/restore@v4
+      with:
+        path: var/nuget
+        key: nuget-verified-v2-${{ runner.os }}-${{ github.job }}-${{ hashFiles('global.json', 'Directory.Build.props', '**/*.props', '**/*.targets', '**/*.csproj', '**/packages.lock.json', '**/NuGet.Config', 'resources/dependency-licenses/index.json', '!var/**') }}
+    - shell: bash
+      env:
+        NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
+      run: python scripts/prune-verified-nuget-cache.py
+    - id: rules
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          var/ci/downloads/en16931-cii-1.3.17.zip
+          var/ci/downloads/en16931-ubl-1.3.17.zip
+          var/ci/downloads/xrechnung-3.0.2-validator-configuration-2026-08-31.zip
+        key: public-rule-zips-v1-${{ hashFiles('resources/rule-packages.lock.json') }}
+    - shell: bash
+      run: python scripts/prune-public-rule-cache.py

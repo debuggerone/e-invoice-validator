@@ -10,7 +10,7 @@ internal static class ConformanceCorpusReplay
   var registry=PortableRulePackage.Load(packageRoot);
   var validator=new Validator(SaxonSchematron.ForVerifiedBatch());
   using var corpus=JsonDocument.Parse(File.ReadAllText(Path.Combine(corpusRoot,"manifest.json")));
-  var cache=new Dictionary<string,(Result Result,ProfileIdentity? Identity)>(StringComparer.Ordinal);
+  var cache=new Dictionary<string,(Result? Result,ProfileIdentity? Identity,string? ErrorType)>(StringComparer.Ordinal);
   var schemaFirst = new SchemaFirstRuleProbe(packageRoot);
   var results=new List<object>();int failures=0;
   foreach(var profile in corpus.RootElement.GetProperty("profiles").EnumerateArray())
@@ -33,9 +33,17 @@ internal static class ConformanceCorpusReplay
      {
       var bytes=File.ReadAllBytes(Path.Combine(corpusRoot,"xml",parts[1]));var hash=Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
       if(hash!=expectedHash)throw new InvalidDataException("Corpus hash mismatch: "+relative);
-      var detected=ProfileDetection.Detect(bytes).Identity;record=(registry.Validate(bytes,version,validator),detected);cache.Add(expectedHash,record);
+      var detected=ProfileDetection.Detect(bytes).Identity;
+      try { record=(registry.Validate(bytes,version,validator),detected,null); }
+      catch(Exception ex) when(ex is not (OutOfMemoryException or StackOverflowException)) { record=(null,detected,ex.GetType().FullName); }
+      cache.Add(expectedHash,record);
      }
      var actual=record.Result;var detectedIdentity=record.Identity;
+     if(actual is null)
+     {
+      observed.Add(new { field,sha256=expectedHash,Complete=false,IsValid=false,profile=detectedIdentity?.SpecificationId,errorType=record.ErrorType });
+      continue;
+     }
      observed.Add(new { field, sha256=expectedHash, actual.Complete, actual.IsValid,
          profile=detectedIdentity?.SpecificationId,
          diagnostics=actual.Issues.Take(6).Select(i => new { i.Stage, i.Rule, i.Severity, i.Line }).ToArray() });
@@ -46,8 +54,10 @@ internal static class ConformanceCorpusReplay
      {
       string expectedStage = stage.GetString()=="profile" ? "profile" : "xsd";
       if (expectedStage=="profile" || (detectedIdentity?.Syntax==expectedSyntax && detectedIdentity.SpecificationId==identity))
-       negative |= schemaFirst.Matches(File.ReadAllBytes(Path.Combine(corpusRoot, "xml", parts[1])),
-           identity!, id!, directSeverity, actual, expectedSyntax, expectedStage, detectedIdentity?.ProcessId);
+       try { negative |= schemaFirst.Matches(File.ReadAllBytes(Path.Combine(corpusRoot, "xml", parts[1])),
+           identity!, id!, directSeverity, actual, expectedSyntax, expectedStage, detectedIdentity?.ProcessId); }
+       catch(Exception ex) when(ex is not (OutOfMemoryException or StackOverflowException))
+       { observed.Add(new {field,sha256=expectedHash,probeErrorType=ex.GetType().FullName}); }
       continue;
      }
      if (!actual.Complete || detectedIdentity is null || detectedIdentity.Syntax!=expectedSyntax || detectedIdentity.SpecificationId!=identity)continue;

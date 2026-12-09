@@ -1711,7 +1711,7 @@
       "rule_id": "BR-48",
       "outcome": "error",
       "candidate": "tests/Conformance/generated/en16931-ubl-creditnote/vefa-adapted/BR-48-error-5b005b8fbcf364bb.xml",
-      "candidate_sha256": "dee85451da78a4fbd247b0493cd1406a944e70143cd5b3a620576aeac65180d8"
+      "candidate_sha256": "1449c729b832c4ea0343263d3e564850d81c2133fca59b9d0b25aaa5cb228580"
     },
     {
       "source_path": "test/CreditNote-unit-UBL/BR-49.xml",

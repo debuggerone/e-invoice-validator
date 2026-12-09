@@ -46,7 +46,7 @@
         <ns1:RegistrationName>Company A</ns1:RegistrationName>
         <ns1:CompanyID schemeID="0184">DK12345678</ns1:CompanyID>
       </ns2:PartyLegalEntity>
-    </ns2:Party>
+    <ns2:Contact><ns1:Name>Invoice desk</ns1:Name><ns1:Telephone>+49 30 12345678</ns1:Telephone><ns1:ElectronicMail>billing@example.invalid</ns1:ElectronicMail></ns2:Contact></ns2:Party>
   </ns2:AccountingSupplierParty>
   <ns2:AccountingCustomerParty>
     <ns2:Party>
@@ -138,14 +138,14 @@
       <ns2:OriginCountry>
         <ns1:IdentificationCode>DK</ns1:IdentificationCode>
       </ns2:OriginCountry>
-      <ns2:ClassifiedTaxCategory>
+      <ns2:CommodityClassification><ns1:ItemClassificationCode listID="CVD">M1</ns1:ItemClassificationCode></ns2:CommodityClassification><ns2:ClassifiedTaxCategory>
         <ns1:ID>S</ns1:ID>
         <ns1:Percent>25</ns1:Percent>
         <ns2:TaxScheme>
           <ns1:ID>VAT</ns1:ID>
         </ns2:TaxScheme>
       </ns2:ClassifiedTaxCategory>
-    </ns2:Item>
+    <ns2:AdditionalItemProperty><ns1:Name>cva</ns1:Name><ns1:Value>clean</ns1:Value></ns2:AdditionalItemProperty></ns2:Item>
     <ns2:Price>
       <ns1:PriceAmount currencyID="DKK">625743.54</ns1:PriceAmount>
     </ns2:Price>

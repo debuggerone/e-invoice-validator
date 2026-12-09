@@ -4,7 +4,15 @@ on:
     inputs:
       validation_run_id: { description: 'Successful complete validation-batch run ID', required: true, type: string }
       version: { description: 'Exact validated package version and tag without v', required: true, type: string }
-      timestamp_url: { description: 'Trusted HTTPS RFC 3161 timestamp service', required: true, type: string }
+      release_mode:
+        description: 'Author-signed packages or GitHub provenance attestation'
+        type: choice
+        required: true
+        default: author-signature
+        options:
+          - author-signature
+          - github-attestation
+      timestamp_url: { description: 'Trusted HTTPS RFC 3161 timestamp service (author signature only)', required: false, type: string }
       publish: { description: 'Publish signed packages to NuGet', required: true, default: false, type: boolean }
       deploy:
         description: 'Deploy the validated API image to the configured production runner'
@@ -17,6 +25,12 @@ permissions:
   issues: read
 jobs:
   release:
+    permissions:
+      contents: write
+      actions: read
+      issues: read
+      id-token: write
+      attestations: write
     environment: release
     runs-on: ubuntu-latest
     env:
@@ -25,6 +39,8 @@ jobs:
       RELEASE_RUN: ${{ inputs.validation_run_id }}
       RELEASE_VERSION: ${{ inputs.version }}
       TIMESTAMP_URL: ${{ inputs.timestamp_url }}
+      RELEASE_MODE: ${{ inputs.release_mode }}
+      PUBLISH_NUGET: ${{ inputs.publish }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -37,7 +53,11 @@ jobs:
           [[ "$RELEASE_RUN" =~ ^[0-9]+$ ]]
           [[ "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]]
           [[ "$GITHUB_REF" == "refs/tags/v$RELEASE_VERSION" ]]
-          [[ "$TIMESTAMP_URL" == https://* ]]
+          case "$RELEASE_MODE" in
+            author-signature) [[ "$TIMESTAMP_URL" == https://* ]] ;;
+            github-attestation) [[ "$PUBLISH_NUGET" == false ]] ;;
+            *) echo 'Unknown release mode' >&2; exit 1 ;;
+          esac
           workflow_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/validation-batch.yml" --jq .id)
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RELEASE_RUN" | jq -e \
             --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" --argjson workflow "$workflow_id" \
@@ -67,6 +87,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/var/ci/release-output"
           tar --sort=name --mtime="@$(git log -1 --format=%ct)" --owner=0 --group=0 --numeric-owner -C "$corpus_root" -czf "$GITHUB_WORKSPACE/var/ci/release-output/conformance-rule-corpora.tar.gz" en16931/corpus xrechnung/corpus zugferd/corpus peppol/corpus
       - name: Sign validated packages
+        if: ${{ inputs.release_mode == 'author-signature' }}
         shell: bash
         env:
           SIGNING_PFX_BASE64: ${{ secrets.NUGET_SIGNING_PFX_BASE64 }}
@@ -83,13 +104,41 @@ jobs:
           cp "$GITHUB_WORKSPACE"/var/ci/release-input/*.snupkg "$GITHUB_WORKSPACE/var/ci/release-output/"
           cp "$GITHUB_WORKSPACE/var/ci/release-input/dependency-license-inventory.json" "$GITHUB_WORKSPACE/var/ci/release-input/validation-worker-linux-x64.tar.gz" "$GITHUB_WORKSPACE/var/ci/release-output/"
           (cd "$GITHUB_WORKSPACE/var/ci/release-output" && sha256sum * > SHA256SUMS)
+      - name: Prepare validated packages for GitHub attestation
+        if: ${{ inputs.release_mode == 'github-attestation' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp "$GITHUB_WORKSPACE"/var/ci/release-input/*.nupkg "$GITHUB_WORKSPACE/var/ci/release-output/"
+          cp "$GITHUB_WORKSPACE"/var/ci/release-input/*.snupkg "$GITHUB_WORKSPACE/var/ci/release-output/"
+          cp "$GITHUB_WORKSPACE/var/ci/release-input/dependency-license-inventory.json" "$GITHUB_WORKSPACE/var/ci/release-input/validation-worker-linux-x64.tar.gz" "$GITHUB_WORKSPACE/var/ci/release-output/"
+          (cd "$GITHUB_WORKSPACE/var/ci/release-output" && sha256sum * > SHA256SUMS)
+      - name: Attest the validated NuGet packages
+        if: ${{ inputs.release_mode == 'github-attestation' }}
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: ${{ github.workspace }}/var/ci/release-output/*.nupkg
       - uses: actions/upload-artifact@v4
         with:
-          name: signed-release-packages
+          name: ${{ inputs.release_mode == 'author-signature' && 'signed-release-packages' || 'attested-release-packages' }}
           path: ${{ github.workspace }}/var/ci/release-output/*
           if-no-files-found: error
+      - name: Create GitHub release from validated assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$RELEASE_VERSION" == *-* ]]; then args+=(--prerelease); fi
+          if [[ "$RELEASE_MODE" == github-attestation ]]; then
+            description="GitHub-attested packages (without NuGet author signature) from validation batch $RELEASE_RUN. Verify with gh attestation verify."
+          else
+            description="Author-signed packages and artifacts from validation batch $RELEASE_RUN."
+          fi
+          gh release create "v$RELEASE_VERSION" --verify-tag --title "v$RELEASE_VERSION" \
+            --notes "$description" \
+            "${args[@]}" "$GITHUB_WORKSPACE"/var/ci/release-output/*
       - name: Publish to NuGet
-        if: ${{ inputs.publish }}
+        if: ${{ inputs.publish && inputs.release_mode == 'author-signature' }}
         shell: bash
         env:
           NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}

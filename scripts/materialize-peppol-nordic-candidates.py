@@ -26,9 +26,9 @@ for group in report['profiles']:
    if node is None:node=ubl.add(legal2,B,'CompanyID','87654321',schemeID='0184')
    node.set('schemeID','0184')
   if rid=='NO-R-002':
-   other=ubl.add(supplier,C,'PartyTaxScheme');ubl.add(other,B,'CompanyID','Foretaksregisteret');ubl.add(ubl.add(other,C,'TaxScheme'),B,'ID','TAX')
+   other=ET.Element(cac('PartyTaxScheme'));ubl.add(other,B,'CompanyID','Foretaksregisteret');ubl.add(ubl.add(other,C,'TaxScheme'),B,'ID','TAX');ubl.insert_before(supplier,other,cac('PartyLegalEntity'))
   if rid=='SE-R-005':
-   other=ubl.add(supplier,C,'PartyTaxScheme');ubl.add(other,B,'CompanyID','GODKÄND FÖR F-SKATT');ubl.add(ubl.add(other,C,'TaxScheme'),B,'ID','TAX')
+   other=ET.Element(cac('PartyTaxScheme'));ubl.add(other,B,'CompanyID','GODKÄND FÖR F-SKATT');ubl.add(ubl.add(other,C,'TaxScheme'),B,'ID','TAX');ubl.insert_before(supplier,other,cac('PartyLegalEntity'))
   if rid=='SE-R-006':
    for category in pos.iter(cac('ClassifiedTaxCategory')):category.find(cbc('Percent')).text='25'
    for category in pos.iter(cac('TaxCategory')):category.find(cbc('Percent')).text='25'

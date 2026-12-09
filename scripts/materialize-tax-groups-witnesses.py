@@ -98,8 +98,17 @@ def make(seed, syntax, group, number, outcome):
         return doc
     # The pinned 1.3.17 CII source and compiled stylesheet both select L for BR-IP;
     # the UBL binding selects M. Keep the two source bindings distinct.
-    category = 'L' if group == 'IP' and syntax == 'cii' else GROUPS[group]
+    category = {'IP':'L','IG':'M'}.get(group, GROUPS[group]) if syntax == 'cii' else GROUPS[group]
     doc = b.make_case(seed,syntax,category,'01','success'); p = parts(doc,syntax)
+    if syntax == 'cii' and group in ('IP','AF'):
+        # The pinned CII IP/AF rules require strictly positive rates.
+        p['line_tax'].find(RAM+'RateApplicablePercent').text = '19'
+        p['tax'].find(RAM+'RateApplicablePercent').text = '19'
+        p['tax'].find(RAM+'CalculatedAmount').text = '19.00'
+        sums=p['settlement'].find(RAM+'SpecifiedTradeSettlementHeaderMonetarySummation')
+        sums.find(RAM+'TaxTotalAmount').text='19.00'
+        sums.find(RAM+'GrandTotalAmount').text='119.00'
+        sums.find(RAM+'DuePayableAmount').text='119.00'
     if group in ('G','IC','O'): set_reason(p['tax'],syntax,True)
     if group in ('IP','IG','AF','AG','Z'): set_reason(p['tax'],syntax,False)
     if syntax == 'cii' and group in ('AE','E','G','IC','O'):
@@ -147,7 +156,7 @@ def make(seed, syntax, group, number, outcome):
         adj_tax.find(RAM+'CategoryCode' if syntax == 'cii' else CBC+'ID').text = category
         rate = adj_tax.find(RAM+'RateApplicablePercent' if syntax == 'cii' else CBC+'Percent')
         if group == 'O': adj_tax.remove(rate)
-        else: rate.text = '0'
+        else: rate.text = '19' if syntax == 'cii' and group in ('IP','AF') else '0'
         if syntax == 'cii':
             terms = p['settlement'].find(RAM+'SpecifiedTradePaymentTerms'); sums = p['settlement'].find(RAM+'SpecifiedTradeSettlementHeaderMonetarySummation')
             p['settlement'].insert(list(p['settlement']).index(terms if terms is not None else sums),adj)
@@ -174,7 +183,11 @@ def make(seed, syntax, group, number, outcome):
         return doc
     if outcome == 'error':
         if number == '01':
-            if syntax == 'cii': p['settlement'].remove(p['tax'])
+            if group == 'O':
+                # BR-O-01 is conditioned on a header O breakdown: retain it,
+                # and remove the matching line/adjustment category instead.
+                p['line_tax'].find(RAM+'CategoryCode' if syntax == 'cii' else CBC+'ID').text='S'
+            elif syntax == 'cii': p['settlement'].remove(p['tax'])
             else: doc.find(CAC+'TaxTotal').remove(doc.find(CAC+'TaxTotal/'+CAC+'TaxSubtotal'))
         elif number == '02':
             if group == 'O': add_vat(p['seller'],syntax)
@@ -198,7 +211,7 @@ def main():
     for profile in PROFILES:
         syntax = 'ubl' if '-ubl-' in profile else 'cii'; folder = b.ROOT/profile/'rule-complex'
         seed_file = folder/('BR-FXEXT-S-09b-success.xml' if profile == 'zugferd-extended' else 'BR-S-09-success.xml')
-        seed = ET.parse(seed_file).getroot(); source_file = next(b.INV.glob(profile+'-source-runtime-*.json')); source = json.loads(source_file.read_text())
+        seed = b.select_profile(ET.parse(seed_file).getroot(),profile); source_file = next(b.INV.glob(profile+'-source-runtime-*.json')); source = json.loads(source_file.read_text())
         if profile == 'zugferd-basic-wl':
             # A temporary line drives shared construction; remove it from every
             # output because BASIC WL does not represent invoice line groups.

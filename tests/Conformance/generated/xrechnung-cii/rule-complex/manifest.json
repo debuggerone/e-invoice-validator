@@ -146,6 +146,270 @@
       "qualification": "Independently constructed arithmetic scenario; XSD, other rules, target outcome and positive context firing are unverified. Negative changes one amount and may overlap additional diagnostics."
     },
     {
+      "path": "BR-CO-03-active-business-success.xml",
+      "sha256": "5df46f5e6619fb674f519a6eb236001939f4a80aba4412c8e9b186e490203981",
+      "expectedRule": "BR-CO-03",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-03-active-business-error.xml",
+      "sha256": "f03ad4e198208295aaf1a693f9f645cfb45c46abc3e9579a9a0d60bf0fff4a34",
+      "expectedRule": "BR-CO-03",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-04-active-business-success.xml",
+      "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03",
+      "expectedRule": "BR-CO-04",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-04-active-business-error.xml",
+      "sha256": "0d47834723df24a579483eea6e26eb0387fd492d7e69ff9fc5e6c206610a0532",
+      "expectedRule": "BR-CO-04",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-09-active-business-success.xml",
+      "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03",
+      "expectedRule": "BR-CO-09",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-09-active-business-error.xml",
+      "sha256": "97e6e90e4f89b17e95491c0048ab4074a9fbc764cb670b05d1fa051ba9e299ab",
+      "expectedRule": "BR-CO-09",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-18-active-business-success.xml",
+      "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03",
+      "expectedRule": "BR-CO-18",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-18-active-business-error.xml",
+      "sha256": "32e818fde1d32223af6d68a953d69bd5f3806e4703d76ace4bf321665bcfcaed",
+      "expectedRule": "BR-CO-18",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-19-active-business-success.xml",
+      "sha256": "566968dbbc94b91f51cf23f13d19dec8f650f91b0a6511dd2cc77d4fa2973c3d",
+      "expectedRule": "BR-CO-19",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-19-active-business-error.xml",
+      "sha256": "be246b9fb393abfda69f5781797c71fd79ba751f7fcd26cd7c51abe28d334e6d",
+      "expectedRule": "BR-CO-19",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-20-active-business-success.xml",
+      "sha256": "d476ee40c067bfc21e193d7fd65d9075165fbea8a1df196b32f049309e8bc0bb",
+      "expectedRule": "BR-CO-20",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-20-active-business-error.xml",
+      "sha256": "e4b7db1d8ba5d77d55c6f41add01f80d9fa0f1e3eed6386ad7f658171fe49816",
+      "expectedRule": "BR-CO-20",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-21-active-business-success.xml",
+      "sha256": "2f9a158bace576fb1d6ee48eac67d3977152a114d22098957f92bd8fd0299d39",
+      "expectedRule": "BR-CO-21",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-21-active-business-error.xml",
+      "sha256": "d58203e48bac60217b0f85e7fca7901988f5ad2ef79ff124eaffc69faa5b7519",
+      "expectedRule": "BR-CO-21",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-22-active-business-success.xml",
+      "sha256": "7592837c9e70b1c7d00e1de2eaae7042930d69ec70b76b304724771e6bae9a10",
+      "expectedRule": "BR-CO-22",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-22-active-business-error.xml",
+      "sha256": "05c4454ce62b205ffe88a3cfe8ed2311c12ac7ba11f93eb5e4710e73a762ec24",
+      "expectedRule": "BR-CO-22",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-23-active-business-success.xml",
+      "sha256": "a21396465481a888211fc223616b7da57292fcb4c1c4d97ed3f1f92a937405f2",
+      "expectedRule": "BR-CO-23",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-23-active-business-error.xml",
+      "sha256": "56b932f09f601403e4f75663d953577459c841da5c07ce0f5607d1a8acc97aaf",
+      "expectedRule": "BR-CO-23",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-24-active-business-success.xml",
+      "sha256": "61c152a43067a7e9e8b492b415e4551d215f424e88ab60056e0e97f709b2444b",
+      "expectedRule": "BR-CO-24",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-24-active-business-error.xml",
+      "sha256": "e926ce470007e804f81d98576a303a956f43c66d4d322cf48b214138d18e34db",
+      "expectedRule": "BR-CO-24",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-26-active-business-success.xml",
+      "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03",
+      "expectedRule": "BR-CO-26",
+      "expectedRuleOutcome": "success",
+      "expectedSeverity": null,
+      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
+      "path": "BR-CO-26-active-business-error.xml",
+      "sha256": "5e62c9c291aae5135aa6e61f3840772ded23656618237cc0283fd1a607a368e1",
+      "expectedRule": "BR-CO-26",
+      "expectedRuleOutcome": "error",
+      "expectedSeverity": "error",
+      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
+      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
+      "verified": false,
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+    },
+    {
       "path": "BR-AE-01-category-success.xml",
       "sha256": "279970c9babbfd8d02a181bf56ae5c916bdfbefdbe64ef3ae5181fc1a57ecc8e",
       "expectedRule": "BR-AE-01",
@@ -491,11 +755,11 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit without changing its numeric value. Outcomes and XSD validity remain unverified."
+      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit; CII changes the numeric value to violate rounding. Outcomes and XSD validity remain unverified."
     },
     {
       "path": "BR-DEC-09-precision-error.xml",
-      "sha256": "8c8db3c70b549ab24986772ab505219fbff6ff5c5ed9f2b0ee79982999d31eeb",
+      "sha256": "16ca3330091c0453ffdbe008820ece96eabfcf91c0c76c33be68eddd213309e1",
       "expectedRule": "BR-DEC-09",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -503,7 +767,7 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit without changing its numeric value. Outcomes and XSD validity remain unverified."
+      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit; CII changes the numeric value to violate rounding. Outcomes and XSD validity remain unverified."
     },
     {
       "path": "BR-DEC-12-precision-success.xml",
@@ -515,11 +779,11 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit without changing its numeric value. Outcomes and XSD validity remain unverified."
+      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit; CII changes the numeric value to violate rounding. Outcomes and XSD validity remain unverified."
     },
     {
       "path": "BR-DEC-12-precision-error.xml",
-      "sha256": "9b83935f7f286832d4d446be6e13e5cf347670a155c9a8db4b681dbace8f106e",
+      "sha256": "76c7dc6c29fd1ba4fa0af9726ae9457dd942bcc7ef8eaa5effecadaecee5fd1a",
       "expectedRule": "BR-DEC-12",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -527,7 +791,7 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit without changing its numeric value. Outcomes and XSD validity remain unverified."
+      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit; CII changes the numeric value to violate rounding. Outcomes and XSD validity remain unverified."
     },
     {
       "path": "BR-DEC-13-precision-success.xml",
@@ -539,11 +803,11 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit without changing its numeric value. Outcomes and XSD validity remain unverified."
+      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit; CII changes the numeric value to violate rounding. Outcomes and XSD validity remain unverified."
     },
     {
       "path": "BR-DEC-13-precision-error.xml",
-      "sha256": "13d54a441f440678c41c64f21e7e33394d187696437c5e5c5f47e54207973c7f",
+      "sha256": "3a6a9f395bb929a49348adadc5dc2ddff87dff5ea1de5266cab7bdf4450ee8fd",
       "expectedRule": "BR-DEC-13",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -551,7 +815,7 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit without changing its numeric value. Outcomes and XSD validity remain unverified."
+      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit; CII changes the numeric value to violate rounding. Outcomes and XSD validity remain unverified."
     },
     {
       "path": "BR-DEC-14-precision-success.xml",
@@ -563,11 +827,11 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit without changing its numeric value. Outcomes and XSD validity remain unverified."
+      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit; CII changes the numeric value to violate rounding. Outcomes and XSD validity remain unverified."
     },
     {
       "path": "BR-DEC-14-precision-error.xml",
-      "sha256": "6b3e87d456432a178288e987364500e8340447c0df7f2c8122ea49ac82c16bc0",
+      "sha256": "6b3a055099a557f43d71c6daa4c489ebaac6c46b57ecc80950a861cd7338d045",
       "expectedRule": "BR-DEC-14",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -575,7 +839,7 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit without changing its numeric value. Outcomes and XSD validity remain unverified."
+      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit; CII changes the numeric value to violate rounding. Outcomes and XSD validity remain unverified."
     },
     {
       "path": "BR-DEC-18-precision-success.xml",
@@ -587,11 +851,11 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit without changing its numeric value. Outcomes and XSD validity remain unverified."
+      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit; CII changes the numeric value to violate rounding. Outcomes and XSD validity remain unverified."
     },
     {
       "path": "BR-DEC-18-precision-error.xml",
-      "sha256": "ff93ac34d4e7b0c3731b7d53a0d5ca921c5de99d79f845e70b164efc1d2f1ca6",
+      "sha256": "852699483687dfb9386a137d2211c2eabd0692255eca73ab1db6949b06fb00aa",
       "expectedRule": "BR-DEC-18",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -599,7 +863,7 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit without changing its numeric value. Outcomes and XSD validity remain unverified."
+      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit; CII changes the numeric value to violate rounding. Outcomes and XSD validity remain unverified."
     },
     {
       "path": "BR-DEC-19-precision-success.xml",
@@ -611,11 +875,11 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit without changing its numeric value. Outcomes and XSD validity remain unverified."
+      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit; CII changes the numeric value to violate rounding. Outcomes and XSD validity remain unverified."
     },
     {
       "path": "BR-DEC-19-precision-error.xml",
-      "sha256": "95ab5d92f3bbd3a97072be6f470ffe83608d43d2ebcd3364d8da22d735aef1e5",
+      "sha256": "d2374d99ffaa355d5d20fd5884e540fdfd8d42764ba6378022b218d222c2d61d",
       "expectedRule": "BR-DEC-19",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -623,7 +887,7 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit without changing its numeric value. Outcomes and XSD validity remain unverified."
+      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit; CII changes the numeric value to violate rounding. Outcomes and XSD validity remain unverified."
     },
     {
       "path": "BR-DEC-20-precision-success.xml",
@@ -635,11 +899,11 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit without changing its numeric value. Outcomes and XSD validity remain unverified."
+      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit; CII changes the numeric value to violate rounding. Outcomes and XSD validity remain unverified."
     },
     {
       "path": "BR-DEC-20-precision-error.xml",
-      "sha256": "e4f48972c54c926f5683d70a1dd0d0816e43d187b12be3b4b6e226eb70a4da5d",
+      "sha256": "0495685a9d90dc1c434929f718ea924c8bb3a4c57d46c8c954f7671de06df6bb",
       "expectedRule": "BR-DEC-20",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -647,7 +911,7 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit without changing its numeric value. Outcomes and XSD validity remain unverified."
+      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit; CII changes the numeric value to violate rounding. Outcomes and XSD validity remain unverified."
     },
     {
       "path": "BR-DEC-23-precision-success.xml",
@@ -659,11 +923,11 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit without changing its numeric value. Outcomes and XSD validity remain unverified."
+      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit; CII changes the numeric value to violate rounding. Outcomes and XSD validity remain unverified."
     },
     {
       "path": "BR-DEC-23-precision-error.xml",
-      "sha256": "75bc82b75c86b6fac58830fa1e0c3b6d0e3eedb7a35aba3411fec4c53475c7dc",
+      "sha256": "ccd584ab9ff31846f753e86706ba25a6009a66ba4a074d86fa39fce463c231aa",
       "expectedRule": "BR-DEC-23",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -671,7 +935,7 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit without changing its numeric value. Outcomes and XSD validity remain unverified."
+      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit; CII changes the numeric value to violate rounding. Outcomes and XSD validity remain unverified."
     },
     {
       "path": "BR-S-08-multi-rate-success.xml",
@@ -803,11 +1067,11 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-01-active-precision-error.xml",
-      "sha256": "24995e97c4d2177cafae7b48afc7a8ab8b6e5cb026f5d94ba68c357c74b8c106",
+      "sha256": "8145ad05cebc6317d1722a6a6f483bc8b5ec24b80a71f9ac3ac723d47cd7b09d",
       "expectedRule": "BR-DEC-01",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -815,7 +1079,7 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-02-active-precision-success.xml",
@@ -827,11 +1091,11 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-02-active-precision-error.xml",
-      "sha256": "d9f0348d8acb64e29e77ac7cf3a1a8e0be801b2cf7f4ebf6a31bf2da8a7f2764",
+      "sha256": "f0e8c9d48decaf7db26608dc8ec79476e3e370880ec869f427e9e2560796c9e9",
       "expectedRule": "BR-DEC-02",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -839,7 +1103,7 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-05-active-precision-success.xml",
@@ -851,11 +1115,11 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-05-active-precision-error.xml",
-      "sha256": "76f8b7455facd2272d5fa8908e9c3bfe1f6c9a0c118056eb1e832172bcd8059e",
+      "sha256": "f883837be828249ed3c9fc1dc2940057f4ec2386f0e2bddde83099bc61e414d6",
       "expectedRule": "BR-DEC-05",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -863,7 +1127,7 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-06-active-precision-success.xml",
@@ -875,11 +1139,11 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-06-active-precision-error.xml",
-      "sha256": "89809b003b682ed1b25a2ae65ff49c21c1338c8467729c39c86b6c53cce1f11a",
+      "sha256": "ecc1d87298e723a072a97189f45645eecb193581dc40f8a2845d8458996da1d9",
       "expectedRule": "BR-DEC-06",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -887,7 +1151,7 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-10-active-precision-success.xml",
@@ -899,11 +1163,11 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-10-active-precision-error.xml",
-      "sha256": "0e3d2534ed14e5ed60d5e67bff642b048217a438d99f812c5bfd3a90413577a1",
+      "sha256": "efef2449a8435153d2040f10a969b0440d56b013515e2b595ad3260acb631a2c",
       "expectedRule": "BR-DEC-10",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -911,7 +1175,7 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-11-active-precision-success.xml",
@@ -923,11 +1187,11 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-11-active-precision-error.xml",
-      "sha256": "a75c02a0bd1a3597387feba536f4bc2bcaafc6b171c722d1ff222dc537b4d0ab",
+      "sha256": "4fdf4f669e9dd6706b012d912339165bb75ba84d67c04787750b342f118b9a01",
       "expectedRule": "BR-DEC-11",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -935,7 +1199,7 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-15-active-precision-success.xml",
@@ -947,11 +1211,11 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-15-active-precision-error.xml",
-      "sha256": "7429911faf5972637523637dbe2a65f3e3d0169a612fd19d950f10cec9589e63",
+      "sha256": "bd518321fb88d2a75e52f22011637489a17ae8eb16e6f4a21b1c6fa839665d3d",
       "expectedRule": "BR-DEC-15",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -959,7 +1223,7 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-16-active-precision-success.xml",
@@ -971,11 +1235,11 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-16-active-precision-error.xml",
-      "sha256": "f8e784ffad6f8275a8361867d11a20752da9b99d25dbac04a69f1404f689180b",
+      "sha256": "490394f245a30d38bb5201d54c7228b85ac0009831150f984679962016e6eade",
       "expectedRule": "BR-DEC-16",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -983,7 +1247,7 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-17-active-precision-success.xml",
@@ -995,11 +1259,11 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-17-active-precision-error.xml",
-      "sha256": "c4ab55a0f0de6eeeab7a06c15729f3d726342b50a74a6cbfc9aa6ff9bee87c90",
+      "sha256": "d19dbc43ac945c0f8a6f4412c550f8b8bcd2f480952ec308853ca824b7b113b6",
       "expectedRule": "BR-DEC-17",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1007,7 +1271,7 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-24-active-precision-success.xml",
@@ -1019,11 +1283,11 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-24-active-precision-error.xml",
-      "sha256": "f094a6f391ab45f9b91be4c7efa323b29027c3c3610b37cc7fd11ee50b2ec75e",
+      "sha256": "4ac1f62030de36f96422d07d30e4af3b7d53aed9994c2a800ca3f1e8cd8b23ba",
       "expectedRule": "BR-DEC-24",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1031,7 +1295,7 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-25-active-precision-success.xml",
@@ -1043,11 +1307,11 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-25-active-precision-error.xml",
-      "sha256": "9cd29cbcb6492ed5e5edeb12aed4da6c00c260a40a844cdfaad317c0969710f5",
+      "sha256": "09970687868cd5e48708fa47d88094e3b71bf8f47e2afd42146e02efeb6ebd26",
       "expectedRule": "BR-DEC-25",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1055,7 +1319,7 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-27-active-precision-success.xml",
@@ -1067,11 +1331,11 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-27-active-precision-error.xml",
-      "sha256": "75ce43c17cb441737db86b2e1356a9c650a3d48328e9d2f943e331813ee9692b",
+      "sha256": "72ebde5f8e025d2a3df93b8c00f7b48228b6557d04e50967dc514ced6c3c9ad9",
       "expectedRule": "BR-DEC-27",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1079,7 +1343,7 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-28-active-precision-success.xml",
@@ -1091,11 +1355,11 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-DEC-28-active-precision-error.xml",
-      "sha256": "d24254a3eb711c90ed9fd9b617f7b5d6652139ec86d04c9308adcd30160551e9",
+      "sha256": "2300be761132c82ba88cf7f19dfe713cf553abceb49f761145f3364cc5523033",
       "expectedRule": "BR-DEC-28",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -1103,271 +1367,7 @@
       "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
       "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified."
-    },
-    {
-      "path": "BR-CO-03-active-business-success.xml",
-      "sha256": "5df46f5e6619fb674f519a6eb236001939f4a80aba4412c8e9b186e490203981",
-      "expectedRule": "BR-CO-03",
-      "expectedRuleOutcome": "success",
-      "expectedSeverity": null,
-      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
-      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
-      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-03-active-business-error.xml",
-      "sha256": "f03ad4e198208295aaf1a693f9f645cfb45c46abc3e9579a9a0d60bf0fff4a34",
-      "expectedRule": "BR-CO-03",
-      "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
-      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
-      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
-      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-04-active-business-success.xml",
-      "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03",
-      "expectedRule": "BR-CO-04",
-      "expectedRuleOutcome": "success",
-      "expectedSeverity": null,
-      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
-      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
-      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-04-active-business-error.xml",
-      "sha256": "0d47834723df24a579483eea6e26eb0387fd492d7e69ff9fc5e6c206610a0532",
-      "expectedRule": "BR-CO-04",
-      "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
-      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
-      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
-      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-09-active-business-success.xml",
-      "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03",
-      "expectedRule": "BR-CO-09",
-      "expectedRuleOutcome": "success",
-      "expectedSeverity": null,
-      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
-      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
-      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-09-active-business-error.xml",
-      "sha256": "97e6e90e4f89b17e95491c0048ab4074a9fbc764cb670b05d1fa051ba9e299ab",
-      "expectedRule": "BR-CO-09",
-      "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
-      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
-      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
-      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-18-active-business-success.xml",
-      "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03",
-      "expectedRule": "BR-CO-18",
-      "expectedRuleOutcome": "success",
-      "expectedSeverity": null,
-      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
-      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
-      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-18-active-business-error.xml",
-      "sha256": "32e818fde1d32223af6d68a953d69bd5f3806e4703d76ace4bf321665bcfcaed",
-      "expectedRule": "BR-CO-18",
-      "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
-      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
-      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
-      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-19-active-business-success.xml",
-      "sha256": "566968dbbc94b91f51cf23f13d19dec8f650f91b0a6511dd2cc77d4fa2973c3d",
-      "expectedRule": "BR-CO-19",
-      "expectedRuleOutcome": "success",
-      "expectedSeverity": null,
-      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
-      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
-      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-19-active-business-error.xml",
-      "sha256": "be246b9fb393abfda69f5781797c71fd79ba751f7fcd26cd7c51abe28d334e6d",
-      "expectedRule": "BR-CO-19",
-      "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
-      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
-      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
-      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-20-active-business-success.xml",
-      "sha256": "d476ee40c067bfc21e193d7fd65d9075165fbea8a1df196b32f049309e8bc0bb",
-      "expectedRule": "BR-CO-20",
-      "expectedRuleOutcome": "success",
-      "expectedSeverity": null,
-      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
-      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
-      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-20-active-business-error.xml",
-      "sha256": "e4b7db1d8ba5d77d55c6f41add01f80d9fa0f1e3eed6386ad7f658171fe49816",
-      "expectedRule": "BR-CO-20",
-      "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
-      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
-      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
-      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-21-active-business-success.xml",
-      "sha256": "2f9a158bace576fb1d6ee48eac67d3977152a114d22098957f92bd8fd0299d39",
-      "expectedRule": "BR-CO-21",
-      "expectedRuleOutcome": "success",
-      "expectedSeverity": null,
-      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
-      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
-      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-21-active-business-error.xml",
-      "sha256": "d58203e48bac60217b0f85e7fca7901988f5ad2ef79ff124eaffc69faa5b7519",
-      "expectedRule": "BR-CO-21",
-      "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
-      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
-      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
-      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-22-active-business-success.xml",
-      "sha256": "7592837c9e70b1c7d00e1de2eaae7042930d69ec70b76b304724771e6bae9a10",
-      "expectedRule": "BR-CO-22",
-      "expectedRuleOutcome": "success",
-      "expectedSeverity": null,
-      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
-      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
-      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-22-active-business-error.xml",
-      "sha256": "05c4454ce62b205ffe88a3cfe8ed2311c12ac7ba11f93eb5e4710e73a762ec24",
-      "expectedRule": "BR-CO-22",
-      "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
-      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
-      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
-      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-23-active-business-success.xml",
-      "sha256": "a21396465481a888211fc223616b7da57292fcb4c1c4d97ed3f1f92a937405f2",
-      "expectedRule": "BR-CO-23",
-      "expectedRuleOutcome": "success",
-      "expectedSeverity": null,
-      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
-      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
-      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-23-active-business-error.xml",
-      "sha256": "56b932f09f601403e4f75663d953577459c841da5c07ce0f5607d1a8acc97aaf",
-      "expectedRule": "BR-CO-23",
-      "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
-      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
-      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
-      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-24-active-business-success.xml",
-      "sha256": "61c152a43067a7e9e8b492b415e4551d215f424e88ab60056e0e97f709b2444b",
-      "expectedRule": "BR-CO-24",
-      "expectedRuleOutcome": "success",
-      "expectedSeverity": null,
-      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
-      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
-      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-24-active-business-error.xml",
-      "sha256": "e926ce470007e804f81d98576a303a956f43c66d4d322cf48b214138d18e34db",
-      "expectedRule": "BR-CO-24",
-      "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
-      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
-      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
-      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-26-active-business-success.xml",
-      "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03",
-      "expectedRule": "BR-CO-26",
-      "expectedRuleOutcome": "success",
-      "expectedSeverity": null,
-      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
-      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
-      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
-    },
-    {
-      "path": "BR-CO-26-active-business-error.xml",
-      "sha256": "5e62c9c291aae5135aa6e61f3840772ded23656618237cc0283fd1a607a368e1",
-      "expectedRule": "BR-CO-26",
-      "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
-      "sourceInventory": "docs/validation/inventories/xrechnung-cii-source-runtime-2026-08-31.json",
-      "sourceRuntimeSha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
-      "seed": "tests/Conformance/generated/xrechnung-cii/rule-complex/BR-S-09-success.xml",
-      "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+      "qualification": "Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified."
     },
     {
       "path": "BR-S-01-active-success.xml",
@@ -2811,7 +2811,7 @@
     },
     {
       "path": "BR-AF-01-active-success.xml",
-      "sha256": "bc4d5c09e3b110ab5dceee140a0277fd13e70317606baf372966d7c39410cc19",
+      "sha256": "37f5461e0b17db5f9abae50fc1deb15917739ee87a6c49885aad4fe03b9d8c62",
       "expectedRule": "BR-AF-01",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2823,7 +2823,7 @@
     },
     {
       "path": "BR-AF-01-active-error.xml",
-      "sha256": "a741deaf95800e55f74a9ee1a821d3ad9f7ceefab6cda76d7c62333333e1b441",
+      "sha256": "ebf1e9f678795f9be27137a863459e23ecffbb246553f6e68b040133bbc68419",
       "expectedRule": "BR-AF-01",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2835,7 +2835,7 @@
     },
     {
       "path": "BR-AF-02-active-success.xml",
-      "sha256": "bc4d5c09e3b110ab5dceee140a0277fd13e70317606baf372966d7c39410cc19",
+      "sha256": "37f5461e0b17db5f9abae50fc1deb15917739ee87a6c49885aad4fe03b9d8c62",
       "expectedRule": "BR-AF-02",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2847,7 +2847,7 @@
     },
     {
       "path": "BR-AF-02-active-error.xml",
-      "sha256": "425b3863209da050c7cf81beaf2511b1916f13e1734f59a78d6f56374b11166f",
+      "sha256": "fe4d0a12c5915106d031af8e6011d506a57a2ba3844a0eb3209a9d9dff5849e9",
       "expectedRule": "BR-AF-02",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2859,7 +2859,7 @@
     },
     {
       "path": "BR-AF-03-active-success.xml",
-      "sha256": "67d538945204be725fe5291b41d9d3f343f8a397c7995ef318f1662b70700e5e",
+      "sha256": "8ade26410f24b750ac0b72f66217083ec683acfe67611f91990bfef7d3969cad",
       "expectedRule": "BR-AF-03",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2871,7 +2871,7 @@
     },
     {
       "path": "BR-AF-03-active-error.xml",
-      "sha256": "90b4f61d4117ff5b985d6193d7811fc685171410dd16a2d177fd2cc2742aaa32",
+      "sha256": "b9c91d2fad45208348f6955511964e94697914155acace8a86e04437a856100f",
       "expectedRule": "BR-AF-03",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2883,7 +2883,7 @@
     },
     {
       "path": "BR-AF-04-active-success.xml",
-      "sha256": "5f28ee5fc2cb8ea71a8108123d1d0aecc284c782bf894c3040676edac4223504",
+      "sha256": "49e230955bc5d22ab4ea0e56a384d1ae32143447661d06dde0e174f3169ccf3a",
       "expectedRule": "BR-AF-04",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2895,7 +2895,7 @@
     },
     {
       "path": "BR-AF-04-active-error.xml",
-      "sha256": "69c494a66c336a50d3596b7b75a3fdc9193ead79ce6e56f491a46d1aad38c877",
+      "sha256": "35d67f9f33ab4adcc5cbc80924e8be6825b2970f5c026dd3afa64a8915cb51a8",
       "expectedRule": "BR-AF-04",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2907,7 +2907,7 @@
     },
     {
       "path": "BR-AF-05-active-success.xml",
-      "sha256": "bc4d5c09e3b110ab5dceee140a0277fd13e70317606baf372966d7c39410cc19",
+      "sha256": "37f5461e0b17db5f9abae50fc1deb15917739ee87a6c49885aad4fe03b9d8c62",
       "expectedRule": "BR-AF-05",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2919,7 +2919,7 @@
     },
     {
       "path": "BR-AF-05-active-error.xml",
-      "sha256": "2ecc3d9960c4d961dff448184b4e695b0df8a94e7afbd71a76c174cd50b3a343",
+      "sha256": "4c9a1a144ba8a40e7c176f5fbe3b68524cd0803f8fb7c77ae9b5579974851a73",
       "expectedRule": "BR-AF-05",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2931,7 +2931,7 @@
     },
     {
       "path": "BR-AF-06-active-success.xml",
-      "sha256": "67d538945204be725fe5291b41d9d3f343f8a397c7995ef318f1662b70700e5e",
+      "sha256": "8ade26410f24b750ac0b72f66217083ec683acfe67611f91990bfef7d3969cad",
       "expectedRule": "BR-AF-06",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2943,7 +2943,7 @@
     },
     {
       "path": "BR-AF-06-active-error.xml",
-      "sha256": "0abe034176a83fa2ca7404af9377227cecdaba47f216e0152e51b76431202b1b",
+      "sha256": "6705c6c7fdeacc6213fa2c85ae566a05bac544cec32f886a6b403b5fd569d2b7",
       "expectedRule": "BR-AF-06",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2955,7 +2955,7 @@
     },
     {
       "path": "BR-AF-07-active-success.xml",
-      "sha256": "5f28ee5fc2cb8ea71a8108123d1d0aecc284c782bf894c3040676edac4223504",
+      "sha256": "49e230955bc5d22ab4ea0e56a384d1ae32143447661d06dde0e174f3169ccf3a",
       "expectedRule": "BR-AF-07",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2967,7 +2967,7 @@
     },
     {
       "path": "BR-AF-07-active-error.xml",
-      "sha256": "6618b8556b43b91e0af099afa7622855c7261256f6281e5c90b1bd47f35ef13f",
+      "sha256": "b312a9afb3b6210ea75e14031c151e6b65f28670bd20b1e204eba5a458f87954",
       "expectedRule": "BR-AF-07",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2979,7 +2979,7 @@
     },
     {
       "path": "BR-AF-08-active-success.xml",
-      "sha256": "bc4d5c09e3b110ab5dceee140a0277fd13e70317606baf372966d7c39410cc19",
+      "sha256": "37f5461e0b17db5f9abae50fc1deb15917739ee87a6c49885aad4fe03b9d8c62",
       "expectedRule": "BR-AF-08",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2991,7 +2991,7 @@
     },
     {
       "path": "BR-AF-08-active-error.xml",
-      "sha256": "820aca1b1ea7220ed47eb0940d45394d228afa3a505b44604bccc22539de5e7f",
+      "sha256": "5484a40482fafd276530bad31396f6738219d804ce21341f563782c0df4a588f",
       "expectedRule": "BR-AF-08",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -3003,7 +3003,7 @@
     },
     {
       "path": "BR-AF-09-active-success.xml",
-      "sha256": "bc4d5c09e3b110ab5dceee140a0277fd13e70317606baf372966d7c39410cc19",
+      "sha256": "37f5461e0b17db5f9abae50fc1deb15917739ee87a6c49885aad4fe03b9d8c62",
       "expectedRule": "BR-AF-09",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3015,7 +3015,7 @@
     },
     {
       "path": "BR-AF-09-active-error.xml",
-      "sha256": "137f5d0906ecc22e9333566581debb3872b1754cff76219f34fd548f4b909597",
+      "sha256": "3abe80af49e62bcec4294293794b29302b21c13756412942ac8be6143e37d7b3",
       "expectedRule": "BR-AF-09",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -3027,7 +3027,7 @@
     },
     {
       "path": "BR-AF-10-active-success.xml",
-      "sha256": "bc4d5c09e3b110ab5dceee140a0277fd13e70317606baf372966d7c39410cc19",
+      "sha256": "37f5461e0b17db5f9abae50fc1deb15917739ee87a6c49885aad4fe03b9d8c62",
       "expectedRule": "BR-AF-10",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3039,7 +3039,7 @@
     },
     {
       "path": "BR-AF-10-active-error.xml",
-      "sha256": "b489c6cec49cd45ccb52357438f97f48a65b296fcf9264e776b5a9c86b74fbdf",
+      "sha256": "a2a64bd3093cae010261b41d6ee75ea8ef32285eb57a355914783f9bc28da0e6",
       "expectedRule": "BR-AF-10",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -3303,7 +3303,7 @@
     },
     {
       "path": "BR-O-01-active-error.xml",
-      "sha256": "a1cc1a5d5fe704b71af333e054f099f60cbc949a69d38e65939825da351b918e",
+      "sha256": "587340df5a9ab9ffefb87333c6e03f4c7a35be05e3523686328941cb43cf54ec",
       "expectedRule": "BR-O-01",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",

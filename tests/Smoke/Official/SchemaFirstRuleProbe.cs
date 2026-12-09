@@ -66,7 +66,14 @@ internal sealed class SchemaFirstRuleProbe
         if (selected is null) throw new InvalidDataException("Ambiguous rule probe profile.");
         foreach (var step in selected.Steps)
         {
-            var report = saxon.Evaluate(xml, step.Stylesheet, step.Assets);
+            XDocument report;
+            try { report = saxon.Evaluate(xml, step.Stylesheet, step.Assets); }
+            catch (Exception e) when (e is not (OutOfMemoryException or OperationCanceledException or StackOverflowException))
+            {
+                // A schema-invalid candidate can also cause a dynamic XPath error.
+                // It is not a rule witness; continue replaying other candidates.
+                return false;
+            }
             if (report.Root?.Name != Svrl + "schematron-output") throw new InvalidDataException("Expected SVRL");
             foreach (var finding in report.Descendants().Where(n => n.Name==Svrl+"failed-assert" || n.Name==Svrl+"successful-report"))
             {

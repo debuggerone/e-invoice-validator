@@ -4,7 +4,9 @@
 These are hypotheses for later native replay, not official fixtures or coverage evidence.
 The script never downloads a rule package or executes a validator.
 """
+import argparse
 import hashlib
+from xrechnung_fixture_context import materialize_examples
 import json
 from pathlib import Path
 import xml.etree.ElementTree as ET
@@ -45,7 +47,8 @@ def ubl(suffix, syntax):
         root = tree.getroot()
         root.find(CBC + 'CustomizationID').text = XR
         root.find(CBC + 'ProfileID').text = PROCESS
-        cases.append(write_case(directory, case['path'], tree, case['expectedValid']))
+        expected = case['expectedValid'] and case['path'] != 'missing-buyer-reference.xml'
+        cases.append(write_case(directory, case['path'], tree, expected))
     write_manifest(directory, syntax, cases, 'Adapted from committed EN 16931 UBL candidates derived from ConnectingEurope validation-1.3.17 BIS3_Invoice_positive.XML (Git blob e30c9071bef01f9a1bc08d994501280c43fb68b8); EUPL-1.2. Not official XRechnung fixtures.')
 
 
@@ -90,6 +93,11 @@ def cii():
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--resources", type=Path, default=ROOT/"var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31/resources",
+                        help="Resources from the extracted pinned KoSIT package")
+    args = parser.parse_args()
     ubl('invoice', 'UBL Invoice')
     ubl('creditnote', 'UBL CreditNote')
     cii()
+    materialize_examples(args.resources)

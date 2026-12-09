@@ -2089,8 +2089,17 @@
         "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
       },
       "reachability": {
-        "status": "not_established",
-        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+        "status": "unreachable_by_schema",
+        "reason": "The pinned MINIMUM XSD HeaderTradeSettlementType allows InvoiceCurrencyCode and the monetary summation, but no TaxCurrencyCode or wildcard. The rule counts monetary-summation TaxTotalAmount elements whose currencyID equals the absent TaxCurrencyCode; this count is always zero in an XSD-valid document.",
+        "proof_inventory": "docs/validation/inventories/zugferd-minimum-xsd-exclusions.json",
+        "proofs": [
+          {
+            "id": "FX-SCH-A-000192",
+            "reason": "The pinned MINIMUM XSD HeaderTradeSettlementType allows InvoiceCurrencyCode and the monetary summation, but no TaxCurrencyCode or wildcard. The rule counts monetary-summation TaxTotalAmount elements whose currencyID equals the absent TaxCurrencyCode; this count is always zero in an XSD-valid document.",
+            "schema_sha256": "8a9c1826ac156d8d2faf47de8dcd8a41fff54e6cf3ba1d44503876c086c7d9db",
+            "schema_asset": "MINIMUM/Factur-X_1.09.2_MINIMUM_urn_un_unece_uncefact_data_standard_ReusableAggregateBusinessInformationEntity_100.xsd"
+          }
+        ]
       },
       "local_full_positive": [],
       "local_full_negative": [],
@@ -2098,8 +2107,7 @@
       "upstream_rule_fragments": [],
       "local_pair_status": "positive_and_negative_missing",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Use the explicit schema-stop case and a separate direct-rule comparison in #81; no full schema-valid negative is claimed.",
         "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
       ]
     },
@@ -2507,8 +2515,17 @@
         "reason": "Present in this hash-matched profile transform; conditional context and XSD reachability still require analysis."
       },
       "reachability": {
-        "status": "not_established",
-        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+        "status": "unreachable_by_schema",
+        "reason": "The pinned MINIMUM XSD HeaderTradeSettlementType has no TaxCurrencyCode or wildcard. The rule's compiled template requires a TaxTotalAmount whose currencyID equals that missing TaxCurrencyCode, so its context cannot match an XSD-valid document.",
+        "proof_inventory": "docs/validation/inventories/zugferd-minimum-xsd-exclusions.json",
+        "proofs": [
+          {
+            "id": "FX-SCH-A-000414",
+            "reason": "The pinned MINIMUM XSD HeaderTradeSettlementType has no TaxCurrencyCode or wildcard. The rule's compiled template requires a TaxTotalAmount whose currencyID equals that missing TaxCurrencyCode, so its context cannot match an XSD-valid document.",
+            "schema_sha256": "8a9c1826ac156d8d2faf47de8dcd8a41fff54e6cf3ba1d44503876c086c7d9db",
+            "schema_asset": "MINIMUM/Factur-X_1.09.2_MINIMUM_urn_un_unece_uncefact_data_standard_ReusableAggregateBusinessInformationEntity_100.xsd"
+          }
+        ]
       },
       "local_full_positive": [],
       "local_full_negative": [],
@@ -2516,8 +2533,7 @@
       "upstream_rule_fragments": [],
       "local_pair_status": "positive_and_negative_missing",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Use the explicit schema-stop case and a separate direct-rule comparison in #81; no full schema-valid negative is claimed.",
         "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
       ]
     }

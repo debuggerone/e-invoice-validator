@@ -16,6 +16,12 @@ for folder in ('xrechnung-ubl-invoice','xrechnung-ubl-creditnote','xrechnung-cii
     ns={'r':'urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100','a':'urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100'};tree.find('./r:ExchangedDocumentContext/a:GuidelineSpecifiedDocumentContextParameter/a:ID',ns).text=identity
    else:
     tree.find('./'+b+'CustomizationID').text=identity
+    if not credit and tree.tag.endswith('}CreditNote'):
+     tree.tag='{urn:oasis:names:specification:ubl:schema:xsd:Invoice-2}Invoice'
+     for e in tree.iter():
+      if e.tag==a+'CreditNoteLine':e.tag=a+'InvoiceLine'
+      elif e.tag==b+'CreditedQuantity':e.tag=b+'InvoicedQuantity'
+      elif e.tag==b+'CreditNoteTypeCode':e.tag=b+'InvoiceTypeCode';e.text='380' if e.text in ('381','384') else e.text
     if credit:
      tree.tag='{urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2}CreditNote'
      for e in tree.iter():

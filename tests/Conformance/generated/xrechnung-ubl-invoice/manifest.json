@@ -7,11 +7,11 @@
   "note": "Expectations are hypotheses. Native XSD, rule ID, severity and reference replay remain outstanding.",
   "cases": [
     {
-      "path": "baseline.xml",
+      "path": "positive-complete.xml",
       "expectedValid": true,
       "expectedRule": null,
       "expectedSeverity": null,
-      "xmlSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d"
+      "xmlSha256": "317a7af32c8de104075cec1993305fd7cc02915b4f671f9ae67457924415a678"
     },
     {
       "path": "missing-invoice-id.xml",
@@ -42,11 +42,11 @@
       "xmlSha256": "580ed3b7af4935ba13d58a3c408666f9dc7cdaf651f62c0cb33bea4dedbea4cf"
     },
     {
-      "path": "invalid-currency.xml",
+      "path": "invalid-currency-with-contact.xml",
       "expectedValid": false,
       "expectedRule": "BR-CL-04",
       "expectedSeverity": "error",
-      "xmlSha256": "692f392923ba81c9261fe39eeaf4bd797816560750b3b678d11451dad6bf8609"
+      "xmlSha256": "e0c2982ebb494035ea5222d9a2abff9aaee5f7281b0ffce31bd6aea61f035ee3"
     },
     {
       "path": "missing-buyer-reference.xml",
@@ -105,11 +105,11 @@
       "xmlSha256": "68459c95782253a5b10e333ee0dc0c77e4091cfc7f6d7adeaa5f4a7b2529b20a"
     },
     {
-      "path": "invalid-unit.xml",
-      "expectedValid": false,
+      "path": "warning-unit-code.xml",
+      "expectedValid": true,
       "expectedRule": "BR-CL-23",
-      "expectedSeverity": "error",
-      "xmlSha256": "c126534378196d7b7ec54ce6a0c02e1dc88cca476ddb2b72f998ab8d51e53977"
+      "expectedSeverity": "warning",
+      "xmlSha256": "b94b2fa8ce227414ba7063f859fb82fa58ddfe64d02370bdfd1dc049ffca71cc"
     },
     {
       "path": "invalid-amount-currency.xml",

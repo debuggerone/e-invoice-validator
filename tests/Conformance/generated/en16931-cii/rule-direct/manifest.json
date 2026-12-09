@@ -269,7 +269,8 @@
       "seed": "tests/fixtures/en16931-cii/reference-candidate.xml",
       "seedSha256": "5110f71fb4ab989f3ac5582f7a4c33ef88f8212319ce78ed0ca3060ebe8cc774",
       "verified": false,
-      "qualification": "Full independent candidate based on a unique context and direct predicate; seed validity, profile selector, rule firing and schema stop behaviour await CI."
+      "qualification": "Full independent candidate based on a unique context and direct predicate; seed validity, profile selector, rule firing and schema stop behaviour await CI.",
+      "expectedStage": "xsd"
     },
     {
       "path": "BR-45-success.xml",

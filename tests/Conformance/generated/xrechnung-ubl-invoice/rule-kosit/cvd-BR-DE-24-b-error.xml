@@ -94,7 +94,7 @@
       </ns2:Address>
     </ns2:DeliveryLocation>
   </ns2:Delivery>
-  <ns2:PaymentMeans><ns1:PaymentMeansCode>48</ns1:PaymentMeansCode><ns2:CardAccount><ns1:PrimaryAccountNumberID>1234</ns1:PrimaryAccountNumberID></ns2:CardAccount><ns2:PayeeFinancialAccount><ns1:ID>DE89370400440532013000</ns1:ID></ns2:PayeeFinancialAccount></ns2:PaymentMeans><ns2:TaxTotal>
+  <ns2:PaymentMeans><ns1:PaymentMeansCode>48</ns1:PaymentMeansCode><ns2:CardAccount><ns1:PrimaryAccountNumberID>1234</ns1:PrimaryAccountNumberID><ns1:NetworkID>VISA</ns1:NetworkID></ns2:CardAccount><ns2:PayeeFinancialAccount><ns1:ID>DE89370400440532013000</ns1:ID></ns2:PayeeFinancialAccount></ns2:PaymentMeans><ns2:TaxTotal>
     <ns1:TaxAmount currencyID="DKK">156435.89</ns1:TaxAmount>
     <ns2:TaxSubtotal>
       <ns1:TaxableAmount currencyID="DKK">625743.54</ns1:TaxableAmount>

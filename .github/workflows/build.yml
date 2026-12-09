@@ -18,6 +18,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - name: Restore reviewed public dependencies
+        id: public_dependencies
+        uses: ./.github/actions/restore-public-dependencies
       - name: Prepare project-local runtime directories
         shell: pwsh
         run: |
@@ -80,10 +83,29 @@ jobs:
         if: runner.os == 'Linux'
         timeout-minutes: 5
         run: dotnet run --project tests/Smoke -c Release --no-build -- --benchmark
+      - name: Save reviewed public dependencies
+        if: ${{ always() && steps.public_dependencies.outcome == 'success' }}
+        uses: ./.github/actions/save-public-dependencies
+        with:
+          nuget-key: ${{ steps.public_dependencies.outputs.nuget-key }}
+          nuget-hit: ${{ steps.public_dependencies.outputs.nuget-hit }}
+          rules-key: ${{ steps.public_dependencies.outputs.rules-key }}
+          rules-hit: ${{ steps.public_dependencies.outputs.rules-hit }}
   negotiated_tls:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Restore reviewed public dependencies
+        id: public_dependencies
+        uses: ./.github/actions/restore-public-dependencies
       - run: mkdir -p "$TMPDIR"
       - run: bash tests/Smoke/peppol-hybrid-tls.sh
+      - name: Save reviewed public dependencies
+        if: ${{ always() && steps.public_dependencies.outcome == 'success' }}
+        uses: ./.github/actions/save-public-dependencies
+        with:
+          nuget-key: ${{ steps.public_dependencies.outputs.nuget-key }}
+          nuget-hit: ${{ steps.public_dependencies.outputs.nuget-hit }}
+          rules-key: ${{ steps.public_dependencies.outputs.rules-key }}
+          rules-hit: ${{ steps.public_dependencies.outputs.rules-hit }}

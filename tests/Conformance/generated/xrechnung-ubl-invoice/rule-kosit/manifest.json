@@ -909,7 +909,7 @@
     },
     {
       "path": "cvd-BR-DE-CVD-02-success.xml",
-      "sha256": "029d709eb325e5f8ec305449103bcf9c4c80353aeadc13e88bc7169f5140090e",
+      "sha256": "a8885a2889fc3426d5d712bd44f312f86bf860cbf5c0c542582ee87e8d610ede",
       "expectedRule": "BR-DE-CVD-02",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -920,7 +920,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted CVD reference candidate; schema validity and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cvd-BR-DE-CVD-02-error.xml",
@@ -1842,7 +1842,7 @@
     },
     {
       "path": "cvd-BR-DE-CVD-03-success.xml",
-      "sha256": "90eefb219d6527759153a788e54c216b001a497438d308ea33a59aea4e8529a7",
+      "sha256": "a1b3d3b1d6d051752d7b31bc2a2d1ae21fa1338b5d06c797f0a84bfbe21436d3",
       "expectedRule": "BR-DE-CVD-03",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1853,7 +1853,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted CVD classification and characteristic candidate; schema validity and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cvd-BR-DE-CVD-03-error.xml",
@@ -1872,7 +1872,7 @@
     },
     {
       "path": "cvd-BR-DE-CVD-04-success.xml",
-      "sha256": "90eefb219d6527759153a788e54c216b001a497438d308ea33a59aea4e8529a7",
+      "sha256": "a1b3d3b1d6d051752d7b31bc2a2d1ae21fa1338b5d06c797f0a84bfbe21436d3",
       "expectedRule": "BR-DE-CVD-04",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1883,7 +1883,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted CVD classification and characteristic candidate; schema validity and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cvd-BR-DE-CVD-04-error.xml",
@@ -1902,7 +1902,7 @@
     },
     {
       "path": "cvd-BR-DE-CVD-05-success.xml",
-      "sha256": "90eefb219d6527759153a788e54c216b001a497438d308ea33a59aea4e8529a7",
+      "sha256": "a1b3d3b1d6d051752d7b31bc2a2d1ae21fa1338b5d06c797f0a84bfbe21436d3",
       "expectedRule": "BR-DE-CVD-05",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1913,7 +1913,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted CVD classification and characteristic candidate; schema validity and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cvd-BR-DE-CVD-05-error.xml",
@@ -1932,7 +1932,7 @@
     },
     {
       "path": "cvd-BR-DE-CVD-06-a-success.xml",
-      "sha256": "90eefb219d6527759153a788e54c216b001a497438d308ea33a59aea4e8529a7",
+      "sha256": "a1b3d3b1d6d051752d7b31bc2a2d1ae21fa1338b5d06c797f0a84bfbe21436d3",
       "expectedRule": "BR-DE-CVD-06-a",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1943,7 +1943,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted CVD classification and characteristic candidate; schema validity and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cvd-BR-DE-CVD-06-a-error.xml",
@@ -1962,7 +1962,7 @@
     },
     {
       "path": "cvd-BR-DE-CVD-06-b-success.xml",
-      "sha256": "90eefb219d6527759153a788e54c216b001a497438d308ea33a59aea4e8529a7",
+      "sha256": "a1b3d3b1d6d051752d7b31bc2a2d1ae21fa1338b5d06c797f0a84bfbe21436d3",
       "expectedRule": "BR-DE-CVD-06-b",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1973,7 +1973,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted CVD classification and characteristic candidate; schema validity and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cvd-BR-DE-CVD-06-b-error.xml",
@@ -2187,7 +2187,7 @@
     },
     {
       "path": "cius-BR-DE-23-b-error.xml",
-      "sha256": "d712cf6d456d360f86a3f915d3fcf5ca0956bbb28474dafd43763df2b8286373",
+      "sha256": "47c54e6935d618b4c8439c189e45ddf040d8c6f9c0208772452704b84e1c4c8b",
       "expectedRule": "BR-DE-23-b",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2198,11 +2198,11 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted payment instruction candidate; XML ordering, schema validity, severity overrides and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted negative candidate reordered using pinned UBL/CII XSD; source predicate, actual schema outcome and rule diagnostic remain unverified pending #81."
     },
     {
       "path": "cius-BR-DE-24-a-success.xml",
-      "sha256": "d1d247b58795371744ad8d9f457c8fd8d2d318702e3b6720ee51deb23cda6232",
+      "sha256": "49a797b4de7ae22b3932ed4fe7827c753030bfbdd422f1ec707a38bbd6313a99",
       "expectedRule": "BR-DE-24-a",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2213,7 +2213,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted payment instruction candidate; XML ordering, schema validity, severity overrides and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cius-BR-DE-24-a-error.xml",
@@ -2232,7 +2232,7 @@
     },
     {
       "path": "cius-BR-DE-24-b-success.xml",
-      "sha256": "d1d247b58795371744ad8d9f457c8fd8d2d318702e3b6720ee51deb23cda6232",
+      "sha256": "49a797b4de7ae22b3932ed4fe7827c753030bfbdd422f1ec707a38bbd6313a99",
       "expectedRule": "BR-DE-24-b",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2243,11 +2243,11 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted payment instruction candidate; XML ordering, schema validity, severity overrides and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cius-BR-DE-24-b-error.xml",
-      "sha256": "3cc90adb0e75580c3f74d56080f733c69886b99d6e11848fc8587bc97d6f2068",
+      "sha256": "6a22f55dbf8afd9ca66369cbd61962d0d14efec1b53adf75d36e54cb6a6acc0b",
       "expectedRule": "BR-DE-24-b",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2258,7 +2258,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted payment instruction candidate; XML ordering, schema validity, severity overrides and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted negative candidate reordered using pinned UBL/CII XSD; source predicate, actual schema outcome and rule diagnostic remain unverified pending #81."
     },
     {
       "path": "cius-BR-DE-25-a-success.xml",
@@ -2487,7 +2487,7 @@
     },
     {
       "path": "extension-BR-DE-23-b-error.xml",
-      "sha256": "09a8ed191d329c9e83e7c38c676b66c18145332913082b5bc5fe8b753748156d",
+      "sha256": "d9ba5d6f89b34284499aa10b5fc5c9c91bd5a6d166a0ae3a4709aa48ff4c4a77",
       "expectedRule": "BR-DE-23-b",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2498,11 +2498,11 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted payment instruction candidate; XML ordering, schema validity, severity overrides and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted negative candidate reordered using pinned UBL/CII XSD; source predicate, actual schema outcome and rule diagnostic remain unverified pending #81."
     },
     {
       "path": "extension-BR-DE-24-a-success.xml",
-      "sha256": "ba952d85b446191f36f0d4ad1cc21b0d7e64d9dda0981a3b0031799d3c57698a",
+      "sha256": "cd36c5ce79cc57a282efdb1d599594249345b5ea3c811e05ce4716c213071dfb",
       "expectedRule": "BR-DE-24-a",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2513,7 +2513,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted payment instruction candidate; XML ordering, schema validity, severity overrides and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "extension-BR-DE-24-a-error.xml",
@@ -2532,7 +2532,7 @@
     },
     {
       "path": "extension-BR-DE-24-b-success.xml",
-      "sha256": "ba952d85b446191f36f0d4ad1cc21b0d7e64d9dda0981a3b0031799d3c57698a",
+      "sha256": "cd36c5ce79cc57a282efdb1d599594249345b5ea3c811e05ce4716c213071dfb",
       "expectedRule": "BR-DE-24-b",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2543,11 +2543,11 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted payment instruction candidate; XML ordering, schema validity, severity overrides and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "extension-BR-DE-24-b-error.xml",
-      "sha256": "fcd01284af019051c362194b8883d7890e5239fcfa21b666552658d5616acc54",
+      "sha256": "9794058408c4c40703740afe916b08c3a95aac544b0aa7c918ee2348462aac3b",
       "expectedRule": "BR-DE-24-b",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2558,7 +2558,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted payment instruction candidate; XML ordering, schema validity, severity overrides and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted negative candidate reordered using pinned UBL/CII XSD; source predicate, actual schema outcome and rule diagnostic remain unverified pending #81."
     },
     {
       "path": "extension-BR-DE-25-a-success.xml",
@@ -2787,7 +2787,7 @@
     },
     {
       "path": "cvd-BR-DE-23-b-error.xml",
-      "sha256": "5bff3addd7bab36f939d6dd00da1720caf5e93e283355e0fccf88d2d0cbb795c",
+      "sha256": "f16bef93d4ca191efb1f4d93e56e09bbdcc74ba270f3a7714065373f038fb0ab",
       "expectedRule": "BR-DE-23-b",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2798,11 +2798,11 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted payment instruction candidate; XML ordering, schema validity, severity overrides and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted negative candidate reordered using pinned UBL/CII XSD; source predicate, actual schema outcome and rule diagnostic remain unverified pending #81."
     },
     {
       "path": "cvd-BR-DE-24-a-success.xml",
-      "sha256": "f69242a7006103162274d42054d247895fa858335b07a33dc76b61f69012b551",
+      "sha256": "7ddc728f88db28b99831b8cfc102f5f1be5113d75780ad3da1f04533d033c38d",
       "expectedRule": "BR-DE-24-a",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2813,7 +2813,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted payment instruction candidate; XML ordering, schema validity, severity overrides and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cvd-BR-DE-24-a-error.xml",
@@ -2832,7 +2832,7 @@
     },
     {
       "path": "cvd-BR-DE-24-b-success.xml",
-      "sha256": "f69242a7006103162274d42054d247895fa858335b07a33dc76b61f69012b551",
+      "sha256": "7ddc728f88db28b99831b8cfc102f5f1be5113d75780ad3da1f04533d033c38d",
       "expectedRule": "BR-DE-24-b",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -2843,11 +2843,11 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted payment instruction candidate; XML ordering, schema validity, severity overrides and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cvd-BR-DE-24-b-error.xml",
-      "sha256": "3a2d5ddbd67f1d6a25a3ecbade6f973501992fbd14d355325d0255f1602171d4",
+      "sha256": "d54715c456e5e414084b6e45c25818a93d1a93b663ea35eda54b922a2283a501",
       "expectedRule": "BR-DE-24-b",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -2858,7 +2858,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted payment instruction candidate; XML ordering, schema validity, severity overrides and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted negative candidate reordered using pinned UBL/CII XSD; source predicate, actual schema outcome and rule diagnostic remain unverified pending #81."
     },
     {
       "path": "cvd-BR-DE-25-a-success.xml",
@@ -2997,7 +2997,7 @@
     },
     {
       "path": "cius-BR-DE-TMP-32-error.xml",
-      "sha256": "445d57ac43c751b541a56a8f33444647e34ab468c6eb2f30a8e7368c754d255a",
+      "sha256": "0495dabf0a22fcf274d07bb154b171063843b1a80819b2b1428d34bec1dc7cd8",
       "expectedRule": "BR-DE-TMP-32",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "information",
@@ -3008,7 +3008,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted delivery date candidate; schema validity, severity overrides and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted negative candidate reordered using pinned UBL/CII XSD; source predicate, actual schema outcome and rule diagnostic remain unverified pending #81."
     },
     {
       "path": "extension-BR-DE-TMP-32-success.xml",
@@ -3027,7 +3027,7 @@
     },
     {
       "path": "extension-BR-DE-TMP-32-error.xml",
-      "sha256": "0ae9c9a6d352564b0fcbb271b821996df31a57bd0af318695c4c3928d1c4fd3b",
+      "sha256": "fcb351ff06881dd76413a9684e4ea081c3e55d5d38f50ab9a114ea6396b5f265",
       "expectedRule": "BR-DE-TMP-32",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "information",
@@ -3038,7 +3038,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted delivery date candidate; schema validity, severity overrides and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted negative candidate reordered using pinned UBL/CII XSD; source predicate, actual schema outcome and rule diagnostic remain unverified pending #81."
     },
     {
       "path": "cvd-BR-DE-TMP-32-success.xml",
@@ -3057,7 +3057,7 @@
     },
     {
       "path": "cvd-BR-DE-TMP-32-error.xml",
-      "sha256": "fca7127d63be4f78583aed1ba3c1149135c130750c5959519fde4ab157941a6c",
+      "sha256": "99b021ff3649b1ec56849b731463d3bf500b047b6879049467f77d91bae838b0",
       "expectedRule": "BR-DE-TMP-32",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "information",
@@ -3068,7 +3068,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted delivery date candidate; schema validity, severity overrides and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted negative candidate reordered using pinned UBL/CII XSD; source predicate, actual schema outcome and rule diagnostic remain unverified pending #81."
     },
     {
       "path": "extension-BR-DEX-01-success.xml",
@@ -3353,7 +3353,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/rule-kosit/extension-BR-DE-2-success.xml",
       "seedSha256": "1961bf720c462526a94c00ac8a507ba71edf90c7111ba6695372339b9d751f56",
       "verified": false,
-      "qualification": "Rule-targeted Extension scheme candidate; XSD validity, context activation and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "extension-BR-DEX-04-error.xml",
@@ -3383,7 +3383,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/rule-kosit/extension-BR-DE-2-success.xml",
       "seedSha256": "1961bf720c462526a94c00ac8a507ba71edf90c7111ba6695372339b9d751f56",
       "verified": false,
-      "qualification": "Rule-targeted Extension scheme candidate; XSD validity, context activation and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "extension-BR-DEX-05-error.xml",
@@ -3402,7 +3402,7 @@
     },
     {
       "path": "extension-BR-DEX-06-success.xml",
-      "sha256": "27208b06a843f38f27d1540c4d9e0773ed2055d3a53efdb5877f02f593cdbdeb",
+      "sha256": "9ad5995430f5e6230308874e25edee311496c8fd7bf905906f4cfe13c9f9a1f6",
       "expectedRule": "BR-DEX-06",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3413,11 +3413,11 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/rule-kosit/extension-BR-DE-2-success.xml",
       "seedSha256": "1961bf720c462526a94c00ac8a507ba71edf90c7111ba6695372339b9d751f56",
       "verified": false,
-      "qualification": "Rule-targeted Extension scheme candidate; XSD validity, context activation and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "extension-BR-DEX-06-error.xml",
-      "sha256": "190d57e44987b3573c853fbb34bcd41dda1c19b8ae2ed3338225461699f87667",
+      "sha256": "75acb9adec2434c83c6f42a496a594ba307100bef94b5818f9fc5a370e468171",
       "expectedRule": "BR-DEX-06",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -3428,7 +3428,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/rule-kosit/extension-BR-DE-2-success.xml",
       "seedSha256": "1961bf720c462526a94c00ac8a507ba71edf90c7111ba6695372339b9d751f56",
       "verified": false,
-      "qualification": "Rule-targeted Extension scheme candidate; XSD validity, context activation and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted negative candidate reordered using pinned UBL/CII XSD; source predicate, actual schema outcome and rule diagnostic remain unverified pending #81."
     },
     {
       "path": "extension-BR-DEX-07-success.xml",
@@ -3443,7 +3443,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/rule-kosit/extension-BR-DE-2-success.xml",
       "seedSha256": "1961bf720c462526a94c00ac8a507ba71edf90c7111ba6695372339b9d751f56",
       "verified": false,
-      "qualification": "Rule-targeted Extension scheme candidate; XSD validity, context activation and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "extension-BR-DEX-07-error.xml",
@@ -3522,7 +3522,7 @@
     },
     {
       "path": "cius-PEPPOL-EN16931-R005-success.xml",
-      "sha256": "7e39f92f22a2aa0b514f0ef672cd662e2ab2e9a154f505be251d00ce52f3a4b3",
+      "sha256": "773e9b5570c729f41be6c0ae6d268c6692eb9294a0aa627320825880156fc392",
       "expectedRule": "PEPPOL-EN16931-R005",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3533,7 +3533,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cius-PEPPOL-EN16931-R005-error.xml",
@@ -3552,7 +3552,7 @@
     },
     {
       "path": "cius-PEPPOL-EN16931-R008-success.xml",
-      "sha256": "951742c043cca2640139293c5a7a108dbda1a1448c94aceb2fef8bb18fe06199",
+      "sha256": "07d502fff6e6401f5a1df89b41ad19d0665befdc4cf226589a3f04b826537a33",
       "expectedRule": "PEPPOL-EN16931-R008",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3563,11 +3563,11 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cius-PEPPOL-EN16931-R008-error.xml",
-      "sha256": "3e3e1070020d53e4b950e66f9f1dc42132af275040e74a397f28871fbe7ab9d4",
+      "sha256": "faa9c85226c188b063f6a388a3e42429eba347bf5c588c3a78928b2a5fb6eed1",
       "expectedRule": "PEPPOL-EN16931-R008",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -3578,7 +3578,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted negative candidate reordered using pinned UBL/CII XSD; source predicate, actual schema outcome and rule diagnostic remain unverified pending #81."
     },
     {
       "path": "cius-PEPPOL-EN16931-R010-success.xml",
@@ -3612,7 +3612,7 @@
     },
     {
       "path": "cius-PEPPOL-EN16931-R020-success.xml",
-      "sha256": "951742c043cca2640139293c5a7a108dbda1a1448c94aceb2fef8bb18fe06199",
+      "sha256": "07d502fff6e6401f5a1df89b41ad19d0665befdc4cf226589a3f04b826537a33",
       "expectedRule": "PEPPOL-EN16931-R020",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3623,7 +3623,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cius-PEPPOL-EN16931-R020-error.xml",
@@ -3642,7 +3642,7 @@
     },
     {
       "path": "cius-PEPPOL-EN16931-R040-success.xml",
-      "sha256": "6d13db1eeeab4ff34f125dd6672e227550a086bb03b5c2f7645dfbc94ff8e411",
+      "sha256": "1051c801cb73dca72668641b7dc4adcc3e01ec3bc8124e2dcc598577954ac89e",
       "expectedRule": "PEPPOL-EN16931-R040",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3653,7 +3653,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cius-PEPPOL-EN16931-R040-error.xml",
@@ -3672,7 +3672,7 @@
     },
     {
       "path": "cius-PEPPOL-EN16931-R041-success.xml",
-      "sha256": "6d13db1eeeab4ff34f125dd6672e227550a086bb03b5c2f7645dfbc94ff8e411",
+      "sha256": "1051c801cb73dca72668641b7dc4adcc3e01ec3bc8124e2dcc598577954ac89e",
       "expectedRule": "PEPPOL-EN16931-R041",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3683,7 +3683,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cius-PEPPOL-EN16931-R041-error.xml",
@@ -3702,7 +3702,7 @@
     },
     {
       "path": "cius-PEPPOL-EN16931-R042-success.xml",
-      "sha256": "6d13db1eeeab4ff34f125dd6672e227550a086bb03b5c2f7645dfbc94ff8e411",
+      "sha256": "1051c801cb73dca72668641b7dc4adcc3e01ec3bc8124e2dcc598577954ac89e",
       "expectedRule": "PEPPOL-EN16931-R042",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3713,7 +3713,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cius-PEPPOL-EN16931-R042-error.xml",
@@ -3852,7 +3852,7 @@
     },
     {
       "path": "cius-PEPPOL-EN16931-R054-success.xml",
-      "sha256": "631f00c9c5e68e994fd8f48fd16dc6f73594b421c0bf1e6735c615fac537f216",
+      "sha256": "fb028d3f9336ddc6eb77961a9e25222f812c8b1c9468737153dace2731362984",
       "expectedRule": "PEPPOL-EN16931-R054",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3863,7 +3863,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cius-PEPPOL-EN16931-R054-error.xml",
@@ -3882,7 +3882,7 @@
     },
     {
       "path": "cius-PEPPOL-EN16931-R055-success.xml",
-      "sha256": "631f00c9c5e68e994fd8f48fd16dc6f73594b421c0bf1e6735c615fac537f216",
+      "sha256": "fb028d3f9336ddc6eb77961a9e25222f812c8b1c9468737153dace2731362984",
       "expectedRule": "PEPPOL-EN16931-R055",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3893,7 +3893,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cius-PEPPOL-EN16931-R055-error.xml",
@@ -3972,7 +3972,7 @@
     },
     {
       "path": "cius-PEPPOL-EN16931-R110-success.xml",
-      "sha256": "776df1171223f895c1ec5ebbe509c28eec3089095a26d97f90c7d0c2a3fb3b3a",
+      "sha256": "89af578a532946e5aa2f21f9eba4614ff75a34fc3597c74b0e86a69215309f00",
       "expectedRule": "PEPPOL-EN16931-R110",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -3983,7 +3983,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cius-PEPPOL-EN16931-R110-error.xml",
@@ -4002,7 +4002,7 @@
     },
     {
       "path": "cius-PEPPOL-EN16931-R111-success.xml",
-      "sha256": "811931ad1262a9b1fb96faabae2c2150bde17b4ae40293fbc6dd4317f703b069",
+      "sha256": "da108ae569488b29b6d64cff247d4ec34f5e4b143a13745844f0cb873e21f75e",
       "expectedRule": "PEPPOL-EN16931-R111",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -4013,7 +4013,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cius-PEPPOL-EN16931-R111-error.xml",
@@ -4152,7 +4152,7 @@
     },
     {
       "path": "extension-PEPPOL-EN16931-R005-success.xml",
-      "sha256": "71ca6679ebd14ec7a42f329fb9a504957619af90a2083349284371ce648e7e3e",
+      "sha256": "a21f46799444326304a3cdd2aa0e938943b28ecd19491089eccdeb4ea7c7c49e",
       "expectedRule": "PEPPOL-EN16931-R005",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -4163,7 +4163,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "extension-PEPPOL-EN16931-R005-error.xml",
@@ -4182,7 +4182,7 @@
     },
     {
       "path": "extension-PEPPOL-EN16931-R008-success.xml",
-      "sha256": "67425b59ecabaaf48bfec820d2fc2d7e305bda288e17753a3fb4124fd58f0cc7",
+      "sha256": "a7589515a57cb5b52e40f6bb93c816ff5032e0923f110e72ad21e4fca4d96afb",
       "expectedRule": "PEPPOL-EN16931-R008",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -4193,11 +4193,11 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "extension-PEPPOL-EN16931-R008-error.xml",
-      "sha256": "55c780b79451ea6967c892d5b6b5048e5ea2f3ea71c01f037696da835c96af15",
+      "sha256": "c67781b2ebe8eea243ff7a7778db84bc4392b4d79a0d18e144049d1289703dd6",
       "expectedRule": "PEPPOL-EN16931-R008",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -4208,7 +4208,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted negative candidate reordered using pinned UBL/CII XSD; source predicate, actual schema outcome and rule diagnostic remain unverified pending #81."
     },
     {
       "path": "extension-PEPPOL-EN16931-R010-success.xml",
@@ -4242,7 +4242,7 @@
     },
     {
       "path": "extension-PEPPOL-EN16931-R020-success.xml",
-      "sha256": "67425b59ecabaaf48bfec820d2fc2d7e305bda288e17753a3fb4124fd58f0cc7",
+      "sha256": "a7589515a57cb5b52e40f6bb93c816ff5032e0923f110e72ad21e4fca4d96afb",
       "expectedRule": "PEPPOL-EN16931-R020",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -4253,7 +4253,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "extension-PEPPOL-EN16931-R020-error.xml",
@@ -4272,7 +4272,7 @@
     },
     {
       "path": "extension-PEPPOL-EN16931-R040-success.xml",
-      "sha256": "f7b86c1829a19db2aaffe3f9a0dc966a29ac8e482814af08e3967ab4f31c3ab7",
+      "sha256": "c9f374cb7fa078ce904d468ef1924a81605d67abd578418733d640f46f28b704",
       "expectedRule": "PEPPOL-EN16931-R040",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -4283,7 +4283,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "extension-PEPPOL-EN16931-R040-error.xml",
@@ -4302,7 +4302,7 @@
     },
     {
       "path": "extension-PEPPOL-EN16931-R041-success.xml",
-      "sha256": "f7b86c1829a19db2aaffe3f9a0dc966a29ac8e482814af08e3967ab4f31c3ab7",
+      "sha256": "c9f374cb7fa078ce904d468ef1924a81605d67abd578418733d640f46f28b704",
       "expectedRule": "PEPPOL-EN16931-R041",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -4313,7 +4313,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "extension-PEPPOL-EN16931-R041-error.xml",
@@ -4332,7 +4332,7 @@
     },
     {
       "path": "extension-PEPPOL-EN16931-R042-success.xml",
-      "sha256": "f7b86c1829a19db2aaffe3f9a0dc966a29ac8e482814af08e3967ab4f31c3ab7",
+      "sha256": "c9f374cb7fa078ce904d468ef1924a81605d67abd578418733d640f46f28b704",
       "expectedRule": "PEPPOL-EN16931-R042",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -4343,7 +4343,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "extension-PEPPOL-EN16931-R042-error.xml",
@@ -4482,7 +4482,7 @@
     },
     {
       "path": "extension-PEPPOL-EN16931-R054-success.xml",
-      "sha256": "83f6c52ab0ee1102175794de435a1a0d602e6d42d2f650868a6318878b67dbca",
+      "sha256": "32805287fb9924233d87271cd12cc339564d2582d16375dc1388f60822b98590",
       "expectedRule": "PEPPOL-EN16931-R054",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -4493,7 +4493,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "extension-PEPPOL-EN16931-R054-error.xml",
@@ -4512,7 +4512,7 @@
     },
     {
       "path": "extension-PEPPOL-EN16931-R055-success.xml",
-      "sha256": "83f6c52ab0ee1102175794de435a1a0d602e6d42d2f650868a6318878b67dbca",
+      "sha256": "32805287fb9924233d87271cd12cc339564d2582d16375dc1388f60822b98590",
       "expectedRule": "PEPPOL-EN16931-R055",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -4523,7 +4523,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "extension-PEPPOL-EN16931-R055-error.xml",
@@ -4602,7 +4602,7 @@
     },
     {
       "path": "extension-PEPPOL-EN16931-R110-success.xml",
-      "sha256": "4955fcf59ff5c78e5fa71c8ae161a7c1be7f7f24a1b45520416329c8b1b84982",
+      "sha256": "a2b7f0f77caf8ae4cdab9c8f38ff6a0143d43741280121c10887962f62fb0513",
       "expectedRule": "PEPPOL-EN16931-R110",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -4613,7 +4613,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "extension-PEPPOL-EN16931-R110-error.xml",
@@ -4632,7 +4632,7 @@
     },
     {
       "path": "extension-PEPPOL-EN16931-R111-success.xml",
-      "sha256": "1b3abc5d6df7024c6ca1e8d4ecb0b54767a0b52ad6e27c291495031957dd343f",
+      "sha256": "db94a508c3dcf976cd90f0e02cb11217b7aee2d772207c42a361b3cbcac43d7b",
       "expectedRule": "PEPPOL-EN16931-R111",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -4643,7 +4643,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "extension-PEPPOL-EN16931-R111-error.xml",
@@ -4782,7 +4782,7 @@
     },
     {
       "path": "cvd-PEPPOL-EN16931-R005-success.xml",
-      "sha256": "f2e0d2a511d8df963437d30567581d5430863467dbf838412848325b94edcdfa",
+      "sha256": "bf90088a17b37f610ac9b13ddcb746e2b80541c7922a7338e76fbeed546debfb",
       "expectedRule": "PEPPOL-EN16931-R005",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -4793,7 +4793,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cvd-PEPPOL-EN16931-R005-error.xml",
@@ -4812,7 +4812,7 @@
     },
     {
       "path": "cvd-PEPPOL-EN16931-R008-success.xml",
-      "sha256": "dd61db46a735bcb05359a9e3e475f83c3b27344c017a0647f6914ae829466d7a",
+      "sha256": "a1b3d3b1d6d051752d7b31bc2a2d1ae21fa1338b5d06c797f0a84bfbe21436d3",
       "expectedRule": "PEPPOL-EN16931-R008",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -4823,11 +4823,11 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cvd-PEPPOL-EN16931-R008-error.xml",
-      "sha256": "5de16f700868aa0abe832cc7a42f9a6ec1fd5bf1e8add82c12c88c71d0d7f34f",
+      "sha256": "00f879f8d67aea78ab78c95e2c44fab879c3b69866fc20fde21d501760984326",
       "expectedRule": "PEPPOL-EN16931-R008",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -4838,7 +4838,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted negative candidate reordered using pinned UBL/CII XSD; source predicate, actual schema outcome and rule diagnostic remain unverified pending #81."
     },
     {
       "path": "cvd-PEPPOL-EN16931-R010-success.xml",
@@ -4872,7 +4872,7 @@
     },
     {
       "path": "cvd-PEPPOL-EN16931-R020-success.xml",
-      "sha256": "dd61db46a735bcb05359a9e3e475f83c3b27344c017a0647f6914ae829466d7a",
+      "sha256": "a1b3d3b1d6d051752d7b31bc2a2d1ae21fa1338b5d06c797f0a84bfbe21436d3",
       "expectedRule": "PEPPOL-EN16931-R020",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -4883,7 +4883,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cvd-PEPPOL-EN16931-R020-error.xml",
@@ -4902,7 +4902,7 @@
     },
     {
       "path": "cvd-PEPPOL-EN16931-R040-success.xml",
-      "sha256": "4bb47e154a0b11335daf15d7cffe1e5579be07fd7d1087b52d180885fe757724",
+      "sha256": "8a89ba87166ceb38e21555e7dcd76686e054c15bfdc4c121d5d31adcec9b8f92",
       "expectedRule": "PEPPOL-EN16931-R040",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -4913,7 +4913,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cvd-PEPPOL-EN16931-R040-error.xml",
@@ -4932,7 +4932,7 @@
     },
     {
       "path": "cvd-PEPPOL-EN16931-R041-success.xml",
-      "sha256": "4bb47e154a0b11335daf15d7cffe1e5579be07fd7d1087b52d180885fe757724",
+      "sha256": "8a89ba87166ceb38e21555e7dcd76686e054c15bfdc4c121d5d31adcec9b8f92",
       "expectedRule": "PEPPOL-EN16931-R041",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -4943,7 +4943,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cvd-PEPPOL-EN16931-R041-error.xml",
@@ -4962,7 +4962,7 @@
     },
     {
       "path": "cvd-PEPPOL-EN16931-R042-success.xml",
-      "sha256": "4bb47e154a0b11335daf15d7cffe1e5579be07fd7d1087b52d180885fe757724",
+      "sha256": "8a89ba87166ceb38e21555e7dcd76686e054c15bfdc4c121d5d31adcec9b8f92",
       "expectedRule": "PEPPOL-EN16931-R042",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -4973,7 +4973,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cvd-PEPPOL-EN16931-R042-error.xml",
@@ -5112,7 +5112,7 @@
     },
     {
       "path": "cvd-PEPPOL-EN16931-R054-success.xml",
-      "sha256": "2530db174053857fbb66531fcea090aa33d116c1497ed0d564dd1bfe2bac89d3",
+      "sha256": "a6b4211807504bffbe3d2817cec03480c85e2d63fc6ee54abd5f60841e2a58f8",
       "expectedRule": "PEPPOL-EN16931-R054",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -5123,7 +5123,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cvd-PEPPOL-EN16931-R054-error.xml",
@@ -5142,7 +5142,7 @@
     },
     {
       "path": "cvd-PEPPOL-EN16931-R055-success.xml",
-      "sha256": "2530db174053857fbb66531fcea090aa33d116c1497ed0d564dd1bfe2bac89d3",
+      "sha256": "a6b4211807504bffbe3d2817cec03480c85e2d63fc6ee54abd5f60841e2a58f8",
       "expectedRule": "PEPPOL-EN16931-R055",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -5153,7 +5153,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cvd-PEPPOL-EN16931-R055-error.xml",
@@ -5232,7 +5232,7 @@
     },
     {
       "path": "cvd-PEPPOL-EN16931-R110-success.xml",
-      "sha256": "655a2f02cd9d635a7894831040fca859e760bca54b4f40f24cbe8d754f9092cf",
+      "sha256": "bd4ce12c48d709dad1f73e5467f4c8b7be16c3b19674510aadda9997cbdc5926",
       "expectedRule": "PEPPOL-EN16931-R110",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -5243,7 +5243,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cvd-PEPPOL-EN16931-R110-error.xml",
@@ -5262,7 +5262,7 @@
     },
     {
       "path": "cvd-PEPPOL-EN16931-R111-success.xml",
-      "sha256": "d266ddbaf2d6446b16f457c15abf8c5f73dc940c89059126cf04fd484d58dc4a",
+      "sha256": "45196f1d2e2ebfc3e53c1a725b14a5ee0e4b36147f63262e8f7bbd16ed048cf1",
       "expectedRule": "PEPPOL-EN16931-R111",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -5273,7 +5273,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted KoSIT UBL candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cvd-PEPPOL-EN16931-R111-error.xml",
@@ -5469,7 +5469,7 @@
     },
     {
       "path": "cius-codes-UNCL1001-inv-success.xml",
-      "sha256": "fd7731cff2ef0bc3a28403e56c23f8e0397ebbe98f375a2770f977a4b2e1a52f",
+      "sha256": "4209912101e6d2d0dda0e1c69a6df4291612a768856c9485f0ff00a93829e82d",
       "expectedRule": "BR-CL-01",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -5479,7 +5479,7 @@
       "seed": "tests/Conformance/generated/peppol-bis-billing/codelist-static/UNCL1001-inv-success.xml",
       "seedSha256": "56265c01c3cb5eaeb5b283a897c9b4e54c0bf4374fbb482aa79653b9eb906dab",
       "verified": false,
-      "qualification": "Code-list candidate adapted from project-authored syntax seed; source version, schema handling and scenario outcome require #81 replay."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cius-codes-UNCL1001-inv-error.xml",
@@ -5498,7 +5498,7 @@
     },
     {
       "path": "cius-codes-UNCL1001-cn-success.xml",
-      "sha256": "c7ecddb20a6a4ba0b94162fff8695f6c0f9e787bcb73ffb1749a2ac0d95877ab",
+      "sha256": "4209912101e6d2d0dda0e1c69a6df4291612a768856c9485f0ff00a93829e82d",
       "expectedRule": "BR-CL-01",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -5508,11 +5508,11 @@
       "seed": "tests/Conformance/generated/peppol-bis-billing/codelist-static/UNCL1001-cn-success.xml",
       "seedSha256": "222832ba2fbc1169f501975eb3157a839f1bd78e4c26d6dd9d62ff98975a0cea",
       "verified": false,
-      "qualification": "Code-list candidate adapted from project-authored syntax seed; source version, schema handling and scenario outcome require #81 replay."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cius-codes-UNCL1001-cn-error.xml",
-      "sha256": "dc0722ffbc6dbac13fcc886f502a6c8e14e23fd2387257d8a1d44f0dd7ce32aa",
+      "sha256": "afe7ca6ce86bf7e2870cfaae522d5eca0a6f24327707eaef63d5139c80f0ddc3",
       "expectedRule": "BR-CL-01",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -5522,7 +5522,7 @@
       "seed": "tests/Conformance/generated/peppol-bis-billing/codelist-static/UNCL1001-cn-error.xml",
       "seedSha256": "9f7e234db414be4a374e6305318b07a050c882cbb113f331970a90e6951bea27",
       "verified": false,
-      "qualification": "Code-list candidate adapted from project-authored syntax seed; source version, schema handling and scenario outcome require #81 replay.",
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81).",
       "expectedStage": "rule-or-schema"
     },
     {
@@ -5933,7 +5933,7 @@
     },
     {
       "path": "extension-codes-UNCL1001-inv-success.xml",
-      "sha256": "a6d829db620387638a406f1d9cafd77439774365473facac99bb6bccef2cd7a0",
+      "sha256": "ddc0032dce2223caea6756dc633739c871baa93bee6c34dcc8d223746d475f08",
       "expectedRule": "BR-CL-01",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -5943,7 +5943,7 @@
       "seed": "tests/Conformance/generated/peppol-bis-billing/codelist-static/UNCL1001-inv-success.xml",
       "seedSha256": "56265c01c3cb5eaeb5b283a897c9b4e54c0bf4374fbb482aa79653b9eb906dab",
       "verified": false,
-      "qualification": "Code-list candidate adapted from project-authored syntax seed; source version, schema handling and scenario outcome require #81 replay."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "extension-codes-UNCL1001-inv-error.xml",
@@ -5962,7 +5962,7 @@
     },
     {
       "path": "extension-codes-UNCL1001-cn-success.xml",
-      "sha256": "fdcd234544ad2bc0877b4101a90b5a8f98e8109c5ba92edc00cc013c4de9c77e",
+      "sha256": "ddc0032dce2223caea6756dc633739c871baa93bee6c34dcc8d223746d475f08",
       "expectedRule": "BR-CL-01",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -5972,11 +5972,11 @@
       "seed": "tests/Conformance/generated/peppol-bis-billing/codelist-static/UNCL1001-cn-success.xml",
       "seedSha256": "222832ba2fbc1169f501975eb3157a839f1bd78e4c26d6dd9d62ff98975a0cea",
       "verified": false,
-      "qualification": "Code-list candidate adapted from project-authored syntax seed; source version, schema handling and scenario outcome require #81 replay."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "extension-codes-UNCL1001-cn-error.xml",
-      "sha256": "6374540cbf9f0bbcc08ff7aa1d65d789cc4d7ec2a7cbe796fd3f25001a30e768",
+      "sha256": "5bfa83961de2bb1abcea604266af838064d06624ef8b46f31a7ea5808cfc2f51",
       "expectedRule": "BR-CL-01",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -5986,7 +5986,7 @@
       "seed": "tests/Conformance/generated/peppol-bis-billing/codelist-static/UNCL1001-cn-error.xml",
       "seedSha256": "9f7e234db414be4a374e6305318b07a050c882cbb113f331970a90e6951bea27",
       "verified": false,
-      "qualification": "Code-list candidate adapted from project-authored syntax seed; source version, schema handling and scenario outcome require #81 replay.",
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81).",
       "expectedStage": "rule-or-schema"
     },
     {
@@ -6397,7 +6397,7 @@
     },
     {
       "path": "cvd-codes-UNCL1001-inv-success.xml",
-      "sha256": "8fb142ac05e07ede57fae282b02aed3dbc1f799a7fef4629dfabf30b7f117bda",
+      "sha256": "3279f2eb42b02a3e3b8ae0aef2118a38fd8ed890714311dcc7e711158ab2362c",
       "expectedRule": "BR-CL-01",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -6407,7 +6407,7 @@
       "seed": "tests/Conformance/generated/peppol-bis-billing/codelist-static/UNCL1001-inv-success.xml",
       "seedSha256": "56265c01c3cb5eaeb5b283a897c9b4e54c0bf4374fbb482aa79653b9eb906dab",
       "verified": false,
-      "qualification": "Code-list candidate adapted from project-authored syntax seed; source version, schema handling and scenario outcome require #81 replay."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cvd-codes-UNCL1001-inv-error.xml",
@@ -6426,7 +6426,7 @@
     },
     {
       "path": "cvd-codes-UNCL1001-cn-success.xml",
-      "sha256": "01f342df1dbafcbdecaa2155cb2ad929e3d7933175c145d9b7253a224944908b",
+      "sha256": "3279f2eb42b02a3e3b8ae0aef2118a38fd8ed890714311dcc7e711158ab2362c",
       "expectedRule": "BR-CL-01",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -6436,11 +6436,11 @@
       "seed": "tests/Conformance/generated/peppol-bis-billing/codelist-static/UNCL1001-cn-success.xml",
       "seedSha256": "222832ba2fbc1169f501975eb3157a839f1bd78e4c26d6dd9d62ff98975a0cea",
       "verified": false,
-      "qualification": "Code-list candidate adapted from project-authored syntax seed; source version, schema handling and scenario outcome require #81 replay."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cvd-codes-UNCL1001-cn-error.xml",
-      "sha256": "6ea9fbc6d5ff279d0fdfaaea5bfcb7234238592c1ba81de5e27918e5b0c21597",
+      "sha256": "a89e3190dace4edf20eeedd2f423937824ab93ae4067761bc413b3b79d43c3cb",
       "expectedRule": "BR-CL-01",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -6450,7 +6450,7 @@
       "seed": "tests/Conformance/generated/peppol-bis-billing/codelist-static/UNCL1001-cn-error.xml",
       "seedSha256": "9f7e234db414be4a374e6305318b07a050c882cbb113f331970a90e6951bea27",
       "verified": false,
-      "qualification": "Code-list candidate adapted from project-authored syntax seed; source version, schema handling and scenario outcome require #81 replay.",
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81).",
       "expectedStage": "rule-or-schema"
     },
     {
@@ -6774,7 +6774,7 @@
     },
     {
       "path": "cius-BR-TMP-2-success.xml",
-      "sha256": "8793c208c47f2e4e93de17249b4ea3c6f9273572bcc5325c676af13afd261f65",
+      "sha256": "0f8923d36e225ce426ad06acd8781634dc8405219c5cd70ba3147dab6ec7f978",
       "expectedRule": "BR-TMP-2",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -6785,7 +6785,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted temporary-rule candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cius-BR-TMP-2-error.xml",
@@ -6835,7 +6835,7 @@
     },
     {
       "path": "extension-BR-TMP-2-success.xml",
-      "sha256": "6a6371d0aca3000c24a39ce3b67c254f2c6ed5c567b7494b9c0a0774e2bf710c",
+      "sha256": "18adb5225d37cc5354aac79b8f6e10d76417c369d9a796a22e7580dce73a47c8",
       "expectedRule": "BR-TMP-2",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -6846,7 +6846,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted temporary-rule candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "extension-BR-TMP-2-error.xml",
@@ -6896,7 +6896,7 @@
     },
     {
       "path": "cvd-BR-TMP-2-success.xml",
-      "sha256": "ed8fcb55f72127bf2f9e0e5f5807b25af161369bd4b9c400293d77703c379c17",
+      "sha256": "e75d1dd7ad188b7bc5be64b0ae38ce9f3cf31c84cf3547876af9f431ae194f34",
       "expectedRule": "BR-TMP-2",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -6907,7 +6907,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted temporary-rule candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cvd-BR-TMP-2-error.xml",
@@ -7111,7 +7111,7 @@
     },
     {
       "path": "cius-BR-CL-15-success.xml",
-      "sha256": "16ee36d7a3a5e1787779355a708ad7c306aa4e013997429ebc2ecf39be83cabd",
+      "sha256": "386738ba241739e1162d6ec903b3593d99429123908a83059a73f5f1d9ee4aa8",
       "expectedRule": "BR-CL-15",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -7122,7 +7122,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted code-list candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cius-BR-CL-15-error.xml",
@@ -7173,7 +7173,7 @@
     },
     {
       "path": "cius-BR-CL-21-success.xml",
-      "sha256": "157ef6f7c59aa5a566ab7c656cf1579169061efc05d44b7d1891063bc1f5263d",
+      "sha256": "bad77354024b86bde11dc47d0a424a09500bec74557bd8be0e1bc0cf4d785838",
       "expectedRule": "BR-CL-21",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -7184,11 +7184,11 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted code-list candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cius-BR-CL-21-error.xml",
-      "sha256": "73aecece412f720f7be4a600c9d99a41f5b1656c36abefe7b65093e0f9bbe290",
+      "sha256": "9d2869799d917e5d668d6bb3bcf92e04f9505d0959d9effc1d1e26daab4bd058",
       "expectedRule": "BR-CL-21",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "warning",
@@ -7199,7 +7199,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted code-list candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist.",
+      "qualification": "Rule-targeted negative candidate reordered using pinned UBL/CII XSD; source predicate, actual schema outcome and rule diagnostic remain unverified pending #81.",
       "expectedStage": "rule-or-schema"
     },
     {
@@ -7346,7 +7346,7 @@
       "sha256": "8347e28da957b06527a500183300b67b2c5330f236b9816dc6d55ba06adb5d38",
       "expectedRule": "BR-CL-11",
       "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
+      "expectedSeverity": "information",
       "expectedSpecificationId": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0",
       "scenario": "extension",
       "sourcePath": "resources/ubl/2.1/xsl/EN16931-UBL-validation.xsl",
@@ -7359,7 +7359,7 @@
     },
     {
       "path": "extension-BR-CL-15-success.xml",
-      "sha256": "52b82815d9ab897cfdc5750414fe1672528ea995eaf389f329562f69feee82b4",
+      "sha256": "193d4bad80ddec7b8b11a0f687c52df8113b9f3d4cd889c68226a82ba3aef48b",
       "expectedRule": "BR-CL-15",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -7370,7 +7370,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted code-list candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "extension-BR-CL-15-error.xml",
@@ -7421,7 +7421,7 @@
     },
     {
       "path": "extension-BR-CL-21-success.xml",
-      "sha256": "2190b602896ac07df7486dbc74016b1b73703410434ad6ab795c5b9ccb706fbe",
+      "sha256": "cfc68cf7a32e26d2bdcc027861b7c21a1832df22a23cbbc0649616abee50de9b",
       "expectedRule": "BR-CL-21",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -7432,14 +7432,14 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted code-list candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "extension-BR-CL-21-error.xml",
-      "sha256": "f46c98e8def05f3426f7cbad48de8abd77a7ebcb4989cca889c44a8ef496f080",
+      "sha256": "d6348243898e3806bb00dd8141882abb65c8000290521a34e9f52f608d589585",
       "expectedRule": "BR-CL-21",
       "expectedRuleOutcome": "error",
-      "expectedSeverity": "warning",
+      "expectedSeverity": "information",
       "expectedSpecificationId": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0",
       "scenario": "extension",
       "sourcePath": "resources/ubl/2.1/xsl/EN16931-UBL-validation.xsl",
@@ -7447,7 +7447,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted code-list candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist.",
+      "qualification": "Rule-targeted negative candidate reordered using pinned UBL/CII XSD; source predicate, actual schema outcome and rule diagnostic remain unverified pending #81.",
       "expectedStage": "rule-or-schema"
     },
     {
@@ -7470,7 +7470,7 @@
       "sha256": "ffe1c72fa3389b2af59684f931bee28f8d33515b1ddc598cd21d3359c52568ae",
       "expectedRule": "BR-CL-26",
       "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
+      "expectedSeverity": "information",
       "expectedSpecificationId": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0",
       "scenario": "extension",
       "sourcePath": "resources/ubl/2.1/xsl/EN16931-UBL-validation.xsl",
@@ -7607,7 +7607,7 @@
     },
     {
       "path": "cvd-BR-CL-15-success.xml",
-      "sha256": "1b080a743aac7b5f0909dd386847f802481d989f3fa51f2b366de5146bdf733a",
+      "sha256": "d55d14f0a03a219a972685f7d515597d77899606f785cda024facf004e967eff",
       "expectedRule": "BR-CL-15",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -7618,7 +7618,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted code-list candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cvd-BR-CL-15-error.xml",
@@ -7669,7 +7669,7 @@
     },
     {
       "path": "cvd-BR-CL-21-success.xml",
-      "sha256": "e9587cedb6a264c3a43365d26fbfd93b4b2089c514d7be898de208eb5697b083",
+      "sha256": "db2347c0842c41ecf30e191f23d4962aa15a10deb553ec7671b76edbb8897113",
       "expectedRule": "BR-CL-21",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -7680,11 +7680,11 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted code-list candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist."
+      "qualification": "Rule-targeted candidate corrected using pinned schema order and completed positive context; actual schema and rule outcome await CI (#81)."
     },
     {
       "path": "cvd-BR-CL-21-error.xml",
-      "sha256": "043486e691087f54d74965f54057c4677658a9ab0ae8f0b6f7a644fee864af2e",
+      "sha256": "3d0af0feed85882807893c5c7e964b3a5c25cf5a25b814db6ab0f5612e121443",
       "expectedRule": "BR-CL-21",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "warning",
@@ -7695,7 +7695,7 @@
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml",
       "seedSha256": "94c316faef0bdb4860ebe746e8a52cec33fe3bae38cafcbe786b89e1da0c672d",
       "verified": false,
-      "qualification": "Rule-targeted code-list candidate; schema validity, selector, rule context and actual outcome await CI (#81). Other rule failures may coexist.",
+      "qualification": "Rule-targeted negative candidate reordered using pinned UBL/CII XSD; source predicate, actual schema outcome and rule diagnostic remain unverified pending #81.",
       "expectedStage": "rule-or-schema"
     },
     {

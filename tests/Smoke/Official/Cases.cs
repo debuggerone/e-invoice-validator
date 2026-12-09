@@ -42,13 +42,19 @@ internal static class Cases {
    if(result.IsValid || !result.Issues.Any(i=>i.Stage=="xsd" && i.Severity=="error") || result.Issues.Any(i=>i.Stage=="profile"))
     throw new Exception("XRechnung registry failed to select expected schema: "+name);
    var wrong=registry.Validate(System.Text.Encoding.UTF8.GetBytes(xml.Replace(process,"urn:unknown")),"2026-08-31",validator);
-   if(wrong.IsValid || !wrong.Issues.Any(i=>i.Stage=="profile")) throw new Exception("Unexpected XRechnung process accepted");
+   // The pinned KoSIT scenario selector uses the syntax and specification ID;
+   // process requirements are evaluated by its XSD/Schematron steps.
+   if(wrong.IsValid || !wrong.Issues.Any(i=>i.Stage=="xsd" && i.Severity=="error") || wrong.Issues.Any(i=>i.Stage=="profile"))
+    throw new Exception("XRechnung scenario did not select schema for another process: "+name);
+   var missingProcess=name=="CrossIndustryInvoice"
+     ?xml.Replace($"<a:BusinessProcessSpecifiedDocumentContextParameter><a:ID>{process}</a:ID></a:BusinessProcessSpecifiedDocumentContextParameter>","")
+     :xml.Replace($"<cbc:ProfileID>{process}</cbc:ProfileID>","");
+   var missing=registry.Validate(System.Text.Encoding.UTF8.GetBytes(missingProcess),"2026-08-31",validator);
+   if(missing.IsValid || !missing.Issues.Any(i=>i.Stage=="xsd" && i.Severity=="error") || missing.Issues.Any(i=>i.Stage=="profile"))
+    throw new Exception("XRechnung scenario did not select schema without a process: "+name);
    // Conflicting profile declarations must not fall back to another registered profile.
    foreach(var (label,conflict) in new[]{
     ("unknown specification",xml.Replace(xrId,"urn:unknown:specification")),
-    ("missing process",name=="CrossIndustryInvoice"
-      ?xml.Replace($"<a:BusinessProcessSpecifiedDocumentContextParameter><a:ID>{process}</a:ID></a:BusinessProcessSpecifiedDocumentContextParameter>","")
-      :xml.Replace($"<cbc:ProfileID>{process}</cbc:ProfileID>","")),
     ("conflicting specification",name=="CrossIndustryInvoice"
       ?xml.Replace("</a:GuidelineSpecifiedDocumentContextParameter>","</a:GuidelineSpecifiedDocumentContextParameter><a:GuidelineSpecifiedDocumentContextParameter><a:ID>urn:conflicting</a:ID></a:GuidelineSpecifiedDocumentContextParameter>")
       :xml.Replace("</cbc:CustomizationID>","</cbc:CustomizationID><cbc:CustomizationID>urn:conflicting</cbc:CustomizationID>"))
@@ -58,7 +64,7 @@ internal static class Cases {
      throw new Exception("Profile conflict accepted: "+name+" / "+label);
     Console.WriteLine("PASS profile conflict: "+name+" / "+label);
    }
-   Console.WriteLine("XRechnung registry selected "+name+" and rejected unknown process");
+   Console.WriteLine("XRechnung registry selected "+name+" independently of process");
   }
   // Exercise both official CIUS stylesheets independently of the generic EN16931 rules.
   foreach(var (syntax,rootName,ns) in new[]{

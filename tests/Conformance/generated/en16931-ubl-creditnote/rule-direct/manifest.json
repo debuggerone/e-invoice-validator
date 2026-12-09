@@ -179,7 +179,8 @@
       "seed": "tests/Conformance/generated/en16931-ubl-creditnote/baseline.xml",
       "seedSha256": "b41cb8b60b733f424f50a8e3be153349b106e993531830e7e553176eff93c27d",
       "verified": false,
-      "qualification": "Full independent candidate based on a unique context and direct predicate; seed validity, profile selector, rule firing and schema stop behaviour await CI."
+      "qualification": "Full independent candidate based on a unique context and direct predicate; seed validity, profile selector, rule firing and schema stop behaviour await CI.",
+      "expectedStage": "xsd"
     },
     {
       "path": "BR-45-success.xml",
@@ -239,7 +240,8 @@
       "seed": "tests/Conformance/generated/en16931-ubl-creditnote/baseline.xml",
       "seedSha256": "b41cb8b60b733f424f50a8e3be153349b106e993531830e7e553176eff93c27d",
       "verified": false,
-      "qualification": "Full independent candidate based on a unique context and direct predicate; seed validity, profile selector, rule firing and schema stop behaviour await CI."
+      "qualification": "Full independent candidate based on a unique context and direct predicate; seed validity, profile selector, rule firing and schema stop behaviour await CI.",
+      "expectedStage": "xsd"
     },
     {
       "path": "BR-49-success.xml",
@@ -269,7 +271,8 @@
       "seed": "tests/Conformance/generated/en16931-ubl-creditnote/baseline.xml",
       "seedSha256": "b41cb8b60b733f424f50a8e3be153349b106e993531830e7e553176eff93c27d",
       "verified": false,
-      "qualification": "Full independent candidate based on a unique context and direct predicate; seed validity, profile selector, rule firing and schema stop behaviour await CI."
+      "qualification": "Full independent candidate based on a unique context and direct predicate; seed validity, profile selector, rule firing and schema stop behaviour await CI.",
+      "expectedStage": "xsd"
     },
     {
       "path": "BR-57-success.xml",

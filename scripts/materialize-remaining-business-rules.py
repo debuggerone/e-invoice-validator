@@ -40,7 +40,7 @@ def construct(seed,syntax,n,outcome):
         if n=='03':
             date=ET.Element(CBC+'TaxPointDate'); date.text='2026-01-01'; doc.insert(list(doc).index(doc.find(CBC+'DocumentCurrencyCode')),date)
             if outcome=='error':
-                code=ET.Element(CBC+'DescriptionCode'); code.text='3'; period.insert(0,code)
+                code=ET.Element(CBC+'DescriptionCode'); code.text='3'; period.append(code)
         elif n=='04' and outcome=='error':
             tax=line.find(CAC+'Item/'+CAC+'ClassifiedTaxCategory'); tax.remove(tax.find(CBC+'ID'))
         elif n=='09' and outcome=='error': doc.find(CAC+'AccountingSupplierParty/'+CAC+'Party/'+CAC+'PartyTaxScheme/'+CBC+'CompanyID').text='ZZ123456789'
@@ -65,7 +65,7 @@ def construct(seed,syntax,n,outcome):
 
 def main():
     for profile in tuple(x for x in b.PROFILES if x!='zugferd-basic-wl')+('zugferd-extended',):
-        syntax='ubl' if '-ubl-' in profile else 'cii'; folder=b.ROOT/profile/'rule-complex'; seed_file=folder/('BR-FXEXT-S-09b-success.xml' if profile=='zugferd-extended' else 'BR-S-09-success.xml'); seed=ET.parse(seed_file).getroot()
+        syntax='ubl' if '-ubl-' in profile else 'cii'; folder=b.ROOT/profile/'rule-complex'; seed_file=folder/('BR-FXEXT-S-09b-success.xml' if profile=='zugferd-extended' else 'BR-S-09-success.xml'); seed=b.select_profile(ET.parse(seed_file).getroot(),profile)
         source_file=next(b.INV.glob(profile+'-source-runtime-*.json')); source=json.loads(source_file.read_text()); rows=source.get('rule_ids',source.get('cen_rule_ids',[]))+source.get('xrechnung_rule_ids',[]); by_id={x['id']:x for x in rows}; overrides={x['rule_id']:x['level'] for x in source.get('scenario',{}).get('report_level_overrides',[])}; manifest_path=folder/'manifest.json'; manifest=json.loads(manifest_path.read_text()); cases=[]
         for n in ('03','04','09','18','19','20','21','22','23','24','26'):
             rule='BR-FXEXT-CO-04' if profile=='zugferd-extended' and n=='04' else 'BR-CO-'+n; info=by_id.get(rule)

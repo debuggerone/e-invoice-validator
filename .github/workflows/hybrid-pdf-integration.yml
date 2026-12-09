@@ -52,6 +52,9 @@ jobs:
       EINVOICE_HYBRID_JURISDICTION: ${{ inputs.jurisdiction || 'factur-x' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Restore reviewed public dependencies
+        id: public_dependencies
+        uses: ./.github/actions/restore-public-dependencies
       - name: Prepare project-local runtime
         run: mkdir -p "$GITHUB_WORKSPACE/var/ci/tmp" "$GITHUB_WORKSPACE/var/ci/cache" "$GITHUB_WORKSPACE/var/dependencies" "$GITHUB_WORKSPACE/var/runtime/hybrid"
       - uses: actions/setup-dotnet@v4
@@ -111,6 +114,7 @@ jobs:
           if [[ -z "$BUNDLE_URL" ]]; then
             mode=--hybrid-integration-from-icc
             template_path="$GITHUB_WORKSPACE/var/dependencies/hybrid/downloads/srgb.icc"
+            export EINVOICE_SYNTHETIC_HYBRID_DIAGNOSTICS=1
           fi
           if [[ "$TEMPLATE_IS_HYBRID" == 'true' ]]; then
             template_path="$GITHUB_WORKSPACE/var/runtime/hybrid/derived-template.pdf"
@@ -125,3 +129,11 @@ jobs:
             "$template_path" \
             "$GITHUB_WORKSPACE/tests/Conformance/generated/zugferd-minimum/positive.xml" \
             "$GITHUB_WORKSPACE/var/runtime/hybrid" MINIMUM
+      - name: Save reviewed public dependencies
+        if: ${{ always() && steps.public_dependencies.outcome == 'success' }}
+        uses: ./.github/actions/save-public-dependencies
+        with:
+          nuget-key: ${{ steps.public_dependencies.outputs.nuget-key }}
+          nuget-hit: ${{ steps.public_dependencies.outputs.nuget-hit }}
+          rules-key: ${{ steps.public_dependencies.outputs.rules-key }}
+          rules-hit: ${{ steps.public_dependencies.outputs.rules-hit }}

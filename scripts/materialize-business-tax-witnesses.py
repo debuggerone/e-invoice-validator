@@ -21,6 +21,15 @@ PROFILES = ('en16931-cii','en16931-ubl-invoice','en16931-ubl-creditnote',
             'xrechnung-cii','xrechnung-ubl-invoice','xrechnung-ubl-creditnote',
             'zugferd-basic-wl','zugferd-basic','zugferd-comfort')
 
+def select_profile(seed, profile):
+    if not profile.startswith(('en16931-', 'xrechnung-')): return seed
+    identity = 'urn:cen.eu:en16931:2017' if profile.startswith('en16931-') else 'urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0'
+    if '-ubl-' in profile:
+        seed.find(CBC+'CustomizationID').text = identity
+    else:
+        seed.find(RSM+'ExchangedDocumentContext/'+RAM+'GuidelineSpecifiedDocumentContextParameter/'+RAM+'ID').text = identity
+    return seed
+
 
 def make_case(seed, syntax, category, number, outcome):
     doc = copy.deepcopy(seed)
@@ -91,7 +100,7 @@ def decimal_case(seed, syntax, number, outcome):
                    '20':tax.find(CBC+'TaxAmount'), '23':line.find(CBC+'LineExtensionAmount')}
     node = targets[number]
     if node is None or node.text is None: raise ValueError('seed lacks decimal context '+number)
-    if outcome == 'error': node.text = node.text + ('0' if '.' in node.text else '.000')
+    if outcome == 'error': node.text = node.text + (('1' if syntax == 'cii' else '0') if '.' in node.text else '.001')
     return doc
 
 
@@ -173,7 +182,7 @@ def main():
         folder = ROOT/profile/'rule-complex'
         seed_file = folder/'BR-S-09-success.xml'
         if not seed_file.exists(): continue
-        seed = ET.parse(seed_file).getroot()
+        seed = select_profile(ET.parse(seed_file).getroot(), profile)
         has_line = (seed.find(RSM+'SupplyChainTradeTransaction/'+RAM+'IncludedSupplyChainTradeLineItem') is not None if syntax == 'cii'
                     else seed.find(CAC+'InvoiceLine') is not None or seed.find(CAC+'CreditNoteLine') is not None)
         source_file = next(INV.glob(profile+'-source-runtime-*.json'))
@@ -209,7 +218,7 @@ def main():
                 new_cases.append({'path':name,'sha256':hashlib.sha256(xml).hexdigest(),'expectedRule':rule_id,
                     'expectedRuleOutcome':outcome,'expectedSeverity':severity if outcome == 'error' else None,
                     'sourceInventory':str(source_file),'sourceRuntimeSha256':source.get('runtime_asset',source.get('cen_bundled_runtime',{})).get('sha256'),
-                    'seed':str(seed_file),'verified':False,'qualification':'The relevant amount exists in both cases; the negative adds a third decimal digit without changing its numeric value. Outcomes and XSD validity remain unverified.'})
+                    'seed':str(seed_file),'verified':False,'qualification':'The relevant amount exists in both cases; the negative adds a third decimal digit; CII changes the numeric value to violate rounding. Outcomes and XSD validity remain unverified.'})
         info = rule_ids.get('BR-S-08')
         if has_line and info and info.get('runtime'):
             severity = (overrides.get('BR-S-08') or info['runtime'][0].get('severity') or 'fatal').replace('fatal','error')

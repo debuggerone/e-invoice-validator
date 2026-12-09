@@ -21,6 +21,9 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - name: Restore reviewed public dependencies
+        id: public_dependencies
+        uses: ./.github/actions/restore-public-dependencies
       - uses: actions/checkout@v4
         with:
           ref: 9ad4858b8a27efc63b2d90c6e8dad73a59460b08
@@ -83,6 +86,14 @@ jobs:
             var/ci/performance/*.log
             var/ci/performance/large-input/provenance.json
           if-no-files-found: warn
+      - name: Save reviewed public dependencies
+        if: ${{ always() && steps.public_dependencies.outcome == 'success' }}
+        uses: ./.github/actions/save-public-dependencies
+        with:
+          nuget-key: ${{ steps.public_dependencies.outputs.nuget-key }}
+          nuget-hit: ${{ steps.public_dependencies.outputs.nuget-hit }}
+          rules-key: ${{ steps.public_dependencies.outputs.rules-key }}
+          rules-hit: ${{ steps.public_dependencies.outputs.rules-hit }}
   external:
     needs: native
     if: ${{ !cancelled() }}
@@ -108,6 +119,9 @@ jobs:
       GOCACHE: ${{ github.workspace }}/var/ci/go-cache
     steps:
       - uses: actions/checkout@v4
+      - name: Restore reviewed public dependencies
+        id: public_dependencies
+        uses: ./.github/actions/restore-public-dependencies
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with:
@@ -174,3 +188,11 @@ jobs:
             var/ci/external/*.stderr
             var/ci/external/*.txt
           if-no-files-found: warn
+      - name: Save reviewed public dependencies
+        if: ${{ always() && steps.public_dependencies.outcome == 'success' }}
+        uses: ./.github/actions/save-public-dependencies
+        with:
+          nuget-key: ${{ steps.public_dependencies.outputs.nuget-key }}
+          nuget-hit: ${{ steps.public_dependencies.outputs.nuget-hit }}
+          rules-key: ${{ steps.public_dependencies.outputs.rules-key }}
+          rules-hit: ${{ steps.public_dependencies.outputs.rules-hit }}

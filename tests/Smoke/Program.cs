@@ -3,7 +3,8 @@ using System.Xml;
 using System.Xml.Schema;
 using System.Text;
 static void Check(bool ok, string name) { if (!ok) throw new Exception("Failed: " + name); Console.WriteLine("Passed: " + name); }
-static int TraceSuite(string name, Func<int> run) {
+var suiteFailures = new List<string>();
+int TraceSuite(string name, Func<int> run) {
  Console.Error.WriteLine("START suite: " + name);
  Console.Error.Flush();
  try {
@@ -14,7 +15,8 @@ static int TraceSuite(string name, Func<int> run) {
  } catch(Exception ex) {
   Console.Error.WriteLine($"FAILED suite: {name}: {ex}");
   Console.Error.Flush();
-  throw;
+  suiteFailures.Add(name);
+  return 0;
  }
 }
 AppDomain.CurrentDomain.UnhandledException += (_, e) => {
@@ -167,7 +169,7 @@ try {
  var additional = TraceSuite("Dates.Cases",()=>SmokeCases.Dates.Cases.Run(Check,folder.FullName)) + TraceSuite("Currencies.Cases",()=>SmokeCases.Currencies.Cases.Run(Check,folder.FullName)) + TraceSuite("Rounding.Cases",()=>SmokeCases.Rounding.Cases.Run(Check,folder.FullName)) + TraceSuite("Tax.Cases",()=>SmokeCases.Tax.Cases.Run(Check,folder.FullName));
  Console.Error.WriteLine($"Additional cases: expected minimum=141, actual={additional}");
  Console.Error.Flush();
- if(additional < 141) throw new Exception($"Expected at least 141 additional cases, got {additional}");
+ if(additional < 141) { Console.Error.WriteLine($"Expected at least 141 additional cases, got {additional}"); suiteFailures.Add("Additional case count"); }
  var diagnostics=TraceSuite("Diagnostics.Cases",()=>SmokeCases.Diagnostics.Cases.Run(Check));
  var profiles=TraceSuite("Profiles.Cases",()=>SmokeCases.Profiles.Cases.Run(Check));
  var registry=TraceSuite("Profiles.RegistryCases",()=>SmokeCases.Profiles.RegistryCases.Run(Check));
@@ -177,4 +179,5 @@ try {
  var documents=TraceSuite("Documents.Cases",()=>SmokeCases.Documents.Cases.Run(Check));
  var peppol=TraceSuite("Peppol.Cases",()=>SmokeCases.Peppol.Cases.Run(Check));
  Console.WriteLine($"Executed {cases.Length+26+additional+diagnostics+profiles+registry+portable+assets+schemaCases+documents+peppol} validation cases.");
+ if(suiteFailures.Count != 0) throw new Exception("Smoke suites failed: " + string.Join(", ", suiteFailures));
 } finally { folder.Delete(true); }

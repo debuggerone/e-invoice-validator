@@ -4,7 +4,7 @@
   "cases": [
     {
       "path": "BR-13-success.xml",
-      "sha256": "f09b3a207aa1d10ffbb5e147db9d8f2ecc79a27ecf1075d538ba5e79ea554e32",
+      "sha256": "1ed0123d6c6266d862a12ed5464fd6654cbcb4744c6d57ce0c2273c394934c79",
       "expectedRule": "BR-13",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -13,13 +13,13 @@
       "sourceContext_sha256": "2e5cb7b19fea5905d9149df7acd289785c948e0b636d3806b999ca404e5ac21a",
       "presenceChild_sha256": "9d72cee5f92e4510f056902c97192f6e4df29b8ec73f1b57572a919c5734a71e",
       "seedPath": "tests/Conformance/generated/zugferd-basic-wl/positive.xml",
-      "seedSha256": "967f4700305ca916c8c40d114e8b193a540f3a472846ac42de101281aa23bbfa",
+      "seedSha256": "1ed0123d6c6266d862a12ed5464fd6654cbcb4744c6d57ce0c2273c394934c79",
       "verified": false,
       "qualification": "Static presence-predicate adaptation; seed profile/XSD validity, context firing, severity and overlapping failures require CI replay. Removing the element may fail XSD before Schematron."
     },
     {
       "path": "BR-13-error.xml",
-      "sha256": "049489b39cce7937484abca2c42803a4d4c75fab9de8f35dfab55b341dd529f3",
+      "sha256": "e7cc8def2847886c33e11bef569bbc33ca79a9e382a573fc192e80fc83fd88ff",
       "expectedRule": "BR-13",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -28,13 +28,13 @@
       "sourceContext_sha256": "2e5cb7b19fea5905d9149df7acd289785c948e0b636d3806b999ca404e5ac21a",
       "presenceChild_sha256": "9d72cee5f92e4510f056902c97192f6e4df29b8ec73f1b57572a919c5734a71e",
       "seedPath": "tests/Conformance/generated/zugferd-basic-wl/positive.xml",
-      "seedSha256": "967f4700305ca916c8c40d114e8b193a540f3a472846ac42de101281aa23bbfa",
+      "seedSha256": "1ed0123d6c6266d862a12ed5464fd6654cbcb4744c6d57ce0c2273c394934c79",
       "verified": false,
       "qualification": "Static presence-predicate adaptation; seed profile/XSD validity, context firing, severity and overlapping failures require CI replay. Removing the element may fail XSD before Schematron."
     },
     {
       "path": "BR-14-success.xml",
-      "sha256": "f09b3a207aa1d10ffbb5e147db9d8f2ecc79a27ecf1075d538ba5e79ea554e32",
+      "sha256": "1ed0123d6c6266d862a12ed5464fd6654cbcb4744c6d57ce0c2273c394934c79",
       "expectedRule": "BR-14",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -43,13 +43,13 @@
       "sourceContext_sha256": "2e5cb7b19fea5905d9149df7acd289785c948e0b636d3806b999ca404e5ac21a",
       "presenceChild_sha256": "70ca15b6ce14f6bcd81d9d8d98b00a341aed66dc458a98ce8be0dc3597a689c5",
       "seedPath": "tests/Conformance/generated/zugferd-basic-wl/positive.xml",
-      "seedSha256": "967f4700305ca916c8c40d114e8b193a540f3a472846ac42de101281aa23bbfa",
+      "seedSha256": "1ed0123d6c6266d862a12ed5464fd6654cbcb4744c6d57ce0c2273c394934c79",
       "verified": false,
       "qualification": "Static presence-predicate adaptation; seed profile/XSD validity, context firing, severity and overlapping failures require CI replay. Removing the element may fail XSD before Schematron."
     },
     {
       "path": "BR-14-error.xml",
-      "sha256": "92c4ae7aa927ba3a8620dfdf1a94f09da355e8347c59318133c84bef6d7241e1",
+      "sha256": "d86db199b7a8e51b057caef2f44645af3ccbf6f7ec1b2801975ffd26442ce892",
       "expectedRule": "BR-14",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -58,13 +58,13 @@
       "sourceContext_sha256": "2e5cb7b19fea5905d9149df7acd289785c948e0b636d3806b999ca404e5ac21a",
       "presenceChild_sha256": "70ca15b6ce14f6bcd81d9d8d98b00a341aed66dc458a98ce8be0dc3597a689c5",
       "seedPath": "tests/Conformance/generated/zugferd-basic-wl/positive.xml",
-      "seedSha256": "967f4700305ca916c8c40d114e8b193a540f3a472846ac42de101281aa23bbfa",
+      "seedSha256": "1ed0123d6c6266d862a12ed5464fd6654cbcb4744c6d57ce0c2273c394934c79",
       "verified": false,
       "qualification": "Static presence-predicate adaptation; seed profile/XSD validity, context firing, severity and overlapping failures require CI replay. Removing the element may fail XSD before Schematron."
     },
     {
       "path": "BR-15-success.xml",
-      "sha256": "f09b3a207aa1d10ffbb5e147db9d8f2ecc79a27ecf1075d538ba5e79ea554e32",
+      "sha256": "1ed0123d6c6266d862a12ed5464fd6654cbcb4744c6d57ce0c2273c394934c79",
       "expectedRule": "BR-15",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -73,13 +73,13 @@
       "sourceContext_sha256": "2e5cb7b19fea5905d9149df7acd289785c948e0b636d3806b999ca404e5ac21a",
       "presenceChild_sha256": "05bc46a7e43dbcb4b38102b2f35de2050bb15f2fa9ea6ee6a3a0f30f4137572a",
       "seedPath": "tests/Conformance/generated/zugferd-basic-wl/positive.xml",
-      "seedSha256": "967f4700305ca916c8c40d114e8b193a540f3a472846ac42de101281aa23bbfa",
+      "seedSha256": "1ed0123d6c6266d862a12ed5464fd6654cbcb4744c6d57ce0c2273c394934c79",
       "verified": false,
       "qualification": "Static presence-predicate adaptation; seed profile/XSD validity, context firing, severity and overlapping failures require CI replay. Removing the element may fail XSD before Schematron."
     },
     {
       "path": "BR-15-error.xml",
-      "sha256": "9b98b63f86a27efa4270321d15ce545bce316368dce69d7ec051ee1e2987c840",
+      "sha256": "c51ed00e59b2af0af144a1a0c0710d771db3526f362a820662fbdb728784299a",
       "expectedRule": "BR-15",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -88,7 +88,7 @@
       "sourceContext_sha256": "2e5cb7b19fea5905d9149df7acd289785c948e0b636d3806b999ca404e5ac21a",
       "presenceChild_sha256": "05bc46a7e43dbcb4b38102b2f35de2050bb15f2fa9ea6ee6a3a0f30f4137572a",
       "seedPath": "tests/Conformance/generated/zugferd-basic-wl/positive.xml",
-      "seedSha256": "967f4700305ca916c8c40d114e8b193a540f3a472846ac42de101281aa23bbfa",
+      "seedSha256": "1ed0123d6c6266d862a12ed5464fd6654cbcb4744c6d57ce0c2273c394934c79",
       "verified": false,
       "qualification": "Static presence-predicate adaptation; seed profile/XSD validity, context firing, severity and overlapping failures require CI replay. Removing the element may fail XSD before Schematron."
     }

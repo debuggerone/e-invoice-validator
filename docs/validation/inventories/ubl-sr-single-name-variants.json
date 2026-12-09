@@ -1,0 +1,3425 @@
+{
+  "schema_version": 1,
+  "profiles": [
+    {
+      "profile": "en16931-ubl-invoice",
+      "family": "en16931",
+      "kind": "invoice",
+      "document_identifier": "urn:cen.eu:en16931:2017",
+      "schema_assets": [
+        {
+          "path": "resources/ubl/2.1/xsd/common/CCTS_CCT_SchemaModule-2.1.xsd",
+          "sha256": "dd546e4809df86b6445589f69f0d6c9df162840ae386574ddfc1da7638103e15"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonAggregateComponents-2.1.xsd",
+          "sha256": "580b5af6f68f7f556bd15945ba0e819cbf561442c81694f9b9468036ebedec4d"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonBasicComponents-2.1.xsd",
+          "sha256": "a3b349bf92e5cff26e303d2f05b7e00c884dcafcfd9e12755fb80289abf5e22e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonExtensionComponents-2.1.xsd",
+          "sha256": "ad7a4e490978adfbcfc5ec0bb20941cf11ac960ccf0c4de8791a7c731a8dbe87"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonSignatureComponents-2.1.xsd",
+          "sha256": "4fa9e2370100040fe14c43e135ef77e2eb66b21cb8dbfc2ffb8d82ae991fe92e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CoreComponentParameters-2.1.xsd",
+          "sha256": "8be3379dbdcbcc7802fafdd16bac72c48fff1c0bb364213a31a17911dd06100b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-ExtensionContentDataType-2.1.xsd",
+          "sha256": "fcee77a11870208e6377ea6311b9f2a050bca24bdad8606ea02d71e9f9e72f8d"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-QualifiedDataTypes-2.1.xsd",
+          "sha256": "7dcb156e610239c97ae70940cf4653b88e48c3595bf5f56a2204a32e2893e6cf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-SignatureAggregateComponents-2.1.xsd",
+          "sha256": "9234c2ca48dbfa9a22a786112bb075c5922a305170920eaab1e3c04fa0b7344b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-SignatureBasicComponents-2.1.xsd",
+          "sha256": "0fbe2d7afff0c1e11164b8ec83e13f18801021c3c87e390a9d76f9cf862f6a64"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-UnqualifiedDataTypes-2.1.xsd",
+          "sha256": "09052d406b4293e2a5f9c2bfee6df10ad4d8d5f0b36e24a6349d7f7936d89eb6"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-XAdESv132-2.1.xsd",
+          "sha256": "a4f726bcf8cc3f7d9ffa4dab99e005535a8e8b60dced1e5d94578d2e05afa96e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-XAdESv141-2.1.xsd",
+          "sha256": "1fa4625e9cefcb7a9abb5ac1b64315547450031eece8a55bd584e4ba4b79dbc1"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-xmldsig-core-schema-2.1.xsd",
+          "sha256": "101909c9f06456d61ddcc4fb982f1d40dc357b439f393b1a2eb46e42acd60809"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ApplicationResponse-2.1.xsd",
+          "sha256": "4f2687198b983be2bd943df9470d798fdaed5fd61c58ba2688654e93d9f0057e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-AttachedDocument-2.1.xsd",
+          "sha256": "41b906487c35bb2fc56777fd969671a63a2da18f6cb9b2076d47af15aed15819"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-AwardedNotification-2.1.xsd",
+          "sha256": "da28ca822d8927a4fcda609a7aa2c6de9e49864ac015198c1274c2ffd304cbfd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-BillOfLading-2.1.xsd",
+          "sha256": "fed697584ab4a3749e275fa1188ef5d391f5a28af6142d601b80ae539dfbbf49"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CallForTenders-2.1.xsd",
+          "sha256": "326c6f1d4f6e59e3075de710f0152ba97cd0e3e6f3be62163efb4812a28fd5f5"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Catalogue-2.1.xsd",
+          "sha256": "70259d317cff115b9b87e6608b30cfffbdf656ebd59290788d78e710f115ff2a"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueDeletion-2.1.xsd",
+          "sha256": "a9561ebd4317d8e12a31a82d9120447480fbfb155b8a31d6b016dcd23541d7cf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueItemSpecificationUpdate-2.1.xsd",
+          "sha256": "dc9250b5a2857904ea1802fe4ba35df60c460ccf58d2559f9c7d843566d2a68e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CataloguePricingUpdate-2.1.xsd",
+          "sha256": "eb5d48ca4116494f5c4aa074556b1155541d11a998e6778ea42f0f458eb7e524"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueRequest-2.1.xsd",
+          "sha256": "8d2818b326dcd0e8afc410471c89e56dbe4c904c12d2f388ed50051fe12c04f4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CertificateOfOrigin-2.1.xsd",
+          "sha256": "d6dadf63fee067fe2d7aba2ba2508752e7faeb261bb93d3c07657c4c89733cbc"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ContractAwardNotice-2.1.xsd",
+          "sha256": "231cef9534ec089890e23d95ec26e2225a2dce3b1b4ff215f9c3afe367f994a4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ContractNotice-2.1.xsd",
+          "sha256": "e926657b07d3d93630311a949c9dd803b7a750e88d9da06b066cb2a83a7403f2"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CreditNote-2.1.xsd",
+          "sha256": "1e117b6c1ab713604b29b0d685442a81a0c78a82575445ee8c43e6050cda7454"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DebitNote-2.1.xsd",
+          "sha256": "ad08761c0ac3c1343577105a71d8bbdcc7a020d47e35c8183a756a0a222fdb7f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DespatchAdvice-2.1.xsd",
+          "sha256": "0910ea3205c29801f92a15dc12cac3c51cb04c0cc7e27387e3bb16911f593fbf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DocumentStatus-2.1.xsd",
+          "sha256": "ad787416c0862154af4721e80e0287dad754ed059e905ebdc74e59d7acf8a68a"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DocumentStatusRequest-2.1.xsd",
+          "sha256": "e72f794d6b2e7d8c7806a94313de3f3dd888b85e7ac9a7518f822b0b2841d903"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ExceptionCriteria-2.1.xsd",
+          "sha256": "2a345070f72ee6a0293452af3d7676bf60a54cf0c9621a0e24efb340f7221aa7"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ExceptionNotification-2.1.xsd",
+          "sha256": "75d224271a8eaf5c384333c02446ac21bf70cda04856051f226deff7a2eae9b7"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Forecast-2.1.xsd",
+          "sha256": "9d6b4f332512056714765e3838a9d224ca27fce2aa19dc3b645286069fc8a492"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ForecastRevision-2.1.xsd",
+          "sha256": "2860ab6a05ba36ff5c8e3816a8ba9da0a72514118573f98f770124f8bc25eaa2"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ForwardingInstructions-2.1.xsd",
+          "sha256": "d4e33fa2452fa8f78b1d47dd41a82b0e06eabce89646b71fd582e1923d0e1adb"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-FreightInvoice-2.1.xsd",
+          "sha256": "99391b1bf8b9cada56400cf85efd6ccf96f71700f24eb35e5dbe744724b2f25b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-FulfilmentCancellation-2.1.xsd",
+          "sha256": "acc0457d336f1c0ebf65071904ecd27bfd2cb027b368875032693eb115d071fd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-GoodsItemItinerary-2.1.xsd",
+          "sha256": "d9374c7a0e77c8de4eeb5cd9491934ca7236dfeaf21946ac9aca6c53a82509e8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-GuaranteeCertificate-2.1.xsd",
+          "sha256": "de446304cd1be48ec46dff91731c63b9aeb48dc193819b774842954c515e10ca"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-InstructionForReturns-2.1.xsd",
+          "sha256": "cf904f838b67cd5aaebfb82ac26456b6866ab3abe597ac1f040b22cd55478873"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-InventoryReport-2.1.xsd",
+          "sha256": "165f789fb1c059f61e747959345841045c1aacf51947b7db25df741737b31db4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Invoice-2.1.xsd",
+          "sha256": "3a5aacd823f0e5b8f25ae7b5191c2002d5333ba351d87de9371ed62dca2b2b0c"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ItemInformationRequest-2.1.xsd",
+          "sha256": "a97592e0feee0e3641c26d22df2dc1383e69d02342484fc5485e444b8e38d58f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Order-2.1.xsd",
+          "sha256": "683b73d884a715c15ae4d0851be03830e152b9e53514e12772dc64bd83b4fb93"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderCancellation-2.1.xsd",
+          "sha256": "f9e020b7236ecb6eb8c3d19ed3959cc40055af789889834cdc0d84f21b3113b8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderChange-2.1.xsd",
+          "sha256": "79c58c00c92eee5aed0029a52ea9c24064e0ed7257e3b868bfb21dbe3190b9a1"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderResponse-2.1.xsd",
+          "sha256": "0d0fc04f2766f1b7dadfc8a3d97fc7c988221593538751b01b1e1df81ee19c98"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderResponseSimple-2.1.xsd",
+          "sha256": "4322013e76b6b8ed1a3d1b5f45916e6b84c4069091b270501ef35b2ed5f8f546"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-PackingList-2.1.xsd",
+          "sha256": "ca97e078d225831af08c3b47e56c86cd630bb06a7c3e8f31e81615f1c7ff4667"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-PriorInformationNotice-2.1.xsd",
+          "sha256": "31b595192f8055eaaac9d04923634d3ea8cb2802716d55edcaa03a3cf7eaaa6f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ProductActivity-2.1.xsd",
+          "sha256": "fa58ee6edd5c24a243c0a98fdd5260b197f743526ce5c159d7ace2d324ec5b02"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Quotation-2.1.xsd",
+          "sha256": "cb04fe5ef1a7597a2feb1b927c078d0e984f420a8deaa79ede7de76fb0cfa803"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ReceiptAdvice-2.1.xsd",
+          "sha256": "fd645952ba5b8575843054074166065cc3b10df50a53c824060099e41082bfa8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Reminder-2.1.xsd",
+          "sha256": "d3e8cdee34bcc6c06b0f251715728fe1aae3b262e35b863955e5b3ddb3a49942"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RemittanceAdvice-2.1.xsd",
+          "sha256": "4e1503bdedd21f21af17d38b5f9b09fbdef47a58c96c58ea702f215793735e76"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RequestForQuotation-2.1.xsd",
+          "sha256": "1005b1fe764750f7af0f7446d983d487ee4027c27cbf48c9575abbd2231de9e9"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RetailEvent-2.1.xsd",
+          "sha256": "a7b2112a853b582a8b30ce79ad2c74984d5698a6d5b2eb03d956009cd035e0fb"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-SelfBilledCreditNote-2.1.xsd",
+          "sha256": "97eb7e6cbc54718eae8444a53e2e101d55972b2b1266b6432b5f356f67e0f931"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-SelfBilledInvoice-2.1.xsd",
+          "sha256": "3aa457bdcce6cd3e744b9729073ee7a5110ee8cef0dd0f9c9f8dcda0cc535431"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Statement-2.1.xsd",
+          "sha256": "423c8c94f4306fd3f10d737908e7f15d14e9c5bf5d5c8c3a46571fa9164369a8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-StockAvailabilityReport-2.1.xsd",
+          "sha256": "c24b2e321681634aab928b4032e6ec3d13c8644a92d214772de8b83c9b03fa21"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Tender-2.1.xsd",
+          "sha256": "f3e62379cfcc36616347ffd9e2e059763e436fe01fdd5391d80c9199b4d2a18f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TenderReceipt-2.1.xsd",
+          "sha256": "764ea89a444d3c04a383e01bcc98763a72605d653466dbec50c785e427067098"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TendererQualification-2.1.xsd",
+          "sha256": "33a5288724f8756cd45c04b164f39941d8a30e66b2328a462409b645a622a633"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TendererQualificationResponse-2.1.xsd",
+          "sha256": "baa33ff9d978eed239a2053239e4694c075e5e58bf683ec85b08ccd61055bc43"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TradeItemLocationProfile-2.1.xsd",
+          "sha256": "72034eaa761fda709bbb590f4f25addc774da2492ccc88447386304543175bbd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportExecutionPlan-2.1.xsd",
+          "sha256": "3f35d8df511be17488212e5fc34416b7558d77de680abe41a20cb753736cfb73"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportExecutionPlanRequest-2.1.xsd",
+          "sha256": "8186d7e68b33ba79d97e4176a00d4bf371664c687a37c956b05829294775a263"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportProgressStatus-2.1.xsd",
+          "sha256": "e4d969a101b8870ac35ee3453e374bc7abde813a8fc59f48349381821b0839c0"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportProgressStatusRequest-2.1.xsd",
+          "sha256": "eb4ecfe815c6a6c704170f207d7c05f3a6529afe103e69c1124f3d02ccb92c23"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportServiceDescription-2.1.xsd",
+          "sha256": "f931c0a7e4e6d291d1844c55131a74431fb00297f3e8364c1e8d325d8d9c5c65"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportServiceDescriptionRequest-2.1.xsd",
+          "sha256": "33daa660cc3d9fd71fa3bd2af63aee0da345a40480a4a574b80b47bacb556487"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportationStatus-2.1.xsd",
+          "sha256": "3e4f40c8172381cbe81d8182d6c9db7c31ccd46db0c650512b9bbaf5350343f4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportationStatusRequest-2.1.xsd",
+          "sha256": "320fb1abe0eca59c934a256979d21efa89c7132018fe68dc5f263e3dd1fa9ba6"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-UnawardedNotification-2.1.xsd",
+          "sha256": "8a81aff93ba92254140bcdf159b0a4292556fded3a98b223d10ff2b262a08b3b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-UtilityStatement-2.1.xsd",
+          "sha256": "51a4a74a3db2440ef42f98b0d44b7e1cd900ce1ea9410220bc9d2710cf03fb2e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Waybill-2.1.xsd",
+          "sha256": "a847726f8c114480ad86a33c8edc534f63fa52e7fbe924e6340cad1e591e1e81"
+        }
+      ],
+      "rules": [
+        {
+          "id": "UBL-SR-11",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-UBL-validation-preprocessed.sch",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "86f5673be344a96fa2c0b6bc1399e0debdd88a7719c68e0efbc4ce49ebbaaa0c",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-sr-shared-rule-corpus/xml/608cfa23f4b82499e7861d76b86fa4c2fe7d60b591d000f352a72670bd744ce7.xml",
+            "sha256": "608cfa23f4b82499e7861d76b86fa4c2fe7d60b591d000f352a72670bd744ce7"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/1b5e8092aba5c1c0ffbd002deb61fa4c13e6b32c85041e6ec1fb2a470e6bf5d7.xml",
+            "sha256": "1b5e8092aba5c1c0ffbd002deb61fa4c13e6b32c85041e6ec1fb2a470e6bf5d7",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        },
+        {
+          "id": "UBL-SR-14",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-UBL-validation-preprocessed.sch",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "98aa723779db092ef58481633ede5578a65a46bce633210b66acb2bf61d20169",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-sr-shared-rule-corpus/xml/183ad2881e9c940c906b91c016d08322369c950491d82be25d721d6fa32f6651.xml",
+            "sha256": "183ad2881e9c940c906b91c016d08322369c950491d82be25d721d6fa32f6651"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/4f387acdb530ae18afde5ee45012342bbc49ae71694c37f3cf0269da9e395c42.xml",
+            "sha256": "4f387acdb530ae18afde5ee45012342bbc49ae71694c37f3cf0269da9e395c42",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        },
+        {
+          "id": "UBL-SR-17",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-UBL-validation-preprocessed.sch",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "361cb28acb4380cd95074e46b92a35adb776f9dc53e71fa417e82e2a6595fc45",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-sr-shared-rule-corpus/xml/9aac83865b2edda8c736d562eea83ed2e22cb3ebef8fcd81c5ecc6ea66002faa.xml",
+            "sha256": "9aac83865b2edda8c736d562eea83ed2e22cb3ebef8fcd81c5ecc6ea66002faa"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/181bfb3b3e57466d825a6b80bdfcf0eb511e105a7f2c8eed53525d87c00df966.xml",
+            "sha256": "181bfb3b3e57466d825a6b80bdfcf0eb511e105a7f2c8eed53525d87c00df966",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        }
+      ]
+    },
+    {
+      "profile": "peppol-bis-billing-invoice",
+      "family": "peppol",
+      "kind": "invoice",
+      "document_identifier": "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0",
+      "schema_assets": [
+        {
+          "path": "resources/ubl/2.1/xsd/common/CCTS_CCT_SchemaModule-2.1.xsd",
+          "sha256": "dd546e4809df86b6445589f69f0d6c9df162840ae386574ddfc1da7638103e15"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonAggregateComponents-2.1.xsd",
+          "sha256": "580b5af6f68f7f556bd15945ba0e819cbf561442c81694f9b9468036ebedec4d"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonBasicComponents-2.1.xsd",
+          "sha256": "a3b349bf92e5cff26e303d2f05b7e00c884dcafcfd9e12755fb80289abf5e22e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonExtensionComponents-2.1.xsd",
+          "sha256": "ad7a4e490978adfbcfc5ec0bb20941cf11ac960ccf0c4de8791a7c731a8dbe87"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonSignatureComponents-2.1.xsd",
+          "sha256": "4fa9e2370100040fe14c43e135ef77e2eb66b21cb8dbfc2ffb8d82ae991fe92e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CoreComponentParameters-2.1.xsd",
+          "sha256": "8be3379dbdcbcc7802fafdd16bac72c48fff1c0bb364213a31a17911dd06100b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-ExtensionContentDataType-2.1.xsd",
+          "sha256": "fcee77a11870208e6377ea6311b9f2a050bca24bdad8606ea02d71e9f9e72f8d"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-QualifiedDataTypes-2.1.xsd",
+          "sha256": "7dcb156e610239c97ae70940cf4653b88e48c3595bf5f56a2204a32e2893e6cf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-SignatureAggregateComponents-2.1.xsd",
+          "sha256": "9234c2ca48dbfa9a22a786112bb075c5922a305170920eaab1e3c04fa0b7344b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-SignatureBasicComponents-2.1.xsd",
+          "sha256": "0fbe2d7afff0c1e11164b8ec83e13f18801021c3c87e390a9d76f9cf862f6a64"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-UnqualifiedDataTypes-2.1.xsd",
+          "sha256": "09052d406b4293e2a5f9c2bfee6df10ad4d8d5f0b36e24a6349d7f7936d89eb6"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-XAdESv132-2.1.xsd",
+          "sha256": "a4f726bcf8cc3f7d9ffa4dab99e005535a8e8b60dced1e5d94578d2e05afa96e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-XAdESv141-2.1.xsd",
+          "sha256": "1fa4625e9cefcb7a9abb5ac1b64315547450031eece8a55bd584e4ba4b79dbc1"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-xmldsig-core-schema-2.1.xsd",
+          "sha256": "101909c9f06456d61ddcc4fb982f1d40dc357b439f393b1a2eb46e42acd60809"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ApplicationResponse-2.1.xsd",
+          "sha256": "4f2687198b983be2bd943df9470d798fdaed5fd61c58ba2688654e93d9f0057e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-AttachedDocument-2.1.xsd",
+          "sha256": "41b906487c35bb2fc56777fd969671a63a2da18f6cb9b2076d47af15aed15819"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-AwardedNotification-2.1.xsd",
+          "sha256": "da28ca822d8927a4fcda609a7aa2c6de9e49864ac015198c1274c2ffd304cbfd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-BillOfLading-2.1.xsd",
+          "sha256": "fed697584ab4a3749e275fa1188ef5d391f5a28af6142d601b80ae539dfbbf49"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CallForTenders-2.1.xsd",
+          "sha256": "326c6f1d4f6e59e3075de710f0152ba97cd0e3e6f3be62163efb4812a28fd5f5"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Catalogue-2.1.xsd",
+          "sha256": "70259d317cff115b9b87e6608b30cfffbdf656ebd59290788d78e710f115ff2a"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueDeletion-2.1.xsd",
+          "sha256": "a9561ebd4317d8e12a31a82d9120447480fbfb155b8a31d6b016dcd23541d7cf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueItemSpecificationUpdate-2.1.xsd",
+          "sha256": "dc9250b5a2857904ea1802fe4ba35df60c460ccf58d2559f9c7d843566d2a68e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CataloguePricingUpdate-2.1.xsd",
+          "sha256": "eb5d48ca4116494f5c4aa074556b1155541d11a998e6778ea42f0f458eb7e524"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueRequest-2.1.xsd",
+          "sha256": "8d2818b326dcd0e8afc410471c89e56dbe4c904c12d2f388ed50051fe12c04f4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CertificateOfOrigin-2.1.xsd",
+          "sha256": "d6dadf63fee067fe2d7aba2ba2508752e7faeb261bb93d3c07657c4c89733cbc"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ContractAwardNotice-2.1.xsd",
+          "sha256": "231cef9534ec089890e23d95ec26e2225a2dce3b1b4ff215f9c3afe367f994a4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ContractNotice-2.1.xsd",
+          "sha256": "e926657b07d3d93630311a949c9dd803b7a750e88d9da06b066cb2a83a7403f2"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CreditNote-2.1.xsd",
+          "sha256": "1e117b6c1ab713604b29b0d685442a81a0c78a82575445ee8c43e6050cda7454"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DebitNote-2.1.xsd",
+          "sha256": "ad08761c0ac3c1343577105a71d8bbdcc7a020d47e35c8183a756a0a222fdb7f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DespatchAdvice-2.1.xsd",
+          "sha256": "0910ea3205c29801f92a15dc12cac3c51cb04c0cc7e27387e3bb16911f593fbf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DocumentStatus-2.1.xsd",
+          "sha256": "ad787416c0862154af4721e80e0287dad754ed059e905ebdc74e59d7acf8a68a"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DocumentStatusRequest-2.1.xsd",
+          "sha256": "e72f794d6b2e7d8c7806a94313de3f3dd888b85e7ac9a7518f822b0b2841d903"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ExceptionCriteria-2.1.xsd",
+          "sha256": "2a345070f72ee6a0293452af3d7676bf60a54cf0c9621a0e24efb340f7221aa7"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ExceptionNotification-2.1.xsd",
+          "sha256": "75d224271a8eaf5c384333c02446ac21bf70cda04856051f226deff7a2eae9b7"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Forecast-2.1.xsd",
+          "sha256": "9d6b4f332512056714765e3838a9d224ca27fce2aa19dc3b645286069fc8a492"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ForecastRevision-2.1.xsd",
+          "sha256": "2860ab6a05ba36ff5c8e3816a8ba9da0a72514118573f98f770124f8bc25eaa2"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ForwardingInstructions-2.1.xsd",
+          "sha256": "d4e33fa2452fa8f78b1d47dd41a82b0e06eabce89646b71fd582e1923d0e1adb"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-FreightInvoice-2.1.xsd",
+          "sha256": "99391b1bf8b9cada56400cf85efd6ccf96f71700f24eb35e5dbe744724b2f25b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-FulfilmentCancellation-2.1.xsd",
+          "sha256": "acc0457d336f1c0ebf65071904ecd27bfd2cb027b368875032693eb115d071fd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-GoodsItemItinerary-2.1.xsd",
+          "sha256": "d9374c7a0e77c8de4eeb5cd9491934ca7236dfeaf21946ac9aca6c53a82509e8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-GuaranteeCertificate-2.1.xsd",
+          "sha256": "de446304cd1be48ec46dff91731c63b9aeb48dc193819b774842954c515e10ca"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-InstructionForReturns-2.1.xsd",
+          "sha256": "cf904f838b67cd5aaebfb82ac26456b6866ab3abe597ac1f040b22cd55478873"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-InventoryReport-2.1.xsd",
+          "sha256": "165f789fb1c059f61e747959345841045c1aacf51947b7db25df741737b31db4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Invoice-2.1.xsd",
+          "sha256": "3a5aacd823f0e5b8f25ae7b5191c2002d5333ba351d87de9371ed62dca2b2b0c"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ItemInformationRequest-2.1.xsd",
+          "sha256": "a97592e0feee0e3641c26d22df2dc1383e69d02342484fc5485e444b8e38d58f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Order-2.1.xsd",
+          "sha256": "683b73d884a715c15ae4d0851be03830e152b9e53514e12772dc64bd83b4fb93"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderCancellation-2.1.xsd",
+          "sha256": "f9e020b7236ecb6eb8c3d19ed3959cc40055af789889834cdc0d84f21b3113b8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderChange-2.1.xsd",
+          "sha256": "79c58c00c92eee5aed0029a52ea9c24064e0ed7257e3b868bfb21dbe3190b9a1"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderResponse-2.1.xsd",
+          "sha256": "0d0fc04f2766f1b7dadfc8a3d97fc7c988221593538751b01b1e1df81ee19c98"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderResponseSimple-2.1.xsd",
+          "sha256": "4322013e76b6b8ed1a3d1b5f45916e6b84c4069091b270501ef35b2ed5f8f546"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-PackingList-2.1.xsd",
+          "sha256": "ca97e078d225831af08c3b47e56c86cd630bb06a7c3e8f31e81615f1c7ff4667"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-PriorInformationNotice-2.1.xsd",
+          "sha256": "31b595192f8055eaaac9d04923634d3ea8cb2802716d55edcaa03a3cf7eaaa6f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ProductActivity-2.1.xsd",
+          "sha256": "fa58ee6edd5c24a243c0a98fdd5260b197f743526ce5c159d7ace2d324ec5b02"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Quotation-2.1.xsd",
+          "sha256": "cb04fe5ef1a7597a2feb1b927c078d0e984f420a8deaa79ede7de76fb0cfa803"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ReceiptAdvice-2.1.xsd",
+          "sha256": "fd645952ba5b8575843054074166065cc3b10df50a53c824060099e41082bfa8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Reminder-2.1.xsd",
+          "sha256": "d3e8cdee34bcc6c06b0f251715728fe1aae3b262e35b863955e5b3ddb3a49942"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RemittanceAdvice-2.1.xsd",
+          "sha256": "4e1503bdedd21f21af17d38b5f9b09fbdef47a58c96c58ea702f215793735e76"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RequestForQuotation-2.1.xsd",
+          "sha256": "1005b1fe764750f7af0f7446d983d487ee4027c27cbf48c9575abbd2231de9e9"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RetailEvent-2.1.xsd",
+          "sha256": "a7b2112a853b582a8b30ce79ad2c74984d5698a6d5b2eb03d956009cd035e0fb"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-SelfBilledCreditNote-2.1.xsd",
+          "sha256": "97eb7e6cbc54718eae8444a53e2e101d55972b2b1266b6432b5f356f67e0f931"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-SelfBilledInvoice-2.1.xsd",
+          "sha256": "3aa457bdcce6cd3e744b9729073ee7a5110ee8cef0dd0f9c9f8dcda0cc535431"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Statement-2.1.xsd",
+          "sha256": "423c8c94f4306fd3f10d737908e7f15d14e9c5bf5d5c8c3a46571fa9164369a8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-StockAvailabilityReport-2.1.xsd",
+          "sha256": "c24b2e321681634aab928b4032e6ec3d13c8644a92d214772de8b83c9b03fa21"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Tender-2.1.xsd",
+          "sha256": "f3e62379cfcc36616347ffd9e2e059763e436fe01fdd5391d80c9199b4d2a18f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TenderReceipt-2.1.xsd",
+          "sha256": "764ea89a444d3c04a383e01bcc98763a72605d653466dbec50c785e427067098"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TendererQualification-2.1.xsd",
+          "sha256": "33a5288724f8756cd45c04b164f39941d8a30e66b2328a462409b645a622a633"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TendererQualificationResponse-2.1.xsd",
+          "sha256": "baa33ff9d978eed239a2053239e4694c075e5e58bf683ec85b08ccd61055bc43"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TradeItemLocationProfile-2.1.xsd",
+          "sha256": "72034eaa761fda709bbb590f4f25addc774da2492ccc88447386304543175bbd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportExecutionPlan-2.1.xsd",
+          "sha256": "3f35d8df511be17488212e5fc34416b7558d77de680abe41a20cb753736cfb73"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportExecutionPlanRequest-2.1.xsd",
+          "sha256": "8186d7e68b33ba79d97e4176a00d4bf371664c687a37c956b05829294775a263"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportProgressStatus-2.1.xsd",
+          "sha256": "e4d969a101b8870ac35ee3453e374bc7abde813a8fc59f48349381821b0839c0"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportProgressStatusRequest-2.1.xsd",
+          "sha256": "eb4ecfe815c6a6c704170f207d7c05f3a6529afe103e69c1124f3d02ccb92c23"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportServiceDescription-2.1.xsd",
+          "sha256": "f931c0a7e4e6d291d1844c55131a74431fb00297f3e8364c1e8d325d8d9c5c65"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportServiceDescriptionRequest-2.1.xsd",
+          "sha256": "33daa660cc3d9fd71fa3bd2af63aee0da345a40480a4a574b80b47bacb556487"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportationStatus-2.1.xsd",
+          "sha256": "3e4f40c8172381cbe81d8182d6c9db7c31ccd46db0c650512b9bbaf5350343f4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportationStatusRequest-2.1.xsd",
+          "sha256": "320fb1abe0eca59c934a256979d21efa89c7132018fe68dc5f263e3dd1fa9ba6"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-UnawardedNotification-2.1.xsd",
+          "sha256": "8a81aff93ba92254140bcdf159b0a4292556fded3a98b223d10ff2b262a08b3b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-UtilityStatement-2.1.xsd",
+          "sha256": "51a4a74a3db2440ef42f98b0d44b7e1cd900ce1ea9410220bc9d2710cf03fb2e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Waybill-2.1.xsd",
+          "sha256": "a847726f8c114480ad86a33c8edc534f63fa52e7fbe924e6340cad1e591e1e81"
+        }
+      ],
+      "rules": [
+        {
+          "id": "UBL-SR-11",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "86f5673be344a96fa2c0b6bc1399e0debdd88a7719c68e0efbc4ce49ebbaaa0c",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/878dbc09d482e0a61b3cb0931003ae0c1cc50cbd95c662b6e17778c1da227bd2.xml",
+            "sha256": "878dbc09d482e0a61b3cb0931003ae0c1cc50cbd95c662b6e17778c1da227bd2"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/37c38863d34aafdb9659813e1631d8d50ccb8c6932516e9e43951fcaf042a788.xml",
+            "sha256": "37c38863d34aafdb9659813e1631d8d50ccb8c6932516e9e43951fcaf042a788",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        },
+        {
+          "id": "UBL-SR-14",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "98aa723779db092ef58481633ede5578a65a46bce633210b66acb2bf61d20169",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/564f0a4d0b97643ac44c1e95662d5b63d4581b4a94da57a6179bddb76e39d000.xml",
+            "sha256": "564f0a4d0b97643ac44c1e95662d5b63d4581b4a94da57a6179bddb76e39d000"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/3334ebea418132c5c5f108b3fbfdc009aa5f54b9fe83928881071dc213a171b4.xml",
+            "sha256": "3334ebea418132c5c5f108b3fbfdc009aa5f54b9fe83928881071dc213a171b4",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        },
+        {
+          "id": "UBL-SR-17",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "361cb28acb4380cd95074e46b92a35adb776f9dc53e71fa417e82e2a6595fc45",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/ed98cb4054f00c31db1575314c6f83b08cd423d7ea11edabc3cc58f7390d2590.xml",
+            "sha256": "ed98cb4054f00c31db1575314c6f83b08cd423d7ea11edabc3cc58f7390d2590"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/8fe861e443447805017574a1bf16a31018f8cd7d3091b2382551de52d4044ad7.xml",
+            "sha256": "8fe861e443447805017574a1bf16a31018f8cd7d3091b2382551de52d4044ad7",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        }
+      ]
+    },
+    {
+      "profile": "en16931-ubl-creditnote",
+      "family": "en16931",
+      "kind": "creditnote",
+      "document_identifier": "urn:cen.eu:en16931:2017",
+      "schema_assets": [
+        {
+          "path": "resources/ubl/2.1/xsd/common/CCTS_CCT_SchemaModule-2.1.xsd",
+          "sha256": "dd546e4809df86b6445589f69f0d6c9df162840ae386574ddfc1da7638103e15"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonAggregateComponents-2.1.xsd",
+          "sha256": "580b5af6f68f7f556bd15945ba0e819cbf561442c81694f9b9468036ebedec4d"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonBasicComponents-2.1.xsd",
+          "sha256": "a3b349bf92e5cff26e303d2f05b7e00c884dcafcfd9e12755fb80289abf5e22e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonExtensionComponents-2.1.xsd",
+          "sha256": "ad7a4e490978adfbcfc5ec0bb20941cf11ac960ccf0c4de8791a7c731a8dbe87"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonSignatureComponents-2.1.xsd",
+          "sha256": "4fa9e2370100040fe14c43e135ef77e2eb66b21cb8dbfc2ffb8d82ae991fe92e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CoreComponentParameters-2.1.xsd",
+          "sha256": "8be3379dbdcbcc7802fafdd16bac72c48fff1c0bb364213a31a17911dd06100b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-ExtensionContentDataType-2.1.xsd",
+          "sha256": "fcee77a11870208e6377ea6311b9f2a050bca24bdad8606ea02d71e9f9e72f8d"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-QualifiedDataTypes-2.1.xsd",
+          "sha256": "7dcb156e610239c97ae70940cf4653b88e48c3595bf5f56a2204a32e2893e6cf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-SignatureAggregateComponents-2.1.xsd",
+          "sha256": "9234c2ca48dbfa9a22a786112bb075c5922a305170920eaab1e3c04fa0b7344b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-SignatureBasicComponents-2.1.xsd",
+          "sha256": "0fbe2d7afff0c1e11164b8ec83e13f18801021c3c87e390a9d76f9cf862f6a64"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-UnqualifiedDataTypes-2.1.xsd",
+          "sha256": "09052d406b4293e2a5f9c2bfee6df10ad4d8d5f0b36e24a6349d7f7936d89eb6"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-XAdESv132-2.1.xsd",
+          "sha256": "a4f726bcf8cc3f7d9ffa4dab99e005535a8e8b60dced1e5d94578d2e05afa96e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-XAdESv141-2.1.xsd",
+          "sha256": "1fa4625e9cefcb7a9abb5ac1b64315547450031eece8a55bd584e4ba4b79dbc1"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-xmldsig-core-schema-2.1.xsd",
+          "sha256": "101909c9f06456d61ddcc4fb982f1d40dc357b439f393b1a2eb46e42acd60809"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ApplicationResponse-2.1.xsd",
+          "sha256": "4f2687198b983be2bd943df9470d798fdaed5fd61c58ba2688654e93d9f0057e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-AttachedDocument-2.1.xsd",
+          "sha256": "41b906487c35bb2fc56777fd969671a63a2da18f6cb9b2076d47af15aed15819"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-AwardedNotification-2.1.xsd",
+          "sha256": "da28ca822d8927a4fcda609a7aa2c6de9e49864ac015198c1274c2ffd304cbfd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-BillOfLading-2.1.xsd",
+          "sha256": "fed697584ab4a3749e275fa1188ef5d391f5a28af6142d601b80ae539dfbbf49"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CallForTenders-2.1.xsd",
+          "sha256": "326c6f1d4f6e59e3075de710f0152ba97cd0e3e6f3be62163efb4812a28fd5f5"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Catalogue-2.1.xsd",
+          "sha256": "70259d317cff115b9b87e6608b30cfffbdf656ebd59290788d78e710f115ff2a"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueDeletion-2.1.xsd",
+          "sha256": "a9561ebd4317d8e12a31a82d9120447480fbfb155b8a31d6b016dcd23541d7cf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueItemSpecificationUpdate-2.1.xsd",
+          "sha256": "dc9250b5a2857904ea1802fe4ba35df60c460ccf58d2559f9c7d843566d2a68e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CataloguePricingUpdate-2.1.xsd",
+          "sha256": "eb5d48ca4116494f5c4aa074556b1155541d11a998e6778ea42f0f458eb7e524"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueRequest-2.1.xsd",
+          "sha256": "8d2818b326dcd0e8afc410471c89e56dbe4c904c12d2f388ed50051fe12c04f4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CertificateOfOrigin-2.1.xsd",
+          "sha256": "d6dadf63fee067fe2d7aba2ba2508752e7faeb261bb93d3c07657c4c89733cbc"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ContractAwardNotice-2.1.xsd",
+          "sha256": "231cef9534ec089890e23d95ec26e2225a2dce3b1b4ff215f9c3afe367f994a4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ContractNotice-2.1.xsd",
+          "sha256": "e926657b07d3d93630311a949c9dd803b7a750e88d9da06b066cb2a83a7403f2"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CreditNote-2.1.xsd",
+          "sha256": "1e117b6c1ab713604b29b0d685442a81a0c78a82575445ee8c43e6050cda7454"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DebitNote-2.1.xsd",
+          "sha256": "ad08761c0ac3c1343577105a71d8bbdcc7a020d47e35c8183a756a0a222fdb7f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DespatchAdvice-2.1.xsd",
+          "sha256": "0910ea3205c29801f92a15dc12cac3c51cb04c0cc7e27387e3bb16911f593fbf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DocumentStatus-2.1.xsd",
+          "sha256": "ad787416c0862154af4721e80e0287dad754ed059e905ebdc74e59d7acf8a68a"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DocumentStatusRequest-2.1.xsd",
+          "sha256": "e72f794d6b2e7d8c7806a94313de3f3dd888b85e7ac9a7518f822b0b2841d903"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ExceptionCriteria-2.1.xsd",
+          "sha256": "2a345070f72ee6a0293452af3d7676bf60a54cf0c9621a0e24efb340f7221aa7"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ExceptionNotification-2.1.xsd",
+          "sha256": "75d224271a8eaf5c384333c02446ac21bf70cda04856051f226deff7a2eae9b7"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Forecast-2.1.xsd",
+          "sha256": "9d6b4f332512056714765e3838a9d224ca27fce2aa19dc3b645286069fc8a492"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ForecastRevision-2.1.xsd",
+          "sha256": "2860ab6a05ba36ff5c8e3816a8ba9da0a72514118573f98f770124f8bc25eaa2"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ForwardingInstructions-2.1.xsd",
+          "sha256": "d4e33fa2452fa8f78b1d47dd41a82b0e06eabce89646b71fd582e1923d0e1adb"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-FreightInvoice-2.1.xsd",
+          "sha256": "99391b1bf8b9cada56400cf85efd6ccf96f71700f24eb35e5dbe744724b2f25b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-FulfilmentCancellation-2.1.xsd",
+          "sha256": "acc0457d336f1c0ebf65071904ecd27bfd2cb027b368875032693eb115d071fd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-GoodsItemItinerary-2.1.xsd",
+          "sha256": "d9374c7a0e77c8de4eeb5cd9491934ca7236dfeaf21946ac9aca6c53a82509e8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-GuaranteeCertificate-2.1.xsd",
+          "sha256": "de446304cd1be48ec46dff91731c63b9aeb48dc193819b774842954c515e10ca"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-InstructionForReturns-2.1.xsd",
+          "sha256": "cf904f838b67cd5aaebfb82ac26456b6866ab3abe597ac1f040b22cd55478873"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-InventoryReport-2.1.xsd",
+          "sha256": "165f789fb1c059f61e747959345841045c1aacf51947b7db25df741737b31db4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Invoice-2.1.xsd",
+          "sha256": "3a5aacd823f0e5b8f25ae7b5191c2002d5333ba351d87de9371ed62dca2b2b0c"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ItemInformationRequest-2.1.xsd",
+          "sha256": "a97592e0feee0e3641c26d22df2dc1383e69d02342484fc5485e444b8e38d58f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Order-2.1.xsd",
+          "sha256": "683b73d884a715c15ae4d0851be03830e152b9e53514e12772dc64bd83b4fb93"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderCancellation-2.1.xsd",
+          "sha256": "f9e020b7236ecb6eb8c3d19ed3959cc40055af789889834cdc0d84f21b3113b8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderChange-2.1.xsd",
+          "sha256": "79c58c00c92eee5aed0029a52ea9c24064e0ed7257e3b868bfb21dbe3190b9a1"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderResponse-2.1.xsd",
+          "sha256": "0d0fc04f2766f1b7dadfc8a3d97fc7c988221593538751b01b1e1df81ee19c98"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderResponseSimple-2.1.xsd",
+          "sha256": "4322013e76b6b8ed1a3d1b5f45916e6b84c4069091b270501ef35b2ed5f8f546"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-PackingList-2.1.xsd",
+          "sha256": "ca97e078d225831af08c3b47e56c86cd630bb06a7c3e8f31e81615f1c7ff4667"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-PriorInformationNotice-2.1.xsd",
+          "sha256": "31b595192f8055eaaac9d04923634d3ea8cb2802716d55edcaa03a3cf7eaaa6f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ProductActivity-2.1.xsd",
+          "sha256": "fa58ee6edd5c24a243c0a98fdd5260b197f743526ce5c159d7ace2d324ec5b02"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Quotation-2.1.xsd",
+          "sha256": "cb04fe5ef1a7597a2feb1b927c078d0e984f420a8deaa79ede7de76fb0cfa803"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ReceiptAdvice-2.1.xsd",
+          "sha256": "fd645952ba5b8575843054074166065cc3b10df50a53c824060099e41082bfa8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Reminder-2.1.xsd",
+          "sha256": "d3e8cdee34bcc6c06b0f251715728fe1aae3b262e35b863955e5b3ddb3a49942"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RemittanceAdvice-2.1.xsd",
+          "sha256": "4e1503bdedd21f21af17d38b5f9b09fbdef47a58c96c58ea702f215793735e76"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RequestForQuotation-2.1.xsd",
+          "sha256": "1005b1fe764750f7af0f7446d983d487ee4027c27cbf48c9575abbd2231de9e9"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RetailEvent-2.1.xsd",
+          "sha256": "a7b2112a853b582a8b30ce79ad2c74984d5698a6d5b2eb03d956009cd035e0fb"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-SelfBilledCreditNote-2.1.xsd",
+          "sha256": "97eb7e6cbc54718eae8444a53e2e101d55972b2b1266b6432b5f356f67e0f931"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-SelfBilledInvoice-2.1.xsd",
+          "sha256": "3aa457bdcce6cd3e744b9729073ee7a5110ee8cef0dd0f9c9f8dcda0cc535431"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Statement-2.1.xsd",
+          "sha256": "423c8c94f4306fd3f10d737908e7f15d14e9c5bf5d5c8c3a46571fa9164369a8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-StockAvailabilityReport-2.1.xsd",
+          "sha256": "c24b2e321681634aab928b4032e6ec3d13c8644a92d214772de8b83c9b03fa21"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Tender-2.1.xsd",
+          "sha256": "f3e62379cfcc36616347ffd9e2e059763e436fe01fdd5391d80c9199b4d2a18f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TenderReceipt-2.1.xsd",
+          "sha256": "764ea89a444d3c04a383e01bcc98763a72605d653466dbec50c785e427067098"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TendererQualification-2.1.xsd",
+          "sha256": "33a5288724f8756cd45c04b164f39941d8a30e66b2328a462409b645a622a633"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TendererQualificationResponse-2.1.xsd",
+          "sha256": "baa33ff9d978eed239a2053239e4694c075e5e58bf683ec85b08ccd61055bc43"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TradeItemLocationProfile-2.1.xsd",
+          "sha256": "72034eaa761fda709bbb590f4f25addc774da2492ccc88447386304543175bbd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportExecutionPlan-2.1.xsd",
+          "sha256": "3f35d8df511be17488212e5fc34416b7558d77de680abe41a20cb753736cfb73"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportExecutionPlanRequest-2.1.xsd",
+          "sha256": "8186d7e68b33ba79d97e4176a00d4bf371664c687a37c956b05829294775a263"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportProgressStatus-2.1.xsd",
+          "sha256": "e4d969a101b8870ac35ee3453e374bc7abde813a8fc59f48349381821b0839c0"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportProgressStatusRequest-2.1.xsd",
+          "sha256": "eb4ecfe815c6a6c704170f207d7c05f3a6529afe103e69c1124f3d02ccb92c23"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportServiceDescription-2.1.xsd",
+          "sha256": "f931c0a7e4e6d291d1844c55131a74431fb00297f3e8364c1e8d325d8d9c5c65"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportServiceDescriptionRequest-2.1.xsd",
+          "sha256": "33daa660cc3d9fd71fa3bd2af63aee0da345a40480a4a574b80b47bacb556487"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportationStatus-2.1.xsd",
+          "sha256": "3e4f40c8172381cbe81d8182d6c9db7c31ccd46db0c650512b9bbaf5350343f4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportationStatusRequest-2.1.xsd",
+          "sha256": "320fb1abe0eca59c934a256979d21efa89c7132018fe68dc5f263e3dd1fa9ba6"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-UnawardedNotification-2.1.xsd",
+          "sha256": "8a81aff93ba92254140bcdf159b0a4292556fded3a98b223d10ff2b262a08b3b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-UtilityStatement-2.1.xsd",
+          "sha256": "51a4a74a3db2440ef42f98b0d44b7e1cd900ce1ea9410220bc9d2710cf03fb2e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Waybill-2.1.xsd",
+          "sha256": "a847726f8c114480ad86a33c8edc534f63fa52e7fbe924e6340cad1e591e1e81"
+        }
+      ],
+      "rules": [
+        {
+          "id": "UBL-SR-11",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-UBL-validation-preprocessed.sch",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "86f5673be344a96fa2c0b6bc1399e0debdd88a7719c68e0efbc4ce49ebbaaa0c",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-sr-shared-rule-corpus/xml/06ce1232a21a5176c968d9b5c8c14a975c9c422467f034909a97cbab4ab9b4a5.xml",
+            "sha256": "06ce1232a21a5176c968d9b5c8c14a975c9c422467f034909a97cbab4ab9b4a5"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/47bf7c43aa4d7566412f87c54f9dd2866b0b57964b1a4363001ad04d05a028a1.xml",
+            "sha256": "47bf7c43aa4d7566412f87c54f9dd2866b0b57964b1a4363001ad04d05a028a1",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        },
+        {
+          "id": "UBL-SR-14",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-UBL-validation-preprocessed.sch",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "98aa723779db092ef58481633ede5578a65a46bce633210b66acb2bf61d20169",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-sr-shared-rule-corpus/xml/5c4ee97a8d7690203c869ae503db60e14267fb952c2d7a25e61e6b2b99cc0300.xml",
+            "sha256": "5c4ee97a8d7690203c869ae503db60e14267fb952c2d7a25e61e6b2b99cc0300"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/7aaa5e971d784400f2b52fe954ae316e1df63fec68824aca91d1ac93f3c9f280.xml",
+            "sha256": "7aaa5e971d784400f2b52fe954ae316e1df63fec68824aca91d1ac93f3c9f280",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        },
+        {
+          "id": "UBL-SR-17",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-UBL-validation-preprocessed.sch",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "361cb28acb4380cd95074e46b92a35adb776f9dc53e71fa417e82e2a6595fc45",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-sr-shared-rule-corpus/xml/cc34bb00d2d9a6b1544d17ea98ab059ce98adde5bd31c58d8bd893b1d29af326.xml",
+            "sha256": "cc34bb00d2d9a6b1544d17ea98ab059ce98adde5bd31c58d8bd893b1d29af326"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/03cfacfc6c2bbee09ee4f10eadc62d6a6e209476a9208b858500d042a51faf24.xml",
+            "sha256": "03cfacfc6c2bbee09ee4f10eadc62d6a6e209476a9208b858500d042a51faf24",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        }
+      ]
+    },
+    {
+      "profile": "peppol-bis-billing-creditnote",
+      "family": "peppol",
+      "kind": "creditnote",
+      "document_identifier": "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0",
+      "schema_assets": [
+        {
+          "path": "resources/ubl/2.1/xsd/common/CCTS_CCT_SchemaModule-2.1.xsd",
+          "sha256": "dd546e4809df86b6445589f69f0d6c9df162840ae386574ddfc1da7638103e15"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonAggregateComponents-2.1.xsd",
+          "sha256": "580b5af6f68f7f556bd15945ba0e819cbf561442c81694f9b9468036ebedec4d"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonBasicComponents-2.1.xsd",
+          "sha256": "a3b349bf92e5cff26e303d2f05b7e00c884dcafcfd9e12755fb80289abf5e22e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonExtensionComponents-2.1.xsd",
+          "sha256": "ad7a4e490978adfbcfc5ec0bb20941cf11ac960ccf0c4de8791a7c731a8dbe87"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonSignatureComponents-2.1.xsd",
+          "sha256": "4fa9e2370100040fe14c43e135ef77e2eb66b21cb8dbfc2ffb8d82ae991fe92e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CoreComponentParameters-2.1.xsd",
+          "sha256": "8be3379dbdcbcc7802fafdd16bac72c48fff1c0bb364213a31a17911dd06100b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-ExtensionContentDataType-2.1.xsd",
+          "sha256": "fcee77a11870208e6377ea6311b9f2a050bca24bdad8606ea02d71e9f9e72f8d"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-QualifiedDataTypes-2.1.xsd",
+          "sha256": "7dcb156e610239c97ae70940cf4653b88e48c3595bf5f56a2204a32e2893e6cf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-SignatureAggregateComponents-2.1.xsd",
+          "sha256": "9234c2ca48dbfa9a22a786112bb075c5922a305170920eaab1e3c04fa0b7344b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-SignatureBasicComponents-2.1.xsd",
+          "sha256": "0fbe2d7afff0c1e11164b8ec83e13f18801021c3c87e390a9d76f9cf862f6a64"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-UnqualifiedDataTypes-2.1.xsd",
+          "sha256": "09052d406b4293e2a5f9c2bfee6df10ad4d8d5f0b36e24a6349d7f7936d89eb6"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-XAdESv132-2.1.xsd",
+          "sha256": "a4f726bcf8cc3f7d9ffa4dab99e005535a8e8b60dced1e5d94578d2e05afa96e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-XAdESv141-2.1.xsd",
+          "sha256": "1fa4625e9cefcb7a9abb5ac1b64315547450031eece8a55bd584e4ba4b79dbc1"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-xmldsig-core-schema-2.1.xsd",
+          "sha256": "101909c9f06456d61ddcc4fb982f1d40dc357b439f393b1a2eb46e42acd60809"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ApplicationResponse-2.1.xsd",
+          "sha256": "4f2687198b983be2bd943df9470d798fdaed5fd61c58ba2688654e93d9f0057e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-AttachedDocument-2.1.xsd",
+          "sha256": "41b906487c35bb2fc56777fd969671a63a2da18f6cb9b2076d47af15aed15819"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-AwardedNotification-2.1.xsd",
+          "sha256": "da28ca822d8927a4fcda609a7aa2c6de9e49864ac015198c1274c2ffd304cbfd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-BillOfLading-2.1.xsd",
+          "sha256": "fed697584ab4a3749e275fa1188ef5d391f5a28af6142d601b80ae539dfbbf49"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CallForTenders-2.1.xsd",
+          "sha256": "326c6f1d4f6e59e3075de710f0152ba97cd0e3e6f3be62163efb4812a28fd5f5"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Catalogue-2.1.xsd",
+          "sha256": "70259d317cff115b9b87e6608b30cfffbdf656ebd59290788d78e710f115ff2a"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueDeletion-2.1.xsd",
+          "sha256": "a9561ebd4317d8e12a31a82d9120447480fbfb155b8a31d6b016dcd23541d7cf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueItemSpecificationUpdate-2.1.xsd",
+          "sha256": "dc9250b5a2857904ea1802fe4ba35df60c460ccf58d2559f9c7d843566d2a68e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CataloguePricingUpdate-2.1.xsd",
+          "sha256": "eb5d48ca4116494f5c4aa074556b1155541d11a998e6778ea42f0f458eb7e524"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueRequest-2.1.xsd",
+          "sha256": "8d2818b326dcd0e8afc410471c89e56dbe4c904c12d2f388ed50051fe12c04f4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CertificateOfOrigin-2.1.xsd",
+          "sha256": "d6dadf63fee067fe2d7aba2ba2508752e7faeb261bb93d3c07657c4c89733cbc"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ContractAwardNotice-2.1.xsd",
+          "sha256": "231cef9534ec089890e23d95ec26e2225a2dce3b1b4ff215f9c3afe367f994a4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ContractNotice-2.1.xsd",
+          "sha256": "e926657b07d3d93630311a949c9dd803b7a750e88d9da06b066cb2a83a7403f2"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CreditNote-2.1.xsd",
+          "sha256": "1e117b6c1ab713604b29b0d685442a81a0c78a82575445ee8c43e6050cda7454"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DebitNote-2.1.xsd",
+          "sha256": "ad08761c0ac3c1343577105a71d8bbdcc7a020d47e35c8183a756a0a222fdb7f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DespatchAdvice-2.1.xsd",
+          "sha256": "0910ea3205c29801f92a15dc12cac3c51cb04c0cc7e27387e3bb16911f593fbf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DocumentStatus-2.1.xsd",
+          "sha256": "ad787416c0862154af4721e80e0287dad754ed059e905ebdc74e59d7acf8a68a"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DocumentStatusRequest-2.1.xsd",
+          "sha256": "e72f794d6b2e7d8c7806a94313de3f3dd888b85e7ac9a7518f822b0b2841d903"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ExceptionCriteria-2.1.xsd",
+          "sha256": "2a345070f72ee6a0293452af3d7676bf60a54cf0c9621a0e24efb340f7221aa7"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ExceptionNotification-2.1.xsd",
+          "sha256": "75d224271a8eaf5c384333c02446ac21bf70cda04856051f226deff7a2eae9b7"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Forecast-2.1.xsd",
+          "sha256": "9d6b4f332512056714765e3838a9d224ca27fce2aa19dc3b645286069fc8a492"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ForecastRevision-2.1.xsd",
+          "sha256": "2860ab6a05ba36ff5c8e3816a8ba9da0a72514118573f98f770124f8bc25eaa2"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ForwardingInstructions-2.1.xsd",
+          "sha256": "d4e33fa2452fa8f78b1d47dd41a82b0e06eabce89646b71fd582e1923d0e1adb"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-FreightInvoice-2.1.xsd",
+          "sha256": "99391b1bf8b9cada56400cf85efd6ccf96f71700f24eb35e5dbe744724b2f25b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-FulfilmentCancellation-2.1.xsd",
+          "sha256": "acc0457d336f1c0ebf65071904ecd27bfd2cb027b368875032693eb115d071fd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-GoodsItemItinerary-2.1.xsd",
+          "sha256": "d9374c7a0e77c8de4eeb5cd9491934ca7236dfeaf21946ac9aca6c53a82509e8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-GuaranteeCertificate-2.1.xsd",
+          "sha256": "de446304cd1be48ec46dff91731c63b9aeb48dc193819b774842954c515e10ca"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-InstructionForReturns-2.1.xsd",
+          "sha256": "cf904f838b67cd5aaebfb82ac26456b6866ab3abe597ac1f040b22cd55478873"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-InventoryReport-2.1.xsd",
+          "sha256": "165f789fb1c059f61e747959345841045c1aacf51947b7db25df741737b31db4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Invoice-2.1.xsd",
+          "sha256": "3a5aacd823f0e5b8f25ae7b5191c2002d5333ba351d87de9371ed62dca2b2b0c"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ItemInformationRequest-2.1.xsd",
+          "sha256": "a97592e0feee0e3641c26d22df2dc1383e69d02342484fc5485e444b8e38d58f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Order-2.1.xsd",
+          "sha256": "683b73d884a715c15ae4d0851be03830e152b9e53514e12772dc64bd83b4fb93"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderCancellation-2.1.xsd",
+          "sha256": "f9e020b7236ecb6eb8c3d19ed3959cc40055af789889834cdc0d84f21b3113b8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderChange-2.1.xsd",
+          "sha256": "79c58c00c92eee5aed0029a52ea9c24064e0ed7257e3b868bfb21dbe3190b9a1"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderResponse-2.1.xsd",
+          "sha256": "0d0fc04f2766f1b7dadfc8a3d97fc7c988221593538751b01b1e1df81ee19c98"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderResponseSimple-2.1.xsd",
+          "sha256": "4322013e76b6b8ed1a3d1b5f45916e6b84c4069091b270501ef35b2ed5f8f546"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-PackingList-2.1.xsd",
+          "sha256": "ca97e078d225831af08c3b47e56c86cd630bb06a7c3e8f31e81615f1c7ff4667"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-PriorInformationNotice-2.1.xsd",
+          "sha256": "31b595192f8055eaaac9d04923634d3ea8cb2802716d55edcaa03a3cf7eaaa6f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ProductActivity-2.1.xsd",
+          "sha256": "fa58ee6edd5c24a243c0a98fdd5260b197f743526ce5c159d7ace2d324ec5b02"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Quotation-2.1.xsd",
+          "sha256": "cb04fe5ef1a7597a2feb1b927c078d0e984f420a8deaa79ede7de76fb0cfa803"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ReceiptAdvice-2.1.xsd",
+          "sha256": "fd645952ba5b8575843054074166065cc3b10df50a53c824060099e41082bfa8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Reminder-2.1.xsd",
+          "sha256": "d3e8cdee34bcc6c06b0f251715728fe1aae3b262e35b863955e5b3ddb3a49942"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RemittanceAdvice-2.1.xsd",
+          "sha256": "4e1503bdedd21f21af17d38b5f9b09fbdef47a58c96c58ea702f215793735e76"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RequestForQuotation-2.1.xsd",
+          "sha256": "1005b1fe764750f7af0f7446d983d487ee4027c27cbf48c9575abbd2231de9e9"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RetailEvent-2.1.xsd",
+          "sha256": "a7b2112a853b582a8b30ce79ad2c74984d5698a6d5b2eb03d956009cd035e0fb"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-SelfBilledCreditNote-2.1.xsd",
+          "sha256": "97eb7e6cbc54718eae8444a53e2e101d55972b2b1266b6432b5f356f67e0f931"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-SelfBilledInvoice-2.1.xsd",
+          "sha256": "3aa457bdcce6cd3e744b9729073ee7a5110ee8cef0dd0f9c9f8dcda0cc535431"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Statement-2.1.xsd",
+          "sha256": "423c8c94f4306fd3f10d737908e7f15d14e9c5bf5d5c8c3a46571fa9164369a8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-StockAvailabilityReport-2.1.xsd",
+          "sha256": "c24b2e321681634aab928b4032e6ec3d13c8644a92d214772de8b83c9b03fa21"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Tender-2.1.xsd",
+          "sha256": "f3e62379cfcc36616347ffd9e2e059763e436fe01fdd5391d80c9199b4d2a18f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TenderReceipt-2.1.xsd",
+          "sha256": "764ea89a444d3c04a383e01bcc98763a72605d653466dbec50c785e427067098"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TendererQualification-2.1.xsd",
+          "sha256": "33a5288724f8756cd45c04b164f39941d8a30e66b2328a462409b645a622a633"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TendererQualificationResponse-2.1.xsd",
+          "sha256": "baa33ff9d978eed239a2053239e4694c075e5e58bf683ec85b08ccd61055bc43"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TradeItemLocationProfile-2.1.xsd",
+          "sha256": "72034eaa761fda709bbb590f4f25addc774da2492ccc88447386304543175bbd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportExecutionPlan-2.1.xsd",
+          "sha256": "3f35d8df511be17488212e5fc34416b7558d77de680abe41a20cb753736cfb73"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportExecutionPlanRequest-2.1.xsd",
+          "sha256": "8186d7e68b33ba79d97e4176a00d4bf371664c687a37c956b05829294775a263"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportProgressStatus-2.1.xsd",
+          "sha256": "e4d969a101b8870ac35ee3453e374bc7abde813a8fc59f48349381821b0839c0"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportProgressStatusRequest-2.1.xsd",
+          "sha256": "eb4ecfe815c6a6c704170f207d7c05f3a6529afe103e69c1124f3d02ccb92c23"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportServiceDescription-2.1.xsd",
+          "sha256": "f931c0a7e4e6d291d1844c55131a74431fb00297f3e8364c1e8d325d8d9c5c65"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportServiceDescriptionRequest-2.1.xsd",
+          "sha256": "33daa660cc3d9fd71fa3bd2af63aee0da345a40480a4a574b80b47bacb556487"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportationStatus-2.1.xsd",
+          "sha256": "3e4f40c8172381cbe81d8182d6c9db7c31ccd46db0c650512b9bbaf5350343f4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportationStatusRequest-2.1.xsd",
+          "sha256": "320fb1abe0eca59c934a256979d21efa89c7132018fe68dc5f263e3dd1fa9ba6"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-UnawardedNotification-2.1.xsd",
+          "sha256": "8a81aff93ba92254140bcdf159b0a4292556fded3a98b223d10ff2b262a08b3b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-UtilityStatement-2.1.xsd",
+          "sha256": "51a4a74a3db2440ef42f98b0d44b7e1cd900ce1ea9410220bc9d2710cf03fb2e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Waybill-2.1.xsd",
+          "sha256": "a847726f8c114480ad86a33c8edc534f63fa52e7fbe924e6340cad1e591e1e81"
+        }
+      ],
+      "rules": [
+        {
+          "id": "UBL-SR-11",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "86f5673be344a96fa2c0b6bc1399e0debdd88a7719c68e0efbc4ce49ebbaaa0c",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/0b34bf7e0f0aa365a5ab74dea09698c1a678b6ec8b46b53a742c7f13ee1a829a.xml",
+            "sha256": "0b34bf7e0f0aa365a5ab74dea09698c1a678b6ec8b46b53a742c7f13ee1a829a"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/7deec386da5d30c72cbc43640c2ed7a226848facf9b19b5243fe868b02b2ead5.xml",
+            "sha256": "7deec386da5d30c72cbc43640c2ed7a226848facf9b19b5243fe868b02b2ead5",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        },
+        {
+          "id": "UBL-SR-14",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "98aa723779db092ef58481633ede5578a65a46bce633210b66acb2bf61d20169",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/66ea264585d16b06f1876371e56240de861777bde65cd60809f3731d1749db90.xml",
+            "sha256": "66ea264585d16b06f1876371e56240de861777bde65cd60809f3731d1749db90"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/04de106708369231d1a66c2a0373a3887cb3474fdf7e6228f54e6cf9610fdf3c.xml",
+            "sha256": "04de106708369231d1a66c2a0373a3887cb3474fdf7e6228f54e6cf9610fdf3c",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        },
+        {
+          "id": "UBL-SR-17",
+          "status": "pair_materialized_unverified",
+          "source_path": "rules/sch/CEN-EN16931-UBL.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "361cb28acb4380cd95074e46b92a35adb776f9dc53e71fa417e82e2a6595fc45",
+          "positive": {
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/58b96057c3bb0093f9af572d48e39e426da6d575c9a2144ddb97e7df365a5480.xml",
+            "sha256": "58b96057c3bb0093f9af572d48e39e426da6d575c9a2144ddb97e7df365a5480"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/a0a8105cf3c2805c0f31c99ed962e0cf13c6bff271688e7ed3f9756094158274.xml",
+            "sha256": "a0a8105cf3c2805c0f31c99ed962e0cf13c6bff271688e7ed3f9756094158274",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        }
+      ]
+    },
+    {
+      "profile": "en16931-xrechnung-ubl-invoice",
+      "family": "xrechnung",
+      "kind": "invoice",
+      "document_identifier": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0",
+      "schema_assets": [
+        {
+          "path": "resources/ubl/2.1/xsd/common/CCTS_CCT_SchemaModule-2.1.xsd",
+          "sha256": "dd546e4809df86b6445589f69f0d6c9df162840ae386574ddfc1da7638103e15"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonAggregateComponents-2.1.xsd",
+          "sha256": "580b5af6f68f7f556bd15945ba0e819cbf561442c81694f9b9468036ebedec4d"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonBasicComponents-2.1.xsd",
+          "sha256": "a3b349bf92e5cff26e303d2f05b7e00c884dcafcfd9e12755fb80289abf5e22e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonExtensionComponents-2.1.xsd",
+          "sha256": "ad7a4e490978adfbcfc5ec0bb20941cf11ac960ccf0c4de8791a7c731a8dbe87"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonSignatureComponents-2.1.xsd",
+          "sha256": "4fa9e2370100040fe14c43e135ef77e2eb66b21cb8dbfc2ffb8d82ae991fe92e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CoreComponentParameters-2.1.xsd",
+          "sha256": "8be3379dbdcbcc7802fafdd16bac72c48fff1c0bb364213a31a17911dd06100b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-ExtensionContentDataType-2.1.xsd",
+          "sha256": "fcee77a11870208e6377ea6311b9f2a050bca24bdad8606ea02d71e9f9e72f8d"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-QualifiedDataTypes-2.1.xsd",
+          "sha256": "7dcb156e610239c97ae70940cf4653b88e48c3595bf5f56a2204a32e2893e6cf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-SignatureAggregateComponents-2.1.xsd",
+          "sha256": "9234c2ca48dbfa9a22a786112bb075c5922a305170920eaab1e3c04fa0b7344b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-SignatureBasicComponents-2.1.xsd",
+          "sha256": "0fbe2d7afff0c1e11164b8ec83e13f18801021c3c87e390a9d76f9cf862f6a64"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-UnqualifiedDataTypes-2.1.xsd",
+          "sha256": "09052d406b4293e2a5f9c2bfee6df10ad4d8d5f0b36e24a6349d7f7936d89eb6"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-XAdESv132-2.1.xsd",
+          "sha256": "a4f726bcf8cc3f7d9ffa4dab99e005535a8e8b60dced1e5d94578d2e05afa96e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-XAdESv141-2.1.xsd",
+          "sha256": "1fa4625e9cefcb7a9abb5ac1b64315547450031eece8a55bd584e4ba4b79dbc1"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-xmldsig-core-schema-2.1.xsd",
+          "sha256": "101909c9f06456d61ddcc4fb982f1d40dc357b439f393b1a2eb46e42acd60809"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ApplicationResponse-2.1.xsd",
+          "sha256": "4f2687198b983be2bd943df9470d798fdaed5fd61c58ba2688654e93d9f0057e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-AttachedDocument-2.1.xsd",
+          "sha256": "41b906487c35bb2fc56777fd969671a63a2da18f6cb9b2076d47af15aed15819"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-AwardedNotification-2.1.xsd",
+          "sha256": "da28ca822d8927a4fcda609a7aa2c6de9e49864ac015198c1274c2ffd304cbfd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-BillOfLading-2.1.xsd",
+          "sha256": "fed697584ab4a3749e275fa1188ef5d391f5a28af6142d601b80ae539dfbbf49"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CallForTenders-2.1.xsd",
+          "sha256": "326c6f1d4f6e59e3075de710f0152ba97cd0e3e6f3be62163efb4812a28fd5f5"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Catalogue-2.1.xsd",
+          "sha256": "70259d317cff115b9b87e6608b30cfffbdf656ebd59290788d78e710f115ff2a"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueDeletion-2.1.xsd",
+          "sha256": "a9561ebd4317d8e12a31a82d9120447480fbfb155b8a31d6b016dcd23541d7cf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueItemSpecificationUpdate-2.1.xsd",
+          "sha256": "dc9250b5a2857904ea1802fe4ba35df60c460ccf58d2559f9c7d843566d2a68e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CataloguePricingUpdate-2.1.xsd",
+          "sha256": "eb5d48ca4116494f5c4aa074556b1155541d11a998e6778ea42f0f458eb7e524"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueRequest-2.1.xsd",
+          "sha256": "8d2818b326dcd0e8afc410471c89e56dbe4c904c12d2f388ed50051fe12c04f4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CertificateOfOrigin-2.1.xsd",
+          "sha256": "d6dadf63fee067fe2d7aba2ba2508752e7faeb261bb93d3c07657c4c89733cbc"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ContractAwardNotice-2.1.xsd",
+          "sha256": "231cef9534ec089890e23d95ec26e2225a2dce3b1b4ff215f9c3afe367f994a4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ContractNotice-2.1.xsd",
+          "sha256": "e926657b07d3d93630311a949c9dd803b7a750e88d9da06b066cb2a83a7403f2"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CreditNote-2.1.xsd",
+          "sha256": "1e117b6c1ab713604b29b0d685442a81a0c78a82575445ee8c43e6050cda7454"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DebitNote-2.1.xsd",
+          "sha256": "ad08761c0ac3c1343577105a71d8bbdcc7a020d47e35c8183a756a0a222fdb7f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DespatchAdvice-2.1.xsd",
+          "sha256": "0910ea3205c29801f92a15dc12cac3c51cb04c0cc7e27387e3bb16911f593fbf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DocumentStatus-2.1.xsd",
+          "sha256": "ad787416c0862154af4721e80e0287dad754ed059e905ebdc74e59d7acf8a68a"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DocumentStatusRequest-2.1.xsd",
+          "sha256": "e72f794d6b2e7d8c7806a94313de3f3dd888b85e7ac9a7518f822b0b2841d903"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ExceptionCriteria-2.1.xsd",
+          "sha256": "2a345070f72ee6a0293452af3d7676bf60a54cf0c9621a0e24efb340f7221aa7"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ExceptionNotification-2.1.xsd",
+          "sha256": "75d224271a8eaf5c384333c02446ac21bf70cda04856051f226deff7a2eae9b7"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Forecast-2.1.xsd",
+          "sha256": "9d6b4f332512056714765e3838a9d224ca27fce2aa19dc3b645286069fc8a492"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ForecastRevision-2.1.xsd",
+          "sha256": "2860ab6a05ba36ff5c8e3816a8ba9da0a72514118573f98f770124f8bc25eaa2"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ForwardingInstructions-2.1.xsd",
+          "sha256": "d4e33fa2452fa8f78b1d47dd41a82b0e06eabce89646b71fd582e1923d0e1adb"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-FreightInvoice-2.1.xsd",
+          "sha256": "99391b1bf8b9cada56400cf85efd6ccf96f71700f24eb35e5dbe744724b2f25b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-FulfilmentCancellation-2.1.xsd",
+          "sha256": "acc0457d336f1c0ebf65071904ecd27bfd2cb027b368875032693eb115d071fd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-GoodsItemItinerary-2.1.xsd",
+          "sha256": "d9374c7a0e77c8de4eeb5cd9491934ca7236dfeaf21946ac9aca6c53a82509e8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-GuaranteeCertificate-2.1.xsd",
+          "sha256": "de446304cd1be48ec46dff91731c63b9aeb48dc193819b774842954c515e10ca"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-InstructionForReturns-2.1.xsd",
+          "sha256": "cf904f838b67cd5aaebfb82ac26456b6866ab3abe597ac1f040b22cd55478873"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-InventoryReport-2.1.xsd",
+          "sha256": "165f789fb1c059f61e747959345841045c1aacf51947b7db25df741737b31db4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Invoice-2.1.xsd",
+          "sha256": "3a5aacd823f0e5b8f25ae7b5191c2002d5333ba351d87de9371ed62dca2b2b0c"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ItemInformationRequest-2.1.xsd",
+          "sha256": "a97592e0feee0e3641c26d22df2dc1383e69d02342484fc5485e444b8e38d58f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Order-2.1.xsd",
+          "sha256": "683b73d884a715c15ae4d0851be03830e152b9e53514e12772dc64bd83b4fb93"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderCancellation-2.1.xsd",
+          "sha256": "f9e020b7236ecb6eb8c3d19ed3959cc40055af789889834cdc0d84f21b3113b8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderChange-2.1.xsd",
+          "sha256": "79c58c00c92eee5aed0029a52ea9c24064e0ed7257e3b868bfb21dbe3190b9a1"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderResponse-2.1.xsd",
+          "sha256": "0d0fc04f2766f1b7dadfc8a3d97fc7c988221593538751b01b1e1df81ee19c98"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderResponseSimple-2.1.xsd",
+          "sha256": "4322013e76b6b8ed1a3d1b5f45916e6b84c4069091b270501ef35b2ed5f8f546"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-PackingList-2.1.xsd",
+          "sha256": "ca97e078d225831af08c3b47e56c86cd630bb06a7c3e8f31e81615f1c7ff4667"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-PriorInformationNotice-2.1.xsd",
+          "sha256": "31b595192f8055eaaac9d04923634d3ea8cb2802716d55edcaa03a3cf7eaaa6f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ProductActivity-2.1.xsd",
+          "sha256": "fa58ee6edd5c24a243c0a98fdd5260b197f743526ce5c159d7ace2d324ec5b02"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Quotation-2.1.xsd",
+          "sha256": "cb04fe5ef1a7597a2feb1b927c078d0e984f420a8deaa79ede7de76fb0cfa803"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ReceiptAdvice-2.1.xsd",
+          "sha256": "fd645952ba5b8575843054074166065cc3b10df50a53c824060099e41082bfa8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Reminder-2.1.xsd",
+          "sha256": "d3e8cdee34bcc6c06b0f251715728fe1aae3b262e35b863955e5b3ddb3a49942"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RemittanceAdvice-2.1.xsd",
+          "sha256": "4e1503bdedd21f21af17d38b5f9b09fbdef47a58c96c58ea702f215793735e76"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RequestForQuotation-2.1.xsd",
+          "sha256": "1005b1fe764750f7af0f7446d983d487ee4027c27cbf48c9575abbd2231de9e9"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RetailEvent-2.1.xsd",
+          "sha256": "a7b2112a853b582a8b30ce79ad2c74984d5698a6d5b2eb03d956009cd035e0fb"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-SelfBilledCreditNote-2.1.xsd",
+          "sha256": "97eb7e6cbc54718eae8444a53e2e101d55972b2b1266b6432b5f356f67e0f931"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-SelfBilledInvoice-2.1.xsd",
+          "sha256": "3aa457bdcce6cd3e744b9729073ee7a5110ee8cef0dd0f9c9f8dcda0cc535431"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Statement-2.1.xsd",
+          "sha256": "423c8c94f4306fd3f10d737908e7f15d14e9c5bf5d5c8c3a46571fa9164369a8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-StockAvailabilityReport-2.1.xsd",
+          "sha256": "c24b2e321681634aab928b4032e6ec3d13c8644a92d214772de8b83c9b03fa21"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Tender-2.1.xsd",
+          "sha256": "f3e62379cfcc36616347ffd9e2e059763e436fe01fdd5391d80c9199b4d2a18f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TenderReceipt-2.1.xsd",
+          "sha256": "764ea89a444d3c04a383e01bcc98763a72605d653466dbec50c785e427067098"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TendererQualification-2.1.xsd",
+          "sha256": "33a5288724f8756cd45c04b164f39941d8a30e66b2328a462409b645a622a633"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TendererQualificationResponse-2.1.xsd",
+          "sha256": "baa33ff9d978eed239a2053239e4694c075e5e58bf683ec85b08ccd61055bc43"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TradeItemLocationProfile-2.1.xsd",
+          "sha256": "72034eaa761fda709bbb590f4f25addc774da2492ccc88447386304543175bbd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportExecutionPlan-2.1.xsd",
+          "sha256": "3f35d8df511be17488212e5fc34416b7558d77de680abe41a20cb753736cfb73"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportExecutionPlanRequest-2.1.xsd",
+          "sha256": "8186d7e68b33ba79d97e4176a00d4bf371664c687a37c956b05829294775a263"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportProgressStatus-2.1.xsd",
+          "sha256": "e4d969a101b8870ac35ee3453e374bc7abde813a8fc59f48349381821b0839c0"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportProgressStatusRequest-2.1.xsd",
+          "sha256": "eb4ecfe815c6a6c704170f207d7c05f3a6529afe103e69c1124f3d02ccb92c23"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportServiceDescription-2.1.xsd",
+          "sha256": "f931c0a7e4e6d291d1844c55131a74431fb00297f3e8364c1e8d325d8d9c5c65"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportServiceDescriptionRequest-2.1.xsd",
+          "sha256": "33daa660cc3d9fd71fa3bd2af63aee0da345a40480a4a574b80b47bacb556487"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportationStatus-2.1.xsd",
+          "sha256": "3e4f40c8172381cbe81d8182d6c9db7c31ccd46db0c650512b9bbaf5350343f4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportationStatusRequest-2.1.xsd",
+          "sha256": "320fb1abe0eca59c934a256979d21efa89c7132018fe68dc5f263e3dd1fa9ba6"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-UnawardedNotification-2.1.xsd",
+          "sha256": "8a81aff93ba92254140bcdf159b0a4292556fded3a98b223d10ff2b262a08b3b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-UtilityStatement-2.1.xsd",
+          "sha256": "51a4a74a3db2440ef42f98b0d44b7e1cd900ce1ea9410220bc9d2710cf03fb2e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Waybill-2.1.xsd",
+          "sha256": "a847726f8c114480ad86a33c8edc534f63fa52e7fbe924e6340cad1e591e1e81"
+        }
+      ],
+      "rules": [
+        {
+          "id": "UBL-SR-11",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-UBL-validation-preprocessed.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "86f5673be344a96fa2c0b6bc1399e0debdd88a7719c68e0efbc4ce49ebbaaa0c",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-sr-shared-rule-corpus/xml/a851e1109db1f394f13ffec6f69514c6b2e5fb0e9bfafc5ad82fb6789b9b6bbd.xml",
+            "sha256": "a851e1109db1f394f13ffec6f69514c6b2e5fb0e9bfafc5ad82fb6789b9b6bbd"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/7aff8a8df0c20c15a096533db96bb2d3405a64b38b6eae21152c8179519af977.xml",
+            "sha256": "7aff8a8df0c20c15a096533db96bb2d3405a64b38b6eae21152c8179519af977",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        },
+        {
+          "id": "UBL-SR-14",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-UBL-validation-preprocessed.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "98aa723779db092ef58481633ede5578a65a46bce633210b66acb2bf61d20169",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-sr-shared-rule-corpus/xml/8c9b89ef2d3b4cdc5b04828173903cd43237e4edd5c69698cb99d83647c10116.xml",
+            "sha256": "8c9b89ef2d3b4cdc5b04828173903cd43237e4edd5c69698cb99d83647c10116"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/ee73f87fccd8c84675d682e69b45201cb283590812d2a8eb3cb6a1fd55878f5b.xml",
+            "sha256": "ee73f87fccd8c84675d682e69b45201cb283590812d2a8eb3cb6a1fd55878f5b",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        },
+        {
+          "id": "UBL-SR-17",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-UBL-validation-preprocessed.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "361cb28acb4380cd95074e46b92a35adb776f9dc53e71fa417e82e2a6595fc45",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-sr-shared-rule-corpus/xml/7081618618d7d98ef85ef892bff63688813109edcde4b732d32acd71771cce53.xml",
+            "sha256": "7081618618d7d98ef85ef892bff63688813109edcde4b732d32acd71771cce53"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/268b969901959e92e23223454227c9d499043b56b2199b997eb4654abe26b97d.xml",
+            "sha256": "268b969901959e92e23223454227c9d499043b56b2199b997eb4654abe26b97d",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        }
+      ]
+    },
+    {
+      "profile": "en16931-xrechnung-extension-ubl-invoice",
+      "family": "xrechnung",
+      "kind": "invoice",
+      "document_identifier": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0",
+      "schema_assets": [
+        {
+          "path": "resources/ubl/2.1/xsd/common/CCTS_CCT_SchemaModule-2.1.xsd",
+          "sha256": "dd546e4809df86b6445589f69f0d6c9df162840ae386574ddfc1da7638103e15"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonAggregateComponents-2.1.xsd",
+          "sha256": "580b5af6f68f7f556bd15945ba0e819cbf561442c81694f9b9468036ebedec4d"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonBasicComponents-2.1.xsd",
+          "sha256": "a3b349bf92e5cff26e303d2f05b7e00c884dcafcfd9e12755fb80289abf5e22e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonExtensionComponents-2.1.xsd",
+          "sha256": "ad7a4e490978adfbcfc5ec0bb20941cf11ac960ccf0c4de8791a7c731a8dbe87"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonSignatureComponents-2.1.xsd",
+          "sha256": "4fa9e2370100040fe14c43e135ef77e2eb66b21cb8dbfc2ffb8d82ae991fe92e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CoreComponentParameters-2.1.xsd",
+          "sha256": "8be3379dbdcbcc7802fafdd16bac72c48fff1c0bb364213a31a17911dd06100b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-ExtensionContentDataType-2.1.xsd",
+          "sha256": "fcee77a11870208e6377ea6311b9f2a050bca24bdad8606ea02d71e9f9e72f8d"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-QualifiedDataTypes-2.1.xsd",
+          "sha256": "7dcb156e610239c97ae70940cf4653b88e48c3595bf5f56a2204a32e2893e6cf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-SignatureAggregateComponents-2.1.xsd",
+          "sha256": "9234c2ca48dbfa9a22a786112bb075c5922a305170920eaab1e3c04fa0b7344b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-SignatureBasicComponents-2.1.xsd",
+          "sha256": "0fbe2d7afff0c1e11164b8ec83e13f18801021c3c87e390a9d76f9cf862f6a64"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-UnqualifiedDataTypes-2.1.xsd",
+          "sha256": "09052d406b4293e2a5f9c2bfee6df10ad4d8d5f0b36e24a6349d7f7936d89eb6"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-XAdESv132-2.1.xsd",
+          "sha256": "a4f726bcf8cc3f7d9ffa4dab99e005535a8e8b60dced1e5d94578d2e05afa96e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-XAdESv141-2.1.xsd",
+          "sha256": "1fa4625e9cefcb7a9abb5ac1b64315547450031eece8a55bd584e4ba4b79dbc1"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-xmldsig-core-schema-2.1.xsd",
+          "sha256": "101909c9f06456d61ddcc4fb982f1d40dc357b439f393b1a2eb46e42acd60809"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ApplicationResponse-2.1.xsd",
+          "sha256": "4f2687198b983be2bd943df9470d798fdaed5fd61c58ba2688654e93d9f0057e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-AttachedDocument-2.1.xsd",
+          "sha256": "41b906487c35bb2fc56777fd969671a63a2da18f6cb9b2076d47af15aed15819"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-AwardedNotification-2.1.xsd",
+          "sha256": "da28ca822d8927a4fcda609a7aa2c6de9e49864ac015198c1274c2ffd304cbfd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-BillOfLading-2.1.xsd",
+          "sha256": "fed697584ab4a3749e275fa1188ef5d391f5a28af6142d601b80ae539dfbbf49"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CallForTenders-2.1.xsd",
+          "sha256": "326c6f1d4f6e59e3075de710f0152ba97cd0e3e6f3be62163efb4812a28fd5f5"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Catalogue-2.1.xsd",
+          "sha256": "70259d317cff115b9b87e6608b30cfffbdf656ebd59290788d78e710f115ff2a"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueDeletion-2.1.xsd",
+          "sha256": "a9561ebd4317d8e12a31a82d9120447480fbfb155b8a31d6b016dcd23541d7cf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueItemSpecificationUpdate-2.1.xsd",
+          "sha256": "dc9250b5a2857904ea1802fe4ba35df60c460ccf58d2559f9c7d843566d2a68e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CataloguePricingUpdate-2.1.xsd",
+          "sha256": "eb5d48ca4116494f5c4aa074556b1155541d11a998e6778ea42f0f458eb7e524"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueRequest-2.1.xsd",
+          "sha256": "8d2818b326dcd0e8afc410471c89e56dbe4c904c12d2f388ed50051fe12c04f4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CertificateOfOrigin-2.1.xsd",
+          "sha256": "d6dadf63fee067fe2d7aba2ba2508752e7faeb261bb93d3c07657c4c89733cbc"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ContractAwardNotice-2.1.xsd",
+          "sha256": "231cef9534ec089890e23d95ec26e2225a2dce3b1b4ff215f9c3afe367f994a4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ContractNotice-2.1.xsd",
+          "sha256": "e926657b07d3d93630311a949c9dd803b7a750e88d9da06b066cb2a83a7403f2"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CreditNote-2.1.xsd",
+          "sha256": "1e117b6c1ab713604b29b0d685442a81a0c78a82575445ee8c43e6050cda7454"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DebitNote-2.1.xsd",
+          "sha256": "ad08761c0ac3c1343577105a71d8bbdcc7a020d47e35c8183a756a0a222fdb7f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DespatchAdvice-2.1.xsd",
+          "sha256": "0910ea3205c29801f92a15dc12cac3c51cb04c0cc7e27387e3bb16911f593fbf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DocumentStatus-2.1.xsd",
+          "sha256": "ad787416c0862154af4721e80e0287dad754ed059e905ebdc74e59d7acf8a68a"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DocumentStatusRequest-2.1.xsd",
+          "sha256": "e72f794d6b2e7d8c7806a94313de3f3dd888b85e7ac9a7518f822b0b2841d903"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ExceptionCriteria-2.1.xsd",
+          "sha256": "2a345070f72ee6a0293452af3d7676bf60a54cf0c9621a0e24efb340f7221aa7"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ExceptionNotification-2.1.xsd",
+          "sha256": "75d224271a8eaf5c384333c02446ac21bf70cda04856051f226deff7a2eae9b7"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Forecast-2.1.xsd",
+          "sha256": "9d6b4f332512056714765e3838a9d224ca27fce2aa19dc3b645286069fc8a492"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ForecastRevision-2.1.xsd",
+          "sha256": "2860ab6a05ba36ff5c8e3816a8ba9da0a72514118573f98f770124f8bc25eaa2"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ForwardingInstructions-2.1.xsd",
+          "sha256": "d4e33fa2452fa8f78b1d47dd41a82b0e06eabce89646b71fd582e1923d0e1adb"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-FreightInvoice-2.1.xsd",
+          "sha256": "99391b1bf8b9cada56400cf85efd6ccf96f71700f24eb35e5dbe744724b2f25b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-FulfilmentCancellation-2.1.xsd",
+          "sha256": "acc0457d336f1c0ebf65071904ecd27bfd2cb027b368875032693eb115d071fd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-GoodsItemItinerary-2.1.xsd",
+          "sha256": "d9374c7a0e77c8de4eeb5cd9491934ca7236dfeaf21946ac9aca6c53a82509e8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-GuaranteeCertificate-2.1.xsd",
+          "sha256": "de446304cd1be48ec46dff91731c63b9aeb48dc193819b774842954c515e10ca"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-InstructionForReturns-2.1.xsd",
+          "sha256": "cf904f838b67cd5aaebfb82ac26456b6866ab3abe597ac1f040b22cd55478873"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-InventoryReport-2.1.xsd",
+          "sha256": "165f789fb1c059f61e747959345841045c1aacf51947b7db25df741737b31db4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Invoice-2.1.xsd",
+          "sha256": "3a5aacd823f0e5b8f25ae7b5191c2002d5333ba351d87de9371ed62dca2b2b0c"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ItemInformationRequest-2.1.xsd",
+          "sha256": "a97592e0feee0e3641c26d22df2dc1383e69d02342484fc5485e444b8e38d58f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Order-2.1.xsd",
+          "sha256": "683b73d884a715c15ae4d0851be03830e152b9e53514e12772dc64bd83b4fb93"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderCancellation-2.1.xsd",
+          "sha256": "f9e020b7236ecb6eb8c3d19ed3959cc40055af789889834cdc0d84f21b3113b8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderChange-2.1.xsd",
+          "sha256": "79c58c00c92eee5aed0029a52ea9c24064e0ed7257e3b868bfb21dbe3190b9a1"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderResponse-2.1.xsd",
+          "sha256": "0d0fc04f2766f1b7dadfc8a3d97fc7c988221593538751b01b1e1df81ee19c98"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderResponseSimple-2.1.xsd",
+          "sha256": "4322013e76b6b8ed1a3d1b5f45916e6b84c4069091b270501ef35b2ed5f8f546"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-PackingList-2.1.xsd",
+          "sha256": "ca97e078d225831af08c3b47e56c86cd630bb06a7c3e8f31e81615f1c7ff4667"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-PriorInformationNotice-2.1.xsd",
+          "sha256": "31b595192f8055eaaac9d04923634d3ea8cb2802716d55edcaa03a3cf7eaaa6f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ProductActivity-2.1.xsd",
+          "sha256": "fa58ee6edd5c24a243c0a98fdd5260b197f743526ce5c159d7ace2d324ec5b02"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Quotation-2.1.xsd",
+          "sha256": "cb04fe5ef1a7597a2feb1b927c078d0e984f420a8deaa79ede7de76fb0cfa803"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ReceiptAdvice-2.1.xsd",
+          "sha256": "fd645952ba5b8575843054074166065cc3b10df50a53c824060099e41082bfa8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Reminder-2.1.xsd",
+          "sha256": "d3e8cdee34bcc6c06b0f251715728fe1aae3b262e35b863955e5b3ddb3a49942"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RemittanceAdvice-2.1.xsd",
+          "sha256": "4e1503bdedd21f21af17d38b5f9b09fbdef47a58c96c58ea702f215793735e76"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RequestForQuotation-2.1.xsd",
+          "sha256": "1005b1fe764750f7af0f7446d983d487ee4027c27cbf48c9575abbd2231de9e9"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RetailEvent-2.1.xsd",
+          "sha256": "a7b2112a853b582a8b30ce79ad2c74984d5698a6d5b2eb03d956009cd035e0fb"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-SelfBilledCreditNote-2.1.xsd",
+          "sha256": "97eb7e6cbc54718eae8444a53e2e101d55972b2b1266b6432b5f356f67e0f931"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-SelfBilledInvoice-2.1.xsd",
+          "sha256": "3aa457bdcce6cd3e744b9729073ee7a5110ee8cef0dd0f9c9f8dcda0cc535431"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Statement-2.1.xsd",
+          "sha256": "423c8c94f4306fd3f10d737908e7f15d14e9c5bf5d5c8c3a46571fa9164369a8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-StockAvailabilityReport-2.1.xsd",
+          "sha256": "c24b2e321681634aab928b4032e6ec3d13c8644a92d214772de8b83c9b03fa21"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Tender-2.1.xsd",
+          "sha256": "f3e62379cfcc36616347ffd9e2e059763e436fe01fdd5391d80c9199b4d2a18f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TenderReceipt-2.1.xsd",
+          "sha256": "764ea89a444d3c04a383e01bcc98763a72605d653466dbec50c785e427067098"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TendererQualification-2.1.xsd",
+          "sha256": "33a5288724f8756cd45c04b164f39941d8a30e66b2328a462409b645a622a633"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TendererQualificationResponse-2.1.xsd",
+          "sha256": "baa33ff9d978eed239a2053239e4694c075e5e58bf683ec85b08ccd61055bc43"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TradeItemLocationProfile-2.1.xsd",
+          "sha256": "72034eaa761fda709bbb590f4f25addc774da2492ccc88447386304543175bbd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportExecutionPlan-2.1.xsd",
+          "sha256": "3f35d8df511be17488212e5fc34416b7558d77de680abe41a20cb753736cfb73"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportExecutionPlanRequest-2.1.xsd",
+          "sha256": "8186d7e68b33ba79d97e4176a00d4bf371664c687a37c956b05829294775a263"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportProgressStatus-2.1.xsd",
+          "sha256": "e4d969a101b8870ac35ee3453e374bc7abde813a8fc59f48349381821b0839c0"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportProgressStatusRequest-2.1.xsd",
+          "sha256": "eb4ecfe815c6a6c704170f207d7c05f3a6529afe103e69c1124f3d02ccb92c23"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportServiceDescription-2.1.xsd",
+          "sha256": "f931c0a7e4e6d291d1844c55131a74431fb00297f3e8364c1e8d325d8d9c5c65"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportServiceDescriptionRequest-2.1.xsd",
+          "sha256": "33daa660cc3d9fd71fa3bd2af63aee0da345a40480a4a574b80b47bacb556487"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportationStatus-2.1.xsd",
+          "sha256": "3e4f40c8172381cbe81d8182d6c9db7c31ccd46db0c650512b9bbaf5350343f4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportationStatusRequest-2.1.xsd",
+          "sha256": "320fb1abe0eca59c934a256979d21efa89c7132018fe68dc5f263e3dd1fa9ba6"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-UnawardedNotification-2.1.xsd",
+          "sha256": "8a81aff93ba92254140bcdf159b0a4292556fded3a98b223d10ff2b262a08b3b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-UtilityStatement-2.1.xsd",
+          "sha256": "51a4a74a3db2440ef42f98b0d44b7e1cd900ce1ea9410220bc9d2710cf03fb2e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Waybill-2.1.xsd",
+          "sha256": "a847726f8c114480ad86a33c8edc534f63fa52e7fbe924e6340cad1e591e1e81"
+        }
+      ],
+      "rules": [
+        {
+          "id": "UBL-SR-11",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-UBL-validation-preprocessed.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "86f5673be344a96fa2c0b6bc1399e0debdd88a7719c68e0efbc4ce49ebbaaa0c",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-sr-shared-rule-corpus/xml/9ddfbd3199eb8a71de240fef648a29e95f5efcbf4d6b1b27898aed5dc6865d04.xml",
+            "sha256": "9ddfbd3199eb8a71de240fef648a29e95f5efcbf4d6b1b27898aed5dc6865d04"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/532d5a1caf910042bba149c0e94008eb1db99713d24957cd3ef3874db7b763ef.xml",
+            "sha256": "532d5a1caf910042bba149c0e94008eb1db99713d24957cd3ef3874db7b763ef",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        },
+        {
+          "id": "UBL-SR-14",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-UBL-validation-preprocessed.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "98aa723779db092ef58481633ede5578a65a46bce633210b66acb2bf61d20169",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-sr-shared-rule-corpus/xml/44cdc2a4214c3f7d54b9cee3ebefd1ec6dd657c10e9de6e08ddd3d1a5e9c046d.xml",
+            "sha256": "44cdc2a4214c3f7d54b9cee3ebefd1ec6dd657c10e9de6e08ddd3d1a5e9c046d"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/1d9e68b17b2f22c402941a927be184d28d07193b8bdb277c772924f27f395b61.xml",
+            "sha256": "1d9e68b17b2f22c402941a927be184d28d07193b8bdb277c772924f27f395b61",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        },
+        {
+          "id": "UBL-SR-17",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-UBL-validation-preprocessed.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "361cb28acb4380cd95074e46b92a35adb776f9dc53e71fa417e82e2a6595fc45",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-sr-shared-rule-corpus/xml/f51e3d9f7fe8a9b19e7c05915ea11f3b3c739cc2968e054731fbe3d6daab4596.xml",
+            "sha256": "f51e3d9f7fe8a9b19e7c05915ea11f3b3c739cc2968e054731fbe3d6daab4596"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/30315ef251d033368a795d1289c1a62a0dd2158cb0f08ef91f631ee1b13147e6.xml",
+            "sha256": "30315ef251d033368a795d1289c1a62a0dd2158cb0f08ef91f631ee1b13147e6",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        }
+      ]
+    },
+    {
+      "profile": "en16931-xrechnung-cvd-ubl-invoice",
+      "family": "xrechnung",
+      "kind": "invoice",
+      "document_identifier": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9",
+      "schema_assets": [
+        {
+          "path": "resources/ubl/2.1/xsd/common/CCTS_CCT_SchemaModule-2.1.xsd",
+          "sha256": "dd546e4809df86b6445589f69f0d6c9df162840ae386574ddfc1da7638103e15"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonAggregateComponents-2.1.xsd",
+          "sha256": "580b5af6f68f7f556bd15945ba0e819cbf561442c81694f9b9468036ebedec4d"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonBasicComponents-2.1.xsd",
+          "sha256": "a3b349bf92e5cff26e303d2f05b7e00c884dcafcfd9e12755fb80289abf5e22e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonExtensionComponents-2.1.xsd",
+          "sha256": "ad7a4e490978adfbcfc5ec0bb20941cf11ac960ccf0c4de8791a7c731a8dbe87"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonSignatureComponents-2.1.xsd",
+          "sha256": "4fa9e2370100040fe14c43e135ef77e2eb66b21cb8dbfc2ffb8d82ae991fe92e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CoreComponentParameters-2.1.xsd",
+          "sha256": "8be3379dbdcbcc7802fafdd16bac72c48fff1c0bb364213a31a17911dd06100b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-ExtensionContentDataType-2.1.xsd",
+          "sha256": "fcee77a11870208e6377ea6311b9f2a050bca24bdad8606ea02d71e9f9e72f8d"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-QualifiedDataTypes-2.1.xsd",
+          "sha256": "7dcb156e610239c97ae70940cf4653b88e48c3595bf5f56a2204a32e2893e6cf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-SignatureAggregateComponents-2.1.xsd",
+          "sha256": "9234c2ca48dbfa9a22a786112bb075c5922a305170920eaab1e3c04fa0b7344b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-SignatureBasicComponents-2.1.xsd",
+          "sha256": "0fbe2d7afff0c1e11164b8ec83e13f18801021c3c87e390a9d76f9cf862f6a64"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-UnqualifiedDataTypes-2.1.xsd",
+          "sha256": "09052d406b4293e2a5f9c2bfee6df10ad4d8d5f0b36e24a6349d7f7936d89eb6"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-XAdESv132-2.1.xsd",
+          "sha256": "a4f726bcf8cc3f7d9ffa4dab99e005535a8e8b60dced1e5d94578d2e05afa96e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-XAdESv141-2.1.xsd",
+          "sha256": "1fa4625e9cefcb7a9abb5ac1b64315547450031eece8a55bd584e4ba4b79dbc1"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-xmldsig-core-schema-2.1.xsd",
+          "sha256": "101909c9f06456d61ddcc4fb982f1d40dc357b439f393b1a2eb46e42acd60809"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ApplicationResponse-2.1.xsd",
+          "sha256": "4f2687198b983be2bd943df9470d798fdaed5fd61c58ba2688654e93d9f0057e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-AttachedDocument-2.1.xsd",
+          "sha256": "41b906487c35bb2fc56777fd969671a63a2da18f6cb9b2076d47af15aed15819"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-AwardedNotification-2.1.xsd",
+          "sha256": "da28ca822d8927a4fcda609a7aa2c6de9e49864ac015198c1274c2ffd304cbfd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-BillOfLading-2.1.xsd",
+          "sha256": "fed697584ab4a3749e275fa1188ef5d391f5a28af6142d601b80ae539dfbbf49"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CallForTenders-2.1.xsd",
+          "sha256": "326c6f1d4f6e59e3075de710f0152ba97cd0e3e6f3be62163efb4812a28fd5f5"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Catalogue-2.1.xsd",
+          "sha256": "70259d317cff115b9b87e6608b30cfffbdf656ebd59290788d78e710f115ff2a"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueDeletion-2.1.xsd",
+          "sha256": "a9561ebd4317d8e12a31a82d9120447480fbfb155b8a31d6b016dcd23541d7cf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueItemSpecificationUpdate-2.1.xsd",
+          "sha256": "dc9250b5a2857904ea1802fe4ba35df60c460ccf58d2559f9c7d843566d2a68e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CataloguePricingUpdate-2.1.xsd",
+          "sha256": "eb5d48ca4116494f5c4aa074556b1155541d11a998e6778ea42f0f458eb7e524"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueRequest-2.1.xsd",
+          "sha256": "8d2818b326dcd0e8afc410471c89e56dbe4c904c12d2f388ed50051fe12c04f4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CertificateOfOrigin-2.1.xsd",
+          "sha256": "d6dadf63fee067fe2d7aba2ba2508752e7faeb261bb93d3c07657c4c89733cbc"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ContractAwardNotice-2.1.xsd",
+          "sha256": "231cef9534ec089890e23d95ec26e2225a2dce3b1b4ff215f9c3afe367f994a4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ContractNotice-2.1.xsd",
+          "sha256": "e926657b07d3d93630311a949c9dd803b7a750e88d9da06b066cb2a83a7403f2"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CreditNote-2.1.xsd",
+          "sha256": "1e117b6c1ab713604b29b0d685442a81a0c78a82575445ee8c43e6050cda7454"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DebitNote-2.1.xsd",
+          "sha256": "ad08761c0ac3c1343577105a71d8bbdcc7a020d47e35c8183a756a0a222fdb7f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DespatchAdvice-2.1.xsd",
+          "sha256": "0910ea3205c29801f92a15dc12cac3c51cb04c0cc7e27387e3bb16911f593fbf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DocumentStatus-2.1.xsd",
+          "sha256": "ad787416c0862154af4721e80e0287dad754ed059e905ebdc74e59d7acf8a68a"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DocumentStatusRequest-2.1.xsd",
+          "sha256": "e72f794d6b2e7d8c7806a94313de3f3dd888b85e7ac9a7518f822b0b2841d903"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ExceptionCriteria-2.1.xsd",
+          "sha256": "2a345070f72ee6a0293452af3d7676bf60a54cf0c9621a0e24efb340f7221aa7"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ExceptionNotification-2.1.xsd",
+          "sha256": "75d224271a8eaf5c384333c02446ac21bf70cda04856051f226deff7a2eae9b7"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Forecast-2.1.xsd",
+          "sha256": "9d6b4f332512056714765e3838a9d224ca27fce2aa19dc3b645286069fc8a492"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ForecastRevision-2.1.xsd",
+          "sha256": "2860ab6a05ba36ff5c8e3816a8ba9da0a72514118573f98f770124f8bc25eaa2"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ForwardingInstructions-2.1.xsd",
+          "sha256": "d4e33fa2452fa8f78b1d47dd41a82b0e06eabce89646b71fd582e1923d0e1adb"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-FreightInvoice-2.1.xsd",
+          "sha256": "99391b1bf8b9cada56400cf85efd6ccf96f71700f24eb35e5dbe744724b2f25b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-FulfilmentCancellation-2.1.xsd",
+          "sha256": "acc0457d336f1c0ebf65071904ecd27bfd2cb027b368875032693eb115d071fd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-GoodsItemItinerary-2.1.xsd",
+          "sha256": "d9374c7a0e77c8de4eeb5cd9491934ca7236dfeaf21946ac9aca6c53a82509e8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-GuaranteeCertificate-2.1.xsd",
+          "sha256": "de446304cd1be48ec46dff91731c63b9aeb48dc193819b774842954c515e10ca"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-InstructionForReturns-2.1.xsd",
+          "sha256": "cf904f838b67cd5aaebfb82ac26456b6866ab3abe597ac1f040b22cd55478873"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-InventoryReport-2.1.xsd",
+          "sha256": "165f789fb1c059f61e747959345841045c1aacf51947b7db25df741737b31db4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Invoice-2.1.xsd",
+          "sha256": "3a5aacd823f0e5b8f25ae7b5191c2002d5333ba351d87de9371ed62dca2b2b0c"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ItemInformationRequest-2.1.xsd",
+          "sha256": "a97592e0feee0e3641c26d22df2dc1383e69d02342484fc5485e444b8e38d58f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Order-2.1.xsd",
+          "sha256": "683b73d884a715c15ae4d0851be03830e152b9e53514e12772dc64bd83b4fb93"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderCancellation-2.1.xsd",
+          "sha256": "f9e020b7236ecb6eb8c3d19ed3959cc40055af789889834cdc0d84f21b3113b8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderChange-2.1.xsd",
+          "sha256": "79c58c00c92eee5aed0029a52ea9c24064e0ed7257e3b868bfb21dbe3190b9a1"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderResponse-2.1.xsd",
+          "sha256": "0d0fc04f2766f1b7dadfc8a3d97fc7c988221593538751b01b1e1df81ee19c98"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderResponseSimple-2.1.xsd",
+          "sha256": "4322013e76b6b8ed1a3d1b5f45916e6b84c4069091b270501ef35b2ed5f8f546"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-PackingList-2.1.xsd",
+          "sha256": "ca97e078d225831af08c3b47e56c86cd630bb06a7c3e8f31e81615f1c7ff4667"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-PriorInformationNotice-2.1.xsd",
+          "sha256": "31b595192f8055eaaac9d04923634d3ea8cb2802716d55edcaa03a3cf7eaaa6f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ProductActivity-2.1.xsd",
+          "sha256": "fa58ee6edd5c24a243c0a98fdd5260b197f743526ce5c159d7ace2d324ec5b02"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Quotation-2.1.xsd",
+          "sha256": "cb04fe5ef1a7597a2feb1b927c078d0e984f420a8deaa79ede7de76fb0cfa803"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ReceiptAdvice-2.1.xsd",
+          "sha256": "fd645952ba5b8575843054074166065cc3b10df50a53c824060099e41082bfa8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Reminder-2.1.xsd",
+          "sha256": "d3e8cdee34bcc6c06b0f251715728fe1aae3b262e35b863955e5b3ddb3a49942"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RemittanceAdvice-2.1.xsd",
+          "sha256": "4e1503bdedd21f21af17d38b5f9b09fbdef47a58c96c58ea702f215793735e76"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RequestForQuotation-2.1.xsd",
+          "sha256": "1005b1fe764750f7af0f7446d983d487ee4027c27cbf48c9575abbd2231de9e9"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RetailEvent-2.1.xsd",
+          "sha256": "a7b2112a853b582a8b30ce79ad2c74984d5698a6d5b2eb03d956009cd035e0fb"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-SelfBilledCreditNote-2.1.xsd",
+          "sha256": "97eb7e6cbc54718eae8444a53e2e101d55972b2b1266b6432b5f356f67e0f931"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-SelfBilledInvoice-2.1.xsd",
+          "sha256": "3aa457bdcce6cd3e744b9729073ee7a5110ee8cef0dd0f9c9f8dcda0cc535431"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Statement-2.1.xsd",
+          "sha256": "423c8c94f4306fd3f10d737908e7f15d14e9c5bf5d5c8c3a46571fa9164369a8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-StockAvailabilityReport-2.1.xsd",
+          "sha256": "c24b2e321681634aab928b4032e6ec3d13c8644a92d214772de8b83c9b03fa21"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Tender-2.1.xsd",
+          "sha256": "f3e62379cfcc36616347ffd9e2e059763e436fe01fdd5391d80c9199b4d2a18f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TenderReceipt-2.1.xsd",
+          "sha256": "764ea89a444d3c04a383e01bcc98763a72605d653466dbec50c785e427067098"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TendererQualification-2.1.xsd",
+          "sha256": "33a5288724f8756cd45c04b164f39941d8a30e66b2328a462409b645a622a633"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TendererQualificationResponse-2.1.xsd",
+          "sha256": "baa33ff9d978eed239a2053239e4694c075e5e58bf683ec85b08ccd61055bc43"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TradeItemLocationProfile-2.1.xsd",
+          "sha256": "72034eaa761fda709bbb590f4f25addc774da2492ccc88447386304543175bbd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportExecutionPlan-2.1.xsd",
+          "sha256": "3f35d8df511be17488212e5fc34416b7558d77de680abe41a20cb753736cfb73"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportExecutionPlanRequest-2.1.xsd",
+          "sha256": "8186d7e68b33ba79d97e4176a00d4bf371664c687a37c956b05829294775a263"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportProgressStatus-2.1.xsd",
+          "sha256": "e4d969a101b8870ac35ee3453e374bc7abde813a8fc59f48349381821b0839c0"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportProgressStatusRequest-2.1.xsd",
+          "sha256": "eb4ecfe815c6a6c704170f207d7c05f3a6529afe103e69c1124f3d02ccb92c23"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportServiceDescription-2.1.xsd",
+          "sha256": "f931c0a7e4e6d291d1844c55131a74431fb00297f3e8364c1e8d325d8d9c5c65"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportServiceDescriptionRequest-2.1.xsd",
+          "sha256": "33daa660cc3d9fd71fa3bd2af63aee0da345a40480a4a574b80b47bacb556487"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportationStatus-2.1.xsd",
+          "sha256": "3e4f40c8172381cbe81d8182d6c9db7c31ccd46db0c650512b9bbaf5350343f4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportationStatusRequest-2.1.xsd",
+          "sha256": "320fb1abe0eca59c934a256979d21efa89c7132018fe68dc5f263e3dd1fa9ba6"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-UnawardedNotification-2.1.xsd",
+          "sha256": "8a81aff93ba92254140bcdf159b0a4292556fded3a98b223d10ff2b262a08b3b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-UtilityStatement-2.1.xsd",
+          "sha256": "51a4a74a3db2440ef42f98b0d44b7e1cd900ce1ea9410220bc9d2710cf03fb2e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Waybill-2.1.xsd",
+          "sha256": "a847726f8c114480ad86a33c8edc534f63fa52e7fbe924e6340cad1e591e1e81"
+        }
+      ],
+      "rules": [
+        {
+          "id": "UBL-SR-11",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-UBL-validation-preprocessed.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "86f5673be344a96fa2c0b6bc1399e0debdd88a7719c68e0efbc4ce49ebbaaa0c",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-sr-shared-rule-corpus/xml/afadafb7b3f5b2239fe5eee16ca9abaecc449cbc7c6b875e82ef21a1bb308942.xml",
+            "sha256": "afadafb7b3f5b2239fe5eee16ca9abaecc449cbc7c6b875e82ef21a1bb308942"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/83cd278b2171977681e3be15d363962e619908a0fc00fddff544fc86ce9d1225.xml",
+            "sha256": "83cd278b2171977681e3be15d363962e619908a0fc00fddff544fc86ce9d1225",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        },
+        {
+          "id": "UBL-SR-14",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-UBL-validation-preprocessed.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "98aa723779db092ef58481633ede5578a65a46bce633210b66acb2bf61d20169",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-sr-shared-rule-corpus/xml/aeed50833817da0a7ece9ee4b628e465d9151d27db2694d9b606d4926ea8b00a.xml",
+            "sha256": "aeed50833817da0a7ece9ee4b628e465d9151d27db2694d9b606d4926ea8b00a"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/a4947677a6ad1bf29b1c9ab359e55811060f208a80f7bc414826222809e5a299.xml",
+            "sha256": "a4947677a6ad1bf29b1c9ab359e55811060f208a80f7bc414826222809e5a299",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        },
+        {
+          "id": "UBL-SR-17",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-UBL-validation-preprocessed.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "361cb28acb4380cd95074e46b92a35adb776f9dc53e71fa417e82e2a6595fc45",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-sr-shared-rule-corpus/xml/23ec2e7d4bb29467d726ae6b45bc2457efd71cb53801da1aebb9e103a6cda07d.xml",
+            "sha256": "23ec2e7d4bb29467d726ae6b45bc2457efd71cb53801da1aebb9e103a6cda07d"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/737848bdc4f37f385ccb392b842f73e90d7d6c8bc4826fb6ae5b26e4efec3d1e.xml",
+            "sha256": "737848bdc4f37f385ccb392b842f73e90d7d6c8bc4826fb6ae5b26e4efec3d1e",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        }
+      ]
+    },
+    {
+      "profile": "en16931-xrechnung-ubl-creditnote",
+      "family": "xrechnung",
+      "kind": "creditnote",
+      "document_identifier": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0",
+      "schema_assets": [
+        {
+          "path": "resources/ubl/2.1/xsd/common/CCTS_CCT_SchemaModule-2.1.xsd",
+          "sha256": "dd546e4809df86b6445589f69f0d6c9df162840ae386574ddfc1da7638103e15"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonAggregateComponents-2.1.xsd",
+          "sha256": "580b5af6f68f7f556bd15945ba0e819cbf561442c81694f9b9468036ebedec4d"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonBasicComponents-2.1.xsd",
+          "sha256": "a3b349bf92e5cff26e303d2f05b7e00c884dcafcfd9e12755fb80289abf5e22e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonExtensionComponents-2.1.xsd",
+          "sha256": "ad7a4e490978adfbcfc5ec0bb20941cf11ac960ccf0c4de8791a7c731a8dbe87"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonSignatureComponents-2.1.xsd",
+          "sha256": "4fa9e2370100040fe14c43e135ef77e2eb66b21cb8dbfc2ffb8d82ae991fe92e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CoreComponentParameters-2.1.xsd",
+          "sha256": "8be3379dbdcbcc7802fafdd16bac72c48fff1c0bb364213a31a17911dd06100b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-ExtensionContentDataType-2.1.xsd",
+          "sha256": "fcee77a11870208e6377ea6311b9f2a050bca24bdad8606ea02d71e9f9e72f8d"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-QualifiedDataTypes-2.1.xsd",
+          "sha256": "7dcb156e610239c97ae70940cf4653b88e48c3595bf5f56a2204a32e2893e6cf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-SignatureAggregateComponents-2.1.xsd",
+          "sha256": "9234c2ca48dbfa9a22a786112bb075c5922a305170920eaab1e3c04fa0b7344b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-SignatureBasicComponents-2.1.xsd",
+          "sha256": "0fbe2d7afff0c1e11164b8ec83e13f18801021c3c87e390a9d76f9cf862f6a64"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-UnqualifiedDataTypes-2.1.xsd",
+          "sha256": "09052d406b4293e2a5f9c2bfee6df10ad4d8d5f0b36e24a6349d7f7936d89eb6"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-XAdESv132-2.1.xsd",
+          "sha256": "a4f726bcf8cc3f7d9ffa4dab99e005535a8e8b60dced1e5d94578d2e05afa96e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-XAdESv141-2.1.xsd",
+          "sha256": "1fa4625e9cefcb7a9abb5ac1b64315547450031eece8a55bd584e4ba4b79dbc1"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-xmldsig-core-schema-2.1.xsd",
+          "sha256": "101909c9f06456d61ddcc4fb982f1d40dc357b439f393b1a2eb46e42acd60809"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ApplicationResponse-2.1.xsd",
+          "sha256": "4f2687198b983be2bd943df9470d798fdaed5fd61c58ba2688654e93d9f0057e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-AttachedDocument-2.1.xsd",
+          "sha256": "41b906487c35bb2fc56777fd969671a63a2da18f6cb9b2076d47af15aed15819"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-AwardedNotification-2.1.xsd",
+          "sha256": "da28ca822d8927a4fcda609a7aa2c6de9e49864ac015198c1274c2ffd304cbfd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-BillOfLading-2.1.xsd",
+          "sha256": "fed697584ab4a3749e275fa1188ef5d391f5a28af6142d601b80ae539dfbbf49"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CallForTenders-2.1.xsd",
+          "sha256": "326c6f1d4f6e59e3075de710f0152ba97cd0e3e6f3be62163efb4812a28fd5f5"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Catalogue-2.1.xsd",
+          "sha256": "70259d317cff115b9b87e6608b30cfffbdf656ebd59290788d78e710f115ff2a"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueDeletion-2.1.xsd",
+          "sha256": "a9561ebd4317d8e12a31a82d9120447480fbfb155b8a31d6b016dcd23541d7cf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueItemSpecificationUpdate-2.1.xsd",
+          "sha256": "dc9250b5a2857904ea1802fe4ba35df60c460ccf58d2559f9c7d843566d2a68e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CataloguePricingUpdate-2.1.xsd",
+          "sha256": "eb5d48ca4116494f5c4aa074556b1155541d11a998e6778ea42f0f458eb7e524"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueRequest-2.1.xsd",
+          "sha256": "8d2818b326dcd0e8afc410471c89e56dbe4c904c12d2f388ed50051fe12c04f4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CertificateOfOrigin-2.1.xsd",
+          "sha256": "d6dadf63fee067fe2d7aba2ba2508752e7faeb261bb93d3c07657c4c89733cbc"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ContractAwardNotice-2.1.xsd",
+          "sha256": "231cef9534ec089890e23d95ec26e2225a2dce3b1b4ff215f9c3afe367f994a4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ContractNotice-2.1.xsd",
+          "sha256": "e926657b07d3d93630311a949c9dd803b7a750e88d9da06b066cb2a83a7403f2"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CreditNote-2.1.xsd",
+          "sha256": "1e117b6c1ab713604b29b0d685442a81a0c78a82575445ee8c43e6050cda7454"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DebitNote-2.1.xsd",
+          "sha256": "ad08761c0ac3c1343577105a71d8bbdcc7a020d47e35c8183a756a0a222fdb7f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DespatchAdvice-2.1.xsd",
+          "sha256": "0910ea3205c29801f92a15dc12cac3c51cb04c0cc7e27387e3bb16911f593fbf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DocumentStatus-2.1.xsd",
+          "sha256": "ad787416c0862154af4721e80e0287dad754ed059e905ebdc74e59d7acf8a68a"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DocumentStatusRequest-2.1.xsd",
+          "sha256": "e72f794d6b2e7d8c7806a94313de3f3dd888b85e7ac9a7518f822b0b2841d903"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ExceptionCriteria-2.1.xsd",
+          "sha256": "2a345070f72ee6a0293452af3d7676bf60a54cf0c9621a0e24efb340f7221aa7"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ExceptionNotification-2.1.xsd",
+          "sha256": "75d224271a8eaf5c384333c02446ac21bf70cda04856051f226deff7a2eae9b7"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Forecast-2.1.xsd",
+          "sha256": "9d6b4f332512056714765e3838a9d224ca27fce2aa19dc3b645286069fc8a492"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ForecastRevision-2.1.xsd",
+          "sha256": "2860ab6a05ba36ff5c8e3816a8ba9da0a72514118573f98f770124f8bc25eaa2"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ForwardingInstructions-2.1.xsd",
+          "sha256": "d4e33fa2452fa8f78b1d47dd41a82b0e06eabce89646b71fd582e1923d0e1adb"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-FreightInvoice-2.1.xsd",
+          "sha256": "99391b1bf8b9cada56400cf85efd6ccf96f71700f24eb35e5dbe744724b2f25b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-FulfilmentCancellation-2.1.xsd",
+          "sha256": "acc0457d336f1c0ebf65071904ecd27bfd2cb027b368875032693eb115d071fd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-GoodsItemItinerary-2.1.xsd",
+          "sha256": "d9374c7a0e77c8de4eeb5cd9491934ca7236dfeaf21946ac9aca6c53a82509e8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-GuaranteeCertificate-2.1.xsd",
+          "sha256": "de446304cd1be48ec46dff91731c63b9aeb48dc193819b774842954c515e10ca"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-InstructionForReturns-2.1.xsd",
+          "sha256": "cf904f838b67cd5aaebfb82ac26456b6866ab3abe597ac1f040b22cd55478873"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-InventoryReport-2.1.xsd",
+          "sha256": "165f789fb1c059f61e747959345841045c1aacf51947b7db25df741737b31db4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Invoice-2.1.xsd",
+          "sha256": "3a5aacd823f0e5b8f25ae7b5191c2002d5333ba351d87de9371ed62dca2b2b0c"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ItemInformationRequest-2.1.xsd",
+          "sha256": "a97592e0feee0e3641c26d22df2dc1383e69d02342484fc5485e444b8e38d58f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Order-2.1.xsd",
+          "sha256": "683b73d884a715c15ae4d0851be03830e152b9e53514e12772dc64bd83b4fb93"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderCancellation-2.1.xsd",
+          "sha256": "f9e020b7236ecb6eb8c3d19ed3959cc40055af789889834cdc0d84f21b3113b8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderChange-2.1.xsd",
+          "sha256": "79c58c00c92eee5aed0029a52ea9c24064e0ed7257e3b868bfb21dbe3190b9a1"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderResponse-2.1.xsd",
+          "sha256": "0d0fc04f2766f1b7dadfc8a3d97fc7c988221593538751b01b1e1df81ee19c98"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderResponseSimple-2.1.xsd",
+          "sha256": "4322013e76b6b8ed1a3d1b5f45916e6b84c4069091b270501ef35b2ed5f8f546"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-PackingList-2.1.xsd",
+          "sha256": "ca97e078d225831af08c3b47e56c86cd630bb06a7c3e8f31e81615f1c7ff4667"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-PriorInformationNotice-2.1.xsd",
+          "sha256": "31b595192f8055eaaac9d04923634d3ea8cb2802716d55edcaa03a3cf7eaaa6f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ProductActivity-2.1.xsd",
+          "sha256": "fa58ee6edd5c24a243c0a98fdd5260b197f743526ce5c159d7ace2d324ec5b02"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Quotation-2.1.xsd",
+          "sha256": "cb04fe5ef1a7597a2feb1b927c078d0e984f420a8deaa79ede7de76fb0cfa803"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ReceiptAdvice-2.1.xsd",
+          "sha256": "fd645952ba5b8575843054074166065cc3b10df50a53c824060099e41082bfa8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Reminder-2.1.xsd",
+          "sha256": "d3e8cdee34bcc6c06b0f251715728fe1aae3b262e35b863955e5b3ddb3a49942"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RemittanceAdvice-2.1.xsd",
+          "sha256": "4e1503bdedd21f21af17d38b5f9b09fbdef47a58c96c58ea702f215793735e76"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RequestForQuotation-2.1.xsd",
+          "sha256": "1005b1fe764750f7af0f7446d983d487ee4027c27cbf48c9575abbd2231de9e9"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RetailEvent-2.1.xsd",
+          "sha256": "a7b2112a853b582a8b30ce79ad2c74984d5698a6d5b2eb03d956009cd035e0fb"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-SelfBilledCreditNote-2.1.xsd",
+          "sha256": "97eb7e6cbc54718eae8444a53e2e101d55972b2b1266b6432b5f356f67e0f931"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-SelfBilledInvoice-2.1.xsd",
+          "sha256": "3aa457bdcce6cd3e744b9729073ee7a5110ee8cef0dd0f9c9f8dcda0cc535431"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Statement-2.1.xsd",
+          "sha256": "423c8c94f4306fd3f10d737908e7f15d14e9c5bf5d5c8c3a46571fa9164369a8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-StockAvailabilityReport-2.1.xsd",
+          "sha256": "c24b2e321681634aab928b4032e6ec3d13c8644a92d214772de8b83c9b03fa21"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Tender-2.1.xsd",
+          "sha256": "f3e62379cfcc36616347ffd9e2e059763e436fe01fdd5391d80c9199b4d2a18f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TenderReceipt-2.1.xsd",
+          "sha256": "764ea89a444d3c04a383e01bcc98763a72605d653466dbec50c785e427067098"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TendererQualification-2.1.xsd",
+          "sha256": "33a5288724f8756cd45c04b164f39941d8a30e66b2328a462409b645a622a633"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TendererQualificationResponse-2.1.xsd",
+          "sha256": "baa33ff9d978eed239a2053239e4694c075e5e58bf683ec85b08ccd61055bc43"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TradeItemLocationProfile-2.1.xsd",
+          "sha256": "72034eaa761fda709bbb590f4f25addc774da2492ccc88447386304543175bbd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportExecutionPlan-2.1.xsd",
+          "sha256": "3f35d8df511be17488212e5fc34416b7558d77de680abe41a20cb753736cfb73"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportExecutionPlanRequest-2.1.xsd",
+          "sha256": "8186d7e68b33ba79d97e4176a00d4bf371664c687a37c956b05829294775a263"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportProgressStatus-2.1.xsd",
+          "sha256": "e4d969a101b8870ac35ee3453e374bc7abde813a8fc59f48349381821b0839c0"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportProgressStatusRequest-2.1.xsd",
+          "sha256": "eb4ecfe815c6a6c704170f207d7c05f3a6529afe103e69c1124f3d02ccb92c23"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportServiceDescription-2.1.xsd",
+          "sha256": "f931c0a7e4e6d291d1844c55131a74431fb00297f3e8364c1e8d325d8d9c5c65"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportServiceDescriptionRequest-2.1.xsd",
+          "sha256": "33daa660cc3d9fd71fa3bd2af63aee0da345a40480a4a574b80b47bacb556487"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportationStatus-2.1.xsd",
+          "sha256": "3e4f40c8172381cbe81d8182d6c9db7c31ccd46db0c650512b9bbaf5350343f4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportationStatusRequest-2.1.xsd",
+          "sha256": "320fb1abe0eca59c934a256979d21efa89c7132018fe68dc5f263e3dd1fa9ba6"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-UnawardedNotification-2.1.xsd",
+          "sha256": "8a81aff93ba92254140bcdf159b0a4292556fded3a98b223d10ff2b262a08b3b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-UtilityStatement-2.1.xsd",
+          "sha256": "51a4a74a3db2440ef42f98b0d44b7e1cd900ce1ea9410220bc9d2710cf03fb2e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Waybill-2.1.xsd",
+          "sha256": "a847726f8c114480ad86a33c8edc534f63fa52e7fbe924e6340cad1e591e1e81"
+        }
+      ],
+      "rules": [
+        {
+          "id": "UBL-SR-11",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-UBL-validation-preprocessed.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "86f5673be344a96fa2c0b6bc1399e0debdd88a7719c68e0efbc4ce49ebbaaa0c",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-sr-shared-rule-corpus/xml/f5697da40e6a8aff4e5cee35a3be6c50c35d4c315b0b400ad97ea4493e8a3e38.xml",
+            "sha256": "f5697da40e6a8aff4e5cee35a3be6c50c35d4c315b0b400ad97ea4493e8a3e38"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/15b177a0e1c8a3e2066a014fbf28cc9e31bc2072d2a094e7c5c62214a34f7c31.xml",
+            "sha256": "15b177a0e1c8a3e2066a014fbf28cc9e31bc2072d2a094e7c5c62214a34f7c31",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        },
+        {
+          "id": "UBL-SR-14",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-UBL-validation-preprocessed.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "98aa723779db092ef58481633ede5578a65a46bce633210b66acb2bf61d20169",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-sr-shared-rule-corpus/xml/f66cf3bd667127426c4638504efaf534fca2e7572a41ff8ce2529fefbf8cc9c0.xml",
+            "sha256": "f66cf3bd667127426c4638504efaf534fca2e7572a41ff8ce2529fefbf8cc9c0"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/ff5c83ece341c1d0401c94fd26a487938e18cd3c3a62bff199bbd594192de13a.xml",
+            "sha256": "ff5c83ece341c1d0401c94fd26a487938e18cd3c3a62bff199bbd594192de13a",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        },
+        {
+          "id": "UBL-SR-17",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-UBL-validation-preprocessed.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "361cb28acb4380cd95074e46b92a35adb776f9dc53e71fa417e82e2a6595fc45",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-sr-shared-rule-corpus/xml/7e922ed6a825fa2fd7aa080d1a05629f1d676d8c13c56f453851198d99c5b948.xml",
+            "sha256": "7e922ed6a825fa2fd7aa080d1a05629f1d676d8c13c56f453851198d99c5b948"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/878c645baa43514023744da1b6884f52d941a675d8ec0a209971a1b9d70a24b7.xml",
+            "sha256": "878c645baa43514023744da1b6884f52d941a675d8ec0a209971a1b9d70a24b7",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        }
+      ]
+    },
+    {
+      "profile": "en16931-xrechnung-cvd-ubl-creditnote",
+      "family": "xrechnung",
+      "kind": "creditnote",
+      "document_identifier": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9",
+      "schema_assets": [
+        {
+          "path": "resources/ubl/2.1/xsd/common/CCTS_CCT_SchemaModule-2.1.xsd",
+          "sha256": "dd546e4809df86b6445589f69f0d6c9df162840ae386574ddfc1da7638103e15"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonAggregateComponents-2.1.xsd",
+          "sha256": "580b5af6f68f7f556bd15945ba0e819cbf561442c81694f9b9468036ebedec4d"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonBasicComponents-2.1.xsd",
+          "sha256": "a3b349bf92e5cff26e303d2f05b7e00c884dcafcfd9e12755fb80289abf5e22e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonExtensionComponents-2.1.xsd",
+          "sha256": "ad7a4e490978adfbcfc5ec0bb20941cf11ac960ccf0c4de8791a7c731a8dbe87"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CommonSignatureComponents-2.1.xsd",
+          "sha256": "4fa9e2370100040fe14c43e135ef77e2eb66b21cb8dbfc2ffb8d82ae991fe92e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-CoreComponentParameters-2.1.xsd",
+          "sha256": "8be3379dbdcbcc7802fafdd16bac72c48fff1c0bb364213a31a17911dd06100b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-ExtensionContentDataType-2.1.xsd",
+          "sha256": "fcee77a11870208e6377ea6311b9f2a050bca24bdad8606ea02d71e9f9e72f8d"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-QualifiedDataTypes-2.1.xsd",
+          "sha256": "7dcb156e610239c97ae70940cf4653b88e48c3595bf5f56a2204a32e2893e6cf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-SignatureAggregateComponents-2.1.xsd",
+          "sha256": "9234c2ca48dbfa9a22a786112bb075c5922a305170920eaab1e3c04fa0b7344b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-SignatureBasicComponents-2.1.xsd",
+          "sha256": "0fbe2d7afff0c1e11164b8ec83e13f18801021c3c87e390a9d76f9cf862f6a64"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-UnqualifiedDataTypes-2.1.xsd",
+          "sha256": "09052d406b4293e2a5f9c2bfee6df10ad4d8d5f0b36e24a6349d7f7936d89eb6"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-XAdESv132-2.1.xsd",
+          "sha256": "a4f726bcf8cc3f7d9ffa4dab99e005535a8e8b60dced1e5d94578d2e05afa96e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-XAdESv141-2.1.xsd",
+          "sha256": "1fa4625e9cefcb7a9abb5ac1b64315547450031eece8a55bd584e4ba4b79dbc1"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/common/UBL-xmldsig-core-schema-2.1.xsd",
+          "sha256": "101909c9f06456d61ddcc4fb982f1d40dc357b439f393b1a2eb46e42acd60809"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ApplicationResponse-2.1.xsd",
+          "sha256": "4f2687198b983be2bd943df9470d798fdaed5fd61c58ba2688654e93d9f0057e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-AttachedDocument-2.1.xsd",
+          "sha256": "41b906487c35bb2fc56777fd969671a63a2da18f6cb9b2076d47af15aed15819"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-AwardedNotification-2.1.xsd",
+          "sha256": "da28ca822d8927a4fcda609a7aa2c6de9e49864ac015198c1274c2ffd304cbfd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-BillOfLading-2.1.xsd",
+          "sha256": "fed697584ab4a3749e275fa1188ef5d391f5a28af6142d601b80ae539dfbbf49"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CallForTenders-2.1.xsd",
+          "sha256": "326c6f1d4f6e59e3075de710f0152ba97cd0e3e6f3be62163efb4812a28fd5f5"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Catalogue-2.1.xsd",
+          "sha256": "70259d317cff115b9b87e6608b30cfffbdf656ebd59290788d78e710f115ff2a"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueDeletion-2.1.xsd",
+          "sha256": "a9561ebd4317d8e12a31a82d9120447480fbfb155b8a31d6b016dcd23541d7cf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueItemSpecificationUpdate-2.1.xsd",
+          "sha256": "dc9250b5a2857904ea1802fe4ba35df60c460ccf58d2559f9c7d843566d2a68e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CataloguePricingUpdate-2.1.xsd",
+          "sha256": "eb5d48ca4116494f5c4aa074556b1155541d11a998e6778ea42f0f458eb7e524"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CatalogueRequest-2.1.xsd",
+          "sha256": "8d2818b326dcd0e8afc410471c89e56dbe4c904c12d2f388ed50051fe12c04f4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CertificateOfOrigin-2.1.xsd",
+          "sha256": "d6dadf63fee067fe2d7aba2ba2508752e7faeb261bb93d3c07657c4c89733cbc"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ContractAwardNotice-2.1.xsd",
+          "sha256": "231cef9534ec089890e23d95ec26e2225a2dce3b1b4ff215f9c3afe367f994a4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ContractNotice-2.1.xsd",
+          "sha256": "e926657b07d3d93630311a949c9dd803b7a750e88d9da06b066cb2a83a7403f2"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-CreditNote-2.1.xsd",
+          "sha256": "1e117b6c1ab713604b29b0d685442a81a0c78a82575445ee8c43e6050cda7454"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DebitNote-2.1.xsd",
+          "sha256": "ad08761c0ac3c1343577105a71d8bbdcc7a020d47e35c8183a756a0a222fdb7f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DespatchAdvice-2.1.xsd",
+          "sha256": "0910ea3205c29801f92a15dc12cac3c51cb04c0cc7e27387e3bb16911f593fbf"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DocumentStatus-2.1.xsd",
+          "sha256": "ad787416c0862154af4721e80e0287dad754ed059e905ebdc74e59d7acf8a68a"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-DocumentStatusRequest-2.1.xsd",
+          "sha256": "e72f794d6b2e7d8c7806a94313de3f3dd888b85e7ac9a7518f822b0b2841d903"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ExceptionCriteria-2.1.xsd",
+          "sha256": "2a345070f72ee6a0293452af3d7676bf60a54cf0c9621a0e24efb340f7221aa7"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ExceptionNotification-2.1.xsd",
+          "sha256": "75d224271a8eaf5c384333c02446ac21bf70cda04856051f226deff7a2eae9b7"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Forecast-2.1.xsd",
+          "sha256": "9d6b4f332512056714765e3838a9d224ca27fce2aa19dc3b645286069fc8a492"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ForecastRevision-2.1.xsd",
+          "sha256": "2860ab6a05ba36ff5c8e3816a8ba9da0a72514118573f98f770124f8bc25eaa2"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ForwardingInstructions-2.1.xsd",
+          "sha256": "d4e33fa2452fa8f78b1d47dd41a82b0e06eabce89646b71fd582e1923d0e1adb"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-FreightInvoice-2.1.xsd",
+          "sha256": "99391b1bf8b9cada56400cf85efd6ccf96f71700f24eb35e5dbe744724b2f25b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-FulfilmentCancellation-2.1.xsd",
+          "sha256": "acc0457d336f1c0ebf65071904ecd27bfd2cb027b368875032693eb115d071fd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-GoodsItemItinerary-2.1.xsd",
+          "sha256": "d9374c7a0e77c8de4eeb5cd9491934ca7236dfeaf21946ac9aca6c53a82509e8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-GuaranteeCertificate-2.1.xsd",
+          "sha256": "de446304cd1be48ec46dff91731c63b9aeb48dc193819b774842954c515e10ca"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-InstructionForReturns-2.1.xsd",
+          "sha256": "cf904f838b67cd5aaebfb82ac26456b6866ab3abe597ac1f040b22cd55478873"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-InventoryReport-2.1.xsd",
+          "sha256": "165f789fb1c059f61e747959345841045c1aacf51947b7db25df741737b31db4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Invoice-2.1.xsd",
+          "sha256": "3a5aacd823f0e5b8f25ae7b5191c2002d5333ba351d87de9371ed62dca2b2b0c"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ItemInformationRequest-2.1.xsd",
+          "sha256": "a97592e0feee0e3641c26d22df2dc1383e69d02342484fc5485e444b8e38d58f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Order-2.1.xsd",
+          "sha256": "683b73d884a715c15ae4d0851be03830e152b9e53514e12772dc64bd83b4fb93"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderCancellation-2.1.xsd",
+          "sha256": "f9e020b7236ecb6eb8c3d19ed3959cc40055af789889834cdc0d84f21b3113b8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderChange-2.1.xsd",
+          "sha256": "79c58c00c92eee5aed0029a52ea9c24064e0ed7257e3b868bfb21dbe3190b9a1"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderResponse-2.1.xsd",
+          "sha256": "0d0fc04f2766f1b7dadfc8a3d97fc7c988221593538751b01b1e1df81ee19c98"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-OrderResponseSimple-2.1.xsd",
+          "sha256": "4322013e76b6b8ed1a3d1b5f45916e6b84c4069091b270501ef35b2ed5f8f546"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-PackingList-2.1.xsd",
+          "sha256": "ca97e078d225831af08c3b47e56c86cd630bb06a7c3e8f31e81615f1c7ff4667"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-PriorInformationNotice-2.1.xsd",
+          "sha256": "31b595192f8055eaaac9d04923634d3ea8cb2802716d55edcaa03a3cf7eaaa6f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ProductActivity-2.1.xsd",
+          "sha256": "fa58ee6edd5c24a243c0a98fdd5260b197f743526ce5c159d7ace2d324ec5b02"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Quotation-2.1.xsd",
+          "sha256": "cb04fe5ef1a7597a2feb1b927c078d0e984f420a8deaa79ede7de76fb0cfa803"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-ReceiptAdvice-2.1.xsd",
+          "sha256": "fd645952ba5b8575843054074166065cc3b10df50a53c824060099e41082bfa8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Reminder-2.1.xsd",
+          "sha256": "d3e8cdee34bcc6c06b0f251715728fe1aae3b262e35b863955e5b3ddb3a49942"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RemittanceAdvice-2.1.xsd",
+          "sha256": "4e1503bdedd21f21af17d38b5f9b09fbdef47a58c96c58ea702f215793735e76"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RequestForQuotation-2.1.xsd",
+          "sha256": "1005b1fe764750f7af0f7446d983d487ee4027c27cbf48c9575abbd2231de9e9"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-RetailEvent-2.1.xsd",
+          "sha256": "a7b2112a853b582a8b30ce79ad2c74984d5698a6d5b2eb03d956009cd035e0fb"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-SelfBilledCreditNote-2.1.xsd",
+          "sha256": "97eb7e6cbc54718eae8444a53e2e101d55972b2b1266b6432b5f356f67e0f931"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-SelfBilledInvoice-2.1.xsd",
+          "sha256": "3aa457bdcce6cd3e744b9729073ee7a5110ee8cef0dd0f9c9f8dcda0cc535431"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Statement-2.1.xsd",
+          "sha256": "423c8c94f4306fd3f10d737908e7f15d14e9c5bf5d5c8c3a46571fa9164369a8"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-StockAvailabilityReport-2.1.xsd",
+          "sha256": "c24b2e321681634aab928b4032e6ec3d13c8644a92d214772de8b83c9b03fa21"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Tender-2.1.xsd",
+          "sha256": "f3e62379cfcc36616347ffd9e2e059763e436fe01fdd5391d80c9199b4d2a18f"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TenderReceipt-2.1.xsd",
+          "sha256": "764ea89a444d3c04a383e01bcc98763a72605d653466dbec50c785e427067098"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TendererQualification-2.1.xsd",
+          "sha256": "33a5288724f8756cd45c04b164f39941d8a30e66b2328a462409b645a622a633"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TendererQualificationResponse-2.1.xsd",
+          "sha256": "baa33ff9d978eed239a2053239e4694c075e5e58bf683ec85b08ccd61055bc43"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TradeItemLocationProfile-2.1.xsd",
+          "sha256": "72034eaa761fda709bbb590f4f25addc774da2492ccc88447386304543175bbd"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportExecutionPlan-2.1.xsd",
+          "sha256": "3f35d8df511be17488212e5fc34416b7558d77de680abe41a20cb753736cfb73"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportExecutionPlanRequest-2.1.xsd",
+          "sha256": "8186d7e68b33ba79d97e4176a00d4bf371664c687a37c956b05829294775a263"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportProgressStatus-2.1.xsd",
+          "sha256": "e4d969a101b8870ac35ee3453e374bc7abde813a8fc59f48349381821b0839c0"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportProgressStatusRequest-2.1.xsd",
+          "sha256": "eb4ecfe815c6a6c704170f207d7c05f3a6529afe103e69c1124f3d02ccb92c23"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportServiceDescription-2.1.xsd",
+          "sha256": "f931c0a7e4e6d291d1844c55131a74431fb00297f3e8364c1e8d325d8d9c5c65"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportServiceDescriptionRequest-2.1.xsd",
+          "sha256": "33daa660cc3d9fd71fa3bd2af63aee0da345a40480a4a574b80b47bacb556487"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportationStatus-2.1.xsd",
+          "sha256": "3e4f40c8172381cbe81d8182d6c9db7c31ccd46db0c650512b9bbaf5350343f4"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-TransportationStatusRequest-2.1.xsd",
+          "sha256": "320fb1abe0eca59c934a256979d21efa89c7132018fe68dc5f263e3dd1fa9ba6"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-UnawardedNotification-2.1.xsd",
+          "sha256": "8a81aff93ba92254140bcdf159b0a4292556fded3a98b223d10ff2b262a08b3b"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-UtilityStatement-2.1.xsd",
+          "sha256": "51a4a74a3db2440ef42f98b0d44b7e1cd900ce1ea9410220bc9d2710cf03fb2e"
+        },
+        {
+          "path": "resources/ubl/2.1/xsd/maindoc/UBL-Waybill-2.1.xsd",
+          "sha256": "a847726f8c114480ad86a33c8edc534f63fa52e7fbe924e6340cad1e591e1e81"
+        }
+      ],
+      "rules": [
+        {
+          "id": "UBL-SR-11",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-UBL-validation-preprocessed.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "86f5673be344a96fa2c0b6bc1399e0debdd88a7719c68e0efbc4ce49ebbaaa0c",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-sr-shared-rule-corpus/xml/273b431fc500963e4c39942e86875d5f6af9b09a088c15feed5d34568c79b4d8.xml",
+            "sha256": "273b431fc500963e4c39942e86875d5f6af9b09a088c15feed5d34568c79b4d8"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/b1b05a5974d037eebc5e811ff485fb0d55105e80f04d28d4150237621e3d1c8a.xml",
+            "sha256": "b1b05a5974d037eebc5e811ff485fb0d55105e80f04d28d4150237621e3d1c8a",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        },
+        {
+          "id": "UBL-SR-14",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-UBL-validation-preprocessed.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "98aa723779db092ef58481633ede5578a65a46bce633210b66acb2bf61d20169",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-sr-shared-rule-corpus/xml/23afdbe60b8a37315d18298339eb7754bd1ac9ac44a60d5612ba533b6fd4b755.xml",
+            "sha256": "23afdbe60b8a37315d18298339eb7754bd1ac9ac44a60d5612ba533b6fd4b755"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/b81d5e3fe50349d017ab8ff717852c450c60825ea16a13e3d91044d8b2c3db88.xml",
+            "sha256": "b81d5e3fe50349d017ab8ff717852c450c60825ea16a13e3d91044d8b2c3db88",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        },
+        {
+          "id": "UBL-SR-17",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-UBL-validation-preprocessed.sch",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "context_sha256": "80400c3615caa6eb847b8d443149148f5bd71d20e752d539fceb625522c79509",
+          "predicate_sha256": "361cb28acb4380cd95074e46b92a35adb776f9dc53e71fa417e82e2a6595fc45",
+          "positive": {
+            "path": "tests/Conformance/generated/ubl-sr-shared-rule-corpus/xml/e8d91bb8f9079af8e00a9dc5c70d7842b1b23c720834eaed8732e24cba6fd75f.xml",
+            "sha256": "e8d91bb8f9079af8e00a9dc5c70d7842b1b23c720834eaed8732e24cba6fd75f"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/ubl-sr-single-name-variants/xml/7486f4f3f73bc61b3e75dc5523feccd189ad3b19c16d9f0a20ed12d480acef7c.xml",
+            "sha256": "7486f4f3f73bc61b3e75dc5523feccd189ad3b19c16d9f0a20ed12d480acef7c",
+            "severity": "error"
+          },
+          "qualification": "Rule-targeted negative retains two legal identifiers/forms but one RegistrationName. XSD validity and actual diagnostics await central replay; no rule execution is claimed."
+        }
+      ]
+    }
+  ]
+}

@@ -6,7 +6,7 @@
   <ns1:IssueDate>2019-01-25</ns1:IssueDate>
   <ns1:CreditNoteTypeCode>381</ns1:CreditNoteTypeCode>
   <ns1:Note>text</ns1:Note>
-  <ns1:DocumentCurrencyCode>DKK</ns1:DocumentCurrencyCode>
+  <ns1:Note /><ns1:DocumentCurrencyCode>DKK</ns1:DocumentCurrencyCode>
   <ns1:AccountingCost>n/a</ns1:AccountingCost>
   <ns1:BuyerReference>n/a</ns1:BuyerReference>
   <ns2:InvoicePeriod>
@@ -150,4 +150,4 @@
       <ns1:PriceAmount currencyID="DKK">625743.54</ns1:PriceAmount>
     </ns2:Price>
   </ns2:CreditNoteLine>
-<ns1:Note /></ns0:CreditNote>
+</ns0:CreditNote>

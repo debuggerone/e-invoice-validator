@@ -10,6 +10,14 @@ public sealed record QpdfExtractionResult(byte[]? Xml, IReadOnlyList<Issue> Issu
     public bool Succeeded => Xml is not null && Issues.Count == 0;
 }
 
+// Diagnostic bytes are available only to the project integration runner. The
+// exception message intentionally contains no document or filesystem content.
+internal sealed class QpdfExecutionException(int exitCode, byte[] diagnostic) : InvalidOperationException("qpdf did not complete successfully.")
+{
+    internal int ExitCode { get; } = exitCode;
+    internal byte[] Diagnostic { get; } = diagnostic;
+}
+
 /// <summary>
 /// Extracts a single named CII attachment using a separately installed trusted qpdf executable.
 /// This low-level extractor does not check PDF/A, associated-file relations or XMP metadata.
@@ -100,7 +108,7 @@ public sealed class QpdfAttachmentExtractor
             first.GetAwaiter().GetResult();
             Task.WhenAll(stdout, stderr).GetAwaiter().GetResult();
             process.WaitForExitAsync(cancellation.Token).GetAwaiter().GetResult();
-            if (process.ExitCode != 0) throw new InvalidOperationException("qpdf did not complete successfully.");
+            if (process.ExitCode != 0) throw new QpdfExecutionException(process.ExitCode, stderr.Result);
             return stdout.Result;
         }
         catch

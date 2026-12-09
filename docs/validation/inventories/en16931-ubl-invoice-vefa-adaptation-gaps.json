@@ -1713,7 +1713,7 @@
       "rule_id": "BR-48",
       "outcome": "error",
       "candidate": "tests/Conformance/generated/en16931-ubl-invoice/vefa-adapted/BR-48-error-b3b36fdeb783d0d8.xml",
-      "candidate_sha256": "b777bcd48ec001b3e337275e9a618292720dc9d30cea0b318d7858b25d5736d0"
+      "candidate_sha256": "0e224a27731ea05d842713c37628b05af62baa58a04fd85ccaf6884ffb9a3d1f"
     },
     {
       "source_path": "test/Invoice-unit-UBL/BR-49.xml",
@@ -8241,7 +8241,7 @@
       "rule_id": "BR-IC-11",
       "outcome": "error",
       "candidate": "tests/Conformance/generated/en16931-ubl-invoice/vefa-adapted/BR-IC-11-error-f3763a7732c71855.xml",
-      "candidate_sha256": "70f9a0bc5d8ae70a4be33a84c37abf4c1a6e21b4cbfc1cf99dc7410247017911"
+      "candidate_sha256": "3371d7f0cb3255577b29bb86991b576cc12459a01d6a230a895d3e9081f1c191"
     },
     {
       "source_path": "test/Invoice-unit-UBL/BR-IC-11.xml",
@@ -8272,7 +8272,7 @@
       "rule_id": "BR-IC-11",
       "outcome": "error",
       "candidate": "tests/Conformance/generated/en16931-ubl-invoice/vefa-adapted/BR-IC-11-error-29c994633e0e8d52.xml",
-      "candidate_sha256": "70f9a0bc5d8ae70a4be33a84c37abf4c1a6e21b4cbfc1cf99dc7410247017911"
+      "candidate_sha256": "3371d7f0cb3255577b29bb86991b576cc12459a01d6a230a895d3e9081f1c191"
     },
     {
       "source_path": "test/Invoice-unit-UBL/BR-IC-11.xml",
@@ -8288,7 +8288,7 @@
       "rule_id": "BR-IC-11",
       "outcome": "error",
       "candidate": "tests/Conformance/generated/en16931-ubl-invoice/vefa-adapted/BR-IC-11-error-4469b348bc88eb85.xml",
-      "candidate_sha256": "70f9a0bc5d8ae70a4be33a84c37abf4c1a6e21b4cbfc1cf99dc7410247017911"
+      "candidate_sha256": "3371d7f0cb3255577b29bb86991b576cc12459a01d6a230a895d3e9081f1c191"
     },
     {
       "source_path": "test/Invoice-unit-UBL/BR-IC-12.xml",

@@ -6,6 +6,7 @@ from reference_discrepancies import classify
 import json
 import pathlib
 import subprocess
+import tempfile
 import sys
 import zipfile
 import xml.etree.ElementTree as ET
@@ -92,6 +93,51 @@ def fixtures(out):
             ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
             yield path
 
+def reference_batch(jar, config, out, paths):
+    """Validate each distinct byte sequence afresh in one KoSIT JVM.
+
+    KoSIT 1.6.3 accepts multiple files and returns the number rejected. Its
+    results are keyed by input name, so use hash names in an isolated directory.
+    https://github.com/itplr-kosit/validator/blob/v1.6.3/src/main/java/de/kosit/validationtool/cmd/Validator.java
+    """
+    out.mkdir(parents=True, exist_ok=True)
+    unique = {}
+    for path in paths:
+        data = path.read_bytes()
+        digest = hashlib.sha256(data).hexdigest()
+        if digest in unique and unique[digest] != data:
+            raise ValueError('Fixture hash collision')
+        unique[digest] = data
+    if not unique:
+        raise ValueError('Empty KoSIT batch')
+    # Exit codes are counts in 1.6.3. Keep them below OS exit-code limits.
+    results = {}
+    with tempfile.TemporaryDirectory(prefix='kosit-batch-', dir=out) as directory:
+        directory = pathlib.Path(directory).resolve()
+        for start in range(0, len(unique), 200):
+            group = list(unique.items())[start:start + 200]
+            inputs = []
+            for digest, data in group:
+                input_path = directory / (digest + '.xml')
+                input_path.write_bytes(data)
+                inputs.append(input_path)
+            proc = subprocess.run(['java', '-jar', str(jar), '-s', str(config/'scenarios.xml'),
+                '-r', str(config), '-o', str(directory), *map(str, inputs)],
+                capture_output=True, text=True, timeout=1800)
+            (out / ('kosit-batch-%04d.log' % (start // 200))).write_text(proc.stdout + proc.stderr, encoding='utf-8')
+            failed = 0
+            for digest, _ in group:
+                report_path = directory / (digest + '-report.xml')
+                valid, diagnostics, stages = reference(report_path)
+                failed += not valid
+                destination = out / (digest + '-report.xml')
+                destination.write_bytes(report_path.read_bytes())
+                results[digest] = (valid, diagnostics, stages, destination)
+            if proc.returncode != failed:
+                raise ValueError('KoSIT batch exit code disagrees with per-fixture reports: '
+                                 + str(proc.returncode) + ' versus ' + str(failed))
+    return results
+
 def main():
     jar, config, out, suite = map(lambda p: pathlib.Path(p).resolve(), sys.argv[1:])
     out.mkdir(parents=True, exist_ok=True)
@@ -139,19 +185,15 @@ def main():
             raise ValueError('Native batch omitted or duplicated fixtures')
     except (ValueError, OSError, KeyError, subprocess.SubprocessError) as exc:
         batch_error = str(exc)
+    reference_results = reference_batch(jar, config, out, all_fixtures)
     upstream = {path: name for path, name in official}
     for fixture in all_fixtures:
         item = {"fixture": fixture.name, "source": upstream.get(fixture, "CEN-derived XRechnung mutation"),
                 "sha256": hashlib.sha256(fixture.read_bytes()).hexdigest()}
         try:
-            proc = subprocess.run(["java", "-jar", str(jar), "-s", str(config/"scenarios.xml"),
-                "-r", str(config), "-o", str(out), str(fixture)], capture_output=True, text=True, timeout=90)
-            (out/(fixture.stem+".kosit.log")).write_text(proc.stdout + proc.stderr)
-            if proc.returncode not in (0, 1):
-                raise ValueError("Reference exit code " + str(proc.returncode))
-            valid, expected, stages = reference(out/(fixture.stem+"-report.xml"))
-            if valid != (proc.returncode == 0):
-                raise ValueError("Reference exit code disagrees with report")
+            valid, expected, stages, _ = reference_results[item['sha256']]
+            if hashlib.sha256(fixture.read_bytes()).hexdigest() != item['sha256']:
+                raise ValueError('Fixture changed after reference validation')
             if batch_error:
                 raise ValueError('Native batch failed: ' + batch_error)
             result = native_by_path[str(fixture)]

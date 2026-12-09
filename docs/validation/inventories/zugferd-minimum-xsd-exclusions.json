@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "profile": "zugferd-minimum",
+  "schema_asset": "MINIMUM/Factur-X_1.09.2_MINIMUM_urn_un_unece_uncefact_data_standard_ReusableAggregateBusinessInformationEntity_100.xsd",
+  "schema_sha256": "8a9c1826ac156d8d2faf47de8dcd8a41fff54e6cf3ba1d44503876c086c7d9db",
+  "proofs": [
+    {
+      "id": "FX-SCH-A-000192",
+      "reason": "The pinned MINIMUM XSD HeaderTradeSettlementType allows InvoiceCurrencyCode and the monetary summation, but no TaxCurrencyCode or wildcard. The rule counts monetary-summation TaxTotalAmount elements whose currencyID equals the absent TaxCurrencyCode; this count is always zero in an XSD-valid document."
+    },
+    {
+      "id": "FX-SCH-A-000414",
+      "reason": "The pinned MINIMUM XSD HeaderTradeSettlementType has no TaxCurrencyCode or wildcard. The rule's compiled template requires a TaxTotalAmount whose currencyID equals that missing TaxCurrencyCode, so its context cannot match an XSD-valid document."
+    }
+  ]
+}

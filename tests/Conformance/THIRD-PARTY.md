@@ -12,4 +12,6 @@ The top-level `generated/peppol-bis-billing` `positive-*` and `negative-*` XML f
 
 `generated/peppol-national-rule-corpus` contains independently authored documents generated from the same project seed. Its accompanying `peppol-national-static-candidates.json` records the pinned OpenPeppol rule, context and predicate hashes; no OpenPeppol rule source or generated stylesheet is redistributed in those fixtures. The document examples and expectations remain unverified until the central replay.
 
+`generated/peppol-positive-repairs` contains project-authored Peppol candidates derived from the same seed and existing project-authored Peppol candidates. The repair preserves the individual declared rule expectations while correcting shared seller-contact and GLN data. Its source manifests and generated scenario index retain the originating rule hashes; the candidates still require replay.
+
 The original FeRD German 2.5.2 archive and the 57 examples from it are private CI inputs. Their names and hashes identify the source material. The independent FeRD corpus generators use project-owned XML seeds. The inventory scripts record source references separately from XML and executable rule files. [FeRD release](https://www.ferd-net.de/publikationen-produkte/publikationen/detailseite/zugferd-252-deutsch)

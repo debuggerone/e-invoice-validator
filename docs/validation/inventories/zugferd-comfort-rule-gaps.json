@@ -1989,8 +1989,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/be96ad8cddca8ef5e5620b14be3adb615bb1da79ec8aa27e96ffc5dcc4732bcb.xml",
-          "declared_sha256": "be96ad8cddca8ef5e5620b14be3adb615bb1da79ec8aa27e96ffc5dcc4732bcb",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/0a257fa97303912d68d3363f8060cb463807d250ce425caf95e4b53afb8d54fe.xml",
+          "declared_sha256": "0a257fa97303912d68d3363f8060cb463807d250ce425caf95e4b53afb8d54fe",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -3517,8 +3517,8 @@
       },
       "local_full_positive": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/af82cf225318506e0c0ac5c87fdfe9e81c436a1373b1a0d2c94a35435f66761c.xml",
-          "declared_sha256": "af82cf225318506e0c0ac5c87fdfe9e81c436a1373b1a0d2c94a35435f66761c",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/0de497e929418863264ad63dd81329b88762d9e2d1e44aad5c512b5a9063ff19.xml",
+          "declared_sha256": "0de497e929418863264ad63dd81329b88762d9e2d1e44aad5c512b5a9063ff19",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -3530,8 +3530,8 @@
       ],
       "local_full_negative": [
         {
-          "path": "tests/Conformance/generated/business-field-corpus/xml/5e9dadfe9895f7ded870e8ef320786ceca2cfb0a1d1386d3090e8f350f9d2717.xml",
-          "declared_sha256": "5e9dadfe9895f7ded870e8ef320786ceca2cfb0a1d1386d3090e8f350f9d2717",
+          "path": "tests/Conformance/generated/business-field-corpus/xml/05c8b5120b7d1e1ed6eedc476413289caf332fc6a29bc016d80bcf9bcdb339e2.xml",
+          "declared_sha256": "05c8b5120b7d1e1ed6eedc476413289caf332fc6a29bc016d80bcf9bcdb339e2",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -4755,7 +4755,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-AF-01-active-success.xml",
-          "declared_sha256": "23534407e17913aab31ab89c6623f9b4ebf8a7bbc695f6b57953a63b896b0b6e",
+          "declared_sha256": "6569deec2daa0a6a4ee146d995386176787544ddac9c12158ea5094f71432217",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -4768,7 +4768,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-AF-01-active-error.xml",
-          "declared_sha256": "c2e22f93f40019f0bc3d791ca5b1c324e665b2b3e8c48569f7111197be0a05eb",
+          "declared_sha256": "d8a48e4624110b3c1e50e93a844907f483fd8fc6ddae1b1216a8110252f6c71c",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -4804,7 +4804,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-AF-02-active-success.xml",
-          "declared_sha256": "23534407e17913aab31ab89c6623f9b4ebf8a7bbc695f6b57953a63b896b0b6e",
+          "declared_sha256": "6569deec2daa0a6a4ee146d995386176787544ddac9c12158ea5094f71432217",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -4817,7 +4817,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-AF-02-active-error.xml",
-          "declared_sha256": "0af6654b46247f45d06881a54497766cfc74b0a11e716e4f8578d61a80a5f055",
+          "declared_sha256": "9eef72784b18d1b78e1f97c3acd269b5454f5a5fe00c81fdd5b6c06ada7a131b",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -4853,7 +4853,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-AF-03-active-success.xml",
-          "declared_sha256": "ec37fa403e4c8d9532e989595a5dbd76c0a7ea53e2daea93926acb5630b6fbf9",
+          "declared_sha256": "c4fa11e387b4e8be23b102742e39c9b19aa2909e848775b1eb0fb61bc3f6975d",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -4866,7 +4866,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-AF-03-active-error.xml",
-          "declared_sha256": "433b9988bf45b2799d14d22a54fc0d13df6b6e40cfadaa8bf71d9e5165153755",
+          "declared_sha256": "0e90d6fdde7f992d4b976dc5a4e8636571bf5c7dc4d9c6159a23e17377c86d9c",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -4902,7 +4902,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-AF-04-active-success.xml",
-          "declared_sha256": "9c731eafc5e24e40a1cf28c143f381bd38f77cd1b970a0ef73eea79b0f32f21f",
+          "declared_sha256": "dd97758c1aab9e9195888618ba2c9c395361e1fa17e95092f4b5a13a930bd20f",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -4915,7 +4915,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-AF-04-active-error.xml",
-          "declared_sha256": "9102886e7bb035df8d69626f1d03cd7e8a519302de7375bd0817d141f0e6bfa7",
+          "declared_sha256": "05567e094396dd0ef7a30cc6556a7ca201b508ed3e2314c567faa86ceffe0c69",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -4951,7 +4951,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-AF-05-active-success.xml",
-          "declared_sha256": "23534407e17913aab31ab89c6623f9b4ebf8a7bbc695f6b57953a63b896b0b6e",
+          "declared_sha256": "6569deec2daa0a6a4ee146d995386176787544ddac9c12158ea5094f71432217",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -4964,7 +4964,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-AF-05-active-error.xml",
-          "declared_sha256": "fb77b8ebcf5f4e7a2778022351787eadffd73970d0ac14ba793c349d9242bfce",
+          "declared_sha256": "8b304e75a4b4daabce878f8b81a8c4ab184e0fda261ac417a97262d16f0f5f4b",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -5000,7 +5000,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-AF-06-active-success.xml",
-          "declared_sha256": "ec37fa403e4c8d9532e989595a5dbd76c0a7ea53e2daea93926acb5630b6fbf9",
+          "declared_sha256": "c4fa11e387b4e8be23b102742e39c9b19aa2909e848775b1eb0fb61bc3f6975d",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -5013,7 +5013,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-AF-06-active-error.xml",
-          "declared_sha256": "be5aaf8c8fb73ea6cdde377d3d33a2a8ea0b5feb3b8f769bd4c10b264778218c",
+          "declared_sha256": "d0935bb55fd342ca3d58c6cfa279694ab9431814b477d36bc7eadb0ec9b6a105",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -5049,7 +5049,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-AF-07-active-success.xml",
-          "declared_sha256": "9c731eafc5e24e40a1cf28c143f381bd38f77cd1b970a0ef73eea79b0f32f21f",
+          "declared_sha256": "dd97758c1aab9e9195888618ba2c9c395361e1fa17e95092f4b5a13a930bd20f",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -5062,7 +5062,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-AF-07-active-error.xml",
-          "declared_sha256": "2c13fcd254a29ce0fe53ea682af1ea60c57f4152645ca93bd87a6440f0db70a2",
+          "declared_sha256": "00557c5f947ba642ccd049bab6ac8e5c322c7e0bf9e8b85eb7a0b15f13925d66",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -5098,7 +5098,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-AF-08-active-success.xml",
-          "declared_sha256": "23534407e17913aab31ab89c6623f9b4ebf8a7bbc695f6b57953a63b896b0b6e",
+          "declared_sha256": "6569deec2daa0a6a4ee146d995386176787544ddac9c12158ea5094f71432217",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -5111,7 +5111,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-AF-08-active-error.xml",
-          "declared_sha256": "0dab956bbf7b0c8cf088b256659e39f06f9f1ee7333d63931471699ee758513c",
+          "declared_sha256": "d221ec94648c89a949f63d8b0de771b9bab65d0cc667dbddd084132de6d25102",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -5151,7 +5151,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-AF-09-active-success.xml",
-          "declared_sha256": "23534407e17913aab31ab89c6623f9b4ebf8a7bbc695f6b57953a63b896b0b6e",
+          "declared_sha256": "6569deec2daa0a6a4ee146d995386176787544ddac9c12158ea5094f71432217",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -5164,7 +5164,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-AF-09-active-error.xml",
-          "declared_sha256": "1cfa98ffa8793ef06c9dd86302eb5b47dac95ec59ea43b5f4306b3773f5e616b",
+          "declared_sha256": "6d72da39308d61e0f34cc2c26a20f6a59620c75dfff75c5aa25d2aba4643b245",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -5200,7 +5200,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-AF-10-active-success.xml",
-          "declared_sha256": "23534407e17913aab31ab89c6623f9b4ebf8a7bbc695f6b57953a63b896b0b6e",
+          "declared_sha256": "6569deec2daa0a6a4ee146d995386176787544ddac9c12158ea5094f71432217",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -5213,7 +5213,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-AF-10-active-error.xml",
-          "declared_sha256": "0596fb8daecd8f0a072e3a33fd57289ec6f3d9c8792ce005d3fdc6f370e6282b",
+          "declared_sha256": "b4f371a1c55028e612e943621dbeec82d20c5f54efe23c59430651168dfebb85",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -6961,7 +6961,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-DEC-01-active-precision-error.xml",
-          "declared_sha256": "d353019194c48cb46ff333344f3614a65537f6d9083c301fd44dd5b85290f372",
+          "declared_sha256": "27f46bc9fd2e23576ba48b6ea8cf38b48c8b65418174768f8a6aef4e60244c16",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -7010,7 +7010,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-DEC-02-active-precision-error.xml",
-          "declared_sha256": "f0b36fa48ef962f251607172d5eb6e9db7f55eb623bfd1fcab82a40b342299da",
+          "declared_sha256": "392fa052522f1a71095c2d0091c02ae70aeadaa4c77cb01a338c2024d3ceeea9",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -7059,7 +7059,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-DEC-05-active-precision-error.xml",
-          "declared_sha256": "bb89b140649e0d2a77fb66a4ea1d1faa7a5f9bee3b286b13c73bded4d1474ae1",
+          "declared_sha256": "d84cc149c25b5625f0d1a648131704de5cd88efe28ccc2489e45e13fe8301172",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -7108,7 +7108,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-DEC-06-active-precision-error.xml",
-          "declared_sha256": "8ab20bb30d33695954bedc9386cebcd7b401ba388f88abddd9270cb25068172e",
+          "declared_sha256": "e0401e0402a4562566c64ae5c855dd5169338978a99ed310f717c65d296c41e1",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -7157,7 +7157,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-DEC-09-precision-error.xml",
-          "declared_sha256": "ae854c7728ddd5a3ea52bc9e2e3629ebf861d5e0d11dffb1b9b390805315897a",
+          "declared_sha256": "ef1ecf5b63c8597ad59999be15b9839f7d7f811159b72c987ad72a3a508970fb",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -7206,7 +7206,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-DEC-10-active-precision-error.xml",
-          "declared_sha256": "8139484cfcd38875d489b4901699b37a9fb0659a62950abc7b3ab80d0600e6dc",
+          "declared_sha256": "b868853fda29eba56a48ceeab5bb911bf6894d973523ef40df864c4dac98ee9e",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -7255,7 +7255,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-DEC-11-active-precision-error.xml",
-          "declared_sha256": "21e8d5ee323b86bf9b23db9f15baa4b2403c1ff035fe3b6c112dd9ce5a9def7b",
+          "declared_sha256": "42a5cdc9732324f29f9369a7a161d99b5c779b56353a4358b387a1183702f1bc",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -7304,7 +7304,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-DEC-12-precision-error.xml",
-          "declared_sha256": "a8b58fe4274c95cc16e012e426eaaf898be0d58787689690259fb01765046bd5",
+          "declared_sha256": "ce3228bbc062325ee1bc5b3ffd6caec3a70f2fcd681d5e860a0325191d651b54",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -7353,7 +7353,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-DEC-13-precision-error.xml",
-          "declared_sha256": "31ed59aba5dd8c049817da92c0cbbc486246b002fdd6055fcf6404d38d2dc4b6",
+          "declared_sha256": "fdb48ced44c8c8fe431a248f9da0eeccbab1795e1fde77f808a0bbe7a7e6e398",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -7402,7 +7402,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-DEC-14-precision-error.xml",
-          "declared_sha256": "8fc88df1e1cddfab830019cf1fe6bb72bf6ec96b078f09b42330ace016f7eb09",
+          "declared_sha256": "e5bfb600993194f763ffe1341d00868eb5375b9ef4d6f4042942d3a641fe9bd8",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -7451,7 +7451,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-DEC-15-active-precision-error.xml",
-          "declared_sha256": "edd1a9c098cb2a8c7f044b2dc263326a64a97fc2a54f5a55c427af5110353d60",
+          "declared_sha256": "9f19fb1a6808699f1411c379a6db50332472cf8f5c3f2ed15a411d49f52be588",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -7500,7 +7500,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-DEC-16-active-precision-error.xml",
-          "declared_sha256": "58e521b26fdb2d8ddd2a2c09851696dcd93a22a187c15e3fa591070175290f50",
+          "declared_sha256": "204ac070b2b56e9b7bdfdfff49d33244d32d5298239b1e0134546e9977d61a55",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -7549,7 +7549,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-DEC-17-active-precision-error.xml",
-          "declared_sha256": "60f48ca64fb7b060a8744f05288984d0382ee46436e2b6fc22608f4860c9bd76",
+          "declared_sha256": "60a91d128dd99ee74b8773d66671f5681e7e8303609ed711118e6bd68f748304",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -7598,7 +7598,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-DEC-18-precision-error.xml",
-          "declared_sha256": "5b734caf5113095975da281b2a624b47213d96dbaa424a46853742e16f5ebf3e",
+          "declared_sha256": "0f8313080dfd13442dd6244cead155f240f088ef15a41f69ded77dc8dd1abdbf",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -7647,7 +7647,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-DEC-19-precision-error.xml",
-          "declared_sha256": "6783ae36ed448e3f91e3839d99b833c412dd64168584cf968a71d414535fbc05",
+          "declared_sha256": "1de7853a40c72bf2cbd312dd1ef3f8ee474d8897f106eaf257afa2ac0e1991f0",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -7696,7 +7696,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-DEC-20-precision-error.xml",
-          "declared_sha256": "d363457889f6ec851684794f90f82913b07a37b11e5bde32abd59d1101984fa0",
+          "declared_sha256": "68666074307ca36a632913746ae4b3fe81f42097fcf693a47c638075474cbf22",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -7745,7 +7745,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-DEC-23-precision-error.xml",
-          "declared_sha256": "6e18ee428cffe9af9540b18e8f50e3afdf13db022926ae2b2efa705eecd2c41c",
+          "declared_sha256": "89d1637bcbd22fad5a082e86adb323f9652843c401aa90050989f3d5b717a2aa",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -7794,7 +7794,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-DEC-24-active-precision-error.xml",
-          "declared_sha256": "c9af0cee045759b520bb6edad7e729ff4e494361783c44cb36c7f40c0a7d45c5",
+          "declared_sha256": "d85897937edacf8e5b4ddf63d1b2dc3fd8eef184a3012d682a125198549b7a41",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -7843,7 +7843,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-DEC-25-active-precision-error.xml",
-          "declared_sha256": "c2f5545e1fd6341e6fabb4d9786aef65556e3d3ac890be053f1b7a0a4a163e6c",
+          "declared_sha256": "731932c12a7b45cdca80f0ebebe08987c84fe47909c932770a9d3082d3eeb80c",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -7892,7 +7892,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-DEC-27-active-precision-error.xml",
-          "declared_sha256": "beda6dca01ad93d27ebf27d2d4298cd732f1dfe536f639a30c16fb11112911cb",
+          "declared_sha256": "cdbfb909fcda7a3d013a970c700229c18799c98b422f60851465c044972145bc",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -7941,7 +7941,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-DEC-28-active-precision-error.xml",
-          "declared_sha256": "54387cdd849f6d1e99bb720ea47aa5d18d59be38c3b222a4c384221e4967060d",
+          "declared_sha256": "0278802aabf6eb8f49d3bf7524ec3131c42b3d826226f3ddccbd1f1760c433b5",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -9668,7 +9668,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-O-01-active-error.xml",
-          "declared_sha256": "ee8eab1a3a0435cc4957c424e9a2f496da1dfec1f67dbb5d336e8f7c127061eb",
+          "declared_sha256": "d6afbd85b44792592b024eaff1195773d0f5eac8af893968806e73b35e9359ff",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",

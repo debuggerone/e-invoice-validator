@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 root = Path(__file__).resolve().parents[1]
 output = root / 'var/ci/performance/large-input'
 output.mkdir(parents=True, exist_ok=True)
-seed = root / 'tests/Conformance/generated/xrechnung-ubl-invoice/baseline.xml'
+seed = root / 'tests/Conformance/generated/xrechnung-ubl-invoice/positive-complete.xml'
 invoice = ET.parse(seed).getroot()
 cbc = '{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}'
 cac = '{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}'
@@ -33,4 +33,4 @@ content = ET.tostring(invoice, encoding='utf-8', xml_declaration=True)
 path = output / 'invoice-200-lines.xml'
 path.write_bytes(content)
 (output / 'workload.json').write_text(json.dumps([str(path)], indent=2) + '\n', encoding='utf-8')
-(output / 'provenance.json').write_text(json.dumps({'origin': 'project-authored baseline', 'lines': 200, 'sha256': hashlib.sha256(content).hexdigest(), 'bytes': len(content)}, indent=2) + '\n', encoding='utf-8')
+(output / 'provenance.json').write_text(json.dumps({'origin': str(seed.relative_to(root)), 'seedSha256': hashlib.sha256(seed.read_bytes()).hexdigest(), 'lines': 200, 'sha256': hashlib.sha256(content).hexdigest(), 'bytes': len(content)}, indent=2) + '\n', encoding='utf-8')

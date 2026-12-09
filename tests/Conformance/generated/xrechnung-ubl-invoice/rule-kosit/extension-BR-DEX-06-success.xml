@@ -136,10 +136,10 @@
       <ns2:SellersItemIdentification>
         <ns1:ID>12345</ns1:ID>
       </ns2:SellersItemIdentification>
-      <ns2:OriginCountry>
+      <ns2:StandardItemIdentification><ns1:ID schemeID="0088">5790000435968</ns1:ID></ns2:StandardItemIdentification><ns2:OriginCountry>
         <ns1:IdentificationCode>DK</ns1:IdentificationCode>
       </ns2:OriginCountry>
-      <ns2:StandardItemIdentification><ns1:ID schemeID="0088">5790000435968</ns1:ID></ns2:StandardItemIdentification><ns2:ClassifiedTaxCategory>
+      <ns2:ClassifiedTaxCategory>
         <ns1:ID>S</ns1:ID>
         <ns1:Percent>25</ns1:Percent>
         <ns2:TaxScheme>

@@ -27,7 +27,7 @@ def prepare(doc,rid,kind):
  supplier=doc.find(cac('AccountingSupplierParty')+'/'+cac('Party'));customer=doc.find(cac('AccountingCustomerParty')+'/'+cac('Party'));payment=doc.find(cac('PaymentMeans'));line=doc.find(cac('InvoiceLine' if kind=='invoice' else 'CreditNoteLine'))
  contact=None
  if rid in ('DE-R-002','DE-R-005','DE-R-006','DE-R-007','DE-R-027','DE-R-028'):
-  contact=ubl.add(supplier,C,'Contact');ubl.add(contact,B,'Name','Example contact');ubl.add(contact,B,'Telephone','+49 30 1234567');ubl.add(contact,B,'ElectronicMail','contact@example.invalid')
+  contact=supplier.find(cac('Contact'))
  if rid=='PEPPOL-EN16931-R002':
   # The source allows two notes for DE-to-DE transactions; activate the other branch.
   for party in (supplier,customer):

@@ -46,6 +46,8 @@ for profile,syntax,version,seed_name in profiles:
     else:parent.remove(target)
    data=ET.tostring(doc,encoding='utf-8',xml_declaration=True);filename=rid+'-'+outcome+'.xml';(dest/filename).write_bytes(data)
    cases.append({'path':filename,'sha256':sha(data),'expectedRule':rid,'expectedRuleOutcome':outcome,'expectedSeverity':(overrides.get(rid, 'warning' if flag=='warning' else 'error').replace('fatal','error')) if outcome=='error' else None,'sourcePath':sp,'sourceSha256':source_hash,'sourceContextSha256':sha(context.encode()),'sourcePredicateSha256':sha(test.encode()),'seed':seed_name,'seedSha256':sha(seed_bytes),'verified':False,'qualification':'Candidate generated from the recorded seed; independently constructed expectation based on a unique context and direct predicate. Seed validity, profile selector, rule firing and schema stop behaviour await CI. Seed provenance and license still apply.'})
+   if outcome=='error' and rid in ({'BR-26'} if syntax=='cii' else {'BR-15','BR-46','BR-49'}):
+    cases[-1]['expectedStage']='xsd'
   gaps.append({'id':rid,'status':'pair_materialized_unverified','sourceSha256':source_hash,'contextSha256':sha(context.encode())})
  (dest/'manifest.json').write_text(json.dumps({'profile':profile,'cases':cases},indent=2)+'\n')
  (Path('docs/validation/inventories')/(profile+'-direct-presence-gaps.json')).write_text(json.dumps({'profile':profile,'rules':gaps},indent=2)+'\n')

@@ -121,10 +121,6 @@
     <ns1:InvoicedQuantity unitCode="KWH">1</ns1:InvoicedQuantity>
     <ns1:LineExtensionAmount currencyID="DKK">625743.54</ns1:LineExtensionAmount>
     <ns1:AccountingCost>n/a</ns1:AccountingCost>
-    <ns2:InvoicePeriod>
-      <ns1:StartDate>2018-09-01</ns1:StartDate>
-      <ns1:EndDate>2018-09-30</ns1:EndDate>
-    </ns2:InvoicePeriod>
     <ns2:Item>
       <ns1:Description>text</ns1:Description>
       <ns1:Name>text</ns1:Name>

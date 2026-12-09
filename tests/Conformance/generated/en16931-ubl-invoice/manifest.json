@@ -50,7 +50,7 @@
     },
     {
       "path": "missing-buyer-reference.xml",
-      "expectedValid": false,
+      "expectedValid": true,
       "expectedRule": null,
       "verified": false,
       "xmlSha256": "7ece747d2c5b78ffb42a0bbc3266d93584ebc51bc45c25824821544168b22399"

@@ -108,7 +108,6 @@
       <ns1:TaxAmount currencyID="DKK">156435.89</ns1:TaxAmount>
       <ns2:TaxCategory>
         <ns1:ID>S</ns1:ID>
-        <ns1:Percent>25</ns1:Percent>
         <ns2:TaxScheme>
           <ns1:ID>VAT</ns1:ID>
         </ns2:TaxScheme>

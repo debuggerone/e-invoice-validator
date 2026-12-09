@@ -357,7 +357,7 @@
       "sha256": "7e77737c915c2de6d7fa96b1407735fe32d3bc4076cd65ae97df29837ca3822c",
       "expectedRule": "BR-CL-21",
       "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
+      "expectedSeverity": "warning",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
       "verified": false,
       "expectedStage": "rule-or-schema"
@@ -397,7 +397,7 @@
       "sha256": "a71f5f35b1786522e127147af700c38cb20f5da3c07bee8e4fd45a0e88f580b5",
       "expectedRule": "BR-CL-23",
       "expectedRuleOutcome": "error",
-      "expectedSeverity": "error",
+      "expectedSeverity": "warning",
       "sourceRuleSha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
       "verified": false,
       "expectedStage": "rule-or-schema"

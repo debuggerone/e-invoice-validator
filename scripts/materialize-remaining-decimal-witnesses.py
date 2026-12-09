@@ -49,13 +49,13 @@ def construct(seed,syntax,number,outcome):
             group = ET.Element(CAC+'AllowanceCharge'); ET.SubElement(group,CBC+'ChargeIndicator').text='true' if charge else 'false'; ET.SubElement(group,CBC+'AllowanceChargeReason').text='Example line adjustment'
             amount = ET.SubElement(group,CBC+'Amount',{'currencyID':'EUR'}); amount.text='0.00'; basis = ET.SubElement(group,CBC+'BaseAmount',{'currencyID':'EUR'}); basis.text='100.00'
             line.insert(list(line).index(line.find(CAC+'Item')),group); node = basis if number in ('25','28') else amount
-    if outcome == 'error': node.text = node.text + '0'
+    if outcome == 'error': node.text = node.text + ('1' if syntax == 'cii' else '0')
     return doc
 
 
 def main():
     for profile in tuple(x for x in b.PROFILES if x != 'zugferd-basic-wl')+('zugferd-extended',):
-        syntax = 'ubl' if '-ubl-' in profile else 'cii'; folder = b.ROOT/profile/'rule-complex'; seed_file=folder/('BR-FXEXT-S-09b-success.xml' if profile=='zugferd-extended' else 'BR-S-09-success.xml'); seed=ET.parse(seed_file).getroot()
+        syntax = 'ubl' if '-ubl-' in profile else 'cii'; folder = b.ROOT/profile/'rule-complex'; seed_file=folder/('BR-FXEXT-S-09b-success.xml' if profile=='zugferd-extended' else 'BR-S-09-success.xml'); seed=b.select_profile(ET.parse(seed_file).getroot(),profile)
         source_file=next(b.INV.glob(profile+'-source-runtime-*.json')); source=json.loads(source_file.read_text()); rows=source.get('rule_ids',source.get('cen_rule_ids',[]))+source.get('xrechnung_rule_ids',[]); by_id={x['id']:x for x in rows}
         overrides={x['rule_id']:x['level'] for x in source.get('scenario',{}).get('report_level_overrides',[])}; manifest_path=folder/'manifest.json'; manifest=json.loads(manifest_path.read_text()); cases=[]
         for number in ('01','02','05','06','10','11','15','16','17','24','25','27','28'):
@@ -66,7 +66,7 @@ def main():
                 xml=ET.tostring(construct(seed,syntax,number,outcome),encoding='utf-8',xml_declaration=True); name=rule+'-active-precision-'+outcome+'.xml'; (folder/name).write_bytes(xml)
                 cases.append({'path':name,'sha256':hashlib.sha256(xml).hexdigest(),'expectedRule':rule,'expectedRuleOutcome':outcome,'expectedSeverity':severity if outcome=='error' else None,
                     'sourceInventory':str(source_file),'sourceRuntimeSha256':source.get('runtime_asset',source.get('cen_bundled_runtime',{})).get('sha256'),'seed':str(seed_file),'verified':False,
-                    'qualification':'Relevant amount is present; negative appends a third fractional digit without changing its numeric value. Assertion, schema and other diagnostics are unverified.'})
+                    'qualification':'Relevant amount is present; negative appends a third fractional digit; CII changes the numeric value to violate rounding. Assertion, schema and other diagnostics are unverified.'})
         paths={x['path'] for x in cases}; manifest['cases']=[x for x in manifest['cases'] if x['path'] not in paths]+cases; manifest_path.write_text(json.dumps(manifest,indent=2)+'\n')
 
 if __name__ == '__main__': main()

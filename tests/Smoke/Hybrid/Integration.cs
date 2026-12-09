@@ -20,7 +20,18 @@ internal static class Integration
         var qpdfWork = Path.Combine(privateRoot, "qpdf");
         var veraWork = Path.Combine(privateRoot, "verapdf");
         var embedding = new QpdfHybridWriter(qpdf, qpdfWork);
-        var output = embedding.Embed(template, invoice, profile, limits);
+        byte[] output;
+        try { output = embedding.Embed(template, invoice, profile, limits); }
+        catch (QpdfExecutionException ex) when (generateTemplate && Environment.GetEnvironmentVariable("EINVOICE_SYNTHETIC_HYBRID_DIAGNOSTICS") == "1")
+        {
+            // Explicit opt-in is restricted to the generated CI fixture; do not
+            // print qpdf output for operator-supplied invoices or templates.
+            var diagnostic = System.Text.Encoding.UTF8.GetString(ex.Diagnostic);
+            diagnostic = diagnostic.Replace(privateRoot, "[private-work-directory]", StringComparison.Ordinal);
+            diagnostic = new string(diagnostic.Take(2048).Select(c => char.IsControl(c) && c is not ('\r' or '\n' or '\t') ? '?' : c).ToArray());
+            Console.Error.WriteLine($"Synthetic qpdf integration failure (exit {ex.ExitCode}): {diagnostic}");
+            throw;
+        }
         var level = (Environment.GetEnvironmentVariable("EINVOICE_HYBRID_PDFA_LEVEL") ?? "3b") switch
         { "3a" => PdfA3Level.A, "3b" => PdfA3Level.B, "3u" => PdfA3Level.U, _ => throw new ArgumentException("Unsupported PDF/A level.") };
         var jurisdiction = (Environment.GetEnvironmentVariable("EINVOICE_HYBRID_JURISDICTION") ?? "factur-x") switch

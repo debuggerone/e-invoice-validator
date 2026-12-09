@@ -9,7 +9,7 @@ GEN=Path('tests/Conformance/generated')
 CBC='{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}'
 RSM='{urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100}'
 RAM='{urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100}'
-SHARED=('business-field-static-candidates.json','scenario-business-static-candidates.json','ubl-cr-static-candidates.json','ubl-sr-static-candidates.json','ubl-sr-context-static-candidates.json','peppol-national-static-candidates.json','cii-structural-static-candidates.json','cii-cardinality-static-candidates.json','cii-datatype-context-static-candidates.json','datatype-static-candidates.json','datatype-xsd-first-static-candidates.json')
+SHARED=('business-field-static-candidates.json','scenario-business-static-candidates.json','ubl-cr-static-candidates.json','ubl-sr-static-candidates.json','ubl-sr-context-static-candidates.json','ubl-sr-single-name-variants.json','peppol-national-static-candidates.json','peppol-replay-repairs.json','cii-structural-static-candidates.json','cii-cardinality-static-candidates.json','cii-datatype-context-static-candidates.json','datatype-static-candidates.json','datatype-xsd-first-static-candidates.json')
 
 @lru_cache(maxsize=None)
 def json_file(path):return json.loads(Path(path).read_text())

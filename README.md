@@ -23,11 +23,31 @@ rules=var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31
 python3 scripts/prepare-xrechnung-package.py "$rules"
 
 samples=tests/Conformance/generated/xrechnung-ubl-invoice
-dotnet run --project src/EInvoice.Cli -- validate "$rules" 2026-08-31 "$samples/baseline.xml"
-dotnet run --project src/EInvoice.Cli -- validate "$rules" 2026-08-31 "$samples/invalid-currency.xml"
+dotnet run --project src/EInvoice.Cli -- validate "$rules" 2026-08-31 "$samples/positive-complete.xml"
+dotnet run --project src/EInvoice.Cli -- validate "$rules" 2026-08-31 "$samples/invalid-currency-with-contact.xml"
 ```
 
-The second command is an intentional failure. Look for `BR-CL-04` in the JSON `Issues` array. The CLI exits with `0` for a valid invoice and `2` for a rejected invoice or an execution error. Use `Complete` to distinguish a completed business-rule evaluation from an early stop, such as a schema error. [Example invoice](tests/Conformance/generated/xrechnung-ubl-invoice/invalid-currency.xml) · [Rule package setup](docs/rule-package-updates.md)
+The second command is an intentional failure. Look for `BR-CL-04` in the JSON `Issues` array. The CLI exits with `0` for a valid invoice and `2` for a rejected invoice or an execution error. Use `Complete` to distinguish a completed business-rule evaluation from an early stop, such as a schema error. [Example invoice](tests/Conformance/generated/xrechnung-ubl-invoice/invalid-currency-with-contact.xml) · [Rule package setup](docs/rule-package-updates.md)
+
+## Install packages
+
+The packages target .NET 10. Install the standalone validation engine when you want to supply your own trusted schemas and rule stylesheets:
+
+```bash
+dotnet add package EInvoice.Validation
+```
+
+For the higher-level invoice SDK used in the example below, install `EInvoice.SDK` instead. Packages are available from the configured NuGet source once published; signed release assets are also provided through [GitHub Releases](https://github.com/debuggerone/e-invoice-validator/releases).
+
+| Package | Purpose |
+| --- | --- |
+| `EInvoice.Validation` | Standalone XML Schema and Schematron validation engine; depends on SaxonCS-HE. |
+| `EInvoice.SDK` | Invoice SDK, profile selection, models and conversion; depends on the validation and Peppol packages. |
+| `Peppol.Core` | Shared Peppol types. |
+| `Peppol.Discovery` | Peppol service and participant discovery. |
+| `Peppol.Client` | Peppol client and transport integration. |
+
+Install and configure trusted rule assets separately; a NuGet package alone does not supply every profile's rules. See [rule package setup](docs/rule-package-updates.md) and [third-party licensing](docs/licensing.md).
 
 ## Use it in C#
 

@@ -10,6 +10,7 @@ internal static class ZugferdCases
  {
   var registry=PortableRulePackage.Load(packageRoot);
   var validator=new Validator(SaxonSchematron.ForVerifiedBatch());
+  var fixtures = new FixtureValidationCache(registry, "2.5.2", validator);
   var schemaFirst = new SchemaFirstRuleProbe(packageRoot);
   int tested=0,failed=0;
   var officialAvailable=fixturesRoot!="-";
@@ -67,7 +68,7 @@ internal static class ZugferdCases
     var hash=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)).ToLowerInvariant();
     if(item.GetProperty("xmlSha256").GetString()!=hash) throw new InvalidDataException("Candidate fixture hash mismatch: "+folder+"/"+file);
     var detected=ProfileDetection.Detect(bytes);
-    var actual=registry.Validate(bytes,"2.5.2",validator);
+    var actual=fixtures.Validate(bytes, hash);
     var infrastructureFailed=actual.Issues.Any(i=>i.Stage is "profile" or "configuration" or "xml" or "validation" || i.Stage=="schematron" && i.Rule is null && i.Severity=="error");
     var matched=!infrastructureFailed && detected.Identity?.Syntax==InvoiceSyntax.CrossIndustryInvoice && detected.Identity.SpecificationId==profileIds[folder] && actual.IsValid==expected && (expectedRule is null || actual.Complete && actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule && (expectedSeverity is null || i.Severity==expectedSeverity)));
     if(!matched) candidateFailures++;
@@ -94,7 +95,7 @@ internal static class ZugferdCases
      var expectedSeverity=item.TryGetProperty("expectedSeverity",out var sev) && sev.ValueKind==JsonValueKind.String ? sev.GetString() : null;
      if(outcome=="error" && string.IsNullOrWhiteSpace(expectedSeverity)) throw new InvalidDataException("Missing presence severity");
      var detected=ProfileDetection.Detect(bytes);
-     var actual=registry.Validate(bytes,"2.5.2",validator);
+     var actual=fixtures.Validate(bytes, hash);
      var correctProfile=detected.Identity?.Syntax==InvoiceSyntax.CrossIndustryInvoice && detected.Identity.SpecificationId==profileIds[folder];
      var executionFailed=!actual.Complete || actual.Issues.Any(i=>i.Stage is "profile" or "configuration" or "xml" or "validation" || i.Stage=="schematron" && i.Rule is null && i.Severity=="error");
      var found=actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule);

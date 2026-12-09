@@ -10,63 +10,63 @@
       "expectedValid": true,
       "expectedRule": null,
       "verified": false,
-      "xmlSha256": "967f4700305ca916c8c40d114e8b193a540f3a472846ac42de101281aa23bbfa"
+      "xmlSha256": "1ed0123d6c6266d862a12ed5464fd6654cbcb4744c6d57ce0c2273c394934c79"
     },
     {
       "path": "missing-invoice-id.xml",
       "expectedValid": false,
       "expectedRule": null,
       "verified": false,
-      "xmlSha256": "47d54f66ec6840f1c5a108aa55df49ea1f2ec36fe7b76999583a0abcac0c8fbd"
+      "xmlSha256": "bc83ced25512a0cbaf7954fb48fb3be2fa2203025f4fb51daebdb383e83e2fda"
     },
     {
       "path": "invalid-type-code.xml",
       "expectedValid": false,
       "expectedRule": null,
       "verified": false,
-      "xmlSha256": "1cd700a73f1d29d254b8fb09a391036d6224ae9fa55b619731223534dfadb4dc"
+      "xmlSha256": "c52e37007da449830bc0a5cd6c846ec296a01f1843a2176cda405d34b0ccdcde"
     },
     {
       "path": "invalid-currency.xml",
       "expectedValid": false,
       "expectedRule": null,
       "verified": false,
-      "xmlSha256": "a79ceafbed995af8621b032f2d4ca08f77ec521903acae8746184079af33bcb5"
+      "xmlSha256": "2b1a83bf044a10b9c94fad93ed6ed9dd75ed8f10d0e819fe477c71dfa59d94aa"
     },
     {
       "path": "missing-seller-name.xml",
       "expectedValid": false,
       "expectedRule": null,
       "verified": false,
-      "xmlSha256": "755930b5db392771e5eb7860f0090afc536d594118d685e88325ea82ec12021c"
+      "xmlSha256": "2a718cb3a714538a493fc485bef43d3331689a0a7bf68c8254158f677e794652"
     },
     {
       "path": "invalid-country.xml",
       "expectedValid": false,
       "expectedRule": null,
       "verified": false,
-      "xmlSha256": "f28dec32c4f311991c8f70d35eb9589e05a3146f854200ef76810f46d8585e57"
+      "xmlSha256": "e4ea6189e1e67ed98ca64a80c2560a068ef71c50f0d86cc07444df34cc0854e9"
     },
     {
       "path": "missing-grand-total.xml",
       "expectedValid": false,
       "expectedRule": null,
       "verified": false,
-      "xmlSha256": "0ac414cfbcf5e0c0f0400814abc145ef01e2749883a688a011a436f12f86aa66"
+      "xmlSha256": "d86db199b7a8e51b057caef2f44645af3ccbf6f7ec1b2801975ffd26442ce892"
     },
     {
       "path": "invalid-date.xml",
       "expectedValid": false,
       "expectedRule": null,
       "verified": false,
-      "xmlSha256": "97f3ac4793a7f80dd0791e03ad9369f0d0d8e7acee3fa21615c49b4dca83bb95"
+      "xmlSha256": "7f3d2d9b531ae00a259457f40010efaaaf4fe0e4ba7d411670f63968ace03e1d"
     },
     {
       "path": "missing-due-payable.xml",
       "expectedValid": false,
       "expectedRule": null,
       "verified": false,
-      "xmlSha256": "a269644707f1448a8cec474d77da28770aea408705d8c859c524c55fbb118045"
+      "xmlSha256": "c51ed00e59b2af0af144a1a0c0710d771db3526f362a820662fbdb728784299a"
     }
   ]
 }

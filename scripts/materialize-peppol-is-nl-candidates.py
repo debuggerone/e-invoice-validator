@@ -22,8 +22,11 @@ for group in report['profiles']:
    payment.find(cbc('PaymentMeansCode')).text='9' if rid.endswith('006') else '42';payment.find(cac('PayeeFinancialAccount')+'/'+cbc('ID')).text='123456789012'
   if rid in ('IS-R-008','IS-R-009','IS-R-010'):
    doc=ET.Element(cac('AdditionalDocumentReference'));ubl.add(doc,B,'ID','2026-02-20');ubl.add(doc,B,'DocumentDescription','EINDAGI');ubl.insert_before(pos,doc,cac('AccountingSupplierParty'));due=pos.find(cbc('DueDate'))
-   if due is None:due=ET.Element(cbc('DueDate'));ubl.insert_before(pos,due,cbc('InvoiceTypeCode') if kind=='invoice' else cbc('CreditNoteTypeCode'))
-   due.text='2026-02-10'
+   if kind=='invoice':
+    if due is None:due=ET.Element(cbc('DueDate'));ubl.insert_before(pos,due,cbc('InvoiceTypeCode'))
+    due.text='2026-02-10'
+   elif rid in ('IS-R-009','IS-R-010'):
+    pos.remove(doc)
   if rid=='NL-R-001':
    ref=ET.Element(cac('BillingReference'));ubl.add(ubl.add(ref,C,'InvoiceDocumentReference'),B,'ID','ORIGINAL');ubl.insert_before(pos,ref,cac('AccountingSupplierParty'))
   if rid=='NL-R-006':
@@ -38,15 +41,23 @@ for group in report['profiles']:
   elif rid in ('IS-R-005','NL-R-004'):address=buyer.find(cac('PostalAddress'));address.remove(address.find(cbc('StreetName')))
   elif rid in ('IS-R-006','IS-R-007'):payment.find(cac('PayeeFinancialAccount')+'/'+cbc('ID')).text='123'
   elif rid=='IS-R-008':neg.find(cac('AdditionalDocumentReference')+'/'+cbc('ID')).text='not-a-date'
-  elif rid=='IS-R-009':neg.remove(neg.find(cbc('DueDate')))
-  elif rid=='IS-R-010':neg.find(cbc('DueDate')).text='2026-03-01'
+  elif rid=='IS-R-009':
+   if kind=='invoice':neg.remove(neg.find(cbc('DueDate')))
+   else:ubl.insert_before(neg,copy.deepcopy(doc),cac('AccountingSupplierParty'))
+  elif rid=='IS-R-010':
+   if kind=='invoice':neg.find(cbc('DueDate')).text='2026-03-01'
+   else:
+    ubl.insert_before(neg,copy.deepcopy(doc),cac('AccountingSupplierParty'));due=ET.Element(cbc('DueDate'));due.text='2026-03-01';ubl.insert_before(neg,due,cbc('CreditNoteTypeCode'))
   elif rid=='NL-R-001':neg.remove(neg.find(cac('BillingReference')))
   elif rid=='NL-R-006':address=neg.find(cac('TaxRepresentativeParty')+'/'+cac('PostalAddress'));address.remove(address.find(cbc('StreetName')))
-  elif rid=='NL-R-007':neg.remove(payment)
+  elif rid=='NL-R-007':
+   neg.remove(payment)
+   if kind=='creditnote':neg.find(cac('LegalMonetaryTotal')+'/'+cbc('PayableAmount')).text='-1.00'
   elif rid=='NL-R-008':payment.find(cbc('PaymentMeansCode')).text='99'
   elif rid=='NL-R-009':neg.remove(neg.find(cac('OrderReference')))
   context,assertion=rules[rid];refs=[]
   for doc in (pos,neg):
    content=ET.tostring(doc,encoding='utf-8',xml_declaration=True);digest=sha(content);target=xml_dir/(digest+'.xml');target.write_bytes(content);refs.append({'path':str(target),'sha256':digest})
   refs[1]['severity']='warning' if assertion.get('flag')=='warning' else 'error';row={'id':rid,'status':'pair_materialized_unverified','source_path':source['path'],'source_sha256':source['sha256'],'context_sha256':sha(context.get('context','').encode()),'predicate_sha256':sha(assertion.get('test','').encode()),'positive':refs[0],'negative':refs[1],'qualification':'Project-authored national context candidate; schema validity, selector activation and actual diagnostics await CI (#81).'};group['rules']=[r for r in group['rules'] if r['id']!=rid];group['rules'].append(row)
+  if kind=='creditnote' and rid=='IS-R-010':refs[1]['expected_stage']='rule-or-schema'
 path.write_text(json.dumps(report,indent=2)+'\n')

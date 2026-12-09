@@ -1,0 +1,1715 @@
+{
+  "source": "GitHub Actions run 48252345716, comparison-rust, comparison-mustang and kosit-reference-comparison artifacts",
+  "entries": [
+    {
+      "engine": "rust",
+      "fixtureSha256": "c765e1310b18f24006f791aa1d6e0fe669c89ae05bff00bc59764e27773dcb6b",
+      "source": "instances/extension/04.01a-INVOICE_ubl.xml",
+      "originalResult": {
+        "nativeValid": true,
+        "externalValid": true,
+        "nativeSchemaValid": true,
+        "externalSchemaValid": true,
+        "nativeDiagnostics": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "information",
+            "count": 1
+          }
+        ],
+        "externalDiagnostics": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "missing": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "extra": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "kositOriginal": {
+        "referenceValid": true,
+        "referenceXmlValid": true,
+        "referenceSchemaValid": true,
+        "reference": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "reason": "The external validator emits a different rule severity or omits a finding; the pinned KoSIT report agrees with the SDK."
+    },
+    {
+      "engine": "rust",
+      "fixtureSha256": "6ebb443120decb91b4f87aaa3d0162bf5106c4ea27d3115fc496fd850d74f701",
+      "source": "instances/extension/04.02a-INVOICE_ubl.xml",
+      "originalResult": {
+        "nativeValid": true,
+        "externalValid": true,
+        "nativeSchemaValid": true,
+        "externalSchemaValid": true,
+        "nativeDiagnostics": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "information",
+            "count": 1
+          }
+        ],
+        "externalDiagnostics": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "missing": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "extra": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "kositOriginal": {
+        "referenceValid": true,
+        "referenceXmlValid": true,
+        "referenceSchemaValid": true,
+        "reference": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "reason": "The external validator emits a different rule severity or omits a finding; the pinned KoSIT report agrees with the SDK."
+    },
+    {
+      "engine": "rust",
+      "fixtureSha256": "aacf408393bb330b11bf2220f8e4f5ac021694d7b5213023f9692c85de33e836",
+      "source": "instances/extension/04.03a-INVOICE_ubl.xml",
+      "originalResult": {
+        "nativeValid": true,
+        "externalValid": true,
+        "nativeSchemaValid": true,
+        "externalSchemaValid": true,
+        "nativeDiagnostics": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "information",
+            "count": 1
+          }
+        ],
+        "externalDiagnostics": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "missing": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "extra": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "kositOriginal": {
+        "referenceValid": true,
+        "referenceXmlValid": true,
+        "referenceSchemaValid": true,
+        "reference": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "reason": "The external validator emits a different rule severity or omits a finding; the pinned KoSIT report agrees with the SDK."
+    },
+    {
+      "engine": "rust",
+      "fixtureSha256": "96453a341ed1c7e5b0c1b1deeff7e0a0846fe63e7c990a5de055926d9c3660fd",
+      "source": "instances/extension/04.04a-INVOICE_ubl.xml",
+      "originalResult": {
+        "nativeValid": true,
+        "externalValid": true,
+        "nativeSchemaValid": true,
+        "externalSchemaValid": true,
+        "nativeDiagnostics": [
+          {
+            "rule": "BR-DE-TMP-32",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "UBL-CR-646",
+            "severity": "information",
+            "count": 1
+          }
+        ],
+        "externalDiagnostics": [
+          {
+            "rule": "BR-DE-TMP-32",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "UBL-CR-646",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "missing": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "extra": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "kositOriginal": {
+        "referenceValid": true,
+        "referenceXmlValid": true,
+        "referenceSchemaValid": true,
+        "reference": [
+          {
+            "rule": "BR-DE-TMP-32",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "UBL-CR-646",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "reason": "The external validator emits a different rule severity or omits a finding; the pinned KoSIT report agrees with the SDK."
+    },
+    {
+      "engine": "rust",
+      "fixtureSha256": "330cc532142e079abcef1690b6be32fa44408af5f9e81b20fd3ef74641658d34",
+      "source": "instances/extension/04.05a-INVOICE_uncefact.xml",
+      "originalResult": {
+        "nativeValid": true,
+        "externalValid": true,
+        "nativeSchemaValid": true,
+        "externalSchemaValid": true,
+        "nativeDiagnostics": [
+          {
+            "rule": "BR-CL-10",
+            "severity": "information",
+            "count": 3
+          },
+          {
+            "rule": "BR-CL-21",
+            "severity": "information",
+            "count": 1
+          }
+        ],
+        "externalDiagnostics": [
+          {
+            "rule": "BR-CL-10",
+            "severity": "error",
+            "count": 3
+          },
+          {
+            "rule": "BR-CL-21",
+            "severity": "error",
+            "count": 1
+          }
+        ],
+        "missing": [
+          {
+            "rule": "BR-CL-10",
+            "severity": "error",
+            "count": 3
+          },
+          {
+            "rule": "BR-CL-21",
+            "severity": "error",
+            "count": 1
+          }
+        ],
+        "extra": [
+          {
+            "rule": "BR-CL-10",
+            "severity": "information",
+            "count": 3
+          },
+          {
+            "rule": "BR-CL-21",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "kositOriginal": {
+        "referenceValid": true,
+        "referenceXmlValid": true,
+        "referenceSchemaValid": true,
+        "reference": [
+          {
+            "rule": "BR-CL-10",
+            "severity": "information",
+            "count": 3
+          },
+          {
+            "rule": "BR-CL-21",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "reason": "The external validator emits a different rule severity or omits a finding; the pinned KoSIT report agrees with the SDK."
+    },
+    {
+      "engine": "rust",
+      "fixtureSha256": "bd61ec6dcb33b29b7a3a450106bf399bd41bd211aebcd96637458d59acc59127",
+      "source": "instances/extension/05.01a-INVOICE_ubl.xml",
+      "originalResult": {
+        "nativeValid": true,
+        "externalValid": true,
+        "nativeSchemaValid": true,
+        "externalSchemaValid": true,
+        "nativeDiagnostics": [
+          {
+            "rule": "BR-CO-16",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "BR-DE-TMP-32",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "UBL-CR-470",
+            "severity": "information",
+            "count": 1
+          }
+        ],
+        "externalDiagnostics": [
+          {
+            "rule": "BR-CO-16",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "BR-DE-TMP-32",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "UBL-CR-470",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "missing": [
+          {
+            "rule": "BR-CO-16",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "UBL-CR-470",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "extra": [
+          {
+            "rule": "BR-CO-16",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "UBL-CR-470",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "kositOriginal": {
+        "referenceValid": true,
+        "referenceXmlValid": true,
+        "referenceSchemaValid": true,
+        "reference": [
+          {
+            "rule": "BR-CO-16",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "BR-DE-TMP-32",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "UBL-CR-470",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "reason": "The external validator emits a different rule severity or omits a finding; the pinned KoSIT report agrees with the SDK."
+    },
+    {
+      "engine": "rust",
+      "fixtureSha256": "246288283f98616d9a71db1bfbc2e232aa66f73abae5fa3d0d9c34aa76d479bd",
+      "source": "instances/standard/03.03a-INVOICE_uncefact.xml",
+      "originalResult": {
+        "nativeValid": true,
+        "externalValid": true,
+        "nativeSchemaValid": true,
+        "externalSchemaValid": true,
+        "nativeDiagnostics": [
+          {
+            "rule": "BR-DE-TMP-32",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-475",
+            "severity": "information",
+            "count": 1
+          }
+        ],
+        "externalDiagnostics": [
+          {
+            "rule": "BR-DE-TMP-32",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-475",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "missing": [
+          {
+            "rule": "CII-SR-475",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "extra": [
+          {
+            "rule": "CII-SR-475",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "kositOriginal": {
+        "referenceValid": true,
+        "referenceXmlValid": true,
+        "referenceSchemaValid": true,
+        "reference": [
+          {
+            "rule": "BR-DE-TMP-32",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-475",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "reason": "The external validator emits a different rule severity or omits a finding; the pinned KoSIT report agrees with the SDK."
+    },
+    {
+      "engine": "rust",
+      "fixtureSha256": "7ee089a96b40289184e1f3a668a7795acb5939a355ee38dbbfe660fee2824c29",
+      "source": "instances/standard/03.07a-INVOICE_uncefact.xml",
+      "originalResult": {
+        "nativeValid": true,
+        "externalValid": true,
+        "nativeSchemaValid": true,
+        "externalSchemaValid": true,
+        "nativeDiagnostics": [
+          {
+            "rule": "CII-SR-475",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-476",
+            "severity": "information",
+            "count": 1
+          }
+        ],
+        "externalDiagnostics": [
+          {
+            "rule": "CII-SR-475",
+            "severity": "warning",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-476",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "missing": [
+          {
+            "rule": "CII-SR-475",
+            "severity": "warning",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-476",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "extra": [
+          {
+            "rule": "CII-SR-475",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-476",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "kositOriginal": {
+        "referenceValid": true,
+        "referenceXmlValid": true,
+        "referenceSchemaValid": true,
+        "reference": [
+          {
+            "rule": "CII-SR-475",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-476",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "reason": "The external validator emits a different rule severity or omits a finding; the pinned KoSIT report agrees with the SDK."
+    },
+    {
+      "engine": "rust",
+      "fixtureSha256": "819059a18c547a2dee78648b03b4dd41ead946bd7fe9772c742f20f0449d8aa7",
+      "source": "instances/technical-cases/cius/01.01_comprehensive_test_uncefact.xml",
+      "originalResult": {
+        "nativeValid": true,
+        "externalValid": true,
+        "nativeSchemaValid": true,
+        "externalSchemaValid": true,
+        "nativeDiagnostics": [
+          {
+            "rule": "CII-SR-475",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-476",
+            "severity": "information",
+            "count": 1
+          }
+        ],
+        "externalDiagnostics": [
+          {
+            "rule": "CII-SR-475",
+            "severity": "warning",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-476",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "missing": [
+          {
+            "rule": "CII-SR-475",
+            "severity": "warning",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-476",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "extra": [
+          {
+            "rule": "CII-SR-475",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-476",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "kositOriginal": {
+        "referenceValid": true,
+        "referenceXmlValid": true,
+        "referenceSchemaValid": true,
+        "reference": [
+          {
+            "rule": "CII-SR-475",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-476",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "reason": "The external validator emits a different rule severity or omits a finding; the pinned KoSIT report agrees with the SDK."
+    },
+    {
+      "engine": "rust",
+      "fixtureSha256": "9784274dade1ccca8e4a2bb19966d4da129de384f96ff4ccb0bef187ce5df7c6",
+      "source": "instances/technical-cases/cvd/02.01a-cvd_INVOICE_ubl.xml",
+      "originalResult": {
+        "nativeValid": true,
+        "externalValid": true,
+        "nativeSchemaValid": true,
+        "externalSchemaValid": true,
+        "nativeDiagnostics": [
+          {
+            "rule": "BR-CL-13",
+            "severity": "information",
+            "count": 1
+          }
+        ],
+        "externalDiagnostics": [
+          {
+            "rule": "BR-CL-13",
+            "severity": "error",
+            "count": 1
+          }
+        ],
+        "missing": [
+          {
+            "rule": "BR-CL-13",
+            "severity": "error",
+            "count": 1
+          }
+        ],
+        "extra": [
+          {
+            "rule": "BR-CL-13",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "kositOriginal": {
+        "referenceValid": true,
+        "referenceXmlValid": true,
+        "referenceSchemaValid": true,
+        "reference": [
+          {
+            "rule": "BR-CL-13",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "reason": "The external validator emits a different rule severity or omits a finding; the pinned KoSIT report agrees with the SDK."
+    },
+    {
+      "engine": "rust",
+      "fixtureSha256": "b38a68e28cef4d4d02b171a7fbd4b097503ae5d92ddc1fd41edb1d9db4a758d8",
+      "source": "instances/technical-cases/cvd/02.01a-cvd_INVOICE_uncefact.xml",
+      "originalResult": {
+        "nativeValid": true,
+        "externalValid": true,
+        "nativeSchemaValid": true,
+        "externalSchemaValid": true,
+        "nativeDiagnostics": [
+          {
+            "rule": "BR-CL-13",
+            "severity": "information",
+            "count": 1
+          }
+        ],
+        "externalDiagnostics": [
+          {
+            "rule": "BR-CL-13",
+            "severity": "error",
+            "count": 1
+          }
+        ],
+        "missing": [
+          {
+            "rule": "BR-CL-13",
+            "severity": "error",
+            "count": 1
+          }
+        ],
+        "extra": [
+          {
+            "rule": "BR-CL-13",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "kositOriginal": {
+        "referenceValid": true,
+        "referenceXmlValid": true,
+        "referenceSchemaValid": true,
+        "reference": [
+          {
+            "rule": "BR-CL-13",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "reason": "The external validator emits a different rule severity or omits a finding; the pinned KoSIT report agrees with the SDK."
+    },
+    {
+      "engine": "mustang",
+      "fixtureSha256": "89af1696543cf9bb8555adcc55e43f93e030a3000beea490f3b9c899be087240",
+      "source": "CEN-derived XRechnung mutation",
+      "originalResult": {
+        "nativeValid": false,
+        "externalValid": false,
+        "nativeSchemaValid": true,
+        "externalSchemaValid": true,
+        "nativeDiagnostics": [
+          {
+            "rule": "BR-DE-15",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "BR-DE-2",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "BR-DE-TMP-32",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R008",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R010",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R020",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R120",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "externalDiagnostics": [
+          {
+            "rule": "BR-DE-15",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "BR-DE-2",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "BR-DE-TMP-32",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R008",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R010",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R020",
+            "severity": "error",
+            "count": 1
+          }
+        ],
+        "missing": [],
+        "extra": [
+          {
+            "rule": "PEPPOL-EN16931-R120",
+            "severity": "warning",
+            "count": 1
+          }
+        ]
+      },
+      "kositOriginal": {
+        "referenceValid": false,
+        "referenceXmlValid": true,
+        "referenceSchemaValid": true,
+        "reference": [
+          {
+            "rule": "BR-DE-15",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "BR-DE-2",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "BR-DE-TMP-32",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R008",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R010",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R020",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R120",
+            "severity": "warning",
+            "count": 1
+          }
+        ]
+      },
+      "reason": "The external validator emits a different rule severity or omits a finding; the pinned KoSIT report agrees with the SDK."
+    },
+    {
+      "engine": "mustang",
+      "fixtureSha256": "e43edc4ed5da6a3da40d476bc544441bf0e6bf7d3e0c2dbe3aa334bbab8fd98d",
+      "source": "CEN-derived XRechnung mutation",
+      "originalResult": {
+        "nativeValid": false,
+        "externalValid": false,
+        "nativeSchemaValid": true,
+        "externalSchemaValid": true,
+        "nativeDiagnostics": [
+          {
+            "rule": "BR-CL-04",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "BR-CO-15",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "BR-DE-15",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "BR-DE-2",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "BR-DE-TMP-32",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R008",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R010",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R020",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R054",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R120",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "externalDiagnostics": [
+          {
+            "rule": "BR-CL-04",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "BR-CO-15",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "BR-DE-15",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "BR-DE-2",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "BR-DE-TMP-32",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R008",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R010",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R020",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R054",
+            "severity": "error",
+            "count": 1
+          }
+        ],
+        "missing": [],
+        "extra": [
+          {
+            "rule": "PEPPOL-EN16931-R120",
+            "severity": "warning",
+            "count": 1
+          }
+        ]
+      },
+      "kositOriginal": {
+        "referenceValid": false,
+        "referenceXmlValid": true,
+        "referenceSchemaValid": true,
+        "reference": [
+          {
+            "rule": "BR-CL-04",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "BR-CO-15",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "BR-DE-15",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "BR-DE-2",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "BR-DE-TMP-32",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R008",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R010",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R020",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R054",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "PEPPOL-EN16931-R120",
+            "severity": "warning",
+            "count": 1
+          }
+        ]
+      },
+      "reason": "The external validator emits a different rule severity or omits a finding; the pinned KoSIT report agrees with the SDK."
+    },
+    {
+      "engine": "mustang",
+      "fixtureSha256": "c765e1310b18f24006f791aa1d6e0fe669c89ae05bff00bc59764e27773dcb6b",
+      "source": "instances/extension/04.01a-INVOICE_ubl.xml",
+      "originalResult": {
+        "nativeValid": true,
+        "externalValid": true,
+        "nativeSchemaValid": true,
+        "externalSchemaValid": true,
+        "nativeDiagnostics": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "information",
+            "count": 1
+          }
+        ],
+        "externalDiagnostics": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "missing": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "extra": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "kositOriginal": {
+        "referenceValid": true,
+        "referenceXmlValid": true,
+        "referenceSchemaValid": true,
+        "reference": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "reason": "The external validator emits a different rule severity or omits a finding; the pinned KoSIT report agrees with the SDK."
+    },
+    {
+      "engine": "mustang",
+      "fixtureSha256": "6ebb443120decb91b4f87aaa3d0162bf5106c4ea27d3115fc496fd850d74f701",
+      "source": "instances/extension/04.02a-INVOICE_ubl.xml",
+      "originalResult": {
+        "nativeValid": true,
+        "externalValid": true,
+        "nativeSchemaValid": true,
+        "externalSchemaValid": true,
+        "nativeDiagnostics": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "information",
+            "count": 1
+          }
+        ],
+        "externalDiagnostics": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "missing": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "extra": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "kositOriginal": {
+        "referenceValid": true,
+        "referenceXmlValid": true,
+        "referenceSchemaValid": true,
+        "reference": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "reason": "The external validator emits a different rule severity or omits a finding; the pinned KoSIT report agrees with the SDK."
+    },
+    {
+      "engine": "mustang",
+      "fixtureSha256": "aacf408393bb330b11bf2220f8e4f5ac021694d7b5213023f9692c85de33e836",
+      "source": "instances/extension/04.03a-INVOICE_ubl.xml",
+      "originalResult": {
+        "nativeValid": true,
+        "externalValid": true,
+        "nativeSchemaValid": true,
+        "externalSchemaValid": true,
+        "nativeDiagnostics": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "information",
+            "count": 1
+          }
+        ],
+        "externalDiagnostics": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "missing": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "extra": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "kositOriginal": {
+        "referenceValid": true,
+        "referenceXmlValid": true,
+        "referenceSchemaValid": true,
+        "reference": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "reason": "The external validator emits a different rule severity or omits a finding; the pinned KoSIT report agrees with the SDK."
+    },
+    {
+      "engine": "mustang",
+      "fixtureSha256": "96453a341ed1c7e5b0c1b1deeff7e0a0846fe63e7c990a5de055926d9c3660fd",
+      "source": "instances/extension/04.04a-INVOICE_ubl.xml",
+      "originalResult": {
+        "nativeValid": true,
+        "externalValid": true,
+        "nativeSchemaValid": true,
+        "externalSchemaValid": true,
+        "nativeDiagnostics": [
+          {
+            "rule": "BR-DE-TMP-32",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "UBL-CR-646",
+            "severity": "information",
+            "count": 1
+          }
+        ],
+        "externalDiagnostics": [
+          {
+            "rule": "BR-DE-TMP-32",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "UBL-CR-646",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "missing": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "extra": [
+          {
+            "rule": "UBL-CR-646",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "kositOriginal": {
+        "referenceValid": true,
+        "referenceXmlValid": true,
+        "referenceSchemaValid": true,
+        "reference": [
+          {
+            "rule": "BR-DE-TMP-32",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "UBL-CR-646",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "reason": "The external validator emits a different rule severity or omits a finding; the pinned KoSIT report agrees with the SDK."
+    },
+    {
+      "engine": "mustang",
+      "fixtureSha256": "330cc532142e079abcef1690b6be32fa44408af5f9e81b20fd3ef74641658d34",
+      "source": "instances/extension/04.05a-INVOICE_uncefact.xml",
+      "originalResult": {
+        "nativeValid": true,
+        "externalValid": false,
+        "nativeSchemaValid": true,
+        "externalSchemaValid": true,
+        "nativeDiagnostics": [
+          {
+            "rule": "BR-CL-10",
+            "severity": "information",
+            "count": 3
+          },
+          {
+            "rule": "BR-CL-21",
+            "severity": "information",
+            "count": 1
+          }
+        ],
+        "externalDiagnostics": [
+          {
+            "rule": "BR-CL-10",
+            "severity": "error",
+            "count": 3
+          },
+          {
+            "rule": "BR-CL-21",
+            "severity": "error",
+            "count": 1
+          }
+        ],
+        "missing": [
+          {
+            "rule": "BR-CL-10",
+            "severity": "error",
+            "count": 3
+          },
+          {
+            "rule": "BR-CL-21",
+            "severity": "error",
+            "count": 1
+          }
+        ],
+        "extra": [
+          {
+            "rule": "BR-CL-10",
+            "severity": "information",
+            "count": 3
+          },
+          {
+            "rule": "BR-CL-21",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "kositOriginal": {
+        "referenceValid": true,
+        "referenceXmlValid": true,
+        "referenceSchemaValid": true,
+        "reference": [
+          {
+            "rule": "BR-CL-10",
+            "severity": "information",
+            "count": 3
+          },
+          {
+            "rule": "BR-CL-21",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "reason": "The external validator emits a different rule severity or omits a finding; the pinned KoSIT report agrees with the SDK."
+    },
+    {
+      "engine": "mustang",
+      "fixtureSha256": "bd61ec6dcb33b29b7a3a450106bf399bd41bd211aebcd96637458d59acc59127",
+      "source": "instances/extension/05.01a-INVOICE_ubl.xml",
+      "originalResult": {
+        "nativeValid": true,
+        "externalValid": false,
+        "nativeSchemaValid": true,
+        "externalSchemaValid": true,
+        "nativeDiagnostics": [
+          {
+            "rule": "BR-CO-16",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "BR-DE-TMP-32",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "UBL-CR-470",
+            "severity": "information",
+            "count": 1
+          }
+        ],
+        "externalDiagnostics": [
+          {
+            "rule": "BR-CO-16",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "BR-DE-TMP-32",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "UBL-CR-470",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "missing": [
+          {
+            "rule": "BR-CO-16",
+            "severity": "error",
+            "count": 1
+          },
+          {
+            "rule": "UBL-CR-470",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "extra": [
+          {
+            "rule": "BR-CO-16",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "UBL-CR-470",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "kositOriginal": {
+        "referenceValid": true,
+        "referenceXmlValid": true,
+        "referenceSchemaValid": true,
+        "reference": [
+          {
+            "rule": "BR-CO-16",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "BR-DE-TMP-32",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "UBL-CR-470",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "reason": "The external validator emits a different rule severity or omits a finding; the pinned KoSIT report agrees with the SDK."
+    },
+    {
+      "engine": "mustang",
+      "fixtureSha256": "246288283f98616d9a71db1bfbc2e232aa66f73abae5fa3d0d9c34aa76d479bd",
+      "source": "instances/standard/03.03a-INVOICE_uncefact.xml",
+      "originalResult": {
+        "nativeValid": true,
+        "externalValid": true,
+        "nativeSchemaValid": true,
+        "externalSchemaValid": true,
+        "nativeDiagnostics": [
+          {
+            "rule": "BR-DE-TMP-32",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-475",
+            "severity": "information",
+            "count": 1
+          }
+        ],
+        "externalDiagnostics": [
+          {
+            "rule": "BR-DE-TMP-32",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-475",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "missing": [
+          {
+            "rule": "CII-SR-475",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "extra": [
+          {
+            "rule": "CII-SR-475",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "kositOriginal": {
+        "referenceValid": true,
+        "referenceXmlValid": true,
+        "referenceSchemaValid": true,
+        "reference": [
+          {
+            "rule": "BR-DE-TMP-32",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-475",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "reason": "The external validator emits a different rule severity or omits a finding; the pinned KoSIT report agrees with the SDK."
+    },
+    {
+      "engine": "mustang",
+      "fixtureSha256": "7ee089a96b40289184e1f3a668a7795acb5939a355ee38dbbfe660fee2824c29",
+      "source": "instances/standard/03.07a-INVOICE_uncefact.xml",
+      "originalResult": {
+        "nativeValid": true,
+        "externalValid": true,
+        "nativeSchemaValid": true,
+        "externalSchemaValid": true,
+        "nativeDiagnostics": [
+          {
+            "rule": "CII-SR-475",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-476",
+            "severity": "information",
+            "count": 1
+          }
+        ],
+        "externalDiagnostics": [
+          {
+            "rule": "CII-SR-475",
+            "severity": "warning",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-476",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "missing": [
+          {
+            "rule": "CII-SR-475",
+            "severity": "warning",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-476",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "extra": [
+          {
+            "rule": "CII-SR-475",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-476",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "kositOriginal": {
+        "referenceValid": true,
+        "referenceXmlValid": true,
+        "referenceSchemaValid": true,
+        "reference": [
+          {
+            "rule": "CII-SR-475",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-476",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "reason": "The external validator emits a different rule severity or omits a finding; the pinned KoSIT report agrees with the SDK."
+    },
+    {
+      "engine": "mustang",
+      "fixtureSha256": "819059a18c547a2dee78648b03b4dd41ead946bd7fe9772c742f20f0449d8aa7",
+      "source": "instances/technical-cases/cius/01.01_comprehensive_test_uncefact.xml",
+      "originalResult": {
+        "nativeValid": true,
+        "externalValid": true,
+        "nativeSchemaValid": true,
+        "externalSchemaValid": true,
+        "nativeDiagnostics": [
+          {
+            "rule": "CII-SR-475",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-476",
+            "severity": "information",
+            "count": 1
+          }
+        ],
+        "externalDiagnostics": [
+          {
+            "rule": "CII-SR-475",
+            "severity": "warning",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-476",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "missing": [
+          {
+            "rule": "CII-SR-475",
+            "severity": "warning",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-476",
+            "severity": "warning",
+            "count": 1
+          }
+        ],
+        "extra": [
+          {
+            "rule": "CII-SR-475",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-476",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "kositOriginal": {
+        "referenceValid": true,
+        "referenceXmlValid": true,
+        "referenceSchemaValid": true,
+        "reference": [
+          {
+            "rule": "CII-SR-475",
+            "severity": "information",
+            "count": 1
+          },
+          {
+            "rule": "CII-SR-476",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "reason": "The external validator emits a different rule severity or omits a finding; the pinned KoSIT report agrees with the SDK."
+    },
+    {
+      "engine": "mustang",
+      "fixtureSha256": "9784274dade1ccca8e4a2bb19966d4da129de384f96ff4ccb0bef187ce5df7c6",
+      "source": "instances/technical-cases/cvd/02.01a-cvd_INVOICE_ubl.xml",
+      "originalResult": {
+        "error": "Unmapped Mustang execution or validation errors: Unsupported XR version<stacktrace>java.lang.Exception: Unsupported XR version at org.mustangproject.validator.XMLValidator.validate(XMLValidator.java:314) at org.mustangproject.validator.ZUGFeRDValidator.internalValidate(ZUGFeRDValidator.java:195) at org.mustangproject.validator.ZUGFeRDValidator.validate(ZUGFeRDValidator.java:250) at org.mustangproject.commandline.Main.performValidate(Main.java:526) at org.mustangproject.commandline.Main.main(Main.java:483) </stacktrace>"
+      },
+      "kositOriginal": {
+        "referenceValid": true,
+        "referenceXmlValid": true,
+        "referenceSchemaValid": true,
+        "reference": [
+          {
+            "rule": "BR-CL-13",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "reason": "Mustang 2.26.0 rejects the CVD XRechnung profile as unsupported."
+    },
+    {
+      "engine": "mustang",
+      "fixtureSha256": "b38a68e28cef4d4d02b171a7fbd4b097503ae5d92ddc1fd41edb1d9db4a758d8",
+      "source": "instances/technical-cases/cvd/02.01a-cvd_INVOICE_uncefact.xml",
+      "originalResult": {
+        "nativeValid": true,
+        "externalValid": false,
+        "nativeSchemaValid": true,
+        "externalSchemaValid": true,
+        "nativeDiagnostics": [
+          {
+            "rule": "BR-CL-13",
+            "severity": "information",
+            "count": 1
+          }
+        ],
+        "externalDiagnostics": [
+          {
+            "rule": "BR-CL-13",
+            "severity": "error",
+            "count": 1
+          }
+        ],
+        "missing": [
+          {
+            "rule": "BR-CL-13",
+            "severity": "error",
+            "count": 1
+          }
+        ],
+        "extra": [
+          {
+            "rule": "BR-CL-13",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "kositOriginal": {
+        "referenceValid": true,
+        "referenceXmlValid": true,
+        "referenceSchemaValid": true,
+        "reference": [
+          {
+            "rule": "BR-CL-13",
+            "severity": "information",
+            "count": 1
+          }
+        ]
+      },
+      "reason": "The external validator emits a different rule severity or omits a finding; the pinned KoSIT report agrees with the SDK."
+    }
+  ]
+}

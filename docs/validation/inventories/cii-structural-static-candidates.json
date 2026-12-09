@@ -9315,7 +9315,7 @@
             "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/03d2c1b372025f136a735ff0f0568236f30115d28fbc7b4bacb16ed469bc00fa.xml",
             "sha256": "03d2c1b372025f136a735ff0f0568236f30115d28fbc7b4bacb16ed469bc00fa",
             "severity": "warning",
-            "expected_stage": "schematron"
+            "expected_stage": "xsd"
           },
           "qualification": "Synthetic full-document candidate; rule-or-schema negatives may be rejected before Schematron. Schema validity, interactions and outcomes require #81 replay."
         },
@@ -36526,7 +36526,7 @@
             "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/4965e7c741fceb3e202fe70f6617d76d2830abe0458114e378e7cd237050c8d8.xml",
             "sha256": "4965e7c741fceb3e202fe70f6617d76d2830abe0458114e378e7cd237050c8d8",
             "severity": "warning",
-            "expected_stage": "schematron"
+            "expected_stage": "xsd"
           },
           "qualification": "Synthetic full-document candidate; rule-or-schema negatives may be rejected before Schematron. Schema validity, interactions and outcomes require #81 replay."
         },
@@ -48756,7 +48756,7 @@
             "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e0df71bfbfa72def10a5682745fff0338f7d25a5758c831aefe670f1ffa2be3d.xml",
             "sha256": "e0df71bfbfa72def10a5682745fff0338f7d25a5758c831aefe670f1ffa2be3d",
             "severity": "warning",
-            "expected_stage": "schematron"
+            "expected_stage": "xsd"
           },
           "qualification": "Synthetic full-document candidate; rule-or-schema negatives may be rejected before Schematron. Schema validity, interactions and outcomes require #81 replay."
         },
@@ -60986,7 +60986,7 @@
             "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/c25ffa7eb6f8ef60b7f350a797755464ed08f5d8cc23c53fff18e31ff5a22ee5.xml",
             "sha256": "c25ffa7eb6f8ef60b7f350a797755464ed08f5d8cc23c53fff18e31ff5a22ee5",
             "severity": "warning",
-            "expected_stage": "schematron"
+            "expected_stage": "xsd"
           },
           "qualification": "Synthetic full-document candidate; rule-or-schema negatives may be rejected before Schematron. Schema validity, interactions and outcomes require #81 replay."
         },

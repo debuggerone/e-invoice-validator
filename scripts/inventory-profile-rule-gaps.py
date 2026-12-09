@@ -100,6 +100,9 @@ for issue,profile,source_name in profiles:
      entry={'path':str(path),'declared_sha256':item['sha256'],'file_present':path.is_file(),'expected_valid':kind=='positive','expected_severity':item.get('severity'),'expected_stage':item.get('expected_stage','schematron'),'verified':False,'qualification':'Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.','source_sha256':case['source_sha256']}
      if entry not in targeted[case['id']]:targeted[case['id']].append(entry)
  bounds_path=Path('docs/validation/inventories/ubl-sr-xsd-bounds.json');xsd_exclusions={}
+ if profile=='zugferd-minimum':
+  minimum_bounds=json.loads(Path('docs/validation/inventories/zugferd-minimum-xsd-exclusions.json').read_text())
+  xsd_exclusions={proof['id']:[{**proof,'schema_sha256':minimum_bounds['schema_sha256'],'schema_asset':minimum_bounds['schema_asset']}] for proof in minimum_bounds['proofs']}
  if bounds_path.exists():
   folders=({'en16931-ubl-invoice':['en16931-ubl-invoice'],'en16931-ubl-creditnote':['en16931-ubl-creditnote'],'xrechnung-ubl-invoice':['en16931-xrechnung-ubl-invoice'],'xrechnung-ubl-creditnote':['en16931-xrechnung-ubl-creditnote'],'peppol-bis-billing':['peppol-bis-billing-invoice','peppol-bis-billing-creditnote']}).get(profile,[])
   groups=[g for g in json.loads(bounds_path.read_text())['profiles'] if g['profile'] in folders]
@@ -133,7 +136,8 @@ for issue,profile,source_name in profiles:
   work=[]
   is_const=all(a.get('kind')=='assert' and a.get('constant_true') for a in occurrences)
   if id in xsd_exclusions:
-   reach={'status':'unreachable_by_schema','reason':'Pinned XSD occurrence bounds prevent a schema-valid negative for this rule.','proof_inventory':str(bounds_path)}
+   proof_path=Path('docs/validation/inventories/zugferd-minimum-xsd-exclusions.json') if profile=='zugferd-minimum' else bounds_path
+   reach={'status':'unreachable_by_schema','reason':xsd_exclusions[id][0]['reason'],'proof_inventory':str(proof_path),'proofs':xsd_exclusions[id]}
    work.append('Use the explicit schema-stop case and a separate direct-rule comparison in #81; no full schema-valid negative is claimed.')
   elif id in scenario_proofs:
    item=scenario_proofs[id]

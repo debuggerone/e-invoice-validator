@@ -2328,13 +2328,14 @@
           "context_sha256": "7185791e6a78893b9c56b2ae471c247de4a65842fac24011314ae945f19a46cd",
           "predicate_sha256": "a85be0e4b5933a1dbbe20e7ba80fdc5859d99d422d182c401321db698e854afb",
           "positive": {
-            "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/179391747657491b85eadbf84d016695ce73ee2a5897b87dbb163ae816f1e94e.xml",
-            "sha256": "179391747657491b85eadbf84d016695ce73ee2a5897b87dbb163ae816f1e94e"
+            "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/11f2249394b4401a9d26e4f3032138901dc936c3c668d0ceba1306d0ab670c89.xml",
+            "sha256": "11f2249394b4401a9d26e4f3032138901dc936c3c668d0ceba1306d0ab670c89"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/dda32ad3e6819085721a9117b0d51cd4ab3093d8748a83ad949e1338523d55d3.xml",
-            "sha256": "dda32ad3e6819085721a9117b0d51cd4ab3093d8748a83ad949e1338523d55d3",
-            "severity": "warning"
+            "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/02abf1237e6e4e7308fe4839c82ad70d06994e9b3d78bb6975fdec88dbdf5f12.xml",
+            "sha256": "02abf1237e6e4e7308fe4839c82ad70d06994e9b3d78bb6975fdec88dbdf5f12",
+            "severity": "warning",
+            "expected_stage": "profile"
           },
           "qualification": "Synthetic full-document count-rule candidates using schema occurrence metadata; actual schema validity and rule outcomes require #81 replay."
         },
@@ -25211,13 +25212,14 @@
           "context_sha256": "7185791e6a78893b9c56b2ae471c247de4a65842fac24011314ae945f19a46cd",
           "predicate_sha256": "a85be0e4b5933a1dbbe20e7ba80fdc5859d99d422d182c401321db698e854afb",
           "positive": {
-            "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
-            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+            "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/5c9de3c026b1bab58c5bbd1bc02f1e6c0c5bba30975e68a8d0315c52f66306e8.xml",
+            "sha256": "5c9de3c026b1bab58c5bbd1bc02f1e6c0c5bba30975e68a8d0315c52f66306e8"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/d8297994bae77286d031b0cc0018aa9604b6b3d91e74652104cabb83dac25869.xml",
-            "sha256": "d8297994bae77286d031b0cc0018aa9604b6b3d91e74652104cabb83dac25869",
-            "severity": "warning"
+            "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/a9b3c3af8e9807aeb8d09a08e44d89fbc6007da2984aed078b0aa6d552230cb8.xml",
+            "sha256": "a9b3c3af8e9807aeb8d09a08e44d89fbc6007da2984aed078b0aa6d552230cb8",
+            "severity": "warning",
+            "expected_stage": "profile"
           },
           "qualification": "Synthetic full-document count-rule candidates using schema occurrence metadata; actual schema validity and rule outcomes require #81 replay."
         },
@@ -31309,13 +31311,14 @@
           "context_sha256": "7185791e6a78893b9c56b2ae471c247de4a65842fac24011314ae945f19a46cd",
           "predicate_sha256": "a85be0e4b5933a1dbbe20e7ba80fdc5859d99d422d182c401321db698e854afb",
           "positive": {
-            "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
-            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+            "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/0e631f394bec8f688022a691db1234fa9e456f82a7237bf4484ffe2c0f7eb6fd.xml",
+            "sha256": "0e631f394bec8f688022a691db1234fa9e456f82a7237bf4484ffe2c0f7eb6fd"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/54f62fa60ffa21d4d9a852c4935db5cbd0f05d5c6854f6b4613507d479cfc5e3.xml",
-            "sha256": "54f62fa60ffa21d4d9a852c4935db5cbd0f05d5c6854f6b4613507d479cfc5e3",
-            "severity": "warning"
+            "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/f74d99c63bc7a32311eb753a35f20354675399d60d566b15024ef5d11a11d903.xml",
+            "sha256": "f74d99c63bc7a32311eb753a35f20354675399d60d566b15024ef5d11a11d903",
+            "severity": "warning",
+            "expected_stage": "profile"
           },
           "qualification": "Synthetic full-document count-rule candidates using schema occurrence metadata; actual schema validity and rule outcomes require #81 replay."
         },
@@ -37407,13 +37410,14 @@
           "context_sha256": "7185791e6a78893b9c56b2ae471c247de4a65842fac24011314ae945f19a46cd",
           "predicate_sha256": "a85be0e4b5933a1dbbe20e7ba80fdc5859d99d422d182c401321db698e854afb",
           "positive": {
-            "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
-            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+            "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/99d774be8da8686f763bc53830c789a4d46afa9b4ebe68114fe8aa1a01e4b914.xml",
+            "sha256": "99d774be8da8686f763bc53830c789a4d46afa9b4ebe68114fe8aa1a01e4b914"
           },
           "negative": {
-            "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/9200d9489c5d4b0d0ec4c97b90be519a2898fca7cc65d1040afdf07264d2ea96.xml",
-            "sha256": "9200d9489c5d4b0d0ec4c97b90be519a2898fca7cc65d1040afdf07264d2ea96",
-            "severity": "warning"
+            "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/5c00569acd532837f8eba6bc34ca64747d36c267dcd50851dd6a3d6b77656859.xml",
+            "sha256": "5c00569acd532837f8eba6bc34ca64747d36c267dcd50851dd6a3d6b77656859",
+            "severity": "warning",
+            "expected_stage": "profile"
           },
           "qualification": "Synthetic full-document count-rule candidates using schema occurrence metadata; actual schema validity and rule outcomes require #81 replay."
         },

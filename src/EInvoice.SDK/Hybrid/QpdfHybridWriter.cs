@@ -41,6 +41,7 @@ public sealed class QpdfHybridWriter : IHybridPdfWriter
         var xml = Path.Combine(workDirectory, name + "-invoice.xml");
         var intermediate = Path.Combine(workDirectory, name + "-intermediate.pdf");
         var patch = Path.Combine(workDirectory, name + "-patch.json");
+        var metadataFile = Path.Combine(workDirectory, name + "-metadata.xmp");
         var output = Path.Combine(workDirectory, name + "-output.pdf");
         try
         {
@@ -110,8 +111,11 @@ public sealed class QpdfHybridWriter : IHybridPdfWriter
             var metadataDictionary = metadataStream["dict"]?.AsObject() ?? throw new InvalidDataException("Missing XMP stream dictionary.");
             metadataDictionary.Remove("/Filter");
             metadataDictionary.Remove("/DecodeParms");
-            metadataStream.Remove("datafile");
-            metadataStream["data"] = Convert.ToBase64String(targetXmp);
+            // qpdf decodes inline base64 from the raw JSON bytes. A JSON-escaped
+            // plus sign is valid JSON but is not a base64 character at that offset.
+            WritePrivate(metadataFile, targetXmp);
+            metadataStream.Remove("data");
+            metadataStream["datafile"] = metadataFile;
             var updates = new JsonObject { ["obj:" + catalogReference] = catalogEntry, ["obj:" + fileSpec] = fileEntry, ["obj:" + metadataReference] = metadataEntry };
             var update = new JsonObject { ["qpdf"] = new JsonArray(qpdfData[0]!.DeepClone(), updates) };
             WritePrivate(patch, System.Text.Encoding.UTF8.GetBytes(update.ToJsonString()));
@@ -122,7 +126,7 @@ public sealed class QpdfHybridWriter : IHybridPdfWriter
         }
         finally
         {
-            foreach (var path in new[] { source, xml, intermediate, patch, output })
+            foreach (var path in new[] { source, xml, intermediate, patch, metadataFile, output })
                 try { File.Delete(path); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
     }

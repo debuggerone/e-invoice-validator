@@ -66,9 +66,24 @@ with zipfile.ZipFile('var/upstream/cen/source.zip') as archive:
    for path,value,attrs in values:
     target=mapping[path];target.text=value
     for key,val in attrs.items():target.set(key,val)
+   if profile.startswith('en16931-ubl-') and rec['outcome']=='error' and rec['rule_id']=='BR-48':
+    # The source fragment omits Percent; leaf projection alone would retain
+    # the seed's positive percentage and reverse the declared expectation.
+    cac='{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}';cbc='{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}'
+    category=doc.find(cac+'TaxTotal/'+cac+'TaxSubtotal/'+cac+'TaxCategory');percent=category.find(cbc+'Percent')
+    if percent is not None:category.remove(percent)
+   if profile.startswith('en16931-ubl-') and rec['outcome']=='error' and rec['rule_id']=='BR-IC-11':
+    # The source empty date expresses absence; an empty xs:date cannot pass
+    # UBL XSD. Remove the optional date and period so the same condition is
+    # expressed in a complete schema-compatible document.
+    cac='{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}';cbc='{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}'
+    delivery=doc.find(cac+'Delivery');date=delivery.find(cbc+'ActualDeliveryDate') if delivery is not None else None
+    if date is not None:delivery.remove(date)
+    period=doc.find(cac+'InvoicePeriod')
+    if period is not None:doc.remove(period)
    payload=ET.tostring(doc,encoding='utf-8',xml_declaration=True)
    identity=sha((rec['source_path']+'#'+str(rec['test_ordinal'])).encode())[:16];filename=rec['rule_id']+'-'+rec['outcome']+'-'+identity+'.xml';(dest/filename).write_bytes(payload)
-   cases.append({'path':filename,'sha256':sha(payload),'expectedRule':rec['rule_id'],'expectedRuleOutcome':rec['outcome'],'expectedSeverity':severities[rec['rule_id']] if rec['outcome']=='error' else None,'expectedDocumentValidity':None,'verified':False,'upstreamSourcePath':rec['source_path'],'upstreamSourceSha256':rec['source_sha256'],'upstreamTestOrdinal':rec['test_ordinal'],'seed':seed_path,'seedSha256':sha(seed_data),'generatedByLeafProjection':True,'adaptation':'Source fragment leaf values and attributes were projected onto unique matching seed paths. Baseline validity, full rule context, schema validity, interactions and declared outcome require CI replay.'})
+   cases.append({'path':filename,'sha256':sha(payload),'expectedRule':rec['rule_id'],'expectedRuleOutcome':rec['outcome'],'expectedSeverity':severities[rec['rule_id']] if rec['outcome']=='error' else None,'expectedDocumentValidity':None,'verified':False,'upstreamSourcePath':rec['source_path'],'upstreamSourceSha256':rec['source_sha256'],'upstreamTestOrdinal':rec['test_ordinal'],'seed':seed_path,'seedSha256':sha(seed_data),'generatedByLeafProjection':True,'adaptation':'Source fragment leaf values and attributes were projected onto unique matching seed paths. '+(('The omitted percentage was removed. ' if rec['rule_id']=='BR-48' else 'The empty date and invoice period were removed. ') if profile.startswith('en16931-ubl-') and rec['outcome']=='error' and rec['rule_id'] in ('BR-48','BR-IC-11') else '')+'Baseline validity, full rule context, schema validity, interactions and declared outcome require CI replay.'})
    rec.update(status='materialized',candidate=str(dest/filename),candidate_sha256=sha(payload))
   for c in cases:
    if c['expectedRuleOutcome']=='error' and c.get('expectedSeverity')=='fatal':c['expectedSeverity']='error'

@@ -20,6 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Restore reviewed public dependencies
+        id: public_dependencies
+        uses: ./.github/actions/restore-public-dependencies
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
@@ -71,6 +74,31 @@ jobs:
           python3 scripts/check-package-contents.py "$GITHUB_WORKSPACE/var/ci/packages"
           python3 scripts/inventory-nuget-licenses.py > "$GITHUB_WORKSPACE/var/ci/packages/dependency-license-inventory.json"
           (cd "$GITHUB_WORKSPACE/var/ci/packages" && sha256sum * > SHA256SUMS)
+      - name: Consume validation package independently
+        env:
+          PACKAGE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          consumer="$GITHUB_WORKSPACE/var/ci/package-consumer"
+          mkdir -p "$consumer"
+          cp tests/PackageConsumer/PackageConsumer.csproj tests/PackageConsumer/Program.cs "$consumer/"
+          cat > "$consumer/NuGet.Config" <<CONFIG
+          <configuration>
+            <packageSources><clear/><add key="local" value="$GITHUB_WORKSPACE/var/ci/packages"/><add key="nuget" value="https://api.nuget.org/v3/index.json"/></packageSources>
+            <packageSourceMapping><packageSource key="local"><package pattern="EInvoice.Validation"/></packageSource><packageSource key="nuget"><package pattern="*"/></packageSource></packageSourceMapping>
+          </configuration>
+          CONFIG
+          export NUGET_PACKAGES="$GITHUB_WORKSPACE/var/ci/package-consumer-cache"
+          dotnet restore "$consumer/PackageConsumer.csproj" --configfile "$consumer/NuGet.Config" /p:PackageVersion="$PACKAGE_VERSION"
+          python3 - "$consumer/obj/project.assets.json" <<'PYCODE'
+          import json, sys
+          assets = json.load(open(sys.argv[1], encoding='utf-8'))
+          ids = {key.split('/')[0] for key in assets['libraries']}
+          forbidden = {name for name in ids if name == 'EInvoice.SDK' or name.startswith(('Peppol.', 'Microsoft.AspNetCore.'))}
+          if 'EInvoice.Validation' not in ids or forbidden:
+              raise SystemExit(f'Unexpected standalone dependencies: {sorted(ids)}')
+          PYCODE
+          dotnet run --project "$consumer/PackageConsumer.csproj" -c Release --no-restore /p:PackageVersion="$PACKAGE_VERSION"
       - uses: actions/upload-artifact@v4
         with:
           name: nuget-packages
@@ -90,3 +118,11 @@ jobs:
           name: api-container
           path: ${{ github.workspace }}/var/ci/container/*
           if-no-files-found: error
+      - name: Save reviewed public dependencies
+        if: ${{ always() && steps.public_dependencies.outcome == 'success' }}
+        uses: ./.github/actions/save-public-dependencies
+        with:
+          nuget-key: ${{ steps.public_dependencies.outputs.nuget-key }}
+          nuget-hit: ${{ steps.public_dependencies.outputs.nuget-hit }}
+          rules-key: ${{ steps.public_dependencies.outputs.rules-key }}
+          rules-hit: ${{ steps.public_dependencies.outputs.rules-hit }}

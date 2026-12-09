@@ -10,6 +10,17 @@ internal static class En16931Candidates
  {
   var registry=PortableRulePackage.Load(packageRoot);
   var validator=new Validator(SaxonSchematron.ForVerifiedBatch());
+  var fixtures = new FixtureValidationCache(registry, "1.3.17", validator);
+  using var proof=JsonDocument.Parse(File.ReadAllText(Path.Combine("docs","validation","inventories","en16931-cii-source-runtime-1.3.17.json")));
+  using var package=JsonDocument.Parse(File.ReadAllText(Path.Combine(packageRoot,"manifest.json")));
+  var proofRoot=proof.RootElement;
+  var runtimeHash=proofRoot.GetProperty("runtime_asset").GetProperty("sha256").GetString();
+  bool matchingRuntime=package.RootElement.GetProperty("artifacts").EnumerateObject().Any(a=>a.Value.GetProperty("sha256").GetString()==runtimeHash);
+  bool ProvenUnreachable(string? ruleId) => matchingRuntime && ruleId is ("BR-IG-09" or "BR-IP-09") &&
+   proofRoot.GetProperty("rule_ids").EnumerateArray().Any(r=>r.GetProperty("id").GetString()==ruleId &&
+    r.GetProperty("source").GetArrayLength()>0 && r.GetProperty("runtime").GetArrayLength()>0 &&
+    r.GetProperty("source").EnumerateArray().All(a=>a.GetProperty("constant_true").GetBoolean()) &&
+    r.GetProperty("runtime").EnumerateArray().All(a=>a.GetProperty("constant_true").GetBoolean()));
   var output=new List<object>();
   int mismatches=0;
   foreach(var folder in new[]{"en16931-ubl-invoice","en16931-ubl-creditnote","en16931-cii"})
@@ -30,7 +41,7 @@ internal static class En16931Candidates
     bool? expected=expectedValue.ValueKind==JsonValueKind.Null ? null : expectedValue.GetBoolean();
     var expectedRule=item.TryGetProperty("expectedRule",out var rule) && rule.ValueKind==JsonValueKind.String ? rule.GetString() : null;
     var expectedSeverity=item.TryGetProperty("expectedSeverity",out var severity) && severity.ValueKind==JsonValueKind.String ? severity.GetString() : null;
-    var actual=registry.Validate(bytes,"1.3.17",validator);
+    var actual=fixtures.Validate(bytes, hash);
     bool configurationFailed=actual.Issues.Any(i=>i.Stage=="configuration" || i.Stage=="validation" || i.Stage=="schematron" && i.Rule is null && i.Severity=="error");
     bool? matched=configurationFailed ? false : expected is null ? null : actual.IsValid==expected && (expectedRule is null || actual.Complete && actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule && (expectedSeverity is null || i.Severity==expectedSeverity)));
     if(matched==false) mismatches++;
@@ -59,7 +70,15 @@ internal static class En16931Candidates
     if(string.IsNullOrWhiteSpace(expectedRule) || outcome is not ("success" or "error")) throw new InvalidDataException("Invalid VEFA rule expectation");
     var expectedSeverity=item.TryGetProperty("expectedSeverity",out var severity) && severity.ValueKind==JsonValueKind.String ? severity.GetString() : null;
     if(outcome=="error" && string.IsNullOrWhiteSpace(expectedSeverity)) throw new InvalidDataException("Missing VEFA severity");
-    var actual=registry.Validate(bytes,"1.3.17",validator);
+    if(cii && outcome=="error" && ProvenUnreachable(expectedRule))
+    {
+     output.Add(new { profile=folder,fixture=corpus+"/"+file,sha256=hash,expectedRule,expectedRuleOutcome=outcome,
+      matched=(bool?)null,status="unreachable_as_source_failure",sourceSha256=proofRoot.GetProperty("source_asset").GetProperty("sha256").GetString(),runtimeSha256=runtimeHash,
+      reason="The pinned source and compiled assertions are unconditional true; this is not a passed negative test." });
+     Console.WriteLine($"UNREACHABLE {folder}/{corpus}/{file}: {expectedRule} source and runtime predicates are constant true");
+     continue;
+    }
+    var actual=fixtures.Validate(bytes, hash);
     bool executionFailed=!actual.Complete || actual.Issues.Any(i=>i.Stage=="configuration" || i.Stage=="validation" || i.Stage=="schematron" && i.Rule is null && i.Severity=="error");
     bool found=actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule);
     bool matched=!executionFailed && (outcome=="success" ? !found : actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule==expectedRule && i.Severity==expectedSeverity));

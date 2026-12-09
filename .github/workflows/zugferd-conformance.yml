@@ -30,7 +30,9 @@ env:
   XDG_CACHE_HOME: ${{ github.workspace }}/var/ci/cache
 jobs:
   verify:
-    environment: test
+    environment:
+      name: test
+      deployment: false
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -39,6 +41,9 @@ jobs:
           submodules: recursive
           token: ${{ secrets.RULES_READ_TOKEN }}
           persist-credentials: false
+      - name: Restore reviewed public dependencies
+        id: public_dependencies
+        uses: ./.github/actions/restore-public-dependencies
       - run: mkdir -p "$GITHUB_WORKSPACE/var/ci/tmp" "$GITHUB_WORKSPACE/var/ci/cache" "$GITHUB_WORKSPACE/var/ci/dotnet-home" "$GITHUB_WORKSPACE/var/ci/tool-cache"
       - uses: actions/setup-dotnet@v4
         with:
@@ -125,3 +130,11 @@ jobs:
           name: shared-zugferd-fixtures
           path: ${{ github.workspace }}/var/ci/shared-zugferd-fixtures.json
           if-no-files-found: warn
+      - name: Save reviewed public dependencies
+        if: ${{ always() && steps.public_dependencies.outcome == 'success' }}
+        uses: ./.github/actions/save-public-dependencies
+        with:
+          nuget-key: ${{ steps.public_dependencies.outputs.nuget-key }}
+          nuget-hit: ${{ steps.public_dependencies.outputs.nuget-hit }}
+          rules-key: ${{ steps.public_dependencies.outputs.rules-key }}
+          rules-hit: ${{ steps.public_dependencies.outputs.rules-hit }}

@@ -39,6 +39,10 @@ for scenario in scenarios:
     if len(present)>1:raise ValueError('positive seed already has more than one selected target')
     if not present:
      new,new_type=model.insert(node,typ,target[-1]);model.fill(new,new_type)
+    if rid=='CII-SR-003':
+     process=node.find(target[-1]);identifier=process.find(base.expand('ram:ID'))
+     if identifier is None:identifier=ET.SubElement(process,base.expand('ram:ID'))
+     identifier.text='urn:example:process'
     model.complete(positive,model.roots[positive.tag]);matches=model.locate(positive,context,descendant)
     if len(matches)!=1 or len(matches[0].findall('./'+'/'.join(target)))!=1:raise ValueError('positive target count is not exactly one')
     negative=copy.deepcopy(positive);node=model.locate(negative,context,descendant)[0];typ=model.type_for(negative,node)
@@ -53,7 +57,7 @@ for scenario in scenarios:
   if chosen is None:rows.append({'id':rid,'status':'not_materialized','reasons':sorted(set(reasons))});continue
   row,pos,neg=chosen;ph=sha(pos);nh=sha(neg);(xml_dir/(ph+'.xml')).write_bytes(pos);(xml_dir/(nh+'.xml')).write_bytes(neg);severity=scenario.get('overrides',{}).get(rid,'warning' if row['severity']=='warning' else 'error').replace('fatal','error')
   negative={'path':str(xml_dir/(nh+'.xml')),'sha256':nh,'severity':severity}
-  if rid in ('CII-SR-009','CII-SR-010'):negative['expected_stage']='profile'
+  if rid in ('CII-SR-003','CII-SR-009','CII-SR-010'):negative['expected_stage']='profile'
   rows.append({'id':rid,'status':'pair_materialized_unverified','source_path':source_path,'source_sha256':sha(source_data),'context_sha256':sha(row['context'].encode()),'predicate_sha256':sha(row['test'].encode()),'positive':{'path':str(xml_dir/(ph+'.xml')),'sha256':ph},'negative':negative,'qualification':'Synthetic full-document count-rule candidates using schema occurrence metadata; actual schema validity and rule outcomes require #81 replay.'})
  results.append({'profile':scenario['folder'],'inventory_profile':profile,'document_identifier':scenario['identity'],'schema_assets':model.asset_hashes,'rules':rows})
 Path('docs/validation/inventories/cii-cardinality-static-candidates.json').write_text(json.dumps({'schema_version':1,'profiles':results},indent=2)+'\n')

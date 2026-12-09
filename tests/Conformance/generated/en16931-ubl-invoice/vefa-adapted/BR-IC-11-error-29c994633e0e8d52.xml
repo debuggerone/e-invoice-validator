@@ -10,10 +10,6 @@
   <ns1:DocumentCurrencyCode>DKK</ns1:DocumentCurrencyCode>
   <ns1:AccountingCost>n/a</ns1:AccountingCost>
   <ns1:BuyerReference>n/a</ns1:BuyerReference>
-  <ns2:InvoicePeriod>
-    <ns1:StartDate>2018-09-01</ns1:StartDate>
-    <ns1:EndDate>2018-09-30</ns1:EndDate>
-  </ns2:InvoicePeriod>
   <ns2:OrderReference>
     <ns1:ID>n/a</ns1:ID>
   </ns2:OrderReference>
@@ -82,7 +78,6 @@
     </ns2:Party>
   </ns2:AccountingCustomerParty>
   <ns2:Delivery>
-    <ns1:ActualDeliveryDate />
     <ns2:DeliveryLocation>
       <ns2:Address>
         <ns1:StreetName>Street</ns1:StreetName>

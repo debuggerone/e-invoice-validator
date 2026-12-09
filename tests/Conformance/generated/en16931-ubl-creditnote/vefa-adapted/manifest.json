@@ -195,7 +195,7 @@
     },
     {
       "path": "BR-48-error-5b005b8fbcf364bb.xml",
-      "sha256": "dee85451da78a4fbd247b0493cd1406a944e70143cd5b3a620576aeac65180d8",
+      "sha256": "1449c729b832c4ea0343263d3e564850d81c2133fca59b9d0b25aaa5cb228580",
       "expectedRule": "BR-48",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -207,7 +207,7 @@
       "seed": "tests/Conformance/generated/en16931-ubl-creditnote/baseline.xml",
       "seedSha256": "b41cb8b60b733f424f50a8e3be153349b106e993531830e7e553176eff93c27d",
       "generatedByLeafProjection": true,
-      "adaptation": "Source fragment leaf values and attributes were projected onto unique matching seed paths. Baseline validity, full rule context, schema validity, interactions and declared outcome require CI replay."
+      "adaptation": "Source fragment leaf values and attributes were projected onto unique matching seed paths. The omitted percentage was removed. Baseline validity, full rule context, schema validity, interactions and declared outcome require CI replay."
     },
     {
       "path": "BR-CL-16-success-726298ff86b4f481.xml",

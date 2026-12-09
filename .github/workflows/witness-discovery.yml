@@ -49,13 +49,18 @@ jobs:
   discover:
     runs-on: ubuntu-latest
     timeout-minutes: 180
-    environment: test
+    environment:
+      name: test
+      deployment: false
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
           token: ${{ secrets.RULES_READ_TOKEN }}
           persist-credentials: false
+      - name: Restore reviewed public dependencies
+        id: public_dependencies
+        uses: ./.github/actions/restore-public-dependencies
       - run: mkdir -p "$GITHUB_WORKSPACE/var/ci/tmp" "$GITHUB_WORKSPACE/var/ci/cache" "$GITHUB_WORKSPACE/var/ci/dotnet-home" "$GITHUB_WORKSPACE/var/ci/tool-cache"
       - uses: actions/setup-dotnet@v4
         with:
@@ -182,3 +187,11 @@ jobs:
             var/discovery/results/inventory.csv
             var/discovery/results/unresolved.csv
           if-no-files-found: warn
+      - name: Save reviewed public dependencies
+        if: ${{ always() && steps.public_dependencies.outcome == 'success' }}
+        uses: ./.github/actions/save-public-dependencies
+        with:
+          nuget-key: ${{ steps.public_dependencies.outputs.nuget-key }}
+          nuget-hit: ${{ steps.public_dependencies.outputs.nuget-hit }}
+          rules-key: ${{ steps.public_dependencies.outputs.rules-key }}
+          rules-hit: ${{ steps.public_dependencies.outputs.rules-hit }}

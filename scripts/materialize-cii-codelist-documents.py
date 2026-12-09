@@ -353,6 +353,10 @@ def cen(profile, version, expected, seed_file):
     cases = []
     seed = ET.parse(seed_file).getroot()
     schema = Schema(RULES/"EN16931")
+    overrides = {}
+    if profile == "xrechnung-cii":
+        scenario = json.loads((INVENTORY/(profile+"-2026-08-31.json")).read_text())["scenario"]
+        overrides = {item["rule_id"]: item["level"] for item in scenario["report_level_overrides"]}
     for assertion in ET.fromstring(data).iter(SCH+"assert"):
         rule = assertion.get("id","")
         suffix = rule.removeprefix("BR-CL-")
@@ -368,7 +372,7 @@ def cen(profile, version, expected, seed_file):
                 part = schema.locate(document, paths[suffix])
                 part.text="U1lOVEhFVElD"
                 part.set("filename","synthetic.pdf")
-        write_pair(profile, seed, schema, paths[suffix], attr.get(suffix), allowed, rule, "error", sha(data), cases, prepare)
+        write_pair(profile, seed, schema, paths[suffix], attr.get(suffix), allowed, rule, overrides.get(rule,"error"), sha(data), cases, prepare)
     save(profile,cases)
 
 if __name__=="__main__":
