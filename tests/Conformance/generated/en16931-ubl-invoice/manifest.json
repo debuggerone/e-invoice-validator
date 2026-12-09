@@ -1,0 +1,63 @@
+{
+  "standard": "EN16931",
+  "syntax": "UBL Invoice",
+  "status": "unverified",
+  "provenance": "Synthetic mutations of a draft Peppol UBL sample; not official EN16931 fixtures",
+  "warning": "baseline.xml is not confirmed valid. All expected rule IDs and outcomes require native CI replay and XSD checks.",
+  "cases": [
+    {
+      "path": "baseline.xml",
+      "expectedValid": true,
+      "expectedRule": null,
+      "verified": false
+    },
+    {
+      "path": "missing-invoice-id.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "verified": false
+    },
+    {
+      "path": "missing-issue-date.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "verified": false
+    },
+    {
+      "path": "invalid-invoice-type.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "verified": false
+    },
+    {
+      "path": "missing-currency.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "verified": false
+    },
+    {
+      "path": "invalid-currency.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "verified": false
+    },
+    {
+      "path": "missing-buyer-reference.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "verified": false
+    },
+    {
+      "path": "missing-supplier.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "verified": false
+    },
+    {
+      "path": "missing-customer.xml",
+      "expectedValid": false,
+      "expectedRule": null,
+      "verified": false
+    }
+  ]
+}
