@@ -47,6 +47,7 @@ public sealed class AccessPointHttpHandler
         var ct = deadline.Token;
         var started = System.Diagnostics.Stopwatch.GetTimestamp();
         var outcome = AccessPointRoutingOutcome.Failure;
+        ReadOnlyMemory<byte> package = default;
         try
         {
             var request = context.Request;
@@ -85,7 +86,8 @@ public sealed class AccessPointHttpHandler
             }
             if (request.ContentLength64 >= 0 && buffer.Length != request.ContentLength64)
                 throw new InvalidDataException("AS4 request length mismatch.");
-            var accepted = await _ingress.HandleAsync(buffer.ToArray(), request.ContentType!, ct).ConfigureAwait(false);
+            package = buffer.ToArray();
+            var accepted = await _ingress.HandleAsync(package, request.ContentType!, ct).ConfigureAwait(false);
             var receipt = accepted.Receipt;
             StatisticsClassification? classification = null;
             if (_statistics is not null && _classifier is not null && !PeppolReportingDocument.IsStatistics(accepted.Message))
@@ -114,12 +116,12 @@ public sealed class AccessPointHttpHandler
         catch (AuthenticatedAs4Failure ex)
         {
             outcome = AccessPointRoutingOutcome.InvalidRequest;
-            await WriteFailureAsync(context.Response, _errors.CreateFailure(ex.MessageId, DateTimeOffset.UtcNow, ex.ErrorCode), ct).ConfigureAwait(false);
+            await WriteFailureAsync(context.Response, _errors.CreateForPackage(package, context.Request.ContentType!, ex.MessageId, ex.ErrorCode), ct).ConfigureAwait(false);
         }
         catch (UnservicedRecipientException ex)
         {
             // This exception is produced only after signature and AP identity verification.
-            var signal = _errors.CreateNotServiced(ex.MessageId, DateTimeOffset.UtcNow);
+            var signal = _errors.CreateForPackage(package, context.Request.ContentType!, ex.MessageId, "EBMS:0004", "PEPPOL:NOT_SERVICED");
             outcome = AccessPointRoutingOutcome.NotServiced;
             await WriteFailureAsync(context.Response, signal, ct).ConfigureAwait(false);
         }

@@ -66,6 +66,13 @@ public sealed class PeppolInboundKeys : IInboundMessageVerifierWithDiagnostics, 
         }
     }
 
+    internal RotatingCertificateProvider.Lease AcquireSigner(ReadOnlyMemory<byte> package, string contentType)
+    {
+        var key = Select(package, contentType);
+        try { _trust.ValidateApSigner(key.Certificate); return key; }
+        catch { key.Dispose(); throw; }
+    }
+
     public async Task<VerifiedInboundMessage> VerifyWithDiagnosticsAsync(ReadOnlyMemory<byte> package, string contentType, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
@@ -80,8 +87,7 @@ public sealed class PeppolInboundKeys : IInboundMessageVerifierWithDiagnostics, 
     public async Task<byte[]> CreateAsync(ReadOnlyMemory<byte> package, string contentType, Message message, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
-        using var key = Select(package, contentType);
-        _trust.ValidateApSigner(key.Certificate);
+        using var key = AcquireSigner(package, contentType);
         return await new PeppolReceiptFactory(key.Certificate, key.Certificate, _signature)
             .CreateAsync(package, contentType, message, ct).ConfigureAwait(false);
     }

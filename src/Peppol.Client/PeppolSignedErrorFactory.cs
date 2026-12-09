@@ -14,18 +14,27 @@ public sealed class PeppolSignedErrorFactory
     private const string Wsse = "http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd";
     private readonly X509Certificate2? _certificate;
     private readonly RotatingCertificateProvider? _keys;
+    private readonly PeppolInboundKeys? _addressedKeys;
+    public PeppolSignedErrorFactory(PeppolInboundKeys keys) => _addressedKeys = keys ?? throw new ArgumentNullException(nameof(keys));
     public PeppolSignedErrorFactory(RotatingCertificateProvider keys) => _keys = keys ?? throw new ArgumentNullException(nameof(keys));
     public PeppolSignedErrorFactory(X509Certificate2 certificate) => _certificate = certificate ?? throw new ArgumentNullException(nameof(certificate));
 
     public byte[] CreateNotServiced(string authenticatedMessageId, DateTimeOffset timestamp) =>
         CreateFailure(authenticatedMessageId, timestamp, "EBMS:0004", "PEPPOL:NOT_SERVICED");
 
+    internal byte[] CreateForPackage(ReadOnlyMemory<byte> package, string contentType, string messageId, string code, string? detail = null)
+    {
+        if (_addressedKeys is null) return CreateFailure(messageId, DateTimeOffset.UtcNow, code, detail);
+        using var key = _addressedKeys.AcquireSigner(package, contentType);
+        return new PeppolSignedErrorFactory(key.Certificate).CreateFailure(messageId, DateTimeOffset.UtcNow, code, detail);
+    }
+
     internal byte[] CreateFailure(string authenticatedMessageId, DateTimeOffset timestamp, string code, string? detail = null)
     {
         if (string.IsNullOrWhiteSpace(authenticatedMessageId) || authenticatedMessageId.Length > 1024 || authenticatedMessageId.Any(char.IsControl) || timestamp == default)
             throw new ArgumentException("Invalid authenticated message identifier or timestamp.");
         using var lease = _keys?.Acquire();
-        var certificate = lease?.Certificate ?? _certificate!;
+        var certificate = lease?.Certificate ?? _certificate ?? throw new InvalidOperationException("The addressed message is required to select the signing key.");
         using var key = certificate.GetRSAPrivateKey() ?? throw new CryptographicException("RSA signing key required.");
         var doc = new XmlDocument { PreserveWhitespace = true, XmlResolver = null };
         var envelope = doc.CreateElement("s", "Envelope", Soap); doc.AppendChild(envelope);
