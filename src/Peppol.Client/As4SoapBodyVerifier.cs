@@ -40,7 +40,7 @@ public static class As4SoapBodyVerifier
         if (document.DocumentElement?.NamespaceURI != Soap || document.DocumentElement.LocalName != "Envelope")
             throw new CryptographicException("Invalid SOAP envelope");
         var securityHeaders = document.SelectNodes("/s:Envelope/s:Header/w:Security", ns);
-        if (securityHeaders?.Count != 1)
+        if (securityHeaders?.Count != 1 || document.GetElementsByTagName("Security", Wsse).Count != 1)
             throw new CryptographicException("Exactly one WS-Security header required");
         var bodyId = body.GetAttribute("Id", Wsu);
         if (string.IsNullOrWhiteSpace(bodyId))
