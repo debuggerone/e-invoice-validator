@@ -9,15 +9,14 @@ public sealed class Client(IDiscovery discovery,ITransport transport) {
   }
   static void ValidateParticipant(Participant participant,string name) {
    ArgumentNullException.ThrowIfNull(participant,name);
-   Required(participant.Scheme,name+".Scheme");
-   Required(participant.Value,name+".Value");
+   _=PeppolIdentifiers.ParticipantId(participant);
   }
   Required(message.Id,nameof(message.Id));
   ValidateParticipant(message.Sender,nameof(message.Sender));
   ValidateParticipant(message.Receiver,nameof(message.Receiver));
   ArgumentNullException.ThrowIfNull(message.Capability);
-  Required(message.Capability.DocumentType,nameof(message.Capability.DocumentType));
-  Required(message.Capability.Process,nameof(message.Capability.Process));
+  _=PeppolIdentifiers.DocumentTypeId(message.Capability);
+  _=PeppolIdentifiers.ProcessId(message.Capability);
   if(message.Payload is null || message.Payload.Length==0) throw new ArgumentException("Missing payload",nameof(message));
   var endpoint=await discovery.ResolveAsync(message.Receiver,message.Capability,ct);
   ct.ThrowIfCancellationRequested();
