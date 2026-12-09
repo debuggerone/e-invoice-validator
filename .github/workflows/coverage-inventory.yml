@@ -17,7 +17,9 @@ jobs:
         run: python -m unittest discover -s tools/coverage -p 'test_*.py' -v
       - name: Extract repository rule candidates
         run: python tools/coverage/inventory_rules.py --root . --output coverage-inventory.json
+      - name: Build issue-by-issue provisional summary
+        run: python tools/coverage/summarize_profiles.py --inventory coverage-inventory.json --output coverage-by-issue.json
       - uses: actions/upload-artifact@v4
         with:
           name: coverage-inventory
-          path: coverage-inventory.json
+          path: |\n            coverage-inventory.json\n            coverage-by-issue.json
