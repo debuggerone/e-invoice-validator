@@ -1,6 +1,6 @@
 # Licensing and redistribution
 
-The original code in this repository is offered under Apache-2.0; see [LICENSE](../LICENSE) and [NOTICE](../NOTICE). This grant does not alter the license of third-party code, test data, specifications, rule packages, logos or other material. A Git author name alone does not establish that all rights required for relicensing were granted. Confirm the rights and any contribution agreements for all original contributors before representing the contributor-rights review as complete.
+The original code in this repository is offered under Apache-2.0; see [LICENSE](../LICENSE) and [NOTICE](../NOTICE). This grant does not alter the license of third-party code, test data, specifications, rule packages, logos or other material. On 2026-12-09 the maintainer confirmed holding the necessary rights to the original contributions made under the names debuggerone and Jochen Schultz in this repository and e-invoice-rules, and authorized their release under Apache-2.0. GitHub Actions also appears as an automated author. The confirmation covers original contributions; the independent upstream inventory below governs imported material.
 
 ## Dependencies and rule artifacts
 
