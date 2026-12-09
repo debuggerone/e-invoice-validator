@@ -46,6 +46,24 @@ public sealed class As4DurableDeliveryState
         return snapshot;
     }
 
+    /// <summary>Returns records that may require manual recovery after a crash.</summary>
+    public System.Collections.Generic.IReadOnlyList<Snapshot> FindUncertain()
+    {
+        var result = new System.Collections.Generic.List<Snapshot>();
+        foreach (var file in Directory.EnumerateFiles(_directory, "*.json"))
+        {
+            var record = JsonSerializer.Deserialize<Snapshot>(File.ReadAllText(file))
+                ?? throw new InvalidDataException("Invalid AS4 delivery record");
+            if (!Enum.IsDefined(record.State) || record.UpdatedAt == default ||
+                Path.GetFileNameWithoutExtension(file) != Convert.ToHexString(
+                    SHA256.HashData(Encoding.UTF8.GetBytes(record.MessageId))))
+                throw new InvalidDataException("AS4 delivery record integrity mismatch");
+            if (record.State is Status.Sending or Status.AwaitingReceipt or Status.Uncertain)
+                result.Add(record);
+        }
+        return result;
+    }
+
     public Snapshot Transition(string messageId, Status next, DateTimeOffset now)
     {
         if (!Enum.IsDefined(next)) throw new ArgumentOutOfRangeException(nameof(next));
