@@ -48,6 +48,15 @@ public sealed class As4ContentIdTests
         Assert.Throws<ArgumentException>(() => As4ContentId.Normalize(input));
 
     [Fact]
+    public void AcceptsMaximumSupportedLocalPartAndDomainLabel()
+    {
+        var local = new string('a', 64);
+        var label = new string('b', 63);
+        Assert.Equal(local + "@" + label + ".org",
+            As4ContentId.Normalize(local + "@" + label + ".org"));
+    }
+
+    [Fact]
     public void RejectsOverlongAddressComponents()
     {
         Assert.Throws<ArgumentException>(() =>
