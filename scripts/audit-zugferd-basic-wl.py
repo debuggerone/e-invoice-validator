@@ -7,6 +7,7 @@ mistaking XML well-formedness for conformance validation.
 import argparse
 import hashlib
 import json
+import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -27,13 +28,21 @@ def audit(root: Path):
             problems.append(f"Duplicate fixture: {name}")
         seen.add(name)
         file = root / name
+        expected_hash = case.get("xmlSha256")
         item = {"path": name, "expectedValid": case.get("expectedValid"),
-                "expectedRule": case.get("expectedRule"), "verified": case.get("verified") is True}
+                "expectedRule": case.get("expectedRule"), "verified": case.get("verified") is True,
+                "expectedSha256": expected_hash, "hashMatches": False}
+        valid_hash = isinstance(expected_hash, str) and re.fullmatch(r"[0-9a-f]{64}", expected_hash) is not None
+        if not valid_hash:
+            problems.append(f"Missing or invalid SHA-256 for fixture: {name}")
         if not file.is_file():
             problems.append(f"Missing fixture: {name}")
             item["xmlWellFormed"] = False
         else:
             item["sha256"] = hashlib.sha256(file.read_bytes()).hexdigest()
+            item["hashMatches"] = valid_hash and item["sha256"] == expected_hash
+            if valid_hash and not item["hashMatches"]:
+                problems.append(f"SHA-256 mismatch for fixture: {name}")
             try:
                 ET.parse(file)
                 item["xmlWellFormed"] = True
