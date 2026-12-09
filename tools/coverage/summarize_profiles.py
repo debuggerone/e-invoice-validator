@@ -17,14 +17,16 @@ def summarize(data):
     def normalize(value):
         return " ".join(str(value or "").lower().replace("-"," ").replace("_"," ").split())
     rows=[]
+    normalized_aliases = {number: {normalize(alias) for alias in values} for number, values in aliases.items()}
     for number, profile in ISSUES.items():
-        matches=[m for m in manifests if normalize(m.get("profile")) in tuple(normalize(alias) for alias in aliases[number]) and m.get("profile")]
+        matches=[m for m in manifests if normalize(m.get("profile")) in normalized_aliases[number] and m.get("profile")]
         rows.append({"issue":number,"profile":profile,"discovered_manifests":[m["path"] for m in matches],
                      "discovered_cases":sum(m.get("cases",0) for m in matches),
                      "verified_covered_rules":None,"total_applicable_rules":None,
                      "remaining_rules":None,"status":"unverified"})
+    assigned = {path for row in rows for path in row["discovered_manifests"]}
     return {"status":"provisional_unverified","issues":rows,
-            "unassigned_manifests":[m.get("path") for m in manifests if not any(m.get("path") in row["discovered_manifests"] for row in rows)],
+            "unassigned_manifests":[m.get("path") for m in manifests if m.get("path") not in assigned],
             "note":"Manifest discovery is heuristic; no absent or covered rule can be inferred from these counts."}
 def main():
     p=argparse.ArgumentParser()
