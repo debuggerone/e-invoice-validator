@@ -16,7 +16,7 @@ internal static class CvdClassificationEvidence
 
     internal static object? Observe(byte[] xml,string hash,ProfileIdentity identity,Result result,bool negative)
     {
-        if(identity.SpecificationId!=Cvd || !result.Complete || !result.IsValid) return null;
+        if(identity.SpecificationId!=Cvd || !result.Complete || result.IsValid==negative) return null;
         using var stream=new MemoryStream(xml,false);
         using var reader=XmlReader.Create(stream,new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null,MaxCharactersInDocument=20_000_000 });
         var root=XDocument.Load(reader).Root;
@@ -31,6 +31,11 @@ internal static class CvdClassificationEvidence
         var cvdLocation=Location(cvd[0]);var targetLocation=Location(target[0]);
         if(findings.Any(i=>i.Severity!="information" || i.Location is null)) return null;
         if(findings.Count(i=>i.Location==cvdLocation)!=1 || findings.Count(i=>i.Location==targetLocation)!=(negative?1:0) || findings.Length!=(negative?2:1)) return null;
-        return new {kind="cvd-separate-classification-locations",documentSha256=hash,validScheme=negative?(string?)null:"AA",targetScheme=negative?"INVALID-CVD-TEST":"AA",cvdLocation,targetLocation,negative,cvdSeverity="information",complete=true};
+        // A non-7143 scheme also violates KoSIT's CVD-specific list. The
+        // negative is valid evidence only when that error is on the mutated node.
+        var errors=result.Issues.Where(i=>i.Severity=="error").ToArray();
+        if(negative && (errors.Length!=1 || errors[0].Stage!="schematron" ||
+                        errors[0].Rule!="BR-TMP-CVD-01" || errors[0].Location!=targetLocation)) return null;
+        return new {kind="cvd-separate-classification-locations",documentSha256=hash,validScheme=negative?(string?)null:"AA",targetScheme=negative?"INVALID-CVD-TEST":"AA",cvdLocation,targetLocation,negative,cvdSeverity="information",valid=result.IsValid,additionalError=negative?"BR-TMP-CVD-01":null,complete=true};
     }
 }

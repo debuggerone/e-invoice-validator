@@ -4552,7 +4552,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/en16931-cii/codelist-static/BR-CL-17-success.xml",
-          "declared_sha256": "3c998900a401b6c07fd32e858c687abd0a299703d91197e2b131604d0729c973",
+          "declared_sha256": "b3bc9db364f67462526c562c113f31998c0326ebc2495248f8f9089c21ac86a5",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -4565,7 +4565,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/en16931-cii/codelist-static/BR-CL-17-error.xml",
-          "declared_sha256": "88da3346d5802376fc1b982844dafa131b2622a2f5ced3f5aee380edbb48124a",
+          "declared_sha256": "a86a414ab0ee672a157daa4936940bf723d872bb6d808ac9c6b90eceaf517b51",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -4650,7 +4650,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/en16931-cii/codelist-static/BR-CL-19-success.xml",
-          "declared_sha256": "85ea57862e0b131ba2c301987abbe1cd093869d5ec2b3db25e2e7d7138a24a85",
+          "declared_sha256": "adc5917d0e2ed543301a713d046a8aef1b9c1f56da0eb29baadf3506135598d7",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -4663,7 +4663,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/en16931-cii/codelist-static/BR-CL-19-error.xml",
-          "declared_sha256": "e16e5567fe1bf5fc9b75e35c718c8790f246865cbfd20b1861d8a1f4f8ba00f3",
+          "declared_sha256": "27dbf38212797f45d40ef8ecd1b61f3966448e8990d362f4cf2f9e3c50d078ba",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
@@ -4699,7 +4699,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/en16931-cii/codelist-static/BR-CL-20-success.xml",
-          "declared_sha256": "62e8573eaf07d55c9693c927acd986d4b59933e2f690743db6b4be18b670145a",
+          "declared_sha256": "efc28624a061f77905bc406de4d836d5169c8d35631496aa671b5771e78cb8c1",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
@@ -4712,7 +4712,7 @@
       "local_full_negative": [
         {
           "path": "tests/Conformance/generated/en16931-cii/codelist-static/BR-CL-20-error.xml",
-          "declared_sha256": "04ee927966c13cc0f3ef3d12c3f316dbdb1ff554167819a552688a9c5d463f5b",
+          "declared_sha256": "bb59aa6b1a87338f0d70cdada236216d44567cec72225ef62dcbca60816acfde",
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",

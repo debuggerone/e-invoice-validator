@@ -5,7 +5,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 base=Path('tests/Conformance/generated')
 ram='{urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100}'
-party_names={'BuyerAgentTradeParty','BuyerTaxRepresentativeTradeParty','ProductEndUserTradeParty','SalesAgentTradeParty','SellerTaxRepresentativeTradeParty','PayeeTradeParty','InvoiceeTradeParty','InvoicerTradeParty','PayerTradeParty','ShipToTradeParty','UltimateShipToTradeParty','ShipFromTradeParty'}
+party_names={'BuyerAgentTradeParty','BuyerTaxRepresentativeTradeParty','ProductEndUserTradeParty','SalesAgentTradeParty','SellerTaxRepresentativeTradeParty','PayeeTradeParty','InvoiceeTradeParty','InvoicerTradeParty','PayerTradeParty','ShipToTradeParty','UltimateShipToTradeParty','ShipFromTradeParty','ItemSellerTradeParty','ManufacturerTradeParty'}
 for profile in ('zugferd-basic-wl','zugferd-basic','zugferd-comfort','zugferd-extended'):
  folder=base/profile
  for manifest_path in [folder/'manifest.json',*folder.glob('*/manifest.json')]:

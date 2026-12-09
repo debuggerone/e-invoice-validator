@@ -1,0 +1,26 @@
+{
+  "cases": [
+    {
+      "profile": "zugferd-basic-wl",
+      "rule": "BR-CO-03",
+      "runtimeSha256": "e71093e4ac9e582ce7166cd7318cbef47743af5d16741c140fee862ef28986bf",
+      "schemaSha256": "17d5300dcb6d7c1d7ac70c4d28c89fd3b778abb820129ac320b9010d4dc6bed3",
+      "context": "//ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax",
+      "predicateSha256": "dfe82690f5309f5f8aa7d68a6b2b8b703ad17c1dad83a81ea9955513e418bb64",
+      "missingType": "TradeTaxType",
+      "missingElement": "TaxPointDate",
+      "reason": "The profile schema excludes TaxPointDate, making the two remaining predicate branches exhaustive."
+    },
+    {
+      "profile": "zugferd-basic-wl",
+      "rule": "BR-DEC-17",
+      "runtimeSha256": "e71093e4ac9e582ce7166cd7318cbef47743af5d16741c140fee862ef28986bf",
+      "schemaSha256": "17d5300dcb6d7c1d7ac70c4d28c89fd3b778abb820129ac320b9010d4dc6bed3",
+      "context": "//ram:SpecifiedTradeSettlementHeaderMonetarySummation",
+      "predicateSha256": "263f95c489f2c025c355f88860cd90fd101bfae65db8cebb9ea2b85a728ee18b",
+      "missingType": "TradeSettlementHeaderMonetarySummationType",
+      "missingElement": "RoundingAmount",
+      "reason": "The profile schema excludes RoundingAmount, making the decimal-fraction length zero."
+    }
+  ]
+}

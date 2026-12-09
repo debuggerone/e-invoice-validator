@@ -4,7 +4,7 @@ import hashlib,json
 from pathlib import Path
 from xml.etree import ElementTree as ET
 ram='{urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100}';udt='{urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100}'
-rules={'FX-SCH-A-'+x for x in ('000186','000391','000520','000523','000601','000604','000969','000971','000973','000974','000976','000978')}
+rules={'FX-SCH-A-'+x for x in ('000186','000390','000391','000520','000523','000601','000604','000969','000971','000973','000974','000976','000978')}
 for profile in ('zugferd-basic-wl','zugferd-basic','zugferd-comfort','zugferd-extended'):
  for manifest_path in (Path('tests/Conformance/generated')/profile).glob('*/manifest.json'):
   m=json.loads(manifest_path.read_text());modified=False

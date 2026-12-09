@@ -13,6 +13,7 @@ internal static class ZugferdCases
   var fixtures = new FixtureValidationCache(registry, "2.5.2", validator);
   var schemaFirst = new SchemaFirstRuleProbe(packageRoot);
   using var basicProof=JsonDocument.Parse(File.ReadAllText(Path.Combine("docs","validation","inventories","zugferd-basic-business-xsd-exclusions.json")));
+  using var basicWlProofs=JsonDocument.Parse(File.ReadAllText(Path.Combine("docs","validation","inventories","zugferd-basic-wl-business-xsd-exclusions.json")));
   using var taxPathProofs=JsonDocument.Parse(File.ReadAllText(Path.Combine("docs","validation","inventories","zugferd-af-ag-08-xsd-exclusions.json")));
   using var xsdFirstEvidence=JsonDocument.Parse(File.ReadAllText(Path.Combine("docs","validation","inventories","zugferd-run6-xsd-first-candidates.json")));
   var xsdFirstCases=xsdFirstEvidence.RootElement.GetProperty("cases").EnumerateArray().Select(e=>(
@@ -105,6 +106,17 @@ internal static class ZugferdCases
      if(string.IsNullOrWhiteSpace(expectedRule) || outcome is not ("success" or "error")) throw new InvalidDataException("Invalid presence expectation");
      var expectedSeverity=item.TryGetProperty("expectedSeverity",out var sev) && sev.ValueKind==JsonValueKind.String ? sev.GetString() : null;
      if(outcome=="error" && string.IsNullOrWhiteSpace(expectedSeverity)) throw new InvalidDataException("Missing presence severity");
+     if(folder=="zugferd-basic-wl" && expectedRule is ("BR-CO-03" or "BR-DEC-17"))
+     {
+      var entries=basicWlProofs.RootElement.GetProperty("cases").EnumerateArray().Where(e=>e.GetProperty("rule").GetString()==expectedRule).ToArray();
+      if(entries.Length==1 && BasicWlSchemaExclusion(verifiedPackage.RootElement,packageRoot,entries[0],expectedRule!))
+      {
+       results.Add(new {profile=folder,fixture=corpus+"/"+file,sha256=hash,expectedRule,expectedRuleOutcome=outcome,matched=(bool?)null,
+        status="unreachable_by_schema",reason=entries[0].GetProperty("reason").GetString(),runtimeSha256=entries[0].GetProperty("runtimeSha256").GetString(),schemaSha256=entries[0].GetProperty("schemaSha256").GetString()});
+       Console.WriteLine($"UNREACHABLE {folder}/{corpus}/{file}: {expectedRule} verified source and schema; not a passed test");
+       continue;
+      }
+     }
      if(expectedRule is "BR-AF-08" or "BR-AG-08")
      {
       var proofs=taxPathProofs.RootElement.GetProperty("cases").EnumerateArray().Where(e=>e.GetProperty("profile").GetString()==folder && e.GetProperty("rule").GetString()==expectedRule).ToArray();
@@ -208,6 +220,23 @@ internal static class ZugferdCases
   if(predicateHash!=proof.GetProperty("predicateSha256").GetString())return false;
   var types=schema.Descendants(xs+"complexType").Where(t=>(string?)t.Attribute("name")=="HeaderTradeSettlementType").ToArray();
   return types.Length==1 && !types[0].Descendants(xs+"element").Any(e=>(string?)e.Attribute("name")=="RateApplicablePercent");
+ }
+
+ internal static bool BasicWlSchemaExclusion(JsonElement package,string root,JsonElement proof,string rule)
+ {
+  XDocument Load(string hash) { using var ms=new MemoryStream(VerifiedArtifact(package,root,hash),false);using var reader=XmlReader.Create(ms,new XmlReaderSettings{DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null});return XDocument.Load(reader); }
+  XNamespace svrl="http://purl.oclc.org/dsdl/svrl",xsl="http://www.w3.org/1999/XSL/Transform",xs="http://www.w3.org/2001/XMLSchema";
+  var source=Load(proof.GetProperty("runtimeSha256").GetString()!);var schema=Load(proof.GetProperty("schemaSha256").GetString()!);
+  var assertions=source.Descendants(svrl+"failed-assert").Where(a=>((string?)a.Attribute("id") ?? a.Elements(xsl+"attribute").FirstOrDefault(n=>(string?)n.Attribute("name")=="id")?.Value)==rule).ToArray();
+  if(assertions.Length!=1)return false;
+  var assertion=assertions[0];var test=(string?)assertion.Attribute("test");var context=(string?)assertion.Ancestors(xsl+"template").FirstOrDefault()?.Attribute("match");
+  if(test is null || context!=proof.GetProperty("context").GetString())return false;
+  var digest=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(test))).ToLowerInvariant();
+  if(digest!=proof.GetProperty("predicateSha256").GetString())return false;
+  var expected=rule switch {"BR-CO-03" => ("TradeTaxType","TaxPointDate"),"BR-DEC-17" => ("TradeSettlementHeaderMonetarySummationType","RoundingAmount"),_ => ("","")};
+  if(proof.GetProperty("missingType").GetString()!=expected.Item1 || proof.GetProperty("missingElement").GetString()!=expected.Item2)return false;
+  var types=schema.Descendants(xs+"complexType").Where(t=>(string?)t.Attribute("name")==expected.Item1).ToArray();
+  return types.Length==1 && !types[0].Descendants(xs+"element").Any(e=>(string?)e.Attribute("name")==expected.Item2);
  }
 
 }

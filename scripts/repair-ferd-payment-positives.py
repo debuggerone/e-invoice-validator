@@ -15,6 +15,8 @@ for profile in ('zugferd-basic-wl','zugferd-basic','zugferd-comfort','zugferd-ex
    for means in doc.iter(ram+'SpecifiedTradeSettlementPaymentMeans'):
     code=means.find(ram+'TypeCode')
     if code is not None and (code.text or '').strip()=='380':code.text='30';changed=True
+    if case.get('expectedRule')=='FX-SCH-A-000195' and code is not None and code.text in ('30','58') and means.find(ram+'PayeePartyCreditorFinancialAccount') is None:
+     account=ET.SubElement(means,ram+'PayeePartyCreditorFinancialAccount');ET.SubElement(account,ram+'IBANID').text='DE89370400440532013000';changed=True
    if changed:
     raw=ET.tostring(doc,encoding='utf-8',xml_declaration=True);path.write_bytes(raw);case['sha256']=hashlib.sha256(raw).hexdigest();modified=True
   if modified:manifest_path.write_text(json.dumps(m,indent=2)+'\n')

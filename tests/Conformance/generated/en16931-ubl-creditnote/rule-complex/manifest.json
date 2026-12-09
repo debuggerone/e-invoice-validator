@@ -856,7 +856,7 @@
     },
     {
       "path": "BR-DEC-13-precision-error.xml",
-      "sha256": "0532d7d9b3781a7e7a235c9ad8188b369b91bfd6ca6931aae9b433c1757c7aea",
+      "sha256": "20b56cdfc271bf8c2f9f53dc1d4e42a9854b7791b4ad1369b1a363d76cb71c26",
       "expectedRule": "BR-DEC-13",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -864,7 +864,8 @@
       "sourceRuntimeSha256": "fc4e6cfa8596bba0c2abd19038a98960c6ee9fc1f44566787c115efd4f4aca7c",
       "seed": "tests/Conformance/generated/en16931-ubl-creditnote/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit; CII changes the numeric value to violate rounding. Outcomes and XSD validity remain unverified."
+      "qualification": "The original currency selector requires an XSD-invalid TaxAmount child; CI must establish the schema stop and directly observe this exact assertion in the pinned stylesheet.",
+      "expectedStage": "xsd"
     },
     {
       "path": "BR-DEC-14-precision-success.xml",
@@ -1108,7 +1109,7 @@
     },
     {
       "path": "BR-CO-03-active-business-success.xml",
-      "sha256": "21817b946c57aa563fc505f1aa3dbd734cc8ce7bed24dfbf54c5d61bc99e5922",
+      "sha256": "3d984161c2fffbac2dc47a8a46ce952391eaf4fb22d4de38719d69be33e7b6aa",
       "expectedRule": "BR-CO-03",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,
@@ -1120,7 +1121,7 @@
     },
     {
       "path": "BR-CO-03-active-business-error.xml",
-      "sha256": "5c3470ce9eca63e122cd08acf27502ade640d637a130f823855163cd7e6e027c",
+      "sha256": "78453233ae419595e7eb320753f293f8c8a909501fa06ed0086c5d60f7135b59",
       "expectedRule": "BR-CO-03",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",

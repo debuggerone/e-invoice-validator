@@ -53,6 +53,14 @@ internal static class ConformanceCorpusReplay
    foreach(var rule in profile.GetProperty("rules").EnumerateArray())
    {
     var id=rule.GetProperty("id").GetString();var status=rule.GetProperty("status").GetString();
+    if(status=="unreachable_by_schema" && label=="zugferd-basic-wl" && id is ("BR-CO-03" or "BR-DEC-17"))
+    {
+     using var proofFile=JsonDocument.Parse(File.ReadAllText(Path.Combine("docs","validation","inventories","zugferd-basic-wl-business-xsd-exclusions.json")));
+     var proofs=proofFile.RootElement.GetProperty("cases").EnumerateArray().Where(p=>p.GetProperty("profile").GetString()==label && p.GetProperty("rule").GetString()==id).ToArray();
+     using var package=JsonDocument.Parse(File.ReadAllText(Path.Combine(packageRoot,"manifest.json")));
+     bool verified=proofs.Length==1 && ZugferdCases.BasicWlSchemaExclusion(package.RootElement,Path.GetFullPath(packageRoot),proofs[0],id!);
+     if(!verified)failures++;results.Add(new {profile=label,rule=id,status,matched=verified?(bool?)null:false,sourceProofVerified=verified});continue;
+    }
     if(status=="unreachable_by_schema" && label is ("zugferd-basic" or "zugferd-comfort") && id is ("BR-AF-08" or "BR-AG-08"))
     {
      using var proofFile=JsonDocument.Parse(File.ReadAllText(Path.Combine("docs","validation","inventories","zugferd-af-ag-08-xsd-exclusions.json")));
@@ -138,6 +146,11 @@ internal static class ConformanceCorpusReplay
       if(cvdPositive is not null)positive=true;
      }
      if(field=="positive" && actual.IsValid && findings.Length==0 && !cvdClassification)positive=true;
+     if(field=="positive" && !positive && label=="zugferd-extended" && id=="BR-FXEXT-CII-DT-097a" && findings.Length==0)
+     {
+      try { constrainedPositive=FerdDate205ConflictProof.Observe(File.ReadAllBytes(Path.Combine(corpusRoot,"xml",parts[1])),expectedHash,detectedIdentity,actual,positiveTrace,packageRoot);positive=constrainedPositive is not null; }
+      catch(Exception e) when(e is not (OutOfMemoryException or OperationCanceledException or StackOverflowException)) { observed.Add(new {field,sha256=expectedHash,conflictProofError=e.GetType().FullName,detail=e.Message}); }
+     }
      if(field=="positive" && !positive && id=="PEPPOL-COMMON-R046" && version=="3.0.22" && findings.Length==0)
      {
       try { constrainedPositive=PeppolR046ConflictProof.Observe(File.ReadAllBytes(Path.Combine(corpusRoot,"xml",parts[1])),expectedHash,detectedIdentity,actual,positiveTrace);positive=constrainedPositive is not null; }

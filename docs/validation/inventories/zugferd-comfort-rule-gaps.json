@@ -5989,7 +5989,7 @@
           "expected_severity": "error",
           "verified": false,
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
-          "expected_stage": "schematron",
+          "expected_stage": "xsd",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
         }
       ],
@@ -14991,7 +14991,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-comfort/rule-structure/FX-SCH-A-000195-success.xml",
-          "declared_sha256": "18822d225ac69db652862fb4c4a5797aa3ad2ee69332b8ee18780185795d0d47",
+          "declared_sha256": "e661e560d53c0753c3a02af5b0203032d3304d831d6e0b45e870b3ecb01ff2c0",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,

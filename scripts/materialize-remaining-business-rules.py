@@ -38,7 +38,7 @@ def construct(seed,syntax,n,outcome):
         period=doc.find(CAC+'InvoicePeriod'); line=doc.find(CAC+'InvoiceLine')
         if line is None: line=doc.find(CAC+'CreditNoteLine')
         if n=='03':
-            date=ET.Element(CBC+'TaxPointDate'); date.text='2026-01-01'; doc.insert(list(doc).index(doc.find(CBC+'DocumentCurrencyCode')),date)
+            date=ET.Element(CBC+'TaxPointDate'); date.text='2026-01-01'; anchor=doc.find(CBC+'CreditNoteTypeCode'); anchor=anchor if anchor is not None else doc.find(CBC+'DocumentCurrencyCode'); doc.insert(list(doc).index(anchor),date)
             if outcome=='error':
                 code=ET.Element(CBC+'DescriptionCode'); code.text='3'; period.append(code)
         elif n=='04' and outcome=='error':

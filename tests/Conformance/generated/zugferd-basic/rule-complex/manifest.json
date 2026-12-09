@@ -1199,7 +1199,9 @@
       "sourceRuntimeSha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
       "seed": "tests/Conformance/generated/zugferd-basic/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified.",
+      "expectedStage": "xsd",
+      "schemaStageEvidence": "Batch 7: XSD stop and separately replayed original BR-CO-04 diagnostic were observed."
     },
     {
       "path": "BR-CO-09-active-business-success.xml",

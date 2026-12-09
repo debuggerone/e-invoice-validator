@@ -1,0 +1,87 @@
+{
+  "profile": "zugferd-extended",
+  "rule": "BR-FXEXT-CII-DT-097a",
+  "runtime_sha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+  "codedb_sha256": "6e23aedbba0e3b32b3b1211d145186193215f56f755201555306c42327e75fbc",
+  "schema_sha256": "83cef3c48a6c83149733ffdced362e230e9ae482f62acdfb8c0fb3a919452fdb",
+  "root_schema_sha256": "2accff44dbdc405f38fd35d789ff5e6262396940356ed362009509cd024556c6",
+  "source_context": "//udt:DateTimeString[@format = 205]",
+  "source_predicate": "12 digits: YYYYMMDDHHMM; message describes 14 digits",
+  "format205NotInCodeList": "3",
+  "direct_codelist_contexts": [
+    {
+      "context": "/rsm:CrossIndustryInvoice/rsm:ExchangedDocument/ram:EffectiveSpecifiedPeriod/ram:CompleteDateTime/udt:DateTimeString",
+      "rule": "FX-SCH-A-000632",
+      "codeList": "3"
+    },
+    {
+      "context": "/rsm:CrossIndustryInvoice/rsm:ExchangedDocument/ram:IssueDateTime/udt:DateTimeString",
+      "rule": "FX-SCH-A-000634",
+      "codeList": "3"
+    },
+    {
+      "context": "/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeDelivery/ram:ActualDeliverySupplyChainEvent/ram:OccurrenceDateTime/udt:DateTimeString",
+      "rule": "FX-SCH-A-000786",
+      "codeList": "3"
+    },
+    {
+      "context": "/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:BillingSpecifiedPeriod/ram:EndDateTime/udt:DateTimeString",
+      "rule": "FX-SCH-A-000859",
+      "codeList": "3"
+    },
+    {
+      "context": "/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:BillingSpecifiedPeriod/ram:StartDateTime/udt:DateTimeString",
+      "rule": "FX-SCH-A-000860",
+      "codeList": "3"
+    },
+    {
+      "context": "/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradePaymentTerms/ram:ApplicableTradePaymentDiscountTerms/ram:BasisDateTime/udt:DateTimeString",
+      "rule": "FX-SCH-A-000980",
+      "codeList": "3"
+    },
+    {
+      "context": "/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradePaymentTerms/ram:ApplicableTradePaymentPenaltyTerms/ram:BasisDateTime/udt:DateTimeString",
+      "rule": "FX-SCH-A-000982",
+      "codeList": "3"
+    },
+    {
+      "context": "/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradePaymentTerms/ram:DueDateDateTime/udt:DateTimeString",
+      "rule": "FX-SCH-A-000983",
+      "codeList": "3"
+    },
+    {
+      "context": "/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:TaxApplicableTradeCurrencyExchange/ram:ConversionRateDateTime/udt:DateTimeString",
+      "rule": "FX-SCH-A-001010",
+      "codeList": "3"
+    },
+    {
+      "context": "/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem/ram:SpecifiedLineTradeDelivery/ram:ActualDeliverySupplyChainEvent/ram:OccurrenceDateTime/udt:DateTimeString",
+      "rule": "FX-SCH-A-001075",
+      "codeList": "3"
+    },
+    {
+      "context": "/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem/ram:SpecifiedLineTradeSettlement/ram:BillingSpecifiedPeriod/ram:EndDateTime/udt:DateTimeString",
+      "rule": "FX-SCH-A-001132",
+      "codeList": "3"
+    },
+    {
+      "context": "/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem/ram:SpecifiedLineTradeSettlement/ram:BillingSpecifiedPeriod/ram:StartDateTime/udt:DateTimeString",
+      "rule": "FX-SCH-A-001133",
+      "codeList": "3"
+    }
+  ],
+  "other_schema_datetime_contexts_reported_not_used": [
+    "/rsm:CrossIndustryInvoice/rsm:ExchangedDocument/ram:EffectiveSpecifiedPeriod/ram:StartDateTime",
+    "/rsm:CrossIndustryInvoice/rsm:ExchangedDocument/ram:EffectiveSpecifiedPeriod/ram:EndDateTime",
+    "/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:BillingSpecifiedPeriod/ram:CompleteDateTime",
+    "/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem/ram:SpecifiedLineTradeSettlement/ram:BillingSpecifiedPeriod/ram:CompleteDateTime"
+  ],
+  "observed_run": "48259993065",
+  "observed_fixture_sha256": "6724a171df6df266465644b032bfe6af52ebdbc4a3d8135bcdd81bcfb28db825",
+  "qualification": "Static schema graph and source modes identify 12 direct list-3 locations and four parent locations reported as not used. IssueDateTime 205 encountered BR-03 and FX-SCH-A-000634 in run 6. A valid 12-digit 205 mutation at the other parent paths has not been run; native runtime proof remains pending.",
+  "observed_rule_ids": [
+    "BR-FXEXT-CII-DT-097a",
+    "BR-03",
+    "FX-SCH-A-000634"
+  ]
+}

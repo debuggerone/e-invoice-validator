@@ -53,7 +53,9 @@ jobs:
           baseline_dir="$GITHUB_WORKSPACE/var/ci/compat-packages"
           mkdir -p "$baseline_dir"
           for id in EInvoice.Validation Peppol.Core Peppol.Discovery Peppol.Client EInvoice.SDK; do
-            dotnet pack "var/ci/compat-source/src/$id/$id.csproj" -c Release -o "$baseline_dir" /p:Version=0.0.0-compat
+            package_id="$id"
+            if [[ "$id" == EInvoice.SDK ]]; then package_id=EInvoice.Validator.SDK; fi
+            dotnet pack "var/ci/compat-source/src/$id/$id.csproj" -c Release -o "$baseline_dir" /p:Version=0.0.0-compat /p:PackageId="$package_id"
           done
       - name: Create packages
         env:
@@ -61,7 +63,9 @@ jobs:
         run: |
           mkdir -p "$GITHUB_WORKSPACE/var/ci/packages"
           for project in src/EInvoice.Validation src/Peppol.Core src/Peppol.Discovery src/Peppol.Client src/EInvoice.SDK; do
-            baseline="$GITHUB_WORKSPACE/var/ci/compat-packages/$(basename "$project").0.0.0-compat.nupkg"
+            package_id="$(basename "$project")"
+            if [[ "$package_id" == EInvoice.SDK ]]; then package_id=EInvoice.Validator.SDK; fi
+            baseline="$GITHUB_WORKSPACE/var/ci/compat-packages/$package_id.0.0.0-compat.nupkg"
             test -f "$baseline"
             dotnet pack "$project" -c Release --no-build /p:EnablePackageValidation=true /p:PackageValidationBaselinePath="$baseline" /p:ApiCompatEnableRuleCannotChangeParameterName=true -o "$GITHUB_WORKSPACE/var/ci/packages" /p:Version="$PACKAGE_VERSION" /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
           done
@@ -96,7 +100,7 @@ jobs:
           target = next(iter(assets['targets'].values()))
           by_id = {key.split('/')[0]: value for key, value in target.items()}
           ids = set(by_id)
-          forbidden = {name for name in ids if name == 'EInvoice.SDK' or name.startswith('Peppol.')}
+          forbidden = {name for name in ids if name == 'EInvoice.Validator.SDK' or name.startswith('Peppol.')}
           direct = set(by_id.get('EInvoice.Validation', {}).get('dependencies', {}))
           if forbidden or direct != {'SaxonCS-HE'}:
               raise SystemExit(f'Unexpected standalone project dependencies: direct={sorted(direct)}, forbidden={sorted(forbidden)}')

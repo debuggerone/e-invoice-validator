@@ -133,7 +133,7 @@ jobs:
           {
             echo "Install **EInvoice.Validation** for standalone XML Schema and Schematron validation."
             echo
-            echo "Use **EInvoice.SDK** for invoice models and conversion. Peppol integrations can select **Peppol.Core**, **Peppol.Discovery** and **Peppol.Client** individually."
+            echo "Use **EInvoice.Validator.SDK** for invoice models and conversion. Peppol integrations can select **Peppol.Core**, **Peppol.Discovery** and **Peppol.Client** individually."
             echo
             echo "All five NuGet packages target .NET 10. Symbol packages and SHA-256 checksums are included."
             echo
@@ -172,9 +172,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ -n "$NUGET_API_KEY" ]]
-          for package in "$GITHUB_WORKSPACE"/var/ci/release-output/*.nupkg; do
-            dotnet nuget push "$package" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
-          done
+          python3 scripts/publish-nuget-idempotent.py "$GITHUB_WORKSPACE/var/ci/release-output" "$RELEASE_VERSION"
   deploy:
     needs: release
     if: ${{ inputs.deploy }}

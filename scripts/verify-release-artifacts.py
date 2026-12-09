@@ -8,7 +8,7 @@ import zipfile
 if len(sys.argv) != 3:
     raise SystemExit('Usage: verify-release-artifacts.py DIRECTORY VERSION')
 root, version = Path(sys.argv[1]), sys.argv[2]
-expected = {'einvoice.validation', 'peppol.core', 'peppol.discovery', 'peppol.client', 'einvoice.sdk'}
+expected = {'einvoice.validation', 'peppol.core', 'peppol.discovery', 'peppol.client', 'einvoice.validator.sdk'}
 found = set()
 for package in root.glob('*.nupkg'):
     with zipfile.ZipFile(package) as archive:

@@ -371,6 +371,8 @@ def cen(profile, version, expected, seed_file):
             if suffix in ("17","19","20"):
                 schema.locate(document, allowance+"/ram:ChargeIndicator/udt:Indicator").text = "true" if suffix=="20" else "false"
                 schema.locate(document, allowance+"/ram:ActualAmount").text = "0.00"
+                sums = header+"/ram:SpecifiedTradeSettlementHeaderMonetarySummation"
+                schema.locate(document, sums+("/ram:ChargeTotalAmount" if suffix=="20" else "/ram:AllowanceTotalAmount")).text = "0.00"
                 schema.locate(document, allowance+"/ram:CategoryTradeTax/ram:TypeCode").text = "VAT"
                 schema.locate(document, allowance+"/ram:CategoryTradeTax/ram:CategoryCode").text = "S"
                 schema.locate(document, allowance+"/ram:CategoryTradeTax/ram:RateApplicablePercent").text = "19"

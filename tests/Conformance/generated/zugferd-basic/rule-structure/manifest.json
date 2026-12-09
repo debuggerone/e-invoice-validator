@@ -1963,7 +1963,7 @@
     },
     {
       "path": "FX-SCH-A-000195-success.xml",
-      "sha256": "2ff1fd123d7a4736ecf75bd2ab5a3a9e7f172b03bed85c87571ffcff16f72124",
+      "sha256": "d9a4b266dd6b54d538b94b9c83e921f7045b68aa993750dc784df9aa49abbbee",
       "expectedRule": "FX-SCH-A-000195",
       "expectedRuleOutcome": "success",
       "expectedSeverity": null,

@@ -36,6 +36,13 @@ def repaired(ref,rule=None):
   address=location.find('./'+a+'Address')
   if address is None:address=ET.SubElement(location,a+'Address');changed=True
   country=address.find('./'+a+'Country')
+  # The DE national rules apply when seller and buyer are German, even when
+  # the goods destination itself is in another EU country.
+  for name,value in (('CityName','Paris'),('PostalZone','75001')):
+   if address.find('./'+b+name) is None:
+    node=ET.Element(b+name);node.text=value
+    before={'PostalZone','Country'} if name=='CityName' else {'Country'}
+    index=next((i for i,n in enumerate(address) if n.tag.split('}')[-1] in before),len(address));address.insert(index,node);changed=True
   if country is None:country=ET.SubElement(address,a+'Country');changed=True
   if country.find('./'+b+'IdentificationCode') is None:ET.SubElement(country,b+'IdentificationCode').text='FR';changed=True
  # O-category cannot require German VAT rate when it is explicitly absent.

@@ -28,6 +28,7 @@ for name in SHARED:
 
 scenario_exclusions=json.loads(Path('docs/validation/inventories/scenario-rule-exclusions.json').read_text())
 ferd_tax_proofs=json.loads(Path('docs/validation/inventories/zugferd-af-ag-08-xsd-exclusions.json').read_text())['cases']
+ferd_basic_wl_proofs=json.loads(Path('docs/validation/inventories/zugferd-basic-wl-business-xsd-exclusions.json').read_text())['cases']
 
 @lru_cache(maxsize=None)
 def scenario_inventory(folder, standard):
@@ -221,6 +222,11 @@ for profile in selection['profiles']:
       'kind':'cvd-separated-classification-negative','expected_stage':'schematron','severity':'information',
       'derived_from_sha256':candidate['sha256'],'source_sha256':candidate.get('source_sha256'),'verified':False})
   positive=list({(x['sha256'],x.get('severity')):x for x in positive}.values());negative=list({(x['sha256'],x.get('severity')):x for x in negative}.values())
+  if folder=='zugferd-extended' and id=='BR-FXEXT-CII-DT-097a':
+   conflict_dir=Path('tests/Conformance/generated/zugferd-extended/datetime-205-conflict');conflict=json.loads((conflict_dir/'manifest.json').read_text())
+   for case in conflict['cases']:
+    candidate=include(conflict_dir/case['path'],case['sha256']);candidate.update({'kind':'source-conflict-candidate','source_sha256':conflict['sourceSha256'],'severity':None if case['expectedSourceRuleOutcome']=='success' else 'error','verified':False})
+    (positive if case['expectedSourceRuleOutcome']=='success' else negative).append(candidate)
   reachability=rule.get('reachability',{});scope=rule.get('applicability',{})
   if id in scenario_exclusions.get(folder,{}):
    exclusion=scenario_exclusions[folder][id];status=exclusion['status'];reason=exclusion['reason']+' Pinned SHA-256: '+', '.join(exclusion['source_sha256'])
@@ -228,6 +234,8 @@ for profile in selection['profiles']:
    status='not_applicable_to_syntax';reason=rule['proof']['reason']
   elif scenario is None and scope.get('status')=='root_context_excludes_profile':status='not_applicable_to_syntax';reason=scope.get('reason')
   elif id in bounds_groups.get(folder,{}):status='unreachable_by_schema';reason=bounds_groups[folder][id]['reason']
+  elif any(p['profile']==folder and p['rule']==id for p in ferd_basic_wl_proofs):
+   proof=next(p for p in ferd_basic_wl_proofs if p['profile']==folder and p['rule']==id);status='unreachable_by_schema';reason=proof['reason']+' Runtime '+proof['runtimeSha256']+'; schema '+proof['schemaSha256']+'. Runtime proof required.'
   elif any(p['profile']==folder and p['rule']==id for p in ferd_tax_proofs):
    proof=next(p for p in ferd_tax_proofs if p['profile']==folder and p['rule']==id);status='unreachable_by_schema';reason=proof['reason']+' Runtime '+proof['runtimeSha256']+'; schema '+proof['schemaSha256']+'. Runtime proof required.'
   elif id in proofs:status='unreachable_as_source_failure';reason=proofs[id]['reason']+' Pinned stylesheet: '+proofs[id]['sourceSha256']

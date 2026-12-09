@@ -10422,7 +10422,7 @@
       "local_full_positive": [
         {
           "path": "tests/Conformance/generated/zugferd-basic-wl/rule-structure/FX-SCH-A-000195-success.xml",
-          "declared_sha256": "7f287e4a460d85c51ea8433fe39709d1a6597243e4267149dfdebbb8cd1ec8af",
+          "declared_sha256": "5290705d4427df9a706af6b841a9ebfb8ea4d4de3e33e53a8cd533334d5a8d8b",
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,

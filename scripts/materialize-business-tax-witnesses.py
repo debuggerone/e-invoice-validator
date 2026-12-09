@@ -213,12 +213,23 @@ def main():
             if not info or not info.get('runtime'): continue
             severity = (overrides.get(rule_id) or info['runtime'][0].get('severity') or 'fatal').replace('fatal','error')
             for outcome in ('success','error'):
-                xml = ET.tostring(decimal_case(seed,syntax,number,outcome),encoding='utf-8',xml_declaration=True)
+                document = decimal_case(seed,syntax,number,outcome)
+                xsd_first = profile.startswith('en16931-ubl-') and number == '13' and outcome == 'error'
+                if xsd_first:
+                    # The pinned 1.3.17 selector addresses a child of the simple-content
+                    # TaxAmount. Only a deliberately XSD-invalid child can activate it.
+                    amount = document.find(CAC+'TaxTotal/'+CBC+'TaxAmount')
+                    amount.set('currencyID', '')
+                    ET.SubElement(amount, CBC+'DocumentCurrencyCode')
+                xml = ET.tostring(document,encoding='utf-8',xml_declaration=True)
                 name = rule_id+'-precision-'+outcome+'.xml'; (folder/name).write_bytes(xml)
                 new_cases.append({'path':name,'sha256':hashlib.sha256(xml).hexdigest(),'expectedRule':rule_id,
                     'expectedRuleOutcome':outcome,'expectedSeverity':severity if outcome == 'error' else None,
                     'sourceInventory':str(source_file),'sourceRuntimeSha256':source.get('runtime_asset',source.get('cen_bundled_runtime',{})).get('sha256'),
                     'seed':str(seed_file),'verified':False,'qualification':'The relevant amount exists in both cases; the negative adds a third decimal digit; CII changes the numeric value to violate rounding. Outcomes and XSD validity remain unverified.'})
+                if xsd_first:
+                    new_cases[-1]['expectedStage'] = 'xsd'
+                    new_cases[-1]['qualification'] = 'The original currency selector requires an XSD-invalid TaxAmount child; CI must establish the schema stop and directly observe this exact assertion in the pinned stylesheet.'
         info = rule_ids.get('BR-S-08')
         if has_line and info and info.get('runtime'):
             severity = (overrides.get('BR-S-08') or info['runtime'][0].get('severity') or 'fatal').replace('fatal','error')

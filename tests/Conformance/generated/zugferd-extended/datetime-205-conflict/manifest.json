@@ -1,0 +1,27 @@
+{
+  "profile": "zugferd-extended",
+  "sourceSha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+  "seed": "tests/Conformance/generated/zugferd-extended/positive.xml",
+  "seedSha256": "d2f8de9068fb8299c710b778fd5d9174116e97bad5f6bdf74107f78b0a0d1075",
+  "qualification": "Project-authored conflict candidates, not yet validated; expected FX-SCH-A-000786 is retained and both source assertion outcomes require original SVRL runtime replay.",
+  "cases": [
+    {
+      "path": "source-positive.xml",
+      "sha256": "8809a28ad6135d09f7f93e91dc8f2e54a1f273f4cec52c5ea002c7394ee51017",
+      "expectedSourceRule": "BR-FXEXT-CII-DT-097a",
+      "expectedSourceRuleOutcome": "success",
+      "expectedConflictingRule": "FX-SCH-A-000786",
+      "expectedPipelineValid": false,
+      "verified": false
+    },
+    {
+      "path": "source-negative.xml",
+      "sha256": "c6f410971d75efbe66a75cd110717d9a88b503eeb235f1f34470a43951833a3e",
+      "expectedSourceRule": "BR-FXEXT-CII-DT-097a",
+      "expectedSourceRuleOutcome": "error",
+      "expectedConflictingRule": "FX-SCH-A-000786",
+      "expectedPipelineValid": false,
+      "verified": false
+    }
+  ]
+}

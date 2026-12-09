@@ -856,7 +856,7 @@
     },
     {
       "path": "BR-DEC-13-precision-error.xml",
-      "sha256": "367fcb2f05ca32a957ddf882289f320e68366c9b5e3657d7eed630877de19213",
+      "sha256": "0702c695ebaf76537a0ad884710c554ec065b16b47806e5aa8174109f647ef29",
       "expectedRule": "BR-DEC-13",
       "expectedRuleOutcome": "error",
       "expectedSeverity": "error",
@@ -864,7 +864,8 @@
       "sourceRuntimeSha256": "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698",
       "seed": "tests/Conformance/generated/xrechnung-ubl-invoice/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "The relevant amount exists in both cases; the negative adds a third decimal digit; CII changes the numeric value to violate rounding. Outcomes and XSD validity remain unverified."
+      "qualification": "The original CEN selector reads DocumentCurrencyCode relative to simple-content TaxAmount. This deliberately schema-invalid target requires the original rule diagnostic after the XSD stop.",
+      "expectedStage": "xsd"
     },
     {
       "path": "BR-DEC-14-precision-success.xml",

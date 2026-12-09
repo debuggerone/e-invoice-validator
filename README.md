@@ -31,28 +31,38 @@ The second command is an intentional failure. Look for `BR-CL-04` in the JSON `I
 
 ## Install packages
 
-The five packages target .NET 10. To install the standalone validator from a GitHub Release, download its package into your application's local package feed, add the reference, and restore its dependencies. Run these commands in the directory containing your project file.
+The five NuGet packages target .NET 10. To validate invoices in an existing application, install the standalone engine from NuGet.org.
 
 ```bash
-version=0.1.0
+dotnet add package EInvoice.Validation --version 0.1.0
+```
+
+For invoice models, generation and conversion, install the SDK. It brings the validation and Peppol dependencies into your project.
+
+```bash
+dotnet add package EInvoice.Validator.SDK --version 0.1.0
+```
+
+| NuGet package | What it provides |
+| --- | --- |
+| [EInvoice.Validation](https://www.nuget.org/packages/EInvoice.Validation) | Standalone XML Schema and Schematron validation. SaxonCS-HE brings transitive ASP.NET Core libraries. The validator runs in a console application or service. |
+| [EInvoice.Validator.SDK](https://www.nuget.org/packages/EInvoice.Validator.SDK) | Invoice models, profile selection and conversion. The C# namespace is `EInvoice.SDK`. |
+| [Peppol.Core](https://www.nuget.org/packages/Peppol.Core) | Shared Peppol identifiers and types. |
+| [Peppol.Discovery](https://www.nuget.org/packages/Peppol.Discovery) | Participant and service discovery. |
+| [Peppol.Client](https://www.nuget.org/packages/Peppol.Client) | Peppol client and transport integration. |
+
+Install the versioned rule assets for the formats you accept. The CLI example above prepares the XRechnung bundle used below. [Rule package setup](docs/rule-package-updates.md) · [Third-party licensing](docs/licensing.md)
+
+GitHub Releases provide the same versioned packages, symbols, checksums and a link to the validation batch. For a local feed, download the release packages and add the feed as a restore source.
+
+```bash
 mkdir -p var/nuget-feed
-gh release download "v$version" --repo debuggerone/e-invoice-validator \
-  --pattern "EInvoice.Validation.$version.nupkg" --dir var/nuget-feed
-dotnet add package EInvoice.Validation --version "$version" --no-restore
+gh release download v0.1.0 --repo debuggerone/e-invoice-validator \
+  --pattern '*.nupkg' --dir var/nuget-feed
 dotnet restore --source ./var/nuget-feed --source https://api.nuget.org/v3/index.json
 ```
 
-For the higher-level invoice SDK, download all five packages from the same release into that feed and reference `EInvoice.SDK`. Each release links its validation run and provides the package checksums. [GitHub Releases](https://github.com/debuggerone/e-invoice-validator/releases)
-
-| Package | Purpose |
-| --- | --- |
-| `EInvoice.Validation` | Standalone XML Schema and Schematron validation engine; depends on SaxonCS-HE, which transitively brings ASP.NET Core libraries (no web application or server is required). |
-| `EInvoice.SDK` | Invoice SDK, profile selection, models and conversion; depends on the validation and Peppol packages. |
-| `Peppol.Core` | Shared Peppol types. |
-| `Peppol.Discovery` | Peppol service and participant discovery. |
-| `Peppol.Client` | Peppol client and transport integration. |
-
-Install and configure trusted rule assets separately; a NuGet package alone does not supply every profile's rules. See [rule package setup](docs/rule-package-updates.md) and [third-party licensing](docs/licensing.md).
+NuGet.org publisher `jochenschultz` uses the `e-invoice-validator-release` trusted publishing policy. It authorizes these five package IDs for `debuggerone/e-invoice-validator`, workflow `release.yml`, environment `release`. The workflow requires a successful validation batch for the tagged commit before publishing. [Release procedure](docs/release.md) · [GitHub Releases](https://github.com/debuggerone/e-invoice-validator/releases)
 
 ## Use it in C#
 

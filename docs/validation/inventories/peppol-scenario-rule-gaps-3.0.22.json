@@ -1603,8 +1603,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/3698a77b8f1d0b509307bfb1e77909b8d7980caae0fba9ae7efa6c229a3f78c8.xml",
-              "sha256": "3698a77b8f1d0b509307bfb1e77909b8d7980caae0fba9ae7efa6c229a3f78c8",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/951ba39ce7b6564c7fee9c22397060c2bb2f48fcfd776412036e740a5dbdf9ef.xml",
+              "sha256": "951ba39ce7b6564c7fee9c22397060c2bb2f48fcfd776412036e740a5dbdf9ef",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -1623,8 +1623,8 @@
           "local_negative": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/2263d1b453bb5fea001ed4a454171625dc6f0603ff58cf85358396eb3c96f2a9.xml",
-              "sha256": "2263d1b453bb5fea001ed4a454171625dc6f0603ff58cf85358396eb3c96f2a9",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/92059192453f7da67b18a542836adac4cfebea5ba295f242f6739f96e4a1a798.xml",
+              "sha256": "92059192453f7da67b18a542836adac4cfebea5ba295f242f6739f96e4a1a798",
               "expected_stage": "rule-or-schema",
               "severity": "error",
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -1655,8 +1655,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/3698a77b8f1d0b509307bfb1e77909b8d7980caae0fba9ae7efa6c229a3f78c8.xml",
-              "sha256": "3698a77b8f1d0b509307bfb1e77909b8d7980caae0fba9ae7efa6c229a3f78c8",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/951ba39ce7b6564c7fee9c22397060c2bb2f48fcfd776412036e740a5dbdf9ef.xml",
+              "sha256": "951ba39ce7b6564c7fee9c22397060c2bb2f48fcfd776412036e740a5dbdf9ef",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -1675,8 +1675,8 @@
           "local_negative": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/ed197c2af5535c9b8292416d3dfa4f15868c1527cc5a5b1d76d5e73868489e37.xml",
-              "sha256": "ed197c2af5535c9b8292416d3dfa4f15868c1527cc5a5b1d76d5e73868489e37",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/1423183be6f9cbaca07ee3268834cfefcdfd79494e4ec91379acba6b538a03f8.xml",
+              "sha256": "1423183be6f9cbaca07ee3268834cfefcdfd79494e4ec91379acba6b538a03f8",
               "expected_stage": "rule-or-schema",
               "severity": "error",
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -1707,8 +1707,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/3698a77b8f1d0b509307bfb1e77909b8d7980caae0fba9ae7efa6c229a3f78c8.xml",
-              "sha256": "3698a77b8f1d0b509307bfb1e77909b8d7980caae0fba9ae7efa6c229a3f78c8",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/951ba39ce7b6564c7fee9c22397060c2bb2f48fcfd776412036e740a5dbdf9ef.xml",
+              "sha256": "951ba39ce7b6564c7fee9c22397060c2bb2f48fcfd776412036e740a5dbdf9ef",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -1727,8 +1727,8 @@
           "local_negative": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/f8b1c2f4e44761a4def4d66244dd67ce5cd830414d499625a07f4651f3dcfa6c.xml",
-              "sha256": "f8b1c2f4e44761a4def4d66244dd67ce5cd830414d499625a07f4651f3dcfa6c",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/ac250541ea3a5c3628acff08be4666b88d35b760f433e877e5fbf2fc997e079d.xml",
+              "sha256": "ac250541ea3a5c3628acff08be4666b88d35b760f433e877e5fbf2fc997e079d",
               "expected_stage": "rule-or-schema",
               "severity": "error",
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -1759,8 +1759,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/5a0c42b89ed087b524b08b4453c43078490e77bb9f82754920c53151e9e225fc.xml",
-              "sha256": "5a0c42b89ed087b524b08b4453c43078490e77bb9f82754920c53151e9e225fc",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/66387633fc2797b9980d2ddb7acd9fe1b12420c05a47de5f24b972ca97eac1e2.xml",
+              "sha256": "66387633fc2797b9980d2ddb7acd9fe1b12420c05a47de5f24b972ca97eac1e2",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -1779,8 +1779,8 @@
           "local_negative": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/6d4a64cb2ebde66a4d62835d2ff3600fe6654412f93771c6ed29f0bf7007226b.xml",
-              "sha256": "6d4a64cb2ebde66a4d62835d2ff3600fe6654412f93771c6ed29f0bf7007226b",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/b46f8fe954f64a04c6fb334d1471fea6d2ff84f6a390766935538fc27bb0f16a.xml",
+              "sha256": "b46f8fe954f64a04c6fb334d1471fea6d2ff84f6a390766935538fc27bb0f16a",
               "expected_stage": "rule-or-schema",
               "severity": "error",
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -1811,8 +1811,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/5a0c42b89ed087b524b08b4453c43078490e77bb9f82754920c53151e9e225fc.xml",
-              "sha256": "5a0c42b89ed087b524b08b4453c43078490e77bb9f82754920c53151e9e225fc",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/66387633fc2797b9980d2ddb7acd9fe1b12420c05a47de5f24b972ca97eac1e2.xml",
+              "sha256": "66387633fc2797b9980d2ddb7acd9fe1b12420c05a47de5f24b972ca97eac1e2",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -1831,8 +1831,8 @@
           "local_negative": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/9146c992777faadccce01ed0b80560326cfb7830d13c96271049dc8f644e129e.xml",
-              "sha256": "9146c992777faadccce01ed0b80560326cfb7830d13c96271049dc8f644e129e",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/82480b8d0d8547ce2c51644b7bb55d94ba0d50a542e0bbfd115b9f146b552019.xml",
+              "sha256": "82480b8d0d8547ce2c51644b7bb55d94ba0d50a542e0bbfd115b9f146b552019",
               "expected_stage": "rule-or-schema",
               "severity": "error",
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -1863,8 +1863,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/5a0c42b89ed087b524b08b4453c43078490e77bb9f82754920c53151e9e225fc.xml",
-              "sha256": "5a0c42b89ed087b524b08b4453c43078490e77bb9f82754920c53151e9e225fc",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/66387633fc2797b9980d2ddb7acd9fe1b12420c05a47de5f24b972ca97eac1e2.xml",
+              "sha256": "66387633fc2797b9980d2ddb7acd9fe1b12420c05a47de5f24b972ca97eac1e2",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -1883,8 +1883,8 @@
           "local_negative": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/9b7ee3a3b98108f9533b6fa40d59210c3c574e38bb0dc611309ad69c190720d4.xml",
-              "sha256": "9b7ee3a3b98108f9533b6fa40d59210c3c574e38bb0dc611309ad69c190720d4",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/fa56b64256c2dd7dcc6e554c1b039ee2388a0d5a8500677d151cd38a374112fc.xml",
+              "sha256": "fa56b64256c2dd7dcc6e554c1b039ee2388a0d5a8500677d151cd38a374112fc",
               "expected_stage": "rule-or-schema",
               "severity": "error",
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -4936,8 +4936,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/153a295b6102d9f46f08c9b87fe0447d02ae39a52cedef31b40c1ec8ef419508.xml",
-              "sha256": "153a295b6102d9f46f08c9b87fe0447d02ae39a52cedef31b40c1ec8ef419508",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/16da7bd1d6b633b9b4ffdbca72f4759e88b8cd1f921b1b9cf6c2c15f2358a7aa.xml",
+              "sha256": "16da7bd1d6b633b9b4ffdbca72f4759e88b8cd1f921b1b9cf6c2c15f2358a7aa",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -4956,8 +4956,8 @@
           "local_negative": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/a722c8971e1abf927170da3170bbd1992b41af008a4f72cd660aa6ef2e9abe75.xml",
-              "sha256": "a722c8971e1abf927170da3170bbd1992b41af008a4f72cd660aa6ef2e9abe75",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/cf827b200f7c7c62cc0b2041b286d804365f310f90ef27d161366dab562542a6.xml",
+              "sha256": "cf827b200f7c7c62cc0b2041b286d804365f310f90ef27d161366dab562542a6",
               "expected_stage": "rule-or-schema",
               "severity": "error",
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -4988,8 +4988,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/bef01cb70c629e6c3baed4d983dedeea1335bc60b80242e94284f6946d2a1115.xml",
-              "sha256": "bef01cb70c629e6c3baed4d983dedeea1335bc60b80242e94284f6946d2a1115",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/8d29b11b028a1cc44084b9443b2dac041be44376841c500ac2c836748967e413.xml",
+              "sha256": "8d29b11b028a1cc44084b9443b2dac041be44376841c500ac2c836748967e413",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -5008,8 +5008,8 @@
           "local_negative": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/95e5ce48c34e5ecac5e48efc79e1b8331361fc5cec6c4c5b8a40fdfb767e7455.xml",
-              "sha256": "95e5ce48c34e5ecac5e48efc79e1b8331361fc5cec6c4c5b8a40fdfb767e7455",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/eed411e742a65cc2e8a86c6320810b8f0b4bfed7dcd775bd1afb07e1a3c5bc7c.xml",
+              "sha256": "eed411e742a65cc2e8a86c6320810b8f0b4bfed7dcd775bd1afb07e1a3c5bc7c",
               "expected_stage": "rule-or-schema",
               "severity": "error",
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -7657,8 +7657,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/scenario-business-static-candidates.json",
-              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/7a621f53685ceed93aae9587ee54639f69989c2ec7cd62e92b5e6291ac99c345.xml",
-              "sha256": "7a621f53685ceed93aae9587ee54639f69989c2ec7cd62e92b5e6291ac99c345",
+              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/eecf659069c9bc2c2c0fabb7b24322ce2a317b1a25706e6aa62b06263f3afb11.xml",
+              "sha256": "eecf659069c9bc2c2c0fabb7b24322ce2a317b1a25706e6aa62b06263f3afb11",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -7691,8 +7691,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/scenario-business-static-candidates.json",
-              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/e4c35708afde1dc23a6169b455c10397d76943fe2f4770ca387be9a07ac13535.xml",
-              "sha256": "e4c35708afde1dc23a6169b455c10397d76943fe2f4770ca387be9a07ac13535",
+              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/44539e872564b26d60db698bb6c0d62322ca174bf187f9cdd567be882ff52879.xml",
+              "sha256": "44539e872564b26d60db698bb6c0d62322ca174bf187f9cdd567be882ff52879",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -7725,8 +7725,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/scenario-business-static-candidates.json",
-              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/2aec49f57b57d877cfc49087143f54ca43e6e5ab5df418ce6c07f8067b48adf6.xml",
-              "sha256": "2aec49f57b57d877cfc49087143f54ca43e6e5ab5df418ce6c07f8067b48adf6",
+              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/9400899f027245e9acf180796b8c18eef7d44f59a4feb5ef06da4c719adb31a3.xml",
+              "sha256": "9400899f027245e9acf180796b8c18eef7d44f59a4feb5ef06da4c719adb31a3",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -7759,8 +7759,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/scenario-business-static-candidates.json",
-              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/7a621f53685ceed93aae9587ee54639f69989c2ec7cd62e92b5e6291ac99c345.xml",
-              "sha256": "7a621f53685ceed93aae9587ee54639f69989c2ec7cd62e92b5e6291ac99c345",
+              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/eecf659069c9bc2c2c0fabb7b24322ce2a317b1a25706e6aa62b06263f3afb11.xml",
+              "sha256": "eecf659069c9bc2c2c0fabb7b24322ce2a317b1a25706e6aa62b06263f3afb11",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -7793,8 +7793,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/scenario-business-static-candidates.json",
-              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/7a621f53685ceed93aae9587ee54639f69989c2ec7cd62e92b5e6291ac99c345.xml",
-              "sha256": "7a621f53685ceed93aae9587ee54639f69989c2ec7cd62e92b5e6291ac99c345",
+              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/eecf659069c9bc2c2c0fabb7b24322ce2a317b1a25706e6aa62b06263f3afb11.xml",
+              "sha256": "eecf659069c9bc2c2c0fabb7b24322ce2a317b1a25706e6aa62b06263f3afb11",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -7827,8 +7827,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/scenario-business-static-candidates.json",
-              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/7a621f53685ceed93aae9587ee54639f69989c2ec7cd62e92b5e6291ac99c345.xml",
-              "sha256": "7a621f53685ceed93aae9587ee54639f69989c2ec7cd62e92b5e6291ac99c345",
+              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/eecf659069c9bc2c2c0fabb7b24322ce2a317b1a25706e6aa62b06263f3afb11.xml",
+              "sha256": "eecf659069c9bc2c2c0fabb7b24322ce2a317b1a25706e6aa62b06263f3afb11",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -13158,8 +13158,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/peppol-national-static-candidates.json",
-              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/ba98ad032c81caf7065f952bce4e251c9c1ef9ed974f2d8989622c7aea3a5d8b.xml",
-              "sha256": "ba98ad032c81caf7065f952bce4e251c9c1ef9ed974f2d8989622c7aea3a5d8b",
+              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/ea79b2914711aba86fdd0b6bcb5f02c62bfd0a871e47d4f938a78a10f8b57e01.xml",
+              "sha256": "ea79b2914711aba86fdd0b6bcb5f02c62bfd0a871e47d4f938a78a10f8b57e01",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
@@ -40525,8 +40525,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/ubl-sr-static-candidates.json",
-              "path": "tests/Conformance/generated/ubl-sr-shared-rule-corpus/xml/fc5d9746d544245602097b9963baa4235375e486a829252b71a5f6af1d0cb80a.xml",
-              "sha256": "fc5d9746d544245602097b9963baa4235375e486a829252b71a5f6af1d0cb80a",
+              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/d9e25b5177ec68ac685211e1d5769f28339a5315d7ccf451d0e3a006d8f45a01.xml",
+              "sha256": "d9e25b5177ec68ac685211e1d5769f28339a5315d7ccf451d0e3a006d8f45a01",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -42382,8 +42382,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/18fc1778c28cdf46e8662778af6b0af08d32c4f6a13689de808bb37bf3cbac83.xml",
-              "sha256": "18fc1778c28cdf46e8662778af6b0af08d32c4f6a13689de808bb37bf3cbac83",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/5df87c33f3b9e689bba5e30e09c0f9ebc6ef1203ce9e5b48ec7e67f8800ad204.xml",
+              "sha256": "5df87c33f3b9e689bba5e30e09c0f9ebc6ef1203ce9e5b48ec7e67f8800ad204",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -42402,8 +42402,8 @@
           "local_negative": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/77c6f553be716f65b6ba3944b0c219559e6750f698ca917b86ca94567e14387b.xml",
-              "sha256": "77c6f553be716f65b6ba3944b0c219559e6750f698ca917b86ca94567e14387b",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/84087c4eb54f551e70b24394d8f6e723ce0e828a32fcad5dd4b798f4b7100f90.xml",
+              "sha256": "84087c4eb54f551e70b24394d8f6e723ce0e828a32fcad5dd4b798f4b7100f90",
               "expected_stage": "rule-or-schema",
               "severity": "error",
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -42434,8 +42434,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/18fc1778c28cdf46e8662778af6b0af08d32c4f6a13689de808bb37bf3cbac83.xml",
-              "sha256": "18fc1778c28cdf46e8662778af6b0af08d32c4f6a13689de808bb37bf3cbac83",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/5df87c33f3b9e689bba5e30e09c0f9ebc6ef1203ce9e5b48ec7e67f8800ad204.xml",
+              "sha256": "5df87c33f3b9e689bba5e30e09c0f9ebc6ef1203ce9e5b48ec7e67f8800ad204",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -42454,8 +42454,8 @@
           "local_negative": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/004a9c9fea3b91acd347450a8166d952cdf571f4e5b1a5f1fe33bfb0d77d06d2.xml",
-              "sha256": "004a9c9fea3b91acd347450a8166d952cdf571f4e5b1a5f1fe33bfb0d77d06d2",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/91b914aa81fe0433b7fc7b0d4ab51b6fffb205aa59da98fcf0ab89724b7f1f4f.xml",
+              "sha256": "91b914aa81fe0433b7fc7b0d4ab51b6fffb205aa59da98fcf0ab89724b7f1f4f",
               "expected_stage": "rule-or-schema",
               "severity": "error",
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -42486,8 +42486,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/18fc1778c28cdf46e8662778af6b0af08d32c4f6a13689de808bb37bf3cbac83.xml",
-              "sha256": "18fc1778c28cdf46e8662778af6b0af08d32c4f6a13689de808bb37bf3cbac83",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/5df87c33f3b9e689bba5e30e09c0f9ebc6ef1203ce9e5b48ec7e67f8800ad204.xml",
+              "sha256": "5df87c33f3b9e689bba5e30e09c0f9ebc6ef1203ce9e5b48ec7e67f8800ad204",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -42506,8 +42506,8 @@
           "local_negative": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/f217f149a0d88f3ee816ff308aaa140e2a87905db3bd4faf338e2da74451a03c.xml",
-              "sha256": "f217f149a0d88f3ee816ff308aaa140e2a87905db3bd4faf338e2da74451a03c",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/068e449afddd53debc76d911a7d46ebfa81cb9c356abc72245cf4e19b5593b25.xml",
+              "sha256": "068e449afddd53debc76d911a7d46ebfa81cb9c356abc72245cf4e19b5593b25",
               "expected_stage": "rule-or-schema",
               "severity": "error",
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -42538,8 +42538,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/1358ee0cbcb2e10b414aaca2686ea1aedb06a0902abcf274e1969fdf6f09a1cd.xml",
-              "sha256": "1358ee0cbcb2e10b414aaca2686ea1aedb06a0902abcf274e1969fdf6f09a1cd",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/13d2d9fed7894f7d2c1d51ba33e190176aaece11ef0be32d756d8bcd0ba6d21f.xml",
+              "sha256": "13d2d9fed7894f7d2c1d51ba33e190176aaece11ef0be32d756d8bcd0ba6d21f",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -42558,8 +42558,8 @@
           "local_negative": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/630de1d629c2fb9ea676a0ad390f6c51e6ad5fb1527e517d8654a235bf1d9f02.xml",
-              "sha256": "630de1d629c2fb9ea676a0ad390f6c51e6ad5fb1527e517d8654a235bf1d9f02",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/6407f79c0de1cad8b63e290cba4a6bfea2ade52dbd911aa09c22d4ddae4d0673.xml",
+              "sha256": "6407f79c0de1cad8b63e290cba4a6bfea2ade52dbd911aa09c22d4ddae4d0673",
               "expected_stage": "rule-or-schema",
               "severity": "error",
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -42590,8 +42590,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/1358ee0cbcb2e10b414aaca2686ea1aedb06a0902abcf274e1969fdf6f09a1cd.xml",
-              "sha256": "1358ee0cbcb2e10b414aaca2686ea1aedb06a0902abcf274e1969fdf6f09a1cd",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/13d2d9fed7894f7d2c1d51ba33e190176aaece11ef0be32d756d8bcd0ba6d21f.xml",
+              "sha256": "13d2d9fed7894f7d2c1d51ba33e190176aaece11ef0be32d756d8bcd0ba6d21f",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -42610,8 +42610,8 @@
           "local_negative": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/2e03c5cc857536e62408e54f496124085056f1c795cb11fc6c00171eec52b663.xml",
-              "sha256": "2e03c5cc857536e62408e54f496124085056f1c795cb11fc6c00171eec52b663",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/821c041d15a37588b0bcb0a0eba94db5c36eade2be9daf96d1249785c27a8392.xml",
+              "sha256": "821c041d15a37588b0bcb0a0eba94db5c36eade2be9daf96d1249785c27a8392",
               "expected_stage": "rule-or-schema",
               "severity": "error",
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -42642,8 +42642,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/1358ee0cbcb2e10b414aaca2686ea1aedb06a0902abcf274e1969fdf6f09a1cd.xml",
-              "sha256": "1358ee0cbcb2e10b414aaca2686ea1aedb06a0902abcf274e1969fdf6f09a1cd",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/13d2d9fed7894f7d2c1d51ba33e190176aaece11ef0be32d756d8bcd0ba6d21f.xml",
+              "sha256": "13d2d9fed7894f7d2c1d51ba33e190176aaece11ef0be32d756d8bcd0ba6d21f",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -42662,8 +42662,8 @@
           "local_negative": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/a26f170c1cc5fc511d22ba311f29d800f360bfb1e4fa9fc16da618fc674c6a7a.xml",
-              "sha256": "a26f170c1cc5fc511d22ba311f29d800f360bfb1e4fa9fc16da618fc674c6a7a",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/540f684bb0bfd314d7d33b797cafbd5240dd9c87125f8334a91bf3eb0f753ef3.xml",
+              "sha256": "540f684bb0bfd314d7d33b797cafbd5240dd9c87125f8334a91bf3eb0f753ef3",
               "expected_stage": "rule-or-schema",
               "severity": "error",
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -45652,8 +45652,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/6eecfe68c0a8836108efbef07e19bfd55ace24308cf8c4e3eccac173c24cac0c.xml",
-              "sha256": "6eecfe68c0a8836108efbef07e19bfd55ace24308cf8c4e3eccac173c24cac0c",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/4ab07ee49d99316adf177669da1c740a6f08fbd974709f551ff5da0bcbdcf326.xml",
+              "sha256": "4ab07ee49d99316adf177669da1c740a6f08fbd974709f551ff5da0bcbdcf326",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -45663,8 +45663,8 @@
           "local_negative": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/ce83c730a476547042a260b98dee1558e77795d0ba3fd51298b4ac99d292ebb3.xml",
-              "sha256": "ce83c730a476547042a260b98dee1558e77795d0ba3fd51298b4ac99d292ebb3",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/630b8df6735e3b64fdbd8b85137547b7f87d414c7bf94ae7e6ea633243b9ce23.xml",
+              "sha256": "630b8df6735e3b64fdbd8b85137547b7f87d414c7bf94ae7e6ea633243b9ce23",
               "expected_stage": "rule-or-schema",
               "severity": "error",
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -45686,8 +45686,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/5a9d78070594616f9963aae4255845afe95b9ccb12789a0f81376729511add65.xml",
-              "sha256": "5a9d78070594616f9963aae4255845afe95b9ccb12789a0f81376729511add65",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/d92209760c9da519fe301f15e890657b526a61a7b53ff00a36041252118f7d14.xml",
+              "sha256": "d92209760c9da519fe301f15e890657b526a61a7b53ff00a36041252118f7d14",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -45697,8 +45697,8 @@
           "local_negative": [
             {
               "manifest": "docs/validation/inventories/business-field-static-candidates.json",
-              "path": "tests/Conformance/generated/business-field-corpus/xml/c74a955dde20953e344c4701a101372bf93a7b104ec1f8054288e833e4d80bf6.xml",
-              "sha256": "c74a955dde20953e344c4701a101372bf93a7b104ec1f8054288e833e4d80bf6",
+              "path": "tests/Conformance/generated/business-field-corpus/xml/6c812003189fd0876a6b1df91716d3f1d805f44e9e90ea67ac72589c80f0eb16.xml",
+              "sha256": "6c812003189fd0876a6b1df91716d3f1d805f44e9e90ea67ac72589c80f0eb16",
               "expected_stage": "rule-or-schema",
               "severity": "error",
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -48490,8 +48490,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/scenario-business-static-candidates.json",
-              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/6816cea65039a642ca9020cf8394b967d56f9c235a52da2ccb5e26a652d81ca8.xml",
-              "sha256": "6816cea65039a642ca9020cf8394b967d56f9c235a52da2ccb5e26a652d81ca8",
+              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/f9c777e36cc322b168a30b1bc37852c992323770753995aee36ba6120ce4dd73.xml",
+              "sha256": "f9c777e36cc322b168a30b1bc37852c992323770753995aee36ba6120ce4dd73",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -48524,8 +48524,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/scenario-business-static-candidates.json",
-              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/468112414e1336f71a2d89f844528cd1197503c306c98338a13224d3ab5b1e37.xml",
-              "sha256": "468112414e1336f71a2d89f844528cd1197503c306c98338a13224d3ab5b1e37",
+              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/70df53ae036620cb7cfe95c4ee08b629728458631d736dfff9231972f974f2fd.xml",
+              "sha256": "70df53ae036620cb7cfe95c4ee08b629728458631d736dfff9231972f974f2fd",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -48558,8 +48558,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/scenario-business-static-candidates.json",
-              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/10145fa2b6683c23af5827a33cddead172a7431cd8679165428a99f088a99f93.xml",
-              "sha256": "10145fa2b6683c23af5827a33cddead172a7431cd8679165428a99f088a99f93",
+              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/222c400f35c779c99985f9853dfadd4e509db2cd9de4bfa856f0656d525d3074.xml",
+              "sha256": "222c400f35c779c99985f9853dfadd4e509db2cd9de4bfa856f0656d525d3074",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -48592,8 +48592,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/scenario-business-static-candidates.json",
-              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/6816cea65039a642ca9020cf8394b967d56f9c235a52da2ccb5e26a652d81ca8.xml",
-              "sha256": "6816cea65039a642ca9020cf8394b967d56f9c235a52da2ccb5e26a652d81ca8",
+              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/f9c777e36cc322b168a30b1bc37852c992323770753995aee36ba6120ce4dd73.xml",
+              "sha256": "f9c777e36cc322b168a30b1bc37852c992323770753995aee36ba6120ce4dd73",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -48626,8 +48626,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/scenario-business-static-candidates.json",
-              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/6816cea65039a642ca9020cf8394b967d56f9c235a52da2ccb5e26a652d81ca8.xml",
-              "sha256": "6816cea65039a642ca9020cf8394b967d56f9c235a52da2ccb5e26a652d81ca8",
+              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/f9c777e36cc322b168a30b1bc37852c992323770753995aee36ba6120ce4dd73.xml",
+              "sha256": "f9c777e36cc322b168a30b1bc37852c992323770753995aee36ba6120ce4dd73",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -48660,8 +48660,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/scenario-business-static-candidates.json",
-              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/6816cea65039a642ca9020cf8394b967d56f9c235a52da2ccb5e26a652d81ca8.xml",
-              "sha256": "6816cea65039a642ca9020cf8394b967d56f9c235a52da2ccb5e26a652d81ca8",
+              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/f9c777e36cc322b168a30b1bc37852c992323770753995aee36ba6120ce4dd73.xml",
+              "sha256": "f9c777e36cc322b168a30b1bc37852c992323770753995aee36ba6120ce4dd73",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
@@ -53841,8 +53841,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/peppol-national-static-candidates.json",
-              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/8db21a53b8276598430e42f98197956ffe0777665289eceb73baceb7c69d43e6.xml",
-              "sha256": "8db21a53b8276598430e42f98197956ffe0777665289eceb73baceb7c69d43e6",
+              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/5ee8d949906a5bb053e398b1620b1bf2bdb1e3415c2da9d47cbfd67c012a1b30.xml",
+              "sha256": "5ee8d949906a5bb053e398b1620b1bf2bdb1e3415c2da9d47cbfd67c012a1b30",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
@@ -81326,8 +81326,8 @@
           "local_positive": [
             {
               "manifest": "docs/validation/inventories/ubl-sr-static-candidates.json",
-              "path": "tests/Conformance/generated/ubl-sr-shared-rule-corpus/xml/18ca0986970378da031cb32023e405949c01f8da6968d18dcb100230bc67cfc9.xml",
-              "sha256": "18ca0986970378da031cb32023e405949c01f8da6968d18dcb100230bc67cfc9",
+              "path": "tests/Conformance/generated/peppol-positive-repairs/xml/665b4b94d98f48070463acabac9951e7c7fa2b2fb75e4ff0a4da7d8357f0b96a.xml",
+              "sha256": "665b4b94d98f48070463acabac9951e7c7fa2b2fb75e4ff0a4da7d8357f0b96a",
               "expected_stage": "schematron",
               "severity": null,
               "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",

@@ -145,6 +145,7 @@ def materialize(group, seed, schema, rules, source_hash):
                 locate(good,base+'cbc:ChargeIndicator').text='true' if number in (36,37,38) else 'false'
                 locate(good,base+'cbc:AllowanceChargeReason').text='Example adjustment'
                 amount_node=locate(good,base+'cbc:Amount');amount_node.text='0.00';amount_node.set('currencyID','EUR')
+                total=locate(good,'cac:LegalMonetaryTotal/cbc:'+('ChargeTotalAmount' if number in (36,37,38) else 'AllowanceTotalAmount'));total.text='0.00';total.set('currencyID','EUR')
                 locate(good,base+'cac:TaxCategory/cbc:ID').text='S'
                 locate(good,base+'cac:TaxCategory/cbc:Percent').text='19'
                 locate(good,base+'cac:TaxCategory/cac:TaxScheme/cbc:ID').text='VAT'
@@ -257,6 +258,7 @@ def ubl_lists(kind, seed, rules, source_hash):
         if number in (19,20):
             adjustment=doc.find(ubl.expand('cac:AllowanceCharge'))
             amount=adjustment.find(ubl.expand('cbc:Amount'));amount.text='0.00'
+            total=ubl_node(doc,'cac:LegalMonetaryTotal/cbc:'+('ChargeTotalAmount' if number==20 else 'AllowanceTotalAmount'));total.text='0.00';total.set('currencyID','EUR')
         if number==22:
             # A VAT exemption code must accompany an exempt, zero-rated tax
             # breakdown and line rather than a standard-rated transaction.

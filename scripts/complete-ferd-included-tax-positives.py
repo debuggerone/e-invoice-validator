@@ -17,9 +17,9 @@ for folder in (Path('tests/Conformance/generated/zugferd-extended/rule-structure
     if node is None:
      node=ET.Element(ram+name);index=next((i for i,n in enumerate(tax) if n.tag.startswith(ram) and n.tag[len(ram):] in sequence and sequence.index(n.tag[len(ram):])>sequence.index(name)),len(tax));tax.insert(index,node);modified=True
     if not (node.text or '').strip():node.text=value;modified=True
-  children=list(tax)
-  if all(n.tag.startswith(ram) and n.tag[len(ram):] in sequence for n in children) and children!=sorted(children,key=lambda n:sequence.index(n.tag[len(ram):])):
-   tax[:]=sorted(children,key=lambda n:sequence.index(n.tag[len(ram):]));modified=True
+   children=list(tax)
+   if all(n.tag.startswith(ram) and n.tag[len(ram):] in sequence for n in children) and children!=sorted(children,key=lambda n:sequence.index(n.tag[len(ram):])):
+    tax[:]=sorted(children,key=lambda n:sequence.index(n.tag[len(ram):]));modified=True
   if modified:
    data=ET.tostring(doc,encoding='utf-8',xml_declaration=True);path.write_bytes(data);case['sha256']=hashlib.sha256(data).hexdigest()
  manifest_path.write_text(json.dumps(manifest,indent=2)+'\n')

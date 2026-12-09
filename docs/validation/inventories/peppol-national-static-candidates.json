@@ -249,8 +249,8 @@
           "context_sha256": "bfb7a6bac0c776952e113232e68579917156ba0df746a73e3d6953ed09243c04",
           "predicate_sha256": "47614748edbc95d0c981562217eae23612cb9f65f417eb92c63b9d23ae5d5bd3",
           "positive": {
-            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/ba98ad032c81caf7065f952bce4e251c9c1ef9ed974f2d8989622c7aea3a5d8b.xml",
-            "sha256": "ba98ad032c81caf7065f952bce4e251c9c1ef9ed974f2d8989622c7aea3a5d8b"
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/ea79b2914711aba86fdd0b6bcb5f02c62bfd0a871e47d4f938a78a10f8b57e01.xml",
+            "sha256": "ea79b2914711aba86fdd0b6bcb5f02c62bfd0a871e47d4f938a78a10f8b57e01"
           },
           "negative": {
             "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/8db3ce6fa6f4aad46bff55c1d24095f991dc9ff5f356b769f644db0d91aeea40.xml",
@@ -3202,8 +3202,8 @@
           "context_sha256": "bfb7a6bac0c776952e113232e68579917156ba0df746a73e3d6953ed09243c04",
           "predicate_sha256": "47614748edbc95d0c981562217eae23612cb9f65f417eb92c63b9d23ae5d5bd3",
           "positive": {
-            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/8db21a53b8276598430e42f98197956ffe0777665289eceb73baceb7c69d43e6.xml",
-            "sha256": "8db21a53b8276598430e42f98197956ffe0777665289eceb73baceb7c69d43e6"
+            "path": "tests/Conformance/generated/peppol-positive-repairs/xml/5ee8d949906a5bb053e398b1620b1bf2bdb1e3415c2da9d47cbfd67c012a1b30.xml",
+            "sha256": "5ee8d949906a5bb053e398b1620b1bf2bdb1e3415c2da9d47cbfd67c012a1b30"
           },
           "negative": {
             "path": "tests/Conformance/generated/peppol-national-rule-corpus/xml/3c51a6d088941ab254e8ca9d7c15e3e3b9445ba8caa2c2a4a0f3234901ae6e46.xml",

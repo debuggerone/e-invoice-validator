@@ -1151,7 +1151,9 @@
       "sourceRuntimeSha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb",
       "seed": "tests/Conformance/generated/zugferd-comfort/rule-complex/BR-S-09-success.xml",
       "verified": false,
-      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified."
+      "qualification": "Positive and negative activate the target context; XSD, rule outcome, and unrelated diagnostics remain unverified.",
+      "expectedStage": "xsd",
+      "schemaStageEvidence": "Batch 7: XSD stop and separately replayed original BR-CO-04 diagnostic were observed."
     },
     {
       "path": "BR-CO-09-active-business-success.xml",
