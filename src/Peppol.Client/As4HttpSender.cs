@@ -44,7 +44,7 @@ public static class As4HttpSender
         {
             Content = message,
             Version = HttpVersion.Version11,
-            VersionPolicy = HttpVersionPolicy.RequestVersionOrLower
+            VersionPolicy = HttpVersionPolicy.RequestVersionExact
         };
         request.Headers.ExpectContinue = false;
         request.Headers.Referrer = null;
