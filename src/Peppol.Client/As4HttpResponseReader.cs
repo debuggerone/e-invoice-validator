@@ -1,0 +1,36 @@
+using System;
+using System.IO;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Peppol.Client;
+
+/// <summary>Reads AS4 HTTP response bytes with an explicit size limit.
+/// This is a transport primitive; receipt signature verification is separate.</summary>
+public static class As4HttpResponseReader
+{
+    public const int DefaultMaxBytes = 4 * 1024 * 1024;
+
+    public static async Task<byte[]> ReadAsync(HttpResponseMessage response,
+        int maxBytes = DefaultMaxBytes, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(response);
+        if (maxBytes <= 0) throw new ArgumentOutOfRangeException(nameof(maxBytes));
+        if (response.Content is null) throw new InvalidDataException("AS4 HTTP response has no content");
+        if (response.Content.Headers.ContentLength is long declared && declared > maxBytes)
+            throw new InvalidDataException("AS4 response exceeds configured size limit");
+        await using var source = await response.Content.ReadAsStreamAsync(cancellationToken)
+            .ConfigureAwait(false);
+        using var buffer = new MemoryStream();
+        var chunk = new byte[8192];
+        int count;
+        while ((count = await source.ReadAsync(chunk, cancellationToken).ConfigureAwait(false)) != 0)
+        {
+            if (count > maxBytes - buffer.Length)
+                throw new InvalidDataException("AS4 response exceeds configured size limit");
+            buffer.Write(chunk, 0, count);
+        }
+        return buffer.ToArray();
+    }
+}
