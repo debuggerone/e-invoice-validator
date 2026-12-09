@@ -34,9 +34,16 @@ public static class As4SoapBodyVerifier
             throw new CryptographicException("Exactly one WS-Security signature required");
         if (document.DocumentElement?.NamespaceURI != Soap || document.DocumentElement.LocalName != "Envelope")
             throw new CryptographicException("Invalid SOAP envelope");
+        var securityHeaders = document.SelectNodes("/s:Envelope/s:Header/w:Security", ns);
+        if (securityHeaders?.Count != 1)
+            throw new CryptographicException("Exactly one WS-Security header required");
         var bodyId = body.GetAttribute("Id", Wsu);
         if (string.IsNullOrWhiteSpace(bodyId))
             throw new CryptographicException("Unsigned SOAP Body");
+        foreach (XmlAttribute attribute in body.Attributes)
+            if ((attribute.LocalName == "Id" || attribute.LocalName == "id") &&
+                (attribute.LocalName != "Id" || attribute.NamespaceURI != Wsu))
+                throw new CryptographicException("Ambiguous SOAP Body ID attributes");
         var ids = document.SelectNodes("//*[@*[local-name()='Id' or local-name()='id']]");
         if (ids is not null)
         {
