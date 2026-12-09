@@ -51,6 +51,13 @@ public static class As4HttpSender
         // HttpClient must also disable automatic redirects at handler level.
         var response = await client.SendAsync(request,
             HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+        if (response.RequestMessage?.RequestUri is Uri finalUri &&
+            !Uri.Compare(finalUri, endpoint, UriComponents.AbsoluteUri,
+                UriFormat.SafeUnescaped, StringComparison.OrdinalIgnoreCase).Equals(0))
+        {
+            response.Dispose();
+            throw new HttpRequestException("AS4 endpoint changed during HTTP transport");
+        }
         if ((int)response.StatusCode is >= 300 and < 400)
         {
             response.Dispose();
