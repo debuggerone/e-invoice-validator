@@ -41,6 +41,10 @@ public static class As4SoapBodySigner
             throw new CryptographicException("Envelope already contains WS-Security");
         if (result.GetElementsByTagName("Signature", SignedXml.XmlDsigNamespaceUrl).Count != 0)
             throw new CryptographicException("Envelope already contains an XML signature");
+        // Prevent caller-controlled ID attributes from being mistaken for the signed body.
+        foreach (XmlAttribute attribute in body.Attributes)
+            if (attribute.LocalName == "Id" || attribute.LocalName == "id")
+                throw new CryptographicException("SOAP Body already contains an ID attribute");
         const string bodyId = "as4-body";
         if (result.SelectNodes("//*[@Id='as4-body' or @id='as4-body']")?.Count > 0)
             throw new CryptographicException("Duplicate signature reference ID");
