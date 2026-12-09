@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage only project-authored synthetic seeds for profile-specific CI discovery."""
+"""Stage only redistributable repository seeds for profile-specific CI discovery."""
 import argparse,hashlib,json,re,xml.etree.ElementTree as ET
 from pathlib import Path
 sha=lambda x:hashlib.sha256(x).hexdigest()
@@ -51,4 +51,4 @@ for label,profile,syntax,identity in specs:
  targets=sorted({r['id'] for r in gap['rules'] if r.get('id')})
  (directory/'targets.json').write_text(json.dumps(targets,indent=2)+'\n')
  summary.append({'folder':label,'inventory_profile':profile,'inventory_file':str(gap_path),'syntax':syntax,'document_identifier':identity,'target_count':len(targets),'seeds':seeds})
-(a.output/'selection.json').write_text(json.dumps({'standard':a.standard,'profiles':summary,'qualification':'Only project-authored synthetic source documents are staged; validity and rule contexts remain to be established by the native run.'},indent=2)+'\n')
+(a.output/'selection.json').write_text(json.dumps({'standard':a.standard,'profiles':summary,'qualification':'Staged XML uses project-authored and explicitly licensed adapted repository fixtures; validity and rule contexts remain to be established by the native run.'},indent=2)+'\n')

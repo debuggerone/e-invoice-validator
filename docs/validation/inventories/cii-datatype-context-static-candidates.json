@@ -1,0 +1,1329 @@
+{
+  "schema_version": 1,
+  "profiles": [
+    {
+      "profile": "en16931-cii",
+      "inventory_profile": "en16931-cii",
+      "document_identifier": "urn:cen.eu:en16931:2017",
+      "schema_assets": [
+        {
+          "path": "resources/cii/16b/xsd/CrossIndustryInvoice_100pD16B.xsd",
+          "sha256": "3baf143b90f289d62c5dfb086aa51fa183490a2d0b38a40c6b31dcae0760f2ba"
+        },
+        {
+          "path": "resources/cii/16b/xsd/CrossIndustryInvoice_QualifiedDataType_100pD16B.xsd",
+          "sha256": "6649215914728652e883662bec1d3eab008c215e86a59f3bb417db9723ee8c5c"
+        },
+        {
+          "path": "resources/cii/16b/xsd/CrossIndustryInvoice_ReusableAggregateBusinessInformationEntity_100pD16B.xsd",
+          "sha256": "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd"
+        },
+        {
+          "path": "resources/cii/16b/xsd/CrossIndustryInvoice_UnqualifiedDataType_100pD16B.xsd",
+          "sha256": "04fce6f6f28521886731294be18a4e6bb5cb3003456457d99ad5c4d3e652f497"
+        }
+      ],
+      "rules": [
+        {
+          "id": "CII-DT-015",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "05e08e181930bafd75c4448097a6414452f8c0e96bb5470302cbce93f217b248",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/eebadbbefe0963cc31e8adfad55c2c9b09c6764e000328a745bcb9450aa9f53d.xml",
+            "sha256": "eebadbbefe0963cc31e8adfad55c2c9b09c6764e000328a745bcb9450aa9f53d"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/b0b09463351614bf4b089a1bfd56407598121036ae43c28164daf585192855d5.xml",
+            "sha256": "b0b09463351614bf4b089a1bfd56407598121036ae43c28164daf585192855d5",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-018",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "86b438c8d9eb0da475763e9b72eb815392a54a67ef2f7efcc28d10fe048d3f91",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/85fca427ae4a9c741a26b8f93e5cae98ff98750fcd32201da0a72ddda413a599.xml",
+            "sha256": "85fca427ae4a9c741a26b8f93e5cae98ff98750fcd32201da0a72ddda413a599"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/e12031e2e9d458fb13691123b9ed643a3edc10679bb6e106478d4aab6cd194a3.xml",
+            "sha256": "e12031e2e9d458fb13691123b9ed643a3edc10679bb6e106478d4aab6cd194a3",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-021",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "68043f9e9eb821fdca7210429d736d9cf58b6c45ef805a4699115b7683946215",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/44de5710fd2cf752e7e6952c5e4a3cb28ac2cb980b1ad8cb5aa00b44ad1c1a11.xml",
+            "sha256": "44de5710fd2cf752e7e6952c5e4a3cb28ac2cb980b1ad8cb5aa00b44ad1c1a11"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/eca0a455989945b6c554e74bba38607696714fd723e59de9d1740e237816900a.xml",
+            "sha256": "eca0a455989945b6c554e74bba38607696714fd723e59de9d1740e237816900a",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-022",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "a1e9f4ddcd43ce46e77523103452a97a527af5a4c368e9a7dcb144c28d396815",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/2f599ab1375ea47a92797631232b326b574faabcef25be3532c51c9450ec649a.xml",
+            "sha256": "2f599ab1375ea47a92797631232b326b574faabcef25be3532c51c9450ec649a"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/da1d920a502257b84f88f06b2172cc1acca3721ffaf23484a745b2ca56cabda8.xml",
+            "sha256": "da1d920a502257b84f88f06b2172cc1acca3721ffaf23484a745b2ca56cabda8",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-024",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "3cdc138fee79b67495df640975644a55e74918e9da8d6fe6dccb202e27b9b51b",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/3c423fad10183fd47fcd1e911f8e329ae78e581068d4707ce4c8807e675003dc.xml",
+            "sha256": "3c423fad10183fd47fcd1e911f8e329ae78e581068d4707ce4c8807e675003dc"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/aeb102b672bdd6afbce9d74533593b07b4790a8a7f21af312dabb82b7e0c6633.xml",
+            "sha256": "aeb102b672bdd6afbce9d74533593b07b4790a8a7f21af312dabb82b7e0c6633",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-027",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "9ddd4e969f9a443ecaae3eab8064d9751f1bb8e53a1692a2c1b35691263c962c",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/d279f68cb527410d122ed9bc27422e7fdd6903afb5f2b0c1105f3aaf5312dc8e.xml",
+            "sha256": "d279f68cb527410d122ed9bc27422e7fdd6903afb5f2b0c1105f3aaf5312dc8e"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/29864676d6d4cc395d1d9271f20f104760288d0daab165e1a7e44be0ad7f2495.xml",
+            "sha256": "29864676d6d4cc395d1d9271f20f104760288d0daab165e1a7e44be0ad7f2495",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-033",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "a34f95ea8f16f617688f8867e24801e8c9fc29fc225289f8c132000b5f716364",
+          "predicate_sha256": "29af647d741d293054fa183fd181d1a04b90ebe3485d156f1efffde923fa2341",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/9b30d3b595bc9596adf4243573f59f5e3f672f5662aa658c749e39ee4325e1a5.xml",
+            "sha256": "9b30d3b595bc9596adf4243573f59f5e3f672f5662aa658c749e39ee4325e1a5"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/7d832cc9a53c1a99a8729eeeb97ca44804a80f0626af6fd4000177da691a8f6f.xml",
+            "sha256": "7d832cc9a53c1a99a8729eeeb97ca44804a80f0626af6fd4000177da691a8f6f",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-037",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "cdcd2e2f82f1a300a016f75518c2f559679dc0697f3cc318290709de9d226faf",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/e95f4850d80647e83c9ab632a3b570f4ba63e5d6347a64b96e00f82b397b5aae.xml",
+            "sha256": "e95f4850d80647e83c9ab632a3b570f4ba63e5d6347a64b96e00f82b397b5aae",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-041",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "c67ef5cddcb9e8193cdb67a70952c83a85e5aa4a96c92e1de375c3f23c631313",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/6e03ad5a989e8cfcacf84b3621e6cb1b6630c4885fb3db5edaeb1cd64978f77b.xml",
+            "sha256": "6e03ad5a989e8cfcacf84b3621e6cb1b6630c4885fb3db5edaeb1cd64978f77b",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-052",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "537404679d78fa80b0c09a75057e7a900300f2e068f721f0910ccfb6275fd4c2",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/70ed78a3277b9df99984ca7814066c4fb9dc46aacc62565362659a388cc81209.xml",
+            "sha256": "70ed78a3277b9df99984ca7814066c4fb9dc46aacc62565362659a388cc81209"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/6d4c4bb4a45fd7795ce616c582cdfb845e34bd846cf0ad44c0bb52678f1f8830.xml",
+            "sha256": "6d4c4bb4a45fd7795ce616c582cdfb845e34bd846cf0ad44c0bb52678f1f8830",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-054",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "501810cb8fe484de95a001ddfa14941a9deb3bf1e5566625233c0d8e4dc63365",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/a2824228daa0a5e08fb22ebbf359b706dd33c86a3b3239f4ea0baaf0e28c2ee8.xml",
+            "sha256": "a2824228daa0a5e08fb22ebbf359b706dd33c86a3b3239f4ea0baaf0e28c2ee8",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-058",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "b807d0dd7d761cf63fc2fe7cc3782893cab32484360eb06eaa099dfa1fee9bee",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/507d2353379156594adcb28e44111adabeef3beb70a55f817b131f4938007f48.xml",
+            "sha256": "507d2353379156594adcb28e44111adabeef3beb70a55f817b131f4938007f48",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-059",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "97bdb370cdd1e82140f53b0a74e662bb870c6485d0908bb7d6018e7dec0a9028",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/2d19a3eaaaea6c157acbb552e90cf49fc52391be6bb604791b92d446fe3c44b5.xml",
+            "sha256": "2d19a3eaaaea6c157acbb552e90cf49fc52391be6bb604791b92d446fe3c44b5",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-068",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "fc5f9da93dd157d321fa78ef3349c843c950754d4e64a22b1c89cbe6f0e38550",
+          "predicate_sha256": "9d6fc191adf969abff7eb6f681fb688e3e708cd3f05197df05e6bc7965ad946d",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/5ef5efe68fd7f3dea6df3c2739e53dd2d688770b537490d193f43e8eae556ba9.xml",
+            "sha256": "5ef5efe68fd7f3dea6df3c2739e53dd2d688770b537490d193f43e8eae556ba9"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/a33d187a983b3707cdf220d2dcb3425aec19da338ce0c2dec0b4746e735afd92.xml",
+            "sha256": "a33d187a983b3707cdf220d2dcb3425aec19da338ce0c2dec0b4746e735afd92",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-072",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "fc5f9da93dd157d321fa78ef3349c843c950754d4e64a22b1c89cbe6f0e38550",
+          "predicate_sha256": "7408c9e17a38cf7f84d1c6bcb29c25d5a12fae6d4ffa91ce5c11c24fbe645c78",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/f969a34ad4ebcaabcdebb8fb138f69c9e31e356a0d04469f3219b7ac2a5e1f31.xml",
+            "sha256": "f969a34ad4ebcaabcdebb8fb138f69c9e31e356a0d04469f3219b7ac2a5e1f31"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/7b7fea853266f374aedc8df1ddd6f21713d1a6042523ecbe9e2c9ba9ff6164c6.xml",
+            "sha256": "7b7fea853266f374aedc8df1ddd6f21713d1a6042523ecbe9e2c9ba9ff6164c6",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-097",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "0e46936bc851d8ea04a6c68e20a6c1b6efef28c8efc6ab1babe1325105f85e19",
+          "predicate_sha256": "fdb8ef1fd43b030422902c22145ab3a76702bb69eece23ca7085c77df42a1f11",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/76ba76d05d6bac5ccc174375f07aa1a5b5659bf8a2ba98ae137d40f5abb14c3b.xml",
+            "sha256": "76ba76d05d6bac5ccc174375f07aa1a5b5659bf8a2ba98ae137d40f5abb14c3b",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-098",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "281008eb16ee2fcc2a850ddd571a05e1efeca3b8b4029b0c96747667db80ab2a",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/70ed78a3277b9df99984ca7814066c4fb9dc46aacc62565362659a388cc81209.xml",
+            "sha256": "70ed78a3277b9df99984ca7814066c4fb9dc46aacc62565362659a388cc81209"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/0ed91518eea849f2ddd4bac963fb19d43abfca4333dfa1319761a4e1df62c4ae.xml",
+            "sha256": "0ed91518eea849f2ddd4bac963fb19d43abfca4333dfa1319761a4e1df62c4ae",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        }
+      ]
+    },
+    {
+      "profile": "en16931-xrechnung-cii",
+      "inventory_profile": "xrechnung-cii",
+      "document_identifier": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0",
+      "schema_assets": [
+        {
+          "path": "resources/cii/16b/xsd/CrossIndustryInvoice_100pD16B.xsd",
+          "sha256": "3baf143b90f289d62c5dfb086aa51fa183490a2d0b38a40c6b31dcae0760f2ba"
+        },
+        {
+          "path": "resources/cii/16b/xsd/CrossIndustryInvoice_QualifiedDataType_100pD16B.xsd",
+          "sha256": "6649215914728652e883662bec1d3eab008c215e86a59f3bb417db9723ee8c5c"
+        },
+        {
+          "path": "resources/cii/16b/xsd/CrossIndustryInvoice_ReusableAggregateBusinessInformationEntity_100pD16B.xsd",
+          "sha256": "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd"
+        },
+        {
+          "path": "resources/cii/16b/xsd/CrossIndustryInvoice_UnqualifiedDataType_100pD16B.xsd",
+          "sha256": "04fce6f6f28521886731294be18a4e6bb5cb3003456457d99ad5c4d3e652f497"
+        }
+      ],
+      "rules": [
+        {
+          "id": "CII-DT-015",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "05e08e181930bafd75c4448097a6414452f8c0e96bb5470302cbce93f217b248",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/9afbe356bb92149edaeceb0a360f9edb7b35f49f6be2b6a41c9a172f857d3a0a.xml",
+            "sha256": "9afbe356bb92149edaeceb0a360f9edb7b35f49f6be2b6a41c9a172f857d3a0a"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/8f19178857203b958c8b952d841ff7833fe06a1d313243dbfab8995cc8325d12.xml",
+            "sha256": "8f19178857203b958c8b952d841ff7833fe06a1d313243dbfab8995cc8325d12",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-018",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "86b438c8d9eb0da475763e9b72eb815392a54a67ef2f7efcc28d10fe048d3f91",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/29057d7a79858494f060f4dc773ee415a921c9b421eb9d84fa7e83ee5a02673c.xml",
+            "sha256": "29057d7a79858494f060f4dc773ee415a921c9b421eb9d84fa7e83ee5a02673c"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/697769f8216b7f719c2aded6076aae70acdb533aed83ebb1c57886ee13c81506.xml",
+            "sha256": "697769f8216b7f719c2aded6076aae70acdb533aed83ebb1c57886ee13c81506",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-021",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "68043f9e9eb821fdca7210429d736d9cf58b6c45ef805a4699115b7683946215",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/dba0f85df7b57dea66cc945da6a931e890f817cbaa8c7b8622bed2c0f205b0ae.xml",
+            "sha256": "dba0f85df7b57dea66cc945da6a931e890f817cbaa8c7b8622bed2c0f205b0ae"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/8a9840114d5ba0479d0066c85f601a824586bd239e245336b12acd1641e64506.xml",
+            "sha256": "8a9840114d5ba0479d0066c85f601a824586bd239e245336b12acd1641e64506",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-022",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "a1e9f4ddcd43ce46e77523103452a97a527af5a4c368e9a7dcb144c28d396815",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/5e010f93fb0afff4bc5f366747ea5b4b5de0d92113ca452f0773fc28290c505f.xml",
+            "sha256": "5e010f93fb0afff4bc5f366747ea5b4b5de0d92113ca452f0773fc28290c505f"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/eefa4465d65060d07a7520d82dcda5c7ccc68a68b57b75e4b363ef2cb4471dfa.xml",
+            "sha256": "eefa4465d65060d07a7520d82dcda5c7ccc68a68b57b75e4b363ef2cb4471dfa",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-024",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "3cdc138fee79b67495df640975644a55e74918e9da8d6fe6dccb202e27b9b51b",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/a756f6b0e69de6e02badeacdbf737e948415d078a96f2e58badfccedd5f9c9d9.xml",
+            "sha256": "a756f6b0e69de6e02badeacdbf737e948415d078a96f2e58badfccedd5f9c9d9"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/f4adff5bafdee3b61b8039ad917e5249d8c20f0e81a7bb92a518b11e0cc3a00b.xml",
+            "sha256": "f4adff5bafdee3b61b8039ad917e5249d8c20f0e81a7bb92a518b11e0cc3a00b",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-027",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "9ddd4e969f9a443ecaae3eab8064d9751f1bb8e53a1692a2c1b35691263c962c",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/b537eaec1070b83a741e41e92dab0e0b6aabfe74cd962588586fda933624eef5.xml",
+            "sha256": "b537eaec1070b83a741e41e92dab0e0b6aabfe74cd962588586fda933624eef5"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/caf8de1824768e6c0957280cf14fc8249e1c5a9bfb0457c6164f96a347986c9e.xml",
+            "sha256": "caf8de1824768e6c0957280cf14fc8249e1c5a9bfb0457c6164f96a347986c9e",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-033",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "a34f95ea8f16f617688f8867e24801e8c9fc29fc225289f8c132000b5f716364",
+          "predicate_sha256": "29af647d741d293054fa183fd181d1a04b90ebe3485d156f1efffde923fa2341",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/5e91eaf140d6428822897016268b2edaaaaf4bb69518416719038ae0d94270b4.xml",
+            "sha256": "5e91eaf140d6428822897016268b2edaaaaf4bb69518416719038ae0d94270b4"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/2d184913eac164e341aabf0142acade4a4dcb957cbbeefece3f424842310583e.xml",
+            "sha256": "2d184913eac164e341aabf0142acade4a4dcb957cbbeefece3f424842310583e",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-037",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "cdcd2e2f82f1a300a016f75518c2f559679dc0697f3cc318290709de9d226faf",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/e907af96beca04748f402e89b5bc609c30319d0a8a6a0c4c19ab4945a99901b2.xml",
+            "sha256": "e907af96beca04748f402e89b5bc609c30319d0a8a6a0c4c19ab4945a99901b2",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-041",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "c67ef5cddcb9e8193cdb67a70952c83a85e5aa4a96c92e1de375c3f23c631313",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/6687ddfd38ce517d3e07bf57dc4e4ce91db89214b6f9c21b558a177964e2df0b.xml",
+            "sha256": "6687ddfd38ce517d3e07bf57dc4e4ce91db89214b6f9c21b558a177964e2df0b",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-052",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "537404679d78fa80b0c09a75057e7a900300f2e068f721f0910ccfb6275fd4c2",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/873fab6504720fa42f1faa0a7934dd923fececbbbb612d8ef6288ff197ddb928.xml",
+            "sha256": "873fab6504720fa42f1faa0a7934dd923fececbbbb612d8ef6288ff197ddb928"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/e4f4331dd6c6a41b0df7604dd3db25e59b9167a209824b6971e069463cb45832.xml",
+            "sha256": "e4f4331dd6c6a41b0df7604dd3db25e59b9167a209824b6971e069463cb45832",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-054",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "501810cb8fe484de95a001ddfa14941a9deb3bf1e5566625233c0d8e4dc63365",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/ead82156493d0f66c867f53dc5e46a9557547cb188412347a72bb25c473718c5.xml",
+            "sha256": "ead82156493d0f66c867f53dc5e46a9557547cb188412347a72bb25c473718c5",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-058",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "b807d0dd7d761cf63fc2fe7cc3782893cab32484360eb06eaa099dfa1fee9bee",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/6ba753c435034e8c73712aecda5a1d149ccf36ac4dd1fbc894e97810f4f58915.xml",
+            "sha256": "6ba753c435034e8c73712aecda5a1d149ccf36ac4dd1fbc894e97810f4f58915",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-059",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "97bdb370cdd1e82140f53b0a74e662bb870c6485d0908bb7d6018e7dec0a9028",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/8acf061a56564b121fa010cb68aa0fb49436eeaeaa41b7bb2990a8d335cffaec.xml",
+            "sha256": "8acf061a56564b121fa010cb68aa0fb49436eeaeaa41b7bb2990a8d335cffaec",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-068",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "fc5f9da93dd157d321fa78ef3349c843c950754d4e64a22b1c89cbe6f0e38550",
+          "predicate_sha256": "9d6fc191adf969abff7eb6f681fb688e3e708cd3f05197df05e6bc7965ad946d",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/566968dbbc94b91f51cf23f13d19dec8f650f91b0a6511dd2cc77d4fa2973c3d.xml",
+            "sha256": "566968dbbc94b91f51cf23f13d19dec8f650f91b0a6511dd2cc77d4fa2973c3d"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/1b2c5138efaa5d129cc823e34ba2821214ffc6ca98928808d9748551317c628f.xml",
+            "sha256": "1b2c5138efaa5d129cc823e34ba2821214ffc6ca98928808d9748551317c628f",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-072",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "fc5f9da93dd157d321fa78ef3349c843c950754d4e64a22b1c89cbe6f0e38550",
+          "predicate_sha256": "7408c9e17a38cf7f84d1c6bcb29c25d5a12fae6d4ffa91ce5c11c24fbe645c78",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/36a198662dda75834297adfcd2fb606cca1222fa117e31c33be4c3abe0191c5a.xml",
+            "sha256": "36a198662dda75834297adfcd2fb606cca1222fa117e31c33be4c3abe0191c5a"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/e276ad1104c7946f3804a904d5b1f11ee642674594ba997a9967cc61a98364d2.xml",
+            "sha256": "e276ad1104c7946f3804a904d5b1f11ee642674594ba997a9967cc61a98364d2",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-097",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "0e46936bc851d8ea04a6c68e20a6c1b6efef28c8efc6ab1babe1325105f85e19",
+          "predicate_sha256": "fdb8ef1fd43b030422902c22145ab3a76702bb69eece23ca7085c77df42a1f11",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/3245a1959ca612a2e06a625456de43a330319d3df40de7e7a55ab93eb88fadf4.xml",
+            "sha256": "3245a1959ca612a2e06a625456de43a330319d3df40de7e7a55ab93eb88fadf4",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-098",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "281008eb16ee2fcc2a850ddd571a05e1efeca3b8b4029b0c96747667db80ab2a",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/873fab6504720fa42f1faa0a7934dd923fececbbbb612d8ef6288ff197ddb928.xml",
+            "sha256": "873fab6504720fa42f1faa0a7934dd923fececbbbb612d8ef6288ff197ddb928"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/55d38942c3e6d6ba2c454cf83ed3214bc1559ef315bf4f9e8c7ee21a4ea8c9d9.xml",
+            "sha256": "55d38942c3e6d6ba2c454cf83ed3214bc1559ef315bf4f9e8c7ee21a4ea8c9d9",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        }
+      ]
+    },
+    {
+      "profile": "en16931-xrechnung-extension-cii",
+      "inventory_profile": "xrechnung-cii",
+      "document_identifier": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0",
+      "schema_assets": [
+        {
+          "path": "resources/cii/16b/xsd/CrossIndustryInvoice_100pD16B.xsd",
+          "sha256": "3baf143b90f289d62c5dfb086aa51fa183490a2d0b38a40c6b31dcae0760f2ba"
+        },
+        {
+          "path": "resources/cii/16b/xsd/CrossIndustryInvoice_QualifiedDataType_100pD16B.xsd",
+          "sha256": "6649215914728652e883662bec1d3eab008c215e86a59f3bb417db9723ee8c5c"
+        },
+        {
+          "path": "resources/cii/16b/xsd/CrossIndustryInvoice_ReusableAggregateBusinessInformationEntity_100pD16B.xsd",
+          "sha256": "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd"
+        },
+        {
+          "path": "resources/cii/16b/xsd/CrossIndustryInvoice_UnqualifiedDataType_100pD16B.xsd",
+          "sha256": "04fce6f6f28521886731294be18a4e6bb5cb3003456457d99ad5c4d3e652f497"
+        }
+      ],
+      "rules": [
+        {
+          "id": "CII-DT-015",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "05e08e181930bafd75c4448097a6414452f8c0e96bb5470302cbce93f217b248",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/29392177f13eaf0cd0fae00a8ae6c05d95e0a731887d585756f6e71def6ba681.xml",
+            "sha256": "29392177f13eaf0cd0fae00a8ae6c05d95e0a731887d585756f6e71def6ba681"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/1e67651f410a441639c997fa916a2e7436ac2f48670e97a7cb386f0bb756052a.xml",
+            "sha256": "1e67651f410a441639c997fa916a2e7436ac2f48670e97a7cb386f0bb756052a",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-018",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "86b438c8d9eb0da475763e9b72eb815392a54a67ef2f7efcc28d10fe048d3f91",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/40869a4c3f35a7f902449208820c7d6b087c6dd0caa0c07dd9dc61f7d93a8c2a.xml",
+            "sha256": "40869a4c3f35a7f902449208820c7d6b087c6dd0caa0c07dd9dc61f7d93a8c2a"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/ae4ce1de1e473e6858d89fa9f63935c8487ff2c666e5fb39dceaf2ee45733462.xml",
+            "sha256": "ae4ce1de1e473e6858d89fa9f63935c8487ff2c666e5fb39dceaf2ee45733462",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-021",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "68043f9e9eb821fdca7210429d736d9cf58b6c45ef805a4699115b7683946215",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/1edf2d80efa346600fe6ffc8d930b39d253b3ce9be329ed25ec26c72ee440032.xml",
+            "sha256": "1edf2d80efa346600fe6ffc8d930b39d253b3ce9be329ed25ec26c72ee440032"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/48692c22170dc50c82bc281ad09162700dfc104e973cb9be6a6a0eb8215bc059.xml",
+            "sha256": "48692c22170dc50c82bc281ad09162700dfc104e973cb9be6a6a0eb8215bc059",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-022",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "a1e9f4ddcd43ce46e77523103452a97a527af5a4c368e9a7dcb144c28d396815",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/7f513eea1cde511667f7b270525026f70c1018c94c5c88d18acb410f887095f6.xml",
+            "sha256": "7f513eea1cde511667f7b270525026f70c1018c94c5c88d18acb410f887095f6"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/314c0565ecdc1d4805b2b99696a800f61a429707b490d97b9de388e434050e44.xml",
+            "sha256": "314c0565ecdc1d4805b2b99696a800f61a429707b490d97b9de388e434050e44",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-024",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "3cdc138fee79b67495df640975644a55e74918e9da8d6fe6dccb202e27b9b51b",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/1c6792a4c70b3d6485b99a070fd96639da82345d06c27e7c164c375cd4d14761.xml",
+            "sha256": "1c6792a4c70b3d6485b99a070fd96639da82345d06c27e7c164c375cd4d14761"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/a26c61c0564f97ef59dedad4db5f617a54e62174900b36d10f901e94f31232b6.xml",
+            "sha256": "a26c61c0564f97ef59dedad4db5f617a54e62174900b36d10f901e94f31232b6",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-027",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "9ddd4e969f9a443ecaae3eab8064d9751f1bb8e53a1692a2c1b35691263c962c",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/3deadafbc3911792ef2699098d874b1753573a0603a1e617966d503a8bee2a1e.xml",
+            "sha256": "3deadafbc3911792ef2699098d874b1753573a0603a1e617966d503a8bee2a1e"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/77b2fdfbefa48dcc134f3f6109882ddaf687475b62fbe691f7fbe05f8fab6efe.xml",
+            "sha256": "77b2fdfbefa48dcc134f3f6109882ddaf687475b62fbe691f7fbe05f8fab6efe",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-033",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "a34f95ea8f16f617688f8867e24801e8c9fc29fc225289f8c132000b5f716364",
+          "predicate_sha256": "29af647d741d293054fa183fd181d1a04b90ebe3485d156f1efffde923fa2341",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/53b80d41d3806ed5059909bf42e888f6cd5d3ead0996817a06225053cddd470b.xml",
+            "sha256": "53b80d41d3806ed5059909bf42e888f6cd5d3ead0996817a06225053cddd470b"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/977ef4f113af0580627dde97ad92d9eb07b11a2f6d1e0986c9ed3c0dc56f66c8.xml",
+            "sha256": "977ef4f113af0580627dde97ad92d9eb07b11a2f6d1e0986c9ed3c0dc56f66c8",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-037",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "cdcd2e2f82f1a300a016f75518c2f559679dc0697f3cc318290709de9d226faf",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/2c4ceec07029dc233a155978a11298c985650039286aeb77f84f4ff339bbc21f.xml",
+            "sha256": "2c4ceec07029dc233a155978a11298c985650039286aeb77f84f4ff339bbc21f",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-041",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "c67ef5cddcb9e8193cdb67a70952c83a85e5aa4a96c92e1de375c3f23c631313",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/275cb72fc699fd23932b9328eee5943cdd29b48f1fd2d890b9914c0249918563.xml",
+            "sha256": "275cb72fc699fd23932b9328eee5943cdd29b48f1fd2d890b9914c0249918563",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-052",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "537404679d78fa80b0c09a75057e7a900300f2e068f721f0910ccfb6275fd4c2",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/43132dc7b0f70e094f06cc6da52407eb6e4f0eaec8e9a56cf44be0282a8f8bca.xml",
+            "sha256": "43132dc7b0f70e094f06cc6da52407eb6e4f0eaec8e9a56cf44be0282a8f8bca"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/a8013683e5034ca3eae07c61d160fa66f6fc024329b1d9a58e63a812bb595956.xml",
+            "sha256": "a8013683e5034ca3eae07c61d160fa66f6fc024329b1d9a58e63a812bb595956",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-054",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "501810cb8fe484de95a001ddfa14941a9deb3bf1e5566625233c0d8e4dc63365",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/dc40a1ff99b5889c8d65b464d9c979237006393712f12f35710c9ea9a4237b4f.xml",
+            "sha256": "dc40a1ff99b5889c8d65b464d9c979237006393712f12f35710c9ea9a4237b4f",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-058",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "b807d0dd7d761cf63fc2fe7cc3782893cab32484360eb06eaa099dfa1fee9bee",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/f61d9e196e31fd32c63f40ca456c386a628c8df880bd40f6380d610337b3f506.xml",
+            "sha256": "f61d9e196e31fd32c63f40ca456c386a628c8df880bd40f6380d610337b3f506",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-059",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "97bdb370cdd1e82140f53b0a74e662bb870c6485d0908bb7d6018e7dec0a9028",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/6307ba4ea0fd18cffae9eedd27c4530e72bc3893aaea324ac8342c735b0c8dfa.xml",
+            "sha256": "6307ba4ea0fd18cffae9eedd27c4530e72bc3893aaea324ac8342c735b0c8dfa",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-068",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "fc5f9da93dd157d321fa78ef3349c843c950754d4e64a22b1c89cbe6f0e38550",
+          "predicate_sha256": "9d6fc191adf969abff7eb6f681fb688e3e708cd3f05197df05e6bc7965ad946d",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/e28d8703cc5ff85432ca4e67da615370c5d36d24eeaf80fdb5c974163569fe1a.xml",
+            "sha256": "e28d8703cc5ff85432ca4e67da615370c5d36d24eeaf80fdb5c974163569fe1a"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/005fc941e3e7db30bac3ba39693611042de1698ecf16ea7e0d5e9a8d74b52af9.xml",
+            "sha256": "005fc941e3e7db30bac3ba39693611042de1698ecf16ea7e0d5e9a8d74b52af9",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-072",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "fc5f9da93dd157d321fa78ef3349c843c950754d4e64a22b1c89cbe6f0e38550",
+          "predicate_sha256": "7408c9e17a38cf7f84d1c6bcb29c25d5a12fae6d4ffa91ce5c11c24fbe645c78",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/8e30d5ed1157d2c073740c58fec4b46d0156c4a2f517f3044434f4045242d0ab.xml",
+            "sha256": "8e30d5ed1157d2c073740c58fec4b46d0156c4a2f517f3044434f4045242d0ab"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/8422cdcfcde2d14ef22335070a0511a0aa8c0a7295b3906d76772a399c1ac787.xml",
+            "sha256": "8422cdcfcde2d14ef22335070a0511a0aa8c0a7295b3906d76772a399c1ac787",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-097",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "0e46936bc851d8ea04a6c68e20a6c1b6efef28c8efc6ab1babe1325105f85e19",
+          "predicate_sha256": "fdb8ef1fd43b030422902c22145ab3a76702bb69eece23ca7085c77df42a1f11",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/48b1169f9f7400b5e0d7148e6b7171c3282c6651da0b869aab6e00adc9f22e6d.xml",
+            "sha256": "48b1169f9f7400b5e0d7148e6b7171c3282c6651da0b869aab6e00adc9f22e6d",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-098",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "281008eb16ee2fcc2a850ddd571a05e1efeca3b8b4029b0c96747667db80ab2a",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/43132dc7b0f70e094f06cc6da52407eb6e4f0eaec8e9a56cf44be0282a8f8bca.xml",
+            "sha256": "43132dc7b0f70e094f06cc6da52407eb6e4f0eaec8e9a56cf44be0282a8f8bca"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/8e8d9e6248c0ad031d21affe2b4cce6f8d64728bba6356473a765de64f046e45.xml",
+            "sha256": "8e8d9e6248c0ad031d21affe2b4cce6f8d64728bba6356473a765de64f046e45",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        }
+      ]
+    },
+    {
+      "profile": "en16931-xrechnung-cvd-cii",
+      "inventory_profile": "xrechnung-cii",
+      "document_identifier": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9",
+      "schema_assets": [
+        {
+          "path": "resources/cii/16b/xsd/CrossIndustryInvoice_100pD16B.xsd",
+          "sha256": "3baf143b90f289d62c5dfb086aa51fa183490a2d0b38a40c6b31dcae0760f2ba"
+        },
+        {
+          "path": "resources/cii/16b/xsd/CrossIndustryInvoice_QualifiedDataType_100pD16B.xsd",
+          "sha256": "6649215914728652e883662bec1d3eab008c215e86a59f3bb417db9723ee8c5c"
+        },
+        {
+          "path": "resources/cii/16b/xsd/CrossIndustryInvoice_ReusableAggregateBusinessInformationEntity_100pD16B.xsd",
+          "sha256": "1c42244298a863bcc0b5196983ff0a5d084fcabe58aea77ef82b242e7cd0ddfd"
+        },
+        {
+          "path": "resources/cii/16b/xsd/CrossIndustryInvoice_UnqualifiedDataType_100pD16B.xsd",
+          "sha256": "04fce6f6f28521886731294be18a4e6bb5cb3003456457d99ad5c4d3e652f497"
+        }
+      ],
+      "rules": [
+        {
+          "id": "CII-DT-015",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "05e08e181930bafd75c4448097a6414452f8c0e96bb5470302cbce93f217b248",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/7df0935719a90ded283858021f2267980c9a310b603b909606d70f594343eafd.xml",
+            "sha256": "7df0935719a90ded283858021f2267980c9a310b603b909606d70f594343eafd"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/3de8b537c4e84789af29c97541142de91342884bbe549c5fe84b1977001ac1ac.xml",
+            "sha256": "3de8b537c4e84789af29c97541142de91342884bbe549c5fe84b1977001ac1ac",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-018",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "86b438c8d9eb0da475763e9b72eb815392a54a67ef2f7efcc28d10fe048d3f91",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/b11be7d9f1035edc4ad5d63a8ba25824653a185007ac1b0e9d9d82121df5bd30.xml",
+            "sha256": "b11be7d9f1035edc4ad5d63a8ba25824653a185007ac1b0e9d9d82121df5bd30"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/a6d4544be805fa712cf6cc00bafec785e434afba7da5f9dd46ee39d3e1a25f6e.xml",
+            "sha256": "a6d4544be805fa712cf6cc00bafec785e434afba7da5f9dd46ee39d3e1a25f6e",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-021",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "68043f9e9eb821fdca7210429d736d9cf58b6c45ef805a4699115b7683946215",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/fb134a675e658701418db6b835ce6e1536e45ecf0961e23a5faa0cc813481ebf.xml",
+            "sha256": "fb134a675e658701418db6b835ce6e1536e45ecf0961e23a5faa0cc813481ebf"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/e4859298d7e042a1a7a913fc408d15b9e2168c30fc79fba8575c4b0c007402d7.xml",
+            "sha256": "e4859298d7e042a1a7a913fc408d15b9e2168c30fc79fba8575c4b0c007402d7",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-022",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "a1e9f4ddcd43ce46e77523103452a97a527af5a4c368e9a7dcb144c28d396815",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/d8dafb3db6ba5cb2889491b0b92d1022f6339b624580335b732242e19537cf12.xml",
+            "sha256": "d8dafb3db6ba5cb2889491b0b92d1022f6339b624580335b732242e19537cf12"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/199618d3c1068e40d757fd7c2852d0637553fe2555176c0c0519753b6bd1ece7.xml",
+            "sha256": "199618d3c1068e40d757fd7c2852d0637553fe2555176c0c0519753b6bd1ece7",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-024",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "3cdc138fee79b67495df640975644a55e74918e9da8d6fe6dccb202e27b9b51b",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/70f03c2c1fc3bb64eb6a7d0f8dd190ab13eccf68b47767aafd86eac2be0ce2fd.xml",
+            "sha256": "70f03c2c1fc3bb64eb6a7d0f8dd190ab13eccf68b47767aafd86eac2be0ce2fd"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/bbd5d73b38cbf5b0ebe2d8d0b445a330d706a0ba0a9b9eb45e386f463a83ed3e.xml",
+            "sha256": "bbd5d73b38cbf5b0ebe2d8d0b445a330d706a0ba0a9b9eb45e386f463a83ed3e",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-027",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "1d52e3b56172cddcc13f019444efd3211d52f195e0ed367ade83719fba9ccdf6",
+          "predicate_sha256": "9ddd4e969f9a443ecaae3eab8064d9751f1bb8e53a1692a2c1b35691263c962c",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/5c3667f153f02179aa039119c5c1c4db52f052a323588da97d58978ac5789cc1.xml",
+            "sha256": "5c3667f153f02179aa039119c5c1c4db52f052a323588da97d58978ac5789cc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/b3a19f5098d7e12243dfa2e603c3ad315786527622922f3ba56cd4eca14ebb22.xml",
+            "sha256": "b3a19f5098d7e12243dfa2e603c3ad315786527622922f3ba56cd4eca14ebb22",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-033",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "a34f95ea8f16f617688f8867e24801e8c9fc29fc225289f8c132000b5f716364",
+          "predicate_sha256": "29af647d741d293054fa183fd181d1a04b90ebe3485d156f1efffde923fa2341",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/6daf85c6170f61b8a4ecd7db73edff8ad96ad97ffb3950d4b4bd22f29aca5931.xml",
+            "sha256": "6daf85c6170f61b8a4ecd7db73edff8ad96ad97ffb3950d4b4bd22f29aca5931"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/7a0f06f7a2f59abd3d2c07a4086e70fef50a7eed206832da5de888547b4dab27.xml",
+            "sha256": "7a0f06f7a2f59abd3d2c07a4086e70fef50a7eed206832da5de888547b4dab27",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-037",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "cdcd2e2f82f1a300a016f75518c2f559679dc0697f3cc318290709de9d226faf",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/2ed28e8f5317d968e81a9d129803affcbc5590f723f5582a9487929b805ebdfc.xml",
+            "sha256": "2ed28e8f5317d968e81a9d129803affcbc5590f723f5582a9487929b805ebdfc",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-041",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "c67ef5cddcb9e8193cdb67a70952c83a85e5aa4a96c92e1de375c3f23c631313",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/6bcc3fcc382408ead4bfa2587b22d38a6c6a51a19f5f8636eccdf43941c00c53.xml",
+            "sha256": "6bcc3fcc382408ead4bfa2587b22d38a6c6a51a19f5f8636eccdf43941c00c53",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-052",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "537404679d78fa80b0c09a75057e7a900300f2e068f721f0910ccfb6275fd4c2",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/436051a653613647dc806300e421c6779edbf967d37f0002721aafde92e64416.xml",
+            "sha256": "436051a653613647dc806300e421c6779edbf967d37f0002721aafde92e64416"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/8c944aa67673f261caecac1515c327c5e0e167d81b9907cbd678782b4519d060.xml",
+            "sha256": "8c944aa67673f261caecac1515c327c5e0e167d81b9907cbd678782b4519d060",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-054",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "501810cb8fe484de95a001ddfa14941a9deb3bf1e5566625233c0d8e4dc63365",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/5bde01a05ab749c9a5d4616b5542eda6cb012d148867a0957e167b1a99c0b984.xml",
+            "sha256": "5bde01a05ab749c9a5d4616b5542eda6cb012d148867a0957e167b1a99c0b984",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-058",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "b807d0dd7d761cf63fc2fe7cc3782893cab32484360eb06eaa099dfa1fee9bee",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/d38ff13194073fe0b133f47f743332ecf37463fbfa557fba461ddc3882dc406a.xml",
+            "sha256": "d38ff13194073fe0b133f47f743332ecf37463fbfa557fba461ddc3882dc406a",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-059",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "97bdb370cdd1e82140f53b0a74e662bb870c6485d0908bb7d6018e7dec0a9028",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/f0ab026b377723dfa22ebac2f0dadd42e7e4c847801081ef07a656389babde4b.xml",
+            "sha256": "f0ab026b377723dfa22ebac2f0dadd42e7e4c847801081ef07a656389babde4b",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-068",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "fc5f9da93dd157d321fa78ef3349c843c950754d4e64a22b1c89cbe6f0e38550",
+          "predicate_sha256": "9d6fc191adf969abff7eb6f681fb688e3e708cd3f05197df05e6bc7965ad946d",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/6f4d78424146262e6ada0893e62086d2dbd607df25e1ce16aea7cb80b392f5ce.xml",
+            "sha256": "6f4d78424146262e6ada0893e62086d2dbd607df25e1ce16aea7cb80b392f5ce"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/49c17e77597dce6e2d9f122c308fd202928a2ba4e1be3aeee12453d7d845cd22.xml",
+            "sha256": "49c17e77597dce6e2d9f122c308fd202928a2ba4e1be3aeee12453d7d845cd22",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-072",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "fc5f9da93dd157d321fa78ef3349c843c950754d4e64a22b1c89cbe6f0e38550",
+          "predicate_sha256": "7408c9e17a38cf7f84d1c6bcb29c25d5a12fae6d4ffa91ce5c11c24fbe645c78",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/50573b8f0e0c7b333275b906dcd0edd858667c376b1e5cc94673a14211ac5ec8.xml",
+            "sha256": "50573b8f0e0c7b333275b906dcd0edd858667c376b1e5cc94673a14211ac5ec8"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/ec6891a8ef0c73d8a3671ae2bb3a39503952ad4ca8b8a9ebf4d9547cf2b1d8db.xml",
+            "sha256": "ec6891a8ef0c73d8a3671ae2bb3a39503952ad4ca8b8a9ebf4d9547cf2b1d8db",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-097",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "0e46936bc851d8ea04a6c68e20a6c1b6efef28c8efc6ab1babe1325105f85e19",
+          "predicate_sha256": "fdb8ef1fd43b030422902c22145ab3a76702bb69eece23ca7085c77df42a1f11",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/783ee2a40046be4908ffb19975ed4db879e8d2dd3a9e26fbd9ce4ea0656c341b.xml",
+            "sha256": "783ee2a40046be4908ffb19975ed4db879e8d2dd3a9e26fbd9ce4ea0656c341b",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        },
+        {
+          "id": "CII-DT-098",
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "9584a339b9049df4bf409014583f4a45a50de31f14aed4c82e4098deeafbff59",
+          "predicate_sha256": "281008eb16ee2fcc2a850ddd571a05e1efeca3b8b4029b0c96747667db80ab2a",
+          "positive": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/436051a653613647dc806300e421c6779edbf967d37f0002721aafde92e64416.xml",
+            "sha256": "436051a653613647dc806300e421c6779edbf967d37f0002721aafde92e64416"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/cii-datatype-context-corpus/xml/ed4b08e74dd6199043c4ece7670de3e804727908332f87e27403ab01561a9701.xml",
+            "sha256": "ed4b08e74dd6199043c4ece7670de3e804727908332f87e27403ab01561a9701",
+            "severity": "warning"
+          },
+          "qualification": "Synthetic full document with selected CII datatype condition and XSD-ordered context; other diagnostics, schema validity and outcome require #81 replay."
+        }
+      ]
+    }
+  ]
+}

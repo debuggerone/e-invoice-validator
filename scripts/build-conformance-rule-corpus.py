@@ -8,14 +8,18 @@ import argparse,hashlib,json,collections,shutil
 from pathlib import Path
 from xml.etree import ElementTree as ET
 sha=lambda x:hashlib.sha256(x).hexdigest()
-p=argparse.ArgumentParser();p.add_argument('--seeds',type=Path,required=True);p.add_argument('--native',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--require-complete',action='store_true');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--seeds',type=Path,required=True);p.add_argument('--native',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--require-complete',action='store_true');p.add_argument('--write-discovery-targets',action='store_true');a=p.parse_args()
 if a.output.exists():raise FileExistsError(a.output)
 selection=json.loads((a.seeds/'selection.json').read_text());a.output.mkdir(parents=True);assets=a.output/'xml';assets.mkdir();profiles=[];all_missing=0
+bounds_path=Path('docs/validation/inventories/ubl-sr-xsd-bounds.json')
+bounds_groups={g['profile']:{proof['id']:proof for proof in g['proofs']} for g in json.loads(bounds_path.read_text())['profiles']} if bounds_path.exists() else {}
 shared_groups=collections.defaultdict(list)
-for name in ('business-field-static-candidates.json','ubl-cr-static-candidates.json','ubl-sr-static-candidates.json','ubl-sr-context-static-candidates.json','peppol-national-static-candidates.json','cii-structural-static-candidates.json','cii-cardinality-static-candidates.json','datatype-static-candidates.json'):
+for name in ('business-field-static-candidates.json','scenario-business-static-candidates.json','ubl-cr-static-candidates.json','ubl-sr-static-candidates.json','ubl-sr-context-static-candidates.json','peppol-national-static-candidates.json','cii-structural-static-candidates.json','cii-cardinality-static-candidates.json','cii-datatype-context-static-candidates.json','datatype-static-candidates.json','datatype-xsd-first-static-candidates.json'):
  shared_path=Path('docs/validation/inventories')/name
  if shared_path.exists():
   for group in json.loads(shared_path.read_text())['profiles']:shared_groups[group['profile']].append(group)
+
+scenario_exclusions=json.loads(Path('docs/validation/inventories/scenario-rule-exclusions.json').read_text())
 
 def include(path,expected):
  path=Path(path)
@@ -93,13 +97,19 @@ for profile in selection['profiles']:
    pos.update({'kind':'native-candidate','source_sha256':pair['source_sha256'],'severity':None,'verified':False});neg.update({'kind':'native-candidate','source_sha256':pair['source_sha256'],'severity':pair['severity'],'verified':False});positive.append(pos);negative.append(neg)
   positive=list({(x['sha256'],x.get('severity')):x for x in positive}.values());negative=list({(x['sha256'],x.get('severity')):x for x in negative}.values())
   reachability=rule.get('reachability',{});scope=rule.get('applicability',{})
-  if scope.get('status')=='root_context_excludes_profile':status='not_applicable_to_syntax';reason=scope.get('reason')
+  if id in scenario_exclusions.get(folder,{}):
+   exclusion=scenario_exclusions[folder][id];status=exclusion['status'];reason=exclusion['reason']+' Pinned SHA-256: '+', '.join(exclusion['source_sha256'])
+  elif scope.get('status')=='root_context_excludes_profile':status='not_applicable_to_syntax';reason=scope.get('reason')
+  elif id in bounds_groups.get(folder,{}):status='unreachable_by_schema';reason=bounds_groups[folder][id]['reason']
   elif id in proofs:status='unreachable_as_source_failure';reason=proofs[id]['reason']+' Pinned stylesheet: '+proofs[id]['sourceSha256']
   elif reachability.get('status')=='unreachable_as_failure_in_source' and id in runtime_rules and runtime_rules[id].get('source') and runtime_rules[id].get('runtime') and all(x.get('constant_true') for x in runtime_rules[id]['source']) and all(x.get('constant_true') for x in runtime_rules[id]['runtime']):status='unreachable_as_source_failure';reason='The pinned release source and compiled assertion both record an unconditional true predicate; a negative assertion witness is not possible for this ID.'
   elif positive and any(n.get('severity') for n in negative):status='candidate_pair';reason='Targeted complete XML candidates exist; native and independent evidence remain required.'
   else:
    status='implementation_gap';reason='Missing positive candidate' if not positive and negative else 'Missing negative candidate or declared severity' if positive else 'Missing positive and negative candidates';all_missing+=1
   rows.append({'id':id,'status':status,'reason':reason,'positive':positive,'negative':negative,'source_inventory':profile['inventory_file']})
+ if a.write_discovery_targets:
+  pending=[row['id'] for row in rows if row['status']=='implementation_gap']
+  (a.seeds/folder/'targets.json').write_text(json.dumps(pending,indent=2)+'\n')
  profiles.append({'profile':folder,'inventory_profile':profile['inventory_profile'],'syntax':profile['syntax'],'document_identifier':identity,'native_output_present':native_file.exists(),'rules':rows})
 summary={'schema_version':1,'standard':selection['standard'],'status':'candidate-corpus-unverified','profiles':profiles,'implementation_gap_count':all_missing,'limitations':['Static and native-derived pairs are candidates, not proof of positive rule-context activation.','Native mutation observations do not replace independent reference comparison.','Context-dependent rules without candidates remain implementation gaps.']}
 (a.output/'manifest.json').write_text(json.dumps(summary,indent=2)+'\n')

@@ -51,14 +51,15 @@ for issue,profile,source_name in profiles:
    path=presence.parent/case['path']
    entry={'path':str(path),'declared_sha256':case['sha256'],'file_present':path.is_file(),'expected_valid':case['expectedRuleOutcome']=='success','expected_severity':case.get('expectedSeverity'),'verified':False,'qualification':'Rule-specific expectation only; overall document validity, context firing and schema handling are unknown.','source_xsl_sha256':case['sourceXslSha256']}
    targeted[case['expectedRule']].append(entry)
- for corpus in ('rule-direct','rule-complex','codelist-static','rule-structure','rule-supplemental'):
+ for corpus in ('rule-direct','rule-complex','codelist-static','rule-structure','rule-supplemental','rule-kosit'):
   direct=root/'tests/Conformance/generated'/profile/corpus/'manifest.json'
   if direct.exists():
    for case in json.loads(direct.read_text())['cases']:
+    if corpus=='rule-kosit' and case.get('expectedSpecificationId','urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0')!='urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0':continue
     path=direct.parent/case['path']
     entry={'path':str(path),'declared_sha256':case['sha256'],'file_present':path.is_file(),'expected_valid':case['expectedRuleOutcome']=='success','expected_severity':case.get('expectedSeverity'),'verified':False,'qualification':'Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.','expected_stage':case.get('expectedStage','schematron'),'source_sha256':case.get('sourceSha256') or case.get('sourceRuntimeSha256') or case.get('sourceRuleSha256')}
     targeted[case['expectedRule']].append(entry)
- for shared_name in ('business-field-static-candidates.json','ubl-cr-static-candidates.json','ubl-sr-static-candidates.json','ubl-sr-context-static-candidates.json','peppol-national-static-candidates.json'):
+ for shared_name in ('business-field-static-candidates.json','scenario-business-static-candidates.json','ubl-cr-static-candidates.json','ubl-sr-static-candidates.json','ubl-sr-context-static-candidates.json','peppol-national-static-candidates.json'):
   shared=Path('docs/validation/inventories')/shared_name
   if shared.exists():
    shared_data=json.loads(shared.read_text())
@@ -72,7 +73,7 @@ for issue,profile,source_name in profiles:
       entry={'path':str(path),'declared_sha256':item['sha256'],'file_present':path.is_file(),'expected_valid':kind=='positive','expected_severity':item.get('severity'),'expected_stage':item.get('expected_stage','schematron'),'verified':False,'qualification':'Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.','source_sha256':case['source_sha256']}
       if entry not in targeted[case['id']]:targeted[case['id']].append(entry)
 
- for cii_shared_name in ('business-field-static-candidates.json','cii-structural-static-candidates.json','cii-cardinality-static-candidates.json'):
+ for cii_shared_name in ('business-field-static-candidates.json','scenario-business-static-candidates.json','cii-structural-static-candidates.json','cii-cardinality-static-candidates.json','cii-datatype-context-static-candidates.json'):
   cii_shared=Path('docs/validation/inventories')/cii_shared_name
   if cii_shared.exists():
    cii_data=json.loads(cii_shared.read_text())
@@ -86,8 +87,9 @@ for issue,profile,source_name in profiles:
       entry={'path':str(path),'declared_sha256':item['sha256'],'file_present':path.is_file(),'expected_valid':kind=='positive','expected_severity':item.get('severity'),'expected_stage':item.get('expected_stage','schematron'),'verified':False,'qualification':'Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.','source_sha256':case['source_sha256']}
       if entry not in targeted[case['id']]:targeted[case['id']].append(entry)
 
- datatype=Path('docs/validation/inventories/datatype-static-candidates.json')
- if datatype.exists():
+ for datatype_name in ('datatype-static-candidates.json','datatype-xsd-first-static-candidates.json'):
+  datatype=Path('docs/validation/inventories')/datatype_name
+  if not datatype.exists():continue
   folders=({'en16931-ubl-invoice':['en16931-ubl-invoice'],'en16931-ubl-creditnote':['en16931-ubl-creditnote'],'en16931-cii':['en16931-cii'],'xrechnung-ubl-invoice':['en16931-xrechnung-ubl-invoice'],'xrechnung-ubl-creditnote':['en16931-xrechnung-ubl-creditnote'],'xrechnung-cii':['en16931-xrechnung-cii'],'peppol-bis-billing':['peppol-bis-billing-invoice','peppol-bis-billing-creditnote'],'zugferd-basic-wl':['zugferd-basic-wl'],'zugferd-basic':['zugferd-basic'],'zugferd-comfort':['zugferd-comfort'],'zugferd-extended':['zugferd-extended']}).get(profile,[])
   for group in json.loads(datatype.read_text())['profiles']:
    if group['profile'] not in folders:continue
@@ -95,8 +97,15 @@ for issue,profile,source_name in profiles:
     if case['status']!='pair_materialized_unverified':continue
     for kind in ('positive','negative'):
      item=case[kind];path=Path(item['path'])
-     entry={'path':str(path),'declared_sha256':item['sha256'],'file_present':path.is_file(),'expected_valid':kind=='positive','expected_severity':item.get('severity'),'verified':False,'qualification':'Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.','source_sha256':case['source_sha256']}
+     entry={'path':str(path),'declared_sha256':item['sha256'],'file_present':path.is_file(),'expected_valid':kind=='positive','expected_severity':item.get('severity'),'expected_stage':item.get('expected_stage','schematron'),'verified':False,'qualification':'Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.','source_sha256':case['source_sha256']}
      if entry not in targeted[case['id']]:targeted[case['id']].append(entry)
+ bounds_path=Path('docs/validation/inventories/ubl-sr-xsd-bounds.json');xsd_exclusions={}
+ if bounds_path.exists():
+  folders=({'en16931-ubl-invoice':['en16931-ubl-invoice'],'en16931-ubl-creditnote':['en16931-ubl-creditnote'],'xrechnung-ubl-invoice':['en16931-xrechnung-ubl-invoice'],'xrechnung-ubl-creditnote':['en16931-xrechnung-ubl-creditnote'],'peppol-bis-billing':['peppol-bis-billing-invoice','peppol-bis-billing-creditnote']}).get(profile,[])
+  groups=[g for g in json.loads(bounds_path.read_text())['profiles'] if g['profile'] in folders]
+  if groups:
+   common=set.intersection(*({proof['id'] for proof in group['proofs']} for group in groups))
+   xsd_exclusions={rid:[proof for group in groups for proof in group['proofs'] if proof['id']==rid] for rid in common}
  grouped=collections.defaultdict(list)
  reports=[]
  source_assertions=list(source['assertions'])
@@ -113,6 +122,8 @@ for issue,profile,source_name in profiles:
  result=[]
  proof_file=root/'tests/Conformance/generated'/profile/'rule-supplemental/manifest.json'
  proofs={item['id']:item for item in json.loads(proof_file.read_text()).get('unreachableFailures',[])} if proof_file.exists() else {}
+ folder=({'xrechnung-cii':'en16931-xrechnung-cii','xrechnung-ubl-invoice':'en16931-xrechnung-ubl-invoice','xrechnung-ubl-creditnote':'en16931-xrechnung-ubl-creditnote'}).get(profile,profile)
+ scenario_proofs=load(inv/'scenario-rule-exclusions.json').get(folder,{})
  for id,occurrences in sorted(grouped.items()):
   static=targeted.get(id,[]); pos=[c for c in static if c['expected_valid'] is True and c['file_present']];neg=[c for c in static if c['expected_valid'] is False and c['file_present']]
   fragments=[]
@@ -121,7 +132,13 @@ for issue,profile,source_name in profiles:
     if e not in fragments:fragments.append(e)
   work=[]
   is_const=all(a.get('kind')=='assert' and a.get('constant_true') for a in occurrences)
-  if id in proofs:
+  if id in xsd_exclusions:
+   reach={'status':'unreachable_by_schema','reason':'Pinned XSD occurrence bounds prevent a schema-valid negative for this rule.','proof_inventory':str(bounds_path)}
+   work.append('Use the explicit schema-stop case and a separate direct-rule comparison in #81; no full schema-valid negative is claimed.')
+  elif id in scenario_proofs:
+   item=scenario_proofs[id]
+   reach={'status':'unreachable_as_failure_in_source' if item['status']=='unreachable_as_source_failure' else item['status'],'reason':item['reason'],'verified_asset_sha256':item['source_sha256']}
+  elif id in proofs:
    proof=proofs[id]
    reach={'status':'unreachable_as_failure_in_source','reason':proof['reason'],'verified_asset_sha256':proof['sourceSha256'],'predicate_sha256':proof['predicateSha256']}
   elif is_const:

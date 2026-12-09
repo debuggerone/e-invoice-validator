@@ -5751,6 +5751,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/business-field-corpus/xml/ec0dfcb82a05fbc2589976cf03d7b9ed6993a2d27325a2d02fd8b771d6590843.xml",
+          "declared_sha256": "ec0dfcb82a05fbc2589976cf03d7b9ed6993a2d27325a2d02fd8b771d6590843",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
         }
       ],
       "local_full_negative": [
@@ -5763,6 +5774,17 @@
           "verified": false,
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
+          "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/business-field-corpus/xml/84ba5ae3a05a2fe5927703d1dfbe3240a94b69ac974a748ba6a08e972cf4870d.xml",
+          "declared_sha256": "84ba5ae3a05a2fe5927703d1dfbe3240a94b69ac974a748ba6a08e972cf4870d",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
         }
       ],
@@ -5800,6 +5822,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/business-field-corpus/xml/ec0dfcb82a05fbc2589976cf03d7b9ed6993a2d27325a2d02fd8b771d6590843.xml",
+          "declared_sha256": "ec0dfcb82a05fbc2589976cf03d7b9ed6993a2d27325a2d02fd8b771d6590843",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
         }
       ],
       "local_full_negative": [
@@ -5812,6 +5845,17 @@
           "verified": false,
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
+          "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/business-field-corpus/xml/aabd34c5498d7b8b35f36675b00aaa42bf123649f9bb514b4af519a03da2470d.xml",
+          "declared_sha256": "aabd34c5498d7b8b35f36675b00aaa42bf123649f9bb514b4af519a03da2470d",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
         }
       ],
@@ -11395,6 +11439,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/67e6cad1226afc284d60d8c9e26d6556953f27e4bb1ec8e72f7eda5aa1c0a5ee.xml",
+          "declared_sha256": "67e6cad1226afc284d60d8c9e26d6556953f27e4bb1ec8e72f7eda5aa1c0a5ee",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "local_full_negative": [
@@ -11408,6 +11463,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/163535238f2b51f377413f2ab8864500c523c39d5fa526ff63cd7cb4b87d2daa.xml",
+          "declared_sha256": "163535238f2b51f377413f2ab8864500c523c39d5fa526ff63cd7cb4b87d2daa",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "unverified_other_local_targets": [],
@@ -11431,10 +11497,9 @@
       },
       "reachability": {
         "status": "unreachable_as_failure_in_source",
-        "reason": "Every emitted assertion for this ID is constant true or exhausts both presence and absence of the same two node sets.",
-        "verified_asset_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb",
-        "predicate_sha256": [
-          "e19e70a29e5b770139c3c7a44f01ade4c836627f0067ea6e807b2eb64444fbbd"
+        "reason": "The pinned predicate covers both the presence and absence of either financial institution; it cannot fail.",
+        "verified_asset_sha256": [
+          "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         ]
       },
       "local_full_positive": [],
@@ -11472,6 +11537,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/fea35566185973ab429b90dd97266d24b3bbbeb553656bb2e8dbf11baaffaa8c.xml",
+          "declared_sha256": "fea35566185973ab429b90dd97266d24b3bbbeb553656bb2e8dbf11baaffaa8c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "local_full_negative": [
@@ -11485,6 +11561,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1a8edbfd6cb1e11c8eb52983defb7ae751227c29141aa23f7e91a380b3530ffe.xml",
+          "declared_sha256": "1a8edbfd6cb1e11c8eb52983defb7ae751227c29141aa23f7e91a380b3530ffe",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "unverified_other_local_targets": [],
@@ -11521,6 +11608,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/6ca0b71f823defe914c2e00b5b957455689264027a6093b99f6dabdf395c6ca1.xml",
+          "declared_sha256": "6ca0b71f823defe914c2e00b5b957455689264027a6093b99f6dabdf395c6ca1",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "local_full_negative": [
@@ -11534,6 +11632,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/7b93ae155ccc0c22b0748dc8a02dd3703375522a41d52112ce59060bc4c63683.xml",
+          "declared_sha256": "7b93ae155ccc0c22b0748dc8a02dd3703375522a41d52112ce59060bc4c63683",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "unverified_other_local_targets": [],
@@ -11570,6 +11679,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/d01b792c28f36aad48868adfaa2c91d677d42f0d48626fea0af4ce40c43039c0.xml",
+          "declared_sha256": "d01b792c28f36aad48868adfaa2c91d677d42f0d48626fea0af4ce40c43039c0",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "local_full_negative": [
@@ -11583,6 +11703,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/8d2bbf299be0e02800b1e4267f03053335dcb1c6a201cf2ade9c1759d14895b6.xml",
+          "declared_sha256": "8d2bbf299be0e02800b1e4267f03053335dcb1c6a201cf2ade9c1759d14895b6",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "unverified_other_local_targets": [],
@@ -11619,6 +11750,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/3aaf2dbb723f6acc53b54828dcf7bdc5d12e95e1394291d1431eb6e39309a7a9.xml",
+          "declared_sha256": "3aaf2dbb723f6acc53b54828dcf7bdc5d12e95e1394291d1431eb6e39309a7a9",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "local_full_negative": [
@@ -11632,6 +11774,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/90570b7d911ad30350e5ca2717856606884b5be0d5bc401d6b8f7ff960085c45.xml",
+          "declared_sha256": "90570b7d911ad30350e5ca2717856606884b5be0d5bc401d6b8f7ff960085c45",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "unverified_other_local_targets": [],
@@ -11668,6 +11821,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/d7498259a7689dc97eb4c19b4341960a8a95ab90397f08d81170ea04a4b9c684.xml",
+          "declared_sha256": "d7498259a7689dc97eb4c19b4341960a8a95ab90397f08d81170ea04a4b9c684",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "local_full_negative": [
@@ -11681,6 +11845,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/47e81a7a2f4a0a9a005bf551502c6c0af52579b45dd63d375aae0ad4daf8c1af.xml",
+          "declared_sha256": "47e81a7a2f4a0a9a005bf551502c6c0af52579b45dd63d375aae0ad4daf8c1af",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "unverified_other_local_targets": [],
@@ -11717,6 +11892,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/d01b792c28f36aad48868adfaa2c91d677d42f0d48626fea0af4ce40c43039c0.xml",
+          "declared_sha256": "d01b792c28f36aad48868adfaa2c91d677d42f0d48626fea0af4ce40c43039c0",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "local_full_negative": [
@@ -11730,6 +11916,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/15e676e39b6484206fbd250c80f4960334560e8bd96bf2893b858678d2f21f02.xml",
+          "declared_sha256": "15e676e39b6484206fbd250c80f4960334560e8bd96bf2893b858678d2f21f02",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "unverified_other_local_targets": [],
@@ -11766,6 +11963,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/53d55c2682243f39767cf32c5b2c15f4bd1f791497eeca80c5a85f7345e608e9.xml",
+          "declared_sha256": "53d55c2682243f39767cf32c5b2c15f4bd1f791497eeca80c5a85f7345e608e9",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "local_full_negative": [
@@ -11779,6 +11987,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/9ebaeb43e0f825126d190296302e7799462aecf29670cebc9f84a56a131b2d23.xml",
+          "declared_sha256": "9ebaeb43e0f825126d190296302e7799462aecf29670cebc9f84a56a131b2d23",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "unverified_other_local_targets": [],
@@ -11815,6 +12034,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1cd99058ffee5aa18d9fe9f7210e9b12f54a7b2029071b4beb46bdbe495d8ea1.xml",
+          "declared_sha256": "1cd99058ffee5aa18d9fe9f7210e9b12f54a7b2029071b4beb46bdbe495d8ea1",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "local_full_negative": [
@@ -11828,6 +12058,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/9ad46bdc31d9d88895ea3124bd65663a4f5286d8fe041dabf84d106e78bf230c.xml",
+          "declared_sha256": "9ad46bdc31d9d88895ea3124bd65663a4f5286d8fe041dabf84d106e78bf230c",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "unverified_other_local_targets": [],
@@ -11864,6 +12105,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/67e6cad1226afc284d60d8c9e26d6556953f27e4bb1ec8e72f7eda5aa1c0a5ee.xml",
+          "declared_sha256": "67e6cad1226afc284d60d8c9e26d6556953f27e4bb1ec8e72f7eda5aa1c0a5ee",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "local_full_negative": [
@@ -11877,6 +12129,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/f5da709b3b08b2ffa561383523e865f9f90e0c5ab2cd1da6baaff7634cbbca2e.xml",
+          "declared_sha256": "f5da709b3b08b2ffa561383523e865f9f90e0c5ab2cd1da6baaff7634cbbca2e",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "unverified_other_local_targets": [],
@@ -11913,6 +12176,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/71013093b1028fa8f16828957032a694ba71addd60cfc4520256cfbf244040b3.xml",
+          "declared_sha256": "71013093b1028fa8f16828957032a694ba71addd60cfc4520256cfbf244040b3",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "local_full_negative": [
@@ -11926,6 +12200,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/b14ebdd1b513564ff6a3a0b2f58e9b95228c9520a9060b98229097cfa0a85f20.xml",
+          "declared_sha256": "b14ebdd1b513564ff6a3a0b2f58e9b95228c9520a9060b98229097cfa0a85f20",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "unverified_other_local_targets": [],
@@ -11962,6 +12247,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/1203490c32d1a420e84c07c80b57eab8ffb7739ad8746d334419f2eb56cfa45c.xml",
+          "declared_sha256": "1203490c32d1a420e84c07c80b57eab8ffb7739ad8746d334419f2eb56cfa45c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "local_full_negative": [
@@ -11975,6 +12271,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/e2f43591fe29985fd33943e42e0ab05f81f3981409544350cb1d81a6b3528f2f.xml",
+          "declared_sha256": "e2f43591fe29985fd33943e42e0ab05f81f3981409544350cb1d81a6b3528f2f",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "unverified_other_local_targets": [],
@@ -12011,6 +12318,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/adb5891c3ebee1038b920df70e93c3a06b09a3172a98d1dd14df606d5ac7c769.xml",
+          "declared_sha256": "adb5891c3ebee1038b920df70e93c3a06b09a3172a98d1dd14df606d5ac7c769",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "local_full_negative": [
@@ -12024,6 +12342,17 @@
           "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
           "expected_stage": "rule-or-schema",
           "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb"
+        },
+        {
+          "path": "tests/Conformance/generated/cii-shared-rule-corpus/xml/73b560980a70170156a03cfa0944ebf4d44f095c8c8748a78da3af17fade518d.xml",
+          "declared_sha256": "73b560980a70170156a03cfa0944ebf4d44f095c8c8748a78da3af17fade518d",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
         }
       ],
       "unverified_other_local_targets": [],

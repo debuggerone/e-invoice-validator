@@ -15,6 +15,7 @@ def load(name):
     return module
 
 ubl = load("materialize-ubl-cr-corpus")
+seed_ubl = load("materialize-peppol-codelist-documents")
 cii = load("materialize-cii-codelist-documents")
 generated = Path("tests/Conformance/generated")
 inventory = Path("docs/validation/inventories")
@@ -220,7 +221,7 @@ def ubl_lists(kind, seed, rules, source_hash):
             values=lists[-1 if number==1 and kind=="creditnote" else 0].split()
         doc=copy.deepcopy(seed)
         if number in common:
-            node,attr=ubl.ubl.target(doc,kind,common[number])
+            node,attr=seed_ubl.target(doc,kind,common[number])
         else:
             path,attr=paths[number]
             node=ubl_node(doc,path)
@@ -243,21 +244,48 @@ def ubl_lists(kind, seed, rules, source_hash):
         result.append({"id":rule,"status":"pair_materialized_unverified","source_sha256":source_hash,**refs})
     return result
 
+def italian_vat(seed,kind,rules,source_hash):
+    rows=[]
+    for rule in ("BR-B-01","BR-B-02"):
+        if rule not in rules:continue
+        good=copy.deepcopy(seed)
+        if kind=="cii":
+            countries=list(good.iter(cii.qualified("ram:CountryID")))
+            categories=list(good.iter(cii.qualified("ram:CategoryCode")))
+        else:
+            countries=[node for party in good.iter(ubl.expand("cac:Country")) for node in party.findall(ubl.expand("cbc:IdentificationCode"))]
+            categories=[node for parent in good.iter() if parent.tag in (ubl.expand("cac:TaxCategory"),ubl.expand("cac:ClassifiedTaxCategory"))
+                        for node in parent.findall(ubl.expand("cbc:ID"))]
+        if len(categories)<2 or not countries:continue
+        for country in countries:country.text="IT"
+        for category in categories:category.text="B"
+        refs={}
+        for label in ("positive","negative"):
+            if label=="negative":
+                if rule=="BR-B-01":countries[0].text="DE"
+                else:categories[0].text="S"
+            data=ET.tostring(good,encoding="utf-8",xml_declaration=True);digest=cii.sha(data)
+            file=out/(digest+".xml");file.write_bytes(data)
+            refs[label]={"path":str(file),"sha256":digest,"severity":rules[rule][0] if label=="negative" else None,
+                         "expected_stage":"rule-or-schema" if label=="negative" else "schematron"}
+        rows.append({"id":rule,"status":"pair_materialized_unverified","source_sha256":source_hash,**refs})
+    return rows
+
 def rule_table(source, overrides, *, compiled=False):
     found={}
     selector=cii.SVRL+"failed-assert" if compiled else cii.SCH+"assert"
     for item in ET.fromstring(source).iter(selector):
         identifier=item.get("id") or item.findtext(cii.XSL+"attribute[@name='id']") or ""
-        if not re.fullmatch(r"BR-(?:CL-)?\d\d",identifier):continue
+        if not re.fullmatch(r"BR-(?:(?:CL|B)-)?\d\d",identifier):continue
         flag=overrides.get(identifier) or item.get("flag") or item.findtext(cii.XSL+"attribute[@name='flag']")
         found[identifier]=("warning" if flag=="warning" else "information" if flag=="information" else "error",item.get("test",""))
     return found
 
 def main():
     groups=[]
-    for scenario in ubl.scenarios:
+    for scenario in ubl.ubl_scenarios():
         kind=scenario["kind"]; family=scenario["family"]
-        seed=ubl.ubl.seed(kind);seed.find(ubl.expand("cbc:CustomizationID")).text=scenario["id"]
+        seed=seed_ubl.seed(kind);seed.find(ubl.expand("cbc:CustomizationID")).text=scenario["id"]
         if family=="en16931":seed.find(ubl.expand("cbc:ProfileID")).text="urn:cen.eu:en16931:2017"
         if family=="peppol":
             source=Path("var/upstream/peppol/CEN-EN16931-UBL.sch").read_bytes()
@@ -269,6 +297,7 @@ def main():
         rule_map=rule_table(source,scenario.get("overrides",{}))
         result=materialize(group,seed,None,rule_map,cii.sha(source))
         result["rules"].extend(ubl_lists(kind,seed,rule_map,cii.sha(source)))
+        result["rules"].extend(italian_vat(seed,kind,rule_map,cii.sha(source)))
         groups.append(result)
     cii_scenarios=[("en16931-cii","en16931-cii","urn:cen.eu:en16931:2017",{})]
     for item in json.loads((inventory/"xrechnung-all-scenarios-2026-08-31.json").read_text())["scenarios"]:
@@ -293,7 +322,10 @@ def main():
             seed=ET.parse("tests/fixtures/en16931-cii/reference-candidate.xml" if label=="en16931-cii" else generated/label/"baseline.xml").getroot()
             source,_=ubl.source_release("cii","1.3.17" if label=="en16931-cii" else "1.3.16")
         seed.find(".//"+cii.qualified("ram:GuidelineSpecifiedDocumentContextParameter")+"/"+cii.qualified("ram:ID")).text=identity
-        groups.append(materialize({"folder":folder,"syntax":"cii","identity":identity},seed,model,rule_table(source,overrides,compiled=ferd),cii.sha(source)))
+        rule_map=rule_table(source,overrides,compiled=ferd)
+        result=materialize({"folder":folder,"syntax":"cii","identity":identity},seed,model,rule_map,cii.sha(source))
+        result["rules"].extend(italian_vat(seed,"cii",rule_map,cii.sha(source)))
+        groups.append(result)
     (inventory/"business-field-static-candidates.json").write_text(json.dumps({"profiles":groups},indent=2)+"\n")
     for group in groups:print(group["profile"],len(group["rules"]),"field pairs authored")
 

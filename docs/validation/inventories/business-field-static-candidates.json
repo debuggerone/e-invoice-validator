@@ -1380,6 +1380,40 @@
             "severity": "error",
             "expected_stage": "rule-or-schema"
           }
+        },
+        {
+          "id": "BR-B-01",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/cbbebaefef291cc48220d60e12a8b0c292e60706d1698bb20093a491d655313f.xml",
+            "sha256": "cbbebaefef291cc48220d60e12a8b0c292e60706d1698bb20093a491d655313f",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/9fb32948e54f2ade553cff584d921ed6a4f653c10be4838b149bf855dd339df6.xml",
+            "sha256": "9fb32948e54f2ade553cff584d921ed6a4f653c10be4838b149bf855dd339df6",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
+        },
+        {
+          "id": "BR-B-02",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/cbbebaefef291cc48220d60e12a8b0c292e60706d1698bb20093a491d655313f.xml",
+            "sha256": "cbbebaefef291cc48220d60e12a8b0c292e60706d1698bb20093a491d655313f",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/62bc329cd0d1d7f104553ccdf76c1a7176ef4f40aa2c0c54e66d142210fbd398.xml",
+            "sha256": "62bc329cd0d1d7f104553ccdf76c1a7176ef4f40aa2c0c54e66d142210fbd398",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
         }
       ]
     },
@@ -2760,6 +2794,40 @@
           "negative": {
             "path": "tests/Conformance/generated/business-field-corpus/xml/3f23b719ee569bc70f95b181d8d4de9de3b4a6c4b8ac905da286c1798764c948.xml",
             "sha256": "3f23b719ee569bc70f95b181d8d4de9de3b4a6c4b8ac905da286c1798764c948",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
+        },
+        {
+          "id": "BR-B-01",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/6357a62ce81626d936e6b6dbbe73101d074f9f63562d1373d3db87a30e30de56.xml",
+            "sha256": "6357a62ce81626d936e6b6dbbe73101d074f9f63562d1373d3db87a30e30de56",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/09acfba6496da98bc4e60a7b5724cf8af8d9dddf5f538b8feeb4760d1f6c1c72.xml",
+            "sha256": "09acfba6496da98bc4e60a7b5724cf8af8d9dddf5f538b8feeb4760d1f6c1c72",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
+        },
+        {
+          "id": "BR-B-02",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/6357a62ce81626d936e6b6dbbe73101d074f9f63562d1373d3db87a30e30de56.xml",
+            "sha256": "6357a62ce81626d936e6b6dbbe73101d074f9f63562d1373d3db87a30e30de56",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/bc8b54ec0c44aed244920b438e9af2a23ba0c60bfce542e8c7062f70b72d23e5.xml",
+            "sha256": "bc8b54ec0c44aed244920b438e9af2a23ba0c60bfce542e8c7062f70b72d23e5",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           }
@@ -4146,6 +4214,40 @@
             "severity": "error",
             "expected_stage": "rule-or-schema"
           }
+        },
+        {
+          "id": "BR-B-01",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/207881d72eda7328add7ceabba37f4d9588c57258cb9fa3bf740ebdfe1c27533.xml",
+            "sha256": "207881d72eda7328add7ceabba37f4d9588c57258cb9fa3bf740ebdfe1c27533",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/71e593abe8131fa4c5820cfc3f2891c1331804c076aa5ac2df613e4bcb92c767.xml",
+            "sha256": "71e593abe8131fa4c5820cfc3f2891c1331804c076aa5ac2df613e4bcb92c767",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
+        },
+        {
+          "id": "BR-B-02",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/207881d72eda7328add7ceabba37f4d9588c57258cb9fa3bf740ebdfe1c27533.xml",
+            "sha256": "207881d72eda7328add7ceabba37f4d9588c57258cb9fa3bf740ebdfe1c27533",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/806881f149fdcdab690075c0ae7a792a8492dcdc6bc2fa4377896893951eca93.xml",
+            "sha256": "806881f149fdcdab690075c0ae7a792a8492dcdc6bc2fa4377896893951eca93",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
         }
       ]
     },
@@ -5526,6 +5628,40 @@
           "negative": {
             "path": "tests/Conformance/generated/business-field-corpus/xml/ff82ed822c664df8fc4d9515762f5a841760291875482ef56d248f69c297f231.xml",
             "sha256": "ff82ed822c664df8fc4d9515762f5a841760291875482ef56d248f69c297f231",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
+        },
+        {
+          "id": "BR-B-01",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/e42bf9674d908edc82591748650ba7462c368162e7949ff75f4ddfe3030205e2.xml",
+            "sha256": "e42bf9674d908edc82591748650ba7462c368162e7949ff75f4ddfe3030205e2",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/b700ff41823ef9e7abd352e3858f26fd7bdf9351af4c1a222f0a96ac6ea31cbc.xml",
+            "sha256": "b700ff41823ef9e7abd352e3858f26fd7bdf9351af4c1a222f0a96ac6ea31cbc",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
+        },
+        {
+          "id": "BR-B-02",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/e42bf9674d908edc82591748650ba7462c368162e7949ff75f4ddfe3030205e2.xml",
+            "sha256": "e42bf9674d908edc82591748650ba7462c368162e7949ff75f4ddfe3030205e2",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/38fd9b899d949c03f993078f11fc8799660fb9d7207aa19d56fcf4c0d8981f06.xml",
+            "sha256": "38fd9b899d949c03f993078f11fc8799660fb9d7207aa19d56fcf4c0d8981f06",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           }
@@ -6912,6 +7048,40 @@
             "severity": "error",
             "expected_stage": "rule-or-schema"
           }
+        },
+        {
+          "id": "BR-B-01",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/470d86734687ba184f2765a03191b0c78a2d4ccbbda569c635cc36dbe127adf6.xml",
+            "sha256": "470d86734687ba184f2765a03191b0c78a2d4ccbbda569c635cc36dbe127adf6",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/9083554d8f31dd9790fe96390cd9d7fbedb0ed24b41e0bdd6092c756e6fda7d1.xml",
+            "sha256": "9083554d8f31dd9790fe96390cd9d7fbedb0ed24b41e0bdd6092c756e6fda7d1",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
+        },
+        {
+          "id": "BR-B-02",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/470d86734687ba184f2765a03191b0c78a2d4ccbbda569c635cc36dbe127adf6.xml",
+            "sha256": "470d86734687ba184f2765a03191b0c78a2d4ccbbda569c635cc36dbe127adf6",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/b3e2ece811d26a8912f290a0bb831af2443e60593112b79fc78444b307ff121d.xml",
+            "sha256": "b3e2ece811d26a8912f290a0bb831af2443e60593112b79fc78444b307ff121d",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
         }
       ]
     },
@@ -8295,6 +8465,40 @@
             "severity": "information",
             "expected_stage": "rule-or-schema"
           }
+        },
+        {
+          "id": "BR-B-01",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/7086fa6ec8eb5bed8539f6461d2c8d6b3edce20a47eb5e62940e6c2e41c565d7.xml",
+            "sha256": "7086fa6ec8eb5bed8539f6461d2c8d6b3edce20a47eb5e62940e6c2e41c565d7",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/95dcf13033916c8c0faafba515f835b26c7fb65a3b0d165a3791997da950d986.xml",
+            "sha256": "95dcf13033916c8c0faafba515f835b26c7fb65a3b0d165a3791997da950d986",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
+        },
+        {
+          "id": "BR-B-02",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/7086fa6ec8eb5bed8539f6461d2c8d6b3edce20a47eb5e62940e6c2e41c565d7.xml",
+            "sha256": "7086fa6ec8eb5bed8539f6461d2c8d6b3edce20a47eb5e62940e6c2e41c565d7",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/b203c1fca576315c5ece9c395f2ef7af778f63ff35d142891afd9f270ab94780.xml",
+            "sha256": "b203c1fca576315c5ece9c395f2ef7af778f63ff35d142891afd9f270ab94780",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
         }
       ]
     },
@@ -9675,6 +9879,40 @@
           "negative": {
             "path": "tests/Conformance/generated/business-field-corpus/xml/4a19977b5858b0910df3e9698edcea8c080b6180e91a516acd6d50cfd9f4cfca.xml",
             "sha256": "4a19977b5858b0910df3e9698edcea8c080b6180e91a516acd6d50cfd9f4cfca",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
+        },
+        {
+          "id": "BR-B-01",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/6cb350627ccc87b11fffd9a17e3855ec7bc69a36e797036826de7d2ee144aee1.xml",
+            "sha256": "6cb350627ccc87b11fffd9a17e3855ec7bc69a36e797036826de7d2ee144aee1",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/daa8957ef45f3e5164fe2ad6ac06add8daf2fce1fb1169a9066d632e746e58db.xml",
+            "sha256": "daa8957ef45f3e5164fe2ad6ac06add8daf2fce1fb1169a9066d632e746e58db",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
+        },
+        {
+          "id": "BR-B-02",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/6cb350627ccc87b11fffd9a17e3855ec7bc69a36e797036826de7d2ee144aee1.xml",
+            "sha256": "6cb350627ccc87b11fffd9a17e3855ec7bc69a36e797036826de7d2ee144aee1",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/5480c5d87f5f75fdd0cd00cb7704ed5a1ea5f077eb8f2e7e1672aa04ac11e2ed.xml",
+            "sha256": "5480c5d87f5f75fdd0cd00cb7704ed5a1ea5f077eb8f2e7e1672aa04ac11e2ed",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           }
@@ -11061,6 +11299,40 @@
             "severity": "error",
             "expected_stage": "rule-or-schema"
           }
+        },
+        {
+          "id": "BR-B-01",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/0e57a5baf09ed6a45bcb096faf9bef87c2c99b41e0019ea7781fd293edf05199.xml",
+            "sha256": "0e57a5baf09ed6a45bcb096faf9bef87c2c99b41e0019ea7781fd293edf05199",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/bd2a350203a2542d57c08227826ea7a076703b88c9e2fb1321a04a95437abfce.xml",
+            "sha256": "bd2a350203a2542d57c08227826ea7a076703b88c9e2fb1321a04a95437abfce",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
+        },
+        {
+          "id": "BR-B-02",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/0e57a5baf09ed6a45bcb096faf9bef87c2c99b41e0019ea7781fd293edf05199.xml",
+            "sha256": "0e57a5baf09ed6a45bcb096faf9bef87c2c99b41e0019ea7781fd293edf05199",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/49904b72685d6a6c2df08b4d595dff4408d3015ab3b28e492dea5440a108bade.xml",
+            "sha256": "49904b72685d6a6c2df08b4d595dff4408d3015ab3b28e492dea5440a108bade",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
         }
       ]
     },
@@ -12444,6 +12716,40 @@
             "severity": "error",
             "expected_stage": "rule-or-schema"
           }
+        },
+        {
+          "id": "BR-B-01",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/7f21cdfe9a13c97551049838382597d0f010b83014642620a3cf2f374a88564f.xml",
+            "sha256": "7f21cdfe9a13c97551049838382597d0f010b83014642620a3cf2f374a88564f",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/6dcde3c3dcbd15f64ff15b3950a0af9b36e22e0167b144898145a7f83379395c.xml",
+            "sha256": "6dcde3c3dcbd15f64ff15b3950a0af9b36e22e0167b144898145a7f83379395c",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
+        },
+        {
+          "id": "BR-B-02",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/7f21cdfe9a13c97551049838382597d0f010b83014642620a3cf2f374a88564f.xml",
+            "sha256": "7f21cdfe9a13c97551049838382597d0f010b83014642620a3cf2f374a88564f",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/fdbc8026b07895b620f41c755ffa358ffc88b5fa7c1d5151282f5e9550909409.xml",
+            "sha256": "fdbc8026b07895b620f41c755ffa358ffc88b5fa7c1d5151282f5e9550909409",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
         }
       ]
     },
@@ -13433,6 +13739,40 @@
           "negative": {
             "path": "tests/Conformance/generated/business-field-corpus/xml/05c8b5120b7d1e1ed6eedc476413289caf332fc6a29bc016d80bcf9bcdb339e2.xml",
             "sha256": "05c8b5120b7d1e1ed6eedc476413289caf332fc6a29bc016d80bcf9bcdb339e2",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
+        },
+        {
+          "id": "BR-B-01",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/ec0dfcb82a05fbc2589976cf03d7b9ed6993a2d27325a2d02fd8b771d6590843.xml",
+            "sha256": "ec0dfcb82a05fbc2589976cf03d7b9ed6993a2d27325a2d02fd8b771d6590843",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/84ba5ae3a05a2fe5927703d1dfbe3240a94b69ac974a748ba6a08e972cf4870d.xml",
+            "sha256": "84ba5ae3a05a2fe5927703d1dfbe3240a94b69ac974a748ba6a08e972cf4870d",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
+        },
+        {
+          "id": "BR-B-02",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/ec0dfcb82a05fbc2589976cf03d7b9ed6993a2d27325a2d02fd8b771d6590843.xml",
+            "sha256": "ec0dfcb82a05fbc2589976cf03d7b9ed6993a2d27325a2d02fd8b771d6590843",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/aabd34c5498d7b8b35f36675b00aaa42bf123649f9bb514b4af519a03da2470d.xml",
+            "sha256": "aabd34c5498d7b8b35f36675b00aaa42bf123649f9bb514b4af519a03da2470d",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           }
@@ -14428,6 +14768,40 @@
             "severity": "error",
             "expected_stage": "rule-or-schema"
           }
+        },
+        {
+          "id": "BR-B-01",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/eb00c17433bba303374dc89bf0443189e26aec6328c1f12cb6a96298de886ca4.xml",
+            "sha256": "eb00c17433bba303374dc89bf0443189e26aec6328c1f12cb6a96298de886ca4",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/f534954d01689f4304e9d8e8991cdd872c2a0ebb01b051b7ee733fce1a94eef9.xml",
+            "sha256": "f534954d01689f4304e9d8e8991cdd872c2a0ebb01b051b7ee733fce1a94eef9",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
+        },
+        {
+          "id": "BR-B-02",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/eb00c17433bba303374dc89bf0443189e26aec6328c1f12cb6a96298de886ca4.xml",
+            "sha256": "eb00c17433bba303374dc89bf0443189e26aec6328c1f12cb6a96298de886ca4",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/aab6fc5599c9f6ccbe72acba28db589017f903546e7eeb09a43175a32a0f7643.xml",
+            "sha256": "aab6fc5599c9f6ccbe72acba28db589017f903546e7eeb09a43175a32a0f7643",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
         }
       ]
     },
@@ -15420,6 +15794,40 @@
             "severity": "error",
             "expected_stage": "rule-or-schema"
           }
+        },
+        {
+          "id": "BR-B-01",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/f907b3dc66d04341c54ad09260e3addd8060944b2d804ae5862717064a5ed9c6.xml",
+            "sha256": "f907b3dc66d04341c54ad09260e3addd8060944b2d804ae5862717064a5ed9c6",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/093328bf65a3f2cae79aad00a3e5e3c5dc1487e9bfea693f9f3b4d14b4904217.xml",
+            "sha256": "093328bf65a3f2cae79aad00a3e5e3c5dc1487e9bfea693f9f3b4d14b4904217",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
+        },
+        {
+          "id": "BR-B-02",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/f907b3dc66d04341c54ad09260e3addd8060944b2d804ae5862717064a5ed9c6.xml",
+            "sha256": "f907b3dc66d04341c54ad09260e3addd8060944b2d804ae5862717064a5ed9c6",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/1d2cc384a9d5456aeb03b7def1ebb15883e3e0afcb690726e42311c6be555aa6.xml",
+            "sha256": "1d2cc384a9d5456aeb03b7def1ebb15883e3e0afcb690726e42311c6be555aa6",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
         }
       ]
     },
@@ -16409,6 +16817,40 @@
           "negative": {
             "path": "tests/Conformance/generated/business-field-corpus/xml/7bd27a69ea17ca4b9e501947450d43cecd33bfefda2f8ab5af0c0f48bc6c052f.xml",
             "sha256": "7bd27a69ea17ca4b9e501947450d43cecd33bfefda2f8ab5af0c0f48bc6c052f",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
+        },
+        {
+          "id": "BR-B-01",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/5c1ab8cd3429f0f6cb85978ab68ec47eb95f64b7ca7dd95f22babe18907163e0.xml",
+            "sha256": "5c1ab8cd3429f0f6cb85978ab68ec47eb95f64b7ca7dd95f22babe18907163e0",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/4a1a6e827030962539294033648a306a37e79055f843c9a5aeeca13b699d06cd.xml",
+            "sha256": "4a1a6e827030962539294033648a306a37e79055f843c9a5aeeca13b699d06cd",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
+        },
+        {
+          "id": "BR-B-02",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/5c1ab8cd3429f0f6cb85978ab68ec47eb95f64b7ca7dd95f22babe18907163e0.xml",
+            "sha256": "5c1ab8cd3429f0f6cb85978ab68ec47eb95f64b7ca7dd95f22babe18907163e0",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/da3a728887f3575e667264a8df5f4f47b3f19f32baeb444ba94023769bbb0e79.xml",
+            "sha256": "da3a728887f3575e667264a8df5f4f47b3f19f32baeb444ba94023769bbb0e79",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           }
@@ -18215,6 +18657,40 @@
             "severity": "error",
             "expected_stage": "rule-or-schema"
           }
+        },
+        {
+          "id": "BR-B-01",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/1eba90a761ca0b9875bda6362425376089ec5837938a6d4bad4a1c79941c1bda.xml",
+            "sha256": "1eba90a761ca0b9875bda6362425376089ec5837938a6d4bad4a1c79941c1bda",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/54601440cb4411c600cdefffece97036793a5662c6a55abe1d25e396d064e38d.xml",
+            "sha256": "54601440cb4411c600cdefffece97036793a5662c6a55abe1d25e396d064e38d",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
+        },
+        {
+          "id": "BR-B-02",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/1eba90a761ca0b9875bda6362425376089ec5837938a6d4bad4a1c79941c1bda.xml",
+            "sha256": "1eba90a761ca0b9875bda6362425376089ec5837938a6d4bad4a1c79941c1bda",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/ff6f290e8e042c34061d0e956ec54ba422ffcb1911ed7e67bcc60c63df34aa8e.xml",
+            "sha256": "ff6f290e8e042c34061d0e956ec54ba422ffcb1911ed7e67bcc60c63df34aa8e",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
         }
       ]
     },
@@ -19207,6 +19683,40 @@
             "severity": "error",
             "expected_stage": "rule-or-schema"
           }
+        },
+        {
+          "id": "BR-B-01",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/ec0dfcb82a05fbc2589976cf03d7b9ed6993a2d27325a2d02fd8b771d6590843.xml",
+            "sha256": "ec0dfcb82a05fbc2589976cf03d7b9ed6993a2d27325a2d02fd8b771d6590843",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/84ba5ae3a05a2fe5927703d1dfbe3240a94b69ac974a748ba6a08e972cf4870d.xml",
+            "sha256": "84ba5ae3a05a2fe5927703d1dfbe3240a94b69ac974a748ba6a08e972cf4870d",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
+        },
+        {
+          "id": "BR-B-02",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "67f03050e3add4c83dc93de36e4501f6a11aae1ac790b3f9558feb0581019bcb",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/ec0dfcb82a05fbc2589976cf03d7b9ed6993a2d27325a2d02fd8b771d6590843.xml",
+            "sha256": "ec0dfcb82a05fbc2589976cf03d7b9ed6993a2d27325a2d02fd8b771d6590843",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/aabd34c5498d7b8b35f36675b00aaa42bf123649f9bb514b4af519a03da2470d.xml",
+            "sha256": "aabd34c5498d7b8b35f36675b00aaa42bf123649f9bb514b4af519a03da2470d",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
         }
       ]
     },
@@ -20043,6 +20553,40 @@
           "negative": {
             "path": "tests/Conformance/generated/business-field-corpus/xml/61f712113d46736dd3fb8c0922a964c3f9158919c4ea788bc2fcedbc23254faf.xml",
             "sha256": "61f712113d46736dd3fb8c0922a964c3f9158919c4ea788bc2fcedbc23254faf",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
+        },
+        {
+          "id": "BR-B-01",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/7bab5a44ff64e2db34fd1e2207709f4497d25b94801f99c1d153d32b6ad7cb3c.xml",
+            "sha256": "7bab5a44ff64e2db34fd1e2207709f4497d25b94801f99c1d153d32b6ad7cb3c",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/cec3dd579570c19c9d04915353c6150b9ad31882e6129e283d5ebf50db52c208.xml",
+            "sha256": "cec3dd579570c19c9d04915353c6150b9ad31882e6129e283d5ebf50db52c208",
+            "severity": "error",
+            "expected_stage": "rule-or-schema"
+          }
+        },
+        {
+          "id": "BR-B-02",
+          "status": "pair_materialized_unverified",
+          "source_sha256": "52b44e77be20de05ee090eec0c4bbe69df239b608aefcaca2e24ffb1a0e50a6e",
+          "positive": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/7bab5a44ff64e2db34fd1e2207709f4497d25b94801f99c1d153d32b6ad7cb3c.xml",
+            "sha256": "7bab5a44ff64e2db34fd1e2207709f4497d25b94801f99c1d153d32b6ad7cb3c",
+            "severity": null,
+            "expected_stage": "schematron"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/business-field-corpus/xml/5ed53218bbbdc0b216afcf7c5046fd3951ed3c43c6b3d72719bcda0d2f9e531a.xml",
+            "sha256": "5ed53218bbbdc0b216afcf7c5046fd3951ed3c43c6b3d72719bcda0d2f9e531a",
             "severity": "error",
             "expected_stage": "rule-or-schema"
           }

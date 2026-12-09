@@ -5604,15 +5604,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/business-field-corpus/xml/cbbebaefef291cc48220d60e12a8b0c292e60706d1698bb20093a491d655313f.xml",
+          "declared_sha256": "cbbebaefef291cc48220d60e12a8b0c292e60706d1698bb20093a491d655313f",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/business-field-corpus/xml/9fb32948e54f2ade553cff584d921ed6a4f653c10be4838b149bf855dd339df6.xml",
+          "declared_sha256": "9fb32948e54f2ade553cff584d921ed6a4f653c10be4838b149bf855dd339df6",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -5634,15 +5657,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/business-field-corpus/xml/cbbebaefef291cc48220d60e12a8b0c292e60706d1698bb20093a491d655313f.xml",
+          "declared_sha256": "cbbebaefef291cc48220d60e12a8b0c292e60706d1698bb20093a491d655313f",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/business-field-corpus/xml/62bc329cd0d1d7f104553ccdf76c1a7176ef4f40aa2c0c54e66d142210fbd398.xml",
+          "declared_sha256": "62bc329cd0d1d7f104553ccdf76c1a7176ef4f40aa2c0c54e66d142210fbd398",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -14739,8 +14785,32 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IP-01-active-success.xml",
+          "declared_sha256": "11aa3dd56a81642feb3420df5b495a6f016b5338f964abf0f6736bd0362228f8",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "expected_stage": "schematron",
+          "source_sha256": "fc4e6cfa8596bba0c2abd19038a98960c6ee9fc1f44566787c115efd4f4aca7c"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IP-01-active-error.xml",
+          "declared_sha256": "8bb75478e54c96e3d4470c8a9d11d1eb375be65ee4b85c17471b0c75987e34fa",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "expected_stage": "schematron",
+          "source_sha256": "fc4e6cfa8596bba0c2abd19038a98960c6ee9fc1f44566787c115efd4f4aca7c"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [
         {
@@ -14792,11 +14862,10 @@
           "expected": "error"
         }
       ],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
         "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay.",
         "Assess whether the upstream VEFA rule snippets can be adapted into full profile XML cases; their declarations are not observed outcomes."
       ]
     },
@@ -14819,8 +14888,32 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IP-02-active-success.xml",
+          "declared_sha256": "11aa3dd56a81642feb3420df5b495a6f016b5338f964abf0f6736bd0362228f8",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "expected_stage": "schematron",
+          "source_sha256": "fc4e6cfa8596bba0c2abd19038a98960c6ee9fc1f44566787c115efd4f4aca7c"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IP-02-active-error.xml",
+          "declared_sha256": "287f1d73824199f350038cec9d50a4b42f0b22d599b326124ce00aa071477e95",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "expected_stage": "schematron",
+          "source_sha256": "fc4e6cfa8596bba0c2abd19038a98960c6ee9fc1f44566787c115efd4f4aca7c"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [
         {
@@ -14866,11 +14959,10 @@
           "expected": "error"
         }
       ],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
         "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay.",
         "Assess whether the upstream VEFA rule snippets can be adapted into full profile XML cases; their declarations are not observed outcomes."
       ]
     },
@@ -14893,8 +14985,32 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IP-03-active-success.xml",
+          "declared_sha256": "aac0c71bc2e7f6cbffdeea6352060f0c78ac3ed8f3d82f88ffcf5958852d742c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "expected_stage": "schematron",
+          "source_sha256": "fc4e6cfa8596bba0c2abd19038a98960c6ee9fc1f44566787c115efd4f4aca7c"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IP-03-active-error.xml",
+          "declared_sha256": "b6d0637b8d3229f2cf8f3eba65790d7f10494a75236e6c455146e77adead03d2",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "expected_stage": "schematron",
+          "source_sha256": "fc4e6cfa8596bba0c2abd19038a98960c6ee9fc1f44566787c115efd4f4aca7c"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [
         {
@@ -14934,11 +15050,10 @@
           "expected": "error"
         }
       ],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
         "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay.",
         "Assess whether the upstream VEFA rule snippets can be adapted into full profile XML cases; their declarations are not observed outcomes."
       ]
     },
@@ -14961,8 +15076,32 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IP-04-active-success.xml",
+          "declared_sha256": "08810e936e1f4be9c505281a1a9627d66b50730fc327de44ac5e137545f018dc",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "expected_stage": "schematron",
+          "source_sha256": "fc4e6cfa8596bba0c2abd19038a98960c6ee9fc1f44566787c115efd4f4aca7c"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IP-04-active-error.xml",
+          "declared_sha256": "6f0180b32cb365179977edf2bba258d9169dc9be2a298ebac750fd1109293edb",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "expected_stage": "schematron",
+          "source_sha256": "fc4e6cfa8596bba0c2abd19038a98960c6ee9fc1f44566787c115efd4f4aca7c"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [
         {
@@ -15002,11 +15141,10 @@
           "expected": "error"
         }
       ],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
         "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay.",
         "Assess whether the upstream VEFA rule snippets can be adapted into full profile XML cases; their declarations are not observed outcomes."
       ]
     },
@@ -15047,6 +15185,17 @@
           "qualification": "Rule-specific expectation only; overall document validity is unknown. Adapted from VEFA, not a byte-copy.",
           "upstream_source": "test/Invoice-unit-UBL/BR-IP-05.xml",
           "upstream_test_ordinal": 2
+        },
+        {
+          "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IP-05-active-success.xml",
+          "declared_sha256": "11aa3dd56a81642feb3420df5b495a6f016b5338f964abf0f6736bd0362228f8",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "expected_stage": "schematron",
+          "source_sha256": "fc4e6cfa8596bba0c2abd19038a98960c6ee9fc1f44566787c115efd4f4aca7c"
         }
       ],
       "local_full_negative": [
@@ -15060,6 +15209,17 @@
           "qualification": "Rule-specific expectation only; overall document validity is unknown. Adapted from VEFA, not a byte-copy.",
           "upstream_source": "test/Invoice-unit-UBL/BR-IP-05.xml",
           "upstream_test_ordinal": 3
+        },
+        {
+          "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IP-05-active-error.xml",
+          "declared_sha256": "8680d0d843a16cbb54eabe4281f549c397e9f80fa34f7a61f22cb1c26ff7a00f",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "expected_stage": "schematron",
+          "source_sha256": "fc4e6cfa8596bba0c2abd19038a98960c6ee9fc1f44566787c115efd4f4aca7c"
         }
       ],
       "unverified_other_local_targets": [],
@@ -15105,8 +15265,32 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IP-06-active-success.xml",
+          "declared_sha256": "aac0c71bc2e7f6cbffdeea6352060f0c78ac3ed8f3d82f88ffcf5958852d742c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "expected_stage": "schematron",
+          "source_sha256": "fc4e6cfa8596bba0c2abd19038a98960c6ee9fc1f44566787c115efd4f4aca7c"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IP-06-active-error.xml",
+          "declared_sha256": "35f7b5697169f66148eff0d8fccbe10b434d4da5176efaa9f4e8ff560c090bb3",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "expected_stage": "schematron",
+          "source_sha256": "fc4e6cfa8596bba0c2abd19038a98960c6ee9fc1f44566787c115efd4f4aca7c"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [
         {
@@ -15128,11 +15312,10 @@
           "expected": "error"
         }
       ],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
         "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay.",
         "Assess whether the upstream VEFA rule snippets can be adapted into full profile XML cases; their declarations are not observed outcomes."
       ]
     },
@@ -15151,8 +15334,32 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IP-07-active-success.xml",
+          "declared_sha256": "08810e936e1f4be9c505281a1a9627d66b50730fc327de44ac5e137545f018dc",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "expected_stage": "schematron",
+          "source_sha256": "fc4e6cfa8596bba0c2abd19038a98960c6ee9fc1f44566787c115efd4f4aca7c"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IP-07-active-error.xml",
+          "declared_sha256": "086411ceea013342407914ac90cbb877184037777db6750228e6d3dba76be73a",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "expected_stage": "schematron",
+          "source_sha256": "fc4e6cfa8596bba0c2abd19038a98960c6ee9fc1f44566787c115efd4f4aca7c"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [
         {
@@ -15174,11 +15381,10 @@
           "expected": "error"
         }
       ],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
         "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay.",
         "Assess whether the upstream VEFA rule snippets can be adapted into full profile XML cases; their declarations are not observed outcomes."
       ]
     },
@@ -15208,6 +15414,17 @@
           "qualification": "Rule-specific expectation only; overall document validity is unknown. Adapted from VEFA, not a byte-copy.",
           "upstream_source": "test/Invoice-unit-UBL/BR-IP-08-1.xml",
           "upstream_test_ordinal": 1
+        },
+        {
+          "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IP-08-active-success.xml",
+          "declared_sha256": "11aa3dd56a81642feb3420df5b495a6f016b5338f964abf0f6736bd0362228f8",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "expected_stage": "schematron",
+          "source_sha256": "fc4e6cfa8596bba0c2abd19038a98960c6ee9fc1f44566787c115efd4f4aca7c"
         }
       ],
       "local_full_negative": [
@@ -15221,6 +15438,17 @@
           "qualification": "Rule-specific expectation only; overall document validity is unknown. Adapted from VEFA, not a byte-copy.",
           "upstream_source": "test/Invoice-unit-UBL/BR-IP-08-1.xml",
           "upstream_test_ordinal": 5
+        },
+        {
+          "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IP-08-active-error.xml",
+          "declared_sha256": "cec83300b49a31875eb3c8323fa8b6b413be0f18eeff169a997a5496c9f41fd3",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "expected_stage": "schematron",
+          "source_sha256": "fc4e6cfa8596bba0c2abd19038a98960c6ee9fc1f44566787c115efd4f4aca7c"
         }
       ],
       "unverified_other_local_targets": [],
@@ -15366,6 +15594,17 @@
           "qualification": "Rule-specific expectation only; overall document validity is unknown. Adapted from VEFA, not a byte-copy.",
           "upstream_source": "test/Invoice-unit-UBL/BR-IP-09.xml",
           "upstream_test_ordinal": 2
+        },
+        {
+          "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IP-09-active-success.xml",
+          "declared_sha256": "11aa3dd56a81642feb3420df5b495a6f016b5338f964abf0f6736bd0362228f8",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "expected_stage": "schematron",
+          "source_sha256": "fc4e6cfa8596bba0c2abd19038a98960c6ee9fc1f44566787c115efd4f4aca7c"
         }
       ],
       "local_full_negative": [
@@ -15379,6 +15618,17 @@
           "qualification": "Rule-specific expectation only; overall document validity is unknown. Adapted from VEFA, not a byte-copy.",
           "upstream_source": "test/Invoice-unit-UBL/BR-IP-09.xml",
           "upstream_test_ordinal": 4
+        },
+        {
+          "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IP-09-active-error.xml",
+          "declared_sha256": "3f5314e61c3389f0e83c8f9cd5ab5e6fcc232e56610f4c4f848499eb3a6a8022",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "expected_stage": "schematron",
+          "source_sha256": "fc4e6cfa8596bba0c2abd19038a98960c6ee9fc1f44566787c115efd4f4aca7c"
         }
       ],
       "unverified_other_local_targets": [],
@@ -15430,8 +15680,32 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IP-10-active-success.xml",
+          "declared_sha256": "11aa3dd56a81642feb3420df5b495a6f016b5338f964abf0f6736bd0362228f8",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "expected_stage": "schematron",
+          "source_sha256": "fc4e6cfa8596bba0c2abd19038a98960c6ee9fc1f44566787c115efd4f4aca7c"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/en16931-ubl-invoice/rule-complex/BR-IP-10-active-error.xml",
+          "declared_sha256": "0f87a5ffa5baf6756ab94583bbef31191b43720d74c06017c296d38c50b83f3f",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "expected_stage": "schematron",
+          "source_sha256": "fc4e6cfa8596bba0c2abd19038a98960c6ee9fc1f44566787c115efd4f4aca7c"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [
         {
@@ -15459,11 +15733,10 @@
           "expected": "error"
         }
       ],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
         "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay.",
         "Assess whether the upstream VEFA rule snippets can be adapted into full profile XML cases; their declarations are not observed outcomes."
       ]
     },
@@ -18701,15 +18974,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/35a7c5ef65e316778437c6f4facdfbd29951ca0a6a370dba58249bb23423cf8d.xml",
+          "declared_sha256": "35a7c5ef65e316778437c6f4facdfbd29951ca0a6a370dba58249bb23423cf8d",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -28907,15 +29203,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/f0fc6c96bf8507dd4e85ba9b847a9b50c12c4e4eab7a1c149aad913239c463d9.xml",
+          "declared_sha256": "f0fc6c96bf8507dd4e85ba9b847a9b50c12c4e4eab7a1c149aad913239c463d9",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -32276,15 +32595,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/a100ea9c4369b644e6fbd5d25826a9f6013866582dd6f6125e237e725883a173.xml",
+          "declared_sha256": "a100ea9c4369b644e6fbd5d25826a9f6013866582dd6f6125e237e725883a173",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -51757,15 +52099,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/20441285ee07d3df8b1f480c150577652aa92a16e39c5c13b4c58752591ef5b9.xml",
+          "declared_sha256": "20441285ee07d3df8b1f480c150577652aa92a16e39c5c13b4c58752591ef5b9",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -51787,15 +52152,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/cf5f7979a29e6b03f3f5b660adefdd6cc41b353def0279923a30bee67186a645.xml",
+          "declared_sha256": "cf5f7979a29e6b03f3f5b660adefdd6cc41b353def0279923a30bee67186a645",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -52824,15 +53212,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/81cf55a3a8f29202db9555a2b61efa2f9e75b4bd9829cbe1eb0c40da8f00f242.xml",
+          "declared_sha256": "81cf55a3a8f29202db9555a2b61efa2f9e75b4bd9829cbe1eb0c40da8f00f242",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -52854,15 +53265,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/81e63c861db130c3d9c18b7ef76f33ffdecbc8d33ec9c476869fb7b9cc8e0794.xml",
+          "declared_sha256": "81e63c861db130c3d9c18b7ef76f33ffdecbc8d33ec9c476869fb7b9cc8e0794",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -53255,15 +53689,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/141d2f1c98026e6e46c86f6405df62169e0d363c532f0d194777610f1d5331ed.xml",
+          "declared_sha256": "141d2f1c98026e6e46c86f6405df62169e0d363c532f0d194777610f1d5331ed",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -53338,15 +53795,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/c5ea29aff56240e6f02d6bb28de10d5d9eecd7e6f88ab8b51a3423c88119d1a2.xml",
+          "declared_sha256": "c5ea29aff56240e6f02d6bb28de10d5d9eecd7e6f88ab8b51a3423c88119d1a2",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -53368,15 +53848,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/fe466e53a4b40b734b2022dad5862bf4ce04d442ed6ccb48e0c8a6de28dd1321.xml",
+          "declared_sha256": "fe466e53a4b40b734b2022dad5862bf4ce04d442ed6ccb48e0c8a6de28dd1321",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -53398,15 +53901,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/ed02880aa3aa88fcea4de089e515093521e1761b920402b4a783b0d5d915e66e.xml",
+          "declared_sha256": "ed02880aa3aa88fcea4de089e515093521e1761b920402b4a783b0d5d915e66e",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -53428,15 +53954,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/6917b179294220d0d0a85f85229cb87ba85f14805f8838453d58c68aeffa97b9.xml",
+          "declared_sha256": "6917b179294220d0d0a85f85229cb87ba85f14805f8838453d58c68aeffa97b9",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -53458,15 +54007,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/75cbe9183a9142ccb0a20716c3dc2e1eab5f017017eb123a2eca59c963b9d8c6.xml",
+          "declared_sha256": "75cbe9183a9142ccb0a20716c3dc2e1eab5f017017eb123a2eca59c963b9d8c6",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -53488,15 +54060,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/40b7815d1e6be941176ea05190d8a265d010f5d192949ab2544549beb48f5eaa.xml",
+          "declared_sha256": "40b7815d1e6be941176ea05190d8a265d010f5d192949ab2544549beb48f5eaa",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -53518,15 +54113,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/0b724decb5ca1ff1f51e4614e525a80c74ecec2646ffb48abd63d0510001fed8.xml",
+          "declared_sha256": "0b724decb5ca1ff1f51e4614e525a80c74ecec2646ffb48abd63d0510001fed8",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -53548,15 +54166,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/06837469209be73649e4af6ff127f188565699c5a8d932ef49007ae9e8f20d68.xml",
+          "declared_sha256": "06837469209be73649e4af6ff127f188565699c5a8d932ef49007ae9e8f20d68",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -53578,15 +54219,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/0ecd551d5c52029ceec4ad9614e2f1176d96a2e39fb315eb503bf854c01c4dd5.xml",
+          "declared_sha256": "0ecd551d5c52029ceec4ad9614e2f1176d96a2e39fb315eb503bf854c01c4dd5",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -53608,15 +54272,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/6fb0ff425b5fdf98dbc6553480f54c865396bdd8d57cf96d7589d1ac86d21a84.xml",
+          "declared_sha256": "6fb0ff425b5fdf98dbc6553480f54c865396bdd8d57cf96d7589d1ac86d21a84",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -53638,15 +54325,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/5b69498c1117e1f65c5b418771b8c48447031db8f8d5804006db02557fd151d2.xml",
+          "declared_sha256": "5b69498c1117e1f65c5b418771b8c48447031db8f8d5804006db02557fd151d2",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -53668,15 +54378,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/c5698e07603b16d2f184928f020ad5009a82686cc71d6969520330ed9e3b965a.xml",
+          "declared_sha256": "c5698e07603b16d2f184928f020ad5009a82686cc71d6969520330ed9e3b965a",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -53698,15 +54431,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/1ff97cdc7d1b463d1962140099a395b022cb68817695f8de60004fefcd182021.xml",
+          "declared_sha256": "1ff97cdc7d1b463d1962140099a395b022cb68817695f8de60004fefcd182021",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -53728,15 +54484,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/3d41ca3293bd887249ec7a0d69d59e42787bd06ee9ad3c8045b7a0740739ddb9.xml",
+          "declared_sha256": "3d41ca3293bd887249ec7a0d69d59e42787bd06ee9ad3c8045b7a0740739ddb9",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -53758,15 +54537,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/1758cff11583d13ddf7b00cb6504448c704b3c3fb87bc250d049850fa99e655c.xml",
+          "declared_sha256": "1758cff11583d13ddf7b00cb6504448c704b3c3fb87bc250d049850fa99e655c",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -53788,15 +54590,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/ee09f574adac598e6f15d92801bd313655783e729b834132072092268c3fa029.xml",
+          "declared_sha256": "ee09f574adac598e6f15d92801bd313655783e729b834132072092268c3fa029",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -53924,15 +54749,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/ubl-shared-rule-corpus/xml/f97cc57ade35f487c96dfb9d085137a26e3f2c4cf8d328c3fb1c0adf062915e4.xml",
+          "declared_sha256": "f97cc57ade35f487c96dfb9d085137a26e3f2c4cf8d328c3fb1c0adf062915e4",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "rule-or-schema",
+          "verified": false,
+          "qualification": "Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -54063,6 +54911,7 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54075,6 +54924,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54124,6 +54974,7 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54136,6 +54987,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54185,6 +55037,7 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54197,6 +55050,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "error",
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54250,6 +55104,7 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54262,6 +55117,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "warning",
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54301,6 +55157,7 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54313,6 +55170,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "warning",
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54352,6 +55210,7 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54364,6 +55223,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "warning",
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54403,6 +55263,7 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54415,6 +55276,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "warning",
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54454,6 +55316,7 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54466,6 +55329,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "warning",
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54498,15 +55362,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/2d487f7f59d3246a3385def12386e3e2720c586483d041ba8d6a14a05e4d49d5.xml",
+          "declared_sha256": "2d487f7f59d3246a3385def12386e3e2720c586483d041ba8d6a14a05e4d49d5",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "xsd",
+          "verified": false,
+          "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -54528,15 +55415,38 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c.xml",
+          "declared_sha256": "92d3bf8280554375baeff62342e31481e1e17215be6a0ae4ead0b108106d1b3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "expected_stage": "schematron",
+          "verified": false,
+          "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/datatype-xsd-first-corpus/xml/80d4ca669fb21e1d704b98b0cf11f58114f79913302a857ae4c83fec7c456d66.xml",
+          "declared_sha256": "80d4ca669fb21e1d704b98b0cf11f58114f79913302a857ae4c83fec7c456d66",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "warning",
+          "expected_stage": "xsd",
+          "verified": false,
+          "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
+          "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -54565,6 +55475,7 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54577,6 +55488,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "warning",
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54616,6 +55528,7 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54628,6 +55541,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "warning",
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54667,6 +55581,7 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54679,6 +55594,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "warning",
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54718,6 +55634,7 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54730,6 +55647,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "warning",
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54769,6 +55687,7 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54781,6 +55700,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "warning",
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54820,6 +55740,7 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54832,6 +55753,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "warning",
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54871,6 +55793,7 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54883,6 +55806,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "warning",
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54922,6 +55846,7 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54934,6 +55859,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "warning",
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54973,6 +55899,7 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -54985,6 +55912,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "warning",
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -55024,6 +55952,7 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -55036,6 +55965,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "warning",
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -55075,6 +56005,7 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -55087,6 +56018,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "warning",
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -55126,6 +56058,7 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -55138,6 +56071,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "warning",
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -55177,6 +56111,7 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -55189,6 +56124,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "warning",
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -55228,6 +56164,7 @@
           "file_present": true,
           "expected_valid": true,
           "expected_severity": null,
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -55240,6 +56177,7 @@
           "file_present": true,
           "expected_valid": false,
           "expected_severity": "warning",
+          "expected_stage": "schematron",
           "verified": false,
           "qualification": "Rule-specific datatype candidate with selected source context and pinned XSD attributes; full validity and outcome require CI replay.",
           "source_sha256": "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
@@ -55530,8 +56468,9 @@
         "reason": "Determine applicability from the recorded rule context, document type, scenario and schema constraints."
       },
       "reachability": {
-        "status": "not_established",
-        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+        "status": "unreachable_by_schema",
+        "reason": "Pinned XSD occurrence bounds prevent a schema-valid negative for this rule.",
+        "proof_inventory": "docs/validation/inventories/ubl-sr-xsd-bounds.json"
       },
       "local_full_positive": [],
       "local_full_negative": [],
@@ -55539,8 +56478,7 @@
       "upstream_rule_fragments": [],
       "local_pair_status": "positive_and_negative_missing",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Use the explicit schema-stop case and a separate direct-rule comparison in #81; no full schema-valid negative is claimed.",
         "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
       ]
     },
@@ -56612,8 +57550,9 @@
         "reason": "Determine applicability from the recorded rule context, document type, scenario and schema constraints."
       },
       "reachability": {
-        "status": "not_established",
-        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+        "status": "unreachable_by_schema",
+        "reason": "Pinned XSD occurrence bounds prevent a schema-valid negative for this rule.",
+        "proof_inventory": "docs/validation/inventories/ubl-sr-xsd-bounds.json"
       },
       "local_full_positive": [],
       "local_full_negative": [],
@@ -56621,8 +57560,7 @@
       "upstream_rule_fragments": [],
       "local_pair_status": "positive_and_negative_missing",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Use the explicit schema-stop case and a separate direct-rule comparison in #81; no full schema-valid negative is claimed.",
         "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
       ]
     },
@@ -56638,8 +57576,9 @@
         "reason": "Determine applicability from the recorded rule context, document type, scenario and schema constraints."
       },
       "reachability": {
-        "status": "not_established",
-        "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
+        "status": "unreachable_by_schema",
+        "reason": "Pinned XSD occurrence bounds prevent a schema-valid negative for this rule.",
+        "proof_inventory": "docs/validation/inventories/ubl-sr-xsd-bounds.json"
       },
       "local_full_positive": [],
       "local_full_negative": [],
@@ -56647,8 +57586,7 @@
       "upstream_rule_fragments": [],
       "local_pair_status": "positive_and_negative_missing",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
+        "Use the explicit schema-stop case and a separate direct-rule comparison in #81; no full schema-valid negative is claimed.",
         "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
       ]
     },

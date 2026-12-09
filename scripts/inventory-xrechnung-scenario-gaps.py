@@ -1,20 +1,26 @@
 #!/usr/bin/env python3
-"""Map every packaged XRechnung scenario to its own unresolved rule-ID inventory."""
+"""Index declared witnesses and explicit exclusions for each KoSIT scenario.
+
+This is metadata inventory only: no schemas, XSLTs or invoice rules are run.
+"""
 import json,re
 from pathlib import Path
-inv=Path('docs/validation/inventories');scenarios=json.loads((inv/'xrechnung-all-scenarios-2026-08-31.json').read_text())['scenarios'];out=[]
-for s in scenarios:
- source=json.loads((inv/s['standard_inventory']).read_text());rules=[]
- suffix=re.sub('[^a-z0-9]+','-',s['name'].lower()).strip('-')
- applicability=json.loads((inv/('xrechnung-'+suffix+'-applicability-2026-08-31.json')).read_text())
+from scenario_inventory_common import INV,json_file,static_witnesses,scenario_proofs,summarize
+
+scenarios=json_file(str(INV/'xrechnung-all-scenarios-2026-08-31.json'))['scenarios'];out=[]
+for scenario in scenarios:
+ folder=re.sub('[^a-z0-9]+','-',scenario['name'].lower()).strip('-');kind='cii' if scenario['syntax']=='cii' else 'creditnote' if scenario['syntax']=='ubl-creditnote' else 'invoice'
+ profile='xrechnung-'+scenario['syntax'];identity=scenario['document_identifiers'][0]
+ source=json_file(str(INV/scenario['standard_inventory']));applicability=json_file(str(INV/('xrechnung-'+folder+'-applicability-2026-08-31.json')))
  applicable={(r['source_family'],r['id']):r for r in applicability['rule_ids']}
- standard_name={'ubl-invoice':'EN16931 XRechnung (UBL Invoice)','ubl-creditnote':'EN16931 XRechnung (UBL CreditNote)','cii':'EN16931 XRechnung (CII)'}[s['syntax']]
- base=json.loads((inv/('xrechnung-'+s['syntax']+'-rule-gaps.json')).read_text())
- base_by_id={r['id']:r for r in base['rules']}
+ base=json_file(str(INV/(profile+'-rule-gaps.json')));overrides={x['rule_id']:x['level'] for x in scenario['severity_overrides']}
+ pairs=static_witnesses(folder,identity,kind,profile,overrides=overrides,legacy_gap=base);exclusions,bounds=scenario_proofs(folder,identity);rules=[]
  for family in ('cen_rule_ids','xrechnung_rule_ids'):
-  for entry in source[family]:
-   known=base_by_id.get(entry['id'],{}) if s['name']==standard_name else {}
-   a=applicable.get(('cen' if family=='cen_rule_ids' else 'xrechnung',entry['id']),{})
-   rules.append({'id':entry['id'],'family':family,'source_runtime_status':entry['status'],'applicability':a.get('document_scope','runtime_only_source_context_unavailable'),'selected_for_syntax':a.get('selected_for_profile'),'local_positive':known.get('local_full_positive',[]),'local_negative':known.get('local_full_negative',[]),'witness_status':known.get('local_pair_status','scenario_specific_pair_missing'),'needed_work':'Resolve scenario-specific context and code-list applicability; add missing targeted full-document witnesses and replay under #81.'})
- out.append({'name':s['name'],'syntax':s['syntax'],'document_identifiers':s['document_identifiers'],'rule_assets':s['rule_assets'],'severity_overrides':s['severity_overrides'],'rules':rules})
-(inv/'xrechnung-all-scenario-rule-gaps-2026-08-31.json').write_text(json.dumps({'scope':'Per-scenario source ID candidates; no assumptions of equivalence or coverage.','scenarios':out},indent=2)+'\n')
+  for item in source[family]:
+   ident=item['id'];a=applicable.get(('cen' if family=='cen_rule_ids' else 'xrechnung',ident),{});decision=summarize(ident,pairs,exclusions,bounds,a.get('selected_for_profile'))
+   rules.append({'id':ident,'family':family,'source_runtime_status':item['status'],'applicability':a.get('document_scope','runtime_only_source_context_unavailable'),'selected_for_syntax':a.get('selected_for_profile'),
+                 'local_positive':decision['positive'],'local_negative':decision['negative'],'witness_status':decision['status'],'proof':decision['proof']})
+ missing=sorted({r['id'] for r in rules if r['witness_status']=='not_fully_declared'})
+ out.append({'name':scenario['name'],'folder':folder,'syntax':scenario['syntax'],'document_identifiers':scenario['document_identifiers'],'rule_assets':scenario['rule_assets'],'severity_overrides':scenario['severity_overrides'],'rules':rules,'not_fully_declared_ids':missing})
+(INV/'xrechnung-all-scenario-rule-gaps-2026-08-31.json').write_text(json.dumps({'scope':'Scenario-bound static declarations and source/schema exclusions; no XML validation or rule execution.','scenarios':out},indent=2)+'\n')
+for group in out:print(group['folder']+': '+(', '.join(group['not_fully_declared_ids']) or '(keine)'))

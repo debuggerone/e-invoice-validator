@@ -17,7 +17,7 @@ doc=json.loads((root/'manifest.json').read_text());expected={'en16931':3,'xrechn
 if doc['standard']!=a.standard or len(doc['profiles'])!=expected or doc['implementation_gap_count']!=0:raise ValueError('Incomplete corpus profile or candidate inventory')
 for profile in doc['profiles']:
  for rule in profile['rules']:
-  if rule['status'] not in ('candidate_pair','not_applicable_to_syntax','unreachable_as_source_failure'):raise ValueError('Rule lacks a candidate pair: '+profile['profile']+'/'+rule['id'])
+  if rule['status'] not in ('candidate_pair','not_applicable_to_syntax','not_applicable_to_profile','unreachable_as_source_failure','unreachable_by_schema'):raise ValueError('Rule lacks a candidate pair: '+profile['profile']+'/'+rule['id'])
   if rule['status']=='candidate_pair':
    if not rule['positive'] or not any(x.get('severity') for x in rule['negative']):raise ValueError('Incomplete candidate pair: '+profile['profile']+'/'+rule['id'])
    for item in rule['positive']+rule['negative']:

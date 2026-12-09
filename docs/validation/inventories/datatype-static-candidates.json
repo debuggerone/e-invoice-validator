@@ -3308,17 +3308,39 @@
         },
         {
           "id": "CII-DT-031",
-          "status": "not_materialized",
-          "reasons": [
-            "context requires unsupported selector"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "2f72e84f1dea6dac8787077a9fd1f9d3ec135a57306c546cf2003bde6cf8e90d",
+          "predicate_sha256": "3f83d0c4383598e0a5ea921830493e31de79888d9623acf3bdde3615e7ab8c90",
+          "positive": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/82c119a07700c4cee7d6546a3a86c8fbe90b35919c3bb8ad38bb062b16f273cd.xml",
+            "sha256": "82c119a07700c4cee7d6546a3a86c8fbe90b35919c3bb8ad38bb062b16f273cd",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document datatype candidate with selected source context and pinned XSD attribute declaration; full schema validity and actual diagnostics require #81."
         },
         {
           "id": "CII-DT-032",
-          "status": "not_materialized",
-          "reasons": [
-            "context requires unsupported selector"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "2f72e84f1dea6dac8787077a9fd1f9d3ec135a57306c546cf2003bde6cf8e90d",
+          "predicate_sha256": "38b390cf17a5fcc5fec6be48b4101caa0634ded7b26e6374558b9e57751d1240",
+          "positive": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/39d545d6d3befcddd319742d55337fca656ba09693f3cbf0795ac19c11b83ac3.xml",
+            "sha256": "39d545d6d3befcddd319742d55337fca656ba09693f3cbf0795ac19c11b83ac3",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document datatype candidate with selected source context and pinned XSD attribute declaration; full schema validity and actual diagnostics require #81."
         },
         {
           "id": "CII-DT-033",
@@ -3329,24 +3351,57 @@
         },
         {
           "id": "CII-DT-034",
-          "status": "not_materialized",
-          "reasons": [
-            "context requires unsupported selector"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "a34f95ea8f16f617688f8867e24801e8c9fc29fc225289f8c132000b5f716364",
+          "predicate_sha256": "68fbca48da126e9cb17ed9e9548247e70088cbb0d78fc38f242ae5e150eec4fb",
+          "positive": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/f9e7eaa2b2f3f5e9bf60537412bbbad16f067f7c332082c25b3c831b73293f64.xml",
+            "sha256": "f9e7eaa2b2f3f5e9bf60537412bbbad16f067f7c332082c25b3c831b73293f64",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document datatype candidate with selected source context and pinned XSD attribute declaration; full schema validity and actual diagnostics require #81."
         },
         {
           "id": "CII-DT-035",
-          "status": "not_materialized",
-          "reasons": [
-            "context requires unsupported selector"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "a34f95ea8f16f617688f8867e24801e8c9fc29fc225289f8c132000b5f716364",
+          "predicate_sha256": "250a35ea8353728ed4b8992fdb8215224548bd2e81d311cc2e9a8d96cb345abd",
+          "positive": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/6e196955229ab0afe1e2d2a8bdea3c4bc753d374aeeba5c71b85e7441439460a.xml",
+            "sha256": "6e196955229ab0afe1e2d2a8bdea3c4bc753d374aeeba5c71b85e7441439460a",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document datatype candidate with selected source context and pinned XSD attribute declaration; full schema validity and actual diagnostics require #81."
         },
         {
           "id": "CII-DT-036",
-          "status": "not_materialized",
-          "reasons": [
-            "context requires unsupported selector"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "74fa94df0513881b9c8e369650bb2282f9c8a30bb52ce4ce43d1219e88ccedc2",
+          "context_sha256": "a34f95ea8f16f617688f8867e24801e8c9fc29fc225289f8c132000b5f716364",
+          "predicate_sha256": "b29a47c4ddb1b3c5a09420fa5c9f4808614486686c3fb22bfa6632de6e87a0c4",
+          "positive": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756.xml",
+            "sha256": "f775409e8fad98a6504f9d347113495670776c72799ab503db575b241cfa7756"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/7f8211c90919d1685d924765fc2250fbc737d9dd35d9e01fc0b17992b214507f.xml",
+            "sha256": "7f8211c90919d1685d924765fc2250fbc737d9dd35d9e01fc0b17992b214507f",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document datatype candidate with selected source context and pinned XSD attribute declaration; full schema validity and actual diagnostics require #81."
         },
         {
           "id": "CII-DT-037",
@@ -8075,17 +8130,39 @@
         },
         {
           "id": "CII-DT-031",
-          "status": "not_materialized",
-          "reasons": [
-            "context requires unsupported selector"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "2f72e84f1dea6dac8787077a9fd1f9d3ec135a57306c546cf2003bde6cf8e90d",
+          "predicate_sha256": "3f83d0c4383598e0a5ea921830493e31de79888d9623acf3bdde3615e7ab8c90",
+          "positive": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/8e05f5efe91b5a35efb259770c78ccdc074d93cb776522973f16bff40df349fd.xml",
+            "sha256": "8e05f5efe91b5a35efb259770c78ccdc074d93cb776522973f16bff40df349fd",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document datatype candidate with selected source context and pinned XSD attribute declaration; full schema validity and actual diagnostics require #81."
         },
         {
           "id": "CII-DT-032",
-          "status": "not_materialized",
-          "reasons": [
-            "context requires unsupported selector"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "2f72e84f1dea6dac8787077a9fd1f9d3ec135a57306c546cf2003bde6cf8e90d",
+          "predicate_sha256": "38b390cf17a5fcc5fec6be48b4101caa0634ded7b26e6374558b9e57751d1240",
+          "positive": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/e9e9cab552e48b2413b57b332c9bfc05db5c1674e69e1221d893922486cefb8c.xml",
+            "sha256": "e9e9cab552e48b2413b57b332c9bfc05db5c1674e69e1221d893922486cefb8c",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document datatype candidate with selected source context and pinned XSD attribute declaration; full schema validity and actual diagnostics require #81."
         },
         {
           "id": "CII-DT-033",
@@ -8096,24 +8173,57 @@
         },
         {
           "id": "CII-DT-034",
-          "status": "not_materialized",
-          "reasons": [
-            "context requires unsupported selector"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "a34f95ea8f16f617688f8867e24801e8c9fc29fc225289f8c132000b5f716364",
+          "predicate_sha256": "68fbca48da126e9cb17ed9e9548247e70088cbb0d78fc38f242ae5e150eec4fb",
+          "positive": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/3d971342d33891937215490bb70de9d5aa32e072906c7bbdac6bf312606669b3.xml",
+            "sha256": "3d971342d33891937215490bb70de9d5aa32e072906c7bbdac6bf312606669b3",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document datatype candidate with selected source context and pinned XSD attribute declaration; full schema validity and actual diagnostics require #81."
         },
         {
           "id": "CII-DT-035",
-          "status": "not_materialized",
-          "reasons": [
-            "context requires unsupported selector"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "a34f95ea8f16f617688f8867e24801e8c9fc29fc225289f8c132000b5f716364",
+          "predicate_sha256": "250a35ea8353728ed4b8992fdb8215224548bd2e81d311cc2e9a8d96cb345abd",
+          "positive": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/ea80949ac8f862cfa16913eaa37b472af17df0c3e2eef4e887bde34a0fa2153e.xml",
+            "sha256": "ea80949ac8f862cfa16913eaa37b472af17df0c3e2eef4e887bde34a0fa2153e",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document datatype candidate with selected source context and pinned XSD attribute declaration; full schema validity and actual diagnostics require #81."
         },
         {
           "id": "CII-DT-036",
-          "status": "not_materialized",
-          "reasons": [
-            "context requires unsupported selector"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "a34f95ea8f16f617688f8867e24801e8c9fc29fc225289f8c132000b5f716364",
+          "predicate_sha256": "b29a47c4ddb1b3c5a09420fa5c9f4808614486686c3fb22bfa6632de6e87a0c4",
+          "positive": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03.xml",
+            "sha256": "bb661083cb90a5d3d5f4ce8fcd42fec38c11f3a57ad452d0f362238ed0834d03"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/6e77112d9fe739ab342d0029d23f17615f4791c908101e26e0255cf08aedc1a5.xml",
+            "sha256": "6e77112d9fe739ab342d0029d23f17615f4791c908101e26e0255cf08aedc1a5",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document datatype candidate with selected source context and pinned XSD attribute declaration; full schema validity and actual diagnostics require #81."
         },
         {
           "id": "CII-DT-037",
@@ -9027,17 +9137,39 @@
         },
         {
           "id": "CII-DT-031",
-          "status": "not_materialized",
-          "reasons": [
-            "context requires unsupported selector"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "2f72e84f1dea6dac8787077a9fd1f9d3ec135a57306c546cf2003bde6cf8e90d",
+          "predicate_sha256": "3f83d0c4383598e0a5ea921830493e31de79888d9623acf3bdde3615e7ab8c90",
+          "positive": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/2108b53639d3f2fc50cc118281fc448ae75fa844dce35d31be011a07244fa1f4.xml",
+            "sha256": "2108b53639d3f2fc50cc118281fc448ae75fa844dce35d31be011a07244fa1f4",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document datatype candidate with selected source context and pinned XSD attribute declaration; full schema validity and actual diagnostics require #81."
         },
         {
           "id": "CII-DT-032",
-          "status": "not_materialized",
-          "reasons": [
-            "context requires unsupported selector"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "2f72e84f1dea6dac8787077a9fd1f9d3ec135a57306c546cf2003bde6cf8e90d",
+          "predicate_sha256": "38b390cf17a5fcc5fec6be48b4101caa0634ded7b26e6374558b9e57751d1240",
+          "positive": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/51d23a66d56fa5f06fd3fb8d4cbdb44068fda51612dc54449f218d6d482f7ae0.xml",
+            "sha256": "51d23a66d56fa5f06fd3fb8d4cbdb44068fda51612dc54449f218d6d482f7ae0",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document datatype candidate with selected source context and pinned XSD attribute declaration; full schema validity and actual diagnostics require #81."
         },
         {
           "id": "CII-DT-033",
@@ -9048,24 +9180,57 @@
         },
         {
           "id": "CII-DT-034",
-          "status": "not_materialized",
-          "reasons": [
-            "context requires unsupported selector"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "a34f95ea8f16f617688f8867e24801e8c9fc29fc225289f8c132000b5f716364",
+          "predicate_sha256": "68fbca48da126e9cb17ed9e9548247e70088cbb0d78fc38f242ae5e150eec4fb",
+          "positive": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/0d1904aaeaf2402a1d5f75af559e4e2465297595f754ecd1551476b8bba8d988.xml",
+            "sha256": "0d1904aaeaf2402a1d5f75af559e4e2465297595f754ecd1551476b8bba8d988",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document datatype candidate with selected source context and pinned XSD attribute declaration; full schema validity and actual diagnostics require #81."
         },
         {
           "id": "CII-DT-035",
-          "status": "not_materialized",
-          "reasons": [
-            "context requires unsupported selector"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "a34f95ea8f16f617688f8867e24801e8c9fc29fc225289f8c132000b5f716364",
+          "predicate_sha256": "250a35ea8353728ed4b8992fdb8215224548bd2e81d311cc2e9a8d96cb345abd",
+          "positive": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/657deb7f797f18499577a340d0c90ff57dc9ac70cadfa8b703f835b719c1e5a0.xml",
+            "sha256": "657deb7f797f18499577a340d0c90ff57dc9ac70cadfa8b703f835b719c1e5a0",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document datatype candidate with selected source context and pinned XSD attribute declaration; full schema validity and actual diagnostics require #81."
         },
         {
           "id": "CII-DT-036",
-          "status": "not_materialized",
-          "reasons": [
-            "context requires unsupported selector"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "a34f95ea8f16f617688f8867e24801e8c9fc29fc225289f8c132000b5f716364",
+          "predicate_sha256": "b29a47c4ddb1b3c5a09420fa5c9f4808614486686c3fb22bfa6632de6e87a0c4",
+          "positive": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1.xml",
+            "sha256": "b0f428b639c0f664b7fbf30264e703814bcff9eae6ff85207eaeb461d8a62fc1"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/e75ef0d0b7ec8dc33d352bdc99b9b8093726efc4fe4c3a45e3d7d88e717a2bdc.xml",
+            "sha256": "e75ef0d0b7ec8dc33d352bdc99b9b8093726efc4fe4c3a45e3d7d88e717a2bdc",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document datatype candidate with selected source context and pinned XSD attribute declaration; full schema validity and actual diagnostics require #81."
         },
         {
           "id": "CII-DT-037",
@@ -9979,17 +10144,39 @@
         },
         {
           "id": "CII-DT-031",
-          "status": "not_materialized",
-          "reasons": [
-            "context requires unsupported selector"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "2f72e84f1dea6dac8787077a9fd1f9d3ec135a57306c546cf2003bde6cf8e90d",
+          "predicate_sha256": "3f83d0c4383598e0a5ea921830493e31de79888d9623acf3bdde3615e7ab8c90",
+          "positive": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/9bb2cc6025648b21d0c5a4a8718ce9603536b27be648d9626b37802629688734.xml",
+            "sha256": "9bb2cc6025648b21d0c5a4a8718ce9603536b27be648d9626b37802629688734",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document datatype candidate with selected source context and pinned XSD attribute declaration; full schema validity and actual diagnostics require #81."
         },
         {
           "id": "CII-DT-032",
-          "status": "not_materialized",
-          "reasons": [
-            "context requires unsupported selector"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "2f72e84f1dea6dac8787077a9fd1f9d3ec135a57306c546cf2003bde6cf8e90d",
+          "predicate_sha256": "38b390cf17a5fcc5fec6be48b4101caa0634ded7b26e6374558b9e57751d1240",
+          "positive": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/988dbac06c8df61f70159172b4f9c0b6e947e2604634a0d587f564b636ec0878.xml",
+            "sha256": "988dbac06c8df61f70159172b4f9c0b6e947e2604634a0d587f564b636ec0878",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document datatype candidate with selected source context and pinned XSD attribute declaration; full schema validity and actual diagnostics require #81."
         },
         {
           "id": "CII-DT-033",
@@ -10000,24 +10187,57 @@
         },
         {
           "id": "CII-DT-034",
-          "status": "not_materialized",
-          "reasons": [
-            "context requires unsupported selector"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "a34f95ea8f16f617688f8867e24801e8c9fc29fc225289f8c132000b5f716364",
+          "predicate_sha256": "68fbca48da126e9cb17ed9e9548247e70088cbb0d78fc38f242ae5e150eec4fb",
+          "positive": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/08368aa4476dca4d6788b9639e1157c81d0b28b12306ffdada98252606c0d093.xml",
+            "sha256": "08368aa4476dca4d6788b9639e1157c81d0b28b12306ffdada98252606c0d093",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document datatype candidate with selected source context and pinned XSD attribute declaration; full schema validity and actual diagnostics require #81."
         },
         {
           "id": "CII-DT-035",
-          "status": "not_materialized",
-          "reasons": [
-            "context requires unsupported selector"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "a34f95ea8f16f617688f8867e24801e8c9fc29fc225289f8c132000b5f716364",
+          "predicate_sha256": "250a35ea8353728ed4b8992fdb8215224548bd2e81d311cc2e9a8d96cb345abd",
+          "positive": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/d156fea08e8beef8f20dc6f318204dedac4852082a4720a07132f30c26ec68f4.xml",
+            "sha256": "d156fea08e8beef8f20dc6f318204dedac4852082a4720a07132f30c26ec68f4",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document datatype candidate with selected source context and pinned XSD attribute declaration; full schema validity and actual diagnostics require #81."
         },
         {
           "id": "CII-DT-036",
-          "status": "not_materialized",
-          "reasons": [
-            "context requires unsupported selector"
-          ]
+          "status": "pair_materialized_unverified",
+          "source_path": "schematron/preprocessed/EN16931-CII-validation-preprocessed.sch",
+          "source_sha256": "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89",
+          "context_sha256": "a34f95ea8f16f617688f8867e24801e8c9fc29fc225289f8c132000b5f716364",
+          "predicate_sha256": "b29a47c4ddb1b3c5a09420fa5c9f4808614486686c3fb22bfa6632de6e87a0c4",
+          "positive": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765.xml",
+            "sha256": "b4ca1446e51a9e0e1491f26e53cb95836e08b5fa30c9e35b8ecb24b3e792d765"
+          },
+          "negative": {
+            "path": "tests/Conformance/generated/datatype-shared-rule-corpus/xml/90c55c76f29ea6c62b3714f6cc3ba233aa5b81ff716083865a747edf1ca65fbd.xml",
+            "sha256": "90c55c76f29ea6c62b3714f6cc3ba233aa5b81ff716083865a747edf1ca65fbd",
+            "severity": "error"
+          },
+          "qualification": "Synthetic full-document datatype candidate with selected source context and pinned XSD attribute declaration; full schema validity and actual diagnostics require #81."
         },
         {
           "id": "CII-DT-037",

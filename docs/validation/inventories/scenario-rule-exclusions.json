@@ -1,0 +1,1604 @@
+{
+  "en16931-ubl-creditnote": {
+    "UBL-CR-412": {
+      "reason": "The pinned assertion explicitly permits CreditNote; no CreditNote instance can falsify this branch.",
+      "source_sha256": [
+        "eb27995ba7bace330475a0afd54a21bb0ebb050d55774949d5e10f65ecef7b95"
+      ],
+      "status": "unreachable_as_source_failure"
+    }
+  },
+  "en16931-xrechnung-cii": {
+    "BR-AF-09": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-AG-09": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-05": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-06": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-07": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-08": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-DE-CVD-01": {
+      "context_sha256": [
+        "77ce78a5152df3604c5054cf5d365dd4272ed453e38939e7ff6f78d1b25a2399"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-02": {
+      "context_sha256": [
+        "77ce78a5152df3604c5054cf5d365dd4272ed453e38939e7ff6f78d1b25a2399"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-03": {
+      "context_sha256": [
+        "18b6521803d9ff5cca167b236053eda4ea32145422a51cb69486a747467c27a3"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-04": {
+      "context_sha256": [
+        "7689f4496bf06b275bd9f2da2a741cf9bdbcf3177ea0123882a2db05a82f3ffd"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-05": {
+      "context_sha256": [
+        "4c3abe5a3b24b90c42b488b90d821e7dac8ca4c21373c2cad83310a041b3221b"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-06-a": {
+      "context_sha256": [
+        "c0d1012353119b8e43cef1b47eb1b1db078d06d91493f14c0ad4366d6aa6826b"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-06-b": {
+      "context_sha256": [
+        "c0d1012353119b8e43cef1b47eb1b1db078d06d91493f14c0ad4366d6aa6826b"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-01": {
+      "context_sha256": [
+        "17e5f146d990200b8337e108f0f4b79c5bc077fbeec18e409a9bd97c60125537"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-04": {
+      "context_sha256": [
+        "d110456439ae6a017ee97e7943e71f723d509085c2c5de1092d8b15b01daa64b"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-05": {
+      "context_sha256": [
+        "9e005c4d5c6612c914295720a8bf3ac3a9fa91129e34ac7840cf7907f05ac6fe"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-06": {
+      "context_sha256": [
+        "fd43eb9b10fa9de60aabbdba652ebc59ce5a382c6c3010567ebbe729d2558dd4"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-07": {
+      "context_sha256": [
+        "40de572e1ed9b824428d3fa623be6c47801a8f5cfa6b1ba99ac512b28e186750"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-08": {
+      "context_sha256": [
+        "db8df873d1484d7fa67c008ff2a53f656139aa4306b6f1b46dcf6537776a5851"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-15": {
+      "context_sha256": [
+        "61443c60d3930720b466e4ec2ac1abb63118870c4500af1811a52c2c6391eb65"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-TMP-CVD-01": {
+      "context_sha256": [
+        "7689f4496bf06b275bd9f2da2a741cf9bdbcf3177ea0123882a2db05a82f3ffd"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    }
+  },
+  "en16931-xrechnung-cvd-cii": {
+    "BR-AF-09": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-AG-09": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-05": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-06": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-07": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-08": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-DEX-01": {
+      "context_sha256": [
+        "17e5f146d990200b8337e108f0f4b79c5bc077fbeec18e409a9bd97c60125537"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-04": {
+      "context_sha256": [
+        "d110456439ae6a017ee97e7943e71f723d509085c2c5de1092d8b15b01daa64b"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-05": {
+      "context_sha256": [
+        "9e005c4d5c6612c914295720a8bf3ac3a9fa91129e34ac7840cf7907f05ac6fe"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-06": {
+      "context_sha256": [
+        "fd43eb9b10fa9de60aabbdba652ebc59ce5a382c6c3010567ebbe729d2558dd4"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-07": {
+      "context_sha256": [
+        "40de572e1ed9b824428d3fa623be6c47801a8f5cfa6b1ba99ac512b28e186750"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-08": {
+      "context_sha256": [
+        "db8df873d1484d7fa67c008ff2a53f656139aa4306b6f1b46dcf6537776a5851"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-15": {
+      "context_sha256": [
+        "61443c60d3930720b466e4ec2ac1abb63118870c4500af1811a52c2c6391eb65"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    }
+  },
+  "en16931-xrechnung-cvd-ubl-creditnote": {
+    "BR-CO-05": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+        "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-06": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+        "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-07": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+        "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-08": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+        "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-DEX-01": {
+      "context_sha256": [
+        "e026f216bbb28cc6d0d9308942f3c1a18f8283833701f3c5fcb389b270d8966f"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-02": {
+      "context_sha256": [
+        "e4458d3e4715cf021578f7a0298ab3f621f3835f5f4dcf0cb1db7901c6362bd2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-03": {
+      "context_sha256": [
+        "e4458d3e4715cf021578f7a0298ab3f621f3835f5f4dcf0cb1db7901c6362bd2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-04": {
+      "context_sha256": [
+        "0c254f14e53b78d2edab85b55980ef9b50305d5a87c15f2c5b995a92c6cb6d2d"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-05": {
+      "context_sha256": [
+        "fb1fb369ff6b6b13b8b7c6beb1c173e037b4dfa7a833840a873b2affb56dafb5"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-06": {
+      "context_sha256": [
+        "755ca50982c4ecea65670754538bf34d860e81f25e396737126122707c0f4722"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-07": {
+      "context_sha256": [
+        "33f28227f6ef2fc4ee8bfd0b3f30c4242032055a538bc11b01ccc791dc99cd0b"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-08": {
+      "context_sha256": [
+        "34a0eb44caa9496edc274453e2855c8efa697c423848ff1acb8ebea10b18964e"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-09": {
+      "context_sha256": [
+        "02adb89f1651c0f26cd4967e5c4865f529482d136f8f85ea6e8517d7180b4cb2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-10": {
+      "context_sha256": [
+        "e3b32bcee190f6e331800607f23fe21dd566c763f8c653f682b86bf42eee5fb2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-11": {
+      "context_sha256": [
+        "e3b32bcee190f6e331800607f23fe21dd566c763f8c653f682b86bf42eee5fb2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-12": {
+      "context_sha256": [
+        "e3b32bcee190f6e331800607f23fe21dd566c763f8c653f682b86bf42eee5fb2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-13": {
+      "context_sha256": [
+        "e3b32bcee190f6e331800607f23fe21dd566c763f8c653f682b86bf42eee5fb2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-14": {
+      "context_sha256": [
+        "e3b32bcee190f6e331800607f23fe21dd566c763f8c653f682b86bf42eee5fb2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "UBL-CR-412": {
+      "reason": "The pinned assertion explicitly permits CreditNote; no CreditNote instance can falsify this branch.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3"
+      ],
+      "status": "unreachable_as_source_failure"
+    }
+  },
+  "en16931-xrechnung-cvd-ubl-invoice": {
+    "BR-CO-05": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+        "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-06": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+        "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-07": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+        "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-08": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+        "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-DEX-01": {
+      "context_sha256": [
+        "e026f216bbb28cc6d0d9308942f3c1a18f8283833701f3c5fcb389b270d8966f"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-02": {
+      "context_sha256": [
+        "e4458d3e4715cf021578f7a0298ab3f621f3835f5f4dcf0cb1db7901c6362bd2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-03": {
+      "context_sha256": [
+        "e4458d3e4715cf021578f7a0298ab3f621f3835f5f4dcf0cb1db7901c6362bd2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-04": {
+      "context_sha256": [
+        "0c254f14e53b78d2edab85b55980ef9b50305d5a87c15f2c5b995a92c6cb6d2d"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-05": {
+      "context_sha256": [
+        "fb1fb369ff6b6b13b8b7c6beb1c173e037b4dfa7a833840a873b2affb56dafb5"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-06": {
+      "context_sha256": [
+        "755ca50982c4ecea65670754538bf34d860e81f25e396737126122707c0f4722"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-07": {
+      "context_sha256": [
+        "33f28227f6ef2fc4ee8bfd0b3f30c4242032055a538bc11b01ccc791dc99cd0b"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-08": {
+      "context_sha256": [
+        "34a0eb44caa9496edc274453e2855c8efa697c423848ff1acb8ebea10b18964e"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-09": {
+      "context_sha256": [
+        "02adb89f1651c0f26cd4967e5c4865f529482d136f8f85ea6e8517d7180b4cb2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-10": {
+      "context_sha256": [
+        "e3b32bcee190f6e331800607f23fe21dd566c763f8c653f682b86bf42eee5fb2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-11": {
+      "context_sha256": [
+        "e3b32bcee190f6e331800607f23fe21dd566c763f8c653f682b86bf42eee5fb2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-12": {
+      "context_sha256": [
+        "e3b32bcee190f6e331800607f23fe21dd566c763f8c653f682b86bf42eee5fb2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-13": {
+      "context_sha256": [
+        "e3b32bcee190f6e331800607f23fe21dd566c763f8c653f682b86bf42eee5fb2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-14": {
+      "context_sha256": [
+        "e3b32bcee190f6e331800607f23fe21dd566c763f8c653f682b86bf42eee5fb2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    }
+  },
+  "en16931-xrechnung-extension-cii": {
+    "BR-AF-09": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-AG-09": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-05": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-06": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-07": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-08": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199",
+        "54e0dc6d06cd7f17d268bb9696ff56f58d386ee28961c9bbef0a56718c400c89"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-DE-CVD-01": {
+      "context_sha256": [
+        "77ce78a5152df3604c5054cf5d365dd4272ed453e38939e7ff6f78d1b25a2399"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-02": {
+      "context_sha256": [
+        "77ce78a5152df3604c5054cf5d365dd4272ed453e38939e7ff6f78d1b25a2399"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-03": {
+      "context_sha256": [
+        "18b6521803d9ff5cca167b236053eda4ea32145422a51cb69486a747467c27a3"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-04": {
+      "context_sha256": [
+        "7689f4496bf06b275bd9f2da2a741cf9bdbcf3177ea0123882a2db05a82f3ffd"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-05": {
+      "context_sha256": [
+        "4c3abe5a3b24b90c42b488b90d821e7dac8ca4c21373c2cad83310a041b3221b"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-06-a": {
+      "context_sha256": [
+        "c0d1012353119b8e43cef1b47eb1b1db078d06d91493f14c0ad4366d6aa6826b"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-06-b": {
+      "context_sha256": [
+        "c0d1012353119b8e43cef1b47eb1b1db078d06d91493f14c0ad4366d6aa6826b"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-TMP-CVD-01": {
+      "context_sha256": [
+        "7689f4496bf06b275bd9f2da2a741cf9bdbcf3177ea0123882a2db05a82f3ffd"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+      ],
+      "status": "not_applicable_to_profile"
+    }
+  },
+  "en16931-xrechnung-extension-ubl-invoice": {
+    "BR-CO-05": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+        "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-06": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+        "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-07": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+        "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-08": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+        "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-DE-CVD-01": {
+      "context_sha256": [
+        "6d357a8ae20b92ffc15dcf15b6bc377857010ab7b152b363e644386b95f81765"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-02": {
+      "context_sha256": [
+        "6d357a8ae20b92ffc15dcf15b6bc377857010ab7b152b363e644386b95f81765"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-03": {
+      "context_sha256": [
+        "6d357a8ae20b92ffc15dcf15b6bc377857010ab7b152b363e644386b95f81765"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-04": {
+      "context_sha256": [
+        "96a4e0f38955312b4d5c083c9a6156f1c3cb5633f04128881d3fd9129d91c6d3"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-05": {
+      "context_sha256": [
+        "37d280ffa0e4d5eac947494e58ca84421c95a6403bd5e6fa8c3f84c041a1e99a"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-06-a": {
+      "context_sha256": [
+        "9a764ed6248420009ba356febd7273e3e29c91d7f522b20b3d1bfb747d99a7f7"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-06-b": {
+      "context_sha256": [
+        "9a764ed6248420009ba356febd7273e3e29c91d7f522b20b3d1bfb747d99a7f7"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-TMP-CVD-01": {
+      "context_sha256": [
+        "96a4e0f38955312b4d5c083c9a6156f1c3cb5633f04128881d3fd9129d91c6d3"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    }
+  },
+  "en16931-xrechnung-ubl-creditnote": {
+    "BR-CO-05": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+        "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-06": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+        "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-07": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+        "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-08": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+        "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-DE-CVD-01": {
+      "context_sha256": [
+        "6d357a8ae20b92ffc15dcf15b6bc377857010ab7b152b363e644386b95f81765"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-02": {
+      "context_sha256": [
+        "6d357a8ae20b92ffc15dcf15b6bc377857010ab7b152b363e644386b95f81765"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-03": {
+      "context_sha256": [
+        "6d357a8ae20b92ffc15dcf15b6bc377857010ab7b152b363e644386b95f81765"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-04": {
+      "context_sha256": [
+        "96a4e0f38955312b4d5c083c9a6156f1c3cb5633f04128881d3fd9129d91c6d3"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-05": {
+      "context_sha256": [
+        "37d280ffa0e4d5eac947494e58ca84421c95a6403bd5e6fa8c3f84c041a1e99a"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-06-a": {
+      "context_sha256": [
+        "9a764ed6248420009ba356febd7273e3e29c91d7f522b20b3d1bfb747d99a7f7"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-06-b": {
+      "context_sha256": [
+        "9a764ed6248420009ba356febd7273e3e29c91d7f522b20b3d1bfb747d99a7f7"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-01": {
+      "context_sha256": [
+        "e026f216bbb28cc6d0d9308942f3c1a18f8283833701f3c5fcb389b270d8966f"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-02": {
+      "context_sha256": [
+        "e4458d3e4715cf021578f7a0298ab3f621f3835f5f4dcf0cb1db7901c6362bd2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-03": {
+      "context_sha256": [
+        "e4458d3e4715cf021578f7a0298ab3f621f3835f5f4dcf0cb1db7901c6362bd2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-04": {
+      "context_sha256": [
+        "0c254f14e53b78d2edab85b55980ef9b50305d5a87c15f2c5b995a92c6cb6d2d"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-05": {
+      "context_sha256": [
+        "fb1fb369ff6b6b13b8b7c6beb1c173e037b4dfa7a833840a873b2affb56dafb5"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-06": {
+      "context_sha256": [
+        "755ca50982c4ecea65670754538bf34d860e81f25e396737126122707c0f4722"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-07": {
+      "context_sha256": [
+        "33f28227f6ef2fc4ee8bfd0b3f30c4242032055a538bc11b01ccc791dc99cd0b"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-08": {
+      "context_sha256": [
+        "34a0eb44caa9496edc274453e2855c8efa697c423848ff1acb8ebea10b18964e"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-09": {
+      "context_sha256": [
+        "02adb89f1651c0f26cd4967e5c4865f529482d136f8f85ea6e8517d7180b4cb2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-10": {
+      "context_sha256": [
+        "e3b32bcee190f6e331800607f23fe21dd566c763f8c653f682b86bf42eee5fb2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-11": {
+      "context_sha256": [
+        "e3b32bcee190f6e331800607f23fe21dd566c763f8c653f682b86bf42eee5fb2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-12": {
+      "context_sha256": [
+        "e3b32bcee190f6e331800607f23fe21dd566c763f8c653f682b86bf42eee5fb2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-13": {
+      "context_sha256": [
+        "e3b32bcee190f6e331800607f23fe21dd566c763f8c653f682b86bf42eee5fb2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-14": {
+      "context_sha256": [
+        "e3b32bcee190f6e331800607f23fe21dd566c763f8c653f682b86bf42eee5fb2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-TMP-CVD-01": {
+      "context_sha256": [
+        "96a4e0f38955312b4d5c083c9a6156f1c3cb5633f04128881d3fd9129d91c6d3"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "UBL-CR-412": {
+      "reason": "The pinned assertion explicitly permits CreditNote; no CreditNote instance can falsify this branch.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3"
+      ],
+      "status": "unreachable_as_source_failure"
+    }
+  },
+  "en16931-xrechnung-ubl-invoice": {
+    "BR-CO-05": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+        "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-06": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+        "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-07": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+        "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-08": {
+      "reason": "Every source and compiled occurrence has an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
+        "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-DE-CVD-01": {
+      "context_sha256": [
+        "6d357a8ae20b92ffc15dcf15b6bc377857010ab7b152b363e644386b95f81765"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-02": {
+      "context_sha256": [
+        "6d357a8ae20b92ffc15dcf15b6bc377857010ab7b152b363e644386b95f81765"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-03": {
+      "context_sha256": [
+        "6d357a8ae20b92ffc15dcf15b6bc377857010ab7b152b363e644386b95f81765"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-04": {
+      "context_sha256": [
+        "96a4e0f38955312b4d5c083c9a6156f1c3cb5633f04128881d3fd9129d91c6d3"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-05": {
+      "context_sha256": [
+        "37d280ffa0e4d5eac947494e58ca84421c95a6403bd5e6fa8c3f84c041a1e99a"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-06-a": {
+      "context_sha256": [
+        "9a764ed6248420009ba356febd7273e3e29c91d7f522b20b3d1bfb747d99a7f7"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DE-CVD-06-b": {
+      "context_sha256": [
+        "9a764ed6248420009ba356febd7273e3e29c91d7f522b20b3d1bfb747d99a7f7"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-01": {
+      "context_sha256": [
+        "e026f216bbb28cc6d0d9308942f3c1a18f8283833701f3c5fcb389b270d8966f"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-02": {
+      "context_sha256": [
+        "e4458d3e4715cf021578f7a0298ab3f621f3835f5f4dcf0cb1db7901c6362bd2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-03": {
+      "context_sha256": [
+        "e4458d3e4715cf021578f7a0298ab3f621f3835f5f4dcf0cb1db7901c6362bd2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-04": {
+      "context_sha256": [
+        "0c254f14e53b78d2edab85b55980ef9b50305d5a87c15f2c5b995a92c6cb6d2d"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-05": {
+      "context_sha256": [
+        "fb1fb369ff6b6b13b8b7c6beb1c173e037b4dfa7a833840a873b2affb56dafb5"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-06": {
+      "context_sha256": [
+        "755ca50982c4ecea65670754538bf34d860e81f25e396737126122707c0f4722"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-07": {
+      "context_sha256": [
+        "33f28227f6ef2fc4ee8bfd0b3f30c4242032055a538bc11b01ccc791dc99cd0b"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-08": {
+      "context_sha256": [
+        "34a0eb44caa9496edc274453e2855c8efa697c423848ff1acb8ebea10b18964e"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-09": {
+      "context_sha256": [
+        "02adb89f1651c0f26cd4967e5c4865f529482d136f8f85ea6e8517d7180b4cb2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-10": {
+      "context_sha256": [
+        "e3b32bcee190f6e331800607f23fe21dd566c763f8c653f682b86bf42eee5fb2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-11": {
+      "context_sha256": [
+        "e3b32bcee190f6e331800607f23fe21dd566c763f8c653f682b86bf42eee5fb2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-12": {
+      "context_sha256": [
+        "e3b32bcee190f6e331800607f23fe21dd566c763f8c653f682b86bf42eee5fb2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-13": {
+      "context_sha256": [
+        "e3b32bcee190f6e331800607f23fe21dd566c763f8c653f682b86bf42eee5fb2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-DEX-14": {
+      "context_sha256": [
+        "e3b32bcee190f6e331800607f23fe21dd566c763f8c653f682b86bf42eee5fb2"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isExtension, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    },
+    "BR-TMP-CVD-01": {
+      "context_sha256": [
+        "96a4e0f38955312b4d5c083c9a6156f1c3cb5633f04128881d3fd9129d91c6d3"
+      ],
+      "reason": "All assertion contexts require the stylesheet variable isCVD, which selects urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9.",
+      "source_sha256": [
+        "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+      ],
+      "status": "not_applicable_to_profile"
+    }
+  },
+  "peppol-bis-billing-creditnote": {
+    "BR-CO-05": {
+      "reason": "Every occurrence in the pinned Schematron inputs compiled by the Peppol package is an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-06": {
+      "reason": "Every occurrence in the pinned Schematron inputs compiled by the Peppol package is an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-07": {
+      "reason": "Every occurrence in the pinned Schematron inputs compiled by the Peppol package is an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-08": {
+      "reason": "Every occurrence in the pinned Schematron inputs compiled by the Peppol package is an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "DK-R-005": {
+      "reason": "Every recorded source occurrence selects the other document root.",
+      "source_sha256": [
+        "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148"
+      ],
+      "status": "not_applicable_to_syntax"
+    },
+    "DK-R-006": {
+      "reason": "Every recorded source occurrence selects the other document root.",
+      "source_sha256": [
+        "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148"
+      ],
+      "status": "not_applicable_to_syntax"
+    },
+    "DK-R-007": {
+      "reason": "Every recorded source occurrence selects the other document root.",
+      "source_sha256": [
+        "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148"
+      ],
+      "status": "not_applicable_to_syntax"
+    },
+    "DK-R-008": {
+      "reason": "Every recorded source occurrence selects the other document root.",
+      "source_sha256": [
+        "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148"
+      ],
+      "status": "not_applicable_to_syntax"
+    },
+    "DK-R-009": {
+      "reason": "Every recorded source occurrence selects the other document root.",
+      "source_sha256": [
+        "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148"
+      ],
+      "status": "not_applicable_to_syntax"
+    },
+    "DK-R-010": {
+      "reason": "Every recorded source occurrence selects the other document root.",
+      "source_sha256": [
+        "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148"
+      ],
+      "status": "not_applicable_to_syntax"
+    },
+    "DK-R-011": {
+      "reason": "Every recorded source occurrence selects the other document root.",
+      "source_sha256": [
+        "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148"
+      ],
+      "status": "not_applicable_to_syntax"
+    },
+    "UBL-CR-412": {
+      "reason": "The pinned assertion explicitly permits CreditNote; no CreditNote instance can falsify this branch.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3"
+      ],
+      "status": "unreachable_as_source_failure"
+    }
+  },
+  "peppol-bis-billing-invoice": {
+    "BR-CO-05": {
+      "reason": "Every occurrence in the pinned Schematron inputs compiled by the Peppol package is an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-06": {
+      "reason": "Every occurrence in the pinned Schematron inputs compiled by the Peppol package is an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-07": {
+      "reason": "Every occurrence in the pinned Schematron inputs compiled by the Peppol package is an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "BR-CO-08": {
+      "reason": "Every occurrence in the pinned Schematron inputs compiled by the Peppol package is an unconditional true assertion.",
+      "source_sha256": [
+        "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3"
+      ],
+      "status": "unreachable_as_source_failure"
+    },
+    "PEPPOL-EN16931-R080": {
+      "reason": "Every recorded source occurrence selects the other document root.",
+      "source_sha256": [
+        "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148"
+      ],
+      "status": "not_applicable_to_syntax"
+    }
+  },
+  "zugferd-basic": {
+    "CII-SR-464": {
+      "reason": "The pinned predicate covers both the presence and absence of either financial institution; it cannot fail.",
+      "source_sha256": [
+        "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+      ],
+      "status": "unreachable_as_source_failure"
+    }
+  },
+  "zugferd-basic-wl": {
+    "CII-SR-464": {
+      "reason": "The pinned predicate covers both the presence and absence of either financial institution; it cannot fail.",
+      "source_sha256": [
+        "c32dd6eb4ef9c3e88772726ff86aca796476b719152edd6d95aa96ddb17a63f0"
+      ],
+      "status": "unreachable_as_source_failure"
+    }
+  },
+  "zugferd-comfort": {
+    "CII-SR-464": {
+      "reason": "The pinned predicate covers both the presence and absence of either financial institution; it cannot fail.",
+      "source_sha256": [
+        "ef8c8380b499d1267b2dcf1fa709b45631a77d6d5f220c6cc2ade2fdade59473"
+      ],
+      "status": "unreachable_as_source_failure"
+    }
+  },
+  "zugferd-extended": {
+    "CII-SR-464": {
+      "reason": "The pinned predicate covers both the presence and absence of either financial institution; it cannot fail.",
+      "source_sha256": [
+        "5b9039e31f86e90f1a34925e84d3fad206efa3ca5639bb98a0cefd3661d3e36a"
+      ],
+      "status": "unreachable_as_source_failure"
+    }
+  }
+}

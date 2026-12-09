@@ -14,7 +14,7 @@ from xml.etree import ElementTree as ET
 spec = importlib.util.spec_from_file_location('business_tax', 'scripts/materialize-business-tax-witnesses.py')
 b = importlib.util.module_from_spec(spec); spec.loader.exec_module(b)
 RAM, RSM, UDT, CAC, CBC = b.RAM, b.RSM, b.UDT, b.CAC, b.CBC
-GROUPS = {'S':'S','AE':'AE','E':'E','Z':'Z','G':'G','IC':'K','IG':'L','AF':'L','AG':'M','O':'O'}
+GROUPS = {'S':'S','AE':'AE','E':'E','Z':'Z','G':'G','IC':'K','IG':'L','IP':'M','AF':'L','AG':'M','O':'O'}
 PROFILES = b.PROFILES + ('zugferd-extended',)
 
 
@@ -96,10 +96,12 @@ def make(seed, syntax, group, number, outcome):
                 tax.find(RAM+'RateApplicablePercent' if syntax == 'cii' else CBC+'Percent').text = '0'
             elif number == '10': set_reason(p['tax'],syntax,True)
         return doc
-    category = GROUPS[group]
+    # The pinned 1.3.17 CII source and compiled stylesheet both select L for BR-IP;
+    # the UBL binding selects M. Keep the two source bindings distinct.
+    category = 'L' if group == 'IP' and syntax == 'cii' else GROUPS[group]
     doc = b.make_case(seed,syntax,category,'01','success'); p = parts(doc,syntax)
     if group in ('G','IC','O'): set_reason(p['tax'],syntax,True)
-    if group in ('IG','AF','AG','Z'): set_reason(p['tax'],syntax,False)
+    if group in ('IP','IG','AF','AG','Z'): set_reason(p['tax'],syntax,False)
     if syntax == 'cii' and group in ('AE','E','G','IC','O'):
         header_reason = p['tax'].find(RAM+'ExemptionReason')
         if header_reason is not None:
@@ -168,7 +170,7 @@ def make(seed, syntax, group, number, outcome):
                 added = ET.Element(RAM+'RateApplicablePercent' if syntax == 'cii' else CBC+'Percent'); added.text = '0'
                 if syntax == 'cii': adj_tax.append(added)
                 else: adj_tax.insert(list(adj_tax).index(adj_tax.find(CAC+'TaxScheme')),added)
-            else: rate.text = '-1' if group in ('IG','AF','AG') else '5'
+            else: rate.text = '-1' if group in ('IP','IG','AF','AG') else '5'
         return doc
     if outcome == 'error':
         if number == '01':
@@ -183,12 +185,12 @@ def make(seed, syntax, group, number, outcome):
                 added = ET.Element(RAM+'RateApplicablePercent' if syntax == 'cii' else CBC+'Percent'); added.text = '0'
                 if syntax == 'cii': p['line_tax'].append(added)
                 else: p['line_tax'].insert(list(p['line_tax']).index(p['line_tax'].find(CAC+'TaxScheme')),added)
-            else: rate.text = '-1' if group in ('IG','AF','AG') else '5'
+            else: rate.text = '-1' if group in ('IP','IG','AF','AG') else '5'
         elif number == '08':
             (p['tax'].find(RAM+'BasisAmount') if syntax == 'cii' else doc.find(CAC+'TaxTotal/'+CAC+'TaxSubtotal/'+CBC+'TaxableAmount')).text = '101.00'
         elif number == '09':
             (p['tax'].find(RAM+'CalculatedAmount') if syntax == 'cii' else doc.find(CAC+'TaxTotal/'+CAC+'TaxSubtotal/'+CBC+'TaxAmount')).text = '1.00'
-        elif number == '10': set_reason(p['tax'],syntax,group in ('IG','AF','AG','Z'))
+        elif number == '10': set_reason(p['tax'],syntax,group in ('IP','IG','AF','AG','Z'))
     return doc
 
 
@@ -238,7 +240,7 @@ def main():
     for profile in PROFILES + ('zugferd-minimum',):
         source_file = next(b.INV.glob(profile+'-source-runtime-*.json')); source = json.loads(source_file.read_text())
         rows = source.get('rule_ids',source.get('cen_rule_ids',[])) + source.get('xrechnung_rule_ids',[])
-        ids = sorted({row['id'] for row in rows if row.get('runtime') and re.match(r'^BR-(?:FXEXT-)?(?:S|AE|E|Z|G|IC|IG|AF|AG|L|M|O|K)-',row['id'])})
+        ids = sorted({row['id'] for row in rows if row.get('runtime') and re.match(r'^BR-(?:FXEXT-)?(?:S|AE|E|Z|G|IC|IG|IP|AF|AG|L|M|O|K)-',row['id'])})
         folder = b.ROOT/profile
         covered = set()
         for manifest_path in folder.glob('rule-complex/manifest.json'):

@@ -31,8 +31,12 @@ internal static class RuleWitnessDiscovery
   var targetFile=Environment.GetEnvironmentVariable("RULE_DISCOVERY_TARGETS");
   var targets=string.IsNullOrWhiteSpace(targetFile) ? new HashSet<string>(StringComparer.Ordinal) : JsonSerializer.Deserialize<string[]>(File.ReadAllText(targetFile))!.ToHashSet(StringComparer.Ordinal);
   int limit=int.TryParse(Environment.GetEnvironmentVariable("RULE_DISCOVERY_LIMIT"),out var configured) && configured>0 ? configured : 1000;
+  var boundedTargets = !string.IsNullOrWhiteSpace(targetFile);
+  var remaining = new HashSet<string>(targets, StringComparer.Ordinal);
+  bool Finished() => attempts >= limit || (boundedTargets && remaining.Count == 0);
   foreach(var seed in Directory.EnumerateFiles(seedDirectory,"*.xml",SearchOption.AllDirectories).Order(StringComparer.Ordinal))
   {
+   if (Finished()) break;
    var original=File.ReadAllBytes(seed);
    var baseline=registry.Validate(original,version,validator);
    if(!baseline.IsValid || !baseline.Complete) {
@@ -80,7 +84,7 @@ internal static class RuleWitnessDiscovery
    baselines.Add(new { path=baselineFile, xmlSha256=originalHash, seed=Path.GetRelativePath(seedDirectory,seed), syntax=identity.Syntax.ToString(), profile=identity.SpecificationId, process=identity.ProcessId, expectedValid=true, issues=baseline.Issues.Select(i=>new {i.Stage,i.Rule,i.Severity}) });
    foreach(var ordered in orderedLeaves)
    {
-    if(attempts>=limit) break;
+    if(Finished()) break;
     var index=ordered.index;
     // Leave profile and process identifiers unchanged so the exact registered
     // profile remains selected. Other values receive deterministic mutations.
@@ -94,7 +98,7 @@ internal static class RuleWitnessDiscovery
     }
     foreach(var mutation in operations)
     {
-     if(attempts>=limit) break;
+     if(Finished()) break;
      var operation=mutation.Name;
      decimal number=0;
      if((operation is "plus-cent" or "plus-tolerance") && !decimal.TryParse(current.Value,NumberStyles.Number,CultureInfo.InvariantCulture,out number)) continue;
@@ -127,6 +131,8 @@ internal static class RuleWitnessDiscovery
       continue;
      }
      var observed=actual.Issues.Where(i=>i.Stage=="schematron" && i.Rule is not null && (i.Severity is "error" or "warning" or "information") && !baselineRules.Any(b=>b.StylesheetIndex==i.StylesheetIndex && b.Rule==i.Rule)).ToArray();
+     if (boundedTargets) observed = observed.Where(i => targets.Contains(i.Rule!)).ToArray();
+     foreach (var finding in observed) remaining.Remove(finding.Rule!);
      var novel=observed.Where(i=>witnessed.Add($"{identity.Syntax}|{identity.SpecificationId}|{identity.ProcessId}|{i.StylesheetIndex}|{i.Rule}|{i.Severity}")).ToArray();
      if(novel.Length==0) continue;
      var hash=Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
@@ -139,13 +145,13 @@ internal static class RuleWitnessDiscovery
        source=sheets[i.StylesheetIndex!.Value].GetProperty("path").GetString(), sha256=sheets[i.StylesheetIndex!.Value].GetProperty("sha256").GetString() }).ToArray() });
     }
    }
-   if(attempts>=limit) break;
+   if(Finished()) break;
   }
   File.WriteAllText(Path.Combine(output,"manifest.json"),JsonSerializer.Serialize(new {
    status="native-discovery-candidates", standard=package.GetProperty("standard").GetString(), version, baselineCount, attempts, schemaRejected, executionFailures,
-   limit, targetCount=targets.Count, baselines, cases=records, skipped=errors,
+   limit, targetCount=targets.Count, skippedCoveredTargets=boundedTargets && targets.Count==0, baselines, cases=records, skipped=errors,
    limitations=new[]{"Candidate discovery is bounded and does not establish full rule coverage.","Each witness must be compared with the relevant pinned source and an independent reference.","Schema-rejected mutations are not business-rule witnesses."}
   },new JsonSerializerOptions{WriteIndented=true}));
-  if(baselineCount==0 || executionFailures>0) throw new InvalidDataException($"Discovery incomplete: valid baselines={baselineCount}; execution failures={executionFailures}");
+  if((baselineCount==0 && !(boundedTargets && targets.Count==0)) || executionFailures>0) throw new InvalidDataException($"Discovery incomplete: valid baselines={baselineCount}; execution failures={executionFailures}");
  }
 }

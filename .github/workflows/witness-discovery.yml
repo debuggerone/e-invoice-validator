@@ -119,6 +119,9 @@ jobs:
         env:
           STANDARD: ${{ inputs.standard }}
         run: python3 scripts/stage-native-discovery-seeds.py --standard "$STANDARD" --output var/discovery/seeds
+      - name: Select mutation targets that still lack a static rule pair
+        run: |
+          python3 scripts/build-conformance-rule-corpus.py --seeds var/discovery/seeds --native var/discovery/integration --output var/discovery/static-corpus --write-discovery-targets
       - name: Discover native rule witnesses by profile
         env:
           STANDARD: ${{ inputs.standard }}
@@ -147,7 +150,8 @@ jobs:
         run: python3 scripts/package-native-discovery-results.py --seeds var/discovery/seeds --results var/discovery/results --output var/discovery/integration
       - name: Assemble static and native rule candidates into the conformance corpus
         if: always()
-        run: python3 scripts/build-conformance-rule-corpus.py --seeds var/discovery/seeds --native var/discovery/integration --output var/discovery/corpus --require-complete
+        run: |
+          python3 scripts/build-conformance-rule-corpus.py --seeds var/discovery/seeds --native var/discovery/integration --output var/discovery/corpus --require-complete
       - name: Replay assembled conformance corpus
         if: always()
         env:

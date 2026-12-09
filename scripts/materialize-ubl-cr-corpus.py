@@ -142,8 +142,63 @@ def source_rules(data):
 def source_release(syntax,version):
  f=Path(f'var/upstream/cen/en16931-{syntax}-{version}.zip');z=zipfile.ZipFile(f);name=f'schematron/preprocessed/EN16931-{syntax.upper()}-validation-preprocessed.sch';data=z.read(name);z.close();return data,name
 
-def main():
- spec=importlib.util.spec_from_file_location('synthetic_ubl',Path('scripts/materialize-peppol-codelist-documents.py'));ubl=importlib.util.module_from_spec(spec);spec.loader.exec_module(ubl)
+def remaining_witness(base,rid,kind):
+ """Construct an explicit negative for predicates the generic path builder cannot express."""
+ doc=copy.deepcopy(base);C='{'+NS['cac']+'}';B='{'+NS['cbc']+'}';X='{'+NS['ext']+'}'
+ line=doc.find(C+('InvoiceLine' if kind=='invoice' else 'CreditNoteLine'))
+ def add(parent,tag,text=None):
+  node=ET.SubElement(parent,tag)
+  if text is not None:node.text=text
+  return node
+ def item_id(tag):
+  item=line.find(C+'Item');obj=add(item,C+tag);return add(obj,B+'ID','SYNTHETIC')
+ def document_ref(code=None):
+  obj=ET.Element(C+'AdditionalDocumentReference');add(obj,B+'ID','SYNTHETIC')
+  if code:add(obj,B+'DocumentTypeCode',code)
+  doc.insert(list(doc).index(doc.find(C+'AccountingSupplierParty')),obj);return obj
+ if rid=='UBL-CR-001':
+  extensions=ET.Element(X+'UBLExtensions');extension=add(extensions,X+'UBLExtension');add(extension,X+'ExtensionContent').append(ET.Element('{urn:synthetic:extension}Data'));doc.insert(0,extensions)
+ elif rid in ('UBL-CR-195','UBL-CR-259'):
+  party=doc.find(C+('AccountingSupplierParty' if rid.endswith('195') else 'AccountingCustomerParty')+'/'+C+'Party');provider=add(party,C+'ServiceProviderParty');child=add(provider,C+'Party');name=add(child,C+'PartyName');add(name,B+'Name','Example provider')
+ elif rid in ('UBL-CR-629','UBL-CR-630'):
+  add(line.find(C+'Price'),B+('ValidityPeriod' if rid.endswith('629') else 'PriceList'),'SYNTHETIC')
+ elif rid in ('UBL-CR-134','UBL-CR-135','UBL-CR-136'):
+  project=add(doc,C+'ProjectReference');add(project,B+'ID','PROJECT');tag={'UBL-CR-134':B+'UUID','UBL-CR-135':B+'IssueDate','UBL-CR-136':C+'WorkPhaseReference'}[rid];add(project,tag,'2026-01-01' if rid.endswith('135') else 'SYNTHETIC')
+ elif rid in ('UBL-CR-470','UBL-CR-513','UBL-CR-562','UBL-CR-646','UBL-CR-680'):
+  parent=line if rid in ('UBL-CR-562','UBL-CR-646') else doc.find(C+'PaymentMeans') if rid.endswith('680') else doc
+  tag={'UBL-CR-470':'PrepaidPayment','UBL-CR-513':'WithholdingTaxTotal','UBL-CR-562':'WithholdingTaxTotal','UBL-CR-646':'SubInvoiceLine','UBL-CR-680':'PayerFinancialAccount'}[rid];add(parent,C+tag)
+ elif rid in ('UBL-CR-651','UBL-CR-656','UBL-CR-672'):
+  tag={'UBL-CR-651':'SalesOrderID','UBL-CR-656':'InvoiceTypeCode','UBL-CR-672':'CreditNoteTypeCode'}[rid];node=doc.find(B+tag)
+  if node is None:node=add(doc,B+tag,'SYNTHETIC')
+  node.set('schemeID' if rid.endswith('651') else 'listID','SYNTHETIC')
+ elif rid=='UBL-CR-652': doc.find('.//'+C+'PartyTaxScheme/'+B+'CompanyID').set('schemeID','SYNTHETIC')
+ elif rid=='UBL-CR-660': doc.find('.//'+C+'Country/'+B+'IdentificationCode').set('listID','SYNTHETIC')
+ elif rid=='UBL-CR-662':
+  adjustment=ET.Element(C+'AllowanceCharge');add(adjustment,B+'ChargeIndicator','false');add(adjustment,B+'AllowanceChargeReasonCode','95').set('listID','SYNTHETIC');add(adjustment,B+'Amount','0.00').set('currencyID','EUR');doc.insert(list(doc).index(doc.find(C+'TaxTotal')),adjustment)
+ elif rid=='UBL-CR-663':
+  quantity=line.find(B+('InvoicedQuantity' if kind=='invoice' else 'CreditedQuantity'));quantity.set('unitCodeListID','SYNTHETIC')
+ elif rid=='UBL-CR-664':
+  branch=doc.find('.//'+C+'PayeeFinancialAccount');add(branch,C+'FinancialInstitution')
+ elif rid=='UBL-CR-665': document_ref().find(B+'ID').set('schemeID','SYNTHETIC')
+ elif rid in ('UBL-CR-666','UBL-CR-673'):
+  ref=document_ref('130')
+  if rid.endswith('666'):
+   attachment=add(ref,C+'Attachment');external=add(attachment,C+'ExternalReference');add(external,B+'URI','https://example.invalid/document')
+  else:add(ref,B+'DocumentDescription','Example')
+ elif rid in ('UBL-CR-667','UBL-CR-668'):item_id('BuyersItemIdentification' if rid.endswith('667') else 'SellersItemIdentification').set('schemeID','SYNTHETIC')
+ elif rid in ('UBL-CR-669','UBL-CR-670','UBL-CR-671'):
+  adjustment=add(line.find(C+'Price'),C+'AllowanceCharge');add(adjustment,B+'ChargeIndicator','false');add(adjustment,B+'Amount','0.00').set('currencyID','EUR');tag={'UBL-CR-669':'AllowanceChargeReasonCode','UBL-CR-670':'AllowanceChargeReason','UBL-CR-671':'MultiplierFactorNumeric'}[rid];add(adjustment,B+tag,'1' if rid.endswith('671') else 'SYNTHETIC')
+ elif rid in ('UBL-CR-674','UBL-CR-675'):
+  card=add(doc.find(C+'PaymentMeans'),C+'CardAccount');number=add(card,B+'PrimaryAccountNumberID','4111111111111111');network=add(card,B+'NetworkID','VISA');(number if rid.endswith('674') else network).set('schemeID','SYNTHETIC')
+ elif rid in ('UBL-CR-676','UBL-CR-677'):
+  mandate=add(doc.find(C+'PaymentMeans'),C+'PaymentMandate');identifier=add(mandate,B+'ID','MANDATE')
+  if rid.endswith('677'):
+   account=add(mandate,C+'PayerFinancialAccount');identifier=add(account,B+'ID','DE89370400440532013000')
+  identifier.set('schemeID','SYNTHETIC')
+ else:raise ValueError('no explicit construction for '+rid)
+ return ET.tostring(doc,encoding='utf-8',xml_declaration=True)
+
+def ubl_scenarios():
  scenarios=[]
  for kind in ('invoice','creditnote'):
   scenarios.append({'folder':'en16931-ubl-'+kind,'kind':kind,'family':'en16931','id':'urn:cen.eu:en16931:2017','version':'1.3.17'})
@@ -152,6 +207,11 @@ def main():
   if scenario['syntax']=='cii':continue
   kind='creditnote' if scenario['syntax']=='ubl-creditnote' else 'invoice';folder=re.sub('[^a-z0-9]+','-',scenario['name'].lower()).strip('-')
   scenarios.append({'folder':folder,'kind':kind,'family':'xrechnung','id':scenario['document_identifiers'][0],'version':'1.3.16','overrides':{v['rule_id']:v['level'] for v in scenario['severity_overrides']}})
+ return scenarios
+
+def main():
+ spec=importlib.util.spec_from_file_location('synthetic_ubl',Path('scripts/materialize-peppol-codelist-documents.py'));ubl=importlib.util.module_from_spec(spec);spec.loader.exec_module(ubl)
+ scenarios=ubl_scenarios()
  if __name__ == '__main__':
   shared=Path('tests/Conformance/generated/ubl-shared-rule-corpus');xml_dir=shared/'xml';xml_dir.mkdir(parents=True,exist_ok=True);results=[]
   for scenario in scenarios:
@@ -165,10 +225,12 @@ def main():
    positive=ET.tostring(base,encoding='utf-8',xml_declaration=True);positive_hash=sha(positive);(xml_dir/(positive_hash+'.xml')).write_bytes(positive);entries=[]
    for rule in source_rules(source_data):
     path_spec=path_for(rule['test'],kind);row={'id':rule['id'],'source_path':source_path,'source_sha256':sha(source_data),'context_sha256':sha(rule['context'].encode()),'predicate_sha256':sha(rule['test'].encode())}
-    if path_spec is None:row.update(status='not_materialized',reason='predicate is not a supported element/attribute absence or a supported special case');entries.append(row);continue
+    if rule['id']=='UBL-CR-412' and kind=='creditnote':
+     row.update(status='negative_unreachable',reason='The pinned assertion explicitly permits CreditNote; no CreditNote instance can falsify this branch.');entries.append(row);continue
     normalized=' '.join(rule['context'].split())
     if normalized!='/ubl:Invoice | /cn:CreditNote':row.update(status='not_materialized',reason='rule context is not the common invoice/credit-note root');entries.append(row);continue
     try:
+     if path_spec is None:raise ValueError('complex source predicate requires a targeted construction')
      steps,attribute,descendant=path_spec;tags=[expand(step) for step in steps];doc=copy.deepcopy(base)
      if descendant:
       matches=doc.findall('.//'+('/'.join(tags)))
@@ -177,11 +239,13 @@ def main():
       matches[0].set(attribute,'SYNTHETIC')
      else:put_path(doc,tags,attribute)
      if rule['id']=='UBL-CR-002':doc.find(tags[-1]).text='2.0'
-     negative=ET.tostring(doc,encoding='utf-8',xml_declaration=True)
-    except (ValueError,TypeError,KeyError) as error:row.update(status='not_materialized',reason=str(error));entries.append(row);continue
+     negative=ET.tostring(doc,encoding='utf-8',xml_declaration=True);stage='schematron'
+    except (ValueError,TypeError,KeyError,AttributeError) as error:
+     try:negative=remaining_witness(base,rule['id'],kind);stage='rule-or-schema'
+     except (ValueError,TypeError,KeyError,AttributeError) as fallback_error:row.update(status='not_materialized',reason=str(error)+'; '+str(fallback_error));entries.append(row);continue
     digest=sha(negative);(xml_dir/(digest+'.xml')).write_bytes(negative)
     severity=scenario.get('overrides',{}).get(rule['id'],'warning' if rule['severity']=='warning' else 'error').replace('fatal','error')
-    row.update(status='pair_materialized_unverified',positive={'path':str(xml_dir/(positive_hash+'.xml')),'sha256':positive_hash},negative={'path':str(xml_dir/(digest+'.xml')),'sha256':digest,'severity':severity},qualification='Project-authored synthetic complete documents; the rule context is the document root. XSD validity, rule output and overlapping diagnostics await #81.')
+    row.update(status='pair_materialized_unverified',positive={'path':str(xml_dir/(positive_hash+'.xml')),'sha256':positive_hash,'expected_stage':'schematron'},negative={'path':str(xml_dir/(digest+'.xml')),'sha256':digest,'severity':severity,'expected_stage':stage},qualification='Project-authored synthetic documents; target context is the document root. A rule-or-schema negative can be rejected by XSD before Schematron. Rule output and overlapping diagnostics await #81.')
     entries.append(row)
    results.append({'profile':folder,'family':family,'kind':kind,'document_identifier':scenario['id'],'rules':entries})
   (Path('docs/validation/inventories')/'ubl-cr-static-candidates.json').write_text(json.dumps({'schema_version':1,'schema_package_sha256':sha(schema_zip.read_bytes()),'schema_assets':schema_hashes,'profiles':results},indent=2)+'\n')

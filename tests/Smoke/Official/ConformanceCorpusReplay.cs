@@ -16,11 +16,13 @@ internal static class ConformanceCorpusReplay
   foreach(var profile in corpus.RootElement.GetProperty("profiles").EnumerateArray())
   {
    var label=profile.GetProperty("profile").GetString();var identity=profile.GetProperty("document_identifier").GetString();var syntax=profile.GetProperty("syntax").GetString();
+   cache.Clear();
    foreach(var rule in profile.GetProperty("rules").EnumerateArray())
    {
     var id=rule.GetProperty("id").GetString();var status=rule.GetProperty("status").GetString();
-    if(status is "not_applicable_to_syntax" or "unreachable_as_source_failure") { results.Add(new {profile=label,rule=id,status,matched=(bool?)null});continue; }
+    if(status is "not_applicable_to_syntax" or "not_applicable_to_profile" or "unreachable_as_source_failure" or "unreachable_by_schema") { results.Add(new {profile=label,rule=id,status,matched=(bool?)null});continue; }
     bool positive=false,negative=false;
+    var observed = new List<object>();
     foreach(var field in new[]{"positive","negative"}) foreach(var item in rule.GetProperty(field).EnumerateArray())
     {
      var relative=item.GetProperty("path").GetString() ?? throw new InvalidDataException("Missing corpus path");
@@ -34,6 +36,9 @@ internal static class ConformanceCorpusReplay
       var detected=ProfileDetection.Detect(bytes).Identity;record=(registry.Validate(bytes,version,validator),detected);cache.Add(expectedHash,record);
      }
      var actual=record.Result;var detectedIdentity=record.Identity;
+     observed.Add(new { field, sha256=expectedHash, actual.Complete, actual.IsValid,
+         profile=detectedIdentity?.SpecificationId,
+         diagnostics=actual.Issues.Take(6).Select(i => new { i.Stage, i.Rule, i.Severity, i.Line }).ToArray() });
      var expectedSyntax=syntax switch { "invoice"=>InvoiceSyntax.UblInvoice,"creditnote"=>InvoiceSyntax.UblCreditNote,"cii"=>InvoiceSyntax.CrossIndustryInvoice,_=>throw new InvalidDataException("Unknown corpus syntax") };
      if (field == "negative" && !actual.Complete && item.TryGetProperty("expected_stage", out var stage) &&
          stage.GetString() is "profile" or "xsd" or "rule-or-schema" && item.TryGetProperty("severity",out var expectedSeverity) &&
@@ -55,7 +60,7 @@ internal static class ConformanceCorpusReplay
      }
     }
     var matched=positive && negative;if(!matched)failures++;
-    results.Add(new {profile=label,rule=id,status,positiveWithoutDiagnostic=positive,negativeDiagnostic=negative,matched});
+    results.Add(new {profile=label,rule=id,status,positiveWithoutDiagnostic=positive,negativeDiagnostic=negative,matched,observations=matched ? null : observed});
    }
   }
   var report=Environment.GetEnvironmentVariable("RULE_CORPUS_REPLAY_REPORT");

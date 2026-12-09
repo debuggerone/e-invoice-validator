@@ -38,6 +38,7 @@ class Model:
      self.types[key]={'kind':'simple','base':base,'required_attrs':attrs};continue
     if seq is None:
      if key.endswith('}DateTimeType'):self.types[key]={'kind':'datechoice'}
+     elif key.endswith('}DateType'):self.types[key]={'kind':'datechoice_plain'}
      elif key.endswith('}IndicatorType'):self.types[key]={'kind':'indicatorchoice'}
      else:self.types[key]={'kind':'unsupported'}
      continue
@@ -94,6 +95,8 @@ class Model:
    for attr in info.get('required_attrs',[]):node.set(attr,{'format':'102','currencyID':'EUR','unitCode':'C62'}.get(attr,'SYNTHETIC'))
   elif kind=='datechoice':
    child=ET.SubElement(node,'{'+NS['udt']+'}DateTimeString',{'format':'102'});child.text='20260101'
+  elif kind=='datechoice_plain':
+   child=ET.SubElement(node,'{'+NS['udt']+'}DateString',{'format':'102'});child.text='20260101'
   elif kind=='indicatorchoice':ET.SubElement(node,'{'+NS['udt']+'}Indicator').text='false'
   elif kind=='sequence':
    if info.get('unsupported_required'):raise ValueError('required choice not supported')
@@ -183,6 +186,110 @@ def source_for(profile):
  version='1.3.16' if profile.startswith('xrechnung-') else '1.3.17';name='schematron/preprocessed/EN16931-CII-validation-preprocessed.sch'
  with zipfile.ZipFile(f'var/upstream/cen/en16931-cii-{version}.zip') as z:return name,z.read(name)
 
+def remaining_sr(seed,rid):
+ """Hand-built CII-SR contexts; malformed alternatives may be stopped by XSD."""
+ R='{'+NS['ram']+'}';U='{'+NS['udt']+'}';Q='{'+NS['qdt']+'}';S='{'+NS['rsm']+'}'
+ positive=copy.deepcopy(seed);trans=positive.find(S+'SupplyChainTradeTransaction');agreement=trans.find(R+'ApplicableHeaderTradeAgreement');settle=trans.find(R+'ApplicableHeaderTradeSettlement');delivery=trans.find(R+'ApplicableHeaderTradeDelivery');line=trans.find(R+'IncludedSupplyChainTradeLineItem');line_doc=line.find(R+'AssociatedDocumentLineDocument') if line is not None else None;product=line.find(R+'SpecifiedTradeProduct') if line is not None else None;line_ag=line.find(R+'SpecifiedLineTradeAgreement') if line is not None else None;line_set=line.find(R+'SpecifiedLineTradeSettlement') if line is not None else None
+ def add(parent,name,text=None):
+  if parent is None:raise ValueError('required business context is absent from profile seed')
+  x=ET.SubElement(parent,R+name)
+  if text is not None:x.text=text
+  return x
+ def date(parent,name):
+  x=add(parent,name);ET.SubElement(x,U+'DateTimeString',{'format':'102'}).text='20260101';return x
+ def reference(parent,code):
+  x=add(parent,'AdditionalReferencedDocument');add(x,'IssuerAssignedID','SYNTHETIC');add(x,'TypeCode',code);return x
+ def adjustment(parent):
+  x=add(parent,'SpecifiedTradeAllowanceCharge');ind=add(x,'ChargeIndicator');ET.SubElement(ind,U+'Indicator').text='false';add(x,'ActualAmount','0.00');return x
+ def payment():
+  x=add(settle,'SpecifiedTradeSettlementPaymentMeans');add(x,'TypeCode','30');account=add(x,'PayeePartyCreditorFinancialAccount');add(account,'IBANID','DE89370400440532013000');return x
+ def posneg():return positive,copy.deepcopy(positive)
+ if rid in ('CII-SR-015','CII-SR-322','CII-SR-400'):
+  if rid.endswith('015'):holder=positive.find(S+'ExchangedDocument/'+R+'IssueDateTime')
+  elif rid.endswith('322'):
+   event=add(delivery,'ActualDeliverySupplyChainEvent');holder=date(event,'OccurrenceDateTime')
+  else:
+   terms=settle.find(R+'SpecifiedTradePaymentTerms')
+   if terms is None:terms=add(settle,'SpecifiedTradePaymentTerms')
+   holder=date(terms,'DueDateDateTime')
+  p,n=posneg();path={ 'CII-SR-015':'.//'+S+'ExchangedDocument/'+R+'IssueDateTime', 'CII-SR-322':'.//'+R+'ActualDeliverySupplyChainEvent/'+R+'OccurrenceDateTime', 'CII-SR-400':'.//'+R+'SpecifiedTradePaymentTerms/'+R+'DueDateDateTime'}[rid];h=n.find(path);existing=h.find(U+'DateTimeString');h.remove(existing);ET.SubElement(h,U+'DateTime').text='2026-01-01T00:00:00';return p,n
+ if rid in ('CII-SR-04','CII-SR-05'):
+  parameter=positive.find(S+'ExchangedDocumentContext/'+R+'GuidelineSpecifiedDocumentContextParameter');p,n=posneg();add(n.find(S+'ExchangedDocumentContext/'+R+'GuidelineSpecifiedDocumentContextParameter'),'Value' if rid.endswith('04') else 'SpecifiedDocumentVersion','SYNTHETIC');return p,n
+ if rid in ('CII-SR-035','CII-SR-221','CII-SR-438'):
+  p,n=posneg();parent=n if rid.endswith('438') else n.find('.//'+R+'AssociatedDocumentLineDocument');add(parent,{'CII-SR-035':'DescriptionCode','CII-SR-221':'IncludedSubordinateTradeLineItem','CII-SR-438':'ValuationBreakdownStatement'}[rid],'SYNTHETIC');return p,n
+ if rid in ('CII-SR-036','CII-SR-037','CII-SR-038'):
+  if line is None:raise ValueError('line group absent from selected profile seed')
+  p,n=posneg();add(n.find('.//'+R+'IncludedSupplyChainTradeLineItem'),{'CII-SR-036':'ParentLineID','CII-SR-037':'LineStatusCode','CII-SR-038':'LineStatusReasonCode'}[rid],'SYNTHETIC');return p,n
+ if rid in ('CII-SR-065','CII-SR-066'):
+  p,n=posneg();node=add(n.find('.//'+R+'SpecifiedTradeProduct'),'FormattedCancellationAnnouncedLaunchDateTime' if rid.endswith('065') else 'FormattedLatestProductDataChangeDateTime');ET.SubElement(node,Q+'DateTimeString',{'format':'102'}).text='20260101';return p,n
+ if rid=='CII-SR-046':
+  node=add(product,'GlobalID','SYNTHETIC');node.set('schemeID','0160');p,n=posneg();n.find('.//'+R+'SpecifiedTradeProduct/'+R+'GlobalID').attrib.pop('schemeID');return p,n
+ if rid=='CII-SR-090':
+  country=add(product,'OriginTradeCountry');add(country,'ID','DE');p,n=posneg();x=n.find('.//'+R+'SpecifiedTradeProduct/'+R+'OriginTradeCountry');x.remove(x.find(R+'ID'));return p,n
+ if rid=='CII-SR-119':
+  gross=add(line_ag,'GrossPriceProductTradePrice');adj=add(gross,'AppliedTradeAllowanceCharge');ind=add(adj,'ChargeIndicator');ET.SubElement(ind,U+'Indicator').text='false';add(adj,'ActualAmount','0.00');p,n=posneg();n.find('.//'+R+'GrossPriceProductTradePrice/'+R+'AppliedTradeAllowanceCharge/'+R+'ChargeIndicator/'+U+'Indicator').text='true';return p,n
+ if rid in ('CII-SR-183','CII-SR-186'):
+  x=adjustment(line_set)
+  if rid.endswith('186'):add(x,'CalculationPercent','1')
+  p,n=posneg();a=n.find('.//'+R+'SpecifiedLineTradeSettlement/'+R+'SpecifiedTradeAllowanceCharge')
+  if rid.endswith('183'):
+   ind=a.find(R+'ChargeIndicator');ind.remove(ind.find(U+'Indicator'));ET.SubElement(ind,U+'IndicatorString').text='false'
+  else:a.find(R+'CalculationPercent').set('format','SYNTHETIC')
+  return p,n
+ if rid in ('CII-SR-449','CII-SR-450','CII-SR-451'):
+  if rid.endswith('449'):party=add(delivery,'ShipToTradeParty');path='.//'+R+'ShipToTradeParty'
+  elif rid.endswith('450'):party=agreement.find(R+'BuyerTradeParty');path='.//'+R+'BuyerTradeParty'
+  else:party=add(settle,'PayeeTradeParty');path='.//'+R+'PayeeTradeParty'
+  add(party,'ID','LOCAL');p,n=posneg();x=add(n.find(path),'GlobalID','GLOBAL');x.set('schemeID','0088');return p,n
+ if rid in ('CII-SR-457','CII-SR-458','CII-SR-474'):
+  parent=line_set if rid.endswith('474') else agreement;code='50' if rid.endswith('457') else '130';reference(parent,code);p,n=posneg();parent=n.find('.//'+(R+'SpecifiedLineTradeSettlement' if rid.endswith('474') else R+'ApplicableHeaderTradeAgreement'));reference(parent,code);return p,n
+ if rid in ('CII-SR-465','CII-SR-466'):
+  party=agreement.find(R+('SellerTradeParty' if rid.endswith('465') else 'BuyerTradeParty'));contact=add(party,'DefinedTradeContact');add(contact,'PersonName','Example');p,n=posneg();party=n.find('.//'+R+('SellerTradeParty' if rid.endswith('465') else 'BuyerTradeParty'));add(party.find(R+'DefinedTradeContact'),'DepartmentName','Accounts');return p,n
+ if rid=='CII-SR-463':
+  adjustment(settle);p,n=posneg();x=n.find('.//'+R+'SpecifiedTradeAllowanceCharge');x.remove(x.find(R+'ChargeIndicator'));return p,n
+ if rid in ('CII-SR-467','CII-SR-468','CII-SR-470','CII-SR-495','CII-SR-496'):
+  first=payment()
+  if rid.endswith('468'):add(first,'Information','Reference A')
+  if rid in ('CII-SR-495','CII-SR-496'):
+   card=add(first,'ApplicableTradeSettlementFinancialCard') if rid.endswith('495') else add(first,'PayerPartyDebtorFinancialAccount');add(card,'ID' if rid.endswith('495') else 'IBANID','SYNTHETIC')
+  p,n=posneg();parent=n.find('.//'+R+'ApplicableHeaderTradeSettlement');first=parent.find(R+'SpecifiedTradeSettlementPaymentMeans')
+  if rid.endswith('470'):first.remove(first.find(R+'PayeePartyCreditorFinancialAccount'))
+  else:
+   second=copy.deepcopy(first);parent.append(second)
+   if rid.endswith('467'):second.find(R+'TypeCode').text='58'
+   if rid.endswith('468'):second.find(R+'Information').text='Reference B'
+  return p,n
+ if rid=='CII-SR-469':
+  add(settle,'PaymentReference','A');p,n=posneg();add(n.find('.//'+R+'ApplicableHeaderTradeSettlement'),'PaymentReference','B');return p,n
+ if rid in ('CII-SR-475','CII-SR-476'):
+  ref=reference(agreement,'916');name='Name' if rid.endswith('475') else 'AttachmentBinaryObject';one=add(ref,name,'Example' if rid.endswith('475') else 'U3ludGhldGlj')
+  if rid.endswith('476'):one.set('mimeCode','application/pdf');one.set('filename','example.pdf')
+  p,n=posneg();ref=n.find('.//'+R+'AdditionalReferencedDocument');ref.append(copy.deepcopy(ref.find(R+name)));return p,n
+ if rid in ('CII-SR-461','CII-SR-462'):
+  tax=settle.find(R+'ApplicableTradeTax')
+  if rid.endswith('461'):
+   point=add(tax,'TaxPointDate');ET.SubElement(point,U+'DateString',{'format':'102'}).text='20260101'
+  else:
+   add(tax,'DueDateTypeCode','5');settle.append(copy.deepcopy(tax))
+  p,n=posneg();s=n.find('.//'+R+'ApplicableHeaderTradeSettlement')
+  if rid.endswith('461'):s.append(copy.deepcopy(s.find(R+'ApplicableTradeTax')))
+  else:s.findall(R+'ApplicableTradeTax')[-1].find(R+'DueDateTypeCode').text='29'
+  return p,n
+ if rid=='CII-SR-375':
+  means=payment();card=add(means,'ApplicableTradeSettlementFinancialCard');add(card,'ID','4111111111111111');p,n=posneg();card=n.find('.//'+R+'ApplicableTradeSettlementFinancialCard');date(card,'ExpiryDate');return p,n
+ raise ValueError('no targeted construction for '+rid)
+
+def remaining_sr_count(seed,row):
+ """Use the source predicate itself to choose the cardinality target."""
+ m=re.fullmatch(r'\s*count\(ram:([\w.-]+)\)\s*<=\s*1\s*',row['test'])
+ if not m or row['id'] not in ('CII-SR-471','CII-SR-472','CII-SR-473'):raise ValueError('no supported residual cardinality predicate')
+ R='{'+NS['ram']+'}';U='{'+NS['udt']+'}';S='{'+NS['rsm']+'}'
+ p=copy.deepcopy(seed);settle=p.find(S+'SupplyChainTradeTransaction/'+R+'ApplicableHeaderTradeSettlement');adjustment=ET.SubElement(settle,R+'SpecifiedTradeAllowanceCharge');indicator=ET.SubElement(adjustment,R+'ChargeIndicator');ET.SubElement(indicator,U+'Indicator').text='false';name=m.group(1)
+ if name=='CategoryTradeTax':
+  node=ET.SubElement(adjustment,R+name);ET.SubElement(node,R+'TypeCode').text='VAT';ET.SubElement(node,R+'CategoryCode').text='S'
+ else:node=ET.SubElement(adjustment,R+name);node.text='0.00'
+ n=copy.deepcopy(p);target=n.find('.//'+R+'SpecifiedTradeAllowanceCharge');target.append(copy.deepcopy(target.find(R+name)));return p,n
+
 def main():
  scenarios=[{'folder':'en16931-cii','profile':'en16931-cii','identity':'urn:cen.eu:en16931:2017'}]
  for name,identity in [('basic-wl','urn:factur-x.eu:1p0:basicwl'),('basic','urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic'),('comfort','urn:cen.eu:en16931:2017'),('extended','urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended')]:scenarios.append({'folder':'zugferd-'+name,'profile':'zugferd-'+name,'identity':identity})
@@ -198,6 +305,8 @@ def main():
   else:seed_path=Path('tests/Conformance/generated')/profile/'positive.xml'
   seed=ET.fromstring(seed_path.read_bytes());identity=seed.find('./{'+NS['rsm']+'}ExchangedDocumentContext/{'+NS['ram']+'}GuidelineSpecifiedDocumentContextParameter/{'+NS['ram']+'}ID');identity.text=scenario['identity'];results_rules=[]
   for rid,options in sorted(grouped.items()):
+   if rid=='CII-SR-464' and all(re.sub(r'\s+','',x['test'])=='(ram:PayeeSpecifiedCreditorFinancialInstitutionorram:PayerSpecifiedDebtorFinancialInstitution)or(not(ram:PayeeSpecifiedCreditorFinancialInstitution)andnot(ram:PayerSpecifiedDebtorFinancialInstitution))' for x in options):
+    results_rules.append({'id':rid,'status':'negative_unreachable','source_path':source_path,'source_sha256':sha(data),'context_sha256':sha(options[0]['context'].encode()),'predicate_sha256':sha(options[0]['test'].encode()),'reason':'The pinned predicate covers both the presence and absence of either financial institution; it cannot fail.'});continue
    selected=None;reasons=[]
    for row in options:
     text=row['context'].strip();cm=ctx_re.fullmatch(text);wild=re.fullmatch(r"//ram:\*\[ends-with\(name\(\),\s*'([^']+)'\)\]",text);pm=pred_re.fullmatch(row['test'].strip())
@@ -228,9 +337,14 @@ def main():
      p=ET.tostring(positive,encoding='utf-8',xml_declaration=True);n=ET.tostring(negative,encoding='utf-8',xml_declaration=True)
      selected=(row,p,n);break
     except (ValueError,KeyError,AttributeError,TypeError) as error:reasons.append(str(error))
+   stage='schematron'
+   if selected is None and rid.startswith('CII-SR-'):
+    try:
+     positive,negative=remaining_sr_count(seed,options[0]) if rid in ('CII-SR-471','CII-SR-472','CII-SR-473') else remaining_sr(seed,rid);selected=(options[0],ET.tostring(positive,encoding='utf-8',xml_declaration=True),ET.tostring(negative,encoding='utf-8',xml_declaration=True));stage='rule-or-schema'
+    except (ValueError,KeyError,AttributeError,TypeError) as error:reasons.append(str(error))
    if selected is None:results_rules.append({'id':rid,'status':'not_materialized','reasons':sorted(set(reasons))});continue
    row,p,n=selected;ph=sha(p);nh=sha(n);(xml_dir/(ph+'.xml')).write_bytes(p);(xml_dir/(nh+'.xml')).write_bytes(n);severity=scenario.get('overrides',{}).get(rid,'warning' if row['severity']=='warning' else 'error').replace('fatal','error')
-   results_rules.append({'id':rid,'status':'pair_materialized_unverified','source_path':source_path,'source_sha256':sha(data),'context_sha256':sha(row['context'].encode()),'predicate_sha256':sha(row['test'].encode()),'positive':{'path':str(xml_dir/(ph+'.xml')),'sha256':ph},'negative':{'path':str(xml_dir/(nh+'.xml')),'sha256':nh,'severity':severity},'qualification':'Synthetic full-document candidate with source context activated and XSD-order insertion; schema validity, interactions and outcomes require #81 replay.'})
+   results_rules.append({'id':rid,'status':'pair_materialized_unverified','source_path':source_path,'source_sha256':sha(data),'context_sha256':sha(row['context'].encode()),'predicate_sha256':sha(row['test'].encode()),'positive':{'path':str(xml_dir/(ph+'.xml')),'sha256':ph,'expected_stage':'schematron'},'negative':{'path':str(xml_dir/(nh+'.xml')),'sha256':nh,'severity':severity,'expected_stage':stage},'qualification':'Synthetic full-document candidate; rule-or-schema negatives may be rejected before Schematron. Schema validity, interactions and outcomes require #81 replay.'})
   results.append({'profile':folder,'inventory_profile':profile,'document_identifier':scenario['identity'],'schema_assets':model.asset_hashes,'rules':results_rules})
  Path('docs/validation/inventories/cii-structural-static-candidates.json').write_text(json.dumps({'schema_version':1,'profiles':results},indent=2)+'\n')
 
