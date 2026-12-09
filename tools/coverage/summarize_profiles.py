@@ -13,9 +13,12 @@ ISSUES = {
 }
 def summarize(data):
     manifests=data.get("fixture_manifests", [])
+    aliases = {21:("peppol",),22:("minimum",),23:("basic wl","basicwl"),24:("basic",),25:("comfort","en16931 cii comfort"),26:("extended",),27:("en16931 ubl invoice",),28:("en16931 ubl creditnote","en16931 ubl credit note"),29:("en16931 cii",),30:("xrechnung ubl invoice",),31:("xrechnung ubl creditnote","xrechnung ubl credit note"),32:("xrechnung cii",),33:()}
+    def normalize(value):
+        return " ".join(str(value or "").lower().replace("-"," ").replace("_"," ").split())
     rows=[]
     for number, profile in ISSUES.items():
-        matches=[m for m in manifests if str(m.get("profile","")).casefold().replace("-"," ").replace("_"," ") in profile.casefold() and m.get("profile")]
+        matches=[m for m in manifests if normalize(m.get("profile")) in tuple(normalize(alias) for alias in aliases[number]) and m.get("profile")]
         rows.append({"issue":number,"profile":profile,"discovered_manifests":[m["path"] for m in matches],
                      "discovered_cases":sum(m.get("cases",0) for m in matches),
                      "verified_covered_rules":None,"total_applicable_rules":None,
