@@ -16,9 +16,14 @@ public static class As4ContentId
         // Only MIME linear whitespace around the field value may be ignored.
         // Do not trim CR/LF: they can smuggle additional MIME headers.
         var value = contentId.Trim(' ', '\t');
-        if (value.StartsWith("<", StringComparison.Ordinal) &&
+        if (value.StartsWith("<", StringComparison.Ordinal) ||
             value.EndsWith(">", StringComparison.Ordinal))
+        {
+            if (!value.StartsWith("<", StringComparison.Ordinal) ||
+                !value.EndsWith(">", StringComparison.Ordinal))
+                throw new ArgumentException("Unbalanced Content-ID brackets", nameof(contentId));
             value = value[1..^1];
+        }
         if (value.Length is 0 or > 998)
             throw new ArgumentException("Content-ID length is invalid", nameof(contentId));
         foreach (var ch in value)
