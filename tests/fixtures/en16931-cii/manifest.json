@@ -57,6 +57,17 @@
       },
       "ruleIds": [],
       "ruleIdsVerified": false
+    },
+    {
+      "file": "reference-candidate.xml",
+      "purpose": "Positive EN16931 CII reference candidate, pending native XSD/Schematron verification",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": null,
+        "validationValid": null
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
     }
   ]
 }
