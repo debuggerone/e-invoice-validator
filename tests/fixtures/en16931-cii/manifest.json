@@ -13,6 +13,50 @@
       "purpose": "Missing ExchangedDocumentContext and SupplyChainTradeTransaction",
       "ruleIds": [],
       "ruleIdsVerified": false
+    },
+    {
+      "file": "missing-document.xml",
+      "purpose": "Missing ExchangedDocument",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": false,
+        "validationValid": false
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
+    },
+    {
+      "file": "missing-transaction.xml",
+      "purpose": "Missing SupplyChainTradeTransaction",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": false,
+        "validationValid": false
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
+    },
+    {
+      "file": "wrong-root.xml",
+      "purpose": "Wrong document root",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": false,
+        "validationValid": false
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
+    },
+    {
+      "file": "wrong-namespace.xml",
+      "purpose": "Wrong root namespace",
+      "expected": {
+        "wellFormed": true,
+        "schemaValid": false,
+        "validationValid": false
+      },
+      "ruleIds": [],
+      "ruleIdsVerified": false
     }
   ]
 }
