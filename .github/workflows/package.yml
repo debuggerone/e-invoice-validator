@@ -63,6 +63,7 @@ jobs:
             dotnet pack "$project" -c Release --no-build /p:EnablePackageValidation=true /p:PackageValidationBaselinePath="$baseline" /p:ApiCompatEnableRuleCannotChangeParameterName=true -o "$GITHUB_WORKSPACE/var/ci/packages" /p:Version="$PACKAGE_VERSION" /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
           done
           dotnet publish src/EInvoice.Validation.Worker/EInvoice.Validation.Worker.csproj -c Release -o "$GITHUB_WORKSPACE/var/ci/validation-worker" /p:Version="$PACKAGE_VERSION"
+          python3 scripts/inventory-nuget-licenses.py --publish "$GITHUB_WORKSPACE/var/ci/validation-worker" --notices "$GITHUB_WORKSPACE/var/ci/validation-worker/licenses"
           tar --sort=name --mtime="@$(git log -1 --format=%ct)" --owner=0 --group=0 --numeric-owner -C "$GITHUB_WORKSPACE/var/ci/validation-worker" -czf "$GITHUB_WORKSPACE/var/ci/packages/validation-worker-linux-x64.tar.gz" .
           python3 scripts/check-package-contents.py "$GITHUB_WORKSPACE/var/ci/packages"
           python3 scripts/inventory-nuget-licenses.py > "$GITHUB_WORKSPACE/var/ci/packages/dependency-license-inventory.json"

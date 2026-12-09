@@ -1,0 +1,1057 @@
+{
+  "formatVersion": 1,
+  "packageSource": "https://api.nuget.org/v3-flatcontainer/",
+  "supplementalTexts": {
+    "dotnet-mit": {
+      "url": "https://raw.githubusercontent.com/dotnet/core/3e3ae8f925f839e60c74295b871de8b95b5b5baf/LICENSE.TXT",
+      "textSha256": "cfc21f5e8bd655ae997eec916138b707b1d290b83272c02a95c9f821b8c87310"
+    },
+    "legacy-aspnet": {
+      "url": "https://raw.githubusercontent.com/aspnet/AspNetCore/2.0.0/LICENSE.txt",
+      "textSha256": "9e1510118e6fabdc2af3c7f3b8bce967b0d467897d84f11d66350baccec7abfb"
+    },
+    "xunit": {
+      "url": "https://raw.githubusercontent.com/xunit/abstractions.xunit/f2543476df0d5d30a23f65528b87871fed8edc4c/license.txt",
+      "textSha256": "165b8b82cd9dd1076df2720c5cb60659da48efacfe944872e7b0f3b041ebd4c4"
+    },
+    "nlog": {
+      "url": "https://raw.githubusercontent.com/NLog/NLog/4dd16e8d54b0f55/LICENSE.txt",
+      "textSha256": "0bf6ba2a9fc4e8b4b2fccbd712a9bf118989a60b8a1767551c23150f4154b08c"
+    },
+    "w3c": {
+      "url": "https://raw.githubusercontent.com/xmlresolver/xmlresolverdata/57570551b74a2a6e56e9bd8b445023aeece95470/src/notices/w3c-license.txt",
+      "textSha256": "9a3ac27f4c5954a3e4afcf8311e36be7cd84c32a3681312de7563ce112b9cad0"
+    },
+    "mit": {
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/cc4fe1ac462bd3ad3c81a07234baf7d9541ee871/text/MIT.txt",
+      "textSha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5"
+    }
+  },
+  "packages": {
+    "anglesharp/1.5.2": {
+      "packageSha256": "f35ac3b67c2f4744835cd3549cf8ab5886bbf36830920465cf515bce6db2c307",
+      "copyrightOrAuthors": "Copyright 2013-2026, AngleSharp.",
+      "noticeTexts": {},
+      "supplementalTerms": [
+        "mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "dotnet.bundle/0.9.13": {
+      "packageSha256": "540ef014f0b657826e750f9e764ea51649250cf207658556aa5f3f28ccdc9f2b",
+      "copyrightOrAuthors": "DotNet.Bundle",
+      "noticeTexts": {},
+      "supplementalTerms": [],
+      "distribution": "build-only-excluded",
+      "terms": "No license declared. The dependency contains only a build task and targets. Saxon excludes Build and Analyzers."
+    },
+    "indexrange/1.1.0": {
+      "packageSha256": "5940435e5ad30dbd8a6e1a0514649a6fab6aafe48beb0bf9c9a999df93d70ff9",
+      "copyrightOrAuthors": "Copyright 2019\u20132025 Bradley Grainger",
+      "noticeTexts": {},
+      "supplementalTerms": [
+        "mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "j2n/2.1.0": {
+      "packageSha256": "3ca46a38c22040425f0a6f6a6b9f4d7721de36e974899916427bbb4e50394828",
+      "copyrightOrAuthors": "Copyright \u00a9 2019 - 2024 J2N",
+      "noticeTexts": {
+        "LICENSE.txt": "4753a420125d1685de65b061413aa1ea86193ece84391721f129b78cc38e34a2",
+        "Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "supplementalTerms": [],
+      "terms": "Apache-2.0",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "libsodium/1.0.20.1": {
+      "packageSha256": "c1dff3df51516dc6951aba2048d56379f1185a33714c6cd0774e033a56353c51",
+      "copyrightOrAuthors": "\u00a9 2024 Frank Denis",
+      "noticeTexts": {
+        "LICENSE": "43964d976a6db3fb986af689d05f8ca0e9971878bccae709750dac8fdc4a99cf"
+      },
+      "supplementalTerms": [],
+      "terms": "ISC",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.aspnetcore.hosting.abstractions/2.3.0": {
+      "packageSha256": "82d89131003990ed5b88855a04b8d2ab4fe3555a6223c5b34b5dfacff131d73b",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "supplementalTerms": [
+        "legacy-aspnet"
+      ],
+      "terms": "Apache-2.0",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.aspnetcore.hosting.server.abstractions/2.3.0": {
+      "packageSha256": "96d299d362f7717bb6742c7524612dd57f20420c130019f8e50901b11118c5ac",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "supplementalTerms": [
+        "legacy-aspnet"
+      ],
+      "terms": "Apache-2.0",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.aspnetcore.http.abstractions/2.3.0": {
+      "packageSha256": "36b005ce4e4873199e464dd9bbeacb72ad3e28a88061fca025b01d22dd99a5f9",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "supplementalTerms": [
+        "legacy-aspnet"
+      ],
+      "terms": "Apache-2.0",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.aspnetcore.http.extensions/2.3.0": {
+      "packageSha256": "b0e5700b9c0ae70f3947e1db6240657cfa66927c80122837834b959d3486c212",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "supplementalTerms": [
+        "legacy-aspnet"
+      ],
+      "terms": "Apache-2.0",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.aspnetcore.http.features/2.3.0": {
+      "packageSha256": "4243454b749c0cbcadd17a690134a881b175ada49024dfb04ad72702c4a8509c",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "supplementalTerms": [
+        "legacy-aspnet"
+      ],
+      "terms": "Apache-2.0",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.aspnetcore.staticfiles/2.3.8": {
+      "packageSha256": "36085beb1e54abf53773f4d7e48c3d72e1d0a04dc0d7fd905b21c7a2565ff004",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "supplementalTerms": [
+        "legacy-aspnet"
+      ],
+      "terms": "Apache-2.0",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.bcl.memory/10.0.7": {
+      "packageSha256": "6ff3715331fe52ddce200818d30625a798e71396da1ebdb9b98ce87c9a5ef99a",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.bcl.memory/9.0.0": {
+      "packageSha256": "102832679dd7a89a117197b142972d12ad671c55ee5b862a152c7b125b1a7bb5",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "LICENSE.TXT": "d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b",
+        "THIRD-PARTY-NOTICES.TXT": "40686c6447a7d5b5d3693068e4571b5f483d7ed335aeee773ef662440de4c5d5"
+      },
+      "supplementalTerms": [],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.codecoverage/17.11.1": {
+      "packageSha256": "d5d2e52b734687cf0fb85619898a53fa2cc0f7a7adc61537052822c4381db460",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "ThirdPartyNotices.txt": "4fc4244935bbe3516164402c573f053a5d246571ed4d357e6cccd8ebec296bbc",
+        "build/netstandard2.0/ThirdPartyNotices.txt": "4fc4244935bbe3516164402c573f053a5d246571ed4d357e6cccd8ebec296bbc"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.configuration.abstractions/10.0.11": {
+      "packageSha256": "831fda7ec738bfdcd10143ec8b24ade8171955231cf50244e2fa89310a6238f9",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.configuration.abstractions/10.0.13": {
+      "packageSha256": "3327e40e108b4d6550d6b4e4737046678fba6530dc48212dd8ef73c52c5ee4bf",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.configuration.abstractions/8.0.0": {
+      "packageSha256": "e1e0690e47fb309a334d99cec10bf071f81129019c3577b42bf905fa1e5197ca",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "LICENSE.TXT": "d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b",
+        "THIRD-PARTY-NOTICES.TXT": "19c19dcac9f3ee6302cfbc6745bb8e79f08efc4c933eb8dc5509bf14b88347ec"
+      },
+      "supplementalTerms": [],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.configuration.fileextensions/10.0.11": {
+      "packageSha256": "53549fabfd7644cb6329abb46f047c7a67636b425f5be37e960222f9dbb8c80a",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.configuration.fileextensions/10.0.13": {
+      "packageSha256": "bcf4cd18286de0e7914a9682023f56ceffe0d77e8f53ff3b78895fabf95780c1",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.configuration.json/10.0.11": {
+      "packageSha256": "91dff8a2e7d329a8ad4eacc7a1983c390d0f652f4e396237b4a1498955b82ab6",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.configuration.json/10.0.13": {
+      "packageSha256": "a8dadfeb0c4f0548dcf510a072ce8df5a30dfa32ab08d561f4f25afafebcfecb",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.configuration.xml/10.0.11": {
+      "packageSha256": "4b0974b63e70b79e4dcfce62ad914779df3c45d9051cb3ad1608e66363e722c4",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.configuration.xml/10.0.13": {
+      "packageSha256": "b5e067beaf03a2e765d5309af456d2f7e10a2986f73e3afb778a43fc8e5b8615",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.configuration/10.0.11": {
+      "packageSha256": "8615ecbad578a7331dcbc0821b5d8faa1e2357f7a6890b2e5949755a90a564eb",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.configuration/10.0.13": {
+      "packageSha256": "01bae5ec1be410a3c69c1f7812197e751b017bfd28fe3d3b303e8a2d47711aa1",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.dependencyinjection.abstractions/8.0.0": {
+      "packageSha256": "ef92b31065a36d110b7332690a226e6fe96d35430c6f3e40ff529053ee5d80ff",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "LICENSE.TXT": "d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b",
+        "THIRD-PARTY-NOTICES.TXT": "19c19dcac9f3ee6302cfbc6745bb8e79f08efc4c933eb8dc5509bf14b88347ec"
+      },
+      "supplementalTerms": [],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.dependencyinjection.abstractions/8.0.2": {
+      "packageSha256": "51f2df1100245f10da54f0bb7e813f277155117777d4fbbab902214e27372606",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "LICENSE.TXT": "d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b",
+        "THIRD-PARTY-NOTICES.TXT": "b60b2912da28eaa6518593c9e2efb5334ee062d3c42e80d8fdfa806b3dc52977"
+      },
+      "supplementalTerms": [],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.diagnostics.abstractions/8.0.1": {
+      "packageSha256": "7790d55e103ca89158f586e1663b13aace70e640eec45e6ff860ff59947540bd",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "LICENSE.TXT": "d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b",
+        "THIRD-PARTY-NOTICES.TXT": "b60b2912da28eaa6518593c9e2efb5334ee062d3c42e80d8fdfa806b3dc52977"
+      },
+      "supplementalTerms": [],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.fileproviders.abstractions/10.0.11": {
+      "packageSha256": "e0d989d7f1606e7e39c1c0fc8b2d30574694fff982b2b73098b9b31e9c091aa5",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.fileproviders.abstractions/10.0.13": {
+      "packageSha256": "3b778466535ede401102cd8ee5e466b44a446fa416385a141f44ccae76e0c0ee",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.fileproviders.abstractions/8.0.0": {
+      "packageSha256": "b904979ade3b5f61c6a159e26af8cb2026cfb43d9179039840c832de5d31b8c5",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "LICENSE.TXT": "d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b",
+        "THIRD-PARTY-NOTICES.TXT": "19c19dcac9f3ee6302cfbc6745bb8e79f08efc4c933eb8dc5509bf14b88347ec"
+      },
+      "supplementalTerms": [],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.fileproviders.physical/10.0.11": {
+      "packageSha256": "5ca5d9b80d0f0c2f9b34e294f4f257b3bb9ace449ac341ab3128556e4e957560",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.fileproviders.physical/10.0.13": {
+      "packageSha256": "798e2295f8b2c44b46530d5e29aa27ea22789cedd90bdcc23ea58a04b8a0a1ce",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.filesystemglobbing/10.0.11": {
+      "packageSha256": "3e13a084944ba97fffcde7f8153464e2e288ab4bf62b1d3827616eb0980ec34a",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.filesystemglobbing/10.0.13": {
+      "packageSha256": "7e05d4b38ec017c4fef5e5963259cca7a5ac02c078102c3df0c8133d7df4ba97",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.hosting.abstractions/8.0.1": {
+      "packageSha256": "fdb2152fdbaf050855fca4268c0d598d1ef8b0c7da02505bd79b155ec1831150",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "LICENSE.TXT": "d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b",
+        "THIRD-PARTY-NOTICES.TXT": "b60b2912da28eaa6518593c9e2efb5334ee062d3c42e80d8fdfa806b3dc52977"
+      },
+      "supplementalTerms": [],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.logging.abstractions/8.0.2": {
+      "packageSha256": "707a5ef17d818186b90f3ba565fab6e2b83c3b62b92e6ab63a22e1a320158097",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "LICENSE.TXT": "d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b",
+        "THIRD-PARTY-NOTICES.TXT": "b60b2912da28eaa6518593c9e2efb5334ee062d3c42e80d8fdfa806b3dc52977"
+      },
+      "supplementalTerms": [],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.options/8.0.2": {
+      "packageSha256": "02372575d75d76d37ff5a1fda60ec2944672716b451cb8bd20f7b518684d432b",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "LICENSE.TXT": "d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b",
+        "THIRD-PARTY-NOTICES.TXT": "19c19dcac9f3ee6302cfbc6745bb8e79f08efc4c933eb8dc5509bf14b88347ec"
+      },
+      "supplementalTerms": [],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.primitives/10.0.11": {
+      "packageSha256": "e33f9b1dff2be1c1735f65705b71dd678e320636697e1633960ce47696d2ee8d",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.primitives/10.0.13": {
+      "packageSha256": "7a5f1dcbcc6e7b94cb3e7c18d22acef5823949fe94b4076ad20ff057322c6e6f",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.primitives/8.0.0": {
+      "packageSha256": "154f2a8f70d1f1b0dd73573e59e199c7f3c265eaaa9ddc1e64cf5ea5ca578d2a",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "LICENSE.TXT": "d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b",
+        "THIRD-PARTY-NOTICES.TXT": "19c19dcac9f3ee6302cfbc6745bb8e79f08efc4c933eb8dc5509bf14b88347ec"
+      },
+      "supplementalTerms": [],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.extensions.webencoders/8.0.11": {
+      "packageSha256": "cdc6d6c434244246557948ceb2ca9e275b773bbd12964ec55a7ea3ffc2317e01",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "307d014f65d8482314f1400ddeae7a0cbabb96c2207bcc77f6233cc10588e5d9"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.net.http.headers/2.3.0": {
+      "packageSha256": "5d8dceca1293cd455b98c9de829d08c40a60f1cc3ded10fd7970b65de9eb3aa1",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "supplementalTerms": [
+        "legacy-aspnet"
+      ],
+      "terms": "Apache-2.0",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.net.test.sdk/17.11.1": {
+      "packageSha256": "d09504b9c43697368f824ae39bf3452c14dba94d5d7e1be13774e5de6a04ea62",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {},
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.netcore.platforms/1.1.0": {
+      "packageSha256": "15e338d24b5c39b4099389cc612841eb51ff13c07bb4829f97d39b27420e7023",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation.  All rights reserved.",
+      "noticeTexts": {
+        "ThirdPartyNotices.txt": "0684b2349427ee28e392ae8914645832e59731dba8a38a984f72b3fb8769c76b"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.netcore.platforms/1.1.1": {
+      "packageSha256": "f212e250abf2fd88ab096945c3375e8c3d836f70da5e11f14fb192671ff39c98",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation.  All rights reserved.",
+      "noticeTexts": {
+        "ThirdPartyNotices.txt": "0684b2349427ee28e392ae8914645832e59731dba8a38a984f72b3fb8769c76b"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.netcore.targets/1.1.0": {
+      "packageSha256": "d00a90da0312f22365624ac3f81c6d220edc5cc9ebf71647b4a02e3786e37da4",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation.  All rights reserved.",
+      "noticeTexts": {
+        "ThirdPartyNotices.txt": "0684b2349427ee28e392ae8914645832e59731dba8a38a984f72b3fb8769c76b"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.netcore.targets/1.1.3": {
+      "packageSha256": "58bb1fd4db947d15b2afb0bb465f638ae6bd8f18a69d5bf3cba9e4d83d9b5517",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation.  All rights reserved.",
+      "noticeTexts": {
+        "ThirdPartyNotices.txt": "0684b2349427ee28e392ae8914645832e59731dba8a38a984f72b3fb8769c76b"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.testplatform.objectmodel/17.11.1": {
+      "packageSha256": "e6f5febc2cc56374bbc5f31522ff0e94c305b5d79d5bd50827373458473ebe6e",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {},
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "microsoft.testplatform.testhost/17.11.1": {
+      "packageSha256": "c12918d07d5f400ab41f72dc293e2eed8e51ce10003daeb2b9e54df3883c1f15",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "ThirdPartyNotices.txt": "3a03d1d8559a3c3f6ae811d1cde7b034a0217d965a15fdba959e31a4a09368a3"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "newtonsoft.json/13.0.1": {
+      "packageSha256": "2b6b52556e27e1b7913f33eedeb95568110c746bd64afff74357f1683878323a",
+      "copyrightOrAuthors": "Copyright \u00a9 James Newton-King 2008",
+      "noticeTexts": {
+        "LICENSE.md": "b98a397897ff55f76cddc380041507a95a896b2946e0188703bf0496793d6516"
+      },
+      "supplementalTerms": [],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "nlog/6.0.7": {
+      "packageSha256": "2deea872308ddbdaed811880ae855f8d46cc5c2ae3934a52bf6184b59672d2a5",
+      "copyrightOrAuthors": "Copyright (c) 2004-2025 NLog Project - https://nlog-project.org/",
+      "noticeTexts": {},
+      "supplementalTerms": [
+        "nlog"
+      ],
+      "terms": "BSD-3-Clause",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "nsec.cryptography/25.4.0": {
+      "packageSha256": "8f0b2e4be2a9fac0f7d52e35b531efff3905aa7cf19c6384b72da26559816fa1",
+      "copyrightOrAuthors": "\u00a9 2025 Klaus Hartke",
+      "noticeTexts": {
+        "LICENSE": "74fcaee8a5a379413b3b3921e54a04ca331f865d9ebac85fd37f92503244bc9f",
+        "NOTICE": "3d94f15a2011ccde7a0d1a3e31a8f1a3e03632eb6cba40526c9b2d89e48c516d"
+      },
+      "supplementalTerms": [],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "saxoncs-he/13.1.0": {
+      "packageSha256": "14658f115f92c38f370af10f167cf58561d3e22d237512e069e5130180cb8247",
+      "copyrightOrAuthors": "Copyright \u00a9 2021-2026 Saxonica, Ltd.",
+      "noticeTexts": {
+        "LICENSE.txt": "ffb331487100abfb78177e3a9acd39c9d1553660e3d28799d29b392054a9a743"
+      },
+      "supplementalTerms": [],
+      "terms": "MPL-2.0",
+      "distribution": "unmodified-binary-with-notices",
+      "correspondingSource": "https://github.com/Saxonica/Saxon-HE/raw/45924081b69cabf8e55baafcfb1833f7c544b823/13/source/saxon13-1source.zip"
+    },
+    "singulink.enums/2.3.1": {
+      "packageSha256": "59686b3ed0a024e8f5c820ffcee2873af5071764491cf9247aafc56688818ed6",
+      "copyrightOrAuthors": "\u00a9 Singulink. All rights reserved.",
+      "noticeTexts": {},
+      "supplementalTerms": [
+        "mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "singulink.numerics.bigdecimal/3.4.0": {
+      "packageSha256": "574c871dc35f600cadd471e9728220713bf0ace69801852a96c969b5bd96f9a8",
+      "copyrightOrAuthors": "\u00a9 Singulink. All rights reserved.",
+      "noticeTexts": {},
+      "supplementalTerms": [
+        "mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "singulink.numerics.bigintegerextensions/2.3.2": {
+      "packageSha256": "9eea783a0943f3e15b2015e60f6d3bcfd95345512a8eab2ee238a3ed8490dfb3",
+      "copyrightOrAuthors": "\u00a9 Singulink. All rights reserved.",
+      "noticeTexts": {},
+      "supplementalTerms": [
+        "mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "system.buffers/4.6.0": {
+      "packageSha256": "736425805075e8895f066b3960bb1308543f41e2a84baa61d5af6675192afc97",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {},
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "system.collections.immutable/10.0.1": {
+      "packageSha256": "3836cd6220804071ef9449ca1eac814437d1fe0ecb8762df490fd96f87cd49e8",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "system.collections/4.3.0": {
+      "packageSha256": "69f63b554b43eb0ff9998aab71ef2442bbc321f4b61970c834387bdc88f124a7",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation.  All rights reserved.",
+      "noticeTexts": {
+        "ThirdPartyNotices.txt": "0684b2349427ee28e392ae8914645832e59731dba8a38a984f72b3fb8769c76b"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "system.globalization/4.3.0": {
+      "packageSha256": "71a2f4a51985484b1aa1e65e58de414d0b46ac0b5a40fc058bc60e64f646e6b2",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation.  All rights reserved.",
+      "noticeTexts": {
+        "ThirdPartyNotices.txt": "0684b2349427ee28e392ae8914645832e59731dba8a38a984f72b3fb8769c76b"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "system.io.hashing/10.0.13": {
+      "packageSha256": "52e756576210863111b470160fba1472ee2ad9bd6938fcc039cb07ef1758b334",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "system.io.packaging/10.0.10": {
+      "packageSha256": "ffe9479749737748692b71e9cec2de86bb247018dd5636c6f2a90be1a16e464e",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "system.io/4.3.0": {
+      "packageSha256": "aeeca74077a414fe703eb0e257284d891217799fc8f4da632b9a54f873c38916",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation.  All rights reserved.",
+      "noticeTexts": {
+        "ThirdPartyNotices.txt": "0684b2349427ee28e392ae8914645832e59731dba8a38a984f72b3fb8769c76b"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "system.reflection.metadata/1.6.0": {
+      "packageSha256": "2497e068f6afed47c4878c9101074684b645d5baebd2d5163e5eaa99f356abf1",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation.  All rights reserved.",
+      "noticeTexts": {
+        "LICENSE.TXT": "d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b",
+        "THIRD-PARTY-NOTICES.TXT": "7864a01e2fdef7e8fdf81b906efb1466f083206affea7ba7e6dadea429754765"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "system.reflection.primitives/4.3.0": {
+      "packageSha256": "e68830581e2f9504e5de38e4d718e7886da8cdb1488d94cbf6e834bac650b813",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation.  All rights reserved.",
+      "noticeTexts": {
+        "ThirdPartyNotices.txt": "0684b2349427ee28e392ae8914645832e59731dba8a38a984f72b3fb8769c76b"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "system.reflection/4.3.0": {
+      "packageSha256": "35049946964bbed3d60e5be6308746c5c56ec949f0f76654468d215ec12c8576",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation.  All rights reserved.",
+      "noticeTexts": {
+        "ThirdPartyNotices.txt": "0684b2349427ee28e392ae8914645832e59731dba8a38a984f72b3fb8769c76b"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "system.resources.resourcemanager/4.3.0": {
+      "packageSha256": "89d88e0fddf16dbadbc304a70f898e440f51622fc3fd4e3c79152c9ff5a7586a",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation.  All rights reserved.",
+      "noticeTexts": {
+        "ThirdPartyNotices.txt": "0684b2349427ee28e392ae8914645832e59731dba8a38a984f72b3fb8769c76b"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "system.runtime.extensions/4.3.1": {
+      "packageSha256": "c6597f005eac175b28435e69ac03c8547487ebd0a22f813d3875431f2ae6f3af",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "ThirdPartyNotices.txt": "0684b2349427ee28e392ae8914645832e59731dba8a38a984f72b3fb8769c76b"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "system.runtime/4.3.0": {
+      "packageSha256": "e75f35dd65e9048b2e03a7d4b44e57691423716750dbf966128909b7deeed118",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation.  All rights reserved.",
+      "noticeTexts": {
+        "ThirdPartyNotices.txt": "0684b2349427ee28e392ae8914645832e59731dba8a38a984f72b3fb8769c76b"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "system.runtime/4.3.1": {
+      "packageSha256": "47d4faf00cd2d4f249eefe80473f6fa3cf2928bd5d5aa2ce00d838a64423900d",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "ThirdPartyNotices.txt": "0684b2349427ee28e392ae8914645832e59731dba8a38a984f72b3fb8769c76b"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "system.security.cryptography.pkcs/10.0.11": {
+      "packageSha256": "f8be992fbffd55ec8c94e24370d8d5fd16fb14cc5772d2de91f591394d2d3083",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "system.security.cryptography.pkcs/10.0.13": {
+      "packageSha256": "54ed24578ead34b5b50d259084243432f11733e2754b8b196e799d3418d304a7",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "system.security.cryptography.xml/10.0.11": {
+      "packageSha256": "a07b8b68cb70e0fb746f067c84398cd13a4ba7170fa0a0fe80ee27148dc0987d",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "system.security.cryptography.xml/10.0.13": {
+      "packageSha256": "6ec31ecbc9f51102d9fb7ff0e9607ae7699bf203299a4702a31d5273322a4e89",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "THIRD-PARTY-NOTICES.TXT": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "system.text.encoding/4.3.0": {
+      "packageSha256": "19cb475462d901afebaa404d86c0469ec89674acafe950ee6d8a4692e3a404b8",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation.  All rights reserved.",
+      "noticeTexts": {
+        "ThirdPartyNotices.txt": "0684b2349427ee28e392ae8914645832e59731dba8a38a984f72b3fb8769c76b"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "system.text.encodings.web/8.0.0": {
+      "packageSha256": "21442442457da68d4b0b442caab8a5ab03733ef9dcfb8795beafa10afabc7ef1",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "LICENSE.TXT": "d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b",
+        "THIRD-PARTY-NOTICES.TXT": "19c19dcac9f3ee6302cfbc6745bb8e79f08efc4c933eb8dc5509bf14b88347ec"
+      },
+      "supplementalTerms": [],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "system.text.regularexpressions/4.3.1": {
+      "packageSha256": "0f1b046749e73e8cf20b55b5eb8cab3145f09c07474a14bd127ec8983fc624c3",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation. All rights reserved.",
+      "noticeTexts": {
+        "ThirdPartyNotices.txt": "0684b2349427ee28e392ae8914645832e59731dba8a38a984f72b3fb8769c76b"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "system.threading.tasks/4.3.0": {
+      "packageSha256": "679ad77c9d445e9dc6df620a646899ea4a0c8d1bb49fc0b5346af0a5d21e9f8c",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation.  All rights reserved.",
+      "noticeTexts": {
+        "ThirdPartyNotices.txt": "0684b2349427ee28e392ae8914645832e59731dba8a38a984f72b3fb8769c76b"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "system.threading/4.3.0": {
+      "packageSha256": "643437751e29cd5c266aa060e2169c65a55e9d0ff7c8017fb95ec15d95e38967",
+      "copyrightOrAuthors": "\u00a9 Microsoft Corporation.  All rights reserved.",
+      "noticeTexts": {
+        "ThirdPartyNotices.txt": "0684b2349427ee28e392ae8914645832e59731dba8a38a984f72b3fb8769c76b"
+      },
+      "supplementalTerms": [
+        "dotnet-mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "xmlresolver/6.1.1": {
+      "packageSha256": "9503bd2bfd8811756181c5cfbdffb681caf1ac15b99c0a5d3cd7e37cbdf1b593",
+      "copyrightOrAuthors": "Copyright \u00a9 2021-2026 Norman Walsh. Portions Copyright \u00a9 2022-2026 Saxonica, Ltd.",
+      "noticeTexts": {},
+      "supplementalTerms": [
+        "mit"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "xmlresolverdata/6.1.1": {
+      "packageSha256": "86438ee1b656d7fef6f6eabc29246047d03b51d1711229d6e031c26a24c7d296",
+      "copyrightOrAuthors": "Norman Walsh",
+      "noticeTexts": {},
+      "supplementalTerms": [
+        "mit",
+        "w3c"
+      ],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "xunit.abstractions/2.0.3": {
+      "packageSha256": "d03d72fc2df8880448f7a81bddb00e1bcb5c18f323c7e7cc69b4cfa727469403",
+      "copyrightOrAuthors": "James Newkirk,Brad Wilson",
+      "noticeTexts": {
+        "Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "supplementalTerms": [
+        "xunit"
+      ],
+      "terms": "Apache-2.0",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "xunit.analyzers/1.16.0": {
+      "packageSha256": "3f906f97d86f1ef17c298d5858b838b4a898c657d19e61f22f5e237d20020da5",
+      "copyrightOrAuthors": "Copyright (C) .NET Foundation",
+      "noticeTexts": {
+        "Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "supplementalTerms": [],
+      "terms": "Apache-2.0",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "xunit.assert/2.9.2": {
+      "packageSha256": "104eabe76e90e1c1e7d0ebab7f510da57677ecb8ff3f6b8dbe89c782975c9eae",
+      "copyrightOrAuthors": "Copyright (C) .NET Foundation",
+      "noticeTexts": {
+        "Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "supplementalTerms": [],
+      "terms": "Apache-2.0",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "xunit.core/2.9.2": {
+      "packageSha256": "ce18d5d48e7187444572481310aef6b4890bc5597808f9ad7abd9407efa8c9ef",
+      "copyrightOrAuthors": "Copyright (C) .NET Foundation",
+      "noticeTexts": {
+        "Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "supplementalTerms": [],
+      "terms": "Apache-2.0",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "xunit.extensibility.core/2.9.2": {
+      "packageSha256": "310002ff877aecdb2cbb747ea473e1eaf1e2b415d06311046645553065bbdb47",
+      "copyrightOrAuthors": "Copyright (C) .NET Foundation",
+      "noticeTexts": {
+        "Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "supplementalTerms": [],
+      "terms": "Apache-2.0",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "xunit.extensibility.execution/2.9.2": {
+      "packageSha256": "7fef547e83f22b72480e14125b462ef5ce0f1aa52a642f7a0cc20d0988b68bcd",
+      "copyrightOrAuthors": "Copyright (C) .NET Foundation",
+      "noticeTexts": {
+        "Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "supplementalTerms": [],
+      "terms": "Apache-2.0",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "xunit.runner.visualstudio/2.8.2": {
+      "packageSha256": "5257cadf8f2bf2426eadacb07dd0ada492711e4bf4e303cdce951acf850cffad",
+      "copyrightOrAuthors": "Copyright (C) .NET Foundation",
+      "noticeTexts": {
+        "Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "supplementalTerms": [],
+      "terms": "Apache-2.0",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "xunit/2.9.2": {
+      "packageSha256": "879fb24d37c29a89023f2e25a9d130f111b3425ae5b10016dc09b4261d2aee8a",
+      "copyrightOrAuthors": "Copyright (C) .NET Foundation",
+      "noticeTexts": {
+        "Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "supplementalTerms": [],
+      "terms": "Apache-2.0",
+      "distribution": "unmodified-binary-with-notices"
+    }
+  }
+}
