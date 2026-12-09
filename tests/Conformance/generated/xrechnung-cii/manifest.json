@@ -3,7 +3,7 @@
   "version": "3.0.2",
   "syntax": "CII",
   "status": "unverified",
-  "provenance": "Synthetic adaptations of committed EN 16931 candidates; not official fixtures",
+  "provenance": "Synthetic adaptations of the project-authored EN 16931 CII candidate; not official XRechnung fixtures.",
   "note": "Expectations are hypotheses. Native XSD, rule ID, severity and reference replay remain outstanding.",
   "cases": [
     {

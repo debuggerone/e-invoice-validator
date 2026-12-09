@@ -8,7 +8,7 @@ internal static class ConformanceCorpusReplay
  internal static void Run(string packageRoot,string version,string corpusRoot)
  {
   var registry=PortableRulePackage.Load(packageRoot);
-  var validator=new Validator(new SaxonSchematron());
+  var validator=new Validator(SaxonSchematron.ForVerifiedBatch());
   using var corpus=JsonDocument.Parse(File.ReadAllText(Path.Combine(corpusRoot,"manifest.json")));
   var cache=new Dictionary<string,(Result Result,ProfileIdentity? Identity)>(StringComparer.Ordinal);
   var results=new List<object>();int failures=0;

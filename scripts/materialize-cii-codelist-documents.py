@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""Author complete CII code-list candidates from pinned release assets and local synthetic seeds."""
+import copy
+import hashlib
+import json
+import re
+import zipfile
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+BASE = Path("tests/Conformance/generated")
+INVENTORY = Path("docs/validation/inventories")
+RULES = Path("var/upstream/zugferd/original-package")
+XS = "{http://www.w3.org/2001/XMLSchema}"
+XSL = "{http://www.w3.org/1999/XSL/Transform}"
+SVRL = "{http://purl.oclc.org/dsdl/svrl}"
+SCH = "{http://purl.oclc.org/dsdl/schematron}"
+RSM = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"
+RAM = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"
+UDT = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100"
+QDT = "urn:un:unece:uncefact:data:standard:QualifiedDataType:100"
+NAMESPACES = {"rsm": RSM, "ram": RAM, "udt": UDT, "qdt": QDT, "xs": XS[1:-1]}
+for prefix, uri in NAMESPACES.items():
+    ET.register_namespace(prefix, uri)
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+def qualified(name):
+    prefix, local = name.split(":")
+    return "{" + NAMESPACES[prefix] + "}" + local
+
+def sample(name, type_name):
+    if name == "DateTimeString": return "20261201"
+    if name == "CountryID": return "DE"
+    if name == "InvoiceCurrencyCode": return "EUR"
+    if "Indicator" in name or type_name.endswith("boolean"): return "false"
+    if name.endswith(("Amount", "Quantity", "Percent", "Numeric", "Measure")): return "1"
+    if name in ("ChargeIndicator", "AllowanceIndicator"): return "false"
+    if name == "TypeCode": return "380"
+    if name == "CategoryCode": return "S"
+    if name.endswith("Code"): return "1"
+    return "SYNTHETIC"
+
+class Schema:
+    """Resolve local element declarations using the parent's type at each step."""
+    def __init__(self, directory):
+        self.types = {}
+        self.root = None
+        for path in directory.glob("*.xsd"):
+            doc = ET.parse(path).getroot()
+            uri = doc.get("targetNamespace")
+            for kind in ("complexType", "simpleType"):
+                for node in doc.findall(XS + kind):
+                    self.types["{" + uri + "}" + node.get("name")] = (uri, node)
+            if uri == RSM:
+                self.root = doc.find(XS + "element[@name='CrossIndustryInvoice']")
+
+    def definition(self, declaration, namespace):
+        type_name = declaration.get("type")
+        if type_name:
+            return self.types.get(qualified(type_name), (namespace, None))
+        return namespace, declaration.find(XS + "complexType")
+
+    def fields(self, declaration, namespace):
+        owner, body = self.definition(declaration, namespace)
+        if body is None:
+            return owner, []
+        fields = body.findall(XS + "sequence/" + XS + "element")
+        if not fields:
+            choices = body.findall(XS + "choice/" + XS + "element")
+            if len(choices) == 1: fields = choices
+        return owner, fields
+
+    def complete(self, element, declaration, namespace):
+        owner, fields = self.fields(declaration, namespace)
+        if not fields:
+            element.text = sample(declaration.get("name"), declaration.get("type", ""))
+            _, body = self.definition(declaration, namespace)
+            if body is not None:
+                for attr in body.iter(XS + "attribute"):
+                    if attr.get("use") == "required":
+                        name = attr.get("name")
+                        element.set(name, attr.get("fixed") or {"format":"102", "currencyID":"EUR", "unitCode":"C62"}.get(name,"1"))
+            return
+        for field in fields:
+            for _ in range(int(field.get("minOccurs", "1"))):
+                tag = "{" + owner + "}" + field.get("name")
+                self.complete(ET.SubElement(element, tag), field, owner)
+
+    def locate(self, root, path):
+        parts = path.strip("/").split("/")
+        if parts[0] != "rsm:CrossIndustryInvoice":
+            raise ValueError("Expected an absolute invoice path")
+        node, declaration, namespace = root, self.root, RSM
+        for part in parts[1:]:
+            tag = qualified(part)
+            owner, fields = self.fields(declaration, namespace)
+            order = {"{" + owner + "}" + f.get("name"): index for index, f in enumerate(fields)}
+            if tag not in order:
+                raise KeyError(part)
+            position = order[tag]
+            declaration, namespace = fields[position], owner
+            child = node.find(tag)
+            if child is None:
+                child = ET.Element(tag)
+                self.complete(child, declaration, owner)
+                insert = next((i for i, existing in enumerate(node) if order.get(existing.tag, -1) > position), len(node))
+                node.insert(insert, child)
+            node = child
+        return node
+
+def lexical_negative(allowed, value):
+    if value.isdigit():
+        for number in range(10 ** min(5, len(value))):
+            candidate = str(number).zfill(len(value))
+            if candidate not in allowed: return candidate
+    for candidate in ("XX", "ZZZ", "ZZ", "999", "application/x-invalid", "INVALID"):
+        if candidate not in allowed and (len(candidate) == len(value) or "/" in candidate and "/" in value):
+            return candidate
+    return "INVALID-CODE"
+
+def write_pair(profile, seed, schema, absolute, attribute, allowed, rule, severity, source_hash, cases, prepare=None):
+    if "GuidelineSpecifiedDocumentContextParameter" in absolute:
+        return
+    root = copy.deepcopy(seed)
+    try:
+        node = schema.locate(root, absolute)
+    except KeyError:
+        return
+    if prepare: prepare(root)
+    existing = node.get(attribute) if attribute else node.text
+    preferred = (existing, "EUR", "DE", "380", "102", "C62", "S", "0088", "VAT", "application/pdf")
+    positive = next((v for v in preferred if v in allowed), next(iter(allowed)))
+    negative = lexical_negative(allowed, positive)
+    dest = BASE / profile / "codelist-static"
+    dest.mkdir(parents=True, exist_ok=True)
+    for outcome, value in (("success", positive), ("error", negative)):
+        if attribute: node.set(attribute, value)
+        else: node.text = value
+        data = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+        filename = rule + "-" + outcome + ".xml"
+        (dest / filename).write_bytes(data)
+        cases.append({"path":filename, "sha256":sha(data), "expectedRule":rule, "expectedRuleOutcome":outcome,
+                      "expectedSeverity":severity if outcome=="error" else None, "sourceRuleSha256":source_hash, "verified":False})
+
+def save(profile, cases):
+    path = BASE / profile / "codelist-static/manifest.json"
+    path.write_text(json.dumps({"profile":profile, "provenance":"Project-authored complete CII documents with an explicitly populated code-list context.", "cases":cases},indent=2)+"\n")
+    print(profile, len(cases)//2, "static candidate pairs authored")
+
+def ferd(profile):
+    inventory = json.loads((INVENTORY / (profile + "-2.5.2.json")).read_text())
+    manifest = {row["path"]:row["sha256"] for row in inventory["assets"]}
+    def read(name):
+        data = (RULES / name).read_bytes()
+        if sha(data) != manifest[name]: raise ValueError("Unpinned input: " + name)
+        return data
+    xml = read(inventory["rule_asset"])
+    lists = ET.fromstring(read(inventory["codelist_asset"]))
+    schema = Schema((RULES / inventory["rule_asset"]).parents[1])
+    seed = ET.parse(BASE / profile / "positive.xml").getroot()
+    cases, used = [], set()
+    for template in ET.fromstring(xml).iter(XSL+"template"):
+        path = template.get("match","")
+        if not re.fullmatch(r"/rsm:CrossIndustryInvoice(?:/(?:rsm|ram|udt|qdt):[\w.-]+)+",path): continue
+        variables = {v.get("name"):v.get("select") for v in template.iter(XSL+"variable")}
+        for assertion in template.iter(SVRL+"failed-assert"):
+            test = assertion.get("test","")
+            match = re.search(r"/codedb/cl\[@id=(\d+)\]/enumeration\[@value=\$(\w+)\]",test)
+            if not match: continue
+            list_id, variable = match.groups()
+            rule = assertion.get("id") or assertion.findtext(XSL+"attribute[@name='id']")
+            expr = variables.get(variable,"")
+            if rule in used or not rule or not re.fullmatch(r"\.|@[\w.-]+",expr): continue
+            table = lists.find("cl[@id='"+list_id+"']")
+            allowed = [e.get("value") for e in table.findall("enumeration") if e.get("value")]
+            if not allowed: continue
+            severity = assertion.get("flag") or assertion.findtext(XSL+"attribute[@name='flag']")
+            before = len(cases)
+            write_pair(profile, seed, schema, path, expr[1:] if expr != "." else None, allowed, rule,
+                       "warning" if severity=="warning" else "error", sha(xml), cases)
+            if len(cases)>before: used.add(rule)
+    save(profile,cases)
+
+def cen(profile, version, expected, seed_file):
+    archive = Path(f"var/upstream/cen/en16931-cii-{version}.zip")
+    if sha(archive.read_bytes()) != expected: raise ValueError("Unexpected CEN release")
+    with zipfile.ZipFile(archive) as upstream:
+        data = upstream.read("schematron/preprocessed/EN16931-CII-validation-preprocessed.sch")
+    root = "/rsm:CrossIndustryInvoice"
+    doc = root + "/rsm:ExchangedDocument"
+    trade = root + "/rsm:SupplyChainTradeTransaction"
+    line = trade + "/ram:IncludedSupplyChainTradeLineItem"
+    header = trade + "/ram:ApplicableHeaderTradeSettlement"
+    party = trade + "/ram:ApplicableHeaderTradeAgreement/ram:SellerTradeParty"
+    ref = trade + "/ram:ApplicableHeaderTradeAgreement/ram:AdditionalReferencedDocument"
+    product = line + "/ram:SpecifiedTradeProduct"
+    tax = header + "/ram:ApplicableTradeTax"
+    allowance = header + "/ram:SpecifiedTradeAllowanceCharge"
+    paths = {
+        "01":doc+"/ram:TypeCode", "03":header+"/ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:TaxTotalAmount",
+        "04":header+"/ram:InvoiceCurrencyCode", "05":header+"/ram:TaxCurrencyCode", "06":tax+"/ram:DueDateTypeCode",
+        "07":ref+"/ram:ReferenceTypeCode", "08":doc+"/ram:IncludedNote/ram:SubjectCode",
+        "10":party+"/ram:GlobalID", "11":party+"/ram:ID", "13":product+"/ram:DesignatedProductClassification/ram:ClassCode",
+        "14":party+"/ram:PostalTradeAddress/ram:CountryID", "15":product+"/ram:OriginTradeCountry/ram:ID",
+        "16":header+"/ram:SpecifiedTradeSettlementPaymentMeans/ram:TypeCode",
+        "17":allowance+"/ram:CategoryTradeTax/ram:CategoryCode", "18":tax+"/ram:CategoryCode",
+        "19":allowance+"/ram:ReasonCode", "20":allowance+"/ram:ReasonCode", "21":product+"/ram:GlobalID",
+        "22":tax+"/ram:ExemptionReasonCode", "23":line+"/ram:SpecifiedLineTradeDelivery/ram:BilledQuantity",
+        "24":ref+"/ram:AttachmentBinaryObject", "25":party+"/ram:URIUniversalCommunication/ram:URIID",
+        "26":trade+"/ram:ApplicableHeaderTradeDelivery/ram:ShipToTradeParty/ram:GlobalID",
+    }
+    attr = {"03":"currencyID", "10":"schemeID", "11":"schemeID", "13":"listID", "21":"schemeID",
+            "23":"unitCode", "24":"mimeCode", "25":"schemeID", "26":"schemeID"}
+    cases = []
+    seed = ET.parse(seed_file).getroot()
+    schema = Schema(RULES/"EN16931")
+    for assertion in ET.fromstring(data).iter(SCH+"assert"):
+        rule = assertion.get("id","")
+        suffix = rule.removeprefix("BR-CL-")
+        if suffix not in paths or not rule.startswith("BR-CL-"): continue
+        test = assertion.get("test","")
+        values = re.findall(r"contains\(' ([^']+) ',\s*concat",test)
+        allowed = values[0].split() if values else re.findall(r"@mimeCode\s*=\s*'([^']+)'",test)
+        if not allowed: continue
+        def prepare(document):
+            if suffix in ("17","19","20"):
+                schema.locate(document, allowance+"/ram:ChargeIndicator/udt:Indicator").text = "true" if suffix=="20" else "false"
+            if suffix=="24":
+                part = schema.locate(document, paths[suffix])
+                part.text="U1lOVEhFVElD"
+                part.set("filename","synthetic.pdf")
+        write_pair(profile, seed, schema, paths[suffix], attr.get(suffix), allowed, rule, "error", sha(data), cases, prepare)
+    save(profile,cases)
+
+if __name__=="__main__":
+    for name in ("minimum","basic-wl","basic","comfort","extended"):
+        ferd("zugferd-"+name)
+    cen("en16931-cii","1.3.17","e5f3235824b6b38454b1d54cf3f14e01efb5b33971fbefc4e64997d0ef619e89",
+        "tests/fixtures/en16931-cii/reference-candidate.xml")
+    cen("xrechnung-cii","1.3.16","1cd53cb8a84d38aedc82c0caede217da983a7934dd663f793a092fd66443c561",
+        BASE/"xrechnung-cii/baseline.xml")

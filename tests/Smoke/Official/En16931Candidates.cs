@@ -9,7 +9,7 @@ internal static class En16931Candidates
  internal static void Run(string packageRoot)
  {
   var registry=PortableRulePackage.Load(packageRoot);
-  var validator=new Validator(new SaxonSchematron());
+  var validator=new Validator(SaxonSchematron.ForVerifiedBatch());
   var output=new List<object>();
   int mismatches=0;
   foreach(var folder in new[]{"en16931-ubl-invoice","en16931-ubl-creditnote","en16931-cii"})
@@ -38,7 +38,7 @@ internal static class En16931Candidates
     Console.WriteLine($"{(matched is null ? "UNASSESSED" : matched.Value ? "PASS" : "FAIL")} {folder}/{file}: valid={actual.IsValid} complete={actual.Complete}");
     foreach(var issue in actual.Issues) Console.WriteLine($"  {issue.Stage}: {issue.Severity}: {issue.Rule} {issue.Message}");
    }
-   foreach(var corpus in new[]{"vefa-adapted","rule-direct","rule-complex"})
+   foreach(var corpus in folder.EndsWith("-cii",StringComparison.Ordinal) ? new[]{"vefa-adapted","rule-direct","rule-complex","codelist-static"} : new[]{"vefa-adapted","rule-direct","rule-complex"})
    {
    var adaptedRoot=Path.Combine("tests","Conformance","generated",folder,corpus);
    var adaptedManifest=Path.Combine(adaptedRoot,"manifest.json");

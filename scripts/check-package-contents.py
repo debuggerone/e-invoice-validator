@@ -17,6 +17,8 @@ for package in packages:
             raise SystemExit(f"NOTICE missing from {package.name}")
         if not any(name.lower() == "license" for name in names) or not any(name.lower() == "licenses/third-party.md" for name in names):
             raise SystemExit(f"Project license or third-party inventory missing from {package.name}")
+        if not any(name.lower() == "licenses/zugferd-2.5.2.md" for name in names):
+            raise SystemExit(f"FeRD notice missing from {package.name}")
         nuspecs = [name for name in names if name.lower().endswith(".nuspec")]
         if len(nuspecs) != 1:
             raise SystemExit(f"Missing or ambiguous nuspec in {package.name}")

@@ -9,7 +9,7 @@ internal static class ZugferdCases
  internal static void Run(string packageRoot,string fixturesRoot)
  {
   var registry=PortableRulePackage.Load(packageRoot);
-  var validator=new Validator(new SaxonSchematron());
+  var validator=new Validator(SaxonSchematron.ForVerifiedBatch());
   int tested=0,failed=0;
   var officialAvailable=fixturesRoot!="-";
   var officialResults=new List<object>();
@@ -74,8 +74,7 @@ internal static class ZugferdCases
     Console.WriteLine($"{(matched ? "PASS" : "FAIL")} candidate {folder}/{file}: valid={actual.IsValid} complete={actual.Complete}");
     foreach(var issue in actual.Issues) Console.WriteLine($"  {issue.Stage}: {issue.Severity}: {issue.Rule} {issue.Message}");
    }
-   if(folder!="zugferd-minimum")
-   foreach(var corpus in new[]{"rule-presence","rule-complex"})
+   foreach(var corpus in folder=="zugferd-minimum" ? new[]{"codelist-static"} : new[]{"rule-presence","rule-complex","codelist-static"})
    {
     var presenceRoot=Path.Combine(root,corpus);
     var presenceManifest=Path.Combine(presenceRoot,"manifest.json");

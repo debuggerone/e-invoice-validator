@@ -59,17 +59,16 @@ public sealed class QpdfHybridBackend : IHybridPdfBackend
             if (attachments.Length != 1) throw new InvalidDataException("Ambiguous invoice attachments.");
             var attachment = attachments[0].Value;
             var name = attachment.GetProperty("preferredname").GetString() ?? throw new InvalidDataException("Missing attachment name.");
-            var fileSpec = attachment.GetProperty("filespec").GetString() ?? throw new InvalidDataException("Missing attachment reference.");
-            if (!IsReference(fileSpec)) throw new InvalidDataException("Attachment is not an indirect file specification.");
+            var fileSpec = attachment.GetProperty("filespec");
             var objects = root.GetProperty("qpdf")[1];
             var trailer = objects.GetProperty("trailer").GetProperty("value");
             var catalog = Resolve(objects, trailer.GetProperty("/Root"));
             var associated = Resolve(objects, catalog.GetProperty("/AF"));
             if (associated.ValueKind != JsonValueKind.Array) throw new InvalidDataException("Invalid associated-file array.");
-            var fileSpecObject = Resolve(objects, JsonSerializer.SerializeToElement(fileSpec));
+            var fileSpecObject = Resolve(objects, fileSpec);
             var invoiceEmbedded = Resolve(objects, fileSpecObject.GetProperty("/EF"));
-            var invoiceRefs = invoiceEmbedded.EnumerateObject().Select(x => x.Value.GetString()).Distinct(StringComparer.Ordinal).ToArray();
-            if (invoiceRefs.Length != 1 || invoiceRefs[0] is null || !IsReference(invoiceRefs[0]!))
+            var invoiceRefs = invoiceEmbedded.EnumerateObject().Select(x => ResolveStreamReference(objects, x.Value)).Distinct(StringComparer.Ordinal).ToArray();
+            if (invoiceRefs.Length != 1)
                 throw new InvalidDataException("Invoice file specification refers to different attachment streams.");
             var associationCount = 0;
             foreach (var other in associated.EnumerateArray())
@@ -82,15 +81,15 @@ public sealed class QpdfHybridBackend : IHybridPdfBackend
                 if (!spec.TryGetProperty("/F", out var associatedName) || PdfFileName(ResolveScalar(objects, associatedName)) != name ||
                     spec.TryGetProperty("/UF", out var associatedUnicodeName) && PdfFileName(ResolveScalar(objects, associatedUnicodeName)) != name ||
                     !spec.TryGetProperty("/AFRelationship", out var associatedRelationship) ||
-                    associatedRelationship.GetString() != fileSpecObject.GetProperty("/AFRelationship").GetString())
+                    ResolveScalar(objects, associatedRelationship).GetString() != ResolveScalar(objects, fileSpecObject.GetProperty("/AFRelationship")).GetString())
                     throw new InvalidDataException("Associated invoice file specification is inconsistent.");
                 if (!spec.TryGetProperty("/EF", out var otherEmbedded)) throw new InvalidDataException("Associated invoice stream is missing.");
-                var refs = Resolve(objects, otherEmbedded).EnumerateObject().Select(x => x.Value.GetString()).Distinct(StringComparer.Ordinal).ToArray();
+                var refs = Resolve(objects, otherEmbedded).EnumerateObject().Select(x => ResolveStreamReference(objects, x.Value)).Distinct(StringComparer.Ordinal).ToArray();
                 if (refs.Length != 1 || refs[0] != invoiceRefs[0]) throw new InvalidDataException("A second invoice file is associated with the catalog.");
                 associationCount++;
             }
             if (associationCount != 1) throw new InvalidDataException("Invoice file must be associated with the PDF catalog exactly once.");
-            var relationship = fileSpecObject.GetProperty("/AFRelationship").GetString();
+            var relationship = ResolveScalar(objects, fileSpecObject.GetProperty("/AFRelationship")).GetString();
             if (relationship is not ("/Alternative" or "/Source" or "/Data")) throw new InvalidDataException("Unsupported associated-file relationship.");
             var streams = attachment.GetProperty("streams").EnumerateObject().ToArray();
             if (streams.Length == 0) throw new InvalidDataException("Attachment stream is missing.");
@@ -119,9 +118,8 @@ public sealed class QpdfHybridBackend : IHybridPdfBackend
                 var otherBytes = extractor.Run(["--show-attachment=" + entry.Name, path], (int)Math.Min(limits.MaxAttachmentBytes, remaining), HybridPdfProcess.Remaining(clock, timeout));
                 total += otherBytes.Length;
                 RejectNestedPdf(otherBytes, extractor, clock);
-                var specRef = entry.Value.GetProperty("filespec").GetString() ?? throw new InvalidDataException("Missing attachment specification.");
-                var spec = Resolve(objects, JsonSerializer.SerializeToElement(specRef));
-                var otherRelationship = spec.TryGetProperty("/AFRelationship", out var rel) ? rel.GetString()?.TrimStart('/') : null;
+                var spec = Resolve(objects, entry.Value.GetProperty("filespec"));
+                var otherRelationship = spec.TryGetProperty("/AFRelationship", out var rel) ? ResolveScalar(objects, rel).GetString()?.TrimStart('/') : null;
                 var streamMetadata = entry.Value.GetProperty("streams").EnumerateObject().Select(x => x.Value.GetProperty("mimetype").GetString())
                     .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
                 if (streamMetadata.Length > 1) throw new InvalidDataException("Ambiguous attachment media type.");
@@ -181,6 +179,20 @@ public sealed class QpdfHybridBackend : IHybridPdfBackend
     }
 
     private static bool IsReference(string value) => Regex.IsMatch(value, @"^[0-9]{1,10} [0-9]{1,5} R$", RegexOptions.CultureInvariant);
+
+    private static string ResolveStreamReference(JsonElement objects, JsonElement value)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        for (var depth = 0; depth < 16; depth++)
+        {
+            if (value.ValueKind != JsonValueKind.String || value.GetString() is not string reference || !IsReference(reference) || !seen.Add(reference))
+                throw new InvalidDataException("Invalid or cyclic embedded stream reference.");
+            var entry = objects.GetProperty("obj:" + reference);
+            if (entry.TryGetProperty("stream", out var stream) && stream.ValueKind == JsonValueKind.Object) return reference;
+            if (!entry.TryGetProperty("value", out value)) throw new InvalidDataException("Embedded stream object is missing.");
+        }
+        throw new InvalidDataException("Overly nested embedded stream reference.");
+    }
 
     private static JsonElement ResolveScalar(JsonElement objects, JsonElement value)
     {

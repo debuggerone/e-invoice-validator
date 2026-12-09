@@ -18,26 +18,37 @@ public sealed class SaxonSchematron : IVerifiedSchematron
         public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer,CancellationToken cancellationToken=default) { Ensure(buffer.Length); return base.WriteAsync(buffer,cancellationToken); }
         public override void SetLength(long value) { if(value>Limit) throw new InvalidDataException("SVRL output exceeds byte limit"); base.SetLength(value); }
     }
-    private Processor processor = new();
     private readonly object gate = new();
-    private IReadOnlyDictionary<string,string> activeAssets = new Dictionary<string,string>();
+    private sealed record Prepared(Processor Processor, XsltExecutable Stylesheet);
+    private readonly Dictionary<string, Prepared>? snapshots;
+    public SaxonSchematron() { }
+    private SaxonSchematron(bool batch) { if (batch) snapshots = new(StringComparer.Ordinal); }
 
-    private void ConfigureProcessor()
+    /// <summary>Retain immutable, hash-verified stylesheet inputs for repeated validation of one trusted batch.</summary>
+    public static SaxonSchematron ForVerifiedBatch() => new(true);
+
+    private static Processor ConfigureProcessor(Func<Uri, byte[]> resolve)
     {
-        // Never return null: Saxon otherwise falls back to direct URI access.
+        var processor = new Processor();
         processor.SetResourceResolver(request => {
-            var uri=request.Uri;
-            if(uri is null || !uri.IsAbsoluteUri || !uri.IsFile || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment) || !activeAssets.TryGetValue(uri.AbsoluteUri,out var hash))
+            var uri = request.Uri;
+            if (uri is null || !uri.IsAbsoluteUri || !uri.IsFile || uri.Query.Length != 0 || uri.Fragment.Length != 0)
                 throw new InvalidDataException("Resource is not a declared stylesheet dependency");
-            var bytes=ReadVerified(uri.LocalPath,hash);
+            var bytes = resolve(uri);
             if(request.Nature==ResourceRequest.TEXT_NATURE) return request.Encoding is null
                 ? new TextResource(new MemoryStream(bytes,false),uri)
                 : new TextResource(new MemoryStream(bytes,false),request.Encoding,uri);
-            var reader=XmlReader.Create(new MemoryStream(bytes,false),new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit, XmlResolver=null, MaxCharactersInDocument=20_000_000 },uri.AbsoluteUri);
+            var reader=XmlReader.Create(new MemoryStream(bytes,false),ReaderSettings(),uri.AbsoluteUri);
             return new XmlReaderResource(processor.NewDocumentBuilder(),reader);
         }, false);
         processor.SetProperty("http://saxon.sf.net/feature/allowedProtocols", "file");
+        return processor;
     }
+
+    private static XmlReaderSettings ReaderSettings() => new()
+    {
+        DtdProcessing=DtdProcessing.Prohibit, XmlResolver=null, MaxCharactersInDocument=20_000_000
+    };
 
     private static byte[] ReadVerified(string path,string hash)
     {
@@ -59,33 +70,53 @@ public sealed class SaxonSchematron : IVerifiedSchematron
     {
         ArgumentNullException.ThrowIfNull(xml);
         var path = Path.GetFullPath(trustedStylesheet);
-        if (!File.Exists(path)) throw new FileNotFoundException("Rule stylesheet missing", path);
+        var sheet = new Uri(path);
         lock (gate)
         {
-            // Avoid reusing Saxon's document cache across packages or requests.
-            processor=new Processor();
-            ConfigureProcessor();
-            // Snapshot the allowlist so a caller cannot change it during evaluation.
-            activeAssets=verifiedAssets is null ? new Dictionary<string,string>() : verifiedAssets.ToDictionary(p=>p.Key,p=>p.Value,StringComparer.Ordinal);
-            try {
+            var assets = verifiedAssets?.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
+            if (assets is not null && !assets.ContainsKey(sheet.AbsoluteUri))
+                throw new InvalidDataException("Principal stylesheet is not verified");
+            Prepared prepared;
+            if (snapshots is not null)
+            {
+                if (assets is null || assets.Count is 0 or > 1024) throw new InvalidDataException("Verified batch requires a bounded asset manifest.");
+                var key = System.Text.Json.JsonSerializer.Serialize(new { Sheet = sheet.AbsoluteUri, Assets = assets.OrderBy(p => p.Key, StringComparer.Ordinal) });
+                if (!snapshots.TryGetValue(key, out var cached))
+                {
+                    var bytes = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+                    long total = 0;
+                    foreach (var asset in assets)
+                    {
+                        var uri = new Uri(asset.Key, UriKind.Absolute);
+                        if (!uri.IsFile || uri.Query.Length != 0 || uri.Fragment.Length != 0) throw new InvalidDataException("Local batch assets required.");
+                        var file = ReadVerified(uri.LocalPath, asset.Value);
+                        total += file.Length;
+                        if (total > 96_000_000) throw new InvalidDataException("Batch stylesheet assets exceed byte limit.");
+                        bytes.Add(asset.Key, file);
+                    }
+                    var engine = ConfigureProcessor(uri => bytes.TryGetValue(uri.AbsoluteUri, out var file) ? file :
+                        throw new InvalidDataException("Resource is not a declared stylesheet dependency"));
+                    using var stream = new MemoryStream(bytes[sheet.AbsoluteUri], false);
+                    using var reader = XmlReader.Create(stream, ReaderSettings(), sheet.AbsoluteUri);
+                    cached = new Prepared(engine, engine.NewXsltCompiler().Compile(reader));
+                    if (snapshots.Count >= 3) snapshots.Clear();
+                    snapshots.Add(key, cached);
+                }
+                prepared = cached;
+            }
+            else
+            {
+                var engine = ConfigureProcessor(uri => assets is not null && assets.TryGetValue(uri.AbsoluteUri, out var hash)
+                    ? ReadVerified(uri.LocalPath, hash) : throw new InvalidDataException("Resource is not a declared stylesheet dependency"));
+                using Stream stream = assets is null ? File.OpenRead(path) : new MemoryStream(ReadVerified(path, assets[sheet.AbsoluteUri]), false);
+                using var sheetReader = XmlReader.Create(stream, ReaderSettings(), sheet.AbsoluteUri);
+                prepared = new Prepared(engine, engine.NewXsltCompiler().Compile(sheetReader));
+            }
+            var processor = prepared.Processor;
             using var source = new MemoryStream(xml, writable: false);
-            using var reader = XmlReader.Create(source, new XmlReaderSettings
-            {
-                DtdProcessing = DtdProcessing.Prohibit,
-                XmlResolver = null,
-                MaxCharactersInDocument = 20_000_000
-            });
-            var input = processor.NewDocumentBuilder().Build(reader);
-            var sheetUri=new Uri(path);
-            if(verifiedAssets is not null && !activeAssets.ContainsKey(sheetUri.AbsoluteUri)) throw new InvalidDataException("Principal stylesheet is not verified");
-            using Stream sheetStream = verifiedAssets is null ? File.OpenRead(path) : new MemoryStream(ReadVerified(path,activeAssets[sheetUri.AbsoluteUri]),false);
-            using var sheetReader = XmlReader.Create(sheetStream, new XmlReaderSettings
-            {
-                DtdProcessing = DtdProcessing.Prohibit,
-                XmlResolver = null,
-                MaxCharactersInDocument = 20_000_000
-            }, new Uri(path).AbsoluteUri);
-            var transformer = processor.NewXsltCompiler().Compile(sheetReader).Load30();
+            using var inputReader = XmlReader.Create(source, ReaderSettings());
+            var input = processor.NewDocumentBuilder().Build(inputReader);
+            var transformer = prepared.Stylesheet.Load30();
             transformer.ResultDocumentHandler = (_,_) => throw new InvalidDataException("Secondary stylesheet output is prohibited");
             // ApplyTemplates does not set the global context used by stylesheet variables.
             transformer.GlobalContextItem = input;
@@ -101,7 +132,6 @@ public sealed class SaxonSchematron : IVerifiedSchematron
                 MaxCharactersInDocument = 20_000_000
             });
             return XDocument.Load(reportReader);
-            } finally { activeAssets=new Dictionary<string,string>(); }
         }
     }
 }

@@ -6574,15 +6574,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/025c1224bd39269b07d53ea3d35b0933add09d30004b91331a9fbfda2ecab6ff.xml",
+          "declared_sha256": "025c1224bd39269b07d53ea3d35b0933add09d30004b91331a9fbfda2ecab6ff",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/2cf968c9ed6047033f38a639e8e94113c1db6eadfc0dae6b9d9d8c98d1a8d3d7.xml",
+          "declared_sha256": "2cf968c9ed6047033f38a639e8e94113c1db6eadfc0dae6b9d9d8c98d1a8d3d7",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -6600,15 +6621,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/025c1224bd39269b07d53ea3d35b0933add09d30004b91331a9fbfda2ecab6ff.xml",
+          "declared_sha256": "025c1224bd39269b07d53ea3d35b0933add09d30004b91331a9fbfda2ecab6ff",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/ea56b822a01715e82393b598c64208bcd518f8314e252cf4173b5de5ac2d5dc8.xml",
+          "declared_sha256": "ea56b822a01715e82393b598c64208bcd518f8314e252cf4173b5de5ac2d5dc8",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -6938,15 +6980,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/bc396a04777a448d2e19fcab799c9c337ddfc4ee554c9f56230ede5aa64045f6.xml",
+          "declared_sha256": "bc396a04777a448d2e19fcab799c9c337ddfc4ee554c9f56230ede5aa64045f6",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/15017d20ef0c4c33c99360be1604ac457e180f91d97a431488c0846a6f748c54.xml",
+          "declared_sha256": "15017d20ef0c4c33c99360be1604ac457e180f91d97a431488c0846a6f748c54",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -6964,15 +7027,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/2c85f4a09474d564cb599ced2de86900b6ce3acc0c63239a627281a0ae404079.xml",
+          "declared_sha256": "2c85f4a09474d564cb599ced2de86900b6ce3acc0c63239a627281a0ae404079",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/784f2b7abbf0bb314122ae91f779cba9cd5423f3e4c4213296927b5e01d3be52.xml",
+          "declared_sha256": "784f2b7abbf0bb314122ae91f779cba9cd5423f3e4c4213296927b5e01d3be52",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -7016,15 +7100,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/58a9b5547446503e36d8b8f93bb215b60050935b0a64f570ac9def9e544467cf.xml",
+          "declared_sha256": "58a9b5547446503e36d8b8f93bb215b60050935b0a64f570ac9def9e544467cf",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/966518487b130b72588a2be504fbb4278e04b14b408edafc58952fa58ab3fd4c.xml",
+          "declared_sha256": "966518487b130b72588a2be504fbb4278e04b14b408edafc58952fa58ab3fd4c",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -7094,15 +7199,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/d037fe68d4ece4f8a69b935bdd59bd61f583a088a3bc179fc88d38ef7e4076f3.xml",
+          "declared_sha256": "d037fe68d4ece4f8a69b935bdd59bd61f583a088a3bc179fc88d38ef7e4076f3",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/301bc4df1c00b63a043bfdc8f2a8351e1f5040031a9137f93a92b6d1a03083a3.xml",
+          "declared_sha256": "301bc4df1c00b63a043bfdc8f2a8351e1f5040031a9137f93a92b6d1a03083a3",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -7250,15 +7376,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/025c1224bd39269b07d53ea3d35b0933add09d30004b91331a9fbfda2ecab6ff.xml",
+          "declared_sha256": "025c1224bd39269b07d53ea3d35b0933add09d30004b91331a9fbfda2ecab6ff",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/430cdbf2d6d7cd9705377a1b1c56166ec03989a728ed6bc991d7daa13453f29e.xml",
+          "declared_sha256": "430cdbf2d6d7cd9705377a1b1c56166ec03989a728ed6bc991d7daa13453f29e",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -7276,15 +7423,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/025c1224bd39269b07d53ea3d35b0933add09d30004b91331a9fbfda2ecab6ff.xml",
+          "declared_sha256": "025c1224bd39269b07d53ea3d35b0933add09d30004b91331a9fbfda2ecab6ff",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/ac46652abf770f2ff158629952da140db37923a1b0035d946df00d1ebb912797.xml",
+          "declared_sha256": "ac46652abf770f2ff158629952da140db37923a1b0035d946df00d1ebb912797",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -7900,15 +8068,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000275-success.xml",
+          "declared_sha256": "3b68b6778f2dbd138e41fcc266f7f2bfcc4fffc0b7d82330d0ea40b9683a31f1",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000275-error.xml",
+          "declared_sha256": "e4549f5a773c6b0c6fc81efe0d418f33f9678c37d653f841ab2dccf138945fe4",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -8056,15 +8245,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/025c1224bd39269b07d53ea3d35b0933add09d30004b91331a9fbfda2ecab6ff.xml",
+          "declared_sha256": "025c1224bd39269b07d53ea3d35b0933add09d30004b91331a9fbfda2ecab6ff",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/1d7aa1e73b577fe17dd89568abec39879b9d8779a65c62d8eaba0e634f44889b.xml",
+          "declared_sha256": "1d7aa1e73b577fe17dd89568abec39879b9d8779a65c62d8eaba0e634f44889b",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -8186,15 +8396,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/025c1224bd39269b07d53ea3d35b0933add09d30004b91331a9fbfda2ecab6ff.xml",
+          "declared_sha256": "025c1224bd39269b07d53ea3d35b0933add09d30004b91331a9fbfda2ecab6ff",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/998ac5b46df41fc75e4f91910aba7e5f3a061675d898309b1745342de3459eb2.xml",
+          "declared_sha256": "998ac5b46df41fc75e4f91910aba7e5f3a061675d898309b1745342de3459eb2",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -8368,15 +8599,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/e7841496a210f930bf80d8dce95c8201f7f4a92a03cd313c7e7c9243feb680fd.xml",
+          "declared_sha256": "e7841496a210f930bf80d8dce95c8201f7f4a92a03cd313c7e7c9243feb680fd",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/301bc4df1c00b63a043bfdc8f2a8351e1f5040031a9137f93a92b6d1a03083a3.xml",
+          "declared_sha256": "301bc4df1c00b63a043bfdc8f2a8351e1f5040031a9137f93a92b6d1a03083a3",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -8394,15 +8646,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/d77a9a8730a0c176421c72439e3431ee4733700ce64769473bacbf67fcacac55.xml",
+          "declared_sha256": "d77a9a8730a0c176421c72439e3431ee4733700ce64769473bacbf67fcacac55",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/301bc4df1c00b63a043bfdc8f2a8351e1f5040031a9137f93a92b6d1a03083a3.xml",
+          "declared_sha256": "301bc4df1c00b63a043bfdc8f2a8351e1f5040031a9137f93a92b6d1a03083a3",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -8706,15 +8979,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/02fb6ac14444770b1df9c6e290b544036ea404ca6fd0559371add0f71cbab5c9.xml",
+          "declared_sha256": "02fb6ac14444770b1df9c6e290b544036ea404ca6fd0559371add0f71cbab5c9",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/2a3a98454b92b9270803c2136a2241d76ca91b59aac5e7510b5cc8f310bbdf54.xml",
+          "declared_sha256": "2a3a98454b92b9270803c2136a2241d76ca91b59aac5e7510b5cc8f310bbdf54",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -8732,15 +9026,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/8cacaf2d52f9af7207d99f2e900fb89818434c5258347840f71061784a58d746.xml",
+          "declared_sha256": "8cacaf2d52f9af7207d99f2e900fb89818434c5258347840f71061784a58d746",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/dd4b6e1016c8f763e568ee7c0b30b6a1c2fa8e6cc40d22a9457bd60301ad7403.xml",
+          "declared_sha256": "dd4b6e1016c8f763e568ee7c0b30b6a1c2fa8e6cc40d22a9457bd60301ad7403",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -8940,15 +9255,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/6f4a131904b75c1238f2f2a46a848dd4fb4bb05543c4bc4e4c672dd19ef23a93.xml",
+          "declared_sha256": "6f4a131904b75c1238f2f2a46a848dd4fb4bb05543c4bc4e4c672dd19ef23a93",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/ccccdad095ca23fc26fe1b2c8cbbf6963d2ceda8e428e0fbf9ef63d4a12d1728.xml",
+          "declared_sha256": "ccccdad095ca23fc26fe1b2c8cbbf6963d2ceda8e428e0fbf9ef63d4a12d1728",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -8966,15 +9302,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/b52f6d7b8fabcdafde694628c5653b75e9dc771bd3b2ec8fe3f56071c28b0be8.xml",
+          "declared_sha256": "b52f6d7b8fabcdafde694628c5653b75e9dc771bd3b2ec8fe3f56071c28b0be8",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/9b834017bd9619476a6389a793381ede3f3cf685b3fd969bdfe25d481f36f387.xml",
+          "declared_sha256": "9b834017bd9619476a6389a793381ede3f3cf685b3fd969bdfe25d481f36f387",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -8992,15 +9349,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/396f57ced6f0a08c39e4dd893620c930888e63db092ec421e49b1daac4c4de7f.xml",
+          "declared_sha256": "396f57ced6f0a08c39e4dd893620c930888e63db092ec421e49b1daac4c4de7f",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/cii-cardinality-rule-corpus/xml/0a0ea9b4fc3b49ead03dd075203a6b74f641de744bf92ef28a6233af0a470e52.xml",
+          "declared_sha256": "0a0ea9b4fc3b49ead03dd075203a6b74f641de744bf92ef28a6233af0a470e52",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.",
+          "source_sha256": "b2a84cee0e497733bf595c435db18ba720a9f2e16f6741a972667a2f277f6bed"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -9278,15 +9656,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000490-success.xml",
+          "declared_sha256": "5789975aef9c675b33831c3ba1adfa5266de10d8acb8f8d554a50731343b2442",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000490-error.xml",
+          "declared_sha256": "ea3a53690ea550aa7625d97b6d33863826a8421e1cf628b984c3106265153b60",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -9330,15 +9729,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000492-success.xml",
+          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000492-error.xml",
+          "declared_sha256": "2c69fcf2383dc8b98808bbb33b1100c4cdc4edb43fc8210ec5a439ee665acae9",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -9382,15 +9802,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000494-success.xml",
+          "declared_sha256": "074202a93086c64085db585042b4a96201f8d1b0c355ba119df06f82c0fb3d96",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000494-error.xml",
+          "declared_sha256": "e9693cea0f4a6221a54bd7eb7164c1a9172fc0a77f0cedadaf345a37d1c04cf9",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -9408,15 +9849,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000495-success.xml",
+          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000495-error.xml",
+          "declared_sha256": "b4c10e8e437fc8c4098cca891c6abac16b12109ecb6ce2fedaf288a0b8c7bc5f",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -9434,15 +9896,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000496-success.xml",
+          "declared_sha256": "3ad36c99c0cce8efe991bb6bbedcce7a7d306deb4804faea8b5745d0faf02fab",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000496-error.xml",
+          "declared_sha256": "7aa11cc83c71701ce38e236974e791ffbb04a9ee4ab96a69d953543228a8aad8",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -9460,15 +9943,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000497-success.xml",
+          "declared_sha256": "dc8adbf79dcd509046db034d96361a49c1f04c9ea95a093a20bc9a3acf04d46f",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000497-error.xml",
+          "declared_sha256": "a9f2e321d4cf31a8b2843ab05fcf231881edd6acaf118267b3b9d35e96d8b3ee",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -9486,15 +9990,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000498-success.xml",
+          "declared_sha256": "2da1862ca37ad3561af9aeb4bf7c6c367b0e920d39e24c4a2e17621dd1074aa2",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000498-error.xml",
+          "declared_sha256": "da2f141aa3ac544620a9cbb1ee04af26eb5748ac3813db8970cbd768e223a7cf",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -9512,15 +10037,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000499-success.xml",
+          "declared_sha256": "b168beb4937c5c8ab6f32dad8d38b99f65cfa43bbb83dfed93256607c6741509",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000499-error.xml",
+          "declared_sha256": "f4ad720d1da55d81983cab5e690792506cdb7f0a72fcb4e3d977b4c39336d7d0",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -9538,15 +10084,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000500-success.xml",
+          "declared_sha256": "3152e6c684c09762991342793932a646ea6fb93a13f813f02b9c81689ddd7d39",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000500-error.xml",
+          "declared_sha256": "14d5c5b8f123e71b584a900e998d6ec5369ce2759a52edd3cf3876d9cc64ca55",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -9564,15 +10131,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000501-success.xml",
+          "declared_sha256": "66e7788e0f3cfe8039cc88b475e2e6d2c44e086d6b9374a7447b35f56ffebd3c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000501-error.xml",
+          "declared_sha256": "7353e78427925b6000a98911515847d8a5fd9be7ff5406679d997e3dd53f0dbf",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -9590,15 +10178,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000502-success.xml",
+          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000502-error.xml",
+          "declared_sha256": "c03e08419dce795486115755ef2490e024e16ec3e58adb8906f18c5421d1d283",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -9616,15 +10225,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000503-success.xml",
+          "declared_sha256": "e2549cbbaf01acdf46dd74c6a7597c126c09b0530605a09ffcee7ad3f4b9766d",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000503-error.xml",
+          "declared_sha256": "e1e334144be6bfbad33936f92cea455454558a6a32655c2446f6946ac214fb39",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -9642,15 +10272,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000504-success.xml",
+          "declared_sha256": "6a8d84b123d784766e4dc34aec98c000d297cf35256aaa901dfc1fe8f959a8e8",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000504-error.xml",
+          "declared_sha256": "68f9b8e5de0acea29858f8d0a556fc9a029dae7a8edba1567b73d8573559b560",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -9694,15 +10345,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000506-success.xml",
+          "declared_sha256": "c96081cfc736530239e5d960c9514d84657aaee5a78f52168d802aca65b3c5d1",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000506-error.xml",
+          "declared_sha256": "76bbfef734f88e3ea0bb8cc80f460481cf6c60ee953cfa14cd8f94ef56a1fcd1",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -9720,15 +10392,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000507-success.xml",
+          "declared_sha256": "a9e2711bff9a6e7dd01201d57ce077d46c9fb52f4a2f58023c263a0870ce13d4",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000507-error.xml",
+          "declared_sha256": "a439ef3e29f3466bb6e310563a04fd6629f7d10c8b9fe66805ce30d852a12d96",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -9746,15 +10439,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000508-success.xml",
+          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000508-error.xml",
+          "declared_sha256": "0e84c7d7e33f61f6b235782763b1376427ca4ab173014a12b3ce0d35219508e4",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -9772,15 +10486,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000509-success.xml",
+          "declared_sha256": "9c4fef266ebc3ff125e86f20592d4daa552f1617e81b0e5c683fc72087504e5b",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000509-error.xml",
+          "declared_sha256": "8fd8022dba189fd20cacdcdf1b9b1115f655df0cf9379c1831602078d9737c8e",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -9798,15 +10533,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000510-success.xml",
+          "declared_sha256": "2f03e0fc5dd2013644a6aa7e42bb53c24621943314f6e45d1d9d2e2fa7830509",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000510-error.xml",
+          "declared_sha256": "d66a61a2c90c613ab3406264494137112cff0a4c1257437ead497eff30b546dc",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -9824,15 +10580,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000511-success.xml",
+          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000511-error.xml",
+          "declared_sha256": "fbbff2b412216ca98a8b42b6afeb18a839c0fafbdae659eb2d2291ff837a39ec",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -9902,15 +10679,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000514-success.xml",
+          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000514-error.xml",
+          "declared_sha256": "79e99f09f4dbff83941e9ff9fb637701da1869f17538ed8c2794a51e5e6efdb9",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -9928,15 +10726,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000515-success.xml",
+          "declared_sha256": "a970230fa274fad40fb0e042e9e9dfbb53bb529cdc0b57f9081cac3f687098f7",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000515-error.xml",
+          "declared_sha256": "695d7b94d5036cbe7d4f83738e8583ead2c8d1f2dec110b443a560beec9d2509",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -9954,15 +10773,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000516-success.xml",
+          "declared_sha256": "17765c58f9e114528b25724ca25e2abc069772286f6166ffe483acd6e6529933",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000516-error.xml",
+          "declared_sha256": "76acfe807b0244d6214a553e177383b587924b34088819d067b2406b847e5867",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -9980,15 +10820,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000517-success.xml",
+          "declared_sha256": "7d8a92443c3d3961212f6e5b4d5d35f0a386f57e38da21a6b48dfc46f14e4a93",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000517-error.xml",
+          "declared_sha256": "1409a48c518ce9d9b3cf2bcae8c2c5f5088e4b699476439502553e3a4918515c",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -10240,15 +11101,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000527-success.xml",
+          "declared_sha256": "5f4789581d96019eb238ba0255bff4c298229974f6ae4601e05deb118c0b5662",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000527-error.xml",
+          "declared_sha256": "675e794cb36a65d2ee993bb91edd4e6e9e7aced7a88b850ecb26ced6513be51f",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -10266,15 +11148,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000528-success.xml",
+          "declared_sha256": "e9d094d0d2df1340a267a60a51f1524ecf74817f3eea7c471870218815b57550",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000528-error.xml",
+          "declared_sha256": "76d0b749b316c5be92972b4f1247101ebc7420fc379211fcda2f6b3306483b42",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -10396,15 +11299,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000533-success.xml",
+          "declared_sha256": "22980b2afac71c255c0f8256edb823385ded9c5a378cbcd1b7e3ab657ca8fb22",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000533-error.xml",
+          "declared_sha256": "d3c136e67428040388bd8e6d16666058d371a95c095421c7d9be59abd3dfb853",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -10422,15 +11346,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000534-success.xml",
+          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000534-error.xml",
+          "declared_sha256": "7f70628c27db9f04098d2492ff04427e4855de8b93c6fd447f8d48797dc32a63",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -10500,15 +11445,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000537-success.xml",
+          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000537-error.xml",
+          "declared_sha256": "9ec10e4de22ce00372b40cfc4b0d630571edeb95235e092eaabf2e2db33d8288",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -10526,15 +11492,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000538-success.xml",
+          "declared_sha256": "24b480488ad720a5664d3bfb0677d4b9054a6d57b1777535316693faaed39b6b",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000538-error.xml",
+          "declared_sha256": "94c185a4981a05aa686821de6d2f71cbc04a59cbe39ff25370edc1a8b0dafc20",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {
@@ -10890,15 +11877,36 @@
         "status": "not_established",
         "reason": "Source context and predicates have not been proven reachable with an XSD-valid document."
       },
-      "local_full_positive": [],
-      "local_full_negative": [],
+      "local_full_positive": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000552-success.xml",
+          "declared_sha256": "fa8cf8e3c032754fb5c59852cadf4dfc4918e4736c2753173359773bb504581c",
+          "file_present": true,
+          "expected_valid": true,
+          "expected_severity": null,
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
+      "local_full_negative": [
+        {
+          "path": "tests/Conformance/generated/zugferd-basic/codelist-static/FX-SCH-A-000552-error.xml",
+          "declared_sha256": "b67b4376173c1c4e95908c2fda4887816dabe7b2210fc7fb14b4f7e184da7079",
+          "file_present": true,
+          "expected_valid": false,
+          "expected_severity": "error",
+          "verified": false,
+          "qualification": "Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.",
+          "source_sha256": "65f08bf924a7beb97f90149276100799bbe3c5c7e09052c41597ca6659b6cad5"
+        }
+      ],
       "unverified_other_local_targets": [],
       "upstream_rule_fragments": [],
-      "local_pair_status": "positive_and_negative_missing",
+      "local_pair_status": "both_declared_unverified",
       "needed_work": [
-        "Create a full static positive XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Create a full static negative XML explicitly targeting this ID, or document why it cannot be reached.",
-        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs."
+        "Resolve the context and profile applicability; record schema interactions and overlapping rule IDs.",
+        "Confirm each declared fixture target and expected severity during the separately tracked native replay."
       ]
     },
     {

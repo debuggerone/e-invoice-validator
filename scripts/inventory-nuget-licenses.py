@@ -78,6 +78,7 @@ if args.notices:
         if any(f.name.lower().startswith("dotnet.bundle.") for f in directory.rglob("*")):
             raise SystemExit("Published directory contains an excluded build tool")
     args.notices.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(root / "resources/zugferd/2.5.2/NOTICE.md", args.notices / "zugferd-2.5.2.md")
     for name in ("LICENSE", "NOTICE"):
         shutil.copyfile(root / name, args.notices / name)
 result = json.dumps({"packages": dict(sorted(packages.items()))}, indent=2)

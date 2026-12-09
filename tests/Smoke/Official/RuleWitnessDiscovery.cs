@@ -17,7 +17,7 @@ internal static class RuleWitnessDiscovery
  internal static void Run(string packageRoot,string version,string seedDirectory,string outputDirectory)
  {
   var registry=PortableRulePackage.Load(packageRoot);
-  var validator=new Validator(new SaxonSchematron());
+  var validator=new Validator(SaxonSchematron.ForVerifiedBatch());
   using var packageManifest=JsonDocument.Parse(File.ReadAllText(Path.Combine(packageRoot,"manifest.json")));
   var package=packageManifest.RootElement;
   var output=Path.GetFullPath(outputDirectory);

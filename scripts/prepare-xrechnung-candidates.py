@@ -27,9 +27,9 @@ def write_case(directory, name, tree, expected):
                 xmlSha256=hashlib.sha256(path.read_bytes()).hexdigest())
 
 
-def write_manifest(directory, syntax, cases):
+def write_manifest(directory, syntax, cases, provenance):
     data = dict(standard='XRechnung', version='3.0.2', syntax=syntax,
-                status='unverified', provenance='Synthetic adaptations of committed EN 16931 candidates; not official fixtures',
+                status='unverified', provenance=provenance,
                 note='Expectations are hypotheses. Native XSD, rule ID, severity and reference replay remain outstanding.', cases=cases)
     (directory / 'manifest.json').write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8')
 
@@ -46,7 +46,7 @@ def ubl(suffix, syntax):
         root.find(CBC + 'CustomizationID').text = XR
         root.find(CBC + 'ProfileID').text = PROCESS
         cases.append(write_case(directory, case['path'], tree, case['expectedValid']))
-    write_manifest(directory, syntax, cases)
+    write_manifest(directory, syntax, cases, 'Adapted from committed EN 16931 UBL candidates derived from ConnectingEurope validation-1.3.17 BIS3_Invoice_positive.XML (Git blob e30c9071bef01f9a1bc08d994501280c43fb68b8); EUPL-1.2. Not official XRechnung fixtures.')
 
 
 def cii():
@@ -86,7 +86,7 @@ def cii():
         elif name == 'invalid-unit.xml':
             root.find('.//' + RAM + 'BilledQuantity').set('unitCode','ZZZZ')
         cases.append(write_case(directory, name, tree, name == 'baseline.xml'))
-    write_manifest(directory, 'CII', cases)
+    write_manifest(directory, 'CII', cases, 'Synthetic adaptations of the project-authored EN 16931 CII candidate; not official XRechnung fixtures.')
 
 
 if __name__ == '__main__':

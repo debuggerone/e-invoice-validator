@@ -13,7 +13,7 @@ internal static class XrechnungCandidates
   const string profile = "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0";
   const string process = "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0";
   var registry = PortableRulePackage.Load(packageRoot);
-  var validator = new Validator(new SaxonSchematron());
+  var validator = new Validator(SaxonSchematron.ForVerifiedBatch());
   var output = new List<object>();
   int mismatches = 0;
   foreach (var (folder, syntax) in new[] {
@@ -48,7 +48,7 @@ internal static class XrechnungCandidates
     Console.WriteLine($"{(matched ? "PASS" : "FAIL")} {folder}/{file}: valid={result.IsValid} complete={result.Complete}");
     foreach (var issue in result.Issues) Console.WriteLine($"  {issue.Stage}: {issue.Severity}: {issue.Rule} {issue.Message}");
    }
-   foreach(var corpus in new[]{"rule-direct","rule-complex"})
+   foreach(var corpus in folder.EndsWith("-cii",StringComparison.Ordinal) ? new[]{"rule-direct","rule-complex","codelist-static"} : new[]{"rule-direct","rule-complex"})
    {
    var directRoot=Path.Combine(root,corpus);
    using var direct=JsonDocument.Parse(File.ReadAllText(Path.Combine(directRoot,"manifest.json")));

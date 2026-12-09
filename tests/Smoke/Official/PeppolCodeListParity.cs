@@ -10,7 +10,7 @@ internal static class PeppolCodeListParity
  internal static void Run(string packageRoot,string listsRoot)
  {
   var registry=PortableRulePackage.Load(packageRoot);
-  var validator=new Validator(new SaxonSchematron());
+  var validator=new Validator(SaxonSchematron.ForVerifiedBatch());
   var lockPath=Path.Combine("resources","validation-rules","resources","validation-rules","peppol","3.0.22","codelists.lock.json");
   using var codeLock=JsonDocument.Parse(File.ReadAllText(lockPath));
   XNamespace cl="urn:fdc:difi.no:2017:vefa:structure:CodeList-1";

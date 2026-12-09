@@ -86,14 +86,21 @@ def make_required(node,stack=()):
   for _ in range(member['min']):
    child=insert_ordered(node,member['tag']);make_required(child,stack+(node.tag,))
 
-def put_path(root,steps):
+def put_path(root,steps,attribute=None):
  parent=root
  for index,tag in enumerate(steps):
   existing=parent.findall(tag)
-  if index==len(steps)-1 and existing:raise ValueError('prohibited target already occurs in positive seed')
-  if existing:parent=existing[0];continue
+  if index==len(steps)-1 and existing and not attribute:raise ValueError('prohibited target already occurs in positive seed')
+  if existing:
+   parent=existing[0]
+   if index==len(steps)-1 and attribute:
+    if attribute in parent.attrib:raise ValueError('prohibited attribute already occurs in positive seed')
+    parent.set(attribute,'SYNTHETIC')
+   continue
   child=insert_ordered(parent,tag)
-  if index==len(steps)-1:make_required(child)
+  if index==len(steps)-1:
+   make_required(child)
+   if attribute:child.set(attribute,'SYNTHETIC')
   else:
    # Delay mandatory completion until the desired child exists; otherwise a
    # required path element could be duplicated and violate maxOccurs.
@@ -111,12 +118,16 @@ def put_path(root,steps):
    if not child.tag.startswith('{'+NS['cbc']+'}') and child.tag in elements:complete(child,stack+(node.tag,))
  complete(root)
 
-Q=r'(?:cac|cbc|ext):[A-Za-z_][\w.-]*';simple=re.compile(r'^not\(('+Q+r'(?:/'+Q+r')*)\)$');line=re.compile(r'^not\(\(cac:InvoiceLine\|cac:CreditNoteLine\)/('+Q+r'(?:/'+Q+r')*)\)$')
+Q=r'(?:cac|cbc|ext):[A-Za-z_][\w.-]*';simple=re.compile(r'^not\(('+Q+r'(?:/'+Q+r')*)\)$');line=re.compile(r'^not\(\(cac:InvoiceLine\|cac:CreditNoteLine\)/('+Q+r'(?:/'+Q+r')*)\)$');attribute_rule=re.compile(r'^not\(((?://)?'+Q+r'(?:/'+Q+r')*)/@([A-Za-z_][\w.-]*)\)$')
 def path_for(expr,kind):
  expr=expr.strip();m=simple.fullmatch(expr)
- if m:return m.group(1).split('/')
+ if m:return (m.group(1).split('/'),None,False)
  m=line.fullmatch(expr)
- if m:return [('cac:InvoiceLine' if kind=='invoice' else 'cac:CreditNoteLine')]+m.group(1).split('/')
+ if m:return ([('cac:InvoiceLine' if kind=='invoice' else 'cac:CreditNoteLine')]+m.group(1).split('/'),None,False)
+ m=attribute_rule.fullmatch(expr)
+ if m:return (m.group(1).lstrip('/').split('/'),m.group(2),m.group(1).startswith('//'))
+ if expr=="not(cbc:UBLVersionID) or cbc:UBLVersionID = '2.1'":return (['cbc:UBLVersionID'],None,False)
+ if expr=='not(cac:PaymentMeans/cbc:PaymentDueDate) or ../cn:CreditNote' and kind=='invoice':return (['cac:PaymentMeans','cbc:PaymentDueDate'],None,False)
  return None
 
 def source_rules(data):
@@ -151,12 +162,20 @@ for scenario in scenarios:
  base.find('{'+NS['cbc']+'}ProfileID').text='urn:cen.eu:en16931:2017' if family=='en16931' else 'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0'
  positive=ET.tostring(base,encoding='utf-8',xml_declaration=True);positive_hash=sha(positive);(xml_dir/(positive_hash+'.xml')).write_bytes(positive);entries=[]
  for rule in source_rules(source_data):
-  steps=path_for(rule['test'],kind);row={'id':rule['id'],'source_path':source_path,'source_sha256':sha(source_data),'context_sha256':sha(rule['context'].encode()),'predicate_sha256':sha(rule['test'].encode())}
-  if steps is None:row.update(status='not_materialized',reason='predicate is not a supported simple absence or invoice/credit-note line absence');entries.append(row);continue
+  path_spec=path_for(rule['test'],kind);row={'id':rule['id'],'source_path':source_path,'source_sha256':sha(source_data),'context_sha256':sha(rule['context'].encode()),'predicate_sha256':sha(rule['test'].encode())}
+  if path_spec is None:row.update(status='not_materialized',reason='predicate is not a supported element/attribute absence or a supported special case');entries.append(row);continue
   normalized=' '.join(rule['context'].split())
   if normalized!='/ubl:Invoice | /cn:CreditNote':row.update(status='not_materialized',reason='rule context is not the common invoice/credit-note root');entries.append(row);continue
   try:
-   tags=[expand(step) for step in steps];doc=copy.deepcopy(base);put_path(doc,tags);negative=ET.tostring(doc,encoding='utf-8',xml_declaration=True)
+   steps,attribute,descendant=path_spec;tags=[expand(step) for step in steps];doc=copy.deepcopy(base)
+   if descendant:
+    matches=doc.findall('.//'+('/'.join(tags)))
+    if len(matches)!=1:raise ValueError('descendant attribute target missing or ambiguous in seed')
+    if attribute in matches[0].attrib:raise ValueError('prohibited attribute already occurs in positive seed')
+    matches[0].set(attribute,'SYNTHETIC')
+   else:put_path(doc,tags,attribute)
+   if rule['id']=='UBL-CR-002':doc.find(tags[-1]).text='2.0'
+   negative=ET.tostring(doc,encoding='utf-8',xml_declaration=True)
   except (ValueError,TypeError,KeyError) as error:row.update(status='not_materialized',reason=str(error));entries.append(row);continue
   digest=sha(negative);(xml_dir/(digest+'.xml')).write_bytes(negative)
   severity=scenario.get('overrides',{}).get(rule['id'],'warning' if rule['severity']=='warning' else 'error').replace('fatal','error')

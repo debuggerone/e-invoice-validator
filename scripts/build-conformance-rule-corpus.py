@@ -4,13 +4,18 @@
 This runs in CI after discovery. A candidate is not proof of rule reachability,
 positive context firing, schema validity or independent reference parity.
 """
-import argparse,hashlib,json
+import argparse,hashlib,json,collections
 from pathlib import Path
 from xml.etree import ElementTree as ET
 sha=lambda x:hashlib.sha256(x).hexdigest()
 p=argparse.ArgumentParser();p.add_argument('--seeds',type=Path,required=True);p.add_argument('--native',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--require-complete',action='store_true');a=p.parse_args()
 if a.output.exists():raise FileExistsError(a.output)
 selection=json.loads((a.seeds/'selection.json').read_text());a.output.mkdir(parents=True);assets=a.output/'xml';assets.mkdir();profiles=[];all_missing=0
+shared_groups=collections.defaultdict(list)
+for name in ('ubl-cr-static-candidates.json','cii-structural-static-candidates.json','cii-cardinality-static-candidates.json'):
+ shared_path=Path('docs/validation/inventories')/name
+ if shared_path.exists():
+  for group in json.loads(shared_path.read_text())['profiles']:shared_groups[group['profile']].append(group)
 
 def include(path,expected):
  path=Path(path)
@@ -40,21 +45,34 @@ for profile in selection['profiles']:
   runtime_path=Path('docs/validation/inventories')/(profile['inventory_profile']+'-source-runtime-1.3.17.json')
   runtime_rules={r['id']:r for r in json.loads(runtime_path.read_text())['rule_ids']}
  extra_xrechnung=profile['inventory_profile'].startswith('xrechnung-') and ('#conformant#' in identity or '#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_' in identity)
+ shared=shared_groups.get(folder,[]);shared_rules=collections.defaultdict(list)
+ for group in shared:
+  if group['document_identifier']!=identity:raise ValueError('Shared candidate profile identity mismatch: '+folder)
+  for item in group['rules']:
+   if item['status']=='pair_materialized_unverified':shared_rules[item['id']].append(item)
  rows=[]
  for rule in gap['rules']:
   id=rule['id'];positive=[];negative=[]
   # Standard-profile static documents must never be attributed to extension/CVD.
   if not extra_xrechnung:
-   for field,items in (('positive',rule.get('local_full_positive',[])),('negative',rule.get('local_full_negative',[])):
+   for field,items in (('positive',rule.get('local_full_positive',[])),('negative',rule.get('local_full_negative',[]))):
     for item in items:
      candidate=eligible_static(item,expected_root)
      if candidate is not None:(positive if field=='positive' else negative).append(candidate)
+  # Scenario-specific UBL candidates are bound by the exact document identity,
+  # including XRechnung extension/CVD; no standard-profile seed is reused.
+  for shared_pair in shared_rules.get(id,[]):
+   for field,items in (('positive',positive),('negative',negative)):
+    ref=shared_pair[field]
+    candidate=eligible_static({'path':ref['path'],'declared_sha256':ref['sha256'],'expected_severity':ref.get('severity'),'source_sha256':shared_pair['source_sha256']},expected_root)
+    if candidate is not None:items.append(candidate)
   for pair in native_rules.get(id,{}).get('witnesses',[]):
    posname=pair['positive'];negname=pair['negative']
    if Path(posname).name!=posname or Path(negname).name!=negname:raise ValueError('Unsafe native pair path')
    pos=include(native_dir/posname,pair['positive_sha256']);neg=include(native_dir/negname,pair['negative_sha256'])
    if pos['syntax_root']!=expected_root or neg['syntax_root']!=expected_root:raise ValueError('Native pair has wrong syntax')
    pos.update({'kind':'native-candidate','source_sha256':pair['source_sha256'],'severity':None,'verified':False});neg.update({'kind':'native-candidate','source_sha256':pair['source_sha256'],'severity':pair['severity'],'verified':False});positive.append(pos);negative.append(neg)
+  positive=list({(x['sha256'],x.get('severity')):x for x in positive}.values());negative=list({(x['sha256'],x.get('severity')):x for x in negative}.values())
   reachability=rule.get('reachability',{});scope=rule.get('applicability',{})
   if scope.get('status')=='root_context_excludes_profile':status='not_applicable_to_syntax';reason=scope.get('reason')
   elif reachability.get('status')=='unreachable_as_failure_in_source' and id in runtime_rules and runtime_rules[id].get('source') and runtime_rules[id].get('runtime') and all(x.get('constant_true') for x in runtime_rules[id]['source']) and all(x.get('constant_true') for x in runtime_rules[id]['runtime']):status='unreachable_as_source_failure';reason='The pinned release source and compiled assertion both record an unconditional true predicate; a negative assertion witness is not possible for this ID.'

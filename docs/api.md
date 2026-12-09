@@ -1,5 +1,7 @@
 # HTTP API
 
+When `EINVOICE_QPDF_PATH`, `EINVOICE_VERAPDF_PATH` and `EINVOICE_HYBRID_WORK_PATH` are all configured as absolute trusted paths, `POST /v1/invoices/hybrid/extract` accepts an authenticated `application/pdf` body and returns the embedded CII XML after the configured hybrid checks and independent PDF/A validation. Optional query parameters `level=3a|3b|3u` and `jurisdiction=factur-x|germany` select the validation flavour and association rules. The default is `3b` and `factur-x`; the API request limit is 40 MB. XML business-rule validation is separate. On Windows set `EINVOICE_HYBRID_LIMITER` to the absolute path of the project-owned Job Object launcher and provision a working-volume disk quota. Configure private directory ACLs and trusted versions of all executables. See [hybrid PDF dependencies](hybrid-pdf-dependencies.md).
+
 `src/EInvoice.Api` exposes versioned invoice operations over HTTP. Configure all three environment variables before starting the service:
 
 - `EINVOICE_API_KEY`: required bearer token. Requests without the exact token are rejected.

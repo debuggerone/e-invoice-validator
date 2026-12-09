@@ -54,7 +54,11 @@ def main():
         if any(not re.fullmatch('[A-Z]{3}',code) for code in codes) or len(codes)!=len(set(codes)):
             raise ValueError('Invalid rule code list '+rule)
         findings[rule]=set(codes)
-    local_path=PROJECT/'resources/CodeLists/Peppol/2026-Q4/ISO4217.txt'
+    # Materialize the rule's ordered data only in the ignored runtime area.
+    # The source rule and upstream XML have both been verified against their pins.
+    local_path=PROJECT/'var/generated/peppol-codelists/2026-Q4/ISO4217.txt'
+    local_path.parent.mkdir(parents=True,exist_ok=True)
+    local_path.write_text('\n'.join(sorted(findings['BR-CL-03']))+'\n',encoding='utf-8')
     local=local_path.read_text(encoding='utf-8').splitlines()
     if any(not re.fullmatch('[A-Z]{3}',code) for code in local) or len(local)!=len(set(local)):
         raise ValueError('Invalid local currency list')
@@ -63,7 +67,8 @@ def main():
     report={'source':source,'sourceVersion':xml.findtext(CL+'Version'),
             'sourceCount':len(reference),'localSha256':hashlib.sha256(local_path.read_bytes()).hexdigest(),
             'localCount':len(local),'missingLocally':sorted(reference-set(local)),'extraLocally':sorted(set(local)-reference),
-            'rules':comparisons,'scope':'Code list reconciliation only; does not establish validator execution or conformance.'}
+            'rules':comparisons,'localProvenance':'Derived at runtime from the hash-verified BR-CL-03 source; not an independent transcription.',
+            'scope':'Code list reconciliation only; does not establish validator execution or conformance.'}
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
     if report['missingLocally'] or report['extraLocally'] or any(x['missingFromRule'] or x['extraInRule'] for x in comparisons.values()):

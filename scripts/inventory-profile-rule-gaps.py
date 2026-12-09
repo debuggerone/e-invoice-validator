@@ -58,6 +58,32 @@ for issue,profile,source_name in profiles:
     path=direct.parent/case['path']
     entry={'path':str(path),'declared_sha256':case['sha256'],'file_present':path.is_file(),'expected_valid':case['expectedRuleOutcome']=='success','expected_severity':case.get('expectedSeverity'),'verified':False,'qualification':'Rule-specific expectation only; full document validity, context firing and schema stop behaviour are unknown.','source_sha256':case.get('sourceSha256') or case.get('sourceRuntimeSha256') or case.get('sourceRuleSha256')}
     targeted[case['expectedRule']].append(entry)
+ shared=Path('docs/validation/inventories/ubl-cr-static-candidates.json')
+ if shared.exists():
+  shared_data=json.loads(shared.read_text())
+  folders=({'en16931-ubl-invoice':['en16931-ubl-invoice'],'en16931-ubl-creditnote':['en16931-ubl-creditnote'],'xrechnung-ubl-invoice':['en16931-xrechnung-ubl-invoice'],'xrechnung-ubl-creditnote':['en16931-xrechnung-ubl-creditnote'],'peppol-bis-billing':['peppol-bis-billing-invoice','peppol-bis-billing-creditnote']}).get(profile,[])
+  for group in shared_data['profiles']:
+   if group['profile'] not in folders:continue
+   for case in group['rules']:
+    if case['status']!='pair_materialized_unverified':continue
+    for kind in ('positive','negative'):
+     item=case[kind];path=Path(item['path'])
+     entry={'path':str(path),'declared_sha256':item['sha256'],'file_present':path.is_file(),'expected_valid':kind=='positive','expected_severity':item.get('severity'),'verified':False,'qualification':'Rule-specific root-context candidate, generated in XSD sequence order; full validity and outcome require CI replay.','source_sha256':case['source_sha256']}
+     if entry not in targeted[case['id']]:targeted[case['id']].append(entry)
+ for cii_shared_name in ('cii-structural-static-candidates.json','cii-cardinality-static-candidates.json'):
+  cii_shared=Path('docs/validation/inventories')/cii_shared_name
+  if cii_shared.exists():
+   cii_data=json.loads(cii_shared.read_text())
+   cii_folders=({'en16931-cii':['en16931-cii'],'xrechnung-cii':['en16931-xrechnung-cii'],'zugferd-basic-wl':['zugferd-basic-wl'],'zugferd-basic':['zugferd-basic'],'zugferd-comfort':['zugferd-comfort'],'zugferd-extended':['zugferd-extended']}).get(profile,[])
+   for group in cii_data['profiles']:
+    if group['profile'] not in cii_folders:continue
+    for case in group['rules']:
+     if case['status']!='pair_materialized_unverified':continue
+     for kind in ('positive','negative'):
+      item=case[kind];path=Path(item['path'])
+      entry={'path':str(path),'declared_sha256':item['sha256'],'file_present':path.is_file(),'expected_valid':kind=='positive','expected_severity':item.get('severity'),'verified':False,'qualification':'Rule-specific CII context activated using XSD sequence metadata; full validity and outcome require CI replay.','source_sha256':case['source_sha256']}
+      if entry not in targeted[case['id']]:targeted[case['id']].append(entry)
+
  grouped=collections.defaultdict(list)
  reports=[]
  source_assertions=list(source['assertions'])

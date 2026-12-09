@@ -32,6 +32,8 @@ Additional integration guidance covers [local persistence and audit](docs/persis
 
 Original project code is licensed under [Apache-2.0](LICENSE); third-party components and rule artifacts have separate terms described in [licensing](docs/licensing.md).
 
+Diese Software ist eine Anwendung der ZUGFeRD-Veröffentlichung. Die hier für die Implementierung wiedergegebenen Profilkennungen und technischen Zuordnungen erfolgen mit der von FeRD beschriebenen Erlaubnis von CEN und DIN. Die originalen FeRD-Schemata, Schematron-Dateien und das Herstellerarchiv werden nicht mit diesem Repository oder den Projektpaketen verteilt; sie sind vom Betreiber nach den [FeRD-Nutzungsbedingungen](https://www.ferd-net.de/ueber-uns/ressourcen-1/veroeffentlichungen/haftungsausschluss-und-nutzungsrechte) gesondert zu beziehen.
+
 For common configuration and integration problems, see [troubleshooting](docs/troubleshooting.md).
 
 Versioning and compatibility expectations are described in [API compatibility](docs/api-compatibility.md).

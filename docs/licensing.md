@@ -2,6 +2,8 @@
 
 The original code in this repository is offered under Apache-2.0; see [LICENSE](../LICENSE) and [NOTICE](../NOTICE). This grant does not alter the license of third-party code, test data, specifications, rule packages, logos or other material. On 2026-12-09 the maintainer confirmed holding the necessary rights to the original contributions made under the names debuggerone and Jochen Schultz in this repository and e-invoice-rules, and authorized their release under Apache-2.0. GitHub Actions also appears as an automated author. The confirmation covers original contributions; the independent upstream inventory below governs imported material.
 
+The [rule-data and fixture inventory](../resources/THIRD-PARTY-DATA.md) records the source and distribution boundary for stored and separately obtained validation material. The FeRD notice accompanies the project packages.
+
 ## Dependencies and rule artifacts
 
 | Material | Version or scope | Status and source |

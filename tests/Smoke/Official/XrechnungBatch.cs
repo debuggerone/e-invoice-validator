@@ -12,7 +12,7 @@ internal static class XrechnungBatch
   if(paths.Length==0 || paths.Length>100_000 || paths.Any(string.IsNullOrWhiteSpace) || paths.Distinct(StringComparer.Ordinal).Count()!=paths.Length)
    throw new InvalidDataException("Invalid or duplicate input paths");
   var registry=PortableRulePackage.Load(packageRoot);
-  var validator=new Validator(new SaxonSchematron());
+  var validator=new Validator(SaxonSchematron.ForVerifiedBatch());
   var rows=new List<object>(paths.Length);
   foreach(var path in paths)
   {
