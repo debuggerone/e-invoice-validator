@@ -122,6 +122,8 @@ public static class InvoiceConverter
 
     public static InvoiceConversionResult Convert(byte[] sourceXml, InvoiceSyntax targetSyntax, bool allowLossy = false)
     {
+        if (targetSyntax is not (InvoiceSyntax.CrossIndustryInvoice or InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote))
+            return new(null, Array.Empty<string>(), [new Issue("conversion", "error", "The target syntax is not an invoice format.")]);
         var parsed = InvoiceXml.Read(sourceXml);
         if (parsed.Document is null)
             return new(null, parsed.UnsupportedPaths, parsed.Issues);

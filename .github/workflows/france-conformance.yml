@@ -1,0 +1,80 @@
+name: French historical profile conformance
+on:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cdar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
+      DOTNET_CLI_HOME: ${{ github.workspace }}/var/ci/dotnet-home
+      TMPDIR: ${{ github.workspace }}/var/ci/tmp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: mkdir -p var/ci/tmp var/ci/dotnet-home var/ci/france
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - name: Fetch pinned public FNFE archive
+        run: |
+          curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' --max-filesize 100000000 --max-time 180 --output var/ci/france/fnfe.zip https://github.com/fnfempe/France_RFE/archive/97ba0f3d4ef2abed5780e9490d5c3a2be832ab1d.zip
+          echo '8728ce11486d4aa6db24c6fd653ba0c655f0fc47f8d6f69b065f2922cc595467  var/ci/france/fnfe.zip' | sha256sum --check
+          python3 scripts/prepare-france-cdar-package.py var/ci/france/fnfe.zip var/ci/france/package
+          for profile in basicwl en16931 extended; do
+            python3 scripts/prepare-france-invoice-package.py "$profile" var/ci/france/fnfe.zip "var/ci/france/$profile"
+          done
+          for syntax in cii ubl; do
+            python3 scripts/prepare-france-extended-ctc-package.py "$syntax" var/ci/france/fnfe.zip "var/ci/france/ctc-$syntax"
+          done
+      - name: Build CLI
+        run: dotnet build src/EInvoice.Cli/EInvoice.Cli.csproj
+      - name: Check synthetic private-list importer inputs
+        id: lists
+        continue-on-error: true
+        run: python3 tests/Conformance/france/code_lists.py
+      - name: Replay public historical CDAR example
+        id: cdar
+        continue-on-error: true
+        run: python3 tests/Conformance/france/replay.py src/EInvoice.Cli/bin/Debug/net10.0/EInvoice.Cli.dll var/ci/france/package var/ci/france/fnfe.zip var/ci/france/results
+      - name: Replay historical Factur-X profiles
+        id: facturx
+        continue-on-error: true
+        run: python3 tests/Conformance/france/invoices.py src/EInvoice.Cli/bin/Debug/net10.0/EInvoice.Cli.dll var/ci/france var/ci/france/fnfe.zip
+      - name: Replay historical EXTENDED-CTC-FR profiles
+        id: extended
+        continue-on-error: true
+        run: python3 tests/Conformance/france/extended_ctc.py src/EInvoice.Cli/bin/Debug/net10.0/EInvoice.Cli.dll var/ci/france var/ci/france/fnfe.zip
+      - name: Check public-platform exchange schemas
+        id: exchange
+        continue-on-error: true
+        run: |
+          curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' --max-filesize 200000000 --max-time 180 --output var/ci/france/dgfip.zip https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/specification_externes_b2b/specifications-externes-v3.2.zip
+          echo 'cd8f6e817e37f329e6f62a35aa131b78a51379bec953445b774fa8adbaaa3862  var/ci/france/dgfip.zip' | sha256sum --check
+          python3 tests/Conformance/france/exchange.py src/EInvoice.Cli/bin/Debug/net10.0/EInvoice.Cli.dll var/ci/france var/ci/france/dgfip.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: france-cdar-historical-summary
+          path: |
+            var/ci/france/results/summary.json
+            var/ci/france/exchange-summary.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Require all French profile checks
+        if: always()
+        env:
+          LISTS: ${{ steps.lists.outcome }}
+          CDAR: ${{ steps.cdar.outcome }}
+          FACTURX: ${{ steps.facturx.outcome }}
+          EXTENDED: ${{ steps.extended.outcome }}
+          EXCHANGE: ${{ steps.exchange.outcome }}
+        run: |
+          for result in "$LISTS" "$CDAR" "$FACTURX" "$EXTENDED" "$EXCHANGE"; do
+            if [ "$result" != success ]; then exit 1; fi
+          done

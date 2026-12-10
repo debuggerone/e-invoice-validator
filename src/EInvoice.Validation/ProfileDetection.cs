@@ -7,7 +7,7 @@ namespace EInvoice.Validation;
 
 public enum InvoiceSyntax
 {
-    UblInvoice, UblCreditNote, CrossIndustryInvoice
+    UblInvoice, UblCreditNote, CrossIndustryInvoice, CrossDomainAcknowledgementAndResponse
 }
 public sealed record ProfileIdentity(InvoiceSyntax Syntax, string SpecificationId, string? ProcessId);
 public sealed record ProfileDetectionResult(ProfileIdentity? Identity, Issue? Error);
@@ -17,6 +17,7 @@ public static class ProfileDetection
 {
     private const string Cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
     private const string Rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+    private const string CdarRsm = "urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100";
     private const string Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
 
     public static ProfileDetectionResult Detect(byte[] xml)
@@ -31,6 +32,7 @@ public static class ProfileDetection
             using var stream = new MemoryStream(xml, false);
             using var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 20_000_000 });
             InvoiceSyntax? syntax = null;
+            string? contextNamespace = null;
             bool sawRoot = false, inContext = false, inGuideline = false, inProcess = false, mixed = false;
             int contexts = 0, guidelines = 0, processes = 0, specs = 0, processIds = 0, captureDepth = -1, nodes = 0;
             var specification = new StringBuilder();
@@ -55,7 +57,15 @@ public static class ProfileDetection
                         else if (reader.LocalName == "CreditNote" && reader.NamespaceURI == "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2")
                             syntax = InvoiceSyntax.UblCreditNote;
                         else if (reader.LocalName == "CrossIndustryInvoice" && reader.NamespaceURI == Rsm)
+                        {
                             syntax = InvoiceSyntax.CrossIndustryInvoice;
+                            contextNamespace = Rsm;
+                        }
+                        else if (reader.LocalName == "CrossDomainAcknowledgementAndResponse" && reader.NamespaceURI == CdarRsm)
+                        {
+                            syntax = InvoiceSyntax.CrossDomainAcknowledgementAndResponse;
+                            contextNamespace = CdarRsm;
+                        }
                     }
                     else if ((syntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) && reader.Depth == 1 && reader.NamespaceURI == Cbc)
                     {
@@ -78,9 +88,9 @@ public static class ProfileDetection
                             }
                         }
                     }
-                    else if (syntax == InvoiceSyntax.CrossIndustryInvoice)
+                    else if (syntax is InvoiceSyntax.CrossIndustryInvoice or InvoiceSyntax.CrossDomainAcknowledgementAndResponse)
                     {
-                        if (reader.Depth == 1 && reader.NamespaceURI == Rsm && reader.LocalName == "ExchangedDocumentContext")
+                        if (reader.Depth == 1 && reader.NamespaceURI == contextNamespace && reader.LocalName == "ExchangedDocumentContext")
                         {
                             contexts++;
                             inContext = !reader.IsEmptyElement;
@@ -132,12 +142,12 @@ public static class ProfileDetection
                         capture = null;
                         captureDepth = -1;
                     }
-                    if (syntax == InvoiceSyntax.CrossIndustryInvoice && reader.Depth == 2)
+                    if (syntax is (InvoiceSyntax.CrossIndustryInvoice or InvoiceSyntax.CrossDomainAcknowledgementAndResponse) && reader.Depth == 2)
                     {
                         inGuideline = false;
                         inProcess = false;
                     }
-                    if (syntax == InvoiceSyntax.CrossIndustryInvoice && reader.Depth == 1)
+                    if (syntax is (InvoiceSyntax.CrossIndustryInvoice or InvoiceSyntax.CrossDomainAcknowledgementAndResponse) && reader.Depth == 1)
                         inContext = false;
                 }
             }
@@ -145,7 +155,7 @@ public static class ProfileDetection
                 return Fail("Missing document root");
             if (syntax is null)
                 return Fail("Unsupported document root");
-            if (syntax == InvoiceSyntax.CrossIndustryInvoice)
+            if (syntax is InvoiceSyntax.CrossIndustryInvoice or InvoiceSyntax.CrossDomainAcknowledgementAndResponse)
             {
                 if (contexts != 1)
                     return Fail("Expected exactly one document context");

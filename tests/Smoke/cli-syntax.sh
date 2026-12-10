@@ -19,3 +19,60 @@ if [ "$status" -ne 3 ]; then
     exit 1
 fi
 printf '%s' "$output" | python3 -c 'import json,sys; assert json.load(sys.stdin)["outcome"] == "incomplete"'
+
+# External group amounts must be an unambiguous string-valued JSON object.
+mkdir -p var/ci/cli-context
+printf '%s' '<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"><cbc:ID>INV-1</cbc:ID><cbc:IssueDate>2026-12-01</cbc:IssueDate><cac:AccountingSupplierParty><cac:Party><cac:PartyLegalEntity><cbc:CompanyID schemeID="0002">123456789</cbc:CompanyID></cac:PartyLegalEntity></cac:Party></cac:AccountingSupplierParty></Invoice>' > var/ci/cli-context/identity.xml
+output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-invoice-1.5-identity-key var/ci/cli-context/identity.xml)
+printf '%s' "$output" | python3 -c 'import json,sys; d=json.load(sys.stdin)["identity"]; assert d["InvoiceNumber"] == "INV-1" and d["InvoiceYear"] == 2026 and d["SellerSiren"] == "123456789"'
+printf '%s' '<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"/>' > var/ci/cli-context/invoice.xml
+output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-invoice-1.5-extensions var/ci/cli-context/invoice.xml)
+printf '%s' "$output" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["scope"] == "selected-french-extensions-only" and d["extensions"]["Lines"] == []'
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-invoice-1.5-identity-key var/ci/cli-context/invoice.xml >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 3 ]; then
+    echo "Expected missing duplicate-lookup identity to return exit 3, got $status" >&2
+    exit 1
+fi
+printf '%s' '{}' > var/ci/cli-context/gross.json
+dotnet run --project src/EInvoice.Cli --no-build -- france-multiseller-1.5-check var/ci/cli-context/invoice.xml --group-gross=var/ci/cli-context/gross.json >/dev/null
+printf '%s' '{"1":"10.00","1":"20.00"}' > var/ci/cli-context/gross.json
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-multiseller-1.5-check var/ci/cli-context/invoice.xml --group-gross=var/ci/cli-context/gross.json >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 3 ]; then
+    echo "Expected duplicate group gross context to fail with exit 3, got $status" >&2
+    exit 1
+fi
+
+# Reporting-period context must not silently overwrite duplicate fields or IDs.
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice unused unused --other-processing --seller-siren-active --seller-siren-inactive >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 64 ]; then
+    echo "Expected contradictory SIREN directory flags to fail with exit 64, got $status" >&2
+    exit 1
+fi
+printf '%s' '<Report><ReportDocument><Id>PAPPF_123</Id><IssueDateTime><DateTimeString>20261210120000</DateTimeString></IssueDateTime><TypeCode>IN</TypeCode><Sender><Id schemeId="0238">1234</Id><RoleCode>WK</RoleCode></Sender><References><ReportId schemeId="IN">ref</ReportId></References></ReportDocument><TransactionsReport><ReportPeriod><StartDate>20261201</StartDate><EndDate>20261209</EndDate></ReportPeriod></TransactionsReport></Report>' > var/ci/cli-context/report.xml
+dotnet run --project src/EInvoice.Cli --no-build -- france-reporting-1.5-check var/ci/cli-context/report.xml --control-date=2026-12-11 >/dev/null
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-reporting-1.5-check var/ci/cli-context/report.xml --control-date=2026-12-10 >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 2 ]; then
+    echo "Expected reporting creation date on control date to fail with exit 2, got $status" >&2
+    exit 1
+fi
+printf '%s' '<r:CrossDomainAcknowledgementAndResponse xmlns:r="urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100" xmlns:u="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100"><r:AcknowledgementDocument><a:ReferenceReferencedDocument><a:IssuerAssignedID>flow-1</a:IssuerAssignedID><a:ValiditySpecifiedPeriod><a:StartDateTime><u:DateTimeString>20261202</u:DateTimeString></a:StartDateTime><a:EndDateTime><u:DateTimeString>20261231</u:DateTimeString></a:EndDateTime></a:ValiditySpecifiedPeriod></a:ReferenceReferencedDocument></r:AcknowledgementDocument></r:CrossDomainAcknowledgementAndResponse>' > var/ci/cli-context/cdar.xml
+printf '%s' '{"flow-1":{"start":"2026-12-02","end":"2026-12-31"}}' > var/ci/cli-context/periods.json
+dotnet run --project src/EInvoice.Cli --no-build -- france-cdar-reporting-periods var/ci/cli-context/cdar.xml var/ci/cli-context/periods.json >/dev/null
+printf '%s' '{"flow-1":{"start":"2026-12-01","start":"2026-12-02","end":"2026-12-31"}}' > var/ci/cli-context/periods.json
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-cdar-reporting-periods var/ci/cli-context/cdar.xml var/ci/cli-context/periods.json >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 3 ]; then
+    echo "Expected duplicate reporting period fields to fail with exit 3, got $status" >&2
+    exit 1
+fi
+printf '%s' '{"flow-1":{"start":"2026-11-01","end":"2026-11-30"},"flow-1":{"start":"2026-12-02","end":"2026-12-31"}}' > var/ci/cli-context/periods.json
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-cdar-reporting-periods var/ci/cli-context/cdar.xml var/ci/cli-context/periods.json >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 3 ]; then
+    echo "Expected duplicate reporting transmission IDs to fail with exit 3, got $status" >&2
+    exit 1
+fi

@@ -1,0 +1,534 @@
+// Applies selected AFNOR XP Z12-012:2026 lifecycle checks in addition to a separately verified rule bundle.
+
+using System.Globalization;
+using System.Text;
+using System.Xml;
+using System.Xml.Linq;
+using EInvoice.Validation;
+
+namespace EInvoice.SDK.France;
+
+/// <summary>Outcome of the explicitly listed supplemental checks; this is not full CDAR validation.</summary>
+public sealed record FrenchCdar15SupplementResult(bool Complete, IReadOnlyList<Issue> Issues);
+
+/// <summary>Independently supplied reporting period for a referenced flow 10 transmission.</summary>
+public sealed record FrenchReportingPeriod15(DateOnly Start, DateOnly End);
+
+/// <summary>
+/// Checks selected CDAR message, sender and process codes, the 1.5 additions CDV-17 through CDV-20, and amount representation DEC-01.
+/// Apply these checks alongside, not in place of, a compatible schema and business rule package.
+/// The caller must specify whether the message is addressed to the French public platform.
+/// </summary>
+public static class FrenchCdar15Supplement
+{
+    private static readonly XNamespace Rsm = "urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100";
+    private static readonly XNamespace Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+    private static readonly XNamespace Udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
+    private static readonly XNamespace Qdt = "urn:un:unece:uncefact:data:standard:QualifiedDataType:100";
+    private static readonly HashSet<string> BusinessProcesses = new(StringComparer.Ordinal) { "REGULATED", "NON_REGULATED", "B2C", "B2CINT", "B2BINT", "OUTOFSCOPE" };
+    private static readonly HashSet<string> SenderRoles = new(StringComparer.Ordinal) { "BY", "DL", "SE", "AB", "SR", "WK", "PE", "PR", "II", "IV" };
+    private static readonly HashSet<string> IssuerProcessingRoles = new(StringComparer.Ordinal) { "BY", "DL", "SE", "AB", "SR", "PE", "PR", "II", "IV" };
+    private static readonly HashSet<string> ReasonRequiredStatuses = new(StringComparer.Ordinal) { "213", "210", "207", "206", "208", "501" };
+    private static readonly HashSet<string> PublicInvoiceStatuses = new(StringComparer.Ordinal) { "200", "210", "212", "213", "501" };
+    private static readonly HashSet<string> InvoiceStatuses = new(StringComparer.Ordinal)
+    {
+        "200", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214",
+        "220", "221", "224", "225", "226", "227", "228", "501"
+    };
+    private static readonly HashSet<string> TransmissionStandardStatuses = new(StringComparer.Ordinal) { "10", "51", "43", "8", "48" };
+    private static readonly HashSet<string> ProcessingStandardStatuses = new(StringComparer.Ordinal) { "45", "39", "37", "50", "49", "47", "46", "1", "5" };
+    private static readonly HashSet<string> RequestedActions = new(StringComparer.Ordinal) { "NOA", "PIN", "NIN", "CNF", "CNP", "CNA", "OTH" };
+    private static readonly HashSet<string> KnownCharacteristicTypes = new(StringComparer.Ordinal)
+    {
+        "MEN", "MPA", "RAP", "ESC", "RAB", "REM", "MAP", "MAPTTC", "MNA", "MNATTC", "CBB", "DIV", "DVA", "MAJ"
+    };
+    private static readonly IReadOnlyDictionary<(string Type, string Status), string> KnownStandardStatuses =
+        new Dictionary<(string, string), string>
+        {
+            [("305", "200")] = "10", [("305", "201")] = "51", [("305", "202")] = "43", [("305", "203")] = "48", [("305", "213")] = "8",
+            [("23", "204")] = "45", [("23", "205")] = "1", [("23", "206")] = "49", [("23", "207")] = "46",
+            [("23", "208")] = "39", [("23", "209")] = "37", [("23", "210")] = "50",
+            [("23", "211")] = "47", [("23", "212")] = "47"
+        };
+
+    /// <summary>Compares CDAR invoice issue dates with caller-supplied invoice dates keyed by invoice ID.</summary>
+    /// <remarks>The caller must authenticate the invoice data; status 501 refers to an unreadable flow rather than an invoice.</remarks>
+    public static FrenchCdar15SupplementResult CheckInvoiceDates(byte[] xml, IReadOnlyDictionary<string, DateOnly> invoiceDates)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(invoiceDates);
+        try
+        {
+            if (invoiceDates.Count > 10_000) return Incomplete("Too many invoice dates.");
+            var root = FrenchBoundedXml.Load(xml);
+            if (root.Name != Rsm + "CrossDomainAcknowledgementAndResponse") return Incomplete("The document is not a CDAR message.");
+            var references = root.Element(Rsm + "AcknowledgementDocument")?.Elements(Ram + "ReferenceReferencedDocument").ToArray() ?? [];
+            if (references.Length == 0) return Incomplete("The CDAR message has no referenced invoice.");
+            var issues = new List<Issue>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            var complete = true;
+            foreach (var reference in references)
+            {
+                if ((string?)reference.Element(Ram + "ProcessConditionCode") == "501") continue;
+                var ids = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
+                if (ids.Length != 1 || ids[0].HasElements || string.IsNullOrWhiteSpace(ids[0].Value) || !seen.Add(ids[0].Value))
+                { complete = false; continue; }
+                if (!invoiceDates.TryGetValue(ids[0].Value, out var expected)) { complete = false; continue; }
+                var dateValues = reference.Elements(Ram + "FormattedIssueDateTime").SelectMany(g => g.Elements(Qdt + "DateTimeString")).Take(2).ToArray();
+                if (dateValues.Length > 1 || dateValues.Any(x => x.HasElements)) { complete = false; continue; }
+                var date = dateValues.SingleOrDefault();
+                var format = (string?)date?.Attribute("format");
+                DateOnly parsed;
+                var valid = date is not null && ((format == "102" && DateOnly.TryParseExact(date.Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out parsed) && parsed == expected) ||
+                    (format == "204" && DateTime.TryParseExact(date.Value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var timestamp) && DateOnly.FromDateTime(timestamp) == expected));
+                if (!valid)
+                {
+                    if (issues.Count >= 1000) return Truncated(issues, "The invoice date diagnostic limit was exceeded.");
+                    issues.Add(new Issue("france-cdar-1.5", "error", "The CDAR issue date does not match the supplied invoice date.", "FR-PPF-G7-31"));
+                }
+            }
+            if (!complete)
+            {
+                if (issues.Count >= 1000) return Truncated(issues, "The invoice date diagnostic limit was exceeded.");
+                issues.Add(new Issue("france-cdar-1.5", "information", "A referenced invoice date or its context is missing or ambiguous.", "FR-PPF-G7-31"));
+            }
+            return new(complete, issues.AsReadOnly());
+        }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException)
+        {
+            return Incomplete("The referenced invoice dates could not be checked.");
+        }
+    }
+
+    /// <summary>Compares each referenced invoice seller with caller-supplied legal identifiers keyed by invoice ID.</summary>
+    public static FrenchCdar15SupplementResult CheckSellerReferences(byte[] xml, IReadOnlyDictionary<string, string> invoiceSellerIds)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(invoiceSellerIds);
+        try
+        {
+            if (invoiceSellerIds.Count > 10_000) return Incomplete("Too many invoice seller identifiers.");
+            var root = FrenchBoundedXml.Load(xml);
+            if (root.Name != Rsm + "CrossDomainAcknowledgementAndResponse") return Incomplete("The document is not a CDAR message.");
+            var references = root.Element(Rsm + "AcknowledgementDocument")?.Elements(Ram + "ReferenceReferencedDocument").ToArray() ?? [];
+            if (references.Length == 0) return Incomplete("The CDAR message has no referenced invoice.");
+            var issues = new List<Issue>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            var complete = true;
+            foreach (var reference in references)
+            {
+                if ((string?)reference.Element(Ram + "ProcessConditionCode") == "501") continue;
+                var ids = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
+                if (ids.Length != 1 || ids[0].HasElements || string.IsNullOrWhiteSpace(ids[0].Value) || !seen.Add(ids[0].Value))
+                { complete = false; continue; }
+                if (!invoiceSellerIds.TryGetValue(ids[0].Value, out var expected) || string.IsNullOrWhiteSpace(expected) || expected.Length > 256)
+                {
+                    complete = false;
+                    continue;
+                }
+                var sellers = reference.Element(Ram + "IssuerTradeParty")?.Elements(Ram + "GlobalID") ?? [];
+                if (!sellers.Any(id => !id.HasElements && string.Equals(id.Value, expected, StringComparison.Ordinal)))
+                {
+                    if (issues.Count >= 1000) return Truncated(issues, "The seller diagnostic limit was exceeded.");
+                    issues.Add(new Issue("france-cdar-1.5", "error", "The referenced seller does not match the supplied invoice seller.", "BR-FR-CDV-13"));
+                }
+            }
+            if (!complete)
+            {
+                if (issues.Count >= 1000) return Truncated(issues, "The seller diagnostic limit was exceeded.");
+                issues.Add(new Issue("france-cdar-1.5", "information", "A referenced invoice seller or its context is missing or ambiguous.", "BR-FR-CDV-13"));
+            }
+            return new(complete, issues.AsReadOnly());
+        }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException)
+        {
+            return Incomplete("The referenced invoice sellers could not be checked.");
+        }
+    }
+
+    /// <summary>Checks G7.35 against caller-supplied flow 10 periods keyed by referenced transmission ID.</summary>
+    /// <remarks>The caller must authenticate the periods and use this only for reporting-transmission CDAR messages.</remarks>
+    public static FrenchCdar15SupplementResult CheckReportingPeriods(byte[] xml, IReadOnlyDictionary<string, FrenchReportingPeriod15> periods)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(periods);
+        try
+        {
+            if (periods.Count > 10_000) return Incomplete("Too many reporting periods.");
+            var root = FrenchBoundedXml.Load(xml);
+            if (root.Name != Rsm + "CrossDomainAcknowledgementAndResponse") return Incomplete("The document is not a CDAR message.");
+            var references = root.Element(Rsm + "AcknowledgementDocument")?.Elements(Ram + "ReferenceReferencedDocument").ToArray() ?? [];
+            if (references.Length == 0) return Incomplete("The CDAR message has no referenced transmission.");
+            var issues = new List<Issue>();
+            var complete = true;
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var reference in references)
+            {
+                var ids = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
+                if (ids.Length != 1 || ids[0].HasElements || string.IsNullOrWhiteSpace(ids[0].Value) || !seen.Add(ids[0].Value))
+                { complete = false; continue; }
+                var identifierCharacters = 0;
+                foreach (var _ in ids[0].Value.EnumerateRunes()) identifierCharacters++;
+                if (identifierCharacters > 50)
+                {
+                    if (issues.Count >= 1000) return Truncated(issues, "The reporting period diagnostic limit was exceeded.");
+                    issues.Add(new Issue("france-cdar-1.5", "error", "A reporting transmission identifier cannot exceed 50 characters.", "FR-PPF-G7-34"));
+                }
+                if (!periods.TryGetValue(ids[0].Value, out var expected) || expected is null)
+                {
+                    complete = false;
+                    continue;
+                }
+                if (expected.End < expected.Start) { complete = false; continue; }
+                var groups = reference.Elements(Ram + "ValiditySpecifiedPeriod").Take(2).ToArray();
+                if (groups.Length > 1) { complete = false; continue; }
+                var group = groups.SingleOrDefault();
+                var starts = group?.Elements(Ram + "StartDateTime").SelectMany(e => e.Elements(Udt + "DateTimeString")).Take(2).ToArray() ?? [];
+                var ends = group?.Elements(Ram + "EndDateTime").SelectMany(e => e.Elements(Udt + "DateTimeString")).Take(2).ToArray() ?? [];
+                if (starts.Length > 1 || ends.Length > 1 || starts.Any(x => x.HasElements) || ends.Any(x => x.HasElements))
+                { complete = false; continue; }
+                if (starts.Length != 1 || ends.Length != 1 ||
+                    !DateOnly.TryParseExact(starts[0].Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var start) ||
+                    !DateOnly.TryParseExact(ends[0].Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var end) ||
+                    start != expected.Start || end != expected.End)
+                {
+                    if (issues.Count >= 1000) return Truncated(issues, "The reporting period diagnostic limit was exceeded.");
+                    issues.Add(new Issue("france-cdar-1.5", "error", "The CDAR reporting period does not match the supplied transmission period.", "FR-PPF-G7-35"));
+                }
+            }
+            if (!complete)
+            {
+                if (issues.Count >= 1000) return Truncated(issues, "The reporting period diagnostic limit was exceeded.");
+                issues.Add(new Issue("france-cdar-1.5", "information", "A referenced reporting period or its context is missing or ambiguous.", "FR-PPF-G7-35"));
+            }
+            return new(complete, issues.AsReadOnly());
+        }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException)
+        {
+            return Incomplete("The reporting periods could not be checked.");
+        }
+    }
+
+    /// <summary>
+    /// Checks CDV-10 against independently supplied transport context for an irreceivable message.
+    /// Pass the original filename and, when an SBDH envelope was used, its instance identifier.
+    /// This does not authenticate either supplied value.
+    /// </summary>
+    public static FrenchCdar15SupplementResult CheckIrreceivableReference(byte[] xml, string? fileName, string? sbdhInstanceId)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        try
+        {
+            var root = FrenchBoundedXml.Load(xml);
+            if (root.Name != Rsm + "CrossDomainAcknowledgementAndResponse") return Incomplete("The document is not a CDAR message.");
+            var references = root.Element(Rsm + "AcknowledgementDocument")?.Elements(Ram + "ReferenceReferencedDocument").ToArray() ?? [];
+            if (references.Length == 0) return Incomplete("The CDAR message has no referenced document.");
+            var issues = new List<Issue>();
+            var complete = true;
+            foreach (var reference in references)
+            {
+                var identifier = (string?)reference.Element(Ram + "IssuerAssignedID");
+                var status = (string?)reference.Element(Ram + "ProcessConditionCode");
+                if (status == "501" && !string.IsNullOrWhiteSpace(identifier) && string.IsNullOrWhiteSpace(fileName) && string.IsNullOrWhiteSpace(sbdhInstanceId))
+                {
+                    if (issues.Count >= 1000) return Truncated(issues, "The CDAR diagnostic limit was exceeded.");
+                    complete = false;
+                    issues.Add(new Issue("france-cdar-1.5", "information", "The original filename or SBDH instance identifier is required for an irreceivable message.", "BR-FR-CDV-10"));
+                    continue;
+                }
+                var valid = !string.IsNullOrWhiteSpace(identifier);
+                if (valid && status == "501")
+                    valid = (!string.IsNullOrWhiteSpace(fileName) && identifier == fileName) ||
+                            (!string.IsNullOrWhiteSpace(sbdhInstanceId) && identifier == "SBDHDI_" + sbdhInstanceId);
+                if (!valid)
+                {
+                    if (issues.Count >= 1000) return Truncated(issues, "The CDAR diagnostic limit was exceeded.");
+                    issues.Add(new Issue("france-cdar-1.5", "error", "The referenced document identifier does not match the transport context.", "BR-FR-CDV-10"));
+                }
+            }
+            return new(complete, issues.AsReadOnly());
+        }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException)
+        {
+            return Incomplete("The CDAR reference check could not be completed.");
+        }
+    }
+
+    /// <summary>Compares CDAR seller identifiers with an independently obtained identifier from the referenced invoice.</summary>
+    public static FrenchCdar15SupplementResult CheckSellerReference(byte[] xml, string? invoiceSellerId)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        try
+        {
+            var root = FrenchBoundedXml.Load(xml);
+            if (root.Name != Rsm + "CrossDomainAcknowledgementAndResponse") return Incomplete("The document is not a CDAR message.");
+            var references = root.Element(Rsm + "AcknowledgementDocument")?.Elements(Ram + "ReferenceReferencedDocument").ToArray() ?? [];
+            if (references.Length == 0) return Incomplete("The CDAR message has no referenced document.");
+            var applicable = references.Where(r => (string?)r.Element(Ram + "ProcessConditionCode") != "501").ToArray();
+            if (applicable.Length == 0) return new(true, []);
+            if (string.IsNullOrWhiteSpace(invoiceSellerId) || invoiceSellerId.Length > 256)
+                return Incomplete("An independently obtained invoice seller identifier is required.");
+            var issues = new List<Issue>();
+            foreach (var reference in applicable)
+            {
+                if ((reference.Element(Ram + "IssuerTradeParty")?.Elements(Ram + "GlobalID") ?? []).Any(id => id.Value == invoiceSellerId)) continue;
+                if (issues.Count >= 1000) return Truncated(issues, "The CDAR diagnostic limit was exceeded.");
+                issues.Add(new Issue("france-cdar-1.5", "error", "The referenced seller identifiers do not match the supplied invoice seller identifier.", "BR-FR-CDV-13"));
+            }
+            return new(true, issues.AsReadOnly());
+        }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete("The CDAR seller comparison could not be completed."); }
+    }
+
+    public static FrenchCdar15SupplementResult Check(byte[] xml, bool addressedToPublicPlatform)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        if (xml.Length > 40_000_000)
+            return Incomplete("The document exceeds the input limit.");
+        try
+        {
+            var root = FrenchBoundedXml.Load(xml);
+            if (root.Name != Rsm + "CrossDomainAcknowledgementAndResponse")
+                return Incomplete("The document is not a CDAR message.");
+            var findings = new List<Issue>();
+            var complete = true;
+            void Add(string rule, string message, XObject location)
+            {
+                if (findings.Count >= 1000) throw new InvalidDataException("Diagnostic limit exceeded.");
+                var line = location as IXmlLineInfo;
+                findings.Add(new Issue("france-cdar-1.5", "error", message, rule)
+                {
+                    Line = line is not null && line.HasLineInfo() ? line.LineNumber : null,
+                    Column = line is not null && line.HasLineInfo() ? line.LinePosition : null
+                });
+            }
+            var acknowledgement = root.Element(Rsm + "AcknowledgementDocument");
+            if (addressedToPublicPlatform && (acknowledgement?.Descendants(Ram + "AttachmentBinaryObject").Any() ?? false))
+                Add("FR-PPF-G7-49", "The public platform does not accept attachments in a lifecycle message.", acknowledgement ?? root);
+            var context = root.Element(Rsm + "ExchangedDocumentContext");
+            var profileId = (string?)context?.Element(Ram + "GuidelineSpecifiedDocumentContextParameter")?.Element(Ram + "ID");
+            var exchanged = root.Element(Rsm + "ExchangedDocument");
+            void CheckPlatformTimestamp(XElement? group)
+            {
+                if (!addressedToPublicPlatform || group is null) return;
+                var values = group.Elements(Udt + "DateTimeString").ToArray();
+                if (values.Length != 1 || (string?)values[0].Attribute("format") != "204" || !ValidDate(values[0].Value, "yyyyMMddHHmmss"))
+                    Add("FR-PPF-G7-06", "A public-platform timestamp requires a valid yyyyMMddHHmmss value and format 204.", group);
+            }
+            CheckPlatformTimestamp(exchanged?.Element(Ram + "IssueDateTime"));
+            CheckPlatformTimestamp(acknowledgement?.Element(Ram + "IssueDateTime"));
+            if (string.IsNullOrWhiteSpace(profileId))
+                Add("BR-FR-CDV-01", "A lifecycle profile identifier is required.", context ?? root);
+            else if (profileId != (addressedToPublicPlatform ? "urn.cpro.gouv.fr:1p0:CDV:einvoicingF2" : "urn.cpro.gouv.fr:1p0:CDV:invoice"))
+                Add("BR-FR-CDV-02", "The lifecycle profile identifier does not match the recipient context.", context ?? root);
+            if (string.IsNullOrWhiteSpace((string?)exchanged?.Element(Ram + "ID")))
+                Add("BR-FR-CDV-03", "A lifecycle message identifier is required.", exchanged ?? root);
+            if (exchanged?.Element(Ram + "IssueDateTime") is null)
+                Add("BR-FR-CDV-04", "A lifecycle message issue timestamp group is required.", exchanged ?? root);
+            if (exchanged?.Element(Ram + "SenderTradeParty") is null)
+                Add("BR-FR-CDV-05", "A lifecycle message sender is required.", exchanged ?? root);
+            var messageType = (string?)acknowledgement?.Element(Ram + "TypeCode");
+            var sender = exchanged?.Element(Ram + "SenderTradeParty");
+            var senderRole = (string?)sender?.Element(Ram + "RoleCode");
+            if (addressedToPublicPlatform && senderRole != "WK")
+                Add("FR-PPF-G7-51", "A message sent to the public platform requires a platform sender role.", sender ?? root);
+            if (addressedToPublicPlatform && !(sender?.Elements(Ram + "GlobalID") ?? []).Any(id =>
+                (string?)id.Attribute("schemeID") == "0238" && id.Value.Length == 4 && id.Value.All(c => c is >= '0' and <= '9')))
+                Add("FR-PPF-G7-54", "A message sent to the public platform requires a four-digit platform sender identifier under scheme 0238.", sender ?? root);
+            var platformSender = senderRole == "DFH" && (sender?.Elements(Ram + "GlobalID") ?? [])
+                .Any(id => (string?)id.Attribute("schemeID") == "0238" && id.Value == "0000");
+            if (string.IsNullOrWhiteSpace(senderRole))
+                Add("BR-FR-CDV-06", "The lifecycle message requires a sender role.", root);
+            if (messageType is not ("23" or "305"))
+                Add("BR-FR-CDV-09", "The lifecycle message type must be 23 or 305.", acknowledgement ?? root);
+            else if (!string.IsNullOrWhiteSpace(senderRole) && !platformSender && (messageType == "305" ? senderRole != "WK" : !SenderRoles.Contains(senderRole)))
+                Add("BR-FR-CDV-CL-02", "The sender role is not permitted for this lifecycle message type.", root);
+            var issuer = exchanged?.Element(Ram + "IssuerTradeParty");
+            var issuerRole = (string?)issuer?.Element(Ram + "RoleCode");
+            var issuerIds = issuer?.Elements(Ram + "GlobalID").ToArray() ?? [];
+            var recipient = exchanged?.Element(Ram + "RecipientTradeParty");
+            var recipientRole = (string?)recipient?.Element(Ram + "RoleCode");
+            if (addressedToPublicPlatform)
+            {
+                foreach (var party in (exchanged?.Elements() ?? []).Where(p => p.Name == Ram + "SenderTradeParty" || p.Name == Ram + "IssuerTradeParty" || p.Name == Ram + "RecipientTradeParty"))
+                {
+                    var role = (string?)party.Element(Ram + "RoleCode");
+                    if (!string.IsNullOrWhiteSpace(role) && role is not ("WK" or "DFH") &&
+                        string.IsNullOrWhiteSpace((string?)party.Element(Ram + "Name")))
+                        Add("FR-PPF-G7-46", "A non-platform party requires a name in a public-platform message.", party);
+                }
+            }
+            if ((messageType == "305" && issuerRole != "WK") ||
+                (messageType == "23" && (issuerRole is null || !IssuerProcessingRoles.Contains(issuerRole))))
+                Add("BR-FR-CDV-CL-03", "The issuer role is not permitted for this lifecycle message type.", issuer ?? exchanged ?? root);
+            // DFH is explicitly required for the public platform by G7.55 even though
+            // the CL-04 list omits it; report the other listed recipient roles normally.
+            if (recipientRole is not null && recipientRole != "DFH" && !SenderRoles.Contains(recipientRole))
+                Add("BR-FR-CDV-CL-04", "The lifecycle recipient role is not permitted.", recipient ?? root);
+            foreach (var party in (exchanged?.Elements() ?? []).Where(p => p.Name == Ram + "SenderTradeParty" || p.Name == Ram + "RecipientTradeParty"))
+            {
+                var role = (string?)party.Element(Ram + "RoleCode");
+                var isPlatformId = party.Elements(Ram + "GlobalID").Any(id => (string?)id.Attribute("schemeID") == "0238" && id.Value == "0000");
+                if ((role == "DFH") != isPlatformId)
+                    Add("FR-PPF-G7-55", "The public platform must use role DFH and identifier 0000 under scheme 0238.", party);
+            }
+            if ((messageType == "23" && !issuerIds.Any(id => !string.IsNullOrWhiteSpace(id.Value))) ||
+                (messageType == "305" && recipientRole != "DFH" && issuerIds.Length > 0))
+                Add("BR-FR-CDV-07", "The issuer identifiers do not match the message type and recipient context.", exchanged ?? root);
+            if (!string.IsNullOrWhiteSpace(recipientRole) && recipientRole is not ("WK" or "DFH") &&
+                string.IsNullOrWhiteSpace((string?)recipient?.Element(Ram + "URIUniversalCommunication")?.Element(Ram + "URIID")))
+                Add("BR-FR-CDV-08", "This recipient role requires an electronic endpoint identifier.", recipient ?? root);
+            var processIds = context?.Elements(Ram + "BusinessProcessSpecifiedDocumentContextParameter")
+                .SelectMany(p => p.Elements(Ram + "ID")) ?? [];
+            foreach (var process in processIds)
+                if (!BusinessProcesses.Contains(process.Value))
+                    Add("BR-FR-CDV-CL-01", "The lifecycle business process code is not in the AFNOR 1.5 list.", process);
+            var timestamp = acknowledgement?.Element(Ram + "IssueDateTime")?.Element(Udt + "DateTimeString")?.Value;
+            if (!ValidDate(timestamp, "yyyyMMddHHmmss"))
+                Add("BR-FR-CDV-18", "A valid status timestamp in yyyyMMddHHmmss form is required.", acknowledgement ?? root);
+            var references = acknowledgement?.Elements(Ram + "ReferenceReferencedDocument").ToArray() ?? [];
+            if (addressedToPublicPlatform && references.Any(r =>
+                (string?)r.Element(Ram + "ProcessConditionCode") is { Length: > 0 } status && status != "501"))
+            {
+                if (recipient is null || string.IsNullOrWhiteSpace(recipientRole) ||
+                    !(recipient.Elements(Ram + "GlobalID")).Any(id => !string.IsNullOrWhiteSpace(id.Value) && !string.IsNullOrWhiteSpace((string?)id.Attribute("schemeID"))))
+                    Add("FR-PPF-G7-32", "An invoice lifecycle message requires an identified recipient and role.", recipient ?? root);
+                if (recipientRole != "DFH" || !(recipient?.Elements(Ram + "GlobalID") ?? []).Any(id =>
+                    (string?)id.Attribute("schemeID") == "0238" && id.Value == "0000"))
+                    Add("FR-PPF-G7-55", "The public-platform recipient requires role DFH and identifier 0000 under scheme 0238.", recipient ?? root);
+            }
+            if (references.Length == 0)
+            {
+                complete = false;
+                findings.Add(new Issue("france-cdar-1.5", "information", "A referenced document is required to evaluate the lifecycle status checks."));
+            }
+            foreach (var reference in references)
+            {
+                CheckPlatformTimestamp(reference.Element(Ram + "ReceiptDateTime"));
+                var status = (string?)reference.Element(Ram + "ProcessConditionCode");
+                var referenceIssuerRole = (string?)reference.Element(Ram + "IssuerTradeParty")?.Element(Ram + "RoleCode");
+                var referenceRecipientRole = (string?)reference.Element(Ram + "RecipientTradeParty")?.Element(Ram + "RoleCode");
+                if (referenceIssuerRole is not null && referenceIssuerRole != "SE")
+                    Add("BR-FR-CDV-CL-07", "The referenced invoice issuer role must identify the seller.", reference);
+                if (referenceRecipientRole is not null && referenceRecipientRole != "DFH" && !SenderRoles.Contains(referenceRecipientRole))
+                    Add("BR-FR-CDV-CL-08", "The referenced invoice recipient role is not permitted.", reference);
+                var standardStatus = reference.Element(Ram + "StatusCode");
+                string? expectedStatus = null;
+                if (messageType is not null && status is not null && InvoiceStatuses.Contains(status))
+                {
+                    if (KnownStandardStatuses.TryGetValue((messageType, status), out var mappedStatus)) expectedStatus = mappedStatus;
+                    else if (messageType == "23") expectedStatus = "5";
+                }
+                if (standardStatus is not null &&
+                    ((messageType == "305" && !TransmissionStandardStatuses.Contains(standardStatus.Value)) ||
+                     (messageType == "23" && !ProcessingStandardStatuses.Contains(standardStatus.Value)) ||
+                     (expectedStatus is not null && standardStatus.Value != expectedStatus)))
+                    Add("BR-FR-CDV-CL-05", "The standard status code is not permitted for this lifecycle phase.", standardStatus);
+                if (string.IsNullOrWhiteSpace(status))
+                    Add("BR-FR-CDV-12", "A referenced document requires a lifecycle status code.", reference);
+                else if (!InvoiceStatuses.Contains(status))
+                    Add("BR-FR-CDV-CL-06", "The lifecycle status is not in the AFNOR 1.5 invoice status list.", reference);
+                else if (addressedToPublicPlatform && !PublicInvoiceStatuses.Contains(status))
+                    Add("FR-PPF-G7-44", "The lifecycle status is not accepted for an invoice message sent to the public platform.", reference);
+                if (status != "501" && reference.Element(Ram + "FormattedIssueDateTime") is null)
+                    Add("BR-FR-CDV-11", "The referenced invoice requires its issue-date group.", reference);
+                if (status != "501" && !(reference.Element(Ram + "IssuerTradeParty")?.Elements(Ram + "GlobalID") ?? []).Any(id => !string.IsNullOrWhiteSpace(id.Value)))
+                    Add("BR-FR-CDV-13", "The referenced invoice requires a seller identifier.", reference);
+                if (addressedToPublicPlatform && status != "501" && string.IsNullOrWhiteSpace((string?)reference.Element(Ram + "TypeCode")))
+                    Add("BR-FR-CDV-17", "The referenced invoice type is required for this public-platform message.", reference);
+                var details = reference.Elements(Ram + "SpecifiedDocumentStatus").ToArray();
+                if (status is not null && ReasonRequiredStatuses.Contains(status) &&
+                    !details.Any(d => d.Elements(Ram + "ReasonCode").Any(code => !string.IsNullOrWhiteSpace(code.Value))))
+                    Add("BR-FR-CDV-15", "This lifecycle status requires a reason code.", reference);
+                if (addressedToPublicPlatform && status is ("210" or "208") &&
+                    !details.SelectMany(d => d.Elements(Ram + "IncludedNote")).SelectMany(n => n.Elements(Ram + "Content")).Any(n => !string.IsNullOrWhiteSpace(n.Value)))
+                    Add("FR-PPF-G7-25", "This public-platform status requires a reason comment.", reference);
+                foreach (var detail in details)
+                {
+                    CheckPlatformTimestamp(detail.Element(Ram + "ReferenceDateTime"));
+                    foreach (var detailStatus in detail.Elements(Ram + "ProcessConditionCode"))
+                        if (!InvoiceStatuses.Contains(detailStatus.Value))
+                            Add("BR-FR-CDV-CL-06", "The lifecycle detail status is not in the AFNOR 1.5 invoice status list.", detailStatus);
+                    if (string.IsNullOrWhiteSpace((string?)detail.Element(Ram + "SequenceNumeric")))
+                        Add("BR-FR-CDV-16", "Each lifecycle status detail requires a sequence number.", detail);
+                    foreach (var action in detail.Elements(Ram + "RequestedActionCode"))
+                        if (!RequestedActions.Contains(action.Value))
+                            Add("BR-FR-CDV-CL-10", "The lifecycle requested action code is not in the AFNOR 1.5 list.", action);
+                    if (addressedToPublicPlatform && status == "212" &&
+                        detail.Elements(Ram + "SpecifiedDocumentCharacteristic").Any(c =>
+                            (string?)c.Element(Ram + "TypeCode") == "MEN" &&
+                            decimal.TryParse((string?)c.Element(Ram + "ValueAmount"), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
+                                CultureInfo.InvariantCulture, out var value) && value < 0) &&
+                        !detail.Elements(Ram + "IncludedNote").SelectMany(n => n.Elements(Ram + "Content")).Any(n => !string.IsNullOrWhiteSpace(n.Value)))
+                        Add("FR-PPF-P1-17", "A negative collected amount requires a cancellation reason in the status detail.", detail);
+                }
+                var characteristics = details
+                    .SelectMany(s => s.Elements(Ram + "SpecifiedDocumentCharacteristic")).ToArray();
+                var collected = characteristics.Where(c => (string?)c.Element(Ram + "TypeCode") == "MEN").ToArray();
+                if (status == "212" && (collected.Length == 0 || collected.Any(c =>
+                    string.IsNullOrWhiteSpace((string?)c.Element(Ram + "ValueAmount")) ||
+                    string.IsNullOrWhiteSpace((string?)c.Element(Ram + "ValuePercent")))))
+                    Add("BR-FR-CDV-14", "A collected-payment status requires MEN details with amount and VAT rate.", reference);
+                if (status == "212" && collected.Length == 0)
+                    Add("BR-FR-CDV-19", "A collected-payment status requires a MEN detail.", reference);
+                foreach (var characteristic in characteristics)
+                {
+                    var characteristicType = characteristic.Element(Ram + "TypeCode");
+                    if (characteristicType is not null && !KnownCharacteristicTypes.Contains(characteristicType.Value))
+                    {
+                        if (findings.Count >= 1000) throw new InvalidDataException("Diagnostic limit exceeded.");
+                        complete = false;
+                        findings.Add(new Issue("france-cdar-1.5", "information", "The lifecycle characteristic code is not in the currently listed values; the list is explicitly extensible.", "BR-FR-CDV-CL-11"));
+                    }
+                    var amount = characteristic.Element(Ram + "ValueAmount");
+                    if (amount is not null && !ValidAmount(amount.Value))
+                        Add("BR-FR-DEC-01", "The amount exceeds the permitted length or decimal precision.", amount);
+                    var percent = (string?)characteristic.Element(Ram + "ValuePercent");
+                    if (addressedToPublicPlatform && amount is not null && !string.IsNullOrWhiteSpace(amount.Value) && string.IsNullOrWhiteSpace(percent))
+                        Add("FR-PPF-P1-18", "A reported amount requires an applicable VAT rate for the public platform.", characteristic);
+                    if (addressedToPublicPlatform && percent is not null &&
+                        (!ValidAmount(percent, maximumFractionDigits: 2, allowNegative: false, maximumPositions: 5) ||
+                         !decimal.TryParse(percent, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var rate) ||
+                         !FrenchReporting15Mapping.IsAllowedReportingVatRate(rate)))
+                        Add("FR-PPF-G1-24", "The reported VAT rate is not accepted by the public platform.", characteristic);
+                    if ((string?)characteristic.Element(Ram + "TypeCode") != "MEN") continue;
+                    var date = characteristic.Element(Ram + "ValueDateTime")?.Element(Udt + "DateTimeString")?.Value;
+                    if (!ValidDate(date, "yyyyMMdd") || amount is null || string.IsNullOrWhiteSpace(amount.Value) ||
+                        string.IsNullOrWhiteSpace((string?)amount.Attribute("currencyID")) || string.IsNullOrWhiteSpace(percent))
+                        Add("BR-FR-CDV-20", "MEN details require a valid collection date, amount, currency and VAT rate.", characteristic);
+                }
+            }
+            return new(complete, findings.AsReadOnly());
+        }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException)
+        {
+            return Incomplete("The CDAR checks could not be completed.");
+        }
+    }
+
+    private static FrenchCdar15SupplementResult Truncated(List<Issue> issues, string message) =>
+        new(false, issues.Take(999).Append(new Issue("france-cdar-1.5", "information", message)).ToArray());
+
+    private static FrenchCdar15SupplementResult Incomplete(string message) =>
+        new(false, [new Issue("france-cdar-1.5", "error", message)]);
+
+    private static bool ValidDate(string? value, string format) =>
+        value is not null && value.Length == format.Length &&
+        DateTime.TryParseExact(value, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
+
+    internal static bool ValidAmount(string value, int maximumFractionDigits = 2, bool allowNegative = true, int maximumPositions = 19)
+    {
+        var span = value.AsSpan();
+        var start = span.StartsWith("-") ? 1 : 0;
+        if (start == 1 && !allowNegative) return false;
+        if (start == span.Length) return false;
+        var dot = -1;
+        for (var i = start; i < span.Length; i++)
+        {
+            if (span[i] == '.' && dot < 0) dot = i;
+            else if (span[i] is < '0' or > '9') return false;
+        }
+        if (dot == start || dot == span.Length - 1 || (dot >= 0 && span.Length - dot - 1 > maximumFractionDigits)) return false;
+        return span.Length - (dot >= 0 ? 1 : 0) <= maximumPositions;
+    }
+}

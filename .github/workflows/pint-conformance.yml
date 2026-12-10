@@ -1,0 +1,59 @@
+name: PINT profile conformance
+on:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
+      DOTNET_CLI_HOME: ${{ github.workspace }}/var/ci/dotnet-home
+      TMPDIR: ${{ github.workspace }}/var/ci/tmp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: mkdir -p var/ci/tmp var/ci/dotnet-home var/ci/pint
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Fetch and verify official rules
+        run: |
+          python3 scripts/fetch-rule-packages.py
+          python3 scripts/fetch-pint-packages.py
+          python3 scripts/fetch-public-maven.py saxon var/ci/pint/Saxon-HE-10.9.jar
+          ubl=var/ci/downloads/xrechnung-3.0.2-validator-configuration-2026-08-31.zip
+          python3 scripts/prepare-pint-package.py jp var/upstream/pint/jp-1.1.3.zip "$ubl" var/ci/pint/jp
+          python3 scripts/prepare-pint-package.py aunz var/upstream/pint/aunz-1.1.3.zip "$ubl" var/ci/pint/aunz
+          python3 scripts/prepare-pint-package.py sg var/upstream/pint/sg-1.4.1.zip "$ubl" var/ci/pint/sg
+          python3 scripts/prepare-pint-package.py my var/upstream/pint/my-1.3.1.zip "$ubl" var/ci/pint/my
+          python3 scripts/prepare-pint-package.py ae var/upstream/pint/ae-1.0.5.zip "$ubl" var/ci/pint/ae
+          python3 scripts/prepare-pint-package.py om var/upstream/pint/om-1.0.1.zip "$ubl" var/ci/pint/om
+          python3 scripts/prepare-pint-package.py ae-sb var/upstream/pint/ae-sb-1.0.5.zip "$ubl" var/ci/pint/ae-sb
+          python3 scripts/prepare-pint-package.py om-sb var/upstream/pint/om-sb-1.0.1.zip "$ubl" var/ci/pint/om-sb
+      - name: Replay official examples and structural negatives
+        run: |
+          mvn -B --no-transfer-progress -Dmaven.repo.local="$GITHUB_WORKSPACE/var/ci/maven" -f tests/Conformance/pint/phive/pom.xml package
+          dotnet build src/EInvoice.Cli/EInvoice.Cli.csproj
+          python3 tests/Conformance/pint/replay.py "$(command -v dotnet)" \
+            "$GITHUB_WORKSPACE/src/EInvoice.Cli/bin/Debug/net10.0/EInvoice.Cli.dll" \
+            "$GITHUB_WORKSPACE/var/ci/pint/jp" "$GITHUB_WORKSPACE/var/ci/pint/aunz" "$GITHUB_WORKSPACE/var/ci/pint/sg" "$GITHUB_WORKSPACE/var/ci/pint/my" "$GITHUB_WORKSPACE/var/ci/pint/ae" "$GITHUB_WORKSPACE/var/ci/pint/om" "$GITHUB_WORKSPACE/var/ci/pint/ae-sb" "$GITHUB_WORKSPACE/var/ci/pint/om-sb" \
+            "$GITHUB_WORKSPACE/var/upstream/pint/jp-1.1.3.zip" "$GITHUB_WORKSPACE/var/upstream/pint/aunz-1.1.3.zip" "$GITHUB_WORKSPACE/var/upstream/pint/sg-1.4.1.zip" "$GITHUB_WORKSPACE/var/upstream/pint/my-1.3.1.zip" "$GITHUB_WORKSPACE/var/upstream/pint/ae-1.0.5.zip" "$GITHUB_WORKSPACE/var/upstream/pint/om-1.0.1.zip" "$GITHUB_WORKSPACE/var/upstream/pint/ae-sb-1.0.5.zip" "$GITHUB_WORKSPACE/var/upstream/pint/om-sb-1.0.1.zip" \
+            "$GITHUB_WORKSPACE/var/ci/pint/Saxon-HE-10.9.jar" \
+            "$GITHUB_WORKSPACE/tests/Conformance/pint/phive/target/pint-reference-adapter-1.0.0.jar" \
+            "$GITHUB_WORKSPACE/var/ci/pint/results"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pint-conformance-summary
+          path: var/ci/pint/results/summary.json
+          if-no-files-found: warn
+          retention-days: 14

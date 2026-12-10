@@ -1,0 +1,208 @@
+// Checks French invoice rules that require caller-provided external context.
+
+using EInvoice.Validation;
+using System.Globalization;
+using System.Xml.Linq;
+
+namespace EInvoice.SDK.France;
+
+/// <summary>Outcome of selected contextual checks; it is not complete invoice validation.</summary>
+public sealed record FrenchInvoiceContext15Result(bool Complete, IReadOnlyList<Issue> Issues);
+
+/// <summary>Caller-supplied invoice and duplicate-check context.</summary>
+public sealed record FrenchInvoiceContext15Evidence(DateOnly? InvoiceDate, DateOnly? ValidationDate, bool? IsDuplicate);
+
+/// <summary>Fields used by the caller to look up an existing French invoice.</summary>
+public sealed record FrenchInvoiceIdentity(string InvoiceNumber, int InvoiceYear, string SellerSiren);
+
+/// <summary>
+/// Checks the invoice date and duplicate-invoice context. The caller must determine uniqueness
+/// using invoice number, invoice year and the seller's SIREN and supply that result explicitly.
+/// </summary>
+public static class FrenchInvoiceContext15
+{
+    private static readonly XNamespace Cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+    private static readonly XNamespace Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+    private static readonly XNamespace Udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
+    private static readonly XNamespace Cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+    private static readonly XNamespace Cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+
+    /// <summary>Reads the unambiguous invoice document type, or null when it cannot be established.</summary>
+    public static string? ReadDocumentType(byte[] xml)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        var root = FrenchBoundedXml.Load(xml);
+        XElement? field;
+        if (root.Name == Cii + "CrossIndustryInvoice")
+            field = UniqueChild(UniqueChild(root, Cii + "ExchangedDocument"), Ram + "TypeCode");
+        else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"))
+            field = UniqueChild(root, Cbc + "InvoiceTypeCode");
+        else if (root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
+            field = UniqueChild(root, Cbc + "CreditNoteTypeCode");
+        else return null;
+        return field is not null && !field.HasElements && !string.IsNullOrWhiteSpace(field.Value) ? field.Value : null;
+    }
+
+    /// <summary>Reads whether the invoice contains a mapped payment due date, or null for an unsupported syntax.</summary>
+    public static bool? HasPaymentDueDate(byte[] xml)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        var root = FrenchBoundedXml.Load(xml);
+        IEnumerable<XElement> dates;
+        if (root.Name == Cii + "CrossIndustryInvoice")
+            dates = root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "ApplicableHeaderTradeSettlement")
+                .Elements(Ram + "SpecifiedTradePaymentTerms").Elements(Ram + "DueDateDateTime").Elements(Udt + "DateTimeString");
+        else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
+                 root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
+            dates = root.Elements(Cbc + "DueDate").Concat(root.Elements(Cac + "PaymentMeans").Elements(Cbc + "PaymentDueDate"));
+        else return null;
+        return dates.Any(date => !date.HasElements && !string.IsNullOrWhiteSpace(date.Value));
+    }
+
+    /// <summary>Reads whether a mapped delivery date or invoice period is present.</summary>
+    public static bool? HasDeliveryDateOrPeriod(byte[] xml)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        var root = FrenchBoundedXml.Load(xml);
+        IEnumerable<XElement> dates;
+        if (root.Name == Cii + "CrossIndustryInvoice")
+        {
+            var transactions = root.Elements(Cii + "SupplyChainTradeTransaction");
+            var deliveries = transactions.Elements(Ram + "ApplicableHeaderTradeDelivery")
+                .Concat(transactions.Elements(Ram + "IncludedSupplyChainTradeLineItem").Elements(Ram + "SpecifiedLineTradeDelivery"));
+            var actual = deliveries.Elements(Ram + "ActualDeliverySupplyChainEvent").Elements(Ram + "OccurrenceDateTime").Elements(Udt + "DateTimeString");
+            var periods = transactions.Elements(Ram + "ApplicableHeaderTradeSettlement").Elements(Ram + "BillingSpecifiedPeriod")
+                .SelectMany(p => p.Elements().Where(e => e.Name == Ram + "StartDateTime" || e.Name == Ram + "EndDateTime")).Elements(Udt + "DateTimeString");
+            dates = actual.Concat(periods);
+        }
+        else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
+                 root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
+        {
+            var levels = new[] { root }.Concat(root.Elements().Where(e => e.Name == Cac + "InvoiceLine" || e.Name == Cac + "CreditNoteLine"));
+            var actual = levels.SelectMany(l => l.Elements(Cac + "Delivery")).Elements(Cbc + "ActualDeliveryDate");
+            var periods = root.Elements(Cac + "InvoicePeriod").SelectMany(p => p.Elements().Where(e => e.Name == Cbc + "StartDate" || e.Name == Cbc + "EndDate"));
+            dates = actual.Concat(periods);
+        }
+        else return null;
+        return dates.Any(date => !date.HasElements && !string.IsNullOrWhiteSpace(date.Value));
+    }
+
+    /// <summary>Reads the unambiguous issue date from the supplied invoice, or null when it cannot be established.</summary>
+    public static DateOnly? ReadIssueDate(byte[] xml)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        var root = FrenchBoundedXml.Load(xml);
+        XElement? field;
+        string format;
+        if (root.Name == Cii + "CrossIndustryInvoice")
+        {
+            var document = UniqueChild(root, Cii + "ExchangedDocument");
+            field = UniqueChild(UniqueChild(document, Ram + "IssueDateTime"), Udt + "DateTimeString");
+            if ((string?)field?.Attribute("format") != "102") return null;
+            format = "yyyyMMdd";
+        }
+        else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
+                 root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
+        {
+            field = UniqueChild(root, Cbc + "IssueDate");
+            format = "yyyy-MM-dd";
+        }
+        else return null;
+        return field is not null && !field.HasElements && DateOnly.TryParseExact(field.Value, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out var result)
+            ? result : null;
+    }
+
+    /// <summary>Returns null when the required fields or the explicit legal seller SIREN are unavailable.</summary>
+    public static FrenchInvoiceIdentity? ReadIdentity(byte[] xml)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        var root = FrenchBoundedXml.Load(xml);
+        string? number, date;
+        XElement? sellerParty;
+        bool cii;
+        string format;
+        if (root.Name == Cii + "CrossIndustryInvoice")
+        {
+            var document = UniqueChild(root, Cii + "ExchangedDocument");
+            var numberElement = UniqueChild(document, Ram + "ID");
+            if (numberElement?.HasElements == true) return null;
+            number = (string?)numberElement;
+            var dateElement = UniqueChild(UniqueChild(document, Ram + "IssueDateTime"), Udt + "DateTimeString");
+            if (dateElement?.HasElements == true || (string?)dateElement?.Attribute("format") != "102") return null;
+            date = (string?)dateElement;
+            var transaction = UniqueChild(root, Cii + "SupplyChainTradeTransaction");
+            var agreement = UniqueChild(transaction, Ram + "ApplicableHeaderTradeAgreement");
+            sellerParty = UniqueChild(agreement, Ram + "SellerTradeParty");
+            cii = true;
+            format = "yyyyMMdd";
+        }
+        else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
+        {
+            var numberElement = UniqueChild(root, Cbc + "ID");
+            var dateElement = UniqueChild(root, Cbc + "IssueDate");
+            if (numberElement?.HasElements == true || dateElement?.HasElements == true) return null;
+            number = (string?)numberElement;
+            date = (string?)dateElement;
+            var supplier = UniqueChild(root, Cac + "AccountingSupplierParty");
+            sellerParty = UniqueChild(supplier, Cac + "Party");
+            cii = false;
+            format = "yyyy-MM-dd";
+        }
+        else return null;
+        var siren = SellerSiren(sellerParty, cii);
+        if (string.IsNullOrWhiteSpace(number) || siren is null ||
+            !DateOnly.TryParseExact(date, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out var issueDate))
+            return null;
+        return new(number, issueDate.Year, siren);
+    }
+
+    private static string? SellerSiren(XElement? party, bool cii)
+    {
+        if (party is null) return null;
+        var legalName = cii ? Ram + "SpecifiedLegalOrganization" : Cac + "PartyLegalEntity";
+        var legalIdName = cii ? Ram + "ID" : Cbc + "CompanyID";
+        var legal = party.Elements(legalName).Take(2).ToArray();
+        if (legal.Length != 1) return null;
+        var legalIds = legal[0].Elements(legalIdName).Take(2).ToArray();
+        if (legalIds.Length != 1 || legalIds[0].HasElements || (string?)legalIds[0].Attribute("schemeID") != "0002" ||
+            legalIds[0].Value.Length != 9 || legalIds[0].Value.Any(c => c is < '0' or > '9')) return null;
+        IEnumerable<XElement> identifiers = legalIds;
+        identifiers = identifiers.Concat(cii
+            ? party.Elements(Ram + "GlobalID")
+            : party.Elements(Cac + "PartyIdentification").SelectMany(e => e.Elements(Cbc + "ID")));
+        string? siren = null;
+        foreach (var id in identifiers)
+        {
+            var scheme = (string?)id.Attribute("schemeID");
+            if (scheme is not ("0002" or "0009")) continue;
+            var value = id.Value;
+            if (id.HasElements || value.Length != (scheme == "0002" ? 9 : 14) || value.Any(c => c is < '0' or > '9')) return null;
+            var candidate = value[..9];
+            if (siren is not null && siren != candidate) return null;
+            siren = candidate;
+        }
+        return siren;
+    }
+
+    private static XElement? UniqueChild(XElement? parent, XName name)
+    {
+        if (parent is null) return null;
+        var matches = parent.Elements(name).Take(2).ToArray();
+        return matches.Length == 1 ? matches[0] : null;
+    }
+
+    public static FrenchInvoiceContext15Result Check(DateOnly? invoiceDate, DateOnly? validationDate, bool? isDuplicate)
+    {
+        var issues = new List<Issue>();
+        if (invoiceDate is not null && validationDate is not null && invoiceDate.Value > validationDate.Value)
+            issues.Add(new Issue("france-invoice-context-1.5", "error", "The invoice date is after the validation date.", "BR-FR-CO-01"));
+        if (isDuplicate == true)
+            issues.Add(new Issue("france-invoice-context-1.5", "error", "The caller identified a duplicate invoice.", "BR-FR-CO-02"));
+        if (invoiceDate is null || validationDate is null || isDuplicate is null)
+        {
+            issues.Add(new Issue("france-invoice-context-1.5", "information", "Invoice date, validation date or duplicate evidence was not supplied."));
+            return new(false, issues.AsReadOnly());
+        }
+        return new(true, issues.AsReadOnly());
+    }
+}

@@ -11,11 +11,13 @@ internal static class Cases
         const string credit = "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2";
         const string cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
         const string rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+        const string cdar = "urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100";
         const string ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
         const string spec = "<c:CustomizationID>urn:test:spec</c:CustomizationID>";
         const string proc = "<c:ProfileID>urn:test:process</c:ProfileID>";
         string U(string body, string root = "Invoice", string ns = invoice) => $"<{root} xmlns='{ns}' xmlns:c='{cbc}'>{body}</{root}>";
         string C(string body) => $"<r:CrossIndustryInvoice xmlns:r='{rsm}' xmlns:a='{ram}'>{body}</r:CrossIndustryInvoice>";
+        string D(string body) => $"<r:CrossDomainAcknowledgementAndResponse xmlns:r='{cdar}' xmlns:a='{ram}'>{body}</r:CrossDomainAcknowledgementAndResponse>";
         string Context(string body) => $"<r:ExchangedDocumentContext>{body}</r:ExchangedDocumentContext>";
         const string guideline = "<a:GuidelineSpecifiedDocumentContextParameter><a:ID>urn:test:cii</a:ID></a:GuidelineSpecifiedDocumentContextParameter>";
         const string process = "<a:BusinessProcessSpecifiedDocumentContextParameter><a:ID>urn:test:process</a:ID></a:BusinessProcessSpecifiedDocumentContextParameter>";
@@ -42,6 +44,9 @@ internal static class Cases
    ("CII missing ID",C(Context("<a:GuidelineSpecifiedDocumentContextParameter/>")),null,null,null),
    ("CII duplicate process",C(Context(guideline+process+process)),null,null,null),
    ("CII missing process ID",C(Context(guideline+"<a:BusinessProcessSpecifiedDocumentContextParameter/>")),null,null,null),
+   ("CDAR profile",D(Context(guideline+process)),InvoiceSyntax.CrossDomainAcknowledgementAndResponse,"urn:test:cii","urn:test:process"),
+   ("CDAR optional process",D(Context(guideline)),InvoiceSyntax.CrossDomainAcknowledgementAndResponse,"urn:test:cii",null),
+   ("CDAR missing profile",D(Context("")),null,null,null),
    ("Malformed XML","<Invoice>",null,null,null),
    ("DTD prohibited","<!DOCTYPE Invoice [<!ENTITY x 'abc'>]>"+U(spec),null,null,null),
    ("Unknown root","<foo/>",null,null,null),

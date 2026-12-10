@@ -82,6 +82,7 @@ public static class PortableRulePackage
                 "CrossIndustryInvoice" => InvoiceSyntax.CrossIndustryInvoice,
                 "UblInvoice" => InvoiceSyntax.UblInvoice,
                 "UblCreditNote" => InvoiceSyntax.UblCreditNote,
+                "CrossDomainAcknowledgementAndResponse" => InvoiceSyntax.CrossDomainAcknowledgementAndResponse,
                 _ => throw new InvalidDataException("Unsupported invoice syntax")
             };
             var processes = profile.ProcessIdentifiers;
@@ -89,8 +90,35 @@ public static class PortableRulePackage
                 throw new InvalidDataException("Invalid process identifiers");
             if (manifest.Standard == "zugferd" && (syntax != InvoiceSyntax.CrossIndustryInvoice || processes is not null))
                 throw new InvalidDataException("ZUGFeRD requires CII with process-independent registration");
-            if (manifest.Standard == "peppol" && (syntax == InvoiceSyntax.CrossIndustryInvoice || processes is null))
+            if (manifest.Standard == "peppol" && (syntax is not (InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) || processes is null))
                 throw new InvalidDataException("Peppol requires UBL and explicit process identifiers");
+            if (manifest.Standard.StartsWith("pint-", StringComparison.Ordinal) &&
+                (syntax is not (InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) || processes is null))
+                throw new InvalidDataException("PINT requires UBL and explicit process identifiers");
+            var pintIdentity = manifest.Standard switch
+            {
+                "pint-jp" => "urn:peppol:pint:billing-1@jp-1",
+                "pint-aunz" => "urn:peppol:pint:billing-1@aunz-1",
+                "pint-sg" => "urn:peppol:pint:billing-1@sg-1",
+                "pint-my" => "urn:peppol:pint:billing-1@my-1",
+                "pint-ae" => "urn:peppol:pint:billing-1@ae-1",
+                "pint-om" => "urn:peppol:pint:billing-1@om-1",
+                "pint-ae-sb" => "urn:peppol:pint:selfbilling-1@ae-1",
+                "pint-om-sb" => "urn:peppol:pint:selfbilling-1@om-1",
+                _ => null
+            };
+            if (manifest.Standard.StartsWith("pint-", StringComparison.Ordinal) && pintIdentity is null)
+                throw new InvalidDataException("Unsupported PINT jurisdiction");
+            if (pintIdentity is not null &&
+                (profile.DocumentIdentifiers.Any(id => !string.Equals(id, pintIdentity, StringComparison.Ordinal) &&
+                     !(manifest.Standard == "pint-jp" && string.Equals(id, "urn:fdc:peppol:jp:billing:3.0", StringComparison.Ordinal))) ||
+                 processes is null || processes.Any(id => !string.Equals(id, manifest.Standard is "pint-ae-sb" or "pint-om-sb" ? "urn:peppol:bis:selfbilling" : "urn:peppol:bis:billing", StringComparison.Ordinal) &&
+                     !(manifest.Standard == "pint-jp" && string.Equals(id, "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0", StringComparison.Ordinal)))))
+                throw new InvalidDataException("PINT jurisdiction or process identifier does not match the package standard");
+            if (manifest.Standard == "france-cdar" && (syntax != InvoiceSyntax.CrossDomainAcknowledgementAndResponse || processes is not null))
+                throw new InvalidDataException("French CDAR requires the CDAR syntax and process-independent registration");
+            if (manifest.Standard == "france-invoice" && (syntax is not (InvoiceSyntax.CrossIndustryInvoice or InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) || processes is not null))
+                throw new InvalidDataException("French invoice profiles require CII or UBL and process-independent registration");
             var steps = profile.Steps;
             if (steps.Any(s => s is null || string.IsNullOrWhiteSpace(s.Id)) || steps.Select(s => s.Id).Distinct(StringComparer.Ordinal).Count() != steps.Length ||
                steps[0].Type != "xsd" || steps[0].OnFailure != "stop" || steps[0].ResultFormat != "schema-diagnostics" ||
@@ -130,7 +158,7 @@ public static class PortableRulePackage
                 if (string.IsNullOrWhiteSpace(identity))
                     throw new InvalidDataException("Missing document identifier");
                 foreach (var process in processes?.Cast<string?>() ?? new string?[] { null })
-                    bundles.Add(new(new(syntax, identity, process), manifest.Version, schemas, sheets, IgnoreProcessId: (manifest.Standard is "zugferd" or "xrechnung" or "en16931") && processes is null, SeverityOverrides: profile.SeverityOverrides, StylesheetAssets: stylesheetAssets)
+                    bundles.Add(new(new(syntax, identity, process), manifest.Version, schemas, sheets, IgnoreProcessId: (manifest.Standard is "zugferd" or "xrechnung" or "en16931" or "france-cdar" or "france-invoice") && processes is null, SeverityOverrides: profile.SeverityOverrides, StylesheetAssets: stylesheetAssets)
                     {
                         StylesheetSnapshots = stylesheetSnapshots
                     });

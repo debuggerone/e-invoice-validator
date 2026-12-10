@@ -1,0 +1,21 @@
+{
+  "source": "AFNOR XP Z12-012 annex A, versions 1.4 and 1.5; local licensed copies",
+  "scope": "Rule-table text comparison, not a proof of semantic equivalence or complete coverage",
+  "cdar": {
+    "added": ["BR-FR-CDV-17", "BR-FR-CDV-18", "BR-FR-CDV-19", "BR-FR-CDV-20", "BR-FR-DEC-01"],
+    "changed": ["BR-FR-CDV-10"],
+    "changedFieldOptionality": ["MDT-91", "MDT-225", "MDT-226", "MDT-227", "MDT-228", "MDT-229", "MDT-230", "MDT-231"],
+    "implementation": "Focused supplemental checks; independently verified 1.5 baseline remains outstanding"
+  },
+  "invoiceAndReporting": {
+    "added": ["BR-FR-CO-18", "BR-FR-EREP-00", "BR-FR-EREP-01", "BR-FR-EREP-02", "BR-FR-EREP-03", "BR-FR-EREP-04"],
+    "changed": ["BR-FR-07", "BR-FR-16", "BR-FR-20", "BR-FR-24", "BR-FR-BD-13", "BR-FR-BD-14", "BR-FR-BDMAP-01", "BR-FR-CO-13", "BR-FR-CO-14", "BR-FR-CO-15", "BR-FR-MAP-04", "BR-FR-MAP-12", "BR-FR-MAP-23", "BR-FR-MAP-30", "BR-FR-MAP-31", "BR-FR-MV-03", "BR-FR-MV-04", "BR-FR-MV-05", "BR-FR-MV-06", "BR-FR-MV-07", "BR-FR-MV-08", "BR-FR-MV-09", "BR-FR-MV-10", "BR-FR-MV-11", "BR-FR-MV-12", "BR-FR-MV-14", "BR-FR-MVMAP-01", "BR-FR-MVMAP-02"],
+    "implementation": "CO-03 to CO-05, CO-18, CO-13 to CO-15, BR-FR-16, mapped BR-FR-20, BR-FR-24, BR-FR-BD-13/14 and BR-FR-MV-03/05/06/07/08/09/10/11/12/14, EREP-01 to EREP-04 and selected DEC-01 amounts have focused checks; selected reporting mappings are provided as explicit helpers",
+    "inventoryLimitations": "Rule identifiers mentioned in code or historical sources do not prove complete coverage. Platform input-size obligations and reporting generation are separate from document validation; the French 1.5 composite cannot claim full conformance."
+  },
+  "chorusPro": {
+    "added": ["BR-FR-CPRO-51", "BR-FR-CPRO-52", "BR-FR-CPRO-53", "BR-FR-CPRO-54", "BR-FR-CPRO-55", "BR-FR-CPRO-56", "BR-FR-CPRO-57"],
+    "changed": ["BR-FR-CPRO-19"],
+    "implementation": "CPRO-19 and CPRO-51 to CPRO-57 have focused checks; directory evidence must be supplied independently"
+  }
+}

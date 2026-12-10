@@ -100,6 +100,24 @@ jobs:
           cmp "$GITHUB_WORKSPACE/var/ci/release-inventory/conformance-matrix.json" "$GITHUB_WORKSPACE/var/ci/release-inventory/rebuilt.json"
           cmp "$GITHUB_WORKSPACE/var/ci/release-inventory/conformance-matrix.md" "$GITHUB_WORKSPACE/var/ci/release-inventory/rebuilt.md"
           cp "$GITHUB_WORKSPACE"/var/ci/release-inventory/conformance-matrix.* "$GITHUB_WORKSPACE/var/ci/release-output/"
+      - name: Retrieve validated NativeAOT frontend bundles
+        shell: bash
+        run: |
+          set -euo pipefail
+          for rid in linux-x64 win-x64; do
+            for framework in net10.0 net11.0; do
+              artifact="native-aot-$rid-$framework"
+              directory="$GITHUB_WORKSPACE/var/ci/release-native/$artifact"
+              mkdir -p "$directory"
+              gh run download "$RELEASE_RUN" --name "$artifact" --dir "$directory"
+              expected="einvoice-native-$rid-$framework.zip"
+              [[ "$(wc -l < "$directory/SHA256SUMS")" -eq 1 ]]
+              read -r digest listed < "$directory/SHA256SUMS"
+              [[ "$digest" =~ ^[0-9a-f]{64}$ && "$listed" == "$expected" ]]
+              (cd "$directory" && sha256sum --check --strict SHA256SUMS)
+              cp "$directory/einvoice-native-$rid-$framework.zip" "$GITHUB_WORKSPACE/var/ci/release-output/"
+            done
+          done
       - name: Sign validated packages
         if: ${{ inputs.release_mode == 'author-signature' }}
         shell: bash
@@ -127,8 +145,7 @@ jobs:
           cp "$GITHUB_WORKSPACE"/var/ci/release-input/*.snupkg "$GITHUB_WORKSPACE/var/ci/release-output/"
           cp "$GITHUB_WORKSPACE/var/ci/release-input/dependency-license-inventory.json" "$GITHUB_WORKSPACE/var/ci/release-input/dependency-sbom.cdx.json" "$GITHUB_WORKSPACE/var/ci/release-input/vulnerabilities.json" "$GITHUB_WORKSPACE/var/ci/release-input/validation-worker-linux-x64.tar.gz" "$GITHUB_WORKSPACE/var/ci/release-input/einvoice-cli.tar.gz" "$GITHUB_WORKSPACE/var/ci/release-output/"
           (cd "$GITHUB_WORKSPACE/var/ci/release-output" && sha256sum * > SHA256SUMS)
-      - name: Attest the validated NuGet packages
-        if: ${{ inputs.release_mode == 'github-attestation' }}
+      - name: Attest the validated release assets
         uses: actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661 # v3
         with:
           subject-path: ${{ github.workspace }}/var/ci/release-output/*
@@ -151,12 +168,12 @@ jobs:
             echo
             echo "All five NuGet packages target .NET 10 and .NET 11. Symbol packages and SHA-256 checksums are included."
             echo
-            echo "This release adds invoice calculation, selectable hybrid-PDF designs, rule-update comparison, historical rule selection and actionable validation outcomes. The CLI archive includes a verified rule setup and examples. The validation batch also exercises an independent local AS4 peer."
+            echo "This release includes international PINT package definitions, French profile and lifecycle checks, and NativeAOT CLI frontends with separate managed validation workers. French 1.5 coverage and platform evidence have documented limits; consult the release documentation and validation report."
             echo
             if [[ "$RELEASE_MODE" == github-attestation ]]; then
-              echo 'Verify a package with `gh attestation verify PACKAGE.nupkg --repo debuggerone/e-invoice-validator`.'
+              echo 'Verify a release asset with `gh attestation verify ASSET --repo debuggerone/e-invoice-validator`.'
             else
-              echo 'Verify the NuGet author signature with `dotnet nuget verify PACKAGE.nupkg --all`.'
+              echo 'Verify the NuGet author signature with `dotnet nuget verify PACKAGE.nupkg --all` and asset provenance with `gh attestation verify ASSET --repo debuggerone/e-invoice-validator`.'
             fi
             echo
             echo "[Validation batch]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RELEASE_RUN) · [Installation and usage]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md)"

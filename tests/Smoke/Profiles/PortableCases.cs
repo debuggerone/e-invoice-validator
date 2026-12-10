@@ -342,7 +342,68 @@ internal static class PortableCases
             check(ublRegistry.Validate(Ubl(process), "3.0.22", validator).IsValid, "Portable " + syntax + " exact process");
             check(!ublRegistry.Validate(Ubl("urn:wrong"), "3.0.22", validator).IsValid, "Portable " + syntax + " rejects wrong process");
             check(!ublRegistry.Validate(Ubl(null), "3.0.22", validator).IsValid, "Portable " + syntax + " rejects missing process");
+            manifest["standard"] = "pint-jp";
+            const string pintSpec = "urn:peppol:pint:billing-1@jp-1";
+            const string pintJapanAlternativeSpec = "urn:fdc:peppol:jp:billing:3.0";
+            const string pintProcess = "urn:peppol:bis:billing";
+            const string pintJapanAlternative = "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0";
+            profiles["ubl"]!["documentIdentifiers"] = new JsonArray(JsonValue.Create(pintSpec), JsonValue.Create(pintJapanAlternativeSpec));
+            profiles["ubl"]!["processIdentifiers"] = new JsonArray(JsonValue.Create(pintProcess), JsonValue.Create(pintJapanAlternative));
+            Save();
+            var pintRegistry = PortableRulePackage.Load(root);
+            byte[] PintUbl(string id) => System.Text.Encoding.UTF8.GetBytes(System.Text.Encoding.UTF8.GetString(Ubl(id)).Replace(spec, pintSpec, StringComparison.Ordinal));
+            check(pintRegistry.Validate(PintUbl(pintProcess), "3.0.22", validator).IsValid &&
+                  pintRegistry.Validate(PintUbl(pintJapanAlternative), "3.0.22", validator).IsValid &&
+                  pintRegistry.Validate(System.Text.Encoding.UTF8.GetBytes(System.Text.Encoding.UTF8.GetString(PintUbl(pintProcess)).Replace(pintSpec, pintJapanAlternativeSpec, StringComparison.Ordinal)), "3.0.22", validator).IsValid &&
+                  !pintRegistry.Validate(PintUbl("urn:wrong"), "3.0.22", validator).IsValid, "PINT " + syntax + " requires the registered process");
+            profiles["ubl"]!["documentIdentifiers"] = new JsonArray(JsonValue.Create("urn:peppol:pint:billing-1@sg-1"));
+            Save();
+            check(Reject(), "PINT " + syntax + " rejects another jurisdiction identity");
+            foreach (var (standard, identifier) in new[]
+            {
+                ("pint-ae", "urn:peppol:pint:billing-1@ae-1"),
+                ("pint-om", "urn:peppol:pint:billing-1@om-1")
+            })
+            {
+                manifest["standard"] = standard;
+                profiles["ubl"]!["documentIdentifiers"] = new JsonArray(JsonValue.Create(identifier));
+                profiles["ubl"]!["processIdentifiers"] = new JsonArray(JsonValue.Create(pintProcess));
+                Save();
+                var countryRegistry = PortableRulePackage.Load(root);
+                var countryXml = System.Text.Encoding.UTF8.GetBytes(System.Text.Encoding.UTF8.GetString(Ubl(pintProcess)).Replace(spec, identifier, StringComparison.Ordinal));
+                check(countryRegistry.Validate(countryXml, "3.0.22", validator).IsValid, standard + " " + syntax + " selects its exact identifier");
+            }
+            const string selfBillingProcess = "urn:peppol:bis:selfbilling";
+            foreach (var (standard, identifier) in new[]
+            {
+                ("pint-ae-sb", "urn:peppol:pint:selfbilling-1@ae-1"),
+                ("pint-om-sb", "urn:peppol:pint:selfbilling-1@om-1")
+            })
+            {
+                manifest["standard"] = standard;
+                profiles["ubl"]!["documentIdentifiers"] = new JsonArray(JsonValue.Create(identifier));
+                profiles["ubl"]!["processIdentifiers"] = new JsonArray(JsonValue.Create(selfBillingProcess));
+                Save();
+                var countryRegistry = PortableRulePackage.Load(root);
+                byte[] CountryXml(string processId) => Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(Ubl(processId)).Replace(spec, identifier, StringComparison.Ordinal));
+                check(countryRegistry.Validate(CountryXml(selfBillingProcess), "3.0.22", validator).IsValid &&
+                      !countryRegistry.Validate(CountryXml(pintProcess), "3.0.22", validator).IsValid,
+                    standard + " " + syntax + " requires the self-billing process");
+                profiles["ubl"]!["processIdentifiers"] = new JsonArray(JsonValue.Create(pintProcess));
+                Save();
+                check(Reject(), standard + " " + syntax + " rejects a billing process in the manifest");
+            }
+            manifest["standard"] = "pint-jp";
+            profiles["ubl"]!["documentIdentifiers"] = new JsonArray(JsonValue.Create(pintSpec), JsonValue.Create(pintJapanAlternativeSpec));
+            manifest["standard"] = "pint-unknown";
+            Save();
+            check(Reject(), "PINT " + syntax + " rejects an unsupported jurisdiction");
+            manifest["standard"] = "pint-jp";
             profiles["ubl"]!.AsObject().Remove("processIdentifiers");
+            Save();
+            check(Reject(), "PINT " + syntax + " rejects missing manifest process");
+            manifest["standard"] = "peppol";
+            profiles["ubl"]!["documentIdentifiers"] = new JsonArray(JsonValue.Create(spec));
             Save();
             check(Reject(), "Portable " + syntax + " rejects missing manifest process");
             manifest["standard"] = "xrechnung";
@@ -356,7 +417,7 @@ internal static class PortableCases
             Save();
             var enRegistry = PortableRulePackage.Load(root);
             check(enRegistry.Validate(Ubl("urn:alternative:process"), "1.3.17", validator).IsValid, "EN16931 " + syntax + " selection allows alternative process for rule evaluation");
-            ublChecks += 7;
+            ublChecks += 17;
         }
         return 11 + ublChecks;
     }

@@ -1,0 +1,65 @@
+// Checks the French VAT category restriction in mapped tax fields.
+
+using System.Xml;
+using System.Xml.Linq;
+using EInvoice.Validation;
+
+namespace EInvoice.SDK.France;
+
+/// <summary>Checks BR-FR-15 for tax entries explicitly identified as VAT.</summary>
+public static class FrenchVatCategory15Supplement
+{
+    private static readonly HashSet<string> Categories = new(StringComparer.Ordinal) { "S", "E", "AE", "K", "G", "O", "Z" };
+
+    public static FrenchInvoice15BusinessResult Check(byte[] xml)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        try
+        {
+            var root = FrenchBoundedXml.Load(xml);
+            XNamespace cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+            XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+            XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+            XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+            IEnumerable<XElement> taxes;
+            XName category;
+            if (root.Name == cii + "CrossIndustryInvoice")
+            {
+                var transaction = root.Element(cii + "SupplyChainTradeTransaction");
+                var settlement = transaction?.Element(ram + "ApplicableHeaderTradeSettlement");
+                var header = (settlement?.Elements(ram + "ApplicableTradeTax") ?? [])
+                    .Concat((settlement?.Elements(ram + "SpecifiedTradeAllowanceCharge") ?? []).SelectMany(a => a.Elements(ram + "CategoryTradeTax")));
+                var lines = (transaction?.Elements(ram + "IncludedSupplyChainTradeLineItem") ?? [])
+                    .SelectMany(l => l.Elements(ram + "SpecifiedLineTradeSettlement")).SelectMany(s => s.Elements(ram + "ApplicableTradeTax"));
+                taxes = header.Concat(lines).Where(t => (string?)t.Element(ram + "TypeCode") == "VAT");
+                category = ram + "CategoryCode";
+            }
+            else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
+            {
+                var header = root.Elements(cac + "TaxTotal").SelectMany(t => t.Elements(cac + "TaxSubtotal")).SelectMany(t => t.Elements(cac + "TaxCategory"))
+                    .Concat(root.Elements(cac + "AllowanceCharge").SelectMany(a => a.Elements(cac + "TaxCategory")));
+                var lines = root.Elements().Where(e => e.Name == cac + "InvoiceLine" || e.Name == cac + "CreditNoteLine")
+                    .SelectMany(l => l.Elements(cac + "Item")).SelectMany(i => i.Elements(cac + "ClassifiedTaxCategory"));
+                taxes = header.Concat(lines).Where(t => (string?)t.Element(cac + "TaxScheme")?.Element(cbc + "ID") == "VAT");
+                category = cbc + "ID";
+            }
+            else throw new InvalidDataException("Unsupported invoice syntax.");
+            var issues = new List<Issue>();
+            foreach (var tax in taxes)
+            {
+                var values = tax.Elements(category).Take(2).ToArray();
+                if (values.Length > 1 || values.Any(value => value.HasElements)) throw new InvalidDataException("Ambiguous VAT category.");
+                if (values.Length != 1 || !Categories.Contains(values[0].Value))
+                {
+                    if (issues.Count >= 1000) throw new InvalidDataException("Too many VAT category findings.");
+                    issues.Add(new Issue("france-invoice-1.5", "error", "VAT category is not permitted by the French profile.", "BR-FR-15"));
+                }
+            }
+            return new(true, issues.AsReadOnly());
+        }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException)
+        {
+            return new(false, [new Issue("france-invoice-1.5", "error", "VAT categories could not be checked.")]);
+        }
+    }
+}

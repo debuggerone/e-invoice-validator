@@ -1,0 +1,241 @@
+// Checks the French 1.5 VAT exemption restriction for mapped invoice fields.
+
+using System.Xml;
+using System.Xml.Linq;
+using EInvoice.Validation;
+
+namespace EInvoice.SDK.France;
+
+/// <summary>Outcome of the named supplemental business check, not complete invoice validation.</summary>
+public sealed record FrenchInvoice15BusinessResult(bool Complete, IReadOnlyList<Issue> Issues);
+
+/// <summary>Checks selected French VAT exemption rules on mapped UBL and CII fields.</summary>
+public static class FrenchInvoice15BusinessSupplement
+{
+    private static readonly XNamespace Cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+    private static readonly XNamespace Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+    private static readonly XNamespace Cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+    private static readonly XNamespace Cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+    private static readonly HashSet<string> CreditTypes = new(StringComparer.Ordinal) { "261", "262", "381", "396", "502", "503" };
+    private static readonly HashSet<string> ProcessingTypes = new(StringComparer.Ordinal) { "B2B", "B2BINT", "B2C", "OUTOFSCOPE", "ARCHIVEONLY" };
+    private static readonly HashSet<string> ExclusiveProcessingTypes = new(StringComparer.Ordinal) { "B2B", "B2BINT", "B2C", "B2CINT", "OUTOFSCOPE", "ARCHIVEONLY" };
+    private static readonly HashSet<string> SelfBillingTypes = new(StringComparer.Ordinal) { "389", "261", "501", "500", "502", "471", "473" };
+
+    public static FrenchInvoice15BusinessResult Check(byte[] xml, bool? sellerInFranchise = null, IReadOnlyDictionary<string, string>? deliverySirens = null)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        try
+        {
+            var root = FrenchBoundedXml.Load(xml);
+            string? type;
+            string? process;
+            string? sellerSiren, sellerVat, sellerFiscalId;
+            IEnumerable<XElement> reasons;
+            IEnumerable<XElement> routingIdentifiers;
+            IEnumerable<string> processingNotes;
+            IEnumerable<XElement> itemProperties;
+            IEnumerable<XElement> parties;
+            IEnumerable<string?> headerObjectSchemes;
+            IEnumerable<IEnumerable<string?>> lineObjectSchemes;
+            IEnumerable<string?> attachmentDescriptions;
+            if (root.Name == Cii + "CrossIndustryInvoice")
+            {
+                type = (string?)root.Element(Cii + "ExchangedDocument")?.Element(Ram + "TypeCode");
+                process = (string?)root.Element(Cii + "ExchangedDocumentContext")?.Element(Ram + "BusinessProcessSpecifiedDocumentContextParameter")?.Element(Ram + "ID");
+                var transaction = root.Element(Cii + "SupplyChainTradeTransaction");
+                headerObjectSchemes = (transaction?.Element(Ram + "ApplicableHeaderTradeAgreement")?.Elements(Ram + "AdditionalReferencedDocument") ?? [])
+                    .Where(d => d.Element(Ram + "IssuerAssignedID") is not null)
+                    .Select(d => (string?)d.Element(Ram + "ReferenceTypeCode"));
+                attachmentDescriptions = (transaction?.Element(Ram + "ApplicableHeaderTradeAgreement")?.Elements(Ram + "AdditionalReferencedDocument") ?? [])
+                    .Select(d => d.Elements(Ram + "Name").Any(x => x.Value == "LISIBLE") ? "LISIBLE" : null);
+                lineObjectSchemes = (transaction?.Elements(Ram + "IncludedSupplyChainTradeLineItem") ?? [])
+                    .Select(l => (l.Element(Ram + "SpecifiedLineTradeSettlement")?.Elements(Ram + "AdditionalReferencedDocument") ?? [])
+                        .Where(d => d.Element(Ram + "IssuerAssignedID") is not null)
+                        .Select(d => (string?)d.Element(Ram + "ReferenceTypeCode")));
+                parties = (transaction?.Descendants() ?? []).Where(p => p.Name.Namespace == Ram && p.Name.LocalName.EndsWith("TradeParty", StringComparison.Ordinal));
+                itemProperties = (transaction?.Elements(Ram + "IncludedSupplyChainTradeLineItem") ?? [])
+                    .SelectMany(l => l.Elements(Ram + "SpecifiedTradeProduct")).SelectMany(p => p.Elements(Ram + "ApplicableProductCharacteristic"));
+                routingIdentifiers = (transaction?.Descendants(Ram + "GlobalID") ?? [])
+                    .Where(i => i.Parent?.Name.LocalName.EndsWith("TradeParty", StringComparison.Ordinal) == true && (string?)i.Attribute("schemeID") == "0224");
+                processingNotes = (root.Element(Cii + "ExchangedDocument")?.Elements(Ram + "IncludedNote") ?? [])
+                    .Where(n => (string?)n.Element(Ram + "SubjectCode") == "BAR")
+                    .Select(n => (string?)n.Element(Ram + "Content") ?? "");
+                var seller = transaction?.Element(Ram + "ApplicableHeaderTradeAgreement")?.Element(Ram + "SellerTradeParty");
+                sellerSiren = (string?)seller?.Element(Ram + "SpecifiedLegalOrganization")?.Element(Ram + "ID");
+                var registrations = seller?.Elements(Ram + "SpecifiedTaxRegistration").Select(t => t.Element(Ram + "ID")).Where(i => i is not null).ToArray() ?? [];
+                sellerVat = registrations.Where(i => (string?)i!.Attribute("schemeID") == "VA").Select(i => i!.Value).FirstOrDefault();
+                sellerFiscalId = registrations.Where(i => (string?)i!.Attribute("schemeID") == "FC").Select(i => i!.Value).FirstOrDefault();
+                var settlement = transaction?.Element(Ram + "ApplicableHeaderTradeSettlement");
+                var header = (settlement?.Elements(Ram + "ApplicableTradeTax") ?? [])
+                    .Concat((settlement?.Elements(Ram + "SpecifiedTradeAllowanceCharge") ?? []).SelectMany(a => a.Elements(Ram + "CategoryTradeTax")));
+                var lines = (transaction?.Elements(Ram + "IncludedSupplyChainTradeLineItem") ?? [])
+                    .SelectMany(l => l.Elements(Ram + "SpecifiedLineTradeSettlement"))
+                    .SelectMany(s => s.Elements(Ram + "ApplicableTradeTax"));
+                reasons = header.Concat(lines).SelectMany(t => t.Elements(Ram + "ExemptionReasonCode"));
+            }
+            else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
+            {
+                type = (string?)root.Element(Cbc + (root.Name.LocalName == "Invoice" ? "InvoiceTypeCode" : "CreditNoteTypeCode"));
+                headerObjectSchemes = root.Elements(Cac + "AdditionalDocumentReference").Select(d => (string?)d.Element(Cbc + "ID")?.Attribute("schemeID"));
+                attachmentDescriptions = root.Elements(Cac + "AdditionalDocumentReference")
+                    .Select(d => d.Elements(Cbc + "DocumentDescription").Any(x => x.Value == "LISIBLE") ? "LISIBLE" : null);
+                lineObjectSchemes = root.Elements().Where(e => e.Name == Cac + "InvoiceLine" || e.Name == Cac + "CreditNoteLine")
+                    .Select(l => l.Elements(Cac + "DocumentReference").Select(d => (string?)d.Element(Cbc + "ID")?.Attribute("schemeID")));
+                parties = root.Descendants().Where(p => p.Name == Cac + "Party" || p.Name == Cac + "TaxRepresentativeParty" ||
+                    p.Name == Cac + "ManufacturerParty" || p.Name == Cac + "DeliveryParty" || p.Name == Cac + "AgentParty" ||
+                    p.Name == Cac + "PayeeParty" || p.Name == Cac + "PayerParty");
+                itemProperties = root.Elements().Where(e => e.Name == Cac + "InvoiceLine" || e.Name == Cac + "CreditNoteLine")
+                    .SelectMany(l => l.Elements(Cac + "Item")).SelectMany(i => i.Elements(Cac + "AdditionalItemProperty"));
+                process = (string?)root.Element(Cbc + "ProfileID");
+                routingIdentifiers = root.Descendants(Cac + "PartyIdentification").SelectMany(p => p.Elements(Cbc + "ID"))
+                    .Where(i => (string?)i.Attribute("schemeID") == "0224");
+                processingNotes = root.Elements(Cbc + "Note").Select(n => n.Value)
+                    .Where(n => n.StartsWith("#BAR#", StringComparison.Ordinal)).Select(n => n[5..]);
+                var seller = root.Element(Cac + "AccountingSupplierParty")?.Element(Cac + "Party");
+                sellerSiren = (string?)seller?.Element(Cac + "PartyLegalEntity")?.Element(Cbc + "CompanyID");
+                var registrations = seller?.Elements(Cac + "PartyTaxScheme").ToArray() ?? [];
+                sellerVat = registrations.Where(t => (string?)t.Element(Cac + "TaxScheme")?.Element(Cbc + "ID") == "VAT")
+                    .Select(t => (string?)t.Element(Cbc + "CompanyID")).FirstOrDefault();
+                sellerFiscalId = registrations.Where(t => (string?)t.Element(Cac + "TaxScheme")?.Element(Cbc + "ID") == "FC")
+                    .Select(t => (string?)t.Element(Cbc + "CompanyID")).FirstOrDefault();
+                var header = root.Elements(Cac + "TaxTotal").SelectMany(t => t.Elements(Cac + "TaxSubtotal")).SelectMany(t => t.Elements(Cac + "TaxCategory"))
+                    .Concat(root.Elements(Cac + "AllowanceCharge").SelectMany(a => a.Elements(Cac + "TaxCategory")));
+                var lines = root.Elements().Where(e => e.Name == Cac + "InvoiceLine" || e.Name == Cac + "CreditNoteLine")
+                    .SelectMany(l => l.Elements(Cac + "Item")).SelectMany(i => i.Elements(Cac + "ClassifiedTaxCategory"));
+                reasons = header.Concat(lines).SelectMany(t => t.Elements(Cbc + "TaxExemptionReasonCode"));
+            }
+            else return Incomplete();
+            if (string.IsNullOrWhiteSpace(type)) return Incomplete();
+            var reasonList = reasons.ToArray();
+            var issues = new List<Issue>();
+            var missingDeliverySiren = false;
+            var seenDeliverySirets = new HashSet<string>(StringComparer.Ordinal);
+            if (deliverySirens is { Count: > 10000 } || (deliverySirens is not null && deliverySirens.Any(pair =>
+                pair.Key.Length != 14 || pair.Key.Any(c => c is < '0' or > '9') || pair.Value is null || pair.Value.Length != 9 || pair.Value.Any(c => c is < '0' or > '9'))))
+                throw new InvalidDataException("Invalid delivery SIREN context.");
+            bool DeliveryMatches(string siret, string[] legalIds)
+            {
+                seenDeliverySirets.Add(siret);
+                if (siret.Length != 14 || siret.Any(c => c is < '0' or > '9')) return false;
+                if (legalIds.Length > 0)
+                {
+                    if (deliverySirens is not null && deliverySirens.TryGetValue(siret, out var suppliedLegal) && !legalIds.Contains(suppliedLegal, StringComparer.Ordinal))
+                        throw new InvalidDataException("Delivery SIREN context conflicts with the invoice.");
+                    return legalIds.Any(siren => siren.Length == 9 && siren == siret[..9]);
+                }
+                if (deliverySirens is not null && deliverySirens.TryGetValue(siret, out var supplied)) return supplied == siret[..9];
+                missingDeliverySiren = true;
+                return true;
+            }
+            if (attachmentDescriptions.Count(description => description == "LISIBLE") > 1)
+                issues.Add(new Issue("france-invoice-1.5", "error", "Only one supporting document may be designated LISIBLE.", "BR-FR-18"));
+            static bool HasDuplicateObjectScheme(IEnumerable<string?> schemes) => schemes
+                .Where(s => s is "AFL" or "AVV").Select(s => s!).GroupBy(s => s, StringComparer.Ordinal).Any(g => g.Count() > 1);
+            if (HasDuplicateObjectScheme(headerObjectSchemes))
+                issues.Add(new Issue("france-invoice-1.5", "error", "An invoiced-object scheme AFL or AVV appears more than once at invoice level.", "BR-FR-29"));
+            if (lineObjectSchemes.Any(HasDuplicateObjectScheme))
+                issues.Add(new Issue("france-invoice-1.5", "error", "An invoiced-object scheme AFL or AVV appears more than once on an invoice line.", "BR-FR-30"));
+            if (processingNotes.Where(ExclusiveProcessingTypes.Contains).Distinct(StringComparer.Ordinal).Skip(1).Any())
+                issues.Add(new Issue("france-invoice-1.5", "error", "BAR notes contain conflicting processing values.", "BR-FR-31"));
+            var ciiDocument = root.Name == Cii + "CrossIndustryInvoice";
+            foreach (var party in parties)
+            {
+                var addresses = ciiDocument
+                    ? party.Elements(Ram + "URIUniversalCommunication").SelectMany(c => c.Elements(Ram + "URIID"))
+                    : party.Elements(Cbc + "EndpointID");
+                foreach (var address in addresses)
+                {
+                    if ((string?)address.Attribute("schemeID") == "0225" &&
+                        (address.Value.Length == 0 || address.Value.Any(c => !(c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or '-' or '_' or '.'))) &&
+                        !issues.Any(i => i.Rule == "BR-FR-23"))
+                        issues.Add(new Issue("france-invoice-1.5", "error", "An electronic address using scheme 0225 contains an unsupported character.", "BR-FR-23"));
+                    if (FrenchBoundedXml.ExceedsCharacterLimit(address.Value, 125) && !issues.Any(i => i.Rule == "BR-FR-25"))
+                        issues.Add(new Issue("france-invoice-1.5", "error", "An electronic address must not exceed 125 characters.", "BR-FR-25"));
+                }
+                var ids = (ciiDocument ? party.Elements(Ram + "GlobalID") : party.Elements(Cac + "PartyIdentification").SelectMany(p => p.Elements(Cbc + "ID"))).ToArray();
+                var schemes = ids.Select(id => (string?)id.Attribute("schemeID")).ToArray();
+                if (ids.Length > 1 && (schemes.Any(string.IsNullOrWhiteSpace) || schemes.Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s!).Distinct(StringComparer.Ordinal).Count() != ids.Length) &&
+                    !issues.Any(i => i.Rule == "BR-FR-CO-10"))
+                    issues.Add(new Issue("france-invoice-1.5", "error", "Multiple private identifiers require distinct scheme identifiers.", "BR-FR-CO-10"));
+                var isSeller = ciiDocument
+                    ? party.Name == Ram + "SellerTradeParty" && party.Parent?.Name == Ram + "ApplicableHeaderTradeAgreement" && party.Parent?.Parent?.Name == Cii + "SupplyChainTradeTransaction"
+                    : party.Name == Cac + "Party" && party.Parent?.Name == Cac + "AccountingSupplierParty";
+                if (!isSeller && schemes.Any(s => s == "0231") && !issues.Any(i => i.Rule == "BR-FR-CO-11"))
+                    issues.Add(new Issue("france-invoice-1.5", "error", "The single-taxable-entity identifier is restricted to the seller.", "BR-FR-CO-11"));
+                var siretIds = ids.Where(id => (string?)id.Attribute("schemeID") == "0009").Select(id => id.Value).ToArray();
+                var legalIds = (ciiDocument ? party.Elements(Ram + "SpecifiedLegalOrganization").SelectMany(p => p.Elements(Ram + "ID")) : party.Elements(Cac + "PartyLegalEntity").SelectMany(p => p.Elements(Cbc + "CompanyID")))
+                    .Where(id => (string?)id.Attribute("schemeID") == "0002").Select(id => id.Value).ToArray();
+                var legalIdentifiers = ciiDocument
+                    ? party.Elements(Ram + "SpecifiedLegalOrganization").SelectMany(p => p.Elements(Ram + "ID"))
+                    : party.Elements(Cac + "PartyLegalEntity").SelectMany(p => p.Elements(Cbc + "CompanyID"));
+                if (ids.Concat(legalIdentifiers).Any(id => ((string?)id.Attribute("schemeID") is "0002" or "0231") &&
+                        (id.Value.Length != 9 || id.Value.Any(c => c is < '0' or > '9'))) &&
+                    !issues.Any(i => i.Rule == "BR-FR-32"))
+                    issues.Add(new Issue("france-invoice-1.5", "error", "A party identifier using scheme 0002 or 0231 must contain exactly nine digits.", "BR-FR-32"));
+                var deliveryParty = ciiDocument && party.Name == Ram + "ShipToTradeParty";
+                var invalidSiret = deliveryParty
+                    ? siretIds.Select(siret => DeliveryMatches(siret, legalIds)).ToArray().Any(matches => !matches)
+                    : siretIds.Any(siret => siret.Length != 14 || siret.Any(c => c is < '0' or > '9') || !legalIds.Any(siren => siren.Length == 9 && siren == siret[..9]));
+                if (invalidSiret &&
+                    !issues.Any(i => i.Rule == "BR-FR-09"))
+                    issues.Add(new Issue("france-invoice-1.5", "error", "A SIRET must contain 14 digits and match the party's legal SIREN.", "BR-FR-09"));
+            }
+            if (!ciiDocument)
+            {
+                var levels = new[] { root }.Concat(root.Elements().Where(e => e.Name == Cac + "InvoiceLine" || e.Name == Cac + "CreditNoteLine"));
+                var deliverySirets = levels.SelectMany(l => l.Elements(Cac + "Delivery")).Elements(Cac + "DeliveryLocation").Elements(Cbc + "ID")
+                    .Where(id => (string?)id.Attribute("schemeID") == "0009").Select(id => id.Value).ToArray();
+                var deliveryMatches = deliverySirets.Select(siret => DeliveryMatches(siret, [])).ToArray();
+                if (deliveryMatches.Any(matches => !matches) && !issues.Any(i => i.Rule == "BR-FR-09"))
+                    issues.Add(new Issue("france-invoice-1.5", "error", "A delivery SIRET must contain 14 digits and match its supplied legal SIREN.", "BR-FR-09"));
+            }
+            if (deliverySirens is not null && deliverySirens.Keys.Any(key => !seenDeliverySirets.Contains(key)))
+                throw new InvalidDataException("Delivery SIREN context contains an invoice-unrelated entry.");
+            var properties = itemProperties.ToArray();
+            if (properties.Any(p => string.IsNullOrWhiteSpace((string?)p.Element(ciiDocument ? Ram + "Description" : Cbc + "Name")) &&
+                string.IsNullOrWhiteSpace((string?)p.Element(ciiDocument ? Ram + "TypeCode" : Cbc + "NameCode"))))
+                issues.Add(new Issue("france-invoice-1.5", "error", "An item property requires a name or attribute code.", "BR-FR-27"));
+            if (properties.Any(p =>
+            {
+                var text = p.Element(ciiDocument ? Ram + "Value" : Cbc + "Value");
+                var quantity = p.Element(ciiDocument ? Ram + "ValueMeasure" : Cbc + "ValueQuantity");
+                var hasText = !string.IsNullOrWhiteSpace((string?)text);
+                var hasQuantity = !string.IsNullOrWhiteSpace((string?)quantity);
+                return hasText == hasQuantity || (hasQuantity && string.IsNullOrWhiteSpace((string?)quantity?.Attribute("unitCode")));
+            }))
+                issues.Add(new Issue("france-invoice-1.5", "error", "An item property requires either a text value or a measured value with a unit, exclusively.", "BR-FR-28"));
+            var allowedCharacteristicLists = new HashSet<string>(StringComparer.Ordinal) { "7143", "6063", "7405", "6313", "FACTUR-X" };
+            if (properties.SelectMany(p => p.Elements(ciiDocument ? Ram + "TypeCode" : Cbc + "NameCode"))
+                .Select(c => (string?)c.Attribute("listID")).Any(id => id is not null && !allowedCharacteristicLists.Contains(id)))
+                issues.Add(new Issue("france-invoice-1.5", "error", "The declared item attribute code list is not permitted.", "AFNOR-1.5-CODE-characteristicList"));
+            if (process is "S9" or "B9" or "M9" && !SelfBillingTypes.Contains(type))
+                issues.Add(new Issue("france-invoice-1.5", "error", "This bidirectional process requires a supported self-billing invoice type.", "BR-FR-BD-13"));
+            if (routingIdentifiers.Any(i => i.Value.Length == 0 || i.Value.Any(c => !(c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or '-' or '_' or '.'))))
+                issues.Add(new Issue("france-invoice-1.5", "error", "Routing identifiers may contain only ASCII letters, digits, hyphens, underscores and periods.", "BR-FR-24"));
+            if (routingIdentifiers.Any(i => i.Value.Length > 100))
+                issues.Add(new Issue("france-invoice-1.5", "error", "Routing identifiers must not exceed 100 characters.", "BR-FR-26"));
+            if (processingNotes.Any(note => !ProcessingTypes.Contains(note)))
+                issues.Add(new Issue("france-invoice-1.5", "error", "The BAR processing note contains an unrecognised value.", "BR-FR-20"));
+            if (!CreditTypes.Contains(type) && reasonList.Any(e => e.Value == "VATEX-FR-CNWVAT"))
+                issues.Add(new Issue("france-invoice-1.5", "error", "This VAT exemption code is restricted to credit notes.", "BR-FR-CO-18"));
+            var franchise = reasonList.Where(e => e.Value == "VATEX-FR-FRANCHISE").ToArray();
+            if (sellerInFranchise == true || franchise.Length > 0)
+            {
+                var categoryName = root.Name == Cii + "CrossIndustryInvoice" ? Ram + "CategoryCode" : Cbc + "ID";
+                var cii = root.Name == Cii + "CrossIndustryInvoice";
+                if (!franchise.Any(e => (string?)e.Parent?.Element(categoryName) == "E" &&
+                    (cii ? e.Parent?.Name == Ram + "ApplicableTradeTax" && e.Parent?.Parent?.Name == Ram + "ApplicableHeaderTradeSettlement"
+                         : e.Parent?.Name == Cac + "TaxCategory" && e.Parent?.Parent?.Name == Cac + "TaxSubtotal")))
+                    issues.Add(new Issue("france-invoice-1.5", "error", "Franchise requires the specified exemption code and VAT category E.", "BR-FR-CO-16"));
+                if (string.IsNullOrWhiteSpace(sellerVat) && (string.IsNullOrWhiteSpace(sellerSiren) || sellerFiscalId != sellerSiren))
+                    issues.Add(new Issue("france-invoice-1.5", "error", "A seller without a VAT number must provide its SIREN as its fiscal identifier.", "BR-FR-CO-16"));
+            }
+            if (missingDeliverySiren)
+                issues.Add(new Issue("france-invoice-1.5", "information", "A delivery SIRET cannot be compared without the delivery party's legal SIREN.", "BR-FR-09"));
+            return new(!missingDeliverySiren, issues.AsReadOnly());
+        }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }
+    }
+
+    private static FrenchInvoice15BusinessResult Incomplete() => new(false, [new Issue("france-invoice-1.5", "error", "The invoice business check could not be completed.")]);
+}

@@ -1,0 +1,78 @@
+name: Factur-X 1.10 conformance
+on:
+  workflow_call:
+    secrets:
+      FACTURX110_PARTS: { required: false }
+      FACTURX110_01: { required: false }
+      FACTURX110_02: { required: false }
+      FACTURX110_03: { required: false }
+      FACTURX110_04: { required: false }
+      FACTURX110_05: { required: false }
+      FACTURX110_06: { required: false }
+      FACTURX110_07: { required: false }
+      FACTURX110_08: { required: false }
+      FACTURX110_09: { required: false }
+      FACTURX110_10: { required: false }
+      FACTURX110_11: { required: false }
+      FACTURX110_12: { required: false }
+      FACTURX110_13: { required: false }
+      FACTURX110_14: { required: false }
+      FACTURX110_15: { required: false }
+      FACTURX110_16: { required: false }
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  profiles:
+    environment:
+      name: test
+      deployment: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
+      DOTNET_CLI_HOME: ${{ github.workspace }}/var/ci/dotnet-home
+      TMPDIR: ${{ github.workspace }}/var/ci/tmp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: mkdir -p var/ci/tmp var/ci/dotnet-home var/ci/facturx110
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - name: Restore verified private inputs
+        env:
+          FACTURX110_PARTS: ${{ secrets.FACTURX110_PARTS }}
+          FACTURX110_01: ${{ secrets.FACTURX110_01 }}
+          FACTURX110_02: ${{ secrets.FACTURX110_02 }}
+          FACTURX110_03: ${{ secrets.FACTURX110_03 }}
+          FACTURX110_04: ${{ secrets.FACTURX110_04 }}
+          FACTURX110_05: ${{ secrets.FACTURX110_05 }}
+          FACTURX110_06: ${{ secrets.FACTURX110_06 }}
+          FACTURX110_07: ${{ secrets.FACTURX110_07 }}
+          FACTURX110_08: ${{ secrets.FACTURX110_08 }}
+          FACTURX110_09: ${{ secrets.FACTURX110_09 }}
+          FACTURX110_10: ${{ secrets.FACTURX110_10 }}
+          FACTURX110_11: ${{ secrets.FACTURX110_11 }}
+          FACTURX110_12: ${{ secrets.FACTURX110_12 }}
+          FACTURX110_13: ${{ secrets.FACTURX110_13 }}
+          FACTURX110_14: ${{ secrets.FACTURX110_14 }}
+          FACTURX110_15: ${{ secrets.FACTURX110_15 }}
+          FACTURX110_16: ${{ secrets.FACTURX110_16 }}
+        run: python3 scripts/facturx110-ci-inputs.py restore var/ci/facturx110/inputs
+      - name: Replay all five profiles
+        run: |
+          curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' --max-filesize 100000000 --max-time 180 --output var/ci/facturx110/fnfe.zip https://github.com/fnfempe/France_RFE/archive/97ba0f3d4ef2abed5780e9490d5c3a2be832ab1d.zip
+          echo '8728ce11486d4aa6db24c6fd653ba0c655f0fc47f8d6f69b065f2922cc595467  var/ci/facturx110/fnfe.zip' | sha256sum --check
+          python3 scripts/prepare-france-15-composite-package.py var/ci/facturx110/inputs/package var/ci/facturx110/fnfe.zip var/ci/facturx110/inputs/france15
+          dotnet build src/EInvoice.Cli/EInvoice.Cli.csproj
+          python3 tests/Conformance/france/facturx110.py src/EInvoice.Cli/bin/Debug/net10.0/EInvoice.Cli.dll var/ci/facturx110/inputs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: facturx110-summary
+          path: var/ci/facturx110/inputs/summary.json
+          if-no-files-found: warn
+          retention-days: 14

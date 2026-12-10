@@ -1,0 +1,75 @@
+name: AFNOR 1.5 focused conformance
+on:
+  workflow_call:
+    secrets:
+      AFNOR15_PARTS: { required: false }
+      AFNOR15_01: { required: false }
+      AFNOR15_02: { required: false }
+      AFNOR15_03: { required: false }
+      AFNOR15_04: { required: false }
+      AFNOR15_05: { required: false }
+      AFNOR15_06: { required: false }
+      AFNOR15_07: { required: false }
+      AFNOR15_08: { required: false }
+      AFNOR15_09: { required: false }
+      AFNOR15_10: { required: false }
+      AFNOR15_11: { required: false }
+      AFNOR15_12: { required: false }
+      AFNOR15_13: { required: false }
+      AFNOR15_14: { required: false }
+      AFNOR15_15: { required: false }
+      AFNOR15_16: { required: false }
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  examples:
+    environment:
+      name: test
+      deployment: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
+      DOTNET_CLI_HOME: ${{ github.workspace }}/var/ci/dotnet-home
+      TMPDIR: ${{ github.workspace }}/var/ci/tmp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: mkdir -p var/ci/tmp var/ci/dotnet-home var/ci/afnor15
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - name: Restore verified private inputs
+        env:
+          AFNOR15_PARTS: ${{ secrets.AFNOR15_PARTS }}
+          AFNOR15_01: ${{ secrets.AFNOR15_01 }}
+          AFNOR15_02: ${{ secrets.AFNOR15_02 }}
+          AFNOR15_03: ${{ secrets.AFNOR15_03 }}
+          AFNOR15_04: ${{ secrets.AFNOR15_04 }}
+          AFNOR15_05: ${{ secrets.AFNOR15_05 }}
+          AFNOR15_06: ${{ secrets.AFNOR15_06 }}
+          AFNOR15_07: ${{ secrets.AFNOR15_07 }}
+          AFNOR15_08: ${{ secrets.AFNOR15_08 }}
+          AFNOR15_09: ${{ secrets.AFNOR15_09 }}
+          AFNOR15_10: ${{ secrets.AFNOR15_10 }}
+          AFNOR15_11: ${{ secrets.AFNOR15_11 }}
+          AFNOR15_12: ${{ secrets.AFNOR15_12 }}
+          AFNOR15_13: ${{ secrets.AFNOR15_13 }}
+          AFNOR15_14: ${{ secrets.AFNOR15_14 }}
+          AFNOR15_15: ${{ secrets.AFNOR15_15 }}
+          AFNOR15_16: ${{ secrets.AFNOR15_16 }}
+        run: python3 scripts/afnor15-ci-inputs.py restore var/ci/afnor15/inputs
+      - name: Replay private official examples
+        run: |
+          dotnet build src/EInvoice.Cli/EInvoice.Cli.csproj
+          python3 tests/Conformance/france/afnor15.py src/EInvoice.Cli/bin/Debug/net10.0/EInvoice.Cli.dll var/ci/afnor15/inputs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: afnor15-focused-summary
+          path: var/ci/afnor15/inputs/summary.json
+          if-no-files-found: warn
+          retention-days: 14

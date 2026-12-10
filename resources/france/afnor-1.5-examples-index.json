@@ -1,0 +1,241 @@
+{
+  "archiveSha256": "5c2ecfbb142c6bac8685352c51f226b46efb1465d0c3c1b4b719dc33dece6f9c",
+  "codelistsSha256": "f0b8445916cb10502efb144902965bc8c4124466eb714f178db65c20fa5913a2",
+  "examples": [
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Cycle de Vie - CDAR/_Cas Nominal/UC1_F202500003_01-CDV-200_Deposee.xml",
+      "sha256": "cf262fdfc651d9c772ee8fde13019ad89ebcb70c80917a922b296d6ec6bb6c2d",
+      "bytes": 5047
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Cycle de Vie - CDAR/_Cas Nominal/UC1_F202500003_01-CDV-200_Deposee_POUR_PPF.xml",
+      "sha256": "6134fdf4d6f9689291c61c654f98e36c648dd390c53b78555444c2eec0063d82",
+      "bytes": 4787
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Cycle de Vie - CDAR/_Cas Nominal/UC1_F202500003_02-CDV-202_Recue.xml",
+      "sha256": "cd2980a51a288fb1df906d480278de352dbd2d42731bc06e44c6eaf09b2227dc",
+      "bytes": 5271
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Cycle de Vie - CDAR/_Cas Nominal/UC1_F202500003_03-CDV-203_Mise_a_disposition.xml",
+      "sha256": "3ca058b8a411e5589f86cd35275a380e280066d3ae021d49ecf4cbced447503c",
+      "bytes": 5323
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Cycle de Vie - CDAR/_Cas Nominal/UC1_F202500003_04-CDV-204_Prise_en_charge.xml",
+      "sha256": "5f913e7bcabc84e3866ccc205b6f9eea7e1daa18cb587893332513eeedd83fb5",
+      "bytes": 4939
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Cycle de Vie - CDAR/_Cas Nominal/UC1_F202500003_05-CDV-205_Approuvee.xml",
+      "sha256": "d65a9ecfbfee0ca8addd1e1752db9ad72b11157c80c350db899d6c75640873b8",
+      "bytes": 4915
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Cycle de Vie - CDAR/_Cas Nominal/UC1_F202500003_06-CDV-211_Paiement_transmis.xml",
+      "sha256": "39436a1775b7ddcdba185f65ad353d690e400ab73cc002f57b0bf5e5f1bf264f",
+      "bytes": 5976
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Cycle de Vie - CDAR/_Cas Nominal/UC1_F202500003_07-CDV-212_Encaissee.xml",
+      "sha256": "fd291ff7ea3cd3a251fe7b251324213b163defe3af050b1bab8a1a7f05ed1387",
+      "bytes": 6433
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Cycle de Vie - CDAR/_Cas Nominal/UC1_F202500003_07-CDV-212_Encaissee_POUR_PPF.xml",
+      "sha256": "37ca668bcfa514f464a8c89298b35de9632d08f7ccc80bc1bd859c6da8e967c3",
+      "bytes": 5967
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Cycle de Vie - CDAR/_Statut avec MOTIF/UC4_F202500006_04-CDV-207_En_litige.xml",
+      "sha256": "462cbeb3a6dd15020cd120340da71deae7da77bee30cde5047836f95ec1d5598",
+      "bytes": 8226
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Cycle de Vie - CDAR/_Statut avec MOTIF/UC5_F202500007_04-CDV-207_En_litige.xml",
+      "sha256": "8ba0c068247881d1f3554ae3e35c6a2b6e2a4d053e6ee1583fe7aed7c2e8de53",
+      "bytes": 8204
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/F202500001/_EN16931/F202500001_INV_20250201_CII_EN16931_FX_CII_Commentee.xml",
+      "sha256": "4af42637fe56b39c1626fe928372e28c2d60b8b4cafc7f792fae1e9299dfb813",
+      "bytes": 58676
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/F202500001/_EN16931/F202500001_INV_20250201_EN16931_UBL_Commentee.xml",
+      "sha256": "06b4d7a48c29a0b7d5d3390c1acfd91e7e4777b6a4c08fdf62e0e3dc46c5b900",
+      "bytes": 46436
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/F202500001/_EXTENDED-CTC-FR/F202500001_INV_20250201_EXTENDED-CTC-FR_CII_Commentee.xml",
+      "sha256": "d66f31cc0c8d1395c41150ceb5322800645da6463cbdff39177f406074f32270",
+      "bytes": 59974
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/F202500001/_EXTENDED-CTC-FR/F202500001_INV_20250201_EXTENDED-CTC-FR_UBL_Commentee.xml",
+      "sha256": "e06c79a6c2db62e31b751c863ef4fec70f70fcd96e46a5f4c95a7680ae1ddf83",
+      "bytes": 47312
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/F202500001/_EXTENDED-CTC-FR/F202500001_INV_20250201_EXTENDED_FX_CII_Commentee.xml",
+      "sha256": "6de49ee68b68bcfdf09570b65492162c9b378002d83b1ecb4a5c802c33d6e29f",
+      "bytes": 59958
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/F202500003/_EN16931/UC1_F202500003_00-INV_20250701_EN16931_FX_CII_Commentee.xml",
+      "sha256": "f7ad629728ee0c0ad571839fce2152e96942438084ca8674e0682a5ee58afe82",
+      "bytes": 22275
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/F202500003/_EN16931/UC1_F202500003_00-INV_20250701_EN16931_UBL_Commentee.xml",
+      "sha256": "9ef189885e1d39049c8ac43be2d59521b5d45f065221368c3581c23c0665b598",
+      "bytes": 17398
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/F202500003/_EXTENDED/UC1_F202500003_00-INV_20250701_EXTENDED-CTC-FR_CII_Commentee.xml",
+      "sha256": "c40f3793d0d68727717f450c0af119181351726400260f94803cfd8d407aeb09",
+      "bytes": 22371
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/F202500003/_EXTENDED/UC1_F202500003_00-INV_20250701_EXTENDED-CTC-FR_UBL_Commentee.xml",
+      "sha256": "abde83cfa3c86cfb66c9364c4eda346ce73ff2c2c0ca9dfb03271e048aaf0bda",
+      "bytes": 17494
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/F202500003/_EXTENDED/UC1_F202500003_00-INV_20250701_EXTENDED_FX_CII_Commentee.xml",
+      "sha256": "b9814c67f5fa301db490c22faecf068b2ed46477cd7fd0340f6e2cddaae5b2e4",
+      "bytes": 22355
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture Sous Ligne - Multi-Vendeur - Bidirectionnelle/_Bidirectionnelle/_2_Factures_compensees/UC13_AUTOF202600028_EXTENDED-CTC-FR_CII_Commentee.xml",
+      "sha256": "b0152d7df8d75ecbde0fa847843fb78c454bab9bab71c806fbdcca0d46a32eff",
+      "bytes": 19025
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture Sous Ligne - Multi-Vendeur - Bidirectionnelle/_Bidirectionnelle/_2_Factures_compensees/UC13_AUTOF202600028_EXTENDED-CTC-FR_UBL_Commentee.xml",
+      "sha256": "4fa6b67be02354030f5856413b52bdc9bd457465d2b3d69e8a33906838bc4ddb",
+      "bytes": 15336
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture Sous Ligne - Multi-Vendeur - Bidirectionnelle/_Bidirectionnelle/_2_Factures_compensees/UC13_AUTOF202600028_EXTENDED_FX_CII_Commentee.xml",
+      "sha256": "91a60e941653c9bdbac7413741567b16dd18507f5402a8dde52d4d8116e8ddff",
+      "bytes": 19009
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture Sous Ligne - Multi-Vendeur - Bidirectionnelle/_Bidirectionnelle/_2_Factures_compensees/UC13_F202600037_EXTENDED-CTC-FR_CII_Commentee.xml",
+      "sha256": "5210d35ba844735dcccd0a61571b603428d879702edc23e85809b3da634f53b4",
+      "bytes": 31655
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture Sous Ligne - Multi-Vendeur - Bidirectionnelle/_Bidirectionnelle/_2_Factures_compensees/UC13_F202600037_EXTENDED-CTC-FR_UBL_Commentee.xml",
+      "sha256": "4e2639d2c84adc7ab72f8945f8b831783b295c3bd27b55c40e309e09b462b142",
+      "bytes": 24270
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture Sous Ligne - Multi-Vendeur - Bidirectionnelle/_Bidirectionnelle/_2_Factures_compensees/UC13_F202600037_EXTENDED_FX_CII_Commentee.xml",
+      "sha256": "28ea0ec2f7384194906bbfc66501b006c3685040f1c9d659166697d5226571d2",
+      "bytes": 31639
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture Sous Ligne - Multi-Vendeur - Bidirectionnelle/_Bidirectionnelle/_Bidirectionnelle/UC13_AUTOF202600035_BIDIRECTIONNELLE_EXTENDED-CTC-FR_CII_Commentee.xml",
+      "sha256": "295f0b04fa0b5819de3feaa22ae7388cc11fe533cf6bb564f08467d29fea61c7",
+      "bytes": 54557
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture Sous Ligne - Multi-Vendeur - Bidirectionnelle/_Bidirectionnelle/_Bidirectionnelle/UC13_AUTOF202600035_BIDIRECTIONNELLE_EXTENDED-CTC-FR_UBL_Commentee.xml",
+      "sha256": "8d309bf74f8f6ac25a41fc9a5263040652a2d4196a2614a4b026dfe181f7b682",
+      "bytes": 44271
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture Sous Ligne - Multi-Vendeur - Bidirectionnelle/_Bidirectionnelle/_Bidirectionnelle/UC13_AUTOF202600035_BIDIRECTIONNELLE_EXTENDED_FX_CII_Commentee.xml",
+      "sha256": "342f2404cde81201448235e7c6b15875035b19d7fad0f229bed89e09199ed617",
+      "bytes": 54541
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture Sous Ligne - Multi-Vendeur - Bidirectionnelle/_Multi-Vendeur/UC10_F202600004_MULTI-VENDEUR_EXTENDED-CTC-FR_CII_Commentee.xml",
+      "sha256": "7a0a4fa2d01ca75d441051fc6de54567052bc97c062acaa40d356a1c20940cf1",
+      "bytes": 47321
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture Sous Ligne - Multi-Vendeur - Bidirectionnelle/_Multi-Vendeur/UC10_F202600004_MULTI-VENDEUR_EXTENDED-CTC-FR_UBL_Commentee.xml",
+      "sha256": "249576334e54f6252410659ffca1f8fe6fc000480327eaae8364e814c94987ee",
+      "bytes": 36820
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture Sous Ligne - Multi-Vendeur - Bidirectionnelle/_Multi-Vendeur/UC10_F202600004_MULTI-VENDEUR_EXTENDED_FX_CII_Commentee.xml",
+      "sha256": "2b0629d5a5c990b017e16ad4fe60bd0094979e9dbbc4196fc67dce2ceb6dbd71",
+      "bytes": 47305
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture Sous Ligne - Multi-Vendeur - Bidirectionnelle/_Multi-Vendeur/UC11_F202600022_MULTI-VENDEUR_EXTENDED-CTC-FR_CII_Commentee.xml",
+      "sha256": "f4072d582a4bddbb25af4bd1a317690e15e933f03a4ab14384068d1c6e472540",
+      "bytes": 47293
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture Sous Ligne - Multi-Vendeur - Bidirectionnelle/_Multi-Vendeur/UC11_F202600022_MULTI-VENDEUR_EXTENDED-CTC-FR_UBL_Commentee.xml",
+      "sha256": "b0f6b50acd4bf2935fde965b2d2acc545a6e57ed41e8ca46cd42d3eea4f0cde6",
+      "bytes": 37772
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture Sous Ligne - Multi-Vendeur - Bidirectionnelle/_Multi-Vendeur/UC11_F202600022_MULTI-VENDEUR_EXTENDED_FX_CII_Commentee.xml",
+      "sha256": "104eb7ef61788ddee8ca2949d46a0a5ca14e46c93bbe9c414280d84e248c5fee",
+      "bytes": 47277
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture Sous Ligne - Multi-Vendeur - Bidirectionnelle/_Sous-ligne/UC12_F202600025_SOUS-LIGNE_EXTENDED-CTC-FR_CII_Commentee.xml",
+      "sha256": "7efa62da273f4442a27ad4301e42cceb3354e293616e53102a69d676d398f56d",
+      "bytes": 25930
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture Sous Ligne - Multi-Vendeur - Bidirectionnelle/_Sous-ligne/UC12_F202600025_SOUS-LIGNE_EXTENDED-CTC-FR_UBL_Commentee.xml",
+      "sha256": "3ac1022e9c3f7ca47192db9349cf3ed66b58706d597a6d7464e78318cd3a56cf",
+      "bytes": 20815
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture Sous Ligne - Multi-Vendeur - Bidirectionnelle/_Sous-ligne/UC12_F202600025_SOUS-LIGNE_EXTENDED_FX_CII_Commentee.xml",
+      "sha256": "b24435d7c73c9bbfef564e8128e1a5e6963f4aa3d01b36ab3bf7f95c24797f52",
+      "bytes": 25914
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture et Avoir/UC5_F202500007_00-INV_20250702_EN16931_FX_CII_Commentee.xml",
+      "sha256": "278a53054eb4e9cf7db2fa8313198d1649fa5fbc3f9404b236a461789afd93a6",
+      "bytes": 22275
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture et Avoir/UC5_F202500007_00-INV_20250702_EN16931_UBL_Commentee.xml",
+      "sha256": "a7ecedc1b05d7cb3eee9944c5d7bc1cdc2a7011c905cc92de3b186d3b8ced750",
+      "bytes": 17398
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture et Avoir/UC5b_F202500011_00-CN_20250703_EN16931_FX_CII_Commentee.xml",
+      "sha256": "ab72ce79806ec7d5e7d862ea80ce9e07e46f83d6baff610fb68152ece303735a",
+      "bytes": 22768
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture et Avoir/UC5b_F202500011_00-CN_20250703_EN16931_UBL_Commentee.xml",
+      "sha256": "cf2e84d9747db062c799226e0e4d1efb508f63aa6419089ee4b474ae7eb69bf7",
+      "bytes": 17827
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture et Facture Rectificative/UC4_F202500006_00-INV_20250701_EN16931_FX_CII_Commentee.xml",
+      "sha256": "1e05b0a682da91c2c4d5c9716916751bb54bd4150c156541a750dc70e4e270c1",
+      "bytes": 22275
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture et Facture Rectificative/UC4_F202500006_00-INV_20250701_EN16931_UBL_Commentee.xml",
+      "sha256": "9337485f2fcc0495d56b8e99bfbac75903ea9d84c7f42432a86c4cb9d26e8bbf",
+      "bytes": 17398
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture et Facture Rectificative/UC4b_F202500010_00-INVCORR_20250702_EN16931_FX_CII_Commentee.xml",
+      "sha256": "f6f23ca628e92251f9577d9b1b1f1d166c66c2331818a91fd22fc1715d82d5e8",
+      "bytes": 22768
+    },
+    {
+      "archivePath": "FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5/XP_Z12-012_Annexe_B_EXEMPLES_V1.5/Factures/Facture et Facture Rectificative/UC4b_F202500010_00-INVCORR_20250702_EN16931_UBL_Commentee.xml",
+      "sha256": "8b316734e1969c622e2e0b5eba63d9bc5a9e918d199a2a6ff75e86eda7924c3b",
+      "bytes": 17775
+    }
+  ]
+}

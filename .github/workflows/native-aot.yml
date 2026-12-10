@@ -1,0 +1,96 @@
+name: NativeAOT frontend
+on:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, rid: linux-x64, framework: net10.0, suffix: '' }
+          - { os: ubuntu-latest, rid: linux-x64, framework: net11.0, suffix: '' }
+          - { os: windows-latest, rid: win-x64, framework: net10.0, suffix: .exe }
+          - { os: windows-latest, rid: win-x64, framework: net11.0, suffix: .exe }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
+      DOTNET_CLI_HOME: ${{ github.workspace }}/var/ci/dotnet-home
+      TMPDIR: ${{ github.workspace }}/var/ci/tmp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: mkdir -p var/ci/tmp var/ci/dotnet-home var/ci/native-aot
+        shell: bash
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - name: Prepare verified invoice rules
+        shell: bash
+        run: |
+          python scripts/fetch-rule-packages.py
+          python scripts/extract-rule-packages.py
+          python scripts/prepare-xrechnung-package.py var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31
+      - name: Publish native frontend on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $installation = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $installation) { throw 'Visual C++ build tools not found' }
+          $batch = Join-Path $installation 'Common7\Tools\VsDevCmd.bat'
+          @"
+          @call "$batch" -arch=x64 -host_arch=x64
+          @if errorlevel 1 exit /b 1
+          @dotnet publish src/EInvoice.NativeCli/EInvoice.NativeCli.csproj -c Release -r win-x64 -p:EInvoiceTargetFramework=${{ matrix.framework }} --self-contained true -o var/ci/native-aot/frontend
+          @exit /b %errorlevel%
+          "@ | Set-Content -Encoding ascii var/ci/native-aot/publish.cmd
+          & cmd /c var\ci\native-aot\publish.cmd
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Publish native frontend on Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          dotnet publish src/EInvoice.NativeCli/EInvoice.NativeCli.csproj -c Release -r '${{ matrix.rid }}' -p:EInvoiceTargetFramework='${{ matrix.framework }}' --self-contained true -o var/ci/native-aot/frontend
+      - name: Publish managed worker and build managed CLI
+        shell: bash
+        run: |
+          dotnet publish src/EInvoice.Validation.Worker/EInvoice.Validation.Worker.csproj -c Release -r '${{ matrix.rid }}' -p:EInvoiceTargetFramework='${{ matrix.framework }}' --self-contained true -o var/ci/native-aot/worker
+          dotnet publish tests/NativeAot/EofWorker/EofWorker.csproj -c Release -r '${{ matrix.rid }}' -p:EInvoiceTargetFramework='${{ matrix.framework }}' --self-contained true -o var/ci/native-aot/eof-worker
+          dotnet build src/EInvoice.Cli/EInvoice.Cli.csproj -c Release -p:EInvoiceTargetFramework='${{ matrix.framework }}'
+      - name: Compare native and managed validation
+        shell: bash
+        run: |
+          python tests/NativeAot/compare.py \
+            "$GITHUB_WORKSPACE/var/ci/native-aot/frontend/einvoice-native${{ matrix.suffix }}" \
+            "$GITHUB_WORKSPACE/var/ci/native-aot/worker/EInvoice.Validation.Worker${{ matrix.suffix }}" \
+            "$GITHUB_WORKSPACE/src/EInvoice.Cli/bin/Release/${{ matrix.framework }}/EInvoice.Cli.dll" \
+            dotnet "$GITHUB_WORKSPACE/var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31" \
+            "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/var/ci/native-aot/report.json" \
+            "$GITHUB_WORKSPACE/var/ci/native-aot/eof-worker/EofWorker${{ matrix.suffix }}"
+      - name: Package verified frontend and worker
+        shell: bash
+        run: |
+          python scripts/inventory-nuget-licenses.py --publish var/ci/native-aot/worker --notices var/ci/native-aot/worker/licenses
+          python scripts/package-native-frontend.py var/ci/native-aot "var/ci/native-aot-release/einvoice-native-${{ matrix.rid }}-${{ matrix.framework }}.zip"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-aot-${{ matrix.rid }}-${{ matrix.framework }}
+          path: var/ci/native-aot-release/*
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: native-aot-report-${{ matrix.rid }}-${{ matrix.framework }}
+          path: var/ci/native-aot/report.json
+          if-no-files-found: warn
+          retention-days: 14

@@ -91,6 +91,9 @@ foreach (var issue in result.Issues)
 | Task | Where to start |
 | --- | --- |
 | Validate EN 16931, XRechnung, Peppol BIS Billing or one of the five ZUGFeRD 2.5.2 profiles | [Supported rule packages and coverage](docs/validation/ISSUE-33-CROSS-PROFILE-INVENTORY.md) |
+| Prepare international PINT packages | [PINT profiles and versions](docs/pint-profiles.md) |
+| Work with French invoice or lifecycle formats | [French profiles and rule versions](docs/france-e-invoicing.md) |
+| Use the NativeAOT frontend with a managed validation worker | [NativeAOT frontend](docs/native-aot.md) |
 | Read, generate or convert UBL Invoice, UBL CreditNote and CII while tracking fields a conversion would lose | [SDK guide](docs/sdk.md) · [Conversion mapping](docs/invoice-conversion-mapping.md) |
 | Extract or embed invoice XML in a hybrid PDF and check PDF/A | [Hybrid PDF integration](docs/hybrid-pdf-integration.md) |
 | Integrate validation into a service or subscribe to events | [HTTP API](docs/api.md) · [Webhooks](docs/webhooks.md) |

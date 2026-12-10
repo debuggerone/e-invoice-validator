@@ -269,7 +269,14 @@ public sealed class Validator
                 }
             }
         }
-        catch (XmlException e) { try { AddDiagnostic(new Issue("xml", "error", e.Message) { Line = e.LineNumber, Column = e.LinePosition }); } catch (DiagnosticLimitException) { return DiagnosticLimit(); } }
+        catch (XmlException e)
+        {
+            var issue = new Issue("xml", "error", e.Message) { Line = e.LineNumber, Column = e.LinePosition };
+            // The XML reader also throws XmlException for resource limits, without
+            // line information. Such failures do not establish malformed input.
+            if (e.LineNumber <= 0) return StopWith(issue);
+            try { AddDiagnostic(issue); } catch (DiagnosticLimitException) { return DiagnosticLimit(); }
+        }
         catch (DiagnosticLimitException) { return DiagnosticLimit(); }
         if (issues.Any(x => x.Severity == "error"))
             return new Result(issues, false) { RejectedDuringSchema = true };

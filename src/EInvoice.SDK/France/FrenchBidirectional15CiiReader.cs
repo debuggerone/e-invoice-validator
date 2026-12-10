@@ -1,0 +1,201 @@
+// Extracts mapped bidirectional CII data for structured French reporting views.
+
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Xml.Linq;
+
+namespace EInvoice.SDK.France;
+
+/// <summary>Extracts the supported bidirectional CII fields and builds structured reporting views.</summary>
+/// <remarks>The returned views are intermediate data, not serialized or validated reporting flows.</remarks>
+public static class FrenchBidirectional15CiiReader
+{
+    private static readonly XNamespace Cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+    private static readonly XNamespace Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+    private static readonly XNamespace Qdt = "urn:un:unece:uncefact:data:standard:QualifiedDataType:100";
+    private static readonly XNamespace Udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
+
+    public static (FrenchReportingView15 SelfBilled, FrenchReportingView15 Inverse) Read(byte[] xml)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        if (xml.Length > 40_000_000) throw new InvalidDataException("XML input exceeds the byte limit.");
+        var snapshot = (byte[])xml.Clone();
+        try { return ReadCore(snapshot); }
+        catch (Exception ex) when (ex is InvalidOperationException or OverflowException)
+        {
+            throw new InvalidDataException("Bidirectional CII data is incomplete or ambiguous.", ex);
+        }
+    }
+
+    private static (FrenchReportingView15 SelfBilled, FrenchReportingView15 Inverse) ReadCore(byte[] xml)
+    {
+        var root = FrenchBoundedXml.Load(xml);
+        if (root.Name != Cii + "CrossIndustryInvoice") throw new InvalidDataException("A CII invoice is required.");
+        var document = One(root, Cii + "ExchangedDocument");
+        var context = One(root, Cii + "ExchangedDocumentContext");
+        var transaction = One(root, Cii + "SupplyChainTradeTransaction");
+        var agreement = One(transaction, Ram + "ApplicableHeaderTradeAgreement");
+        var settlement = One(transaction, Ram + "ApplicableHeaderTradeSettlement");
+        var seller = Party(One(agreement, Ram + "SellerTradeParty"));
+        var buyer = Party(One(agreement, Ram + "BuyerTradeParty"));
+        var invoiceId = Text(document, Ram + "ID");
+        var notes = FrenchReporting15Mapping.MapNotes(document.Elements(Ram + "IncludedNote")
+            .Select(note => new FrenchReportingNote(Optional(note, Ram + "SubjectCode"), Text(note, Ram + "Content"))), includeOtherNotes: true);
+        var dateText = One(One(document, Ram + "IssueDateTime"), Udt + "DateTimeString");
+        if ((string?)dateText.Attribute("format") != "102" || !DateOnly.TryParseExact(dateText.Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var issueDate))
+            throw new InvalidDataException("Invalid CII invoice issue date.");
+        var type = Text(document, Ram + "TypeCode");
+        var process = Text(One(context, Ram + "BusinessProcessSpecifiedDocumentContextParameter"), Ram + "ID");
+        var profile = context.Elements(Ram + "GuidelineSpecifiedDocumentContextParameter").SelectMany(x => x.Elements(Ram + "ID")).Select(x => x.Value).SingleOrDefault();
+        var invoiceCurrency = Text(settlement, Ram + "InvoiceCurrencyCode");
+        var accountingCurrency = Optional(settlement, Ram + "TaxCurrencyCode");
+        var deliveryNode = transaction.Elements(Ram + "ApplicableHeaderTradeDelivery").SingleOrDefault();
+        FrenchReportingDelivery15? delivery = null;
+        if (deliveryNode is not null)
+        {
+            var shipTo = deliveryNode.Elements(Ram + "ShipToTradeParty").SingleOrDefault();
+            var address = shipTo?.Elements(Ram + "PostalTradeAddress").SingleOrDefault();
+            var location = shipTo?.Elements(Ram + "GlobalID").SingleOrDefault();
+            var date = deliveryNode.Elements(Ram + "ActualDeliverySupplyChainEvent").Elements(Ram + "OccurrenceDateTime").Elements(Udt + "DateTimeString").SingleOrDefault();
+            DateOnly? actualDate = null;
+            if (date is not null)
+            {
+                if ((string?)date.Attribute("format") != "102" || !DateOnly.TryParseExact(date.Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
+                    throw new InvalidDataException("Invalid CII delivery date.");
+                actualDate = parsed;
+            }
+            delivery = new(shipTo is null ? null : Optional(shipTo, Ram + "Name"), location?.Value, (string?)location?.Attribute("schemeID"), actualDate,
+                address is null ? null : Optional(address, Ram + "LineOne"), address is null ? null : Optional(address, Ram + "LineTwo"),
+                address is null ? null : Optional(address, Ram + "CityName"), address is null ? null : Optional(address, Ram + "PostcodeCode"), address is null ? null : Optional(address, Ram + "CountryID"));
+            if (delivery.IsEmpty) delivery = null;
+        }
+        var dueDateField = settlement.Elements(Ram + "SpecifiedTradePaymentTerms").Elements(Ram + "DueDateDateTime").Elements(Udt + "DateTimeString").SingleOrDefault();
+        DateOnly? dueDate = null;
+        if (dueDateField is not null)
+        {
+            if ((string?)dueDateField.Attribute("format") != "102" || !DateOnly.TryParseExact(dueDateField.Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedDueDate))
+                throw new InvalidDataException("Invalid CII payment due date.");
+            dueDate = parsedDueDate;
+        }
+        var groups = new List<FrenchReportingGroup15>();
+        var details = new List<FrenchReportingDetail15>();
+        foreach (var line in transaction.Elements(Ram + "IncludedSupplyChainTradeLineItem"))
+        {
+            var lineDocument = One(line, Ram + "AssociatedDocumentLineDocument");
+            var subtype = Text(lineDocument, Ram + "LineStatusReasonCode");
+            if (subtype is not ("GROUP" or "DETAIL")) continue;
+            var lineAgreement = One(line, Ram + "SpecifiedLineTradeAgreement");
+            var lineSettlement = One(line, Ram + "SpecifiedLineTradeSettlement");
+            var lineSeller = Text(One(One(lineAgreement, Ram + "ItemSellerTradeParty"), Ram + "SpecifiedLegalOrganization"), Ram + "ID");
+            var refs = lineSettlement.Elements(Ram + "AdditionalReferencedDocument").ToArray();
+            string Reference(string code) => Text(refs.Where(r => Optional(r, Ram + "ReferenceTypeCode") == code).Single(), Ram + "IssuerAssignedID");
+            var lineInvoiceId = Reference("AFL");
+            var monetary = One(lineSettlement, Ram + "SpecifiedTradeSettlementLineMonetarySummation");
+            var net = Number(Text(monetary, Ram + "LineTotalAmount"));
+            if (subtype == "GROUP")
+            {
+                if (lineDocument.Element(Ram + "ParentLineID") is not null) throw new InvalidDataException("GROUP line cannot have a parent.");
+                var totals = monetary.Elements(Ram + "TaxTotalAmount").ToArray();
+                var vat = Number(totals.Where(x => (string?)x.Attribute("currencyID") == invoiceCurrency).Single().Value);
+                decimal? accounting = accountingCurrency is null ? null : Number(totals.Where(x => (string?)x.Attribute("currencyID") == accountingCurrency).Single().Value);
+                var previous = lineSettlement.Elements(Ram + "InvoiceReferencedDocument").SingleOrDefault();
+                var previousDate = previous?.Element(Ram + "FormattedIssueDateTime")?.Element(Qdt + "DateTimeString");
+                if (previousDate is not null && ((string?)previousDate.Attribute("format") != "102" || !DateOnly.TryParseExact(previousDate.Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)))
+                    throw new InvalidDataException("Invalid previous invoice date.");
+                groups.Add(new(lineSeller, lineInvoiceId, Reference("AVV"),
+                    lineSettlement.Elements(Ram + "ApplicableTradeTax").Select(t => Optional(t, Ram + "DueDateTypeCode")).Where(x => x is not null).Distinct(StringComparer.Ordinal).SingleOrDefault(),
+                    vat, accounting, net, Number(Text(monetary, Ram + "GrandTotalAmount")), previous is null ? null : Optional(previous, Ram + "IssuerAssignedID"),
+                    previousDate is null ? null : DateOnly.ParseExact(previousDate.Value, "yyyyMMdd", CultureInfo.InvariantCulture))
+                { LineId = Text(lineDocument, Ram + "LineID") });
+            }
+            else
+            {
+                var priceElement = One(lineAgreement, Ram + "NetPriceProductTradePrice");
+                var price = Number(Text(priceElement, Ram + "ChargeAmount"));
+                var priceBase = priceElement.Elements(Ram + "BasisQuantity").SingleOrDefault();
+                var charges = new List<decimal>();
+                var allowances = new List<decimal>();
+                foreach (var adjustment in (lineAgreement.Element(Ram + "GrossPriceProductTradePrice")?.Elements(Ram + "AppliedTradeAllowanceCharge") ?? []))
+                {
+                    var indicator = Text(One(adjustment, Ram + "ChargeIndicator"), XName.Get("Indicator", "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100"));
+                    var value = Number(Text(adjustment, Ram + "ActualAmount"));
+                    if (indicator is "true" or "1") charges.Add(value);
+                    else if (indicator is "false" or "0") allowances.Add(value);
+                    else throw new InvalidDataException("Invalid adjustment indicator.");
+                }
+                var grossPrice = lineAgreement.Element(Ram + "GrossPriceProductTradePrice") is XElement grossPriceElement
+                    ? Optional(grossPriceElement, Ram + "ChargeAmount") : null;
+                var quantity = One(One(line, Ram + "SpecifiedLineTradeDelivery"), Ram + "BilledQuantity");
+                var lineTax = lineSettlement.Elements(Ram + "ApplicableTradeTax").Where(t => Optional(t, Ram + "TypeCode") == "VAT").SingleOrDefault();
+                var lineRate = lineTax is null ? null : Optional(lineTax, Ram + "RateApplicablePercent");
+                var product = One(line, Ram + "SpecifiedTradeProduct");
+                var standardItem = product.Elements(Ram + "GlobalID").SingleOrDefault();
+                var lineCharges = new List<decimal>();
+                var lineAllowances = new List<decimal>();
+                foreach (var adjustment in lineSettlement.Elements(Ram + "SpecifiedTradeAllowanceCharge"))
+                {
+                    var indicator = Text(One(adjustment, Ram + "ChargeIndicator"), Udt + "Indicator");
+                    var value = Number(Text(adjustment, Ram + "ActualAmount"));
+                    if (indicator is "true" or "1") lineCharges.Add(value);
+                    else if (indicator is "false" or "0") lineAllowances.Add(value);
+                    else throw new InvalidDataException("Invalid line adjustment indicator.");
+                }
+                details.Add(new(Text(lineDocument, Ram + "LineID"), lineSeller, lineInvoiceId, price, net, charges.AsReadOnly(), allowances.AsReadOnly())
+                {
+                    Quantity = Number(quantity.Value), QuantityUnit = (string?)quantity.Attribute("unitCode"),
+                    PriceBaseQuantity = priceBase is null ? null : Number(priceBase.Value), PriceBaseUnit = (string?)priceBase?.Attribute("unitCode"),
+                    GrossUnitPrice = grossPrice is null ? checked(price + FrenchReporting15Mapping.MapItemPriceAdjustment(allowances, charges)) : Number(grossPrice),
+                    ParentId = Optional(lineDocument, Ram + "ParentLineID"),
+                    Description = Optional(product, Ram + "Name"), ItemDescription = Optional(product, Ram + "Description"),
+                    SellerItemId = Optional(product, Ram + "SellerAssignedID"), BuyerItemId = Optional(product, Ram + "BuyerAssignedID"),
+                    StandardItemId = standardItem?.Value, StandardItemScheme = (string?)standardItem?.Attribute("schemeID"),
+                    VatCategory = lineTax is null ? null : Optional(lineTax, Ram + "CategoryCode"),
+                    VatRate = lineRate is null ? null : Number(lineRate),
+                    VatExemptionCode = lineTax is null ? null : Optional(lineTax, Ram + "ExemptionReasonCode"),
+                    LineCharges = lineCharges.AsReadOnly(), LineAllowances = lineAllowances.AsReadOnly()
+                });
+            }
+        }
+        var taxes = settlement.Elements(Ram + "ApplicableTradeTax").Select(t => new FrenchReportingTax15(
+            Text(t, Ram + "ExemptionReason"), Number(Text(t, Ram + "BasisAmount")), Number(Text(t, Ram + "CalculatedAmount")))
+        {
+            CategoryCode = Optional(t, Ram + "CategoryCode"),
+            Rate = Optional(t, Ram + "RateApplicablePercent") is string rate ? Number(rate) : null,
+            ExemptionCode = Optional(t, Ram + "ExemptionReasonCode")
+        }).ToArray();
+        var (self, inverse) = FrenchBidirectional15Mapping.Split(invoiceId, type, process, seller, buyer, groups, details, taxes);
+        var sourceHash = Convert.ToHexString(SHA256.HashData(xml)).ToLowerInvariant();
+        return (self with { IssueDate = issueDate, DueDate = dueDate, InvoiceCurrency = invoiceCurrency, AccountingCurrency = accountingCurrency, ProfileId = profile, Notes = notes, Delivery = delivery, SourceSha256 = sourceHash, SourceSyntax = "CII" },
+                inverse with { IssueDate = issueDate, DueDate = dueDate, InvoiceCurrency = invoiceCurrency, AccountingCurrency = accountingCurrency, ProfileId = profile, Notes = notes, Delivery = delivery, SourceSha256 = sourceHash, SourceSyntax = "CII" });
+    }
+
+    private static XElement One(XElement parent, XName name) => parent.Elements(name).Single();
+    private static string Text(XElement parent, XName name) => One(parent, name).Value;
+    private static string? Optional(XElement parent, XName name) => parent.Elements(name).SingleOrDefault()?.Value;
+    private static FrenchReportingParty15 Party(XElement party)
+    {
+        var id = One(One(party, Ram + "SpecifiedLegalOrganization"), Ram + "ID");
+        var address = party.Elements(Ram + "PostalTradeAddress").SingleOrDefault();
+        var endpoint = party.Elements(Ram + "URIUniversalCommunication").SelectMany(x => x.Elements(Ram + "URIID")).SingleOrDefault();
+        var vat = party.Elements(Ram + "SpecifiedTaxRegistration").SelectMany(x => x.Elements(Ram + "ID"))
+            .Where(x => (string?)x.Attribute("schemeID") == "VA").SingleOrDefault();
+        return new(id.Value, Text(party, Ram + "Name"))
+        {
+            IdScheme = (string?)id.Attribute("schemeID"),
+            Street = address is null ? null : Optional(address, Ram + "LineOne"),
+            City = address is null ? null : Optional(address, Ram + "CityName"),
+            PostCode = address is null ? null : Optional(address, Ram + "PostcodeCode"),
+            Country = address is null ? null : Optional(address, Ram + "CountryID"),
+            VatId = vat?.Value, Endpoint = endpoint?.Value, EndpointScheme = (string?)endpoint?.Attribute("schemeID")
+        };
+    }
+    internal static decimal Number(string value)
+    {
+        var digits = value.Count(char.IsAsciiDigit);
+        var dot = value.IndexOf('.');
+        if (digits == 0 || digits > 19 || (dot >= 0 && value.Length - dot - 1 > 6) ||
+            !decimal.TryParse(value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var result))
+            throw new InvalidDataException("Amount is not exactly representable in the supported French format.");
+        return result;
+    }
+}

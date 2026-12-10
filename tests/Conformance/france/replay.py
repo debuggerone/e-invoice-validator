@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Replay a public historical FNFE CDAR example without publishing source XML."""
+import json
+import hashlib
+from pathlib import Path
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+import zipfile
+
+cli, package, archive, work = map(Path, sys.argv[1:])
+work.mkdir(parents=True, exist_ok=True)
+suffix = '/FNFE_RFE_INVOICE/Z.example/TEST/CDAR/UC1_F202500003_01-CDV-200_Deposee.xml'
+with zipfile.ZipFile(archive) as source:
+    names = [name for name in source.namelist() if name.endswith(suffix)]
+    if len(names) != 1:
+        raise ValueError('Historical CDAR example is missing or ambiguous')
+    document = ET.fromstring(source.read(names[0]))
+positive = work / 'positive.xml'
+ET.ElementTree(document).write(positive, encoding='utf-8', xml_declaration=True)
+ram = '{urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100}'
+exchanged = next(element for element in document if element.tag.endswith('}ExchangedDocument'))
+identifier = exchanged.find(ram + 'ID')
+if identifier is None:
+    raise ValueError('Historical CDAR example has no message identifier')
+exchanged.remove(identifier)
+negative = work / 'missing-message-id.xml'
+ET.ElementTree(document).write(negative, encoding='utf-8', xml_declaration=True)
+report = []
+for path, expected in ((positive, 0), (negative, 2)):
+    result = subprocess.run(['dotnet', str(cli), 'validate', str(package), '1.4.0.04', str(path)], capture_output=True, timeout=90)
+    if result.returncode != expected:
+        raise RuntimeError(f'{path.name}: expected {expected}, got {result.returncode}; stderr={result.stderr.decode(errors="replace")[:1000]}')
+    report.append({'case': path.stem, 'exit': result.returncode})
+combined = subprocess.run(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(positive), '--other-recipient'], capture_output=True, timeout=90)
+combined_payload = json.loads(combined.stdout)
+if (combined.returncode not in (2, 3) or combined_payload['Full15CoverageEstablished'] or
+        combined_payload.get('InputSha256') != hashlib.sha256(positive.read_bytes()).hexdigest()):
+    raise RuntimeError('The partial AFNOR 1.5 CDAR composite must not claim full validation')
+missing_context_document = ET.parse(negative)
+missing_context_ack = next(element for element in missing_context_document.getroot() if element.tag.endswith('}AcknowledgementDocument'))
+for reference in missing_context_ack.findall(ram + 'ReferenceReferencedDocument'):
+    missing_context_ack.remove(reference)
+missing_context_path = work / 'missing-id-and-reference.xml'
+missing_context_document.write(missing_context_path, encoding='utf-8', xml_declaration=True)
+missing_context = subprocess.run(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(missing_context_path), '--other-recipient'], capture_output=True, timeout=90)
+missing_context_result = json.loads(missing_context.stdout)
+if missing_context.returncode != 2 or not any(issue.get('Rule') == 'BR-FR-CDV-03' and issue.get('Severity') == 'error' for issue in missing_context_result.get('Issues', [])):
+    raise RuntimeError('A definite CDAR header violation was lost when the reference was missing')
+report.append({'case': 'header-violation-with-missing-reference', 'exit': missing_context.returncode})
+platform_document = ET.parse(positive)
+guideline = platform_document.getroot().find('.//' + ram + 'GuidelineSpecifiedDocumentContextParameter/' + ram + 'ID')
+if guideline is None:
+    raise ValueError('Historical CDAR example has no guideline identifier')
+guideline.text = 'urn.cpro.gouv.fr:1p0:CDV:einvoicingF2'
+platform_path = work / 'platform-profile.xml'
+platform_document.write(platform_path, encoding='utf-8', xml_declaration=True)
+platform = subprocess.run(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(platform_path), '--public-platform'], capture_output=True, timeout=90)
+platform_result = json.loads(platform.stdout)
+if (platform.returncode not in (2, 3) or platform_result.get('Full15CoverageEstablished') is not False or
+        any(issue.get('Stage') == 'profile' for issue in platform_result.get('Issues', []))):
+    raise RuntimeError('The public-platform CDAR profile was not selected explicitly')
+report.append({'case': 'platform-profile-selection', 'exit': platform.returncode})
+reporting_document = ET.parse(positive)
+acknowledgement = next(element for element in reporting_document.getroot() if element.tag.endswith('}AcknowledgementDocument'))
+references = acknowledgement.findall(ram + 'ReferenceReferencedDocument')
+if not references:
+    raise ValueError('Historical CDAR example has no reference')
+for reference in references[1:]:
+    acknowledgement.remove(reference)
+reference = references[0]
+identifier = reference.find(ram + 'IssuerAssignedID')
+if identifier is None:
+    identifier = ET.SubElement(reference, ram + 'IssuerAssignedID')
+identifier.text = 'reporting-transmission-1'
+for period in reference.findall(ram + 'ValiditySpecifiedPeriod'):
+    reference.remove(period)
+reporting_path = work / 'reporting-period.xml'
+reporting_document.write(reporting_path, encoding='utf-8', xml_declaration=True)
+periods_path = work / 'reporting-periods.json'
+periods_path.write_text(json.dumps({'reporting-transmission-1': {'start': '2026-01-01', 'end': '2026-01-31'}}), encoding='utf-8')
+reporting = subprocess.run(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(reporting_path), '--other-recipient',
+                            '--reporting-periods=' + str(periods_path)], capture_output=True, timeout=90)
+reporting_result = json.loads(reporting.stdout)
+if reporting.returncode != 2 or not any(issue.get('Rule') == 'FR-PPF-G7-35' for issue in reporting_result.get('Issues', [])):
+    raise RuntimeError('The CDAR composite did not apply supplied reporting-period context')
+report.append({'case': 'reporting-period-context', 'exit': reporting.returncode})
+ambiguous = ET.SubElement(acknowledgement, ram + 'ReferenceReferencedDocument')
+ET.SubElement(ambiguous, ram + 'ProcessConditionCode').text = '200'
+reporting_document.write(reporting_path, encoding='utf-8', xml_declaration=True)
+partial = subprocess.run(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(reporting_path), '--other-recipient',
+                          '--reporting-periods=' + str(periods_path)], capture_output=True, timeout=90)
+partial_result = json.loads(partial.stdout)
+if partial.returncode != 2 or not any(issue.get('Rule') == 'FR-PPF-G7-35' and issue.get('Severity') == 'error' for issue in partial_result.get('Issues', [])):
+    raise RuntimeError('A definite reporting-period violation was lost when another reference was ambiguous')
+report.append({'case': 'reporting-period-partial-context', 'exit': partial.returncode})
+for issue_date in reference.findall(ram + 'FormattedIssueDateTime'):
+    reference.remove(issue_date)
+reporting_document.write(reporting_path, encoding='utf-8', xml_declaration=True)
+dates_path = work / 'invoice-dates.json'
+sellers_path = work / 'seller-ids.json'
+dates_path.write_text(json.dumps({'reporting-transmission-1': '2026-01-01'}), encoding='utf-8')
+sellers_path.write_text(json.dumps({'reporting-transmission-1': 'not-the-seller'}), encoding='utf-8')
+referenced = subprocess.run(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(reporting_path), '--other-recipient',
+                             '--invoice-dates=' + str(dates_path), '--seller-ids=' + str(sellers_path)], capture_output=True, timeout=90)
+referenced_result = json.loads(referenced.stdout)
+rules = {issue.get('Rule') for issue in referenced_result.get('Issues', []) if issue.get('Severity') == 'error'}
+if referenced.returncode != 2 or not {'FR-PPF-G7-31', 'BR-FR-CDV-13'} <= rules:
+    raise RuntimeError('The CDAR composite did not apply supplied per-invoice date and seller context')
+report.append({'case': 'per-invoice-context', 'exit': referenced.returncode})
+(work / 'summary.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')

@@ -1,0 +1,220 @@
+// Extracts mapped bidirectional UBL data using externally supplied group gross amounts.
+
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Xml.Linq;
+
+namespace EInvoice.SDK.France;
+
+/// <summary>Extracts supported bidirectional UBL fields into structured reporting views.</summary>
+/// <remarks>Group gross amounts have no assigned UBL 2.1 field and must be supplied and authenticated by the caller.</remarks>
+public static class FrenchBidirectional15UblReader
+{
+    private static readonly XNamespace Cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+    private static readonly XNamespace Cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+
+    public static (FrenchReportingView15 SelfBilled, FrenchReportingView15 Inverse) Read(byte[] xml, IReadOnlyDictionary<string, string> groupGrossAmounts)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(groupGrossAmounts);
+        if (xml.Length > 40_000_000 || groupGrossAmounts.Count > 10_000) throw new InvalidDataException("Input exceeds the configured limit.");
+        var snapshot = (byte[])xml.Clone();
+        var grossSnapshot = new Dictionary<string, string>(groupGrossAmounts, StringComparer.Ordinal);
+        try { return ReadCore(snapshot, grossSnapshot); }
+        catch (Exception ex) when (ex is InvalidOperationException or OverflowException)
+        {
+            throw new InvalidDataException("Bidirectional UBL data is incomplete or ambiguous.", ex);
+        }
+    }
+
+    private static (FrenchReportingView15 SelfBilled, FrenchReportingView15 Inverse) ReadCore(byte[] xml, IReadOnlyDictionary<string, string> groupGrossAmounts)
+    {
+        if (groupGrossAmounts.Count > 10_000) throw new InvalidDataException("Too many supplied group amounts.");
+        var root = FrenchBoundedXml.Load(xml);
+        if (root.Name != XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") &&
+            root.Name != XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
+            throw new InvalidDataException("A UBL invoice or credit note is required.");
+        var seller = Party(One(One(root, Cac + "AccountingSupplierParty"), Cac + "Party"));
+        var buyer = Party(One(One(root, Cac + "AccountingCustomerParty"), Cac + "Party"));
+        var invoiceId = Text(root, Cbc + "ID");
+        var notes = FrenchReporting15Mapping.MapNotes(root.Elements(Cbc + "Note").Select(note =>
+        {
+            if (note.HasElements) throw new InvalidDataException("Mixed content in invoice note.");
+            var value = note.Value;
+            return value.Length >= 5 && value[0] == '#' && value[4] == '#'
+                ? new FrenchReportingNote(value.Substring(1, 3), value[5..])
+                : new FrenchReportingNote(null, value);
+        }), includeOtherNotes: true);
+        if (!DateOnly.TryParseExact(Text(root, Cbc + "IssueDate"), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var issueDate))
+            throw new InvalidDataException("Invalid UBL invoice issue date.");
+        var type = Text(root, Cbc + (root.Name.LocalName == "Invoice" ? "InvoiceTypeCode" : "CreditNoteTypeCode"));
+        var process = Text(root, Cbc + "ProfileID");
+        var profile = Optional(root, Cbc + "CustomizationID");
+        var currency = Text(root, Cbc + "DocumentCurrencyCode");
+        var accountingCurrency = Optional(root, Cbc + "TaxCurrencyCode");
+        var deliveryNode = root.Elements(Cac + "Delivery").SingleOrDefault();
+        FrenchReportingDelivery15? delivery = null;
+        if (deliveryNode is not null)
+        {
+            var deliveryParty = deliveryNode.Elements(Cac + "DeliveryParty").SingleOrDefault();
+            var location = deliveryNode.Elements(Cac + "DeliveryLocation").SingleOrDefault();
+            var locationId = location?.Elements(Cbc + "ID").SingleOrDefault();
+            var address = location?.Elements(Cac + "Address").SingleOrDefault();
+            var date = Optional(deliveryNode, Cbc + "ActualDeliveryDate");
+            DateOnly? actualDate = null;
+            if (date is not null)
+            {
+                if (!DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
+                    throw new InvalidDataException("Invalid UBL delivery date.");
+                actualDate = parsed;
+            }
+            delivery = new(deliveryParty?.Element(Cac + "PartyName") is XElement partyName ? Optional(partyName, Cbc + "Name") : null,
+                locationId?.Value, (string?)locationId?.Attribute("schemeID"), actualDate,
+                address is null ? null : Optional(address, Cbc + "StreetName"), address is null ? null : Optional(address, Cbc + "AdditionalStreetName"),
+                address is null ? null : Optional(address, Cbc + "CityName"), address is null ? null : Optional(address, Cbc + "PostalZone"),
+                address?.Element(Cac + "Country") is XElement country ? Optional(country, Cbc + "IdentificationCode") : null);
+            if (delivery.IsEmpty) delivery = null;
+        }
+        var dueValues = root.Elements(Cbc + "DueDate").Concat(root.Elements(Cac + "PaymentMeans").Elements(Cbc + "PaymentDueDate"))
+            .Select(x => x.Value).Distinct(StringComparer.Ordinal).ToArray();
+        if (dueValues.Length > 1) throw new InvalidDataException("Ambiguous UBL payment due date.");
+        DateOnly? dueDate = null;
+        if (dueValues.Length == 1)
+        {
+            if (!DateOnly.TryParseExact(dueValues[0], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedDueDate))
+                throw new InvalidDataException("Invalid UBL payment due date.");
+            dueDate = parsedDueDate;
+        }
+        var groups = new List<FrenchReportingGroup15>();
+        var details = new List<FrenchReportingDetail15>();
+        var usedGross = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var line in root.Elements(Cac + (root.Name.LocalName == "Invoice" ? "InvoiceLine" : "CreditNoteLine")))
+        {
+            var lineId = Text(line, Cbc + "ID");
+            var references = line.Elements(Cac + "BillingReference").SelectMany(r => r.Elements(Cac + "InvoiceDocumentReference")).ToArray();
+            bool IsGroupReference(XElement reference) => Optional(reference, Cbc + "ID") == invoiceId &&
+                (reference.Element(Cbc + "DocumentStatusCode") is not null ||
+                 reference.Parent?.Element(Cac + "BillingReferenceLine")?.Element(Cbc + "ID") is not null);
+            var parentIds = line.Elements(Cac + "BillingReference")
+                .Where(r => (string?)r.Element(Cac + "InvoiceDocumentReference")?.Element(Cbc + "ID") == invoiceId)
+                .SelectMany(r => r.Elements(Cac + "BillingReferenceLine")).SelectMany(r => r.Elements(Cbc + "ID")).Select(x => x.Value).Take(2).ToArray();
+            if (parentIds.Length > 1) throw new InvalidDataException("Ambiguous UBL parent line reference.");
+            var parentId = parentIds.SingleOrDefault();
+            var groupReferences = references.Where(IsGroupReference).Take(2).ToArray();
+            if (groupReferences.Length > 1) throw new InvalidDataException("Ambiguous UBL group reference.");
+            var mainReference = groupReferences.SingleOrDefault();
+            var subtype = mainReference is null ? null : Optional(mainReference, Cbc + "DocumentStatusCode");
+            if (subtype is not ("GROUP" or "DETAIL")) continue;
+            var lineSeller = Text(One(One(One(line, Cac + "Item"), Cac + "ManufacturerParty"), Cac + "PartyLegalEntity"), Cbc + "CompanyID");
+            var identifiers = line.Elements(Cac + "DocumentReference").SelectMany(x => x.Elements(Cbc + "ID")).ToArray();
+            string Reference(string scheme) => identifiers.Where(x => (string?)x.Attribute("schemeID") == scheme).Single().Value;
+            var lineInvoiceId = Reference("AFL");
+            var net = Number(Text(line, Cbc + "LineExtensionAmount"));
+            if (subtype == "GROUP")
+            {
+                if (parentId is not null)
+                    throw new InvalidDataException("GROUP line cannot have a parent.");
+                if (!groupGrossAmounts.TryGetValue(lineId, out var gross)) throw new InvalidDataException("Missing externally supplied group gross amount.");
+                if (!usedGross.Add(lineId)) throw new InvalidDataException("Duplicate GROUP line identifier.");
+                var totals = line.Elements(Cac + "TaxTotal").SelectMany(x => x.Elements(Cbc + "TaxAmount")).ToArray();
+                var vat = Number(totals.Where(x => (string?)x.Attribute("currencyID") == currency).Single().Value);
+                decimal? accounting = accountingCurrency is null ? null : Number(totals.Where(x => (string?)x.Attribute("currencyID") == accountingCurrency).Single().Value);
+                var previousReferences = references.Where(r => !IsGroupReference(r)).Take(2).ToArray();
+                if (previousReferences.Length > 1) throw new InvalidDataException("Ambiguous UBL prior invoice reference.");
+                var previous = previousReferences.SingleOrDefault();
+                var previousDate = previous is null ? null : Optional(previous, Cbc + "IssueDate");
+                if (previousDate is not null && !DateOnly.TryParseExact(previousDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+                    throw new InvalidDataException("Invalid previous invoice date.");
+                groups.Add(new(lineSeller, lineInvoiceId, Reference("AVV"),
+                    line.Elements(Cac + "InvoicePeriod").SelectMany(p => p.Elements(Cbc + "DescriptionCode")).Select(x => x.Value).Distinct(StringComparer.Ordinal).SingleOrDefault(),
+                    vat, accounting, net, Number(gross), previous is null ? null : Optional(previous, Cbc + "ID"),
+                    previousDate is null ? null : DateOnly.ParseExact(previousDate, "yyyy-MM-dd", CultureInfo.InvariantCulture)) { LineId = lineId });
+            }
+            else
+            {
+                var priceElement = One(line, Cac + "Price");
+                var price = Number(Text(priceElement, Cbc + "PriceAmount"));
+                var priceBase = priceElement.Elements(Cbc + "BaseQuantity").SingleOrDefault();
+                var charges = new List<decimal>();
+                var allowances = new List<decimal>();
+                foreach (var adjustment in priceElement.Elements(Cac + "AllowanceCharge"))
+                {
+                    var indicator = Text(adjustment, Cbc + "ChargeIndicator");
+                    var value = Number(Text(adjustment, Cbc + "Amount"));
+                    if (indicator is "true" or "1") charges.Add(value);
+                    else if (indicator is "false" or "0") allowances.Add(value);
+                    else throw new InvalidDataException("Invalid adjustment indicator.");
+                }
+                var quantity = One(line, Cbc + (root.Name.LocalName == "Invoice" ? "InvoicedQuantity" : "CreditedQuantity"));
+                var product = One(line, Cac + "Item");
+                var lineTax = product.Elements(Cac + "ClassifiedTaxCategory")
+                    .Where(t => (string?)t.Element(Cac + "TaxScheme")?.Element(Cbc + "ID") == "VAT").SingleOrDefault();
+                var lineRate = lineTax is null ? null : Optional(lineTax, Cbc + "Percent");
+                var standardItem = product.Elements(Cac + "StandardItemIdentification").SelectMany(x => x.Elements(Cbc + "ID")).SingleOrDefault();
+                var lineCharges = new List<decimal>();
+                var lineAllowances = new List<decimal>();
+                foreach (var adjustment in line.Elements(Cac + "AllowanceCharge"))
+                {
+                    var indicator = Text(adjustment, Cbc + "ChargeIndicator");
+                    var value = Number(Text(adjustment, Cbc + "Amount"));
+                    if (indicator is "true" or "1") lineCharges.Add(value);
+                    else if (indicator is "false" or "0") lineAllowances.Add(value);
+                    else throw new InvalidDataException("Invalid line adjustment indicator.");
+                }
+                details.Add(new(lineId, lineSeller, lineInvoiceId, price, net, charges.AsReadOnly(), allowances.AsReadOnly())
+                {
+                    Quantity = Number(quantity.Value), QuantityUnit = (string?)quantity.Attribute("unitCode"),
+                    PriceBaseQuantity = priceBase is null ? null : Number(priceBase.Value), PriceBaseUnit = (string?)priceBase?.Attribute("unitCode"),
+                    GrossUnitPrice = checked(price + FrenchReporting15Mapping.MapItemPriceAdjustment(allowances, charges)),
+                    ParentId = parentId,
+                    Description = Optional(product, Cbc + "Name"), ItemDescription = Optional(product, Cbc + "Description"),
+                    SellerItemId = product.Element(Cac + "SellersItemIdentification") is XElement sellerItem ? Optional(sellerItem, Cbc + "ID") : null,
+                    BuyerItemId = product.Element(Cac + "BuyersItemIdentification") is XElement buyerItem ? Optional(buyerItem, Cbc + "ID") : null,
+                    StandardItemId = standardItem?.Value, StandardItemScheme = (string?)standardItem?.Attribute("schemeID"),
+                    VatCategory = lineTax is null ? null : Optional(lineTax, Cbc + "ID"),
+                    VatRate = lineRate is null ? null : Number(lineRate),
+                    VatExemptionCode = lineTax is null ? null : Optional(lineTax, Cbc + "TaxExemptionReasonCode"),
+                    LineCharges = lineCharges.AsReadOnly(), LineAllowances = lineAllowances.AsReadOnly()
+                });
+            }
+        }
+        var taxes = root.Elements(Cac + "TaxTotal").SelectMany(t => t.Elements(Cac + "TaxSubtotal")).Select(t => new FrenchReportingTax15(
+            Text(One(t, Cac + "TaxCategory"), Cbc + "TaxExemptionReason"), Number(Text(t, Cbc + "TaxableAmount")), Number(Text(t, Cbc + "TaxAmount")))
+        {
+            CategoryCode = Optional(One(t, Cac + "TaxCategory"), Cbc + "ID"),
+            Rate = Optional(One(t, Cac + "TaxCategory"), Cbc + "Percent") is string rate ? Number(rate) : null,
+            ExemptionCode = Optional(One(t, Cac + "TaxCategory"), Cbc + "TaxExemptionReasonCode")
+        }).ToArray();
+        if (groupGrossAmounts.Keys.Any(key => !usedGross.Contains(key))) throw new InvalidDataException("Unmatched externally supplied group gross amount.");
+        var (self, inverse) = FrenchBidirectional15Mapping.Split(invoiceId, type, process, seller, buyer, groups, details, taxes);
+        var sourceHash = Convert.ToHexString(SHA256.HashData(xml)).ToLowerInvariant();
+        var orderedEvidence = groupGrossAmounts.OrderBy(item => item.Key, StringComparer.Ordinal).ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal);
+        var evidenceHash = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(orderedEvidence))).ToLowerInvariant();
+        return (self with { IssueDate = issueDate, DueDate = dueDate, InvoiceCurrency = currency, AccountingCurrency = accountingCurrency, ProfileId = profile, Notes = notes, Delivery = delivery, SourceSha256 = sourceHash, SourceSyntax = "UBL", GroupGrossEvidenceSha256 = evidenceHash },
+                inverse with { IssueDate = issueDate, DueDate = dueDate, InvoiceCurrency = currency, AccountingCurrency = accountingCurrency, ProfileId = profile, Notes = notes, Delivery = delivery, SourceSha256 = sourceHash, SourceSyntax = "UBL", GroupGrossEvidenceSha256 = evidenceHash });
+    }
+
+    private static XElement One(XElement parent, XName name) => parent.Elements(name).Single();
+    private static string Text(XElement parent, XName name) => One(parent, name).Value;
+    private static string? Optional(XElement parent, XName name) => parent.Elements(name).SingleOrDefault()?.Value;
+    private static decimal Number(string value) => FrenchBidirectional15CiiReader.Number(value);
+    private static FrenchReportingParty15 Party(XElement party)
+    {
+        var legal = One(party, Cac + "PartyLegalEntity");
+        var id = One(legal, Cbc + "CompanyID");
+        var address = party.Elements(Cac + "PostalAddress").SingleOrDefault();
+        var endpoint = party.Elements(Cbc + "EndpointID").SingleOrDefault();
+        var vat = party.Elements(Cac + "PartyTaxScheme").Where(t => (string?)t.Element(Cac + "TaxScheme")?.Element(Cbc + "ID") == "VAT")
+            .SelectMany(t => t.Elements(Cbc + "CompanyID")).SingleOrDefault();
+        return new(id.Value, Text(legal, Cbc + "RegistrationName"))
+        {
+            IdScheme = (string?)id.Attribute("schemeID"),
+            Street = address is null ? null : Optional(address, Cbc + "StreetName"),
+            City = address is null ? null : Optional(address, Cbc + "CityName"),
+            PostCode = address is null ? null : Optional(address, Cbc + "PostalZone"),
+            Country = address?.Element(Cac + "Country") is XElement country ? Optional(country, Cbc + "IdentificationCode") : null,
+            VatId = vat?.Value, Endpoint = endpoint?.Value, EndpointScheme = (string?)endpoint?.Attribute("schemeID")
+        };
+    }
+}
