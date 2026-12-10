@@ -12,8 +12,15 @@ counts=Counter()
 for profile in profiles:
  for rule in profile['rules']:
   status=rule['status']; counts[status]+=1
-  if status not in ('unresolved','unreachable','not_applicable'): raise SystemExit('Unsupported rule status or unsupported verified claim')
-  if any(f.get('verified') is not False for f in rule.get('fixtures',[])): raise SystemExit('Fixture verified claim lacks independent evidence')
+  if status not in ('verified','unresolved','unreachable','not_applicable'): raise SystemExit('Unsupported rule status')
+  evidence=rule.get('native_replay')
+  marked=[f for f in rule.get('fixtures',[]) if f.get('verified') is True]
+  if status=='verified':
+   if not evidence or evidence.get('scope')!='native_replay_only' or evidence.get('ci_run')!=run or evidence.get('commit')!=commit: raise SystemExit('Missing native replay provenance')
+   pos=[f for f in marked if f.get('expected')=='positive' and f.get('sha256')==evidence.get('positive_sha256')]
+   neg=[f for f in marked if f.get('expected')=='negative' and f.get('sha256')==evidence.get('negative_sha256') and f.get('expected_severity')==evidence.get('severity')]
+   if not pos or not neg: raise SystemExit('Native replay fixture mismatch')
+  elif evidence or marked: raise SystemExit('Unresolved rule claims verification')
 for status in ('verified','unsupported','unresolved','unreachable','not_applicable'):
  if d['status_counts'].get(status)!=counts[status]: raise SystemExit('Inventory count mismatch')
 print('Conformance inventory identity and status claims verified')

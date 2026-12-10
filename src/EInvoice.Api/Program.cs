@@ -72,9 +72,17 @@ app.Use(async (HttpContext context, RequestDelegate next) =>
         _ => -1
     };
     if (operation < 0) { await next(context); return; }
+    var operationName=operation switch { 0=>"inspect", 1=>"validate", _=>"convert" };
+    using var activity=ApiTelemetry.Source.StartActivity("invoice.api."+operationName);
+    var started=System.Diagnostics.Stopwatch.GetTimestamp();
     var status = 500;
     try { await next(context); status = context.Response.StatusCode; }
-    finally { metrics.Record(operation, status); }
+    finally {
+        metrics.Record(operation, status);
+        var statusClass=status switch { >=200 and <300=>"2xx", >=300 and <400=>"3xx", >=400 and <500=>"4xx", >=500 and <600=>"5xx", _=>"other" };
+        activity?.SetTag("http.status_class",statusClass);
+        ApiTelemetry.Record(operationName,status,System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+    }
 });
 
 app.MapGet("/healthz", () => Results.Ok(new { status = "ok" }));

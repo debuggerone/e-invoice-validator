@@ -1,0 +1,25 @@
+import json,tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+import conformance_matrix as matrix
+class MatrixEvidence(unittest.TestCase):
+ def test_native_verification_requires_exact_rule_and_matching_fixture(self):
+  var=Path(__file__).resolve().parents[2]/'var';var.mkdir(exist_ok=True)
+  with tempfile.TemporaryDirectory(dir=var) as td:
+   root=Path(td)
+   for standard in matrix.STANDARDS:
+    folder=root/standard; (folder/'corpus').mkdir(parents=True)
+    fixture={'path':'xml/a.xml','sha256':'a'*64,'severity':None,'expected_stage':'schematron'}
+    negative={'path':'xml/b.xml','sha256':'b'*64,'severity':'error','expected_stage':'schematron'}
+    rule={'id':'BR-01','status':'candidate_pair','positive':[fixture],'negative':[negative]}
+    profile={'profile':'p','syntax':'invoice','document_identifier':'profile-id','rules':[rule]}
+    (folder/'corpus'/'manifest.json').write_text(json.dumps({'profiles':[profile]}))
+    observations=[{'field':'positive','sha256':'a'*64,'Complete':True,'IsValid':True,'profile':'profile-id'}, {'field':'negative','sha256':'b'*64,'Complete':True,'diagnostics':[{'Stage':'schematron','Rule':'BR-01','Severity':'error'}]}]
+    (folder/'corpus-replay.json').write_text(json.dumps({'results':[{'profile':'p','rule':'BR-01','matched':True,'observations':observations}]}))
+   with patch.object(matrix.subprocess,'run'):
+    output=matrix.build(root,'owner/repo','123','abc')
+    self.assertEqual(output['status_counts']['verified'],4)
+    replay=root/'peppol'/'corpus-replay.json';data=json.loads(replay.read_text());data['results'][0]['observations'][1]['diagnostics'][0]['Rule']='OTHER';replay.write_text(json.dumps(data))
+    output=matrix.build(root,'owner/repo','123','abc')
+    self.assertEqual(output['status_counts']['verified'],3);self.assertEqual(output['status_counts']['unresolved'],1)
+if __name__=='__main__':unittest.main()
