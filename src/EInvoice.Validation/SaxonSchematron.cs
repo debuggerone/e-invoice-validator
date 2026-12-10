@@ -19,7 +19,7 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron
         public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer,CancellationToken cancellationToken=default) { Ensure(buffer.Length); return base.WriteAsync(buffer,cancellationToken); }
         public override void SetLength(long value) { if(value>Limit) throw new InvalidDataException("SVRL output exceeds byte limit"); base.SetLength(value); }
     }
-    private sealed record Prepared(Processor Processor, XsltExecutable Stylesheet);
+    private sealed record Prepared(Processor Processor, XsltExecutable Stylesheet, Func<Uri, byte[]> Resolve);
     private static readonly object CacheGate = new();
     private static readonly Dictionary<string, Lazy<Prepared>> Cache = new(StringComparer.Ordinal);
     private static readonly LinkedList<string> CacheOrder = new();
@@ -77,11 +77,12 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron
         lock (CacheGate) generation = cacheGeneration;
         var identity = generation.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + Identity(sheet, hashes);
         lock (batchGate) if (immutableSnapshots.TryGetValue(identity, out var saved)) return saved;
-        var engine = ConfigureProcessor(uri => bytes.TryGetValue(uri.AbsoluteUri, out var file) ? file : throw new InvalidDataException("Resource is not a declared stylesheet dependency"));
+        byte[] Resolve(Uri uri) => bytes.TryGetValue(uri.AbsoluteUri, out var file) ? file : throw new InvalidDataException("Resource is not a declared stylesheet dependency");
+        var engine = ConfigureProcessor(Resolve);
         using var stream = new MemoryStream(bytes[sheet.AbsoluteUri], false);
         CheckStylesheet(bytes[sheet.AbsoluteUri], sheet, true);
         using var reader = XmlReader.Create(stream, ReaderSettings(), sheet.AbsoluteUri);
-        var prepared = new Prepared(engine, engine.NewXsltCompiler().Compile(reader));
+        var prepared = new Prepared(engine, engine.NewXsltCompiler().Compile(reader), Resolve);
         lock (batchGate)
         {
             if (immutableSnapshots.Count >= CacheCapacity && !immutableSnapshots.ContainsKey(identity)) immutableSnapshots.Clear();
@@ -201,7 +202,8 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron
         if (verifiedAssets is null)
         {
             if (batchSnapshots is not null) throw new InvalidDataException("Verified batch requires a bounded asset manifest.");
-            var engine = ConfigureProcessor(_ => throw new InvalidDataException("Resource is not a declared stylesheet dependency"));
+            byte[] Resolve(Uri _) => throw new InvalidDataException("Resource is not a declared stylesheet dependency");
+            var engine = ConfigureProcessor(Resolve);
             using var input = File.OpenRead(path);
             if (input.Length > 64_000_000) throw new InvalidDataException("Stylesheet asset exceeds byte limit");
             var bytes = new byte[checked((int)input.Length)];
@@ -210,7 +212,7 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron
             CheckStylesheet(bytes, sheet, true);
             using var stream = new MemoryStream(bytes, false);
             using var reader = XmlReader.Create(stream, ReaderSettings(), sheet.AbsoluteUri);
-            return new Prepared(engine, engine.NewXsltCompiler().Compile(reader));
+            return new Prepared(engine, engine.NewXsltCompiler().Compile(reader), Resolve);
         }
         var assets = verifiedAssets.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
         if (assets.Count is 0 or > 1024 || !assets.ContainsKey(sheet.AbsoluteUri))
@@ -269,11 +271,12 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron
                         if (snapshotSize > 96_000_000) throw new InvalidDataException("Stylesheet assets exceed byte limit.");
                         bytes.Add(asset.Key, file);
                     }
-                    var engine = ConfigureProcessor(uri => bytes.TryGetValue(uri.AbsoluteUri, out var file) ? file : throw new InvalidDataException("Resource is not a declared stylesheet dependency"));
+                    byte[] Resolve(Uri uri) => bytes.TryGetValue(uri.AbsoluteUri, out var file) ? file : throw new InvalidDataException("Resource is not a declared stylesheet dependency");
+                    var engine = ConfigureProcessor(Resolve);
                     CheckStylesheet(bytes[sheet.AbsoluteUri], sheet, true);
                     using var stream = new MemoryStream(bytes[sheet.AbsoluteUri], false);
                     using var reader = XmlReader.Create(stream, ReaderSettings(), sheet.AbsoluteUri);
-                    return new Prepared(engine, engine.NewXsltCompiler().Compile(reader));
+                    return new Prepared(engine, engine.NewXsltCompiler().Compile(reader), Resolve);
                 }, System.Threading.LazyThreadSafetyMode.ExecutionAndPublication);
                 while (Cache.Count >= CacheCapacity) { var oldest=CacheOrder.First!.Value; CacheOrder.RemoveFirst(); Cache.Remove(oldest); }
                 Cache.Add(key, pending);
@@ -308,6 +311,18 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron
         using var inputReader = XmlReader.Create(source, ReaderSettings());
         var input = processor.NewDocumentBuilder().Build(inputReader);
         var transformer = prepared.Stylesheet.Load30();
+        // SaxonCS 13 reported FOUT1170 for a declared XML-named asset through
+        // the common resolver. Use the dedicated text resolver and never
+        // delegate an unresolved request to direct I/O.
+        transformer.TextResolver = request => {
+            var uri = request.Uri;
+            if (uri is null || !uri.IsAbsoluteUri || !uri.IsFile || uri.Query.Length != 0 || uri.Fragment.Length != 0)
+                throw new InvalidDataException("Resource is not a declared stylesheet dependency");
+            var resource = prepared.Resolve(uri);
+            return request.Encoding is null
+                ? new TextResource(new MemoryStream(resource, false), uri)
+                : new TextResource(new MemoryStream(resource, false), request.Encoding, uri);
+        };
         transformer.ResultDocumentHandler = (_,_) => throw new InvalidDataException("Secondary stylesheet output is prohibited");
         transformer.GlobalContextItem = input;
         using var output = new BoundedOutput(maxSvrlBytes);

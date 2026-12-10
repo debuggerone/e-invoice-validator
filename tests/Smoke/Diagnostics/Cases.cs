@@ -183,6 +183,10 @@ internal static class Cases {
    File.WriteAllText(textAllowedSheet,"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template match="/"><out><xsl:value-of select="unparsed-text('codes.xml')"/></out></xsl:template></xsl:stylesheet>""");
    var textAssets=new Dictionary<string,string> { [new Uri(textAllowedSheet).AbsoluteUri]=Hash(textAllowedSheet), [new Uri(codes).AbsoluteUri]=Hash(codes) };
    check(verifiedEngine.Evaluate(xml,textAllowedSheet,textAssets).Root?.Value.Contains("<code>ok</code>")==true,"Text function resolves a declared asset");
+   var encodedTextSheet=Path.GetFullPath(Path.Combine(temp,"encoded-text-allowed.xsl"));
+   File.WriteAllText(encodedTextSheet,"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template match="/"><out><xsl:value-of select="unparsed-text('codes.xml', 'UTF-8')"/></out></xsl:template></xsl:stylesheet>""");
+   var encodedTextAssets=new Dictionary<string,string> { [new Uri(encodedTextSheet).AbsoluteUri]=Hash(encodedTextSheet), [new Uri(codes).AbsoluteUri]=Hash(codes) };
+   check(verifiedEngine.Evaluate(xml,encodedTextSheet,encodedTextAssets).Root?.Value.Contains("<code>ok</code>")==true,"Declared text resolves with explicit encoding");
    var escapedLookup=Path.GetFullPath(Path.Combine(temp,"escaped-lookup.xsl"));
    File.WriteAllText(escapedLookup,"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template match="/"><out><xsl:value-of select="function-&#108;ookup(QName('http://www.w3.org/2005/xpath-functions','concat'), 2)('a','b')"/></out></xsl:template></xsl:stylesheet>""");
    bool escapedLookupRejected=false;

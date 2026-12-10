@@ -120,6 +120,9 @@ if (OperatingSystem.IsLinux()) {
  var excessiveOutput=new IsolatedValidator(new ValidationWorkerOptions("/bin/sh", ["-c", "exec /usr/bin/head -c 9000000 /dev/zero"],
   TimeSpan.FromSeconds(10),128_000_000,64_000_000));
  Check(!(await excessiveOutput.ValidateAsync([], ".", "v1")).Complete,"Worker output is bounded");
+ var excessiveError=new IsolatedValidator(new ValidationWorkerOptions("/bin/sh", ["-c", "exec /usr/bin/head -c 9000000 /dev/zero >&2"],
+  TimeSpan.FromSeconds(10),128_000_000,64_000_000));
+ Check(!(await excessiveError.ValidateAsync([], ".", "v1")).Complete,"Worker error output is bounded");
  var recovery=new IsolatedValidator(new ValidationWorkerOptions("/bin/sh", ["-c",
   "/usr/bin/cat >/dev/null; printf '%s' '{\"Result\":{\"Issues\":[],\"Complete\":true},\"Error\":null}'"],
   TimeSpan.FromSeconds(5),128_000_000,64_000_000));

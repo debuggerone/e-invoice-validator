@@ -60,7 +60,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          dotnet publish tests/Fuzz/Fuzz.csproj -c Release -o var/fuzz/publish
+          dotnet restore tests/Fuzz/Fuzz.csproj --locked-mode
+          dotnet publish tests/Fuzz/Fuzz.csproj -c Release --no-restore -o var/fuzz/publish
           echo 'ce5e9f63243e37a54d6c24e6a5cc42f7c2e446d0313874375a86dbb312bb2e69  var/nuget/sharpfuzz/2.2.0/sharpfuzz.2.2.0.nupkg' | sha256sum -c -
           echo 'a7db820b3a89fb6acc5824224e4c61b191074c4114f276aa44af5e64aad06418  var/nuget/sharpfuzz.common/2.2.0/sharpfuzz.common.2.2.0.nupkg' | sha256sum -c -
       - name: Replay regressions and external-access canaries

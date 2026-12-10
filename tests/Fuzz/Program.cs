@@ -69,11 +69,7 @@ void RunCase(byte[] input) {
 if (args.Length > 0 && args[0] == "--replay") {
  foreach (var path in args.Skip(1)) RunCase(File.ReadAllBytes(path));
  Console.WriteLine($"Replayed {args.Length - 1} {target} fixtures");
-} else Fuzzer.LibFuzzer.Run(stream => {
- using var bytes = new MemoryStream();
- stream.CopyTo(bytes);
- RunCase(bytes.ToArray());
-});
+} else Fuzzer.LibFuzzer.Run(input => RunCase(input.ToArray()));
 
 sealed class RejectValidator : IPdfAValidator {
  public PdfAValidationResult Validate(byte[] pdf) => throw new InvalidDataException("Synthetic validator");

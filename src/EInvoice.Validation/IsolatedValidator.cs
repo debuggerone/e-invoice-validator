@@ -178,7 +178,7 @@ public sealed class IsolatedValidator
   }
   catch(OperationCanceledException) when(!cancellationToken.IsCancellationRequested) { return Failure("Validation worker exceeded time limit"); }
   catch(OperationCanceledException) { throw; }
-  catch(Exception e) when(e is IOException or InvalidOperationException or JsonException or System.ComponentModel.Win32Exception or UnauthorizedAccessException) {
+  catch(Exception e) when(e is IOException or InvalidDataException or InvalidOperationException or JsonException or System.ComponentModel.Win32Exception or UnauthorizedAccessException) {
    return Failure(Volatile.Read(ref memoryExceeded)!=0 ? "Validation worker exceeded memory limit" : "Validation worker failed");
   }
   finally {
