@@ -36,13 +36,13 @@ The second command is an intentional failure. Look for `BR-CL-04` in the JSON `I
 The five NuGet packages target .NET 10 and .NET 11. To validate invoices in an existing application, install the standalone engine from NuGet.org.
 
 ```bash
-dotnet add package EInvoice.Validation --version 0.1.0
+dotnet add package EInvoice.Validation
 ```
 
 For invoice models, generation and conversion, install the SDK. It brings the validation and Peppol dependencies into your project.
 
 ```bash
-dotnet add package EInvoice.Validator.SDK --version 0.1.0
+dotnet add package EInvoice.Validator.SDK
 ```
 
 | NuGet package | What it provides |
@@ -59,7 +59,7 @@ GitHub Releases provide the same versioned packages, symbols, checksums and a li
 
 ```bash
 mkdir -p var/nuget-feed
-gh release download v0.1.0 --repo debuggerone/e-invoice-validator \
+gh release download --repo debuggerone/e-invoice-validator \
   --pattern '*.nupkg' --dir var/nuget-feed
 dotnet restore --source ./var/nuget-feed --source https://api.nuget.org/v3/index.json
 ```

@@ -149,7 +149,9 @@ jobs:
             echo
             echo "Use **EInvoice.Validator.SDK** for invoice models and conversion. Peppol integrations can select **Peppol.Core**, **Peppol.Discovery** and **Peppol.Client** individually."
             echo
-            echo "All five NuGet packages target .NET 10. Symbol packages and SHA-256 checksums are included."
+            echo "All five NuGet packages target .NET 10 and .NET 11. Symbol packages and SHA-256 checksums are included."
+            echo
+            echo "This release improves CreditNote schema ordering, loss-aware conversion and webhook recovery, and offers a signed, isolated production validation mode."
             echo
             if [[ "$RELEASE_MODE" == github-attestation ]]; then
               echo 'Verify a package with `gh attestation verify PACKAGE.nupkg --repo debuggerone/e-invoice-validator`.'
