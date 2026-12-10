@@ -35,6 +35,9 @@ public sealed record ValidationWorkerOptions(string Executable, IReadOnlyList<st
 public sealed record ValidationWorkerRequest(string PackageRoot, string Version, int XmlLength);
 public sealed record ValidationWorkerResponse(Result? Result, string? Error);
 
+/// <summary>One-time, host-provisioned AppContainer identity and private ACL root for a single job.</summary>
+public sealed record WindowsAppContainerJob(string Sid, string ScratchRoot);
+
 /// <summary>
 /// Runs a portable rules package in a child process with a timeout, managed heap cap,
 /// bounded IPC and working-set monitoring. A delegated Linux cgroup v2 root provides
@@ -46,6 +49,9 @@ public sealed class IsolatedValidator
  private const int MaxMetadata=16_384, MaxXml=40_000_000, MaxOutput=8_000_000, MaxError=1_000_000;
  private readonly ValidationWorkerOptions options;
  private readonly SemaphoreSlim slots;
+ private static readonly HashSet<string> claimedWindowsSids=new(StringComparer.OrdinalIgnoreCase);
+ private static readonly HashSet<string> claimedWindowsRoots=new(StringComparer.OrdinalIgnoreCase);
+ private static readonly object claimedWindowsSidsLock=new();
  private int waiting;
  public IsolatedValidator(ValidationWorkerOptions options)
  {
@@ -73,7 +79,38 @@ public sealed class IsolatedValidator
   slots=new SemaphoreSlim(options.MaxConcurrency,options.MaxConcurrency);
  }
 
- public async Task<Result> ValidateAsync(byte[] xml,string packageRoot,string version,CancellationToken cancellationToken=default)
+ public Task<Result> ValidateAsync(byte[] xml,string packageRoot,string version,CancellationToken cancellationToken=default) =>
+  ValidateCoreAsync(xml,packageRoot,version,options,cancellationToken);
+
+ /// <summary>Run one job using a distinct host-provisioned profile and private ACL root.
+ /// The host must create a fresh profile and exclusive root, grant runtime and rule access,
+ /// and retire both even after process or host failure. SIDs cannot be reused in this process.</summary>
+ public Task<Result> ValidateWithAppContainerJobAsync(byte[] xml,string packageRoot,string version,WindowsAppContainerJob job,CancellationToken cancellationToken=default)
+ {
+  ArgumentNullException.ThrowIfNull(job);
+  if(options.WindowsAppContainerLauncher is null || !options.WindowsJobLimits || !OperatingSystem.IsWindows() ||
+   string.IsNullOrWhiteSpace(job.Sid) || !job.Sid.StartsWith("S-1-15-2-",StringComparison.Ordinal) ||
+   string.IsNullOrWhiteSpace(job.ScratchRoot) || !Path.IsPathFullyQualified(job.ScratchRoot))
+   throw new ArgumentException("Invalid per-job AppContainer identity",nameof(job));
+  cancellationToken.ThrowIfCancellationRequested();
+  var canonicalSid=new System.Security.Principal.SecurityIdentifier(job.Sid).Value;
+  if(!canonicalSid.StartsWith("S-1-15-2-",StringComparison.Ordinal)) throw new ArgumentException("Expected an AppContainer SID",nameof(job));
+  var root=Path.TrimEndingDirectorySeparator(Path.GetFullPath(job.ScratchRoot));
+  if(root==Path.GetPathRoot(root) || !Directory.Exists(root) || (File.GetAttributes(root)&FileAttributes.ReparsePoint)!=0)
+   return Task.FromResult(Failure("AppContainer job scratch root is unavailable or is a reparse point"));
+  lock(claimedWindowsSidsLock) {
+   if(claimedWindowsSids.Count>=100_000 || claimedWindowsSids.Contains(canonicalSid) || claimedWindowsRoots.Any(previous=>
+    string.Equals(previous,root,StringComparison.OrdinalIgnoreCase) ||
+    previous.StartsWith(root+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase) ||
+    root.StartsWith(previous+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase)))
+    return Task.FromResult(Failure("AppContainer job identity or scratch root has already been used, or the identity limit was reached"));
+   claimedWindowsSids.Add(canonicalSid); claimedWindowsRoots.Add(root);
+  }
+  var jobOptions=options with { WindowsAppContainerSid=canonicalSid,WindowsAppContainerWorkingDirectory=root };
+  return ValidateCoreAsync(xml,packageRoot,version,jobOptions,cancellationToken);
+ }
+
+ private async Task<Result> ValidateCoreAsync(byte[] xml,string packageRoot,string version,ValidationWorkerOptions options,CancellationToken cancellationToken)
  {
   using var deadline=CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
   deadline.CancelAfter(options.Timeout);
@@ -84,12 +121,12 @@ public sealed class IsolatedValidator
     try { await slots.WaitAsync(deadline.Token); }
     finally { Interlocked.Decrement(ref waiting); }
    }
-   try { return await ValidateWorkerAsync(xml,packageRoot,version,deadline.Token); }
+   try { return await ValidateWorkerAsync(xml,packageRoot,version,options,deadline.Token); }
    finally { slots.Release(); }
   } catch(OperationCanceledException) when(!cancellationToken.IsCancellationRequested) { return Failure("Validation worker exceeded time limit"); }
  }
 
- private async Task<Result> ValidateWorkerAsync(byte[] xml,string packageRoot,string version,CancellationToken cancellationToken)
+ private async Task<Result> ValidateWorkerAsync(byte[] xml,string packageRoot,string version,ValidationWorkerOptions options,CancellationToken cancellationToken)
  {
   ArgumentNullException.ThrowIfNull(xml);
   ArgumentException.ThrowIfNullOrWhiteSpace(packageRoot);
@@ -100,10 +137,11 @@ public sealed class IsolatedValidator
   var metadata=JsonSerializer.SerializeToUtf8Bytes(new ValidationWorkerRequest(Path.GetFullPath(packageRoot),version,xml.Length));
   if(metadata.Length>MaxMetadata) return Failure("Worker request metadata exceeds limit");
   var cgroup=options.LinuxCgroupRoot is null ? null : Path.Combine(options.LinuxCgroupRoot,"einvoice-"+Guid.NewGuid().ToString("N"));
+  var jobScratch=options.WindowsAppContainerWorkingDirectory is null ? null : Path.Combine(options.WindowsAppContainerWorkingDirectory,"einvoice-"+Guid.NewGuid().ToString("N"));
   var start=new ProcessStartInfo(cgroup is null ? options.WindowsAppContainerLauncher ?? options.LinuxBubblewrap ?? options.Executable : "/bin/sh") { UseShellExecute=false, RedirectStandardInput=true, RedirectStandardOutput=true, RedirectStandardError=true, CreateNoWindow=true };
   if(options.WindowsAppContainerLauncher is not null) {
    start.ArgumentList.Add(options.WindowsAppContainerSid!);
-   start.ArgumentList.Add(options.WindowsAppContainerWorkingDirectory!);
+   start.ArgumentList.Add(jobScratch!);
    start.ArgumentList.Add("--");
    start.ArgumentList.Add(options.Executable);
   }
@@ -134,8 +172,8 @@ public sealed class IsolatedValidator
     return Failure("Windows AppContainer host profile paths are unavailable");
    start.Environment["LOCALAPPDATA"]=localAppData;
    start.Environment["SystemRoot"]=systemRoot;
-   start.Environment["TEMP"]=options.WindowsAppContainerWorkingDirectory!;
-   start.Environment["TMP"]=options.WindowsAppContainerWorkingDirectory!;
+   start.Environment["TEMP"]=jobScratch!;
+   start.Environment["TMP"]=jobScratch!;
    if(options.WindowsAppContainerDotnetRoot is not null) start.Environment["DOTNET_ROOT"]=options.WindowsAppContainerDotnetRoot;
   }
   // The CLR value is hexadecimal. Remove per-heap overrides so the aggregate cap applies.
@@ -154,6 +192,11 @@ public sealed class IsolatedValidator
   try
   {
    cancellationToken.ThrowIfCancellationRequested();
+   if(jobScratch is not null) {
+    // The operator provisions the root and inheritable ACLs in advance.
+    if(!Directory.Exists(options.WindowsAppContainerWorkingDirectory!)) return Failure("Windows AppContainer scratch root is unavailable");
+    Directory.CreateDirectory(jobScratch);
+   }
    if(options.WindowsJobLimits) windowsJob=WindowsWorkerJob.Create(options.MaxWorkingSetBytes,options.WindowsCpuSeconds,options.WindowsMaxProcesses);
    if(cgroup is not null) {
     // The parent must receive a delegated cgroup v2 directory with the required controllers.
@@ -214,6 +257,12 @@ public sealed class IsolatedValidator
   finally {
    Kill();
    windowsJob?.Dispose();
+   if(jobScratch is not null) {
+    try { if(!process.HasExited) await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(2)); }
+    catch(Exception e) when(e is InvalidOperationException or TimeoutException) {}
+    try { Directory.Delete(jobScratch,true); }
+    catch(Exception e) when(e is IOException or UnauthorizedAccessException) {}
+   }
    if(cgroup is not null) {
     // Kill descendants even if the original worker has already exited or
     // reparented them. This is best effort; a supervisor must reap stale

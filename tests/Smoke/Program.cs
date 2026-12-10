@@ -41,6 +41,20 @@ if(args.Length>=2 && args[0]=="--windows-worker-test") {
   catch(System.Net.Sockets.SocketException) { networkDenied=true; }
   if(!networkDenied) throw new Exception("AppContainer reached the host network canary");
  }
+ if(args[1]=="appcontainer-temp") {
+  if(!AppContainerTestIdentity.IsAppContainer()) throw new Exception("Worker token is not an AppContainer");
+  var marker=Path.Combine(Path.GetTempPath(),"einvoice-previous-job-marker");
+  if(File.Exists(marker)) throw new Exception("Prior job temporary data was visible");
+  File.WriteAllText(marker,"synthetic temporary data");
+ }
+ if(args[1]=="appcontainer-cross") {
+  if(!AppContainerTestIdentity.IsAppContainer()) throw new Exception("Worker token is not an AppContainer");
+  bool denied=false;
+  try { _=File.ReadAllText(args[2]); } catch(UnauthorizedAccessException) { denied=true; }
+  if(!denied) throw new Exception("Another AppContainer job's scratch was readable");
+  File.WriteAllText(Path.Combine(Path.GetTempPath(),"private-marker"),"synthetic data");
+  await Task.Delay(1000);
+ }
  if(args[1]=="memory") {
   var allocations=new List<IntPtr>();
   try {
@@ -76,6 +90,8 @@ if(args.Length==1 && args[0]=="--appcontainer-only") {
  var sid=Environment.GetEnvironmentVariable("EINVOICE_TEST_APPCONTAINER_SID") ?? throw new Exception("AppContainer SID missing");
  var launcher=Environment.GetEnvironmentVariable("EINVOICE_TEST_APPCONTAINER_LAUNCHER") ?? throw new Exception("AppContainer launcher missing");
  var scratch=Environment.GetEnvironmentVariable("EINVOICE_TEST_APPCONTAINER_SCRATCH") ?? throw new Exception("AppContainer scratch missing");
+ var sid2=Environment.GetEnvironmentVariable("EINVOICE_TEST_APPCONTAINER_SID2") ?? throw new Exception("Second AppContainer SID missing");
+ var scratch2=Environment.GetEnvironmentVariable("EINVOICE_TEST_APPCONTAINER_SCRATCH2") ?? throw new Exception("Second AppContainer scratch missing");
  var canary=Environment.GetEnvironmentVariable("EINVOICE_TEST_APPCONTAINER_CANARY") ?? throw new Exception("AppContainer canary missing");
  using var listener=new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback,0);
  listener.Start();
@@ -112,6 +128,20 @@ if(args.Length==1 && args[0]=="--appcontainer-only") {
    Console.Error.WriteLine($"AppContainer synthetic diagnostic exit={probe.ExitCode}; exception={errorType}; {operation}");
   }
   Check(result.Complete && result.IsValid,"AppContainer token blocks host file and network access and excludes host secrets");
+  var tempSettings=settings with { Arguments=[System.Reflection.Assembly.GetExecutingAssembly().Location,"--windows-worker-test","appcontainer-temp"] };
+  var tempWorker=new IsolatedValidator(tempSettings);
+  Check((await tempWorker.ValidateAsync([], ".", "v1")).Complete && (await tempWorker.ValidateAsync([], ".", "v1")).Complete,
+   "Consecutive AppContainer jobs use separate temporary directories");
+  Check(!Directory.EnumerateDirectories(scratch,"einvoice-*").Any(),"Completed AppContainer job temporary directories are removed");
+  var job1=new WindowsAppContainerJob(sid,scratch);
+  var job2=new WindowsAppContainerJob(sid2,scratch2);
+  IsolatedValidator CrossWorker(string otherRoot)=>new(settings with { Arguments=[System.Reflection.Assembly.GetExecutingAssembly().Location,
+   "--windows-worker-test","appcontainer-cross",Path.Combine(otherRoot,"other-job-canary")] });
+  var crossResults=await Task.WhenAll(CrossWorker(scratch2).ValidateWithAppContainerJobAsync([], ".", "v1",job1),
+   CrossWorker(scratch).ValidateWithAppContainerJobAsync([], ".", "v1",job2));
+  Check(crossResults.All(r=>r.Complete && r.IsValid),"Distinct AppContainer jobs cannot read each other's scratch");
+  Check(!(await tempWorker.ValidateWithAppContainerJobAsync([], ".", "v1",job1)).Complete,
+   "A previously used AppContainer identity is rejected");
  } finally { Environment.SetEnvironmentVariable("EINVOICE_APPCONTAINER_TEST_SECRET",null); }
  return;
 }
