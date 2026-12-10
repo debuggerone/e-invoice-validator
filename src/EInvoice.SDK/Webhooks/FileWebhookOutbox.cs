@@ -58,7 +58,7 @@ public sealed class FileWebhookOutbox
                     throw new InvalidOperationException("Event ID already exists with different content.");
                 return;
             }
-            File.Delete(RetryPath(notification.Id)); // Remove retry state left after an interrupted deletion.
+            DeleteRetry(notification.Id); // Remove retry state left after an interrupted deletion.
             if (CountPending(cancellationToken) >= maxPending)
                 throw new IOException("Webhook outbox is full.");
             var temporary = Path.Combine(directory, "." + Guid.NewGuid().ToString("N") + ".tmp");
@@ -172,7 +172,7 @@ public sealed class FileWebhookOutbox
                     if (status is not null && (int)status >= 200 && (int)status < 300)
                     {
                         // Removing retry state first ensures a crash can only cause an immediate duplicate.
-                        File.Delete(RetryPath(candidate.Event.Id));
+                        DeleteRetry(candidate.Event.Id);
                         File.Delete(candidate.Path);
                     }
                     else
@@ -188,6 +188,15 @@ public sealed class FileWebhookOutbox
             return results;
         }
         finally { dispatchGate.Release(); }
+    }
+
+    private void DeleteRetry(Guid id)
+    {
+        try { File.Delete(RetryPath(id)); }
+        catch (DirectoryNotFoundException) when (Directory.Exists(directory) && !Directory.Exists(Path.Combine(directory, ".retry")))
+        {
+            // No retry has been recorded yet. A missing outbox itself remains an error.
+        }
     }
 
     private async Task<RetryState?> ReadRetryAsync(Guid id, CancellationToken cancellationToken)
