@@ -7,14 +7,14 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
-cli, work, archive = map(Path, sys.argv[1:])
+cli, work, archive, ubl_archive = map(Path, sys.argv[1:])
 root = Path(__file__).resolve().parents[3]
 variants = ('base-cii', 'full-cii', 'base-invoice', 'base-creditnote', 'full-invoice', 'full-creditnote', 'ereporting')
 results = []
 for variant in variants:
     package = work / ('schema-' + variant)
     try:
-        subprocess.run([sys.executable, str(root / 'scripts/prepare-france-exchange-schema.py'), variant, str(archive), str(package)],
+        subprocess.run([sys.executable, str(root / 'scripts/prepare-france-exchange-schema.py'), variant, str(archive), str(package), '--ubl-archive', str(ubl_archive)],
                        check=True, capture_output=True, timeout=90)
         descriptor = (package / 'schema-definition.json').read_bytes()
         meta = json.loads(descriptor)
@@ -28,6 +28,9 @@ for variant in variants:
         if process.returncode != 2 or not item['complete'] or item['schemaConformant']:
             item['error'] = 'Empty document was not conclusively rejected by the selected schema'
             item['errorType'] = payload.get('error')
+            # These inputs and schemas are public and synthetic. Preserve the loader
+            # diagnostic so a failed bundle can be corrected without another blind run.
+            item['diagnostic'] = process.stderr.decode('utf-8', errors='replace')[:4000]
         if variant == 'ereporting':
             positive = work / 'minimal-ereporting.xml'
             positive.write_text('''<Report><ReportDocument><Id>sample</Id><IssueDateTime><DateTimeString>20261210120000</DateTimeString></IssueDateTime><TypeCode>IN</TypeCode><Sender><Id schemeId="0238">1234</Id><Name>Sender</Name><RoleCode>WK</RoleCode></Sender><Issuer><Id schemeId="0002">123456789</Id><Name>Issuer</Name><RoleCode>SE</RoleCode></Issuer></ReportDocument></Report>''', encoding='utf-8')

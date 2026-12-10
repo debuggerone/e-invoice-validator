@@ -96,10 +96,16 @@ try
             !root.TryGetProperty("Result", out var result) || result.ValueKind != JsonValueKind.Object ||
             !result.TryGetProperty("Complete", out var complete) || complete.ValueKind is not (JsonValueKind.True or JsonValueKind.False) ||
             !result.TryGetProperty("IsValid", out var valid) || valid.ValueKind is not (JsonValueKind.True or JsonValueKind.False) ||
+            !result.TryGetProperty("Outcome", out var outcome) || outcome.ValueKind != JsonValueKind.String ||
             !result.TryGetProperty("Issues", out var issues) || issues.ValueKind != JsonValueKind.Array)
             throw new InvalidDataException("Validation worker response is incomplete.");
+        var outcomeText = outcome.GetString();
+        if (outcomeText is not ("valid" or "rejected" or "incomplete") ||
+            (outcomeText == "valid") != valid.GetBoolean() || (outcomeText == "valid" && !complete.GetBoolean()) ||
+            (outcomeText == "incomplete" && complete.GetBoolean()))
+            throw new InvalidDataException("Validation worker outcome is inconsistent.");
         Console.WriteLine(result.GetRawText());
-        return !complete.GetBoolean() ? 3 : valid.GetBoolean() ? 0 : 2;
+        return outcomeText switch { "valid" => 0, "rejected" => 2, _ => 3 };
     }
     catch
     {

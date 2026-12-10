@@ -4,6 +4,8 @@
   <properties><maven.compiler.release>21</maven.compiler.release><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding></properties>
   <dependencies>
     <dependency><groupId>com.helger.phive.rules</groupId><artifactId>phive-rules-peppol-pint</artifactId><version>5.1.1</version></dependency>
+    <!-- The upstream PINT project supplies this implementation only to its tests. -->
+    <dependency><groupId>com.sun.xml.bind</groupId><artifactId>jaxb-impl</artifactId><version>4.0.9</version></dependency>
   </dependencies>
   <build><plugins>
     <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.14.1</version></plugin>

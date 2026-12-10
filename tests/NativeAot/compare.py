@@ -24,7 +24,10 @@ for invoice in inputs:
     native_result, native_ms = run([native, 'validate', worker, rules, version, invoice])
     managed_result, managed_ms = run([dotnet, managed_dll, 'validate', rules, version, invoice])
     if native_result.returncode != managed_result.returncode or native_result.returncode not in (0, 2):
-        raise RuntimeError('Native and managed validation did not return the same complete outcome')
+        raise RuntimeError(f'Native and managed outcomes differ for {invoice.name}: '
+                           f'native={native_result.returncode}, managed={managed_result.returncode}; '
+                           f'native stderr={native_result.stderr.decode(errors="replace")[:2000]!r}; '
+                           f'managed stderr={managed_result.stderr.decode(errors="replace")[:2000]!r}')
     a, b = json.loads(native_result.stdout), json.loads(managed_result.stdout)
     for key in ('Complete', 'IsValid', 'Issues'):
         if a[key] != b[key]:

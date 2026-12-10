@@ -385,7 +385,7 @@ internal static class PortableCases
                 profiles["ubl"]!["processIdentifiers"] = new JsonArray(JsonValue.Create(selfBillingProcess));
                 Save();
                 var countryRegistry = PortableRulePackage.Load(root);
-                byte[] CountryXml(string processId) => Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(Ubl(processId)).Replace(spec, identifier, StringComparison.Ordinal));
+                byte[] CountryXml(string processId) => System.Text.Encoding.UTF8.GetBytes(System.Text.Encoding.UTF8.GetString(Ubl(processId)).Replace(spec, identifier, StringComparison.Ordinal));
                 check(countryRegistry.Validate(CountryXml(selfBillingProcess), "3.0.22", validator).IsValid &&
                       !countryRegistry.Validate(CountryXml(pintProcess), "3.0.22", validator).IsValid,
                     standard + " " + syntax + " requires the self-billing process");

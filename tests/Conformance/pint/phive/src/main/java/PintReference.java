@@ -1,4 +1,5 @@
 import java.io.File;
+import java.util.Locale;
 import javax.xml.parsers.DocumentBuilderFactory;
 import com.helger.phive.api.execute.ValidationExecutionManager;
 import com.helger.phive.api.executorset.ValidationExecutorSetRegistry;
@@ -45,7 +46,9 @@ public final class PintReference {
     PeppolValidationPint.initPeppolPint(registry);
     var ves = registry.getOfID(id);
     if (ves == null) throw new IllegalStateException("Missing PINT validation profile");
-    boolean valid = ValidationExecutionManager.executeValidation(ves, ValidationSourceXML.create(null, document)).containsNoError();
+    var validation = ValidationExecutionManager.executeValidation(ves, ValidationSourceXML.create(null, document));
+    boolean valid = validation.containsNoError();
+    if (!valid) for (var error : validation.getAllErrors()) System.err.println(error.getAsString(Locale.ENGLISH));
     System.out.println("PHIVE_DECISION=" + (valid ? "valid" : "invalid"));
   }
 }

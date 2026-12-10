@@ -15,5 +15,5 @@ if (xmlLength is < 0 or > 40_000_000) return 1;
 var xml = new byte[xmlLength];
 await input.ReadExactlyAsync(xml);
 if (input.ReadByte() != -1) return 1;
-Console.Write("{\"Error\":null,\"Result\":{\"Complete\":true,\"IsValid\":true,\"Issues\":[]}}");
+Console.Write("{\"Error\":null,\"Result\":{\"Complete\":true,\"IsValid\":true,\"Outcome\":\"valid\",\"Issues\":[]}}");
 return 0;

@@ -54,6 +54,18 @@ for name, package, archive, version, member in fixtures:
                     child.tag = cac + 'CreditNoteLine'
                     for quantity in child.findall(cbc + 'InvoicedQuantity'):
                         quantity.tag = cbc + 'CreditedQuantity'
+                elif child.tag == cac + 'ProjectReference':
+                    # UBL 2.1 CreditNote has no header ProjectReference element.
+                    derived.remove(child)
+            # CreditNote places originator references after contract, attachment,
+            # and statement references, unlike Invoice.
+            originators = derived.findall(cac + 'OriginatorDocumentReference')
+            for originator in originators:
+                derived.remove(originator)
+            insertion = next((i for i, child in enumerate(derived) if child.tag in (cac + 'Signature', cac + 'AccountingSupplierParty')), len(derived))
+            for originator in originators:
+                derived.insert(insertion, originator)
+                insertion += 1
             data = ET.tostring(derived, encoding='utf-8', xml_declaration=True)
         original = output / (name + '-positive.xml')
         original.write_bytes(data)
@@ -112,9 +124,12 @@ for name, package, archive, version, member in fixtures:
             item['phiveOutcome'] = decisions[0].split('=', 1)[1]
             if item['phiveOutcome'] != ('valid' if expected == 0 else 'invalid'):
                 errors.append('Independent phive outcome differs from the expected outcome')
+                # Inputs here are public examples and synthetic mutations.
+                item['phiveDiagnostics'] = reference.stderr.decode(errors='replace')[:8000]
             expected_outcome = 'valid' if expected == 0 else 'rejected' if expected == 2 else 'incomplete'
             if process.returncode != expected or item['outcome'] != expected_outcome:
                 errors.append('Unexpected validator result')
+                item['diagnostics'] = [{'rule': issue.get('Rule'), 'stage': issue.get('Stage'), 'message': issue.get('Message')} for issue in result.get('Issues', [])][:20]
             elif expected == 0:
                 transaction = 'creditnote' if name.endswith('creditnote') and name != 'jp-creditnote' else 'invoice'
                 java_findings = []
