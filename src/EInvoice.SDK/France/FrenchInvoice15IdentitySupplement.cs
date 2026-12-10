@@ -60,6 +60,7 @@ public static class FrenchInvoice15IdentitySupplement
             if (typeValues.Length > 1 || processValues.Length > 1 || identifierValues.Length > 1 || dateValues.Length > 1 || typeValues.Any(x => x.HasElements) || processValues.Any(x => x.HasElements) || identifierValues.Any(x => x.HasElements) || dateValues.Any(x => x.HasElements))
                 throw new InvalidDataException("Ambiguous invoice identity.");
             var issues = new List<Issue>();
+            var complete = true;
             if (priorIdentifiers.Any(id => FrenchBoundedXml.ExceedsCharacterLimit(id.Value, 35)))
                 issues.Add(new Issue("france-invoice-1.5", "error", "A preceding invoice identifier exceeds 35 characters.", "BR-FR-01"));
             if (dateValues.Length == 1)
@@ -67,8 +68,11 @@ public static class FrenchInvoice15IdentitySupplement
                 var ciiDate = root.Name == cii + "CrossIndustryInvoice";
                 if ((ciiDate && (string?)dateValues[0].Attribute("format") != "102") ||
                     !DateOnly.TryParseExact(dateValues[0].Value, ciiDate ? "yyyyMMdd" : "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
-                    throw new InvalidDataException("Invoice date cannot be checked.");
-                if (date.Year is < 2000 or > 2099)
+                {
+                    complete = false;
+                    issues.Add(new Issue("france-invoice-1.5", "information", "Invoice date cannot be checked."));
+                }
+                else if (date.Year is < 2000 or > 2099)
                     issues.Add(new Issue("france-invoice-1.5", "error", "Invoice issue year must be between 2000 and 2099.", "BR-FR-03"));
             }
             if (identifierValues.Length == 1)
@@ -83,7 +87,7 @@ public static class FrenchInvoice15IdentitySupplement
                 issues.Add(new Issue("france-invoice-1.5", "error", "Invoice document type is not permitted by the French profile.", "BR-FR-04"));
             if (processValues.Length != 1 || !Frameworks.Contains(processValues[0].Value))
                 issues.Add(new Issue("france-invoice-1.5", "error", "A permitted French invoicing framework is required.", "BR-FR-08"));
-            return new(true, issues.AsReadOnly());
+            return new(complete, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException)
         {

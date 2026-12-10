@@ -39,7 +39,7 @@ public sealed class French15CompositeValidator
         FrenchInvoiceContext15Evidence? context = null, bool? sellerInFranchise = null, FrenchBusinessContext15Evidence? businessContext = null,
         IReadOnlyDictionary<string, string>? groupGrossAmounts = null, IReadOnlyDictionary<int, FrenchNoteMeaning>? noteMeanings = null, bool? processedAsB2B = null,
         bool? expectsLifecycleStatuses = null, bool? sellerDirectoryActive = null, bool? buyerDirectoryActive = null,
-        IReadOnlyDictionary<string, string>? deliverySirens = null, IReadOnlyDictionary<string, bool>? requiredNoteContent = null)
+        IReadOnlyDictionary<string, string>? deliverySirens = null, IReadOnlyDictionary<string, bool>? requiredNoteContent = null, string? chorusBuyerSiren = null)
     {
         if (package.Standard != "france-invoice") throw new InvalidOperationException("An invoice rule package is required.");
         ArgumentNullException.ThrowIfNull(xml);
@@ -59,8 +59,9 @@ public sealed class French15CompositeValidator
         // An older schema or a technical baseline failure cannot establish the 1.5
         // outcome. Independent current-edition checks can still establish a rejection.
         var amount = FrenchInvoice15AmountSupplement.Check(xml);
-        var business = FrenchInvoice15BusinessSupplement.Check(xml, sellerInFranchise, deliverySirens);
+        var business = FrenchInvoice15BusinessSupplement.Check(xml, sellerInFranchise, deliverySirens, requireFranchiseContext: true);
         var requiredNotes = FrenchInvoice15NotesSupplement.Check(xml);
+        var textLimits = FrenchInvoice15TextLimits.Check(xml);
         var requiredNoteReview = requiredNoteContent is null ? null : FrenchInvoice15NotesSupplement.CheckRequiredContent(xml, requiredNoteContent);
         var identity = FrenchInvoice15IdentitySupplement.Check(xml);
         var dates = FrenchInvoice15DateSupplement.Check(xml, includeIssueDate: false);
@@ -75,7 +76,7 @@ public sealed class French15CompositeValidator
         var vatCategory = FrenchVatCategory15Supplement.Check(xml);
         var entity = FrenchSingleTaxableEntity15Supplement.Check(xml, sellerSirenListedInDirectory);
         var codes = codeLists is null ? null : French15CodeListChecks.Check(xml, codeLists);
-        var chorus = addressedToChorusPro ? FrenchChorusPro15Supplement.Check(xml, buyerEndpointListedInDirectory) : null;
+        var chorus = addressedToChorusPro ? FrenchChorusPro15Supplement.Check(xml, buyerEndpointListedInDirectory, chorusBuyerSiren) : null;
         FrenchInvoiceContext15Result? contextResult = null;
         if (context is not null)
         {
@@ -118,7 +119,7 @@ public sealed class French15CompositeValidator
         // current supplemental implementations, including explicit directory context.
         var historical = baseline.Issues.Where(i => !IsReplacedInvoiceRule(i.Rule) &&
             !(addressedToChorusPro && MatchesRule(i.Rule, "BR-FR-CPRO-19")));
-        return Combine(historical, [(amount.Issues, amount.Complete), (business.Issues, business.Complete), (requiredNotes.Issues, requiredNotes.Complete), (requiredNoteReview?.Issues ?? [], requiredNoteReview?.Complete ?? false), (identity.Issues, identity.Complete), (dates.Issues, dates.Complete), (routing.Issues, routing.Complete), (lifecycleAddresses.Issues, lifecycleAddresses.Complete), (sellerDirectory.Issues, sellerDirectory.Complete), (buyerDirectory.Issues, buyerDirectory.Complete),
+        return Combine(historical, [(amount.Issues, amount.Complete), (business.Issues, business.Complete), (requiredNotes.Issues, requiredNotes.Complete), (textLimits.Issues, textLimits.Complete), (requiredNoteReview?.Issues ?? [], requiredNoteReview?.Complete ?? false), (identity.Issues, identity.Complete), (dates.Issues, dates.Complete), (routing.Issues, routing.Complete), (lifecycleAddresses.Issues, lifecycleAddresses.Complete), (sellerDirectory.Issues, sellerDirectory.Complete), (buyerDirectory.Issues, buyerDirectory.Complete),
             (multiSeller.Issues, multiSeller.Complete), (multiStructure.Issues, multiStructure.Complete), (creditReference.Issues, creditReference.Complete), (vat.Issues, vat.Complete), (vatCategory.Issues, vatCategory.Complete), (entity.Issues, entity.Complete),
             (codes?.Issues ?? [], codes?.Complete ?? false), (chorus?.Issues ?? [], chorus?.Complete ?? false),
             (contextResult?.Issues ?? [], contextResult?.Complete ?? false), (businessContextResult?.Issues ?? [], businessContextResult?.Complete ?? false),
@@ -190,12 +191,13 @@ public sealed class French15CompositeValidator
     // field or reference cannot be assessed. Unclassified technical failures must
     // never turn an incomplete validation into a rejection.
     private static bool IsIndependentlyEstablishedRule(string? rule) =>
-        rule is "BR-FR-03" or "BR-FR-05" or "BR-FR-07" or "BR-FR-09" or "BR-FR-14" or "BR-FR-18" or "BR-FR-20" or
+        rule is "BR-FR-01" or "BR-FR-02" or "BR-FR-03" or "BR-FR-04" or "BR-FR-05" or "BR-FR-07" or "BR-FR-08" or "BR-FR-09" or "BR-FR-12" or "BR-FR-13" or "BR-FR-14" or "BR-FR-18" or "BR-FR-20" or
             "BR-FR-23" or "BR-FR-24" or "BR-FR-25" or "BR-FR-26" or "BR-FR-27" or "BR-FR-28" or "BR-FR-29" or "BR-FR-30" or "BR-FR-31" or "BR-FR-32" or
             "BR-FR-CO-01" or "BR-FR-CO-02" or "BR-FR-CO-06" or "BR-FR-CO-10" or "BR-FR-CO-11" or "BR-FR-CO-13" or "BR-FR-CO-14" or "BR-FR-CO-15" or "BR-FR-CO-16" or "BR-FR-CO-17" or "BR-FR-CO-18" or "BR-FR-BD-13" or
             "BR-FR-MV-01" or "BR-FR-MV-02" or "BR-FR-MV-03" or "BR-FR-MV-04" or "BR-FR-MV-05" or "BR-FR-MV-06" or
             "BR-FR-MV-07" or "BR-FR-MV-08" or "BR-FR-MV-09" or "BR-FR-MV-10" or "BR-FR-MV-11" or "BR-FR-MV-12" or
             "BR-FR-MV-13" or "BR-FR-MV-14" or "BR-FR-BD-02" or "BR-FR-BD-14" or
+            "BR-FR-CPRO-19" or "BR-FR-CPRO-51" or "BR-FR-CPRO-52" or "BR-FR-CPRO-53" or "BR-FR-CPRO-54" or "BR-FR-CPRO-55" or "BR-FR-CPRO-56" or "BR-FR-CPRO-57" or
             "FR-PPF-G7-31" or "FR-PPF-G7-35" or "BR-FR-CDV-13" ||
         (rule is not null && rule.StartsWith("AFNOR-1.5-CODE-", StringComparison.Ordinal));
 

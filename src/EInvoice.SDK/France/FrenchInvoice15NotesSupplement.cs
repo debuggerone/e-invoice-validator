@@ -79,8 +79,10 @@ public static class FrenchInvoice15NotesSupplement
             var root = FrenchBoundedXml.Load(xml);
             XNamespace cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
             XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+            XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
             XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
             string?[] subjects;
+            IEnumerable<string> contents, lineContents;
             if (root.Name == cii + "CrossIndustryInvoice")
             {
                 var documents = root.Elements(cii + "ExchangedDocument").Take(2).ToArray();
@@ -91,6 +93,10 @@ public static class FrenchInvoice15NotesSupplement
                     if (codes.Length > 1 || codes.Any(code => code.HasElements)) throw new InvalidDataException("Ambiguous note subject.");
                     return (string?)codes.SingleOrDefault();
                 }).ToArray();
+                contents = documents[0].Elements(ram + "IncludedNote").SelectMany(note => note.Elements(ram + "Content")).Select(content => content.Value);
+                lineContents = root.Elements(cii + "SupplyChainTradeTransaction").SelectMany(transaction => transaction.Elements(ram + "IncludedSupplyChainTradeLineItem"))
+                    .SelectMany(line => line.Elements(ram + "AssociatedDocumentLineDocument")).SelectMany(document => document.Elements(ram + "IncludedNote"))
+                    .SelectMany(note => note.Elements(ram + "Content")).Select(content => content.Value);
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
                      root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
@@ -101,6 +107,10 @@ public static class FrenchInvoice15NotesSupplement
                     var text = note.Value;
                     return text.Length >= 5 && text[0] == '#' && text[4] == '#' ? text.Substring(1, 3) : null;
                 }).ToArray();
+                contents = root.Elements(cbc + "Note").Select(note => note.Value.Length >= 5 && note.Value[0] == '#' && note.Value[4] == '#'
+                    ? note.Value[5..] : note.Value);
+                lineContents = root.Elements().Where(line => line.Name == cac + "InvoiceLine" || line.Name == cac + "CreditNoteLine")
+                    .SelectMany(line => line.Elements(cbc + "Note")).Select(note => note.Value);
             }
             else throw new InvalidDataException("Unsupported invoice syntax.");
             var issues = new List<Issue>();
@@ -108,6 +118,10 @@ public static class FrenchInvoice15NotesSupplement
                 issues.Add(new Issue("france-invoice-1.5", "error", "Invoice notes require subject codes PMT, PMD and AAB.", "BR-FR-05"));
             if (new[] { "PMT", "PMD", "AAB", "TXD" }.Any(subject => subjects.Count(value => value == subject) > 1))
                 issues.Add(new Issue("france-invoice-1.5", "error", "Invoice note subject codes PMT, PMD, AAB and TXD must not repeat.", "BR-FR-06"));
+            if (contents.Any(content => FrenchBoundedXml.ExceedsCharacterLimit(content, 1024)))
+                issues.Add(new Issue("france-invoice-1.5", "error", "An invoice note exceeds the French profile limit of 1024 characters.", "AFNOR-1.5-LENGTH-BT-22"));
+            if (lineContents.Any(content => FrenchBoundedXml.ExceedsCharacterLimit(content, 1024)))
+                issues.Add(new Issue("france-invoice-1.5", "error", "An invoice line note exceeds the French profile limit of 1024 characters.", "AFNOR-1.5-LENGTH-BT-127"));
             return new(true, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException)

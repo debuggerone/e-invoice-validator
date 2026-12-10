@@ -21,7 +21,7 @@ public static class FrenchInvoice15BusinessSupplement
     private static readonly HashSet<string> ExclusiveProcessingTypes = new(StringComparer.Ordinal) { "B2B", "B2BINT", "B2C", "B2CINT", "OUTOFSCOPE", "ARCHIVEONLY" };
     private static readonly HashSet<string> SelfBillingTypes = new(StringComparer.Ordinal) { "389", "261", "501", "500", "502", "471", "473" };
 
-    public static FrenchInvoice15BusinessResult Check(byte[] xml, bool? sellerInFranchise = null, IReadOnlyDictionary<string, string>? deliverySirens = null)
+    public static FrenchInvoice15BusinessResult Check(byte[] xml, bool? sellerInFranchise = null, IReadOnlyDictionary<string, string>? deliverySirens = null, bool requireFranchiseContext = false)
     {
         ArgumentNullException.ThrowIfNull(xml);
         try
@@ -219,7 +219,9 @@ public static class FrenchInvoice15BusinessSupplement
             if (!CreditTypes.Contains(type) && reasonList.Any(e => e.Value == "VATEX-FR-CNWVAT"))
                 issues.Add(new Issue("france-invoice-1.5", "error", "This VAT exemption code is restricted to credit notes.", "BR-FR-CO-18"));
             var franchise = reasonList.Where(e => e.Value == "VATEX-FR-FRANCHISE").ToArray();
-            if (sellerInFranchise == true || franchise.Length > 0)
+            var unknownFranchise = requireFranchiseContext && sellerInFranchise is null && franchise.Length == 0;
+            var conflictingFranchise = sellerInFranchise == false && franchise.Length > 0;
+            if (!conflictingFranchise && (sellerInFranchise == true || franchise.Length > 0))
             {
                 var categoryName = root.Name == Cii + "CrossIndustryInvoice" ? Ram + "CategoryCode" : Cbc + "ID";
                 var cii = root.Name == Cii + "CrossIndustryInvoice";
@@ -232,7 +234,11 @@ public static class FrenchInvoice15BusinessSupplement
             }
             if (missingDeliverySiren)
                 issues.Add(new Issue("france-invoice-1.5", "information", "A delivery SIRET cannot be compared without the delivery party's legal SIREN.", "BR-FR-09"));
-            return new(!missingDeliverySiren, issues.AsReadOnly());
+            if (unknownFranchise)
+                issues.Add(new Issue("france-invoice-1.5", "information", "Seller VAT franchise status was not supplied; BR-FR-CO-16 remains unchecked."));
+            if (conflictingFranchise)
+                issues.Add(new Issue("france-invoice-1.5", "information", "Seller VAT franchise context conflicts with the invoice exemption code."));
+            return new(!missingDeliverySiren && !unknownFranchise && !conflictingFranchise, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }
     }

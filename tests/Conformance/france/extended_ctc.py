@@ -106,6 +106,72 @@ with zipfile.ZipFile(archive) as source:
                 payload = json.loads(result.stdout)
                 if result.returncode != 2 or not any(i.get('Rule') == 'BR-FR-05' and 'reviewed invoice note' in (i.get('Message') or '') for i in payload.get('Issues', [])):
                     failures.append('ubl composite: negative mandatory-note review was not reported')
+                document = ET.fromstring(reviewed_invoice.read_bytes())
+                document.findall(cbc + 'Note')[0].text = '#PMT#' + ('A' * 1025)
+                long_note_invoice = work / 'ctc-ubl-overlong-note.xml'
+                ET.ElementTree(document).write(long_note_invoice, encoding='utf-8', xml_declaration=True)
+                result = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(long_note_invoice), '--other-processing'], capture_output=True, timeout=90)
+                payload = json.loads(result.stdout)
+                if result.returncode != 2 or not any(i.get('Rule') == 'AFNOR-1.5-LENGTH-BT-22' for i in payload.get('Issues', [])):
+                    failures.append('ubl composite: overlong invoice note was not rejected')
+                document = ET.fromstring(invoice.read_bytes())
+                document.find(cbc + 'InvoiceTypeCode').text = '389'
+                buyer = document.find(cac + 'AccountingCustomerParty').find(cac + 'Party')
+                endpoint = buyer.find(cbc + 'EndpointID')
+                if endpoint is None:
+                    endpoint = ET.SubElement(buyer, cbc + 'EndpointID')
+                endpoint.text = '123456789_12345678900012'
+                chorus_invoice = work / 'ctc-ubl-chorus-unknown-directory.xml'
+                ET.ElementTree(document).write(chorus_invoice, encoding='utf-8', xml_declaration=True)
+                result = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(chorus_invoice),
+                                         '--other-processing', '--chorus-pro'], capture_output=True, timeout=90)
+                payload = json.loads(result.stdout)
+                if result.returncode != 2 or not any(i.get('Rule') == 'BR-FR-CPRO-51' and i.get('Severity') == 'error' for i in payload.get('Issues', [])):
+                    failures.append('ubl composite: unsupported Chorus Pro type was lost without directory evidence')
+                for legal in buyer.findall(cac + 'PartyLegalEntity'):
+                    buyer.remove(legal)
+                legal = ET.SubElement(buyer, cac + 'PartyLegalEntity')
+                ET.SubElement(legal, cbc + 'CompanyID').text = '123456789'
+                ET.ElementTree(document).write(chorus_invoice, encoding='utf-8', xml_declaration=True)
+                result = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(chorus_invoice),
+                                         '--other-processing', '--chorus-pro', '--chorus-buyer-siren=123456789'], capture_output=True, timeout=90)
+                payload = json.loads(result.stdout)
+                if (result.returncode != 2 or not any(i.get('Rule') == 'BR-FR-CPRO-51' for i in payload.get('Issues', [])) or
+                        any(i.get('Rule') == 'BR-FR-CPRO-55' for i in payload.get('Issues', [])) or
+                        any('buyer SIREN is missing or ambiguous' in (i.get('Message') or '') for i in payload.get('Issues', []))):
+                    failures.append('ubl composite: supplied buyer SIREN was not bound to the legal identifier')
+                document = ET.fromstring(invoice.read_bytes())
+                seller = document.find(cac + 'AccountingSupplierParty').find(cac + 'Party')
+                buyer = document.find(cac + 'AccountingCustomerParty').find(cac + 'Party')
+                for party in (seller, buyer):
+                    for endpoint in party.findall(cbc + 'EndpointID'):
+                        party.remove(endpoint)
+                ET.SubElement(buyer, cbc + 'EndpointID').text = 'first'
+                ET.SubElement(buyer, cbc + 'EndpointID').text = 'second'
+                lifecycle_invoice = work / 'ctc-ubl-ambiguous-lifecycle.xml'
+                ET.ElementTree(document).write(lifecycle_invoice, encoding='utf-8', xml_declaration=True)
+                result = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(lifecycle_invoice),
+                                         '--other-processing', '--expect-statuses'], capture_output=True, timeout=90)
+                payload = json.loads(result.stdout)
+                if (result.returncode != 2 or not any(i.get('Rule') == 'BR-FR-13' and i.get('Severity') == 'error' for i in payload.get('Issues', [])) or
+                        any(i.get('Rule') == 'BR-FR-12' and i.get('Severity') == 'error' for i in payload.get('Issues', []))):
+                    failures.append('ubl composite: ambiguous buyer address suppressed or corrupted lifecycle findings')
+                document = ET.fromstring(invoice.read_bytes())
+                for category in document.iter():
+                    for reason in category.findall(cbc + 'TaxExemptionReasonCode'):
+                        if reason.text == 'VATEX-FR-FRANCHISE':
+                            category.remove(reason)
+                franchise_invoice = work / 'ctc-ubl-unknown-franchise.xml'
+                ET.ElementTree(document).write(franchise_invoice, encoding='utf-8', xml_declaration=True)
+                command = ['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(franchise_invoice), '--other-processing']
+                result = subprocess.run(command, capture_output=True, timeout=90)
+                payload = json.loads(result.stdout)
+                if not any('franchise status was not supplied' in (i.get('Message') or '') for i in payload.get('Issues', [])):
+                    failures.append('ubl composite: absent franchise context was not reported')
+                result = subprocess.run(command + ['--seller-not-franchise'], capture_output=True, timeout=90)
+                payload = json.loads(result.stdout)
+                if any('franchise status was not supplied' in (i.get('Message') or '') for i in payload.get('Issues', [])):
+                    failures.append('ubl composite: supplied non-franchise status was not applied')
                 context = work / 'ctc-ubl-business-context.json'
                 invoice_root = ET.fromstring(invoice.read_bytes())
                 payment_dates = invoice_root.findall(cbc + 'DueDate') + [date for means in invoice_root.findall(cac + 'PaymentMeans') for date in means.findall(cbc + 'PaymentDueDate')]

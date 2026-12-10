@@ -38,13 +38,17 @@ public static class FrenchInvoice15RoutingSupplement
             else throw new InvalidDataException("Unsupported invoice syntax.");
             var seller = sellerAddresses.Take(2).ToArray();
             var buyer = buyerAddresses.Take(2).ToArray();
-            if (seller.Length > 1 || buyer.Length > 1 || seller.Any(x => x.HasElements) || buyer.Any(x => x.HasElements)) return Incomplete();
+            if (expectsLifecycleStatuses == false) return new(true, []);
+            var sellerAmbiguous = seller.Length > 1 || seller.Any(x => x.HasElements);
+            var buyerAmbiguous = buyer.Length > 1 || buyer.Any(x => x.HasElements);
             var issues = new List<Issue>();
-            if (expectsLifecycleStatuses == true && (buyer.Length == 0 || string.IsNullOrWhiteSpace(buyer[0].Value)))
+            if (!buyerAmbiguous && (buyer.Length == 0 || string.IsNullOrWhiteSpace(buyer[0].Value)))
                 issues.Add(new Issue("france-invoice-1.5", "error", "Buyer electronic address is required for lifecycle statuses.", "BR-FR-12"));
-            if (expectsLifecycleStatuses == true && (seller.Length == 0 || string.IsNullOrWhiteSpace(seller[0].Value)))
+            if (!sellerAmbiguous && (seller.Length == 0 || string.IsNullOrWhiteSpace(seller[0].Value)))
                 issues.Add(new Issue("france-invoice-1.5", "error", "Seller electronic address is required for lifecycle statuses.", "BR-FR-13"));
-            return new(true, issues.AsReadOnly());
+            if (buyerAmbiguous || sellerAmbiguous)
+                issues.Add(new Issue("france-invoice-1.5", "information", "A lifecycle address is ambiguous."));
+            return new(!buyerAmbiguous && !sellerAmbiguous, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }
     }
