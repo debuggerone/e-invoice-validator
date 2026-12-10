@@ -49,61 +49,14 @@
       "source": "https://github.com/OpenPeppol/peppol-bis-invoice-3/releases/tag/3.1.0",
       "changed": true,
       "assets": [],
-      "code_list_diffs": [
-        {
-          "path": "structure/codelist/VATEX.xml",
-          "baseline_git_blob": "1d57df5db7556a20d0f39c6d180128ace6e2f3bb",
-          "candidate_git_blob": "2caae50dd0b8525b60a74c4397271310a9daab0b",
-          "baseline_sha256": "9cd183cd6041a91e0cf870f640ad627bedac770830300e20323e885d596dc209",
-          "baseline_url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/38d693d71d28d813781323a6ca97324edcc4d239/structure/codelist/VATEX.xml",
-          "candidate_sha256": "6ac6e2bc6f9800e2c40a90a902c62ae83841e8b4a735f944c0a2d78f92478e0a",
-          "candidate_url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/3.1.0/structure/codelist/VATEX.xml",
-          "added": [
-            "VATEX-ES-IGIC11",
-            "VATEX-ES-IGIC12",
-            "VATEX-ES-IGIC13",
-            "VATEX-ES-IGIC1TR",
-            "VATEX-ES-IGIC25",
-            "VATEX-ES-IGIC47",
-            "VATEX-ES-IGIC90",
-            "VATEX-ES-IPSI7",
-            "VATEX-ES-IPSI8",
-            "VATEX-ES-IVA140BIS",
-            "VATEX-ES-IVA20",
-            "VATEX-ES-IVA21",
-            "VATEX-ES-IVA22",
-            "VATEX-ES-IVA23/24",
-            "VATEX-ES-IVA25",
-            "VATEX-ES-N1",
-            "VATEX-ES-N2",
-            "VATEX-ES-OTROS"
-          ],
-          "removed": [],
-          "changed": []
-        },
-        {
-          "path": "structure/codelist/icd.xml",
-          "baseline_git_blob": "e6fe7ae81f3fc5c96e886a8a27c46bf6764b76c8",
-          "candidate_git_blob": "9b7d02f93f872b61a1f0e8120f72d97a8cff5752",
-          "baseline_sha256": "5c4346f81e24f44f2444baa823f865e921c6b28d6dd6c06ab285b3cd5ab04717",
-          "baseline_url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/38d693d71d28d813781323a6ca97324edcc4d239/structure/codelist/icd.xml",
-          "candidate_sha256": "cea4efd1dbd5cd2c591ac70f219402c9dd896a648711039afc5440d822e1d400",
-          "candidate_url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/3.1.0/structure/codelist/icd.xml",
-          "added": [
-            "0249",
-            "0250",
-            "0251"
-          ],
-          "removed": [],
-          "changed": []
-        }
-      ],
+      "candidate_commit": "35f81dfd97a01043af84e4c546686fd6ff824877",
       "schematron_diffs": [
         {
           "path": "rules/sch/CEN-EN16931-UBL.sch",
           "baseline_sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3",
           "candidate_sha256": "a292cf3f33688432e37aa66da1d03aaacb4eaecbdd8ad6040f30e6310d4634d5",
-          "candidate_url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/3.1.0/rules/sch/CEN-EN16931-UBL.sch",
+          "candidate_git_blob": "5a1abd5063916ae49c2dc66b70a98c7b48798c42",
+          "candidate_url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/35f81dfd97a01043af84e4c546686fd6ff824877/rules/sch/CEN-EN16931-UBL.sch",
           "added": [
             "BR-IG-01",
             "BR-IG-02",
@@ -172,7 +125,8 @@
           "path": "rules/sch/PEPPOL-EN16931-UBL.sch",
           "baseline_sha256": "f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148",
           "candidate_sha256": "6436303f7a2c1a4bf5eddd5c89fb0c60e2d563cd725f2ab12b2fd5ad98680ad6",
-          "candidate_url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/3.1.0/rules/sch/PEPPOL-EN16931-UBL.sch",
+          "candidate_git_blob": "dddd1f89191c8d33a41fd0656f1ea447133f46e3",
+          "candidate_url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/35f81dfd97a01043af84e4c546686fd6ff824877/rules/sch/PEPPOL-EN16931-UBL.sch",
           "added": [
             "PEPPOL-COMMON-R058",
             "PEPPOL-COMMON-R059",
@@ -346,6 +300,55 @@
             "SE-R-012"
           ]
         }
+      ],
+      "code_list_diffs": [
+        {
+          "path": "structure/codelist/VATEX.xml",
+          "baseline_git_blob": "1d57df5db7556a20d0f39c6d180128ace6e2f3bb",
+          "candidate_git_blob": "2caae50dd0b8525b60a74c4397271310a9daab0b",
+          "baseline_sha256": "9cd183cd6041a91e0cf870f640ad627bedac770830300e20323e885d596dc209",
+          "baseline_url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/38d693d71d28d813781323a6ca97324edcc4d239/structure/codelist/VATEX.xml",
+          "candidate_sha256": "6ac6e2bc6f9800e2c40a90a902c62ae83841e8b4a735f944c0a2d78f92478e0a",
+          "candidate_url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/35f81dfd97a01043af84e4c546686fd6ff824877/structure/codelist/VATEX.xml",
+          "added": [
+            "VATEX-ES-IGIC11",
+            "VATEX-ES-IGIC12",
+            "VATEX-ES-IGIC13",
+            "VATEX-ES-IGIC1TR",
+            "VATEX-ES-IGIC25",
+            "VATEX-ES-IGIC47",
+            "VATEX-ES-IGIC90",
+            "VATEX-ES-IPSI7",
+            "VATEX-ES-IPSI8",
+            "VATEX-ES-IVA140BIS",
+            "VATEX-ES-IVA20",
+            "VATEX-ES-IVA21",
+            "VATEX-ES-IVA22",
+            "VATEX-ES-IVA23/24",
+            "VATEX-ES-IVA25",
+            "VATEX-ES-N1",
+            "VATEX-ES-N2",
+            "VATEX-ES-OTROS"
+          ],
+          "removed": [],
+          "changed": []
+        },
+        {
+          "path": "structure/codelist/icd.xml",
+          "baseline_git_blob": "e6fe7ae81f3fc5c96e886a8a27c46bf6764b76c8",
+          "candidate_git_blob": "9b7d02f93f872b61a1f0e8120f72d97a8cff5752",
+          "baseline_sha256": "5c4346f81e24f44f2444baa823f865e921c6b28d6dd6c06ab285b3cd5ab04717",
+          "baseline_url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/38d693d71d28d813781323a6ca97324edcc4d239/structure/codelist/icd.xml",
+          "candidate_sha256": "cea4efd1dbd5cd2c591ac70f219402c9dd896a648711039afc5440d822e1d400",
+          "candidate_url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/35f81dfd97a01043af84e4c546686fd6ff824877/structure/codelist/icd.xml",
+          "added": [
+            "0249",
+            "0250",
+            "0251"
+          ],
+          "removed": [],
+          "changed": []
+        }
       ]
     },
     {
@@ -353,7 +356,7 @@
       "baseline": "2.5.2",
       "latest": "2.6",
       "source": "https://www.ferd-net.de/downloads/veroeffentlichungen",
-      "source_page_sha256": "be8fb76dbc1cf1143dced595444ca5704b5422408694df976325ee748e27440a",
+      "source_page_sha256": "189f8769eafce14dc2b1c90a649f9939d76d4e5388ad08ed9589875a071f10d3",
       "license": "Review the FeRD package terms before redistribution.",
       "changed": true
     },
@@ -362,7 +365,7 @@
       "baseline": "1.09.2",
       "latest": "1.10",
       "source": "https://fnfe-mpe.org/factur-x/factur-x_en/",
-      "source_page_sha256": "dfc0de32e7021679cc9411a55ff3a7c2e3b7ee60459210546e28116a521e35d5",
+      "source_page_sha256": "661b043bf05691ce16a4d7a9fb9382fa3de979cc84cc89bf8e499e3fafcf2d5b",
       "license": "Review the FNFE-MPE package terms before redistribution.",
       "changed": true
     }
