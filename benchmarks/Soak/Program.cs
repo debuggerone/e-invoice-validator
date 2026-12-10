@@ -8,13 +8,16 @@ using EInvoice.SDK;
 using EInvoice.SDK.Webhooks;
 using EInvoice.Validation;
 
-if (args.Length != 7 || !int.TryParse(args[4], out var seconds) || seconds is < 30 or > 7200)
-    throw new ArgumentException("Usage: Soak <package> <version> <workload.json> <worker.dll> <seconds> <output.json> <scratch>");
+if (args.Length != 9 || !int.TryParse(args[4], out var seconds) || seconds is < 30 or > 7200)
+    throw new ArgumentException("Usage: Soak <package> <version> <workload.json> <worker.dll> <seconds> <output.json> <scratch> <second-package> <second-version>");
 var package = Path.GetFullPath(args[0]);
 var version = args[1];
 var fixturePaths = JsonSerializer.Deserialize<string[]>(File.ReadAllText(args[2])) ?? throw new InvalidDataException("Missing workload");
 if (fixturePaths.Length < 2) throw new InvalidDataException("At least two fixtures are required");
-var fixtures = fixturePaths.Select(path => (Path: path, Bytes: File.ReadAllBytes(path))).ToArray();
+var fixtures = fixturePaths.Select(path => (Path: path, Bytes: File.ReadAllBytes(path), Package: path.Contains("/en16931-", StringComparison.Ordinal) ? 1 : 0)).ToArray();
+if (!fixtures.Any(f => f.Package == 0) || !fixtures.Any(f => f.Package == 1)) throw new InvalidDataException("Both XRechnung and EN 16931 profiles are required");
+var packages = new[] { package, Path.GetFullPath(args[7]) };
+var versions = new[] { version, args[8] };
 var workerDll = Path.GetFullPath(args[3]);
 var dotnetRoot = Environment.GetEnvironmentVariable("DOTNET_ROOT") ?? throw new InvalidOperationException("DOTNET_ROOT required");
 var host = Path.Combine(dotnetRoot, OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet");
@@ -22,12 +25,12 @@ var scratch = Path.GetFullPath(args[6]);
 Directory.CreateDirectory(scratch);
 var output = Path.GetFullPath(args[5]);
 Directory.CreateDirectory(Path.GetDirectoryName(output)!);
-var sdk = EInvoiceSdk.FromRulePackage(package);
+var sdks = packages.Select(path => EInvoiceSdk.FromRulePackage(path)).ToArray();
 var worker = new IsolatedValidator(new ValidationWorkerOptions(host, [workerDll], TimeSpan.FromSeconds(60), 1_000_000_000, 512_000_000, MaxConcurrency: 2, MaxQueued: 4));
-var signatures = fixtures.Select(f => Fingerprint(sdk.Validate(f.Bytes, version))).ToArray();
+var signatures = fixtures.Select(f => Fingerprint(sdks[f.Package].Validate(f.Bytes, versions[f.Package]))).ToArray();
 for (var i = 0; i < fixtures.Length; i++)
 {
-    var result = sdk.Validate(fixtures[i].Bytes, version);
+    var result = sdks[fixtures[i].Package].Validate(fixtures[i].Bytes, versions[fixtures[i].Package]);
     if (!result.Complete) throw new InvalidDataException("Baseline validation incomplete: " + fixtures[i].Path);
 }
 var samples = new ConcurrentQueue<Sample>();
@@ -52,8 +55,8 @@ var peppolCycles = 0;
 try
 {
     // Reload once before timed work so a short run exercises package capture twice.
-    sdk = EInvoiceSdk.FromRulePackage(package);
-    reloads++;
+    sdks = packages.Select(path => EInvoiceSdk.FromRulePackage(path)).ToArray();
+    reloads += packages.Length;
     var bad = await worker.ValidateAsync("<bad"u8.ToArray(), package, version);
     if (bad.IsValid) throw new InvalidDataException("Malformed XML was accepted");
     faults++;
@@ -63,7 +66,7 @@ try
     var cycle = 0;
     while (timer.Elapsed < TimeSpan.FromSeconds(seconds))
     {
-        var current = sdk;
+        var current = sdks;
         await Parallel.ForEachAsync(Enumerable.Range(0, 8), new ParallelOptions { MaxDegreeOfParallelism = 4 }, async (index, ct) =>
         {
             var queued = Interlocked.Increment(ref pending);
@@ -73,7 +76,8 @@ try
             var watch = Stopwatch.StartNew();
             try
             {
-                var result = isolated ? await worker.ValidateAsync(fixtures[fixtureIndex].Bytes, package, version, ct) : current.Validate(fixtures[fixtureIndex].Bytes, version);
+                var f = fixtures[fixtureIndex];
+                var result = isolated ? await worker.ValidateAsync(f.Bytes, packages[f.Package], versions[f.Package], ct) : current[f.Package].Validate(f.Bytes, versions[f.Package]);
                 if (Fingerprint(result) != signatures[fixtureIndex]) throw new InvalidDataException("Validation result changed: " + fixtures[fixtureIndex].Path);
                 samples.Enqueue(new Sample(fixtureIndex, isolated ? "worker" : "in_process", watch.Elapsed.TotalMilliseconds));
                 Interlocked.Increment(ref completed);
@@ -83,9 +87,9 @@ try
         });
         if (++cycle % 4 == 0)
         {
-            sdk = EInvoiceSdk.FromRulePackage(package);
-            reloads++;
-            var afterReload = sdk.Validate(fixtures[0].Bytes, version);
+            sdks = packages.Select(path => EInvoiceSdk.FromRulePackage(path)).ToArray();
+            reloads += packages.Length;
+            var afterReload = sdks[fixtures[0].Package].Validate(fixtures[0].Bytes, versions[fixtures[0].Package]);
             if (Fingerprint(afterReload) != signatures[0]) throw new InvalidDataException("Reload changed validation result");
             await ExerciseWebhookAsync(scratch);
             webhooks++;
@@ -134,6 +138,7 @@ finally
         framework = System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription,
         os = System.Runtime.InteropServices.RuntimeInformation.OSDescription,
         requestedSeconds = seconds,
+        ruleVersions = versions,
         elapsedSeconds = timer.Elapsed.TotalSeconds,
         fixtureSha256 = fixtures.Select(f => Convert.ToHexString(SHA256.HashData(f.Bytes)).ToLowerInvariant()).ToArray(),
         completed, reloads, workerRuns, faults, webhooks, peppolCycles, idlePeriods, peakHarnessQueue = peakQueue,

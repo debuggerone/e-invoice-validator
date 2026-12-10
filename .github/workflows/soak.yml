@@ -37,6 +37,7 @@ jobs:
           python3 scripts/fetch-rule-packages.py
           python3 scripts/extract-rule-packages.py
           python3 scripts/prepare-xrechnung-package.py var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31
+          python3 scripts/prepare-en16931-package.py var/ci/extracted var/ci/soak/en16931
       - name: Build workload and service
         run: |
           dotnet restore benchmarks/Soak/Soak.csproj --locked-mode
@@ -53,7 +54,8 @@ jobs:
             "$GITHUB_WORKSPACE/var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31" \
             2026-08-31 benchmarks/Soak/workload.json \
             "$GITHUB_WORKSPACE/src/EInvoice.Validation.Worker/bin/Release/net10.0/EInvoice.Validation.Worker.dll" \
-            "$SOAK_SECONDS" var/ci/soak/validation.json var/ci/soak/scratch
+            "$SOAK_SECONDS" var/ci/soak/validation.json var/ci/soak/scratch \
+            "$GITHUB_WORKSPACE/var/ci/soak/en16931" 1.3.17
       - name: Exercise API requests and restart
         if: ${{ !cancelled() }}
         env:
