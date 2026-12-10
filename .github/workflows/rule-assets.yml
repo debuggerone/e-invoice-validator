@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
           token: ${{ secrets.RULES_READ_TOKEN }}
@@ -31,14 +31,14 @@ jobs:
         id: public_dependencies
         uses: ./.github/actions/restore-public-dependencies
       - run: mkdir -p "$GITHUB_WORKSPACE/var/ci/tmp" "$GITHUB_WORKSPACE/var/ci/cache" "$GITHUB_WORKSPACE/var/ci/dotnet-home" "$GITHUB_WORKSPACE/var/ci/tool-cache"
-      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
       - run: python3 scripts/fetch-peppol-rules.py "$GITHUB_WORKSPACE/var/ci/peppol-rules"
       - run: python3 scripts/fetch-peppol-codelists.py "$GITHUB_WORKSPACE/var/ci/peppol-codelists"
       - run: python3 scripts/fetch-en16931-uncl4451-source.py "$GITHUB_WORKSPACE/var/ci/en16931-uncl4451-source"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: peppol-source-checksums
           path: ${{ github.workspace }}/var/ci/peppol-rules/sha256-observed.json
@@ -61,7 +61,7 @@ jobs:
         run: python3 scripts/reconcile-peppol-compiled-ids.py --rules "$GITHUB_WORKSPACE/var/ci/peppol-rules" --output "$GITHUB_WORKSPACE/var/ci/peppol-rule-id-reconciliation.json"
       - name: Retain Peppol rule ID reconciliation
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: peppol-rule-id-reconciliation
           path: ${{ github.workspace }}/var/ci/peppol-rule-id-reconciliation.json
@@ -72,17 +72,17 @@ jobs:
       - run: python3 scripts/prepare-xrechnung-package.py var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31
       - run: python3 scripts/prepare-en16931-package.py var/ci/extracted "$GITHUB_WORKSPACE/var/ci/en16931-portable"
       - run: python3 scripts/prepare-peppol-package.py var/ci/extracted "$GITHUB_WORKSPACE/var/ci/peppol-rules" "$GITHUB_WORKSPACE/var/ci/peppol-portable" --codelists "$GITHUB_WORKSPACE/var/ci/peppol-codelists" --cen-source "$GITHUB_WORKSPACE/var/ci/en16931-uncl4451-source"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: uncl4451-source-comparison
           path: ${{ github.workspace }}/var/ci/peppol-portable/cen-provenance/UNCL4451-source-comparison.json
       - name: Inventory official rule coverage
         run: python3 scripts/inventory-rule-coverage.py --extracted var/ci/extracted --peppol "$GITHUB_WORKSPACE/var/ci/peppol-rules" --output "$GITHUB_WORKSPACE/var/ci/rule-coverage.csv"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: official-rule-coverage
           path: ${{ github.workspace }}/var/ci/rule-coverage.csv
-      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
           dotnet-version: 10.0.405
@@ -92,7 +92,7 @@ jobs:
         run: python3 scripts/replay-cen-rule-corpus.py var/ci/extracted var/ci/Saxon-HE-10.9.jar var/ci/cen-official-rule-corpus
       - name: Retain upstream expectations and rule differences
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cen-official-rule-comparison
           path: var/ci/cen-official-rule-corpus/comparison.json
@@ -111,7 +111,7 @@ jobs:
           test "$(wc -c < "$GITHUB_WORKSPACE/var/ci/xrechnung-testsuite.zip")" -eq 5586900
           printf '%s  %s\n' "$digest" "$GITHUB_WORKSPACE/var/ci/xrechnung-testsuite.zip" | sha256sum --check
           printf '%s\n' "$digest" > "$GITHUB_WORKSPACE/var/ci/xrechnung-testsuite.sha256"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: xrechnung-testsuite-checksum
           path: ${{ github.workspace }}/var/ci/xrechnung-testsuite.sha256
@@ -119,7 +119,7 @@ jobs:
         if: always()
         run: |
           python3 scripts/compare-kosit.py "$GITHUB_WORKSPACE/var/ci/validator-1.6.3-standalone.jar" var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31 "$GITHUB_WORKSPACE/var/ci/kosit-comparison" "$GITHUB_WORKSPACE/var/ci/xrechnung-testsuite.zip"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: kosit-reference-comparison
@@ -135,7 +135,7 @@ jobs:
         run: dotnet run --project tests/Smoke -- --xrechnung-candidates var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31
       - name: Retain XRechnung candidate diagnostics
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: xrechnung-candidate-results
           path: ${{ github.workspace }}/var/ci/xrechnung-candidate-results.json
@@ -147,7 +147,7 @@ jobs:
         run: dotnet run --project tests/Smoke -- --en16931-candidates "$GITHUB_WORKSPACE/var/ci/en16931-portable"
       - name: Retain EN 16931 candidate diagnostics
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: en16931-candidate-results
           path: ${{ github.workspace }}/var/ci/en16931-candidate-results.json
@@ -159,7 +159,7 @@ jobs:
         run: dotnet run --project tests/Smoke -- --peppol-package "$GITHUB_WORKSPACE/var/ci/peppol-portable"
       - name: Retain Peppol package diagnostics
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: peppol-package-results
           path: ${{ github.workspace }}/var/ci/peppol-package-results.json
@@ -171,7 +171,7 @@ jobs:
         run: dotnet run --project tests/Smoke -- --shared-contract-fixtures "$GITHUB_WORKSPACE/var/ci/peppol-portable" peppol 3.0.22
       - name: Retain shared Peppol fixture results
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: shared-peppol-fixtures
           path: ${{ github.workspace }}/var/ci/shared-peppol-fixtures.json
@@ -186,7 +186,7 @@ jobs:
         run: dotnet run --project tests/Smoke -- --peppol-code-parity "$GITHUB_WORKSPACE/var/ci/peppol-portable" "$GITHUB_WORKSPACE/var/ci/peppol-codelists"
       - name: Retain Peppol code-list evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: peppol-all-codelist-evidence
           path: |
@@ -198,7 +198,7 @@ jobs:
         run: python3 scripts/reconcile-peppol-codelists.py --rules "$GITHUB_WORKSPACE/var/ci/peppol-rules" --codelists "$GITHUB_WORKSPACE/var/ci/peppol-codelists" --output "$GITHUB_WORKSPACE/var/ci/peppol-currency-reconciliation.json"
       - name: Retain currency reconciliation
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: peppol-currency-reconciliation
           path: ${{ github.workspace }}/var/ci/peppol-currency-reconciliation.json
