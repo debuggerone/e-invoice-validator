@@ -57,5 +57,7 @@ def main():
  lines=['# Rule evidence inventory','','CI run: '+a.run_id+'; commit: '+a.commit,'','Verified counts represent matched native replay only, not independent conformance.','','| Profile | Native verified | Unresolved | Unreachable | Not applicable |','| --- | ---: | ---: | ---: | ---: |']
  for profile in data['profiles']:
   counts=Counter(r['status'] for r in profile['rules']);lines.append('| '+profile['profile']+' | '+str(counts['verified'])+' | '+str(counts['unresolved'])+' | '+str(counts['unreachable'])+' | '+str(counts['not_applicable'])+' |')
+ for reference in data['reference_evidence']:
+  lines += ['', reference['kind']+': '+str(reference['cases'])+' cases; '+str(reference['mismatches'])+' mismatches. Run-level evidence, not per-rule independent proof.']
  lines+=['','No percentage or conformance claim can be inferred from this inventory.'];a.markdown.write_text('\n'.join(lines)+'\n')
 if __name__=='__main__':main()

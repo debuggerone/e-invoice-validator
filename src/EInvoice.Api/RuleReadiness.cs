@@ -11,6 +11,7 @@ internal sealed class RuleReadiness
  private readonly byte[] initialManifestHash;
  private readonly object gate=new();
  private Task<bool>? inFlight;
+ private long completedAt;
  public RuleReadiness(string root,string version,FileWebhookOutbox? outbox=null) {
   this.root=Path.GetFullPath(root);this.version=version;this.outbox=outbox;
   initialManifestHash=ManifestHash();
@@ -39,7 +40,11 @@ internal sealed class RuleReadiness
  }
  public async Task<bool> IsReadyAsync() {
   Task<bool> task;
-  lock(gate) { if(inFlight is null || inFlight.IsCompleted) inFlight=Task.Run(Check);task=inFlight; }
+  lock(gate) {
+   if(inFlight is null || (inFlight.IsCompleted && System.Diagnostics.Stopwatch.GetElapsedTime(completedAt)>TimeSpan.FromSeconds(5)))
+    inFlight=Task.Run(() => { try { return Check(); } finally { lock(gate) completedAt=System.Diagnostics.Stopwatch.GetTimestamp(); } });
+   task=inFlight;
+  }
   try { return await task.WaitAsync(TimeSpan.FromSeconds(3)); }
   catch(TimeoutException) { return false; }
  }

@@ -36,12 +36,13 @@ class Readiness(unittest.TestCase):
     with urllib.request.urlopen(urllib.request.Request(metrics_url,headers={'Authorization':'Bearer synthetic-key'}),timeout=5) as response:
      metrics=response.read().decode();self.assertIn('einvoice_webhook_delivery_attempts_total 0',metrics);self.assertIn('einvoice_rule_package_info{version="test-version"} 1',metrics);self.assertNotIn('synthetic-key',metrics);self.assertNotIn(str(root),metrics)
     queued=queue/('0'*32+'.json');queued.write_text('{}')
+    time.sleep(5.1)
     status,body=request();self.assertEqual(status,503);self.assertEqual(json.loads(body),{'status':'not_ready'})
     validation=urllib.request.Request(f'http://127.0.0.1:{port}/v1/invoices/validate',data=b'<invoice>1</invoice>',headers={'Authorization':'Bearer synthetic-key','Content-Type':'application/xml'},method='POST')
     with self.assertRaises(urllib.error.HTTPError) as full: urllib.request.urlopen(validation,timeout=5)
     self.assertEqual(full.exception.code,503);self.assertNotIn(str(root),full.exception.read().decode())
-    queued.unlink();self.assertEqual(request()[0],200)
-    (root/'rules.xsl').write_text('tampered')
+    queued.unlink();time.sleep(5.1);self.assertEqual(request()[0],200)
+    (root/'rules.xsl').write_text('tampered');time.sleep(5.1)
     status,body=request();self.assertEqual(status,503);self.assertEqual(json.loads(body),{'status':'not_ready'});self.assertNotIn(str(root),body)
    finally:
     proc.terminate();proc.wait(timeout=10)

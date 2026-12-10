@@ -97,6 +97,7 @@ jobs:
           done
           python3 tools/coverage/conformance_matrix.py --root "$GITHUB_WORKSPACE/var/ci/release-corpora" --repository "$GITHUB_REPOSITORY" --run-id "$RELEASE_RUN" --commit "$GITHUB_SHA" --reference "$GITHUB_WORKSPACE/var/ci/release-references" --json "$GITHUB_WORKSPACE/var/ci/release-inventory/rebuilt.json" --markdown "$GITHUB_WORKSPACE/var/ci/release-inventory/rebuilt.md"
           cmp "$GITHUB_WORKSPACE/var/ci/release-inventory/conformance-matrix.json" "$GITHUB_WORKSPACE/var/ci/release-inventory/rebuilt.json"
+          cmp "$GITHUB_WORKSPACE/var/ci/release-inventory/conformance-matrix.md" "$GITHUB_WORKSPACE/var/ci/release-inventory/rebuilt.md"
           cp "$GITHUB_WORKSPACE"/var/ci/release-inventory/conformance-matrix.* "$GITHUB_WORKSPACE/var/ci/release-output/"
       - name: Sign validated packages
         if: ${{ inputs.release_mode == 'author-signature' }}
