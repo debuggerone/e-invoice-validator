@@ -1,9 +1,2598 @@
 {
   "candidate": "3.1.0",
   "candidate_commit": "35f81dfd97a01043af84e4c546686fd6ff824877",
-  "rule": "PEPPOL-COMMON-R058",
   "status": "partial_pass",
   "evidence_scope": "partial",
+  "sources": [
+    {
+      "path": "rules/sch/CEN-EN16931-UBL.sch",
+      "sha256": "a292cf3f33688432e37aa66da1d03aaacb4eaecbdd8ad6040f30e6310d4634d5",
+      "git_blob": "5a1abd5063916ae49c2dc66b70a98c7b48798c42",
+      "compiled_sha256": "7ed9d0de7e45fb498d141a4604c304122415209f74913fc09d9be047602ac92d"
+    },
+    {
+      "path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "sha256": "6436303f7a2c1a4bf5eddd5c89fb0c60e2d563cd725f2ab12b2fd5ad98680ad6",
+      "git_blob": "dddd1f89191c8d33a41fd0656f1ea447133f46e3",
+      "compiled_sha256": "8c217f740d02541bc4a26f0f91591639cf1255db2d1c0c8aa8dd42a3a1a83377"
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "rules/unit-UBL-DE/UBL-IN_DE-R-017.xml",
+      "git_blob": "7e475f723b62497bf655f3f5614f72a135423da6",
+      "sha256": "3fa9db9bab3f60c72cfc5c737794f16d078005e359d85bb388c302d898581b45"
+    },
+    {
+      "path": "rules/unit-UBL-DE/UBL-IN_DE-R-019.xml",
+      "git_blob": "c6b61c9393d2d9237cc4c511e35c86f85ab1a160",
+      "sha256": "9396dcdd295ec9abe43240cbaf7dbda3d1d47c944f578832b3253ae602cbbb72"
+    },
+    {
+      "path": "rules/unit-UBL-DE/UBL-IN_DE-R-020.xml",
+      "git_blob": "8dee1219ac8da7a82bdf8dd4d6936333621fbda2",
+      "sha256": "7de7f393e929c1a8d705eb44544af86874b833810c604b4dadf4a5bbb850b712"
+    },
+    {
+      "path": "rules/unit-UBL-DE/UBL-IN_DE-R-026.xml",
+      "git_blob": "113b33c5acfa4daf859fc04dfc2e53572db07345",
+      "sha256": "a305fdecae44bf86d4548f21360d046b01da035cc7a53764a9d53a6ab80d872a"
+    },
+    {
+      "path": "rules/unit-UBL-DE/UBL-IN_DE-R-027.xml",
+      "git_blob": "eff1e6025884039954ac0e5b3fcb11132e9ecece",
+      "sha256": "96a7870d7be35722057db1935c3bcd482c8edf4cebe1d265c5bb3c9ef30e677c"
+    },
+    {
+      "path": "rules/unit-UBL-DE/UBL-IN_DE-R-028.xml",
+      "git_blob": "25adaa558d6c96856f699a2c6e8081eb689c1b89",
+      "sha256": "b0e8f390f60bd49b4e3726134476128aa8d5b62cd773f58de08eb8e2574b806a"
+    },
+    {
+      "path": "rules/unit-UBL-DE/UBL-IN_DE-R-T02.xml",
+      "git_blob": "af9fb9389af9f51714855f37bddea6ee7e30fdfb",
+      "sha256": "ce17f3ca9a48625b2f84dd0d9598abbbb26aa45ade947f63ae7a2829cb55a99a"
+    },
+    {
+      "path": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R040.xml",
+      "git_blob": "7d46eb18e87f714cbd887ddd0a4b561f1ca7f287",
+      "sha256": "22d052420352149b7e836c8069bfd97d79ea3aee4d930f6e3937ccbf6f0376bb"
+    },
+    {
+      "path": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R043.xml",
+      "git_blob": "db46f944bb1a55f96b597076672826fd62be66c1",
+      "sha256": "9c742de20d4670bd6801b282ea54dc2864118a0ca266a577edcf38d178837a04"
+    },
+    {
+      "path": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R044.xml",
+      "git_blob": "d1bab3b6e40e34eb387d0e8778e303f069f485ca",
+      "sha256": "54bd139777d230560cfa47bf59607452141758bc6c8633815172cc9bb269dfb6"
+    },
+    {
+      "path": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R045.xml",
+      "git_blob": "93641fe5e68caa3ebadd3e41fbc95740225c77c3",
+      "sha256": "a7745c70cafa0c34dc4697f0a7c2c0ea9e71471a6cc83f740f58cef45b07edcb"
+    },
+    {
+      "path": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R046.xml",
+      "git_blob": "fd96900a133c3a2faf166d5acf188db766cde243",
+      "sha256": "78d19c7de0723bd130c1d88d5b9a6b34cd7beda1612ab464d0f99e0ca183aa8f"
+    },
+    {
+      "path": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R047.xml",
+      "git_blob": "bfe0aa310ee595e991403a22886e57bc7a25cd4c",
+      "sha256": "125368ae15483c5a3d1ad2c4a0c65843805450c7ea3d78d9893f16b4ed9c86c4"
+    },
+    {
+      "path": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "git_blob": "91a994349079519d97c15b67ac6a1eedbb0a1508",
+      "sha256": "8b05cae95f32f6263d4d43b7f573319e5cf8596e0c7a4164b74093697068c5a1"
+    },
+    {
+      "path": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "git_blob": "5c556f64639cc776f19c7c2152be60a40337cb20",
+      "sha256": "ca60414ac69586d5c2a0afcaa1122d663e87b6d630d2f13474da39402198283c"
+    },
+    {
+      "path": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "git_blob": "27b518ccbfc51fd75b8dee3930f7e634e2de967c",
+      "sha256": "9179d1a76934e8afb6dc32f6f2b07a023a2d8c34e4689682824a844e7fcd0364"
+    },
+    {
+      "path": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-2.xml",
+      "git_blob": "71ac1e27a7739d772b6dfe30ab5d5ff560f62620",
+      "sha256": "caa5c908736e0cbc5aa9bfcb0fe6d1a36989b5d6e00ec229533227bad8e8e6aa"
+    },
+    {
+      "path": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "git_blob": "1f5c06edfbf7ba9bf4e761255d36a41c9b63461c",
+      "sha256": "56cbe4984994a5364643293b1208eddea61de80316265750cd4303810d3e6f1a"
+    },
+    {
+      "path": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R058.xml",
+      "git_blob": "7dd8f8274a2c2050b6140fcda7270cd28ccf87c7",
+      "sha256": "77ab7c05a96b7ff3716ea0ed8f20210b3cd1e5cd4eb8685dcc48239d88363696"
+    },
+    {
+      "path": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R059.xml",
+      "git_blob": "22e21a485e4e607623a17cceff69b5ac9aacdfe9",
+      "sha256": "a3515d2d29e42aa8696ce542ac5713963ca757b3e93a91b0a66a3c7ca211fb10"
+    },
+    {
+      "path": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R062.xml",
+      "git_blob": "b9aa98d9a0fc4ad8aab804128782b8e465c2e7c3",
+      "sha256": "47a8c1d845e0fcbd0c0b877461b8151f22bba31fd9676fd86f82f520458d379f"
+    },
+    {
+      "path": "rules/unit-UBL-PEPPOL/PEPPOL-EN16931-CL001.xml",
+      "git_blob": "5485eaa49b965d83746c92e7950cc2875bdf5a59",
+      "sha256": "ba8f765aea1efb27456733f6dcbf2454621d3b651cce873860bb09c4fcccbd18"
+    },
+    {
+      "path": "rules/unit-UBL-PEPPOL/PEPPOL-EN16931-CL006.xml",
+      "git_blob": "302fb0ad774f4d93c0454369b2b53d6e3d6b7ac3",
+      "sha256": "dbf7d31368f5204456fb1f76545ed475582b7125315a907e797ab68951b2befc"
+    },
+    {
+      "path": "rules/unit-UBL-PEPPOL/PEPPOL-EN16931-P0100.xml",
+      "git_blob": "10b00878d4bc9b6a3353be6e8cc976163f140616",
+      "sha256": "f890ef91d5b5d0a12614f4a98a944c84c55c4d07899a23ae64f8caa1ab74f5bf"
+    },
+    {
+      "path": "rules/unit-UBL-SE/UBL-CN_SE-R-003.xml",
+      "git_blob": "fa524f4fa3d45d89932d4ed320f5e6719984fb0f",
+      "sha256": "4f0b44fa54e7a14bea431ff48bd691cc0f48a2aae4404863ebc6e75f18943a09"
+    },
+    {
+      "path": "rules/unit-UBL-SE/UBL-CN_SE-R-006.xml",
+      "git_blob": "8687ddc465cfa1eccb6d8caf0a461ac71bae3579",
+      "sha256": "50745886db69191571f63ec262fbe14666a477d7a822edfaf1feed43eda008d9"
+    },
+    {
+      "path": "rules/unit-UBL-SE/UBL-CN_SE-R-007.xml",
+      "git_blob": "e879346f1ad3ce21d1354452bad54cb89cc08e2c",
+      "sha256": "dd74ee843fb983365451cfbcee4f0877d5514a7370347c50ff92d91dc6a62f94"
+    },
+    {
+      "path": "rules/unit-UBL-SE/UBL-CN_SE-R-008.xml",
+      "git_blob": "a7b70d0c0c2569a836b2306385250b71a85a5f03",
+      "sha256": "e6eb9ad2f6bafc913eeaaa53042f4022b750a4251bb74ae6bf52ba1372c5d670"
+    },
+    {
+      "path": "rules/unit-UBL-SE/UBL-CN_SE-R-009.xml",
+      "git_blob": "28f1399bc3707870a70466367670c1b523e83305",
+      "sha256": "a247a6504bf1e3c4b6dcac44f56260e305b7c08f22994e45ee5e760d7a55df44"
+    },
+    {
+      "path": "rules/unit-UBL-SE/UBL-CN_SE-R-010.xml",
+      "git_blob": "f9b537f64d58787fefd4647e47eb22c1d36387ba",
+      "sha256": "3a0132eeeb0da5371eaec80a067519e7c8e88e5df10670d3789ee00db7cb2941"
+    },
+    {
+      "path": "rules/unit-UBL-SE/UBL-IN_SE-R-003.xml",
+      "git_blob": "bb93b98050a6e775e58be9f69eb2cffcf2d80fa7",
+      "sha256": "2a998be9db553df275c1b5fc0fa3bc78377c0cf299da5f927376763d5bb9f4d3"
+    },
+    {
+      "path": "rules/unit-UBL-SE/UBL-IN_SE-R-006.xml",
+      "git_blob": "17769843af6a511abe0cf3921ab4dddc0d46d21a",
+      "sha256": "8b04caa98cf7882a0c200c109fc5199d7145c9f21e7b93c813572c0bfc323986"
+    },
+    {
+      "path": "rules/unit-UBL-SE/UBL-IN_SE-R-007.xml",
+      "git_blob": "8eafdb5e72ff062c7ae05b8aeff70939abe198ba",
+      "sha256": "4c919d9631759ad00e208113b2a91369483cfe59d31c9e92238954a06b53397b"
+    },
+    {
+      "path": "rules/unit-UBL-SE/UBL-IN_SE-R-008.xml",
+      "git_blob": "d5c37fb6c266421b89b181e2e72fac0a9192321f",
+      "sha256": "9e94f2409818d094989305c861db8aa5af13d597a0658b0e5be642f014733bfc"
+    },
+    {
+      "path": "rules/unit-UBL-SE/UBL-IN_SE-R-009.xml",
+      "git_blob": "931b09a26cf419cf691a53aba64ba43b3072248c",
+      "sha256": "37caad09a8de5c7c7207017c105af1d4c5331f972e48157ce14cde43359744a2"
+    },
+    {
+      "path": "rules/unit-UBL-SE/UBL-IN_SE-R-010.xml",
+      "git_blob": "f48a0582b843c76150f61f00594f0f5713241a61",
+      "sha256": "a0b0fde69041b1ef0cd6dba10be5184faf7020f6bfc5d053481b0e50425fb7a2"
+    },
+    {
+      "path": "rules/unit-UBL-SE/UBL-IN_SE-R-012.xml",
+      "git_blob": "25eff887461f9f1a919f8f888a2a29995f847aeb",
+      "sha256": "ad194a3d2dcab1245761bb4c1116193092a8ab365850739285f7e2eca1e2e80d"
+    },
+    {
+      "path": "rules/unit-UBL-SK/UBL-IN_SK-R-001.xml",
+      "git_blob": "61205a7520fc288205ecb3bdd0c4d53c3bea788c",
+      "sha256": "d153c860d242c7754310a37b3ba9787f8e79186c47d41e2778c3ffb027ec60b3"
+    }
+  ],
+  "cases": [
+    {
+      "rule": "DE-R-017",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-DE/UBL-IN_DE-R-017.xml",
+      "index": 0,
+      "input_sha256": "3858d78564135bcf470dfe07e6f0803d465fa05d1eeea6bfcc0700654ae8085b",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "DE-R-017",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-DE/UBL-IN_DE-R-017.xml",
+      "index": 1,
+      "input_sha256": "75f0399dc74393dcaa24a1a1fb68e855c97b4532f8868bc0422d9f4d8e5cc0b8",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "DE-R-017",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-DE/UBL-IN_DE-R-017.xml",
+      "index": 2,
+      "input_sha256": "b0c35db0cff4e53b200fe2f3cbf5e29a4201b2dcdd559da2674cd6e623f34b10",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "DE-R-019",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-DE/UBL-IN_DE-R-019.xml",
+      "index": 0,
+      "input_sha256": "25fdce49d677679b71663ef95b12e39a5222be513957e6d2765a2b6902b94bb1",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "DE-R-019",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-DE/UBL-IN_DE-R-019.xml",
+      "index": 1,
+      "input_sha256": "f68a2b3ca814f5d9cc0a1bb5aad966b1d0830ea4b3b19f178299eca1ce566f70",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "DE-R-020",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-DE/UBL-IN_DE-R-020.xml",
+      "index": 0,
+      "input_sha256": "e926ca8ea1660cad350c60a121a1200ac5513fe8ab1bd215cf5cf20df3660359",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "DE-R-020",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-DE/UBL-IN_DE-R-020.xml",
+      "index": 1,
+      "input_sha256": "cd8fee5415fb46a4fc41b15efc619d934810c1b785b7b55616c2941de3c26d09",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "DE-R-026",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-DE/UBL-IN_DE-R-026.xml",
+      "index": 0,
+      "input_sha256": "59c18a6b347a47a750611ef47eadbc0ba059f145657c8ada20f3bd54d6a40162",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "DE-R-026",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-DE/UBL-IN_DE-R-026.xml",
+      "index": 1,
+      "input_sha256": "530b8fc5cf364926cd0ba079ee5e138d2191d05d4d0cffb576fc7d3c07f60ca3",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "DE-R-027",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-DE/UBL-IN_DE-R-027.xml",
+      "index": 0,
+      "input_sha256": "f1deb2fd93d06d8e1032ea8ccf5d0c59e515637cba70c06cda0e6fafb24213b2",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "DE-R-027",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-DE/UBL-IN_DE-R-027.xml",
+      "index": 1,
+      "input_sha256": "b9d24bb7ee1c2d45bb2bafe39afdd04beecfb39f014ee08fe396348e706488d5",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "DE-R-027",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-DE/UBL-IN_DE-R-027.xml",
+      "index": 2,
+      "input_sha256": "13dc2da9a510d4ffecb6f2f1f79c7ca199d340772b23c6d1f11d33ff5398bc0a",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "DE-R-028",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-DE/UBL-IN_DE-R-028.xml",
+      "index": 0,
+      "input_sha256": "1a6079af63fe1a1d1b172e69ae6ff3d4f7903e6ebf55e71dd8899a57aaf47ab0",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "DE-R-028",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-DE/UBL-IN_DE-R-028.xml",
+      "index": 1,
+      "input_sha256": "d8cfd85d6aab2a5519fbfadcb93e3d5c991d44dc522ce0eacbd743cb6454c692",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "DE-R-028",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-DE/UBL-IN_DE-R-028.xml",
+      "index": 2,
+      "input_sha256": "5914e0c0c078e14ab421baabae9b58d04053094f5cfdfa2bdb639f5412e5de3a",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "DE-R-T02",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-DE/UBL-IN_DE-R-T02.xml",
+      "index": 0,
+      "input_sha256": "d7c752e4a311be582e91a40dcbfc3f2d6fc8ca5c1b698618ba27058ca508270e",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "DE-R-T02",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-DE/UBL-IN_DE-R-T02.xml",
+      "index": 1,
+      "input_sha256": "5c318b4e906d979e5e284d6b860d6ab75687682d7ffaab219e9452d22386c616",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "DE-R-T02",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-DE/UBL-IN_DE-R-T02.xml",
+      "index": 2,
+      "input_sha256": "45b229856a3e95aaa985b37bad84a4fabcd760f60a6bd9549c4623bc70c25db6",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "DE-R-T02",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-DE/UBL-IN_DE-R-T02.xml",
+      "index": 3,
+      "input_sha256": "e10326a6c35a177a81ba50a4cb5b5688a1df85c060a2ae7d047550ff45ce9865",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "DE-R-T02",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-DE/UBL-IN_DE-R-T02.xml",
+      "index": 4,
+      "input_sha256": "41d2f671aaef32003f55869adc7d6f9621410a77e3d74ffe1b10140a3fa7e248",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R040",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R040.xml",
+      "index": 0,
+      "input_sha256": "d9a76c6cdeb56adc3b60c817e18e6669b1e273796edad5b44b40c31b5e458099",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R040",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R040.xml",
+      "index": 1,
+      "input_sha256": "9d084e9e9841cd03fee0bd3932acdf44f38c031ab9f709aa4cec42839455c2c2",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R040",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R040.xml",
+      "index": 2,
+      "input_sha256": "2211e3d218a43d5e0293c86cd3a06c66de99ce55c2c25cbb0325eac9a3502540",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R040",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R040.xml",
+      "index": 3,
+      "input_sha256": "cc034217110cd7defffbffaa730fd316086b5590cd3c9660e8745261a1b7f7a3",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R043",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R043.xml",
+      "index": 0,
+      "input_sha256": "e1efebf172cb03f31983907a9ccf8953b30c92054e2b746e401b96ce2e4e6a50",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R043",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R043.xml",
+      "index": 1,
+      "input_sha256": "a3ac316b462286671522542892d2e259435e4f8ad53101ef62924339a48f3339",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R043",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R043.xml",
+      "index": 2,
+      "input_sha256": "cb83d440cd889cdc97707e240f89fe248c897104f75d091c808ff6e815649122",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R043",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R043.xml",
+      "index": 3,
+      "input_sha256": "a65826aad2b7a9e3a3749bdeb124f048a9d6053ad916b26a9312c331cdc5f938",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R043",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R043.xml",
+      "index": 4,
+      "input_sha256": "cb7e2bccbfa1c5351bad84836c2197e0f8ea13c4851128afdccba68f162986d7",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R043",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R043.xml",
+      "index": 5,
+      "input_sha256": "cdd6fad5811f78bbedf25b4ff0b987d0d8e6fc7a146b4b4e23e45e4e3c3460ea",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R043",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R043.xml",
+      "index": 6,
+      "input_sha256": "e9d5f496d5c034bb173612bfdcedc92d7b679b3c5e8e3b3af586c451dd640546",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R043",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R043.xml",
+      "index": 7,
+      "input_sha256": "304c8814ae541aa992244690762b263a277a6b7a0005b276e02c9d43e0b7f541",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R043",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R043.xml",
+      "index": 8,
+      "input_sha256": "b8be4ee4d688af144e535ec468af5abb5c96b1d4680da0e34cab7049cba0506e",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R044",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R044.xml",
+      "index": 0,
+      "input_sha256": "6155e7ba6818d3a054912c4efe147fa52f07b5369ad2bfaf442f271ab4a41801",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R044",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R044.xml",
+      "index": 1,
+      "input_sha256": "1f3c1a3955870c2343b2937089e3ef20867d3582001c844a5be8449d0cc30280",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R044",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R044.xml",
+      "index": 2,
+      "input_sha256": "1159fe03d3e59ad535a3e1a15ed5e5a66f8918c637e74b24759af8a18a96115a",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R044",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R044.xml",
+      "index": 3,
+      "input_sha256": "7b8be32d2d79c34c1d67c69368968c46f2e8a8912007c07f2e6a6282049e8a67",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R044",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R044.xml",
+      "index": 4,
+      "input_sha256": "5bbf14c180d0d0bce0f34265977d473835e5d083526066a0a6b39be792f18404",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R044",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R044.xml",
+      "index": 5,
+      "input_sha256": "c41e2e10fbe064e975ec275f5f385002f0382e41b5a7756b90e9dc8a791dffa3",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R045",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R045.xml",
+      "index": 0,
+      "input_sha256": "47d8b436e833b4a10712790108246b2c9b3b80a2e5c36962cc392f54225384cf",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R045",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R045.xml",
+      "index": 1,
+      "input_sha256": "805900777155c1b97c39f4e6f40a537c50bceb2948dde55382f66deb23a5c1e4",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R045",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R045.xml",
+      "index": 2,
+      "input_sha256": "64c723a069c5170fb34105382233994c7b5a8ef015b5723d2f195380f846e3f5",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R045",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R045.xml",
+      "index": 3,
+      "input_sha256": "4162559fc0d32de8b41b04d1577a10da2ca91c27caac02d0b1ef1fdad8d1c908",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R045",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R045.xml",
+      "index": 4,
+      "input_sha256": "63caf211c50b908f81145d7fde61e3c94a846c5a6a6c27f1a78007d3db169a3a",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R045",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R045.xml",
+      "index": 5,
+      "input_sha256": "558a2e42ff777ac25eb751139dc70306b956f0aa37d8e17a86787cee26f2d40a",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R046",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R046.xml",
+      "index": 0,
+      "input_sha256": "354781f55baddf3bad8091cb43e7f5dfcfcdf22ba3579f1c5a3021e4ef5719cf",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R046",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R046.xml",
+      "index": 1,
+      "input_sha256": "1c81dc6fefcb3e5b0e2a544a563fa3895b5c6f067dab54f46f7d3850787e42ce",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R046",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R046.xml",
+      "index": 2,
+      "input_sha256": "0b7989b1a6aea64ddd89467c8155809875509628a9aa6e010ec5284f0afda546",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R046",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R046.xml",
+      "index": 3,
+      "input_sha256": "057fa5193dc0c27821e4f4fa448aa06a5a4a3ba397b4bd5b0f3f6c806189b897",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R046",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R046.xml",
+      "index": 4,
+      "input_sha256": "88f29777682890f14ad0c889c5421bf107f1ca78914e00828760503c9fe674e6",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R047",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R047.xml",
+      "index": 0,
+      "input_sha256": "a376c1f3ae2a0a15a4c2eab4bbe7c177f393df23fc3533d8d0f2892cad48dd5e",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R047",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R047.xml",
+      "index": 1,
+      "input_sha256": "9ea814879f203be7e719d876d8202ecc07dbb5be84e7cfbba44d6a32c6ff2eb8",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R047",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R047.xml",
+      "index": 2,
+      "input_sha256": "2838958fe1dea42c61ec46474d3150df2b961d4e8511e71d7800aa441651cc36",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R047",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R047.xml",
+      "index": 3,
+      "input_sha256": "53759eb0180a9e9b98ad5460649b15de905f641ea5b1311beeff621aa84ef4c4",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R047",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R047.xml",
+      "index": 4,
+      "input_sha256": "1b57be485a61aecf578c98236541a66095897d762ba622078e2b18f3f7a2a44a",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R047",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R047.xml",
+      "index": 5,
+      "input_sha256": "61c9dd0afce19909d796fd6d55891997d8b84d6c622fd322875c574df59cda63",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R054",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "index": 0,
+      "input_sha256": "ccb8a87326c172528e5a6331db0bc103c2822ea28904f09894f0ce85dafe2eab",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R054",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "index": 1,
+      "input_sha256": "f7c94fd8c891bc1d83e1485675746c808c867ad53208c40db9c2a50552d6f69a",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R054",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "index": 2,
+      "input_sha256": "9c630f8228d6192d3d46851799072faa2f9a42cb165d07a0ec8acfd0f090112c",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R054",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "index": 3,
+      "input_sha256": "1b21f03fd13e0e32db1004d2636c030dca64b923a2565cbe2d7bcc324fb4193c",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R054",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "index": 4,
+      "input_sha256": "a871abf44a5dd2fc41dc4a8b2339954801f57b8b6788bd7def716cd6c136b71a",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R054",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "index": 5,
+      "input_sha256": "771be7b57efb7c7ec00ee57ba53d0cf13082c585599b3404bd628b843efd60b6",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R054",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "index": 6,
+      "input_sha256": "7733f36b43e5c6086a69abfb7250ffc9419ea2b35b6ca981c1e2cdafbefec45e",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R054",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "index": 7,
+      "input_sha256": "d7d7ef00c4f8a4ad07e7a439bc24d9035f995a72ac64fa2b28ac44fcd9a48964",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R054",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "index": 8,
+      "input_sha256": "bfe9925a8617df316513bba6bf936d97b78cbdeaf1673d628ea3d349e3837dd0",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R054",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "index": 9,
+      "input_sha256": "6ec53259da1996faf8135dff8b3bcf74325da9ed40bed6b18d854525687cf8e0",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R054",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "index": 10,
+      "input_sha256": "7c8fa3a03295023b105d2aa8395c056eca4386394cd8bda411944a2b21eaabda",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R054",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "index": 11,
+      "input_sha256": "560611937016c195ec71b10e64fda6e7320d28d17ebec7983e3b6580e0fe6483",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R054",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "index": 12,
+      "input_sha256": "763ab24ad0aa2a532db4d1a44c030c42d87d5dabb9d1d1299705f6accccfa868",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R054",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "index": 13,
+      "input_sha256": "acc746ff58a6b060302c2d81ee6f9586dfeaac6874a02c2966846cd917ea7c65",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R054",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "index": 14,
+      "input_sha256": "da3e578346b858ed746285bf9bbc81d04ef047017aef4d161594dfa915781d04",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R054",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "index": 15,
+      "input_sha256": "3c67a79ceced186435acf09fab696a686d340f47e2f4250446539bad7fc6882e",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R054",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "index": 16,
+      "input_sha256": "1e9b0c278f9b4e7b5b1b2ce7a5db5bbcd65ab3bbc4674b00485a10a15ce74665",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R054",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "index": 17,
+      "input_sha256": "e6fadf822d7cdabffbc58a374dd13a4a70f78a8bb09f98d975b4d92350c1b96b",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R054",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "index": 18,
+      "input_sha256": "7afeea7faf548d79f774183277716cf657b18303bfdbc03c3cb88d1a31e7d0ce",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R054",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "index": 19,
+      "input_sha256": "e14996895209803f0a703197efb3dc1c413ee1d59e7f4a4a9a923f0486090eba",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R054",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "index": 20,
+      "input_sha256": "b20694c62a86262400d5afdf21972cb33dd4aacd08194f18225a4fdf2fb5c126",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R054",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "index": 21,
+      "input_sha256": "201d74c8f8f77fba22877242f69303bb17b5c86defecee221dea06ddea20223b",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R054",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "index": 22,
+      "input_sha256": "fdcf5fde3d9edf6b7cbf1c0b4193f7ad04ed84b22b2984d85c7a03246c378847",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R054",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
+      "index": 23,
+      "input_sha256": "d59b78eea895cf8588cef5cb229cc70fcba7c0fe72ae97985d077a887469ec18",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R055",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "index": 0,
+      "input_sha256": "fcdfc55dba267d2ab055c5153c95474739cf146af8a19893fb45ba7a8b19e11a",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R055",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "index": 1,
+      "input_sha256": "fcfa63824ad81a552679106afbc8c9397934f3c8f024db333ba4cce59fa789c6",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R055",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "index": 2,
+      "input_sha256": "1552e17af4e54d6f9d5adbbdb8763752f05086cca18a14b141aed0d85c0732d6",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R055",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "index": 3,
+      "input_sha256": "0a89f3d091d38d1fdc4d869f18040148ab845689ff4a05691a7ed6892efcf8d8",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R055",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "index": 4,
+      "input_sha256": "25253bb506e89dd20c66640a8378c046a9c03e343acc132d642ac93899512423",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R055",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "index": 5,
+      "input_sha256": "967d0c2e8a9c6cb05d23d8194d7af201c3888f50ed781d794e735ed5da1b4ead",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R055",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "index": 6,
+      "input_sha256": "bcdb28e3214d27dc16c93a849265e61fc9a279eee7de9f65f71db4f037075995",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R055",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "index": 7,
+      "input_sha256": "941a111a9863b81cf06beba1253b80d7fc1bbb64cf93166ba9f9b388e8f61704",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R055",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "index": 8,
+      "input_sha256": "a00a93464b5a89c608312d2aac8c8fa4e696ab79c55af0aaf35919e9b7487fab",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R055",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "index": 9,
+      "input_sha256": "14a223b0e2a8c67f208c1993c4ce42fb0b321e5f6bf7da13b79f862c91251da0",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R055",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "index": 10,
+      "input_sha256": "51d45fca8a47e3c4e84c25329471a67d19cdee88b6096ba1364d54dead8a40c4",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R055",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "index": 11,
+      "input_sha256": "ff7f673fddf758416c67ddf033acfc198f8bcc11a851c74fd07f45715f5602a2",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R055",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "index": 12,
+      "input_sha256": "4ee4399e63d3d2454626aab777bf34ae530ee6cafb55c73526ff31a2da3f547c",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R055",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "index": 13,
+      "input_sha256": "4af9513bf9199821aa92fc8bb696851141fbc685f9486ef2a6976ad8638c508d",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R055",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "index": 14,
+      "input_sha256": "8a2d070697dc5caa943e02f2d14082f721b94c87886bb4fa7ce589591896e585",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R055",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "index": 15,
+      "input_sha256": "654c9a464f479c9143c244086cd834576ffa71469db97c098f20b7968912e49f",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R055",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "index": 16,
+      "input_sha256": "d3c974ba54ea6e92c6df5c0aebc7a332329b27ce833bce4c00e20ea810f3df8b",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R055",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "index": 17,
+      "input_sha256": "4a0887b9b5788cc5e30c9d3f0198962fd5f426fd1f170bbad16987564df4d85a",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R055",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "index": 18,
+      "input_sha256": "14d605c0add2a3e2150d001389c3c61d63739e1897b66235a4e4e1ee92f285c5",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R055",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "index": 19,
+      "input_sha256": "4eefdf582a721eff6535f14bb113c6399365e3e44c46f84d1aae0a0f159a8773",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R055",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "index": 20,
+      "input_sha256": "083ec3b7961d16e0f3ed7b717e7ef1576b88ecdfd81849f16a85796edc59d0cc",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R055",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "index": 21,
+      "input_sha256": "a2819193251668d4c17a370935b2d06c46e8e2d1309643b357dea226237e9289",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R055",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "index": 22,
+      "input_sha256": "22efd5edc64894bbabea4251553620f42064c34ad1f693f304ddfdbfe54eb205",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R055",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
+      "index": 23,
+      "input_sha256": "e5704f992a463bd01624a74ad29eed9d89d6a703d0eeb07dfcbd0927559aa313",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 0,
+      "input_sha256": "6d1d591eaa84e54c0deaf3607513663005ed2842d642bdccd2eb8be2f559f7c2",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 1,
+      "input_sha256": "612dc7cfbb1348199a0ccfcd58745d61b0a211ba94178ccc7004d86861ebea73",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 2,
+      "input_sha256": "edaa2d2173434ddfd6a239606ec4ac66ae045f4fa210a26fc18370919cbbbe92",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 3,
+      "input_sha256": "7f505b7476df0555cb80cbc729fea5eb8e1ffb44710921ce15c9a47a27cc22b8",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 4,
+      "input_sha256": "b0a365d9108db63c35229e8ae16fb745517a00c15423f5abc642fce20eb3bc48",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 5,
+      "input_sha256": "f518b878bdfa1c1d38186cfbc14f919d4c1fda46c5dae3074977f0d4b34984e1",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 6,
+      "input_sha256": "daff95036236a747c11c483f9b35dc34ce45ac1bee6d40bfae9824ef9ed745e7",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 7,
+      "input_sha256": "3e93bc734ac79658d784ddeed64800643fe990b8dbfe045dedf733ae632ebb92",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 8,
+      "input_sha256": "5bc4c5217bfcc72cfa77cecc1c7128dc4096c3f3669049bd00de8cdf2199d473",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 9,
+      "input_sha256": "de1d404bd13cf0efd76fe98191df05a8e8a2f8154b2c2b15628a912ad9be772b",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 10,
+      "input_sha256": "7568708b14ac472da967ce7b19d890a84799ed399e5560c34188d5ca0d096c66",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 11,
+      "input_sha256": "8e452262d4cf6d3a91176615afb37c221255dbb64a41f29b463ec988395fb172",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 12,
+      "input_sha256": "e9056d0a24091ab691b03fa690a629e8bd914b3c3e750f693ce421d593f1af41",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 13,
+      "input_sha256": "da9646fd859d3f2aca5671e8922acf279a6253b6d00ccc8ab6b9e19bef49c84f",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 14,
+      "input_sha256": "ba102ccd07ef1643d95ff6db60f160d95f94c80c24009a627778a26b31abb32b",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 15,
+      "input_sha256": "3c5a188485d7706008840fce65d0a9f04c192532b7a936f7eca984c22e6aea82",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 16,
+      "input_sha256": "e49369f2e7502c198e82ccee981eb48a7a6a71b630d28cfa2d56396dcafc4fe8",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 17,
+      "input_sha256": "3970e48083ddd7d4908d7a794f7ee1d3d08bcbf62c41a72b63df3842a9c6516a",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 18,
+      "input_sha256": "cee6ca07d098b98999c2896b209d44b86f7b95839194cb1f40b36552660bade7",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 19,
+      "input_sha256": "6d5da2f379e53e2ce78ed5c11a7c67e4609fbd6c3412a453a5c54b831962059d",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 20,
+      "input_sha256": "5c4eba3e7ef12c04e1893896aa66543dd012cfa92078e9684b45464329813544",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 21,
+      "input_sha256": "5a90b4baf2a191415e751c8d2f023c242e7ead7d83d11c27d856c9781c91fb74",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 22,
+      "input_sha256": "f1bbe2510807557b85a976b611d579494411298f2930ffb9d4ee086b9e000f10",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 23,
+      "input_sha256": "b44771621978c6d7b1c785b3b7965db591e607e792c985eeb22fce99d8dddb95",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-1",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
+      "index": 24,
+      "input_sha256": "360fbca6bd38eddbbf2277afb4971a661af55146c6d36be71f5042f94e454f76",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-2",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-2.xml",
+      "index": 0,
+      "input_sha256": "a75b7fa1311cbc8b7194b47fb34cac956c59fecd072fc0483296eef2f8177397",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R056-2",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-2.xml",
+      "index": 1,
+      "input_sha256": "e2340c880daf32df4076874ff26fc815cf8f4d9becacb75ffd46f106a11df5a4",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R057",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "index": 0,
+      "input_sha256": "0861e823a069114377f3074f9d79a2c0a3574de35c9df00c5a6205816b1c6ad1",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R057",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "index": 1,
+      "input_sha256": "b906da889ba0b0349cfc7f0c2529c1b20a834ff15c0ca247479088c4066ca07a",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R057",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "index": 2,
+      "input_sha256": "d35dc083849ef8f8c17bdd0e6eb52261e880c59e732c0f4dc8f40535796b1c83",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R057",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "index": 3,
+      "input_sha256": "b72b25c9cf50ce1f3c63bc4895f6e4eeb2e66c6ad9fd14683c51e9e469858cf0",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R057",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "index": 4,
+      "input_sha256": "3c7cbe07997ffde324f27297c945266ff6f3c47d69d91357e19b364d2a881c72",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R057",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "index": 5,
+      "input_sha256": "95e2b2bde1a35191b68c059b5476b4a3a0ddf8d4a0a5bc4e85e056f2e6d73962",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R057",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "index": 6,
+      "input_sha256": "4a7d4983e11819d4f0c24489f5c2c0a28ff9fe7e8059bde5b1d5101c6db89405",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R057",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "index": 7,
+      "input_sha256": "0bde4e2f660053dc0dc5b31a5a4d5c7b7b94fdc30a5ee2d5903f52e54d5a367c",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R057",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "index": 8,
+      "input_sha256": "d7672bd96f2f0ba5c1e402874c39d53561a7fc2d7e9048fedd6a4caad9eb3cf3",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R057",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "index": 9,
+      "input_sha256": "503cc3c57f46fd5be35bd034cd508cc7c05add5318a438a92785629485ef583c",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R057",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "index": 10,
+      "input_sha256": "aff197d91f7ebc443eb08a9e98d42afbe52648ca5f0ef777031b367880007f18",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R057",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "index": 11,
+      "input_sha256": "b0cf9a73f1da93170dcc122c476d2eed66309a25fd118a1b946672e284b071f8",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R057",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "index": 12,
+      "input_sha256": "4a9553a8f5dbf1ceddfa6d354b3f073af66a3e38e29b59531975a94299d48b38",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R057",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "index": 13,
+      "input_sha256": "efcbfe302b581e8dbf0494c1d05b15dfb4334cb3e249f37bbadc8a7c748db4b3",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R057",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "index": 14,
+      "input_sha256": "a6012a5e4814fce8e5f7d9582ae26191bfdfb92ac9df884e64af47b35ae668a8",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R057",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "index": 15,
+      "input_sha256": "388e6ab4bbab3894d662bb85619382155d07c0a7978fbd4712e9ba2646e6c902",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R057",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "index": 16,
+      "input_sha256": "0d3c0832e16fee09ca31f6fb7595ca088d76a3f62ab3cf43d270efad0542e4fd",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R057",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "index": 17,
+      "input_sha256": "1aac62c671a5ee1a5038dc8163bdf6f6a6f274a43cbd7f658b3c9c93e4da0f26",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R057",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "index": 18,
+      "input_sha256": "27b43d4750828dfb210f8bdca074e1abed2209d657cf6eab87689ded3fb93b77",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R057",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "index": 19,
+      "input_sha256": "655d560414efcf0b31ff6bcde86f0a8b7b8de12cceaccebc3db71afde5d28490",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R057",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "index": 20,
+      "input_sha256": "91d78793df0c91124f34762b0a2f3efa0b19ab8146676cb2e16d2e87eeeade76",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R057",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "index": 21,
+      "input_sha256": "a16625dbb11a94de4fba97bcc4dd5ad7383da6e02d2d01e9af168465552ac1a2",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R057",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "index": 22,
+      "input_sha256": "d018577725afe5a9c1e7bf46759678f24a13926eec31de0c4e15f9b177e6dcaa",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R057",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
+      "index": 23,
+      "input_sha256": "d831b348f6fe8a3743325cfa533a5e2931b28a399955975d8a75465df5138dfe",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R058",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R058.xml",
+      "index": 0,
+      "input_sha256": "52d0d03d016c4279e30dd72ac4280eac09828afcd1dd5a4adbf598547b95692a",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R058",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R058.xml",
+      "index": 1,
+      "input_sha256": "e84e0dd12f7584b13b615c88d9ead7fa0d213fca1d06389d51ad536191783ba7",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R058",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R058.xml",
+      "index": 2,
+      "input_sha256": "39ceae5ad0d587d39b627a2a72a63baafb74a9c4f511fffa8b98c31c68eb9f99",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R058",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R058.xml",
+      "index": 3,
+      "input_sha256": "b6b61231be022dbd45047729fb15dd8402b07312fc8339fccd7d6c0f08fd7221",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R058",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R058.xml",
+      "index": 4,
+      "input_sha256": "ae00a711f97db5cf89180fe86ed0afb6248a75e3d4a1d658a3a4d12b123b0ace",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R058",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R058.xml",
+      "index": 5,
+      "input_sha256": "b10aa68c299408d24d6b4811fef9df55a56d82e3ea3b2d95a5725648aa10c491",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R058",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R058.xml",
+      "index": 6,
+      "input_sha256": "5e503e0609901591b1227655350f6c01911818a6a435d2029ac0c5e6b2f9f020",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R059",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R059.xml",
+      "index": 0,
+      "input_sha256": "56709f6cc613d179d6c72db590d867016adc7432dbcea55a0c49139e0e28df9a",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R059",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R059.xml",
+      "index": 1,
+      "input_sha256": "d1f9bd230e709db11f95bdea17bb7e70849b3f390a4e061d035e4da9ce7d20b8",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R059",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R059.xml",
+      "index": 2,
+      "input_sha256": "6f24be7ecebb7350c37a065eacfe2dde6e102bfb8881ac2cccea9a0a56cfa52b",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R059",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R059.xml",
+      "index": 3,
+      "input_sha256": "7c1702d58e1e17064b78a4ec00198e51d6161a1f8412a1514ec35fbf98b32361",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R059",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R059.xml",
+      "index": 4,
+      "input_sha256": "e05075a5a8efa53296eeace1ace9e126a61d0c82de26589cf329551293b82e0b",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R059",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R059.xml",
+      "index": 5,
+      "input_sha256": "77afd875c987256ee435e44be76dd09f0ad0c81c9eb9e9283f6f508291773512",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R059",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R059.xml",
+      "index": 6,
+      "input_sha256": "29a00a542b5b7d9a626473d7b4ed7b7c5cc56b61e8f910158f3dac8688e85c68",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R062",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R062.xml",
+      "index": 0,
+      "input_sha256": "d3e188bc52fbad41dc639b6219bd914dba73b89d0f559aab9189f5c369a76106",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R062",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R062.xml",
+      "index": 1,
+      "input_sha256": "848e45f1454a8b0b35bdfc12073edd9ad558aa519836c26238872b105aebf9e9",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-COMMON-R062",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R062.xml",
+      "index": 2,
+      "input_sha256": "cceac24d53c4782fb93734f3a05322da30ac770f5220635dcaff6267d7a89ebb",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-EN16931-CL001",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-EN16931-CL001.xml",
+      "index": 0,
+      "input_sha256": "cb7a529e1dca69c3c2bba0fe75f480f91b6ce4d9b73100893c1da1b387958ff3",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-EN16931-CL001",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-EN16931-CL001.xml",
+      "index": 1,
+      "input_sha256": "bbc3aec89b50c4fc1ebb677aac8cf7be772b47484b43cd9c274f0f3d6d580765",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-EN16931-CL006",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-EN16931-CL006.xml",
+      "index": 0,
+      "input_sha256": "ac1c124bd5db695a0cf9f432c2783c07407209fd6462d642c0e08dde5dc91c05",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-EN16931-CL006",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-EN16931-CL006.xml",
+      "index": 1,
+      "input_sha256": "d558cd2c3267704c63f2bfc28a6e4426d44327c792dbebb9ad40597ed4dab578",
+      "expected": "error",
+      "observed_flags": [
+        "fatal",
+        "fatal",
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-EN16931-P0100",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-EN16931-P0100.xml",
+      "index": 0,
+      "input_sha256": "816601df1dec4ff98a55bbe1f7352afa0342f572ee9fa3f8e1dc1a567c4c9646",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-EN16931-P0100",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-EN16931-P0100.xml",
+      "index": 1,
+      "input_sha256": "9d2e298a77b10920846e5c57ad1726c58bcf6da1192ad1e1a4b7fe7da03f71ab",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-EN16931-P0100",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-EN16931-P0100.xml",
+      "index": 2,
+      "input_sha256": "02712b668da7c77d3d4d466a644260cfec5b2b198468d744fa2f4f9fe1b6e235",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-EN16931-P0100",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-EN16931-P0100.xml",
+      "index": 3,
+      "input_sha256": "c933dc00fe99508450826f6f70fc9bac676d8dc49d264d5327318d820ddc3af3",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-EN16931-P0100",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-EN16931-P0100.xml",
+      "index": 4,
+      "input_sha256": "28c232e5cf3e2d6d3af0b81138a4cf4d67a9f25618a6520311de8d75b99f6082",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "PEPPOL-EN16931-P0100",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-PEPPOL/PEPPOL-EN16931-P0100.xml",
+      "index": 5,
+      "input_sha256": "cc0a515d3364702f6e4d7d5d4d549214f322f4bf81dd4e0c2b9a6db7c1704936",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-003",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-CN_SE-R-003.xml",
+      "index": 0,
+      "input_sha256": "cee70b33b4d739b0a3767abfc560af913d6c8765da0bdc4356cb47db52a9c4d7",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-003",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-CN_SE-R-003.xml",
+      "index": 1,
+      "input_sha256": "a434590e372cfb417e1cc148bd18a04d195d12d7111dea89dd42a37124aa4d19",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-003",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-IN_SE-R-003.xml",
+      "index": 0,
+      "input_sha256": "03820706a2d1e6605b37c476bbb26f9f0b1c67333f54c5c2b21c89bd78499487",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-003",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-IN_SE-R-003.xml",
+      "index": 1,
+      "input_sha256": "f36d99ceaeb546192f75d1203416dfb75b9b96e0cadfdaecc860076a8eb0ce9c",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-006",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-CN_SE-R-006.xml",
+      "index": 0,
+      "input_sha256": "cee70b33b4d739b0a3767abfc560af913d6c8765da0bdc4356cb47db52a9c4d7",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-006",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-CN_SE-R-006.xml",
+      "index": 1,
+      "input_sha256": "102f2e92ce76488431453dc9616eea17cbd102874c4ace0b0335d1cd6726d51c",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-006",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-CN_SE-R-006.xml",
+      "index": 2,
+      "input_sha256": "40fe8e520f94c11b1ec1b0a419c9946efe31b9303c384c9cadd6d05c7a837e87",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-006",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-IN_SE-R-006.xml",
+      "index": 0,
+      "input_sha256": "145864c4ffaeb1a1777df854331dda988450c3dc32ce2e7e98f18225797a3bca",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-006",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-IN_SE-R-006.xml",
+      "index": 1,
+      "input_sha256": "647839136da2a476f04e87dff87fe26c86109fe51ad29bdaf106ca2eeb4fd459",
+      "expected": "error",
+      "observed_flags": [
+        "fatal"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-006",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-IN_SE-R-006.xml",
+      "index": 2,
+      "input_sha256": "a3ddc53621ee45d6b76d91c03a680d4fc59547336fa5d1302a37a6dfac65d29f",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-007",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-CN_SE-R-007.xml",
+      "index": 0,
+      "input_sha256": "f2cce7f32691ef2869a00c9c7dff7c0f1e646286f31843f2ba8c480ce5909623",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-007",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-CN_SE-R-007.xml",
+      "index": 1,
+      "input_sha256": "b1f46aac37ab9f9f5781d7cc716d3e2dff31429158e30513c4edc7cf3e925605",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-007",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-IN_SE-R-007.xml",
+      "index": 0,
+      "input_sha256": "67d4dc80a53037ffef4f5efc5fe8ffaec53eb71645d3e92274763cc14813867c",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-007",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-IN_SE-R-007.xml",
+      "index": 1,
+      "input_sha256": "4ff5877c4534a1a3acf496dc86fbb1a494f4c0c9461c1d96a4b6792b7db4d4dd",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-008",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-CN_SE-R-008.xml",
+      "index": 0,
+      "input_sha256": "b5a12780d97c304124dfaf5505093aea36ce6f23f07b9a25cb8e4e2193557c61",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-008",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-CN_SE-R-008.xml",
+      "index": 1,
+      "input_sha256": "d3b9b782103f5c4acb7fcbdda78b8d8b271616db7f49b7cad517eee706e87507",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-008",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-IN_SE-R-008.xml",
+      "index": 0,
+      "input_sha256": "5cc9817fb3137a1510791a3e68df8b44ef97a8d7fed1f0d47afbf306d2b13d03",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-008",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-IN_SE-R-008.xml",
+      "index": 1,
+      "input_sha256": "ca039042deee7e2c2b201b7102b225218f71d3d864a1ecffefa15413cb185898",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-009",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-CN_SE-R-009.xml",
+      "index": 0,
+      "input_sha256": "8d6195fb721a2dbe805e677d7ec24a142ecdd957da00748d03f9e2347451e7e9",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-009",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-CN_SE-R-009.xml",
+      "index": 1,
+      "input_sha256": "03c0f40d1f25199d90b80b55685ddd61efe8df83a18f76c63343dde74e55cf1c",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-009",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-IN_SE-R-009.xml",
+      "index": 0,
+      "input_sha256": "8dfdeef715c852a21075a0f4d9176d5cc82eeb612df05f9feda6b0acf20ccfb3",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-009",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-IN_SE-R-009.xml",
+      "index": 1,
+      "input_sha256": "f5e738293b358e188422c1fa5b219b3048488ef16ef663d911107c3a438f32c4",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-010",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-CN_SE-R-010.xml",
+      "index": 0,
+      "input_sha256": "235ffd3ac2d3c83fd78c39a95f7a229d73eba952e5123a8ba6fc1c076bafb22e",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-010",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-CN_SE-R-010.xml",
+      "index": 1,
+      "input_sha256": "af84384ac699e3760afc0cc03718f4ac8211e4d1b3f90214328e39429b688483",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-010",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-IN_SE-R-010.xml",
+      "index": 0,
+      "input_sha256": "537eb7e1f9b55d04b9fd7d5c85146372456b2e3607e534b71c342a8478ce7958",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-010",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-IN_SE-R-010.xml",
+      "index": 1,
+      "input_sha256": "40209a25d59b72f6ba727533856265a8dac3dadd90cf3c1900aae42c7350e93a",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-012",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-IN_SE-R-012.xml",
+      "index": 0,
+      "input_sha256": "03820706a2d1e6605b37c476bbb26f9f0b1c67333f54c5c2b21c89bd78499487",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "SE-R-012",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SE/UBL-IN_SE-R-012.xml",
+      "index": 1,
+      "input_sha256": "fcb2c8ad45cf5b1785becde8d4f72e5fc832191d2d3d08a706a040a73a3bb436",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "SK-R-001",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SK/UBL-IN_SK-R-001.xml",
+      "index": 0,
+      "input_sha256": "73a22b4e41e4875b5d3217753319fd9a4b3955b26aa63b8c667ea8e22436cf2c",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    },
+    {
+      "rule": "SK-R-001",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SK/UBL-IN_SK-R-001.xml",
+      "index": 1,
+      "input_sha256": "b677afbfaf8dabff8d7a0e43dc41369abb29a3288ab722c6b5b6e25608764095",
+      "expected": "warning",
+      "observed_flags": [
+        "warning"
+      ],
+      "passed": true
+    },
+    {
+      "rule": "SK-R-001",
+      "source": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "fixture": "rules/unit-UBL-SK/UBL-IN_SK-R-001.xml",
+      "index": 2,
+      "input_sha256": "8690e11227b1d0a34274a5010c2db7518728d241e3b83bfd3e720089b8a372d6",
+      "expected": "success",
+      "observed_flags": [],
+      "passed": true
+    }
+  ],
   "coverage": {
     "changed_or_added_rule_ids": [
       "BR-CL-03",
@@ -210,7 +2799,38 @@
       "UBL-SR-59"
     ],
     "tested_rule_ids": [
-      "PEPPOL-COMMON-R058"
+      "DE-R-017",
+      "DE-R-019",
+      "DE-R-020",
+      "DE-R-026",
+      "DE-R-027",
+      "DE-R-028",
+      "DE-R-T02",
+      "PEPPOL-COMMON-R040",
+      "PEPPOL-COMMON-R043",
+      "PEPPOL-COMMON-R044",
+      "PEPPOL-COMMON-R045",
+      "PEPPOL-COMMON-R046",
+      "PEPPOL-COMMON-R047",
+      "PEPPOL-COMMON-R054",
+      "PEPPOL-COMMON-R055",
+      "PEPPOL-COMMON-R056-1",
+      "PEPPOL-COMMON-R056-2",
+      "PEPPOL-COMMON-R057",
+      "PEPPOL-COMMON-R058",
+      "PEPPOL-COMMON-R059",
+      "PEPPOL-COMMON-R062",
+      "PEPPOL-EN16931-CL001",
+      "PEPPOL-EN16931-CL006",
+      "PEPPOL-EN16931-P0100",
+      "SE-R-003",
+      "SE-R-006",
+      "SE-R-007",
+      "SE-R-008",
+      "SE-R-009",
+      "SE-R-010",
+      "SE-R-012",
+      "SK-R-001"
     ],
     "uncovered_rule_ids": [
       "BR-CL-03",
@@ -244,13 +2864,6 @@
       "BR-IP-08",
       "BR-IP-09",
       "BR-IP-10",
-      "DE-R-017",
-      "DE-R-019",
-      "DE-R-020",
-      "DE-R-026",
-      "DE-R-027",
-      "DE-R-028",
-      "DE-R-T02",
       "DK-R-003",
       "GR-R-001-1",
       "GR-R-008-2",
@@ -258,22 +2871,6 @@
       "GR-S-008-1",
       "GR-S-011",
       "IS-R-001",
-      "PEPPOL-COMMON-R040",
-      "PEPPOL-COMMON-R043",
-      "PEPPOL-COMMON-R044",
-      "PEPPOL-COMMON-R045",
-      "PEPPOL-COMMON-R046",
-      "PEPPOL-COMMON-R047",
-      "PEPPOL-COMMON-R054",
-      "PEPPOL-COMMON-R055",
-      "PEPPOL-COMMON-R056-1",
-      "PEPPOL-COMMON-R056-2",
-      "PEPPOL-COMMON-R057",
-      "PEPPOL-COMMON-R059",
-      "PEPPOL-COMMON-R062",
-      "PEPPOL-EN16931-CL001",
-      "PEPPOL-EN16931-CL006",
-      "PEPPOL-EN16931-P0100",
       "PEPPOL-EN16931-R141",
       "PEPPOL-EN16931-R142",
       "PEPPOL-EN16931-R143",
@@ -394,14 +2991,6 @@
       "PEPPOL-EN16931-R274",
       "PEPPOL-EN16931-R275",
       "PEPPOL-EN16931-R276",
-      "SE-R-003",
-      "SE-R-006",
-      "SE-R-007",
-      "SE-R-008",
-      "SE-R-009",
-      "SE-R-010",
-      "SE-R-012",
-      "SK-R-001",
       "SK-R-002",
       "SK-R-003",
       "SK-R-004",
@@ -415,71 +3004,182 @@
       "UBL-SR-58",
       "UBL-SR-59"
     ],
+    "missing_fixture_rule_ids": [
+      "BR-CL-03",
+      "BR-CL-04",
+      "BR-CL-05",
+      "BR-CL-08",
+      "BR-CL-10",
+      "BR-CL-11",
+      "BR-CL-21",
+      "BR-CL-22",
+      "BR-CL-25",
+      "BR-CL-26",
+      "BR-CO-09",
+      "BR-IG-01",
+      "BR-IG-02",
+      "BR-IG-03",
+      "BR-IG-04",
+      "BR-IG-05",
+      "BR-IG-06",
+      "BR-IG-07",
+      "BR-IG-08",
+      "BR-IG-09",
+      "BR-IG-10",
+      "BR-IP-01",
+      "BR-IP-02",
+      "BR-IP-03",
+      "BR-IP-04",
+      "BR-IP-05",
+      "BR-IP-06",
+      "BR-IP-07",
+      "BR-IP-08",
+      "BR-IP-09",
+      "BR-IP-10",
+      "DK-R-003",
+      "GR-R-001-1",
+      "GR-R-008-2",
+      "GR-R-008-3",
+      "GR-S-008-1",
+      "GR-S-011",
+      "IS-R-001",
+      "PEPPOL-EN16931-R141",
+      "PEPPOL-EN16931-R142",
+      "PEPPOL-EN16931-R143",
+      "PEPPOL-EN16931-R144",
+      "PEPPOL-EN16931-R145",
+      "PEPPOL-EN16931-R146",
+      "PEPPOL-EN16931-R148",
+      "PEPPOL-EN16931-R149",
+      "PEPPOL-EN16931-R150",
+      "PEPPOL-EN16931-R151",
+      "PEPPOL-EN16931-R152",
+      "PEPPOL-EN16931-R153",
+      "PEPPOL-EN16931-R154",
+      "PEPPOL-EN16931-R155",
+      "PEPPOL-EN16931-R156",
+      "PEPPOL-EN16931-R158",
+      "PEPPOL-EN16931-R159",
+      "PEPPOL-EN16931-R160",
+      "PEPPOL-EN16931-R161",
+      "PEPPOL-EN16931-R162",
+      "PEPPOL-EN16931-R164",
+      "PEPPOL-EN16931-R165",
+      "PEPPOL-EN16931-R166",
+      "PEPPOL-EN16931-R167",
+      "PEPPOL-EN16931-R168",
+      "PEPPOL-EN16931-R169",
+      "PEPPOL-EN16931-R170",
+      "PEPPOL-EN16931-R172",
+      "PEPPOL-EN16931-R173",
+      "PEPPOL-EN16931-R174",
+      "PEPPOL-EN16931-R175",
+      "PEPPOL-EN16931-R176",
+      "PEPPOL-EN16931-R177",
+      "PEPPOL-EN16931-R178",
+      "PEPPOL-EN16931-R179",
+      "PEPPOL-EN16931-R181",
+      "PEPPOL-EN16931-R182",
+      "PEPPOL-EN16931-R183",
+      "PEPPOL-EN16931-R184",
+      "PEPPOL-EN16931-R185",
+      "PEPPOL-EN16931-R186",
+      "PEPPOL-EN16931-R187",
+      "PEPPOL-EN16931-R188",
+      "PEPPOL-EN16931-R189",
+      "PEPPOL-EN16931-R190",
+      "PEPPOL-EN16931-R191",
+      "PEPPOL-EN16931-R192",
+      "PEPPOL-EN16931-R193",
+      "PEPPOL-EN16931-R194",
+      "PEPPOL-EN16931-R195",
+      "PEPPOL-EN16931-R196",
+      "PEPPOL-EN16931-R197",
+      "PEPPOL-EN16931-R199",
+      "PEPPOL-EN16931-R200",
+      "PEPPOL-EN16931-R202",
+      "PEPPOL-EN16931-R203",
+      "PEPPOL-EN16931-R204",
+      "PEPPOL-EN16931-R205",
+      "PEPPOL-EN16931-R206",
+      "PEPPOL-EN16931-R207",
+      "PEPPOL-EN16931-R208",
+      "PEPPOL-EN16931-R210",
+      "PEPPOL-EN16931-R211",
+      "PEPPOL-EN16931-R212",
+      "PEPPOL-EN16931-R213",
+      "PEPPOL-EN16931-R214",
+      "PEPPOL-EN16931-R215",
+      "PEPPOL-EN16931-R217",
+      "PEPPOL-EN16931-R218",
+      "PEPPOL-EN16931-R219",
+      "PEPPOL-EN16931-R220",
+      "PEPPOL-EN16931-R221",
+      "PEPPOL-EN16931-R222",
+      "PEPPOL-EN16931-R223",
+      "PEPPOL-EN16931-R224",
+      "PEPPOL-EN16931-R225",
+      "PEPPOL-EN16931-R227",
+      "PEPPOL-EN16931-R228",
+      "PEPPOL-EN16931-R229",
+      "PEPPOL-EN16931-R230",
+      "PEPPOL-EN16931-R231",
+      "PEPPOL-EN16931-R233",
+      "PEPPOL-EN16931-R234",
+      "PEPPOL-EN16931-R235",
+      "PEPPOL-EN16931-R237",
+      "PEPPOL-EN16931-R238",
+      "PEPPOL-EN16931-R239",
+      "PEPPOL-EN16931-R240",
+      "PEPPOL-EN16931-R241",
+      "PEPPOL-EN16931-R242",
+      "PEPPOL-EN16931-R244",
+      "PEPPOL-EN16931-R245",
+      "PEPPOL-EN16931-R246",
+      "PEPPOL-EN16931-R247",
+      "PEPPOL-EN16931-R248",
+      "PEPPOL-EN16931-R249",
+      "PEPPOL-EN16931-R250",
+      "PEPPOL-EN16931-R252",
+      "PEPPOL-EN16931-R253",
+      "PEPPOL-EN16931-R254",
+      "PEPPOL-EN16931-R255",
+      "PEPPOL-EN16931-R256",
+      "PEPPOL-EN16931-R257",
+      "PEPPOL-EN16931-R258",
+      "PEPPOL-EN16931-R259",
+      "PEPPOL-EN16931-R260",
+      "PEPPOL-EN16931-R261",
+      "PEPPOL-EN16931-R262",
+      "PEPPOL-EN16931-R263",
+      "PEPPOL-EN16931-R264",
+      "PEPPOL-EN16931-R265",
+      "PEPPOL-EN16931-R267",
+      "PEPPOL-EN16931-R268",
+      "PEPPOL-EN16931-R270",
+      "PEPPOL-EN16931-R271",
+      "PEPPOL-EN16931-R272",
+      "PEPPOL-EN16931-R273",
+      "PEPPOL-EN16931-R274",
+      "PEPPOL-EN16931-R275",
+      "PEPPOL-EN16931-R276",
+      "SK-R-002",
+      "SK-R-003",
+      "SK-R-004",
+      "SK-R-005",
+      "SK-R-006",
+      "SK-R-007",
+      "UBL-CR-674",
+      "UBL-SR-25",
+      "UBL-SR-44",
+      "UBL-SR-57",
+      "UBL-SR-58",
+      "UBL-SR-59"
+    ],
+    "unsupported_fixture_rule_ids": [],
     "codelists_tested": false,
     "full_invoice_xsd": false,
     "independent_engine_parity": false
   },
-  "limitations": "Official Schematron snippet tests only; full invoice, XSD and independent engine parity remain pending.",
-  "cases": [
-    {
-      "index": 0,
-      "input_sha256": "52d0d03d016c4279e30dd72ac4280eac09828afcd1dd5a4adbf598547b95692a",
-      "expected": "success",
-      "observed_flags": [],
-      "passed": true
-    },
-    {
-      "index": 1,
-      "input_sha256": "e84e0dd12f7584b13b615c88d9ead7fa0d213fca1d06389d51ad536191783ba7",
-      "expected": "success",
-      "observed_flags": [],
-      "passed": true
-    },
-    {
-      "index": 2,
-      "input_sha256": "39ceae5ad0d587d39b627a2a72a63baafb74a9c4f511fffa8b98c31c68eb9f99",
-      "expected": "success",
-      "observed_flags": [],
-      "passed": true
-    },
-    {
-      "index": 3,
-      "input_sha256": "b6b61231be022dbd45047729fb15dd8402b07312fc8339fccd7d6c0f08fd7221",
-      "expected": "success",
-      "observed_flags": [],
-      "passed": true
-    },
-    {
-      "index": 4,
-      "input_sha256": "ae00a711f97db5cf89180fe86ed0afb6248a75e3d4a1d658a3a4d12b123b0ace",
-      "expected": "warning",
-      "observed_flags": [
-        "warning"
-      ],
-      "passed": true
-    },
-    {
-      "index": 5,
-      "input_sha256": "b10aa68c299408d24d6b4811fef9df55a56d82e3ea3b2d95a5725648aa10c491",
-      "expected": "warning",
-      "observed_flags": [
-        "warning"
-      ],
-      "passed": true
-    },
-    {
-      "index": 6,
-      "input_sha256": "5e503e0609901591b1227655350f6c01911818a6a435d2029ac0c5e6b2f9f020",
-      "expected": "warning",
-      "observed_flags": [
-        "warning"
-      ],
-      "passed": true
-    }
-  ],
-  "source_sha256": "6436303f7a2c1a4bf5eddd5c89fb0c60e2d563cd725f2ab12b2fd5ad98680ad6",
-  "fixture_path": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R058.xml",
-  "fixture_sha256": "77ab7c05a96b7ff3716ea0ed8f20210b3cd1e5cd4eb8685dcc48239d88363696",
-  "fixture_git_blob": "7dd8f8274a2c2050b6140fcda7270cd28ccf87c7",
-  "compiled_sha256": "8c217f740d02541bc4a26f0f91591639cf1255db2d1c0c8aa8dd42a3a1a83377"
+  "limitations": "Official UBL Schematron snippet tests only; success does not prove context firing. Full invoice, XSD and independent engine parity remain pending."
 }

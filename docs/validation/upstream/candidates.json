@@ -356,7 +356,11 @@
       "baseline": "2.5.2",
       "latest": "2.6",
       "source": "https://www.ferd-net.de/downloads/veroeffentlichungen",
-      "source_page_sha256": "189f8769eafce14dc2b1c90a649f9939d76d4e5388ad08ed9589875a071f10d3",
+      "source_page_sha256": "90962ecfaa4da6e00089769b18aec7762d533737492c9ea260937aff8fd226be",
+      "source_page_semantic_sha256": "e9892743d7fdcfa7f70b92007757a130cfc68008a162e04626e9e44946d8b41e",
+      "same_version_page_change": null,
+      "same_version_check": "no comparable previous page fingerprint",
+      "same_version_limitations": "Detects changes in visible page text or links, not replacement of a package at an unchanged URL.",
       "license": "Review the FeRD package terms before redistribution.",
       "changed": true
     },
@@ -365,7 +369,11 @@
       "baseline": "1.09.2",
       "latest": "1.10",
       "source": "https://fnfe-mpe.org/factur-x/factur-x_en/",
-      "source_page_sha256": "661b043bf05691ce16a4d7a9fb9382fa3de979cc84cc89bf8e499e3fafcf2d5b",
+      "source_page_sha256": "65519270657405d3ed2deb3c5255ff3ab0c89c1caee59229edf9c14a74033956",
+      "source_page_semantic_sha256": "9e01b90391b38e52489a90648a5800e4c06cd7ec31299bf7d0575a90d26e1bdd",
+      "same_version_page_change": null,
+      "same_version_check": "no comparable previous page fingerprint",
+      "same_version_limitations": "Detects changes in visible page text or links, not replacement of a package at an unchanged URL.",
       "license": "Review the FNFE-MPE package terms before redistribution.",
       "changed": true
     }
