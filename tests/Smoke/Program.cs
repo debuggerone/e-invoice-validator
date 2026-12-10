@@ -958,6 +958,10 @@ try
         var longDeliveryPostalCode = routingAndNote.Replace("</Invoice>", "<cac:Delivery><cac:DeliveryLocation><cac:Address><cbc:PostalZone>12345678901</cbc:PostalZone></cac:Address></cac:DeliveryLocation></cac:Delivery></Invoice>");
         CheckFrench(EInvoice.SDK.France.FrenchInvoice15TextLimits.Check(Encoding.UTF8.GetBytes(longDeliveryPostalCode)).Issues.Any(i => i.Rule == "AFNOR-1.5-LENGTH-BT-78"),
             "French delivery postal code has a ten-character limit");
+        var longLineDelivery = routingAndNote.Replace("</Invoice>", "<cac:InvoiceLine><cac:Delivery><cac:DeliveryLocation><cac:Address><cbc:PostalZone>12345678901</cbc:PostalZone></cac:Address></cac:DeliveryLocation><cac:DeliveryParty><cac:PartyName><cbc:Name>" + new string('A', 101) + "</cbc:Name></cac:PartyName></cac:DeliveryParty></cac:Delivery></cac:InvoiceLine></Invoice>");
+        var longLineDeliveryIssues = EInvoice.SDK.France.FrenchInvoice15TextLimits.Check(Encoding.UTF8.GetBytes(longLineDelivery)).Issues;
+        CheckFrench(longLineDeliveryIssues.Any(i => i.Rule == "AFNOR-1.5-LENGTH-EXT-FR-FE-149") && longLineDeliveryIssues.Any(i => i.Rule == "AFNOR-1.5-LENGTH-EXT-FR-FE-155"),
+            "French line delivery name and postal code have separate length limits");
         var longSellerVat = routingAndNote.Replace("</Invoice>", "<cac:AccountingSupplierParty><cac:Party><cac:PartyTaxScheme><cbc:CompanyID>1234567890123456789</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme></cac:Party></cac:AccountingSupplierParty></Invoice>");
         CheckFrench(EInvoice.SDK.France.FrenchInvoice15TextLimits.Check(Encoding.UTF8.GetBytes(longSellerVat)).Issues.Any(i => i.Rule == "AFNOR-1.5-LENGTH-BT-31") &&
                     !EInvoice.SDK.France.FrenchInvoice15TextLimits.Check(Encoding.UTF8.GetBytes(longSellerVat.Replace(">VAT<", ">OTH<"))).Issues.Any(i => i.Rule == "AFNOR-1.5-LENGTH-BT-31"),
@@ -1120,6 +1124,16 @@ try
         CheckFrench(ciiTextIssues.Any(i => i.Rule == "AFNOR-1.5-LENGTH-BT-153") && ciiTextIssues.Any(i => i.Rule == "AFNOR-1.5-LENGTH-BT-78") &&
                     EInvoice.SDK.France.FrenchInvoice15NotesSupplement.Check(Encoding.UTF8.GetBytes(ciiLongText)).Issues.Any(i => i.Rule == "AFNOR-1.5-LENGTH-BT-127"),
             "French CII mapped item, delivery and line-note text limits");
+        var ciiExtendedText = ciiHeaderSeller.Replace("</r:SupplyChainTradeTransaction>",
+            "<a:IncludedSupplyChainTradeLineItem><a:SpecifiedLineTradeDelivery><a:ShipToTradeParty><a:PostalTradeAddress><a:PostcodeCode>12345678901</a:PostcodeCode></a:PostalTradeAddress></a:ShipToTradeParty></a:SpecifiedLineTradeDelivery><a:SpecifiedLineTradeSettlement><a:ApplicableTradeTax><a:TypeCode>VAT</a:TypeCode><a:ExemptionReason>" + new string('A', 1025) + "</a:ExemptionReason></a:ApplicableTradeTax></a:SpecifiedLineTradeSettlement></a:IncludedSupplyChainTradeLineItem></r:SupplyChainTradeTransaction>");
+        var ciiExtendedTextIssues = EInvoice.SDK.France.FrenchInvoice15TextLimits.Check(Encoding.UTF8.GetBytes(ciiExtendedText)).Issues;
+        CheckFrench(ciiExtendedTextIssues.Any(i => i.Rule == "AFNOR-1.5-LENGTH-EXT-FR-FE-155") && ciiExtendedTextIssues.Any(i => i.Rule == "AFNOR-1.5-LENGTH-EXT-FR-FE-178"),
+            "French CII line delivery and VAT exemption text limits");
+        var ciiLongVat = ciiHeaderSeller.Replace("</a:SellerTradeParty>", "<a:SpecifiedTaxRegistration><a:ID schemeID=\"VA\">1234567890123456789</a:ID></a:SpecifiedTaxRegistration></a:SellerTradeParty>")
+            .Replace("</r:SupplyChainTradeTransaction>", "<a:ApplicableHeaderTradeSettlement><a:ApplicableTradeTax><a:TypeCode>VAT</a:TypeCode><a:ExemptionReason>" + new string('A', 1025) + "</a:ExemptionReason></a:ApplicableTradeTax></a:ApplicableHeaderTradeSettlement></r:SupplyChainTradeTransaction>");
+        var ciiLongVatIssues = EInvoice.SDK.France.FrenchInvoice15TextLimits.Check(Encoding.UTF8.GetBytes(ciiLongVat)).Issues;
+        CheckFrench(ciiLongVatIssues.Any(i => i.Rule == "AFNOR-1.5-LENGTH-BT-31") && ciiLongVatIssues.Any(i => i.Rule == "AFNOR-1.5-LENGTH-BT-120"),
+            "French CII mapped VAT identifier and exemption reason limits");
         var ciiDueDate = ciiHeaderSeller.Replace("</r:SupplyChainTradeTransaction>", "<a:ApplicableHeaderTradeSettlement><a:SpecifiedTradePaymentTerms><a:DueDateDateTime><u:DateTimeString xmlns:u=\"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100\" format=\"102\">19991231</u:DateTimeString></a:DueDateDateTime></a:SpecifiedTradePaymentTerms></a:ApplicableHeaderTradeSettlement></r:SupplyChainTradeTransaction>");
         CheckFrench(EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(ciiDueDate)).Issues.Any(i => i.Rule == "BR-FR-03") &&
               EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(ciiDueDate.Replace("19991231", "20000101"))).Issues.Count == 0,

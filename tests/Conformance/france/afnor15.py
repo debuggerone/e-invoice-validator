@@ -22,6 +22,7 @@ def replay_example(indexed_sample):
                         ('codelists', ['france-codelist-check', str(work / 'codelists.json'), index['codelistsSha256'], str(path)])]
         elif name in ('CrossIndustryInvoice', 'Invoice', 'CreditNote'):
             commands = [('invoice-supplement', ['france-invoice-1.5-check', str(path), '--other-processing', '--seller-listed']),
+                        ('text-limits', ['france-invoice-1.5-text-limits', str(path)]),
                         ('multiseller-supplement', ['france-multiseller-1.5-check', str(path)]),
                         ('credit-reference', ['france-invoice-1.5-credit-reference', str(path)]),
                         ('group-structure', ['france-invoice-1.5-group-structure', str(path)]),

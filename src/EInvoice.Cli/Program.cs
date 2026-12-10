@@ -27,6 +27,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice france-invoice-1.5-extensions <invoice.xml>");
     output.WriteLine("  einvoice france-invoice-1.5-dates <invoice.xml>");
     output.WriteLine("  einvoice france-invoice-1.5-notes <invoice.xml>");
+    output.WriteLine("  einvoice france-invoice-1.5-text-limits <invoice.xml>");
     output.WriteLine("  einvoice france-invoice-1.5-credit-reference <invoice.xml>");
     output.WriteLine("  einvoice france-invoice-1.5-group-structure <invoice.xml>");
     output.WriteLine("  einvoice france-bidirectional-1.5-view <invoice.xml> [--group-gross=PATH]");
@@ -438,13 +439,14 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "structured-intermediate-views", SelfBilled = selfBilled, Inverse = inverse }));
         return 0;
     }
-    if (args.Length == 2 && (args[0] is "france-invoice-1.5-identity" or "france-invoice-1.5-dates" or "france-invoice-1.5-notes" or "france-invoice-1.5-credit-reference" or "france-invoice-1.5-group-structure"))
+    if (args.Length == 2 && (args[0] is "france-invoice-1.5-identity" or "france-invoice-1.5-dates" or "france-invoice-1.5-notes" or "france-invoice-1.5-text-limits" or "france-invoice-1.5-credit-reference" or "france-invoice-1.5-group-structure"))
     {
         var xml = ReadInput(args[1]);
         var result = args[0] switch
         {
             "france-invoice-1.5-identity" => FrenchInvoice15IdentitySupplement.Check(xml),
             "france-invoice-1.5-dates" => FrenchInvoice15DateSupplement.Check(xml),
+            "france-invoice-1.5-text-limits" => FrenchInvoice15TextLimits.Check(xml),
             "france-invoice-1.5-credit-reference" => FrenchInvoice15CreditReference.Check(xml),
             "france-invoice-1.5-group-structure" => FrenchMultiSeller15Structure.Check(xml),
             _ => FrenchInvoice15NotesSupplement.Check(xml)
@@ -654,7 +656,7 @@ try
 }
 catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is CryptographicException || ex is JsonException || ex is System.Xml.XmlException || ex is System.Xml.Schema.XmlSchemaException)
 {
-    if (args.Length > 0 && (args[0] is "validate" or "validate-signed" or "compare-rules" or "france-cdar-1.5-check" or "france-cdar-reporting-periods" or "france-reporting-1.5-check" or "france-bidirectional-1.5-view" or "france-invoice-1.5-amounts" or "france-invoice-1.5-identity" or "france-invoice-1.5-identity-key" or "france-invoice-1.5-extensions" or "france-invoice-1.5-dates" or "france-invoice-1.5-notes" or "france-invoice-1.5-credit-reference" or "france-invoice-1.5-group-structure" or "france-invoice-1.5-check" or "france-multiseller-1.5-check" or "france-chorus-pro-1.5-check" or "france-1.5-invoice" or "france-1.5-cdar" or "france-schema-check" or "france-codelist-check"))
+    if (args.Length > 0 && (args[0] is "validate" or "validate-signed" or "compare-rules" or "france-cdar-1.5-check" or "france-cdar-reporting-periods" or "france-reporting-1.5-check" or "france-bidirectional-1.5-view" or "france-invoice-1.5-amounts" or "france-invoice-1.5-identity" or "france-invoice-1.5-identity-key" or "france-invoice-1.5-extensions" or "france-invoice-1.5-dates" or "france-invoice-1.5-notes" or "france-invoice-1.5-text-limits" or "france-invoice-1.5-credit-reference" or "france-invoice-1.5-group-structure" or "france-invoice-1.5-check" or "france-multiseller-1.5-check" or "france-chorus-pro-1.5-check" or "france-1.5-invoice" or "france-1.5-cdar" or "france-schema-check" or "france-codelist-check"))
     {
         Console.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = ex.GetType().Name }));
         Console.Error.WriteLine(ex.Message);

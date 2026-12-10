@@ -20,7 +20,7 @@ public static class FrenchInvoice15TextLimits
             XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
             XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
             XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
-            IEnumerable<XElement> names, addresses, vatReasons;
+            IEnumerable<XElement> names, addresses, vatReasons, lineDeliveryNames, lineDeliveryAddresses, lineVatReasons;
             var identifiers = new List<(string Id, XElement Value, int Maximum)>();
             void AddIdentifiers(string id, IEnumerable<XElement> values, int maximum) => identifiers.AddRange(values.Select(value => (id, value, maximum)));
             bool ciiDocument;
@@ -31,6 +31,13 @@ public static class FrenchInvoice15TextLimits
                     .SelectMany(line => line.Elements(ram + "SpecifiedTradeProduct")).SelectMany(product => product.Elements(ram + "Name"));
                 addresses = root.Elements(cii + "SupplyChainTradeTransaction").SelectMany(t => t.Elements(ram + "ApplicableHeaderTradeDelivery"))
                     .SelectMany(delivery => delivery.Elements(ram + "ShipToTradeParty")).SelectMany(party => party.Elements(ram + "PostalTradeAddress"));
+                var lineDeliveries = root.Elements(cii + "SupplyChainTradeTransaction").SelectMany(t => t.Elements(ram + "IncludedSupplyChainTradeLineItem"))
+                    .SelectMany(line => line.Elements(ram + "SpecifiedLineTradeDelivery")).SelectMany(delivery => delivery.Elements(ram + "ShipToTradeParty"));
+                lineDeliveryNames = lineDeliveries.SelectMany(party => party.Elements(ram + "Name"));
+                lineDeliveryAddresses = lineDeliveries.SelectMany(party => party.Elements(ram + "PostalTradeAddress"));
+                lineVatReasons = root.Elements(cii + "SupplyChainTradeTransaction").SelectMany(t => t.Elements(ram + "IncludedSupplyChainTradeLineItem"))
+                    .SelectMany(line => line.Elements(ram + "SpecifiedLineTradeSettlement")).SelectMany(s => s.Elements(ram + "ApplicableTradeTax"))
+                    .Where(tax => (string?)tax.Element(ram + "TypeCode") is null or "VAT").SelectMany(tax => tax.Elements(ram + "ExemptionReason"));
                 vatReasons = root.Elements(cii + "SupplyChainTradeTransaction").SelectMany(t => t.Elements(ram + "ApplicableHeaderTradeSettlement"))
                     .SelectMany(settlement => settlement.Elements(ram + "ApplicableTradeTax"))
                     .Where(tax => (string?)tax.Element(ram + "TypeCode") is null or "VAT")
@@ -49,6 +56,15 @@ public static class FrenchInvoice15TextLimits
                     .SelectMany(line => line.Elements(cac + "Item")).SelectMany(item => item.Elements(cbc + "Name"));
                 addresses = root.Elements(cac + "Delivery").SelectMany(delivery => delivery.Elements(cac + "DeliveryLocation"))
                     .SelectMany(location => location.Elements(cac + "Address"));
+                var lineDeliveries = root.Elements().Where(line => line.Name == cac + "InvoiceLine" || line.Name == cac + "CreditNoteLine")
+                    .SelectMany(line => line.Elements(cac + "Delivery"));
+                lineDeliveryNames = lineDeliveries.SelectMany(delivery => delivery.Elements(cac + "DeliveryParty")).SelectMany(party => party.Elements(cac + "PartyName"))
+                    .SelectMany(party => party.Elements(cbc + "Name"));
+                lineDeliveryAddresses = lineDeliveries.SelectMany(delivery => delivery.Elements(cac + "DeliveryLocation")).SelectMany(location => location.Elements(cac + "Address"));
+                lineVatReasons = root.Elements().Where(line => line.Name == cac + "InvoiceLine" || line.Name == cac + "CreditNoteLine")
+                    .SelectMany(line => line.Elements(cac + "Item")).SelectMany(item => item.Elements(cac + "ClassifiedTaxCategory"))
+                    .Where(category => (string?)category.Element(cac + "TaxScheme")?.Element(cbc + "ID") is null or "VAT")
+                    .SelectMany(category => category.Elements(cbc + "TaxExemptionReason"));
                 vatReasons = root.Elements(cac + "TaxTotal").SelectMany(total => total.Elements(cac + "TaxSubtotal"))
                     .SelectMany(subtotal => subtotal.Elements(cac + "TaxCategory"))
                     .Where(category => (string?)category.Element(cac + "TaxScheme")?.Element(cbc + "ID") is null or "VAT")
@@ -73,6 +89,10 @@ public static class FrenchInvoice15TextLimits
                 issues.Add(new Issue("france-invoice-1.5", "error", "An item name exceeds the French profile limit of 255 characters.", "AFNOR-1.5-LENGTH-BT-153"));
             if (vatReasons.Any(reason => FrenchBoundedXml.ExceedsCharacterLimit(reason.Value, 1024)))
                 issues.Add(new Issue("france-invoice-1.5", "error", "A VAT exemption reason exceeds the French profile limit of 1024 characters.", "AFNOR-1.5-LENGTH-BT-120"));
+            if (lineDeliveryNames.Any(name => FrenchBoundedXml.ExceedsCharacterLimit(name.Value, 100)))
+                issues.Add(new Issue("france-invoice-1.5", "error", "A line delivery name exceeds the French profile limit of 100 characters.", "AFNOR-1.5-LENGTH-EXT-FR-FE-149"));
+            if (lineVatReasons.Any(reason => FrenchBoundedXml.ExceedsCharacterLimit(reason.Value, 1024)))
+                issues.Add(new Issue("france-invoice-1.5", "error", "A line VAT exemption reason exceeds the French profile limit of 1024 characters.", "AFNOR-1.5-LENGTH-EXT-FR-FE-178"));
             foreach (var address in addresses)
             {
                 var fields = ciiDocument
@@ -86,6 +106,18 @@ public static class FrenchInvoice15TextLimits
                 if (!ciiDocument && address.Elements(cac + "AddressLine").SelectMany(line => line.Elements(cbc + "Line"))
                     .Any(value => FrenchBoundedXml.ExceedsCharacterLimit(value.Value, 255)) && !issues.Any(i => i.Rule == "AFNOR-1.5-LENGTH-BT-165"))
                     issues.Add(new Issue("france-invoice-1.5", "error", "A delivery-address field exceeds its French profile length limit.", "AFNOR-1.5-LENGTH-BT-165"));
+            }
+            foreach (var address in lineDeliveryAddresses)
+            {
+                var fields = ciiDocument
+                    ? new[] { ("151", ram + "LineOne", 255), ("152", ram + "LineTwo", 255), ("153", ram + "LineThree", 255), ("154", ram + "CityName", 255), ("155", ram + "PostcodeCode", 10), ("156", ram + "CountrySubDivisionName", 255) }
+                    : new[] { ("151", cbc + "StreetName", 255), ("152", cbc + "AdditionalStreetName", 255), ("154", cbc + "CityName", 255), ("155", cbc + "PostalZone", 10), ("156", cbc + "CountrySubentity", 255) };
+                foreach (var (id, name, maximum) in fields)
+                    if (address.Elements(name).Any(value => FrenchBoundedXml.ExceedsCharacterLimit(value.Value, maximum)) && !issues.Any(i => i.Rule == "AFNOR-1.5-LENGTH-EXT-FR-FE-" + id))
+                        issues.Add(new Issue("france-invoice-1.5", "error", "A line delivery-address field exceeds its French profile length limit.", "AFNOR-1.5-LENGTH-EXT-FR-FE-" + id));
+                if (!ciiDocument && address.Elements(cac + "AddressLine").SelectMany(line => line.Elements(cbc + "Line"))
+                    .Any(value => FrenchBoundedXml.ExceedsCharacterLimit(value.Value, 255)) && !issues.Any(i => i.Rule == "AFNOR-1.5-LENGTH-EXT-FR-FE-153"))
+                    issues.Add(new Issue("france-invoice-1.5", "error", "A line delivery-address field exceeds its French profile length limit.", "AFNOR-1.5-LENGTH-EXT-FR-FE-153"));
             }
             return new(true, issues.AsReadOnly());
         }
