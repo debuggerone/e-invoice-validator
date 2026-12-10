@@ -147,7 +147,7 @@ class ProductionRuleTrust(unittest.TestCase):
       try: result=validate()
       except urllib.error.HTTPError as error:
        if error.code!=503: raise
-       time.sleep(1);continue
+       error.close();time.sleep(1);continue
       if result['ruleActivationSequence']==2: break
       time.sleep(1)
      else: self.fail('API did not atomically activate the signed update')
@@ -167,6 +167,7 @@ class ProductionRuleTrust(unittest.TestCase):
     with state.open('ab') as damaged: damaged.write(b'\x00')
     with self.assertRaises(urllib.error.HTTPError) as raised: validate()
     self.assertEqual(raised.exception.code,503)
+    raised.exception.close()
    finally:
     if active.poll() is None: active.terminate();active.wait(timeout=15)
    rejects(active_env)
