@@ -19,6 +19,21 @@ class UpstreamMonitorTests(unittest.TestCase):
                  'rules/unit-UBL/BR-01-2.xml']
         self.assertEqual([paths[0], paths[2]], candidate.matching_fixtures('BR-01', paths))
 
+    def test_proposal_compares_merged_candidate_identity(self):
+        recorded = {'sources': [{'family': 'peppol', 'latest': '3.1', 'source': 'https://example.org',
+                                 'candidate_commit': 'abc', 'changed': True,
+                                 'schematron_diffs': [{'path': 'rules.sch', 'candidate_sha256': 'a'}]}]}
+        identical = {'sources': [dict(recorded['sources'][0], changed=False)]}
+        self.assertFalse(monitor.needs_proposal(identical, recorded))
+        different = {'sources': [dict(identical['sources'][0], candidate_commit='def')]}
+        self.assertTrue(monitor.needs_proposal(different, recorded))
+        page = {'sources': [{'family': 'zugferd', 'latest': '2.6', 'source': 'https://example.org',
+                            'source_page_semantic_sha256': 'old', 'changed': True}]}
+        updated = {'sources': [dict(page['sources'][0], source_page_semantic_sha256='new')]}
+        self.assertFalse(monitor.needs_proposal(page, page))
+        self.assertTrue(monitor.needs_proposal(updated, page))
+        self.assertTrue(monitor.needs_proposal(page, None))
+
     def test_numeric_version_order_handles_factur_x_minor_versions(self):
         page = '<p>Factur-X 1.09.2</p><p>Factur-X 1.10</p>'
         self.assertEqual('1.10', monitor.version(page, r'Factur-X[\s-]+(\d+\.\d+(?:\.\d+)?)'))

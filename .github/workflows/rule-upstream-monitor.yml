@@ -34,6 +34,8 @@ jobs:
           if [ -n "$branch" ]; then
             gh api "repos/${{ github.repository }}/contents/docs/validation/upstream/candidates.json?ref=$branch" --jq .content | base64 -d > var/ci/upstream-monitor/previous.json
             previous=(--previous-report var/ci/upstream-monitor/previous.json)
+          elif [ -f docs/validation/upstream/candidates.json ]; then
+            previous=(--previous-report docs/validation/upstream/candidates.json)
           fi
           python3 scripts/monitor-rule-upstreams.py --output var/ci/upstream-monitor/candidates.json "${previous[@]}"
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
@@ -72,7 +74,7 @@ jobs:
           REPO_URL: https://github.com/${{ github.repository }}.git
         run: |
           set -euo pipefail
-          changed=$(python3 -c 'import json; d=json.load(open("var/ci/upstream-monitor/candidates.json")); print("true" if any(s["changed"] for s in d["sources"]) else "false")')
+          changed=$(python3 scripts/check-upstream-proposal.py var/ci/upstream-monitor/candidates.json docs/validation/upstream/candidates.json)
           if [ "$changed" != true ]; then exit 0; fi
           # Only update a same-repository automation branch; never force-push or
           # reset reviewer's commits. A concurrent update causes a safe push failure.

@@ -157,6 +157,34 @@ def peppol_codelist_diffs(repository, baseline, candidate):
     return result
 
 
+def candidate_identity(item):
+    """Identity of observed upstream content, independent of review/status metadata."""
+    identity = {'latest': item.get('latest'), 'source': item.get('source')}
+    if item.get('family') in ('zugferd', 'factur-x'):
+        identity['page'] = item.get('source_page_semantic_sha256')
+    elif item.get('family') == 'peppol':
+        identity['commit'] = item.get('candidate_commit')
+        identity['schematron'] = sorted((x['path'], x.get('candidate_sha256')) for x in item.get('schematron_diffs', []))
+        identity['codelists'] = sorted((x['path'], x.get('candidate_sha256')) for x in item.get('code_list_diffs', []))
+    else:
+        identity['assets'] = sorted((x['name'], x.get('url'), x.get('size'), x.get('upstream_digest')) for x in item.get('assets', []))
+    return identity
+
+
+def needs_proposal(current, documented):
+    """Compare with the merged review report, not only the active production version."""
+    if documented is None:
+        return any(item['changed'] for item in current['sources'])
+    old = {item['family']: item for item in documented['sources']}
+    for item in current['sources']:
+        previous = old.get(item['family'])
+        if previous is None:
+            if item['changed']: return True
+        elif candidate_identity(item) != candidate_identity(previous):
+            return True
+    return False
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
