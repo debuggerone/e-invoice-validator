@@ -19,7 +19,7 @@ child.Wait();
 return child.ExitCode;
 
 internal sealed class AppContainerProcess : IDisposable {
- const uint ExtendedStartup=0x00080000, CreateNoWindow=0x08000000, StartUseStdHandles=0x100;
+ const uint ExtendedStartup=0x00080000, CreateNoWindow=0x08000000, UnicodeEnvironment=0x00000400, StartUseStdHandles=0x100;
  const int StdOut=-11, StdErr=-12;
  const uint DuplicateSameAccess=2;
  static readonly IntPtr SecurityCapabilitiesAttribute=(IntPtr)0x00020009;
@@ -71,7 +71,7 @@ internal sealed class AppContainerProcess : IDisposable {
  public int ExitCode { get; private set; }
  AppContainerProcess(IntPtr process,IntPtr write) { this.process=process; Input=new(write,true); }
  public static AppContainerProcess Start(string sidText,string workingDirectory,string executable,string[] arguments) {
-  IntPtr sid=IntPtr.Zero, list=IntPtr.Zero, caps=IntPtr.Zero, handles=IntPtr.Zero, read=IntPtr.Zero, write=IntPtr.Zero, stdout=IntPtr.Zero, stderr=IntPtr.Zero;
+  IntPtr sid=IntPtr.Zero, list=IntPtr.Zero, caps=IntPtr.Zero, handles=IntPtr.Zero, environment=IntPtr.Zero, read=IntPtr.Zero, write=IntPtr.Zero, stdout=IntPtr.Zero, stderr=IntPtr.Zero;
   bool initialized=false;
   try {
    Require(ConvertStringSidToSid(sidText,out sid));
@@ -91,14 +91,22 @@ internal sealed class AppContainerProcess : IDisposable {
    Require(UpdateProcThreadAttribute(list,0,HandleListAttribute,handles,(IntPtr)(IntPtr.Size*3),IntPtr.Zero,IntPtr.Zero));
    var startup=new StartupInfoEx { Startup=new StartupInfo { Size=Marshal.SizeOf<StartupInfoEx>(),Flags=StartUseStdHandles,StdInput=read,StdOutput=stdout,StdError=stderr },Attributes=list };
    var command=new StringBuilder(Quote(executable)); foreach(var argument in arguments) command.Append(' ').Append(Quote(argument));
-   Require(CreateProcess(executable,command,IntPtr.Zero,IntPtr.Zero,true,ExtendedStartup|CreateNoWindow,IntPtr.Zero,workingDirectory,ref startup,out var child));
+   // AppContainer creation may otherwise redirect TEMP/TMP to the shared profile.
+   // Supply a sorted, explicit Unicode environment for the child, containing only
+   // the paths and CLR cap that the trusted host supplied for this request.
+   var names=new[]{"DOTNET_GCHeapHardLimit","DOTNET_ROOT","EINVOICE_WORKER_SCRATCH","LOCALAPPDATA","SystemRoot","TEMP","TMP"};
+   var entries=names.Select(name=>(Name:name,Value:Environment.GetEnvironmentVariable(name)))
+    .Where(pair=>pair.Value is not null).OrderBy(pair=>pair.Name,StringComparer.OrdinalIgnoreCase)
+    .Select(pair=>pair.Name+"="+pair.Value);
+   environment=Marshal.StringToHGlobalUni(string.Join('\0',entries)+"\0\0");
+   Require(CreateProcess(executable,command,IntPtr.Zero,IntPtr.Zero,true,ExtendedStartup|CreateNoWindow|UnicodeEnvironment,environment,workingDirectory,ref startup,out var child));
    CloseHandle(child.Thread);
    var result=new AppContainerProcess(child.Process,write); write=IntPtr.Zero; return result;
   } finally {
    if(read!=IntPtr.Zero) CloseHandle(read); if(write!=IntPtr.Zero) CloseHandle(write);
    if(stdout!=IntPtr.Zero) CloseHandle(stdout); if(stderr!=IntPtr.Zero) CloseHandle(stderr);
    if(initialized) DeleteProcThreadAttributeList(list);
-   if(list!=IntPtr.Zero) Marshal.FreeHGlobal(list); if(caps!=IntPtr.Zero) Marshal.FreeHGlobal(caps); if(handles!=IntPtr.Zero) Marshal.FreeHGlobal(handles);
+   if(list!=IntPtr.Zero) Marshal.FreeHGlobal(list); if(caps!=IntPtr.Zero) Marshal.FreeHGlobal(caps); if(handles!=IntPtr.Zero) Marshal.FreeHGlobal(handles); if(environment!=IntPtr.Zero) Marshal.FreeHGlobal(environment);
    if(sid!=IntPtr.Zero) LocalFree(sid);
   }
  }

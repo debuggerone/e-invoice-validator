@@ -174,6 +174,7 @@ public sealed class IsolatedValidator
    start.Environment["SystemRoot"]=systemRoot;
    start.Environment["TEMP"]=jobScratch!;
    start.Environment["TMP"]=jobScratch!;
+   start.Environment["EINVOICE_WORKER_SCRATCH"]=jobScratch!;
    if(options.WindowsAppContainerDotnetRoot is not null) start.Environment["DOTNET_ROOT"]=options.WindowsAppContainerDotnetRoot;
   }
   // The CLR value is hexadecimal. Remove per-heap overrides so the aggregate cap applies.

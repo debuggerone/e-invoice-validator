@@ -43,6 +43,10 @@ if(args.Length>=2 && args[0]=="--windows-worker-test") {
  }
  if(args[1]=="appcontainer-temp") {
   if(!AppContainerTestIdentity.IsAppContainer()) throw new Exception("Worker token is not an AppContainer");
+  var expected=Environment.GetEnvironmentVariable("EINVOICE_WORKER_SCRATCH") ?? throw new Exception("APPCONTAINER_TEST_SCRATCH_MISSING");
+  if(!string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.GetTempPath())),
+   Path.TrimEndingDirectorySeparator(Path.GetFullPath(expected)),StringComparison.OrdinalIgnoreCase))
+   throw new Exception("APPCONTAINER_TEST_TEMP_REDIRECTED");
   var marker=Path.Combine(Path.GetTempPath(),"einvoice-previous-job-marker");
   if(File.Exists(marker)) throw new Exception("Prior job temporary data was visible");
   File.WriteAllText(marker,"synthetic temporary data");
@@ -115,6 +119,7 @@ if(args.Length==1 && args[0]=="--appcontainer-only") {
    foreach(var argument in new[]{sid,scratch,"--",Path.Combine(root,"dotnet.exe"),System.Reflection.Assembly.GetExecutingAssembly().Location,
     "--windows-worker-test","appcontainer",canary,port}) diagnostic.ArgumentList.Add(argument);
    diagnostic.Environment.Clear(); diagnostic.Environment["DOTNET_ROOT"]=root; diagnostic.Environment["TEMP"]=scratch; diagnostic.Environment["TMP"]=scratch;
+   diagnostic.Environment["EINVOICE_WORKER_SCRATCH"]=scratch;
    diagnostic.Environment["LOCALAPPDATA"]=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
    diagnostic.Environment["SystemRoot"]=Environment.GetFolderPath(Environment.SpecialFolder.Windows);
    using var probe=System.Diagnostics.Process.Start(diagnostic) ?? throw new Exception("AppContainer diagnostic did not start");
@@ -130,8 +135,28 @@ if(args.Length==1 && args[0]=="--appcontainer-only") {
   Check(result.Complete && result.IsValid,"AppContainer token blocks host file and network access and excludes host secrets");
   var tempSettings=settings with { Arguments=[System.Reflection.Assembly.GetExecutingAssembly().Location,"--windows-worker-test","appcontainer-temp"] };
   var tempWorker=new IsolatedValidator(tempSettings);
-  Check((await tempWorker.ValidateAsync([], ".", "v1")).Complete && (await tempWorker.ValidateAsync([], ".", "v1")).Complete,
-   "Consecutive AppContainer jobs use separate temporary directories");
+  var firstTemp=await tempWorker.ValidateAsync([], ".", "v1");
+  var secondTemp=firstTemp.Complete ? await tempWorker.ValidateAsync([], ".", "v1") : firstTemp;
+  if(!firstTemp.Complete || !secondTemp.Complete) {
+   var diagnostic=new System.Diagnostics.ProcessStartInfo(launcher) { UseShellExecute=false,RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true,CreateNoWindow=true };
+   foreach(var argument in new[]{sid,scratch,"--",Path.Combine(root,"dotnet.exe"),System.Reflection.Assembly.GetExecutingAssembly().Location,
+    "--windows-worker-test","appcontainer-temp"}) diagnostic.ArgumentList.Add(argument);
+   diagnostic.Environment.Clear(); diagnostic.Environment["DOTNET_ROOT"]=root; diagnostic.Environment["TEMP"]=scratch; diagnostic.Environment["TMP"]=scratch;
+   diagnostic.Environment["EINVOICE_WORKER_SCRATCH"]=scratch;
+   diagnostic.Environment["LOCALAPPDATA"]=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+   diagnostic.Environment["SystemRoot"]=Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+   using var probe=System.Diagnostics.Process.Start(diagnostic) ?? throw new Exception("AppContainer temporary diagnostic did not start");
+   var stderr=probe.StandardError.ReadToEndAsync(); var stdout=probe.StandardOutput.ReadToEndAsync();
+   await probe.StandardInput.BaseStream.WriteAsync(new byte[]{0}); probe.StandardInput.Close();
+   try { await probe.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(15)); }
+   catch(TimeoutException) { probe.Kill(entireProcessTree:true); await probe.WaitForExitAsync(); }
+   var errors=await stderr; _=await stdout;
+   var errorType=System.Text.RegularExpressions.Regex.Match(errors,@"[A-Za-z0-9_.]+Exception(?: \([0-9]+\))?").Value;
+   var marker=System.Text.RegularExpressions.Regex.Match(errors,@"APPCONTAINER_TEST_[A-Z_]+").Value;
+   var operation=System.Text.RegularExpressions.Regex.Match(errors,@"Native operation: [A-Za-z0-9_]+").Value;
+   Console.Error.WriteLine($"AppContainer temporary synthetic diagnostic exit={probe.ExitCode}; exception={errorType}; marker={marker}; {operation}");
+  }
+  Check(firstTemp.Complete && secondTemp.Complete,"Consecutive AppContainer jobs use separate temporary directories");
   Check(!Directory.EnumerateDirectories(scratch,"einvoice-*").Any(),"Completed AppContainer job temporary directories are removed");
   var job1=new WindowsAppContainerJob(sid,scratch);
   var job2=new WindowsAppContainerJob(sid2,scratch2);
