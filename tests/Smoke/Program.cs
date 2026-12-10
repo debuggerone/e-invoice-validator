@@ -32,6 +32,7 @@ if(args.Length>=2 && args[0]=="--windows-worker-test") {
  }
  if(args[1]=="appcontainer") {
   if(!AppContainerTestIdentity.IsAppContainer()) throw new Exception("Worker token is not an AppContainer");
+  if(Environment.GetEnvironmentVariable("EINVOICE_APPCONTAINER_TEST_SECRET") is not null) throw new Exception("AppContainer inherited a host secret");
   bool denied=false;
   try { _=File.ReadAllText(args[2]); } catch(UnauthorizedAccessException) { denied=true; }
   if(!denied) throw new Exception("AppContainer read a host-only canary");
@@ -78,13 +79,21 @@ if(args.Length==1 && args[0]=="--appcontainer-only") {
  var canary=Environment.GetEnvironmentVariable("EINVOICE_TEST_APPCONTAINER_CANARY") ?? throw new Exception("AppContainer canary missing");
  using var listener=new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback,0);
  listener.Start();
- var port=((System.Net.IPEndPoint)listener.LocalEndpoint).Port.ToString(System.Globalization.CultureInfo.InvariantCulture);
+ var portNumber=((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+ using(var control=new System.Net.Sockets.TcpClient()) control.Connect(System.Net.IPAddress.Loopback,portNumber);
+ Check(File.ReadAllText(canary)=="synthetic host secret","Host can read the file canary and reach the network canary");
+ var port=portNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
  var settings=new ValidationWorkerOptions(Path.Combine(root,"dotnet.exe"),[System.Reflection.Assembly.GetExecutingAssembly().Location,
   "--windows-worker-test","appcontainer",canary,port],TimeSpan.FromSeconds(30),512_000_000,128_000_000,WindowsJobLimits:true) {
   WindowsAppContainerLauncher=launcher,WindowsAppContainerSid=sid,WindowsAppContainerWorkingDirectory=scratch,WindowsAppContainerDotnetRoot=root
  };
- var result=await new IsolatedValidator(settings).ValidateAsync([], ".", "v1");
- Check(result.Complete && result.IsValid,"AppContainer token blocks host file and network access");
+ Environment.SetEnvironmentVariable("EINVOICE_APPCONTAINER_TEST_SECRET","synthetic secret");
+ try {
+  var absent=settings with { WindowsAppContainerLauncher=Path.Combine(scratch,"missing-launcher.exe") };
+  Check(!(await new IsolatedValidator(absent).ValidateAsync([], ".", "v1")).Complete,"Missing AppContainer launcher fails closed");
+  var result=await new IsolatedValidator(settings).ValidateAsync([], ".", "v1");
+  Check(result.Complete && result.IsValid,"AppContainer token blocks host file and network access and excludes host secrets");
+ } finally { Environment.SetEnvironmentVariable("EINVOICE_APPCONTAINER_TEST_SECRET",null); }
  return;
 }
 if(args.Length==7 && args[0]=="--hybrid-integration-from-icc") { SmokeCases.Hybrid.Integration.Run(args[1],args[2],args[3],args[4],args[5],args[6],true); return; }
