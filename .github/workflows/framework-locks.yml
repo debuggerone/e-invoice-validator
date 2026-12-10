@@ -31,8 +31,9 @@ jobs:
             dotnet restore EInvoice.slnx --use-lock-file --force-evaluate
             dotnet restore tests/Peppol.Client.Tests/Peppol.Client.Tests.csproj --use-lock-file --force-evaluate
             dotnet restore tests/Fuzz/Fuzz.csproj --use-lock-file --force-evaluate
+            dotnet restore benchmarks/Soak/Soak.csproj --use-lock-file --force-evaluate
           done
-          find src tests -name 'packages*.lock.json' -type f -print0 | xargs -0 cp --parents -t "$GITHUB_WORKSPACE/var/framework-locks/output"
+          find src tests benchmarks/Soak -name 'packages*.lock.json' -type f -print0 | xargs -0 cp --parents -t "$GITHUB_WORKSPACE/var/framework-locks/output"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: framework-nuget-locks

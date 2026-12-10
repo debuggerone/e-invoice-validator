@@ -1,0 +1,84 @@
+name: Stability and recovery soak
+on:
+  workflow_call:
+  workflow_dispatch:
+    inputs:
+      duration_seconds:
+        description: 'Workload duration; 60 for CI smoke, 1800 for the longer gate'
+        type: choice
+        required: true
+        default: '60'
+        options: ['60', '1800']
+permissions:
+  contents: read
+env:
+  NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
+  DOTNET_CLI_HOME: ${{ github.workspace }}/var/ci/dotnet-home
+  DOTNET_INSTALL_DIR: ${{ github.workspace }}/var/ci/dotnet
+  RUNNER_TOOL_CACHE: ${{ github.workspace }}/var/ci/tool-cache
+  TMPDIR: ${{ github.workspace }}/var/ci/tmp
+jobs:
+  soak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/restore-public-dependencies
+        id: public_dependencies
+      - run: mkdir -p var/ci/{tmp,dotnet-home,tool-cache,soak}
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - name: Prepare verified XRechnung rules
+        run: |
+          python3 scripts/fetch-rule-packages.py
+          python3 scripts/extract-rule-packages.py
+          python3 scripts/prepare-xrechnung-package.py var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31
+      - name: Build workload and service
+        run: |
+          dotnet restore benchmarks/Soak/Soak.csproj --locked-mode
+          dotnet restore src/EInvoice.Validation.Worker/EInvoice.Validation.Worker.csproj --locked-mode
+          dotnet restore src/EInvoice.Api/EInvoice.Api.csproj --locked-mode
+          dotnet build benchmarks/Soak/Soak.csproj -c Release --no-restore
+          dotnet build src/EInvoice.Validation.Worker/EInvoice.Validation.Worker.csproj -c Release --no-restore
+          dotnet build src/EInvoice.Api/EInvoice.Api.csproj -c Release --no-restore
+      - name: Exercise validation, worker and durable message lifecycles
+        env:
+          SOAK_SECONDS: ${{ inputs.duration_seconds || '60' }}
+        run: |
+          dotnet run --project benchmarks/Soak/Soak.csproj -c Release --no-build -- \
+            "$GITHUB_WORKSPACE/var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31" \
+            2026-08-31 benchmarks/Soak/workload.json \
+            "$GITHUB_WORKSPACE/src/EInvoice.Validation.Worker/bin/Release/net10.0/EInvoice.Validation.Worker.dll" \
+            "$SOAK_SECONDS" var/ci/soak/validation.json var/ci/soak/scratch
+      - name: Exercise API requests and restart
+        if: ${{ !cancelled() }}
+        env:
+          SOAK_SECONDS: ${{ inputs.duration_seconds || '60' }}
+        run: |
+          api_seconds=30
+          if [ "$SOAK_SECONDS" -gt 60 ]; then api_seconds=300; fi
+          python3 benchmarks/Soak/api_soak.py "$DOTNET_ROOT/dotnet" \
+            "$GITHUB_WORKSPACE/src/EInvoice.Api/bin/Release/net10.0/EInvoice.Api.dll" \
+            "$GITHUB_WORKSPACE/var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31" \
+            2026-08-31 tests/Conformance/generated/xrechnung-ubl-invoice/positive-complete.xml \
+            "$api_seconds" var/ci/soak/api.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ always() }}
+        with:
+          name: stability-soak
+          path: |
+            var/ci/soak/*.json
+            var/ci/soak/*.log
+          if-no-files-found: warn
+          retention-days: 14
+      - uses: ./.github/actions/save-public-dependencies
+        if: ${{ always() && steps.public_dependencies.outcome == 'success' }}
+        with:
+          nuget-key: ${{ steps.public_dependencies.outputs.nuget-key }}
+          nuget-hit: ${{ steps.public_dependencies.outputs.nuget-hit }}
+          rules-key: ${{ steps.public_dependencies.outputs.rules-key }}
+          rules-hit: ${{ steps.public_dependencies.outputs.rules-hit }}

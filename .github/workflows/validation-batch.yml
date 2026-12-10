@@ -24,6 +24,8 @@ jobs:
     uses: ./.github/workflows/package.yml
     with:
       version: ${{ inputs.package_version != '' && inputs.package_version || format('0.0.0-ci.{0}', github.run_number) }}
+  soak:
+    uses: ./.github/workflows/soak.yml
   rule_hashes:
     uses: ./.github/workflows/verify-rule-package-hashes.yml
   official_assets:
@@ -100,11 +102,12 @@ jobs:
           if-no-files-found: error
   summary:
     if: ${{ always() }}
-    needs: [build, packages, rule_hashes, official_assets, peppol_response_reporting, alternative_references, performance, zugferd, native_discovery, hybrid_pdf, conformance_inventory]
+    needs: [build, packages, soak, rule_hashes, official_assets, peppol_response_reporting, alternative_references, performance, zugferd, native_discovery, hybrid_pdf, conformance_inventory]
     runs-on: ubuntu-latest
     env:
       BUILD: ${{ needs.build.result }}
       PACKAGES: ${{ needs.packages.result }}
+      SOAK: ${{ needs.soak.result }}
       HASHES: ${{ needs.rule_hashes.result }}
       OFFICIAL: ${{ needs.official_assets.result }}
       PEPPOL_RESPONSE_REPORTING: ${{ needs.peppol_response_reporting.result }}
@@ -123,6 +126,7 @@ jobs:
             echo '| --- | --- |'
             echo "| Build and smoke | $BUILD |"
             echo "| Package build | $PACKAGES |"
+            echo "| Stability soak | $SOAK |"
             echo "| Rule package hashes | $HASHES |"
             echo "| Official assets and reference comparison | $OFFICIAL |"
             echo "| Peppol response and reporting assets | $PEPPOL_RESPONSE_REPORTING |"
@@ -137,7 +141,7 @@ jobs:
               echo "| Hybrid PDF integration | $HYBRID_PDF |"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$BUILD" != success ] || [ "$PACKAGES" != success ] || [ "$HASHES" != success ] || [ "$OFFICIAL" != success ] || [ "$PEPPOL_RESPONSE_REPORTING" != success ] || [ "$ALTERNATIVES" != success ] || [ "$PERFORMANCE" != success ]; then
+          if [ "$BUILD" != success ] || [ "$PACKAGES" != success ] || [ "$SOAK" != success ] || [ "$HASHES" != success ] || [ "$OFFICIAL" != success ] || [ "$PEPPOL_RESPONSE_REPORTING" != success ] || [ "$ALTERNATIVES" != success ] || [ "$PERFORMANCE" != success ]; then
             exit 1
           fi
           if [ "$ZUGFERD" != success ]; then
