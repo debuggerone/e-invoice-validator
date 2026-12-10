@@ -39,10 +39,22 @@ jobs:
         if: ${{ always() }}
       - run: dotnet run --project tests/Smoke --no-build
         if: ${{ always() }}
+      - name: Bubblewrap isolation smoke
+        if: ${{ always() && runner.os == 'Linux' }}
+        shell: bash
+        run: |
+          if command -v bwrap >/dev/null && bwrap --unshare-all --ro-bind /usr /usr --ro-bind-try /lib /lib --ro-bind-try /lib64 /lib64 --ro-bind-try /bin /bin -- /bin/true; then
+            EINVOICE_TEST_BWRAP="$(command -v bwrap)" dotnet run --project tests/Smoke --no-build -- --sandbox-only
+          else
+            echo '::notice::SKIP bubblewrap isolation smoke: bubblewrap or unprivileged namespaces unavailable'
+          fi
       - run: dotnet test tests/Peppol.Client.Tests/Peppol.Client.Tests.csproj --no-restore
         if: ${{ always() }}
       - run: bash tests/Smoke/cli-syntax.sh
         if: ${{ always() && runner.os == 'Linux' }}
+      - name: Verify rule package signing round trip
+        if: ${{ runner.os == 'Linux' }}
+        run: bash tests/Smoke/rule-signatures.sh
       - name: Check CLI syntax on Windows
         if: ${{ always() && runner.os == 'Windows' }}
         shell: pwsh

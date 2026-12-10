@@ -7,7 +7,11 @@ public sealed record RuleAssetManifest(string Version, string Source, string Lic
 {
  /// <summary>Verify an extracted local bundle against a trusted manifest before registration.
  /// The bundle directory must be controlled by the application, not writable by invoice senders.</summary>
- public void Verify(string directory)
+ public void Verify(string directory) => _ = ReadAssets(directory,false);
+
+ internal IReadOnlyDictionary<string,byte[]> Capture(string directory) => ReadAssets(directory,true);
+
+ private IReadOnlyDictionary<string,byte[]> ReadAssets(string directory,bool capture)
  {
   if(string.IsNullOrWhiteSpace(Version)||string.IsNullOrWhiteSpace(Source)||string.IsNullOrWhiteSpace(License)||Assets is null||Assets.Count==0)
    throw new InvalidDataException("Incomplete rule asset manifest");
@@ -16,7 +20,10 @@ public sealed record RuleAssetManifest(string Version, string Source, string Lic
   var root=System.IO.Path.GetFullPath(directory);
   if(!Directory.Exists(root)) throw new DirectoryNotFoundException("Rule bundle directory missing");
   if((File.GetAttributes(root)&FileAttributes.ReparsePoint)!=0) throw new InvalidDataException("Linked rule bundle directory");
+  if(capture && Assets.Count>4096) throw new InvalidDataException("Rule package exceeds asset count limit");
+  long totalBytes=0;
   var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+  var snapshot=new Dictionary<string,byte[]>(StringComparer.Ordinal);
   foreach(var asset in Assets)
   {
    if(asset is null||string.IsNullOrWhiteSpace(asset.Path)||asset.Path.Contains('\\')||asset.Path.Contains(':')||
@@ -31,8 +38,22 @@ public sealed record RuleAssetManifest(string Version, string Source, string Lic
     if((File.GetAttributes(current)&FileAttributes.ReparsePoint)!=0) throw new InvalidDataException("Linked rule asset");
    }
    using var stream=File.OpenRead(current);
-   if(!CryptographicOperations.FixedTimeEquals(SHA256.HashData(stream),Convert.FromHexString(asset.Sha256)))
+   if(capture)
+   {
+    var length=stream.Length;
+    if(length>64_000_000) throw new InvalidDataException("Rule asset exceeds byte limit");
+    totalBytes+=length;
+    if(totalBytes>512_000_000) throw new InvalidDataException("Rule package exceeds total byte limit");
+    var bytes=new byte[checked((int)length)];
+    stream.ReadExactly(bytes);
+    if(stream.ReadByte()!=-1) throw new InvalidDataException("Rule asset changed while reading");
+    if(!CryptographicOperations.FixedTimeEquals(SHA256.HashData(bytes),Convert.FromHexString(asset.Sha256)))
+     throw new InvalidDataException("Rule asset checksum mismatch");
+    snapshot.Add(asset.Path,bytes);
+   }
+   else if(!CryptographicOperations.FixedTimeEquals(SHA256.HashData(stream),Convert.FromHexString(asset.Sha256)))
     throw new InvalidDataException("Rule asset checksum mismatch");
   }
+  return snapshot;
  }
 }

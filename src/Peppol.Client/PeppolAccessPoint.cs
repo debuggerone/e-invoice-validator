@@ -14,9 +14,14 @@ public sealed class PeppolAccessPoint
     private readonly int _batchSize;
     private readonly TimeSpan _interval;
     private readonly Func<IReadOnlyList<OutboxAttempt>, CancellationToken, Task> _observe;
+    private readonly TimeSpan _shutdownTimeout;
 
     public PeppolAccessPoint(AccessPointServer server, OutboxWorker outbox, int batchSize, TimeSpan interval,
         Func<IReadOnlyList<OutboxAttempt>, CancellationToken, Task> observe)
+        : this(server, outbox, batchSize, interval, observe, null) { }
+
+    public PeppolAccessPoint(AccessPointServer server, OutboxWorker outbox, int batchSize, TimeSpan interval,
+        Func<IReadOnlyList<OutboxAttempt>, CancellationToken, Task> observe, TimeSpan? shutdownTimeout)
     {
         _server = server ?? throw new ArgumentNullException(nameof(server));
         _outbox = outbox ?? throw new ArgumentNullException(nameof(outbox));
@@ -25,6 +30,8 @@ public sealed class PeppolAccessPoint
         if (interval <= TimeSpan.Zero || interval > TimeSpan.FromDays(1)) throw new ArgumentOutOfRangeException(nameof(interval));
         _batchSize = batchSize;
         _interval = interval;
+        _shutdownTimeout = shutdownTimeout ?? TimeSpan.FromSeconds(30);
+        if (_shutdownTimeout <= TimeSpan.Zero || _shutdownTimeout > TimeSpan.FromMinutes(10)) throw new ArgumentOutOfRangeException(nameof(shutdownTimeout));
     }
 
     public async Task RunAsync(HttpListener listener, CancellationToken cancellationToken)
@@ -45,7 +52,7 @@ public sealed class PeppolAccessPoint
             lifetime.Cancel();
             // Preserve a component failure when stopping its companion, while
             // treating normal linked cancellation as shutdown.
-            try { await Task.WhenAll(inbound, outbound).ConfigureAwait(false); }
+            try { await ShutdownWait.WaitAsync(Task.WhenAll(inbound, outbound), _shutdownTimeout).ConfigureAwait(false); }
             catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         }
     }

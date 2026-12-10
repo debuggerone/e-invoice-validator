@@ -5,7 +5,7 @@ using Saxon.Api;
 namespace EInvoice.Validation;
 
 /// <summary>Executes precompiled Schematron XSLT from trusted local rule assets only.</summary>
-public sealed class SaxonSchematron : IVerifiedSchematron
+public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron
 {
     private sealed class BoundedOutput : MemoryStream
     {
@@ -27,6 +27,7 @@ public sealed class SaxonSchematron : IVerifiedSchematron
     private static long cacheGeneration;
 
     private readonly Dictionary<string, (long Generation, Prepared Prepared)>? batchSnapshots;
+    private readonly Dictionary<string, Prepared> immutableSnapshots = new(StringComparer.Ordinal);
     private readonly object batchGate = new();
     private readonly int maxSvrlBytes = 40_000_000;
     public SaxonSchematron() { }
@@ -48,9 +49,56 @@ public sealed class SaxonSchematron : IVerifiedSchematron
     public void Prewarm(string stylesheet, IReadOnlyDictionary<string,string> verifiedAssets) =>
         _ = Prepare(stylesheet, verifiedAssets);
 
+    // The caller must already have authenticated these bytes against its manifest.
+    // Copy them so subsequent mutation cannot change the compiled package.
+    internal void PrewarmSnapshot(string stylesheet, IReadOnlyDictionary<string,byte[]> verifiedAssets) =>
+        _ = PrepareSnapshot(stylesheet, verifiedAssets);
+
+    private Prepared PrepareSnapshot(string stylesheet, IReadOnlyDictionary<string,byte[]> verifiedAssets)
+    {
+        var sheet = new Uri(Path.GetFullPath(stylesheet));
+        if (verifiedAssets.Count is 0 or > 1024 || !verifiedAssets.ContainsKey(sheet.AbsoluteUri))
+            throw new InvalidDataException("Verified stylesheet requires a bounded asset manifest including the principal stylesheet.");
+        var bytes = new Dictionary<string,byte[]>(StringComparer.Ordinal);
+        var hashes = new Dictionary<string,string>(StringComparer.Ordinal);
+        long total = 0;
+        foreach (var asset in verifiedAssets)
+        {
+            var uri = new Uri(asset.Key, UriKind.Absolute);
+            if (!uri.IsFile || uri.Query.Length != 0 || uri.Fragment.Length != 0 || uri.AbsoluteUri != asset.Key)
+                throw new InvalidDataException("Canonical local stylesheet assets required.");
+            if (asset.Value.Length > 64_000_000 || (total += asset.Value.Length) > 96_000_000)
+                throw new InvalidDataException("Stylesheet assets exceed byte limit.");
+            var copy = (byte[])asset.Value.Clone();
+            bytes.Add(asset.Key, copy);
+            hashes.Add(asset.Key, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(copy)).ToLowerInvariant());
+        }
+        long generation;
+        lock (CacheGate) generation = cacheGeneration;
+        var identity = generation.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + Identity(sheet, hashes);
+        lock (batchGate) if (immutableSnapshots.TryGetValue(identity, out var saved)) return saved;
+        var engine = ConfigureProcessor(uri => bytes.TryGetValue(uri.AbsoluteUri, out var file) ? file : throw new InvalidDataException("Resource is not a declared stylesheet dependency"));
+        using var stream = new MemoryStream(bytes[sheet.AbsoluteUri], false);
+        using var reader = XmlReader.Create(stream, ReaderSettings(), sheet.AbsoluteUri);
+        var prepared = new Prepared(engine, engine.NewXsltCompiler().Compile(reader));
+        lock (batchGate)
+        {
+            if (immutableSnapshots.Count >= CacheCapacity && !immutableSnapshots.ContainsKey(identity)) immutableSnapshots.Clear();
+            immutableSnapshots[identity] = prepared;
+        }
+        return prepared;
+    }
+
+    private static string Identity(Uri sheet, IReadOnlyDictionary<string,string> assets) =>
+        System.Text.Json.JsonSerializer.Serialize(new { Sheet = sheet.AbsoluteUri, Assets = assets.OrderBy(p => p.Key, StringComparer.Ordinal), Engine = typeof(Processor).Assembly.FullName, Policy = "verified-local-no-dtd-v1" });
+
     private static Processor ConfigureProcessor(Func<Uri, byte[]> resolve)
     {
         var processor = new Processor();
+        // Saxon's default collection finder can enumerate directories independently
+        // of the resource resolver. No rule package declares collections today.
+        processor.CollectionFinder = _ => throw new InvalidDataException("Stylesheet collections are prohibited");
+        processor.SetProperty(Feature.DISABLE_XSL_EVALUATE, true);
         processor.SetResourceResolver(request => {
             var uri = request.Uri;
             if (uri is null || !uri.IsAbsoluteUri || !uri.IsFile || uri.Query.Length != 0 || uri.Fragment.Length != 0)
@@ -62,7 +110,8 @@ public sealed class SaxonSchematron : IVerifiedSchematron
             var reader=XmlReader.Create(new MemoryStream(bytes,false),ReaderSettings(),uri.AbsoluteUri);
             return new XmlReaderResource(processor.NewDocumentBuilder(),reader);
         }, false);
-        processor.SetProperty("http://saxon.sf.net/feature/allowedProtocols", "file");
+        // SaxonCS documents ALLOWED_PROTOCOLS as not applicable. The resolver
+        // must never return null, which would invoke direct URI resolution.
         return processor;
     }
 
@@ -102,7 +151,7 @@ public sealed class SaxonSchematron : IVerifiedSchematron
         var assets = verifiedAssets.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
         if (assets.Count is 0 or > 1024 || !assets.ContainsKey(sheet.AbsoluteUri))
             throw new InvalidDataException("Verified stylesheet requires a bounded asset manifest including the principal stylesheet.");
-        var identity = System.Text.Json.JsonSerializer.Serialize(new { Sheet = sheet.AbsoluteUri, Assets = assets.OrderBy(p => p.Key, StringComparer.Ordinal), Engine = typeof(Processor).Assembly.FullName, Policy = "verified-local-no-dtd-v1" });
+        var identity = Identity(sheet, assets);
         if (batchSnapshots is not null)
         {
             lock (batchGate)
@@ -178,11 +227,17 @@ public sealed class SaxonSchematron : IVerifiedSchematron
     internal XDocument EvaluateForValidation(byte[] xml, string stylesheet, IReadOnlyDictionary<string,string>? assets,
         int findingLimit) => EvaluateCore(xml, stylesheet, assets, findingLimit);
 
+    public XDocument EvaluateSnapshot(byte[] xml, string stylesheet, IReadOnlyDictionary<string,byte[]> assets) =>
+        EvaluateCore(xml, stylesheet, null, null, PrepareSnapshot(stylesheet, assets));
+
+    internal XDocument EvaluateForValidationSnapshot(byte[] xml, string stylesheet, IReadOnlyDictionary<string,byte[]> assets,
+        int findingLimit) => EvaluateCore(xml, stylesheet, null, findingLimit, PrepareSnapshot(stylesheet, assets));
+
     private XDocument EvaluateCore(byte[] xml, string trustedStylesheet,
-        IReadOnlyDictionary<string,string>? verifiedAssets, int? findingLimit = null)
+        IReadOnlyDictionary<string,string>? verifiedAssets, int? findingLimit = null, Prepared? snapshot = null)
     {
         ArgumentNullException.ThrowIfNull(xml);
-        var prepared = Prepare(trustedStylesheet, verifiedAssets);
+        var prepared = snapshot ?? Prepare(trustedStylesheet, verifiedAssets);
         var processor = prepared.Processor;
         using var source = new MemoryStream(xml, writable: false);
         using var inputReader = XmlReader.Create(source, ReaderSettings());

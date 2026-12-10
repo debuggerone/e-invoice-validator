@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Security.Cryptography;
 using System.Text.Json.Serialization;
 
 namespace EInvoice.Validation;
@@ -17,12 +18,32 @@ public static class PortableRulePackage
  private sealed record Step(string Id,string Type,string Artifact,string[]? Dependencies,string? ResultFormat,string? OnFailure,string? XsltVersion,string[]? PreloadedSchemas,string[]? TrustedInternalDtdSchemas);
  private sealed record Profile(string Syntax,string[] DocumentIdentifiers,Step[] Steps,string[]? ProcessIdentifiers,Dictionary<string,string>? SeverityOverrides);
  private sealed record Manifest(int SchemaVersion,string Standard,string Version,Dictionary<string,Asset> Artifacts,Dictionary<string,Profile> Profiles);
- public static ProfileRuleRegistry Load(string packageRoot)
+ public static ProfileRuleRegistry Load(string packageRoot) => LoadCore(packageRoot,null,null);
+
+ /// <summary>Authenticate the exact manifest bytes using an externally trusted RSA public key and detached RSA-PSS/SHA-256 signature.</summary>
+ public static ProfileRuleRegistry LoadSigned(string packageRoot, RSA trustedPublicKey, byte[] signature)
+ {
+  ArgumentNullException.ThrowIfNull(trustedPublicKey);
+  ArgumentNullException.ThrowIfNull(signature);
+  if(trustedPublicKey.KeySize < 2048) throw new ArgumentException("RSA trust key must be at least 2048 bits",nameof(trustedPublicKey));
+  return LoadCore(packageRoot,trustedPublicKey,signature);
+ }
+ private static ProfileRuleRegistry LoadCore(string packageRoot, RSA? trustedPublicKey, byte[]? signature)
  {
   var root=Path.GetFullPath(packageRoot);
   var options=new JsonSerializerOptions { PropertyNamingPolicy=JsonNamingPolicy.CamelCase, UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow };
   // licenseEvidence is optional upstream metadata and is accepted by the DTO below.
-  var manifest=JsonSerializer.Deserialize<Manifest>(File.ReadAllText(Path.Combine(root,"manifest.json")),options)
+  byte[] manifestBytes;
+  using(var stream=File.OpenRead(Path.Combine(root,"manifest.json")))
+  {
+   if(stream.Length>16_000_000) throw new InvalidDataException("Manifest exceeds byte limit");
+   manifestBytes=new byte[checked((int)stream.Length)];
+   stream.ReadExactly(manifestBytes);
+   if(stream.ReadByte()!=-1) throw new InvalidDataException("Manifest changed while reading");
+  }
+  if(trustedPublicKey is not null && !trustedPublicKey.VerifyData(manifestBytes,signature!,HashAlgorithmName.SHA256,RSASignaturePadding.Pss))
+   throw new InvalidDataException("Manifest signature verification failed");
+  var manifest=JsonSerializer.Deserialize<Manifest>(manifestBytes,options)
    ?? throw new InvalidDataException("Missing manifest");
   if(manifest.SchemaVersion!=1 || string.IsNullOrWhiteSpace(manifest.Standard) || string.IsNullOrWhiteSpace(manifest.Version) ||
      manifest.Artifacts is null || manifest.Artifacts.Count==0 || manifest.Profiles is null || manifest.Profiles.Count==0)
@@ -36,7 +57,7 @@ public static class PortableRulePackage
    assets.Add(new(asset.Path,asset.Sha256));
   }
   var verified=new RuleAssetManifest(manifest.Version,manifest.Artifacts.Values.First().Source,"See per-asset terms",assets);
-  verified.Verify(root);
+  var snapshot=verified.Capture(root);
   string Resolve(string key) => manifest.Artifacts.TryGetValue(key,out var asset)?asset.Path:throw new InvalidDataException("Unknown artifact reference");
   var bundles=new List<ProfileRuleBundle>();
   foreach(var profile in manifest.Profiles.Values)
@@ -80,16 +101,19 @@ public static class PortableRulePackage
    var internalDtd=ResolveSchemaOptions(steps[0].TrustedInternalDtdSchemas);
    if(internalDtd.Any(p=>!preloaded.Contains(p,StringComparer.Ordinal)))
     throw new InvalidDataException("Internal DTD schemas must be explicitly preloaded");
-   var schemas=VerifiedSchemaCache.Get(root,verified,Resolve(steps[0].Artifact),preloaded,internalDtd,(steps[0].Dependencies ?? []).Select(Resolve).ToArray());
+   var schemas=VerifiedSchemaCache.Get(root,verified,Resolve(steps[0].Artifact),preloaded,internalDtd,(steps[0].Dependencies ?? []).Select(Resolve).ToArray(),snapshot);
    var sheets=steps.Skip(1).Select(s=>Path.Combine(root,Resolve(s.Artifact))).ToArray();
    var stylesheetAssets=steps.Skip(1).Select(step => (IReadOnlyDictionary<string,string>)
     new[] { step.Artifact }.Concat(step.Dependencies ?? []).Distinct(StringComparer.Ordinal)
      .ToDictionary(key=>new Uri(Path.Combine(root,Resolve(key))).AbsoluteUri,key=>manifest.Artifacts[key].Sha256,StringComparer.Ordinal)).ToArray();
+   var stylesheetSnapshots=steps.Skip(1).Select(step => (IReadOnlyDictionary<string,byte[]>)
+    new[] { step.Artifact }.Concat(step.Dependencies ?? []).Distinct(StringComparer.Ordinal)
+     .ToDictionary(key=>new Uri(Path.Combine(root,Resolve(key))).AbsoluteUri,key=>snapshot[Resolve(key)],StringComparer.Ordinal)).ToArray();
    foreach(var identity in profile.DocumentIdentifiers)
    {
     if(string.IsNullOrWhiteSpace(identity)) throw new InvalidDataException("Missing document identifier");
     foreach(var process in processes?.Cast<string?>() ?? new string?[]{null})
-     bundles.Add(new(new(syntax,identity,process),manifest.Version,schemas,sheets,IgnoreProcessId: (manifest.Standard is "zugferd" or "xrechnung" or "en16931") && processes is null, SeverityOverrides: profile.SeverityOverrides, StylesheetAssets:stylesheetAssets));
+     bundles.Add(new(new(syntax,identity,process),manifest.Version,schemas,sheets,IgnoreProcessId: (manifest.Standard is "zugferd" or "xrechnung" or "en16931") && processes is null, SeverityOverrides: profile.SeverityOverrides, StylesheetAssets:stylesheetAssets) { StylesheetSnapshots=stylesheetSnapshots });
    }
   }
   return new ProfileRuleRegistry(bundles);

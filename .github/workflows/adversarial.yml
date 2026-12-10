@@ -1,0 +1,36 @@
+name: Bounded adversarial regression
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 2'
+permissions:
+  contents: read
+env:
+  NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
+  DOTNET_CLI_HOME: ${{ github.workspace }}/var/ci/dotnet-home
+  DOTNET_INSTALL_DIR: ${{ github.workspace }}/var/ci/dotnet
+  RUNNER_TOOL_CACHE: ${{ github.workspace }}/var/ci/tool-cache
+  TMPDIR: ${{ github.workspace }}/var/ci/tmp
+  XDG_CACHE_HOME: ${{ github.workspace }}/var/ci/cache
+jobs:
+  adversarial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: ./.github/actions/restore-public-dependencies
+      - run: mkdir -p var/ci/{tmp,cache,dotnet-home,tool-cache}
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          global-json-file: global.json
+      - run: dotnet restore tests/Smoke/Smoke.csproj --locked-mode
+      - run: dotnet restore tests/Peppol.Client.Tests/Peppol.Client.Tests.csproj --locked-mode
+      - run: dotnet build tests/Smoke/Smoke.csproj --no-restore
+      - run: dotnet build tests/Peppol.Client.Tests/Peppol.Client.Tests.csproj --no-restore
+      - name: Replay deterministic cases
+        timeout-minutes: 5
+        env:
+          DOTNET_GCHeapHardLimit: '20000000'
+        run: |
+          timeout --kill-after=10s 120s dotnet run --project tests/Smoke --no-build -- --adversarial
+          timeout --kill-after=10s 120s dotnet test tests/Peppol.Client.Tests/Peppol.Client.Tests.csproj --no-build --no-restore --filter FullyQualifiedName~AdversarialMimeTests

@@ -4,7 +4,10 @@ namespace EInvoice.Validation;
 
 /// <summary>A trusted, explicitly versioned rule bundle. Versions are selected by the caller, never by invoice data. Process-independent matching is an explicit opt-in.</summary>
 [method: System.Text.Json.Serialization.JsonConstructor]
-public sealed partial record ProfileRuleBundle(ProfileIdentity Identity, string Version, XmlSchemaSet Schemas, IReadOnlyList<string> Stylesheets, bool IgnoreProcessId = false, IReadOnlyDictionary<string,string>? SeverityOverrides = null, IReadOnlyList<IReadOnlyDictionary<string,string>>? StylesheetAssets = null);
+public sealed partial record ProfileRuleBundle(ProfileIdentity Identity, string Version, XmlSchemaSet Schemas, IReadOnlyList<string> Stylesheets, bool IgnoreProcessId = false, IReadOnlyDictionary<string,string>? SeverityOverrides = null, IReadOnlyList<IReadOnlyDictionary<string,string>>? StylesheetAssets = null)
+{
+ internal IReadOnlyList<IReadOnlyDictionary<string,byte[]>>? StylesheetSnapshots { get; init; }
+}
 
 public sealed class ProfileRuleRegistry
 {
@@ -17,7 +20,9 @@ public sealed class ProfileRuleRegistry
   foreach(var bundle in bundles.Values)
   {
    if(bundle.StylesheetAssets is null) throw new InvalidOperationException("Prewarming requires verified stylesheet assets");
-   for(var i=0;i<bundle.Stylesheets.Count;i++) engine.Prewarm(bundle.Stylesheets[i],bundle.StylesheetAssets[i]);
+   for(var i=0;i<bundle.Stylesheets.Count;i++)
+    if(bundle.StylesheetSnapshots is not null) engine.PrewarmSnapshot(bundle.Stylesheets[i],bundle.StylesheetSnapshots[i]);
+    else engine.Prewarm(bundle.Stylesheets[i],bundle.StylesheetAssets[i]);
   }
  }
 
@@ -56,6 +61,6 @@ public sealed class ProfileRuleRegistry
   if(!bundles.TryGetValue((detected.Identity,version),out var bundle) &&
      !(detected.Identity.ProcessId is not null && bundles.TryGetValue((detected.Identity with { ProcessId=null },version),out bundle) && bundle.IgnoreProcessId))
    return new([new("profile","error","No registered rule bundle for exact syntax, profile, process and version")],false);
-  return validator.Validate(xml,bundle!.Schemas,bundle.Stylesheets,bundle.SeverityOverrides,bundle.StylesheetAssets);
+  return validator.ValidateSnapshot(xml,bundle!.Schemas,bundle.Stylesheets,bundle.SeverityOverrides,bundle.StylesheetAssets,bundle.StylesheetSnapshots);
  }
 }

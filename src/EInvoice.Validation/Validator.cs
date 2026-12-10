@@ -14,6 +14,8 @@ public record Result(IReadOnlyList<Issue> Issues, bool Complete) {
 }
 public interface ISchematron { XDocument Evaluate(byte[] xml, string trustedStylesheet); }
 public interface IVerifiedSchematron : ISchematron { XDocument Evaluate(byte[] xml, string trustedStylesheet, IReadOnlyDictionary<string,string> verifiedAssets); }
+/// <summary>Executes exclusively from supplied verified bytes, including all transitive resources. Implementations must not reopen paths or access undeclared resources.</summary>
+public interface ISnapshotSchematron : ISchematron { XDocument EvaluateSnapshot(byte[] xml, string stylesheet, IReadOnlyDictionary<string,byte[]> assets); }
 /// <summary>Limits diagnostics retained in a validation result; exceeding a limit makes the result incomplete.</summary>
 public sealed record DiagnosticLimits(int MaxCount = 1000, int MaxFieldCharacters = 16384, int MaxTotalCharacters = 1000000);
 public sealed class Validator {
@@ -49,11 +51,14 @@ public sealed class Validator {
  public Result Validate(byte[] xml, XmlSchemaSet schemas, IReadOnlyList<string> stylesheets, IReadOnlyDictionary<string,string>? severityOverrides) =>
   Validate(xml,schemas,stylesheets,severityOverrides,null);
  public Result Validate(byte[] xml, XmlSchemaSet schemas, IReadOnlyList<string> stylesheets, IReadOnlyDictionary<string,string>? severityOverrides, IReadOnlyList<IReadOnlyDictionary<string,string>>? stylesheetAssets = null) {
+  return ValidateSnapshot(xml,schemas,stylesheets,severityOverrides,stylesheetAssets,null);
+ }
+ internal Result ValidateSnapshot(byte[] xml, XmlSchemaSet schemas, IReadOnlyList<string> stylesheets, IReadOnlyDictionary<string,string>? severityOverrides, IReadOnlyList<IReadOnlyDictionary<string,string>>? stylesheetAssets, IReadOnlyList<IReadOnlyDictionary<string,byte[]>>? snapshots) {
   var start=System.Diagnostics.Stopwatch.GetTimestamp();
   using var activity=ValidationTelemetry.Source.StartActivity("invoice.validate");
   var outcome="error";
   try {
-   var result=ValidateCore(xml,schemas,stylesheets,severityOverrides,stylesheetAssets);
+   var result=ValidateCore(xml,schemas,stylesheets,severityOverrides,stylesheetAssets,snapshots);
    outcome=!result.Complete?"incomplete":result.IsValid?"valid":"invalid";
    return result;
   } finally {
@@ -61,7 +66,7 @@ public sealed class Validator {
    ValidationTelemetry.Record(outcome,System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds);
   }
  }
- private Result ValidateCore(byte[] xml, XmlSchemaSet schemas, IReadOnlyList<string> stylesheets, IReadOnlyDictionary<string,string>? severityOverrides, IReadOnlyList<IReadOnlyDictionary<string,string>>? stylesheetAssets) {
+ private Result ValidateCore(byte[] xml, XmlSchemaSet schemas, IReadOnlyList<string> stylesheets, IReadOnlyDictionary<string,string>? severityOverrides, IReadOnlyList<IReadOnlyDictionary<string,string>>? stylesheetAssets, IReadOnlyList<IReadOnlyDictionary<string,byte[]>>? snapshots) {
   if(severityOverrides is not null && severityOverrides.Any(p=>string.IsNullOrWhiteSpace(p.Key) || p.Value is not ("error" or "fatal" or "warning" or "information")))
    throw new ArgumentException("Invalid trusted severity override",nameof(severityOverrides));
   ArgumentNullException.ThrowIfNull(xml);
@@ -128,7 +133,13 @@ public sealed class Validator {
   for(int index=0; index<stylesheets.Count; index++) {
    XDocument report;
    try {
-    if(schematron is SaxonSchematron saxon) {
+    if(snapshots is not null) {
+     if(schematron is SaxonSchematron snapshotEngine)
+      report=snapshotEngine.EvaluateForValidationSnapshot(xml,stylesheets[index],snapshots[index],diagnosticLimits.MaxCount-issues.Count+1);
+     else if(schematron is ISnapshotSchematron snapshotProvider)
+      report=snapshotProvider.EvaluateSnapshot(xml,stylesheets[index],snapshots[index].ToDictionary(p=>p.Key,p=>(byte[])p.Value.Clone(),StringComparer.Ordinal));
+     else throw new InvalidOperationException("Snapshot stylesheet execution required");
+    } else if(schematron is SaxonSchematron saxon) {
      report=saxon.EvaluateForValidation(xml,stylesheets[index],stylesheetAssets?[index],diagnosticLimits.MaxCount-issues.Count+1);
     } else if(stylesheetAssets is not null) {
      if(schematron is not IVerifiedSchematron verified) throw new InvalidOperationException("Verified stylesheet execution required");

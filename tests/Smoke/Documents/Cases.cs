@@ -12,7 +12,7 @@ internal static class Cases
     private const string Udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
 
     private static byte[] Bytes(string value) => System.Text.Encoding.UTF8.GetBytes(value);
-    private const string UblInvoice = """
+    internal const string UblInvoice = """
         <Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
                  xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
                  xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2">

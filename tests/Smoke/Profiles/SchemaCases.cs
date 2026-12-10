@@ -31,6 +31,9 @@ internal static class SchemaCases {
   var pinned=Manifest("main.xsd","child.xsd");
   File.AppendAllText(Path.Combine(root,"child.xsd")," ");
   check(Reject(pinned,"main.xsd"),"Verified schema rejects changed dependency");
+  check(schema.IsCompiled && schema.GlobalTypes.Contains(new XmlQualifiedName("Amount")),"Compiled schema retains verified dependency after replacement");
+  File.WriteAllText(Path.Combine(root,"child.xsd"),child);
+  check(VerifiedSchemaLoader.Load(root,pinned,"main.xsd").IsCompiled,"Verified schema accepts restored pinned dependency");
   const string signature="""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:test:signature"><xs:element name="Signature" type="xs:string"/></xs:schema>""";
   const string importing="""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:sig="urn:test:signature"><xs:import namespace="urn:test:signature"/><xs:element name="invoice"><xs:complexType><xs:sequence><xs:element ref="sig:Signature"/></xs:sequence></xs:complexType></xs:element></xs:schema>""";
   File.WriteAllText(Path.Combine(root,"signature.xsd"),signature);
@@ -62,6 +65,6 @@ internal static class SchemaCases {
   try { VerifiedSchemaLoader.Load(root,Manifest("signature.xsd","importing.xsd","external.txt"),"importing.xsd",["signature.xsd"],["signature.xsd"]); }
   catch(Exception e) when(e is XmlException or XmlSchemaException) { externalRejected=true; }
   check(externalRejected,"Verified schema external entity not expanded");
-  return 15;
+  return 17;
  }
 }

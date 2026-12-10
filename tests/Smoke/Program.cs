@@ -24,6 +24,9 @@ AppDomain.CurrentDomain.UnhandledException += (_, e) => {
  Console.Error.Flush();
 };
 if(args.Length==7 && args[0]=="--hybrid-integration-from-icc") { SmokeCases.Hybrid.Integration.Run(args[1],args[2],args[3],args[4],args[5],args[6],true); return; }
+if(args.Length==1 && args[0]=="--adversarial") { SmokeCases.Adversarial.Cases.Run(); return; }
+if(args.Length==2 && args[0]=="--webhook-crash-child") { await WebhookCases.CrashChildAsync(args[1]); return; }
+if(args.Length==2 && args[0]=="--webhook-restart-child") { await WebhookCases.RestartChildAsync(args[1]); return; }
 if(args.Length==7 && args[0]=="--hybrid-integration") { SmokeCases.Hybrid.Integration.Run(args[1],args[2],args[3],args[4],args[5],args[6]); return; }
 if(args.Length==4 && args[0]=="--shared-contract-fixtures") { SmokeCases.Official.SharedContractFixtures.Run(args[1],args[2],args[3]); return; }
 if(args.Length==2 && args[0]=="--official-assets") { SmokeCases.Official.Cases.Run(args[1]); return; }
@@ -47,6 +50,51 @@ if(args.Length==3 && args[0]=="--compare-xrechnung") {
 }
 SmokeCases.Amounts.ArithmeticProperties.Run();
 await SmokeCases.Batch.Cases.Run();
+if (OperatingSystem.IsLinux()) {
+ var worker=new IsolatedValidator(new ValidationWorkerOptions("/bin/sh", ["-c", "exec /bin/sleep 10"],
+  TimeSpan.FromMilliseconds(500), 128_000_000, 64_000_000, MaxConcurrency: 1, MaxQueued: 0));
+ var pending=worker.ValidateAsync([], ".", "v1");
+ var overflow=await worker.ValidateAsync([], ".", "v1");
+ Check(!overflow.Complete && overflow.Issues.Any(i=>i.Message.Contains("queue is full")),"Worker queue is bounded");
+ var timed=await pending;
+ Check(!timed.Complete && timed.Issues.Any(i=>i.Message.Contains("time limit")),"Worker deadline terminates a stuck process");
+ using var cancelled=new CancellationTokenSource();
+ cancelled.Cancel();
+ bool propagated=false;
+ try { await worker.ValidateAsync([], ".", "v1",cancelled.Token); } catch(OperationCanceledException) { propagated=true; }
+ Check(propagated,"Worker cancellation propagates");
+ var unavailableSandbox=new IsolatedValidator(new ValidationWorkerOptions("/bin/sh", ["-c", "exit 0"],
+  TimeSpan.FromSeconds(2),128_000_000,64_000_000,
+  LinuxBubblewrap:"/nonexistent/einvoice-bwrap",LinuxWorkerRoot:"/usr"));
+ var unavailableResult=await unavailableSandbox.ValidateAsync([], ".", "v1");
+ Check(!unavailableResult.Complete && !unavailableResult.IsValid,"Missing sandbox fails closed");
+ var fakeCgroup=Path.GetFullPath(Path.Combine("var","smoke-cgroup-"+Guid.NewGuid().ToString("N")));
+ Directory.CreateDirectory(fakeCgroup);
+ try {
+  var joined=new IsolatedValidator(new ValidationWorkerOptions("/bin/sh", ["-c",
+   "test \"$(/usr/bin/cat \"$1\"/einvoice-*/cgroup.procs)\" = \"$$\" || exit 1; /usr/bin/cat >/dev/null; printf '%s' '{\"Result\":{\"Issues\":[],\"Complete\":true},\"Error\":null}'", "worker",fakeCgroup],
+   TimeSpan.FromSeconds(5),128_000_000,64_000_000,LinuxCgroupRoot:fakeCgroup));
+  var joinedResult=await joined.ValidateAsync([], ".", "v1");
+  Check(joinedResult.Complete && joinedResult.IsValid,"Worker starts only after launcher joins configured cgroup");
+ } finally { Directory.Delete(fakeCgroup,true); }
+ var bwrap=Environment.GetEnvironmentVariable("EINVOICE_TEST_BWRAP");
+ if (!string.IsNullOrEmpty(bwrap)) {
+  using var readlink=System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("/usr/bin/readlink") {
+   ArgumentList={"/proc/self/ns/net"},RedirectStandardOutput=true,UseShellExecute=false
+  })!;
+  var hostNet=readlink.StandardOutput.ReadToEnd().Trim();
+  readlink.WaitForExit();
+  Environment.SetEnvironmentVariable("EINVOICE_WORKER_TEST_SECRET","secret");
+  try {
+   var sandbox=new IsolatedValidator(new ValidationWorkerOptions("/bin/sh", ["-c",
+    "test -z \"$EINVOICE_WORKER_TEST_SECRET\" && test ! -e /etc/passwd && test \"$(/usr/bin/readlink /proc/self/ns/net)\" != \"$1\" && /usr/bin/cat >/dev/null && printf '%s' '{\"Result\":{\"Issues\":[],\"Complete\":true},\"Error\":null}'", "sandbox",hostNet],
+    TimeSpan.FromSeconds(10),128_000_000,64_000_000,LinuxBubblewrap:bwrap,LinuxWorkerRoot:"/usr"));
+   var sandboxResult=await sandbox.ValidateAsync([], ".", "v1");
+   Check(sandboxResult.Complete && sandboxResult.IsValid,"Bubblewrap separates network namespace, environment and host files");
+  } finally { Environment.SetEnvironmentVariable("EINVOICE_WORKER_TEST_SECRET",null); }
+ } else Console.WriteLine("SKIP bubblewrap integration: EINVOICE_TEST_BWRAP is not set");
+}
+if(args.Length==1 && args[0]=="--sandbox-only") return;
 PersistenceCases.RunAsync().GetAwaiter().GetResult();
 WebhookCases.Run();
 var validator = new Validator(new SaxonSchematron());

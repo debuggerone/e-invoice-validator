@@ -120,6 +120,39 @@ internal static class Cases {
    File.WriteAllText(sheet,$"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output><svrl:failed-assert><svrl:text><xsl:value-of select="unparsed-text('{uri}')"/></svrl:text></svrl:failed-assert></svrl:schematron-output></xsl:template></xsl:stylesheet>""");
    var blocked=new Validator(new SaxonSchematron()).Validate(xml,schemas,[sheet]);
    check(!blocked.Complete && !blocked.IsValid && blocked.Issues.All(i=>!i.Message.Contains("private-marker")),"Stylesheet cannot read external file");
+   var collectionSheet=Path.GetFullPath(Path.Combine(temp,"collection.xsl"));
+   var directoryUri=System.Security.SecurityElement.Escape(new Uri(Path.GetFullPath(temp)+Path.DirectorySeparatorChar).AbsoluteUri);
+   File.WriteAllText(collectionSheet,$"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output><xsl:value-of select="count(uri-collection('{directoryUri}'))"/></svrl:schematron-output></xsl:template></xsl:stylesheet>""");
+   var collectionBlocked=new Validator(new SaxonSchematron()).Validate(xml,schemas,[collectionSheet]);
+   check(!collectionBlocked.Complete && !collectionBlocked.IsValid,"Stylesheet directory collections are rejected");
+   // Exercise runtime calls through a dynamically obtained function, so a
+   // lexical scan of literal function calls cannot substitute for the resolver.
+   var dynamicSheet=Path.GetFullPath(Path.Combine(temp,"dynamic-resource.xsl"));
+   var expression=$"function-lookup(QName('http://www.w3.org/2005/xpath-functions','unparsed-text'), 1)('{new Uri(secret).AbsoluteUri}')";
+   File.WriteAllText(dynamicSheet,$"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output><svrl:failed-assert><svrl:text><xsl:value-of select="{System.Security.SecurityElement.Escape(expression)}"/></svrl:text></svrl:failed-assert></svrl:schematron-output></xsl:template></xsl:stylesheet>""");
+   var dynamicResult=new Validator(new SaxonSchematron()).Validate(xml,schemas,[dynamicSheet]);
+   check(!dynamicResult.Complete && dynamicResult.Issues.All(i=>!i.Message.Contains("private-marker")),"Dynamic function lookup cannot read undeclared text");
+   var outputFile=Path.Combine(temp,"secondary-output.xml");
+   var outputSheet=Path.Combine(temp,"secondary.xsl");
+   var outputUri=System.Security.SecurityElement.Escape(new Uri(outputFile).AbsoluteUri);
+   File.WriteAllText(outputSheet,$"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template match="/"><xsl:result-document href="{outputUri}"><leak/></xsl:result-document><out/></xsl:template></xsl:stylesheet>""");
+   var outputResult=new Validator(new SaxonSchematron()).Validate(xml,schemas,[outputSheet]);
+   check(!outputResult.Complete && !File.Exists(outputFile),"Secondary result cannot write a file");
+   var nestedSheet=Path.Combine(temp,"nested-transform.xsl");
+   var inner=$"<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:template match=\"/\"><out><xsl:value-of select=\"unparsed-text(&quot;{new Uri(secret).AbsoluteUri}&quot;)\"/></out></xsl:template></xsl:stylesheet>";
+   // The inner stylesheet is a string in XPath, not a loaded asset.
+   var nestedExpression=$"transform(map{{'stylesheet-text': '{inner}', 'source-node': /}})?output";
+   File.WriteAllText(nestedSheet,$"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output><svrl:failed-assert><svrl:text><xsl:value-of select="{System.Security.SecurityElement.Escape(nestedExpression)}"/></svrl:text></svrl:failed-assert></svrl:schematron-output></xsl:template></xsl:stylesheet>""");
+   var nestedResult=new Validator(new SaxonSchematron()).Validate(xml,schemas,[nestedSheet]);
+   check(!nestedResult.Complete && nestedResult.Issues.All(i=>!i.Message.Contains("private-marker")),"Nested transform cannot read undeclared text");
+   var nestedOutputFile=Path.Combine(temp,"nested-output.xml");
+   var nestedOutputUri=new Uri(nestedOutputFile).AbsoluteUri;
+   var innerOutput=$"<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:template match=\"/\"><xsl:result-document href=\"{nestedOutputUri}\"><leak/></xsl:result-document><out/></xsl:template></xsl:stylesheet>";
+   var nestedOutputExpression=$"transform(map{{'stylesheet-text': '{innerOutput}', 'source-node': /, 'delivery-format': 'serialized'}})?output";
+   var nestedOutputSheet=Path.Combine(temp,"nested-output.xsl");
+   File.WriteAllText(nestedOutputSheet,$"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output><xsl:value-of select="{System.Security.SecurityElement.Escape(nestedOutputExpression)}"/></svrl:schematron-output></xsl:template></xsl:stylesheet>""");
+   try { new SaxonSchematron().Evaluate(xml,nestedOutputSheet); } catch(Exception e) when(e is not OutOfMemoryException) { }
+   check(!File.Exists(nestedOutputFile),"Nested transform cannot write a secondary output file");
    var codes=Path.GetFullPath(Path.Combine(temp,"codes.xml"));
    File.WriteAllText(codes,"<codes><code>ok</code></codes>");
    var allowed=Path.GetFullPath(Path.Combine(temp,"allowed.xsl"));
@@ -139,6 +172,12 @@ internal static class Cases {
    verifiedEngine.Prewarm(allowed,assets);
    var good=verifiedEngine.Evaluate(xml,allowed,assets);
    check(!good.Descendants(XName.Get("failed-assert","http://purl.oclc.org/dsdl/svrl")).Any(),"Verified stylesheet dependency resolves");
+   var querySheet=Path.GetFullPath(Path.Combine(temp,"query-resource.xsl"));
+   File.WriteAllText(querySheet,"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template match="/"><out><xsl:value-of select="doc('codes.xml?x=1')"/></out></xsl:template></xsl:stylesheet>""");
+   var queryAssets=new Dictionary<string,string> { [new Uri(querySheet).AbsoluteUri]=Hash(querySheet), [new Uri(codes).AbsoluteUri]=Hash(codes) };
+   bool queryRejected=false;
+   try { verifiedEngine.Evaluate(xml,querySheet,queryAssets); } catch(Exception e) when(e is not OutOfMemoryException) { queryRejected=true; }
+   check(queryRejected,"Declared resource does not authorize URI query variants");
    var parallelReports=new bool[32];
    Parallel.For(0,parallelReports.Length,i=> {
     var parallelReport=verifiedEngine.Evaluate(System.Text.Encoding.UTF8.GetBytes("<invoice>"+i+"</invoice>"),allowed,assets);
@@ -169,6 +208,6 @@ internal static class Cases {
    try { verifiedEngine.Evaluate(xml,includeMain,includedAssets); } catch(Exception e) when(e is not OutOfMemoryException) { rejected=true; }
    check(rejected,"Undeclared stylesheet include is rejected");
   } finally { Directory.Delete(temp,true); }
-  return 33;
+  return 39;
  }
 }

@@ -44,8 +44,13 @@ public sealed class As4DurableDeliveryState
     public Snapshot? Read(string messageId)
     {
         var path = PathFor(messageId);
-        if (!File.Exists(path)) return null;
-        var snapshot = JsonSerializer.Deserialize<Snapshot>(File.ReadAllText(path))
+        // A missing state directory is a storage failure, not proof that this
+        // message was never sent. Treating it as an orphan could duplicate it.
+        if (!Directory.Exists(_directory)) throw new IOException("AS4 delivery state directory is unavailable.");
+        string json;
+        try { json = File.ReadAllText(path); }
+        catch (FileNotFoundException) when (Directory.Exists(_directory)) { return null; }
+        var snapshot = JsonSerializer.Deserialize<Snapshot>(json)
             ?? throw new InvalidDataException("Invalid AS4 delivery record");
         if (snapshot.MessageId != messageId || !Enum.IsDefined(snapshot.State) ||
             snapshot.UpdatedAt == default)

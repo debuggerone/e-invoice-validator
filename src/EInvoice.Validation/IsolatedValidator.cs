@@ -7,7 +7,9 @@ namespace EInvoice.Validation;
 
 /// <summary>Trusted host configuration for a separate validation worker.</summary>
 public sealed record ValidationWorkerOptions(string Executable, IReadOnlyList<string> Arguments,
- TimeSpan Timeout, long MaxWorkingSetBytes, long MaxManagedHeapBytes, string? LinuxCgroupRoot = null);
+ TimeSpan Timeout, long MaxWorkingSetBytes, long MaxManagedHeapBytes, string? LinuxCgroupRoot = null,
+ int MaxConcurrency = 4, int MaxQueued = 16, int LinuxMaxProcesses = 32, int LinuxCpuQuotaPercent = 100,
+ string? LinuxBubblewrap = null, string? LinuxWorkerRoot = null);
 
 /// <summary>Worker protocol metadata; the XML bytes follow as a separate framed payload.</summary>
 public sealed record ValidationWorkerRequest(string PackageRoot, string Version, int XmlLength);
@@ -23,27 +25,72 @@ public sealed class IsolatedValidator
 {
  private const int MaxMetadata=16_384, MaxXml=40_000_000, MaxOutput=8_000_000, MaxError=1_000_000;
  private readonly ValidationWorkerOptions options;
+ private readonly SemaphoreSlim slots;
+ private int waiting;
  public IsolatedValidator(ValidationWorkerOptions options)
  {
   ArgumentNullException.ThrowIfNull(options);
   if(string.IsNullOrWhiteSpace(options.Executable) || options.Arguments is null || options.Arguments.Any(x=>x is null) ||
      options.Timeout<=TimeSpan.Zero || options.Timeout>TimeSpan.FromHours(1) ||
      options.MaxWorkingSetBytes<64_000_000 || options.MaxManagedHeapBytes<32_000_000 || options.MaxManagedHeapBytes>options.MaxWorkingSetBytes ||
-     options.LinuxCgroupRoot is not null && (!OperatingSystem.IsLinux() || !Path.IsPathFullyQualified(options.LinuxCgroupRoot)))
+     options.LinuxCgroupRoot is not null && (!OperatingSystem.IsLinux() || !Path.IsPathFullyQualified(options.LinuxCgroupRoot)) ||
+     options.MaxConcurrency is <1 or >128 || options.MaxQueued is <0 or >10000 ||
+     options.LinuxMaxProcesses is <1 or >4096 || options.LinuxCpuQuotaPercent is <1 or >10000 ||
+     (options.LinuxBubblewrap is null) != (options.LinuxWorkerRoot is null) ||
+     options.LinuxBubblewrap is not null && (!OperatingSystem.IsLinux() || !Path.IsPathFullyQualified(options.LinuxBubblewrap) ||
+       !Path.IsPathFullyQualified(options.LinuxWorkerRoot!) || Path.GetFullPath(options.LinuxWorkerRoot!) == Path.GetPathRoot(options.LinuxWorkerRoot!) ||
+       !Path.IsPathFullyQualified(options.Executable)))
    throw new ArgumentException("Invalid validation worker limits",nameof(options));
   this.options=options with { Arguments=Array.AsReadOnly(options.Arguments.ToArray()) };
+  slots=new SemaphoreSlim(options.MaxConcurrency,options.MaxConcurrency);
  }
 
  public async Task<Result> ValidateAsync(byte[] xml,string packageRoot,string version,CancellationToken cancellationToken=default)
  {
+  using var deadline=CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+  deadline.CancelAfter(options.Timeout);
+  try {
+   deadline.Token.ThrowIfCancellationRequested();
+   if (!slots.Wait(0)) {
+    if (Interlocked.Increment(ref waiting)>options.MaxQueued) { Interlocked.Decrement(ref waiting); return Failure("Validation worker queue is full"); }
+    try { await slots.WaitAsync(deadline.Token); }
+    finally { Interlocked.Decrement(ref waiting); }
+   }
+   try { return await ValidateWorkerAsync(xml,packageRoot,version,deadline.Token); }
+   finally { slots.Release(); }
+  } catch(OperationCanceledException) when(!cancellationToken.IsCancellationRequested) { return Failure("Validation worker exceeded time limit"); }
+ }
+
+ private async Task<Result> ValidateWorkerAsync(byte[] xml,string packageRoot,string version,CancellationToken cancellationToken)
+ {
   ArgumentNullException.ThrowIfNull(xml);
   ArgumentException.ThrowIfNullOrWhiteSpace(packageRoot);
   ArgumentException.ThrowIfNullOrWhiteSpace(version);
+  if(options.LinuxBubblewrap is not null && Path.GetFullPath(packageRoot)==Path.GetPathRoot(Path.GetFullPath(packageRoot)))
+   return Failure("Validation package root cannot be the filesystem root");
   if(xml.Length>MaxXml) return Failure("XML input exceeds byte limit");
   var metadata=JsonSerializer.SerializeToUtf8Bytes(new ValidationWorkerRequest(Path.GetFullPath(packageRoot),version,xml.Length));
   if(metadata.Length>MaxMetadata) return Failure("Worker request metadata exceeds limit");
-  var start=new ProcessStartInfo(options.Executable) { UseShellExecute=false, RedirectStandardInput=true, RedirectStandardOutput=true, RedirectStandardError=true, CreateNoWindow=true };
+  var cgroup=options.LinuxCgroupRoot is null ? null : Path.Combine(options.LinuxCgroupRoot,"einvoice-"+Guid.NewGuid().ToString("N"));
+  var start=new ProcessStartInfo(cgroup is null ? options.LinuxBubblewrap ?? options.Executable : "/bin/sh") { UseShellExecute=false, RedirectStandardInput=true, RedirectStandardOutput=true, RedirectStandardError=true, CreateNoWindow=true };
+  if(cgroup is not null) {
+   // The trusted shell joins before exec, so neither the runtime nor bubblewrap
+   // can start outside the configured cgroup. The shell's own startup is outside.
+   foreach(var argument in new[]{"-c", "printf '%s' \"$$\" > \"$1/cgroup.procs\" || exit 125; shift; exec \"$@\"", "einvoice-cgroup", cgroup, options.LinuxBubblewrap ?? options.Executable})
+    start.ArgumentList.Add(argument);
+  }
+  if (options.LinuxBubblewrap is not null) {
+   // bubblewrap failure is fatal; do not retry without the sandbox.
+   foreach(var argument in new[]{"--die-with-parent","--unshare-all","--new-session","--proc","/proc","--dev","/dev","--tmpfs","/tmp",
+    "--ro-bind","/usr","/usr","--ro-bind-try","/lib","/lib","--ro-bind-try","/lib64","/lib64",
+    "--ro-bind-try","/bin","/bin","--ro-bind",options.LinuxWorkerRoot!,options.LinuxWorkerRoot!,
+    "--ro-bind",Path.GetFullPath(packageRoot),Path.GetFullPath(packageRoot),"--chdir","/tmp","--",options.Executable})
+    start.ArgumentList.Add(argument);
+  }
   foreach(var argument in options.Arguments) start.ArgumentList.Add(argument);
+  // Avoid inheriting application credentials and runtime injection settings.
+  // An absolute executable is recommended; the platform supplies executable lookup.
+  start.Environment.Clear();
   // The CLR value is hexadecimal. Remove per-heap overrides so the aggregate cap applies.
   foreach(var suffix in new[]{"LOH","POH","SOH","LOHPercent","POHPercent","SOHPercent"}) {
    start.Environment.Remove("DOTNET_GCHeapHardLimit"+suffix);
@@ -55,21 +102,19 @@ public sealed class IsolatedValidator
   using var limit=CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
   limit.CancelAfter(options.Timeout);
   int memoryExceeded=0;
-  string? cgroup=null;
   void Kill() { try { if(!process.HasExited) process.Kill(entireProcessTree:true); } catch(InvalidOperationException) {} catch(System.ComponentModel.Win32Exception) {} }
   try
   {
    cancellationToken.ThrowIfCancellationRequested();
-   if(options.LinuxCgroupRoot is not null) {
-    // The parent must receive a delegated cgroup v2 directory with the memory
-    // controller enabled. The worker blocks on stdin until it is moved into it.
-    cgroup=Path.Combine(options.LinuxCgroupRoot,"einvoice-"+Guid.NewGuid().ToString("N"));
+   if(cgroup is not null) {
+    // The parent must receive a delegated cgroup v2 directory with the required controllers.
     Directory.CreateDirectory(cgroup);
     File.WriteAllText(Path.Combine(cgroup,"memory.max"),options.MaxWorkingSetBytes.ToString(CultureInfo.InvariantCulture));
     File.WriteAllText(Path.Combine(cgroup,"memory.swap.max"),"0");
+    File.WriteAllText(Path.Combine(cgroup,"pids.max"),options.LinuxMaxProcesses.ToString(CultureInfo.InvariantCulture));
+    File.WriteAllText(Path.Combine(cgroup,"cpu.max"),$"{options.LinuxCpuQuotaPercent * 1000} 100000");
    }
    if(!process.Start()) return Failure("Validation worker failed to start");
-   if(cgroup is not null) File.WriteAllText(Path.Combine(cgroup,"cgroup.procs"),process.Id.ToString(CultureInfo.InvariantCulture));
    async Task WriteRequest() {
     var header=new byte[4];
     BinaryPrimitives.WriteInt32BigEndian(header,metadata.Length);

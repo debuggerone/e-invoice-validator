@@ -11,12 +11,18 @@ public sealed class AccessPointServer
 {
     private readonly AccessPointHttpHandler _handler;
     private readonly int _maxConcurrentRequests;
+    private readonly TimeSpan _shutdownTimeout;
 
     public AccessPointServer(AccessPointHttpHandler handler, int maxConcurrentRequests = 16)
+        : this(handler, maxConcurrentRequests, null) { }
+
+    public AccessPointServer(AccessPointHttpHandler handler, int maxConcurrentRequests, TimeSpan? shutdownTimeout)
     {
         _handler = handler ?? throw new ArgumentNullException(nameof(handler));
         if (maxConcurrentRequests is < 1 or > 1024) throw new ArgumentOutOfRangeException(nameof(maxConcurrentRequests));
         _maxConcurrentRequests = maxConcurrentRequests;
+        _shutdownTimeout = shutdownTimeout ?? TimeSpan.FromSeconds(30);
+        if (_shutdownTimeout <= TimeSpan.Zero || _shutdownTimeout > TimeSpan.FromMinutes(10)) throw new ArgumentOutOfRangeException(nameof(shutdownTimeout));
     }
 
     public async Task RunAsync(HttpListener listener, CancellationToken cancellationToken)
@@ -52,7 +58,7 @@ public sealed class AccessPointServer
             // non-cancellation failures so the supervisor can restart/report.
             if (active.Count != 0)
             {
-                try { await Task.WhenAll(active).ConfigureAwait(false); }
+                try { await ShutdownWait.WaitAsync(Task.WhenAll(active), _shutdownTimeout).ConfigureAwait(false); }
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
             }
         }

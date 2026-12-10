@@ -24,8 +24,28 @@ internal static class PortableCases
   void Save()=>File.WriteAllText(Path.Combine(root,"manifest.json"),manifest.ToJsonString());
   Save();
   var registry=PortableRulePackage.Load(root);
+  using var signingKey=RSA.Create(2048);
+  using var trustedKey=RSA.Create();
+  trustedKey.ImportParameters(signingKey.ExportParameters(false));
+  byte[] Sign()=>signingKey.SignData(File.ReadAllBytes(Path.Combine(root,"manifest.json")),HashAlgorithmName.SHA256,RSASignaturePadding.Pss);
+  var signature=Sign();
+  var signedRegistry=PortableRulePackage.LoadSigned(root,trustedKey,signature);
+  bool SignatureRejected(byte[] proof) { try { PortableRulePackage.LoadSigned(root,trustedKey,proof); return false; } catch(Exception e) when(e is InvalidDataException or CryptographicException) { return true; } }
+  using var wrongKey=RSA.Create(2048);
+  bool wrongKeyRejected=false;
+  try { PortableRulePackage.LoadSigned(root,wrongKey,signature); } catch(InvalidDataException) { wrongKeyRejected=true; }
+  check(wrongKeyRejected,"Signed package rejects untrusted key");
+  var invalidSignature=(byte[])signature.Clone(); invalidSignature[0]^=1;
+  check(SignatureRejected(invalidSignature),"Signed package rejects invalid signature");
+  File.AppendAllText(Path.Combine(root,"manifest.json")," ");
+  check(SignatureRejected(signature),"Signed package rejects changed manifest bytes");
+  Save();
   var validator=new Validator(new SaxonSchematron());
   byte[] Invoice(string id)=>System.Text.Encoding.UTF8.GetBytes($"""<r:CrossIndustryInvoice xmlns:r="{ns}" xmlns:a="{ram}"><r:ExchangedDocumentContext><a:GuidelineSpecifiedDocumentContextParameter><a:ID>{id}</a:ID></a:GuidelineSpecifiedDocumentContextParameter></r:ExchangedDocumentContext></r:CrossIndustryInvoice>""");
+  check(signedRegistry.Validate(Invoice(ids[0]),"2.5.2",validator).IsValid,"Signed package validates with trusted key");
+  var customValidator=new Validator(new SnapshotStub());
+  check(registry.Validate(Invoice(ids[0]),"2.5.2",customValidator).IsValid,"Custom snapshot engine executes portable rules");
+  check(registry.Validate(Invoice(ids[0]),"2.5.2",customValidator).IsValid,"Custom snapshot engine cannot mutate registry snapshot");
   registry.Prewarm(new SaxonSchematron());
   var parallel=new bool[32];
   Parallel.For(0,parallel.Length,i=>parallel[i]=registry.Validate(Invoice(ids[i%ids.Length]),"2.5.2",validator).IsValid);
@@ -37,6 +57,7 @@ internal static class PortableCases
   bool schemaRejected=false;
   try { PortableRulePackage.Load(root); } catch(InvalidDataException) { schemaRejected=true; }
   check(schemaRejected,"Cached schema does not bypass package hash verification");
+  check(SignatureRejected(signature),"Signed package rejects changed asset despite valid manifest signature");
   File.WriteAllBytes(xsd,originalSchema);
   for(int i=0;i<10;i++) { manifest["version"]="cache-"+i; Save(); PortableRulePackage.Load(root); }
   manifest["version"]="2.5.2"; Save();
@@ -50,6 +71,9 @@ internal static class PortableCases
   var original=File.ReadAllBytes(sheet);
   File.AppendAllText(sheet," ");
   check(Reject(),"Portable rejects modified rule");
+  check(registry.Validate(Invoice(ids[0]),"2.5.2",validator).IsValid,"Registered snapshot survives stylesheet replacement");
+  PortableRulePackage.InvalidateCaches();
+  check(registry.Validate(Invoice(ids[0]),"2.5.2",validator).IsValid,"Registered snapshot survives cache invalidation");
   File.WriteAllBytes(sheet,original);
   File.Delete(sheet);
   check(Reject(),"Portable rejects missing file");
@@ -94,6 +118,16 @@ internal static class PortableCases
    ublChecks+=7;
   }
   return 11+ublChecks;
+ }
+ private sealed class SnapshotStub : ISnapshotSchematron
+ {
+  public System.Xml.Linq.XDocument Evaluate(byte[] xml,string stylesheet) => throw new InvalidOperationException();
+  public System.Xml.Linq.XDocument EvaluateSnapshot(byte[] xml,string stylesheet,IReadOnlyDictionary<string,byte[]> assets)
+  {
+   if(assets[new Uri(Path.GetFullPath(stylesheet)).AbsoluteUri][0] != (byte)'<') throw new InvalidDataException("Snapshot was mutated");
+   assets.Values.First()[0]=0;
+   return System.Xml.Linq.XDocument.Parse("<svrl:schematron-output xmlns:svrl='http://purl.oclc.org/dsdl/svrl'/>");
+  }
  }
  private sealed class TemporaryPackage:IDisposable
  {

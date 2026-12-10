@@ -19,10 +19,9 @@ internal static class VerifiedSchemaCache
     }
 
     internal static XmlSchemaSet Get(string root, RuleAssetManifest manifest, string entry,
-        string[] preloaded, string[] internalDtd, string[] dependencies)
+        string[] preloaded, string[] internalDtd, string[] dependencies, IReadOnlyDictionary<string,byte[]> snapshot)
     {
-        // A cache hit must not allow replaced, missing, or linked package files.
-        manifest.Verify(root);
+        // The caller supplies the same verified snapshot used for the entire package.
         var identity = JsonSerializer.Serialize(new {
             Root = Path.GetFullPath(root), manifest.Version, manifest.Source, manifest.License,
             Assets = manifest.Assets.OrderBy(x => x.Path, StringComparer.Ordinal), Entry = entry,
@@ -36,7 +35,7 @@ internal static class VerifiedSchemaCache
             key = generation.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + identity;
             if (!Entries.TryGetValue(key, out item!))
             {
-                item = new Lazy<XmlSchemaSet>(() => VerifiedSchemaLoader.Load(root, manifest, entry, preloaded, internalDtd, dependencies), LazyThreadSafetyMode.ExecutionAndPublication);
+                item = new Lazy<XmlSchemaSet>(() => VerifiedSchemaLoader.LoadSnapshot(root, manifest, snapshot, entry, preloaded, internalDtd, dependencies), LazyThreadSafetyMode.ExecutionAndPublication);
                 while (Entries.Count >= Capacity) { var oldest = Recency.First!.Value; Recency.RemoveFirst(); Entries.Remove(oldest); }
                 Entries.Add(key, item);
             }
