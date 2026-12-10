@@ -1,5 +1,4 @@
 using System.Security.Cryptography;
-using System.Text;
 using EInvoice.SDK.Hybrid;
 using EInvoice.SDK.Invoices;
 using EInvoice.Validation;
@@ -16,7 +15,7 @@ internal static class Cases
         Directory.CreateDirectory(root);
         try
         {
-            var bytes = Encoding.UTF8.GetBytes("synthetic rule");
+            var bytes = System.Text.Encoding.UTF8.GetBytes("synthetic rule");
             File.WriteAllBytes(Path.Combine(root, "rule.xsl"), bytes);
             var hash = Convert.ToHexString(SHA256.HashData(bytes));
             var backend = new UnreachableBackend();
@@ -28,14 +27,14 @@ internal static class Cases
             for (var i = 0; i < 128; i++)
             {
                 var name = "x" + random.Next().ToString("x");
-                var xml = Encoding.UTF8.GetBytes($"<!DOCTYPE Invoice [<!ENTITY x SYSTEM 'file:///{name}'>]><Invoice>&x;</Invoice>");
+                var xml = System.Text.Encoding.UTF8.GetBytes($"<!DOCTYPE Invoice [<!ENTITY x SYSTEM 'file:///{name}'>]><Invoice>&x;</Invoice>");
                 if (InvoiceXml.Read(xml).Succeeded) throw new Exception($"DTD accepted at iteration {i}");
                 // XML comments are semantically inert: the parsed invoice identity must survive.
-                var commented = Encoding.UTF8.GetBytes("<!-- " + name + " -->" + baseline);
+                var commented = System.Text.Encoding.UTF8.GetBytes("<!-- " + name + " -->" + baseline);
                 var invoice = InvoiceXml.Read(commented);
                 if (!invoice.Succeeded || invoice.Document?.Id != "INV-1") throw new Exception($"XML comment property failed at iteration {i}");
                 // Exercise arbitrary bounded byte mutations too; success must have a document.
-                var mutated = Encoding.UTF8.GetBytes(baseline);
+                var mutated = System.Text.Encoding.UTF8.GetBytes(baseline);
                 mutated[random.Next(mutated.Length)] ^= (byte)(1 << random.Next(8));
                 var mutatedResult = InvoiceXml.Read(mutated);
                 if (mutatedResult.Succeeded && mutatedResult.Document is null) throw new Exception($"XML result invariant failed at iteration {i}");

@@ -8,12 +8,17 @@ permissions:
 jobs:
   monitor:
     runs-on: ubuntu-latest
+    environment:
+      name: test
+      deployment: false
     permissions:
       contents: write
       pull-requests: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          submodules: recursive
+          token: ${{ secrets.RULES_READ_TOKEN }}
           persist-credentials: false
       - name: Test release and rule comparison
         run: python3 -m unittest discover -s tests/security -p test_rule_upstream_monitor.py -v
