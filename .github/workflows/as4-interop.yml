@@ -64,6 +64,8 @@ jobs:
           set -euo pipefail
           cd "$GITHUB_WORKSPACE"
           work="$GITHUB_WORKSPACE/var/ci/interop"
+          cp tests/Conformance/licenses/LICENSE-EUPL-1.2.txt "$work/fixture-license-EUPL-1.2.txt"
+          cp tests/Interop/README.md "$work/fixture-provenance.txt"
           for item in 'one:POP000001' 'two:POP000002'; do
             name="${item%%:*}"; common_name="${item#*:}"
             openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=$common_name" -keyout "$work/$name.key" -out "$work/$name.pem" >/dev/null 2>&1
@@ -100,9 +102,12 @@ jobs:
             var/ci/interop/phase4-server.log
             var/ci/interop/dotnet-server.log
             var/ci/interop/*.mime
+            var/ci/interop/phase4-decrypted.gz
             var/ci/interop/*-content-type.txt
             var/ci/interop/*-signal.xml
             var/ci/interop/*-response.xml
+            var/ci/interop/fixture-license-EUPL-1.2.txt
+            var/ci/interop/fixture-provenance.txt
           if-no-files-found: warn
           retention-days: 14
       - name: Save reviewed public dependencies

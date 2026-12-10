@@ -114,7 +114,8 @@ public sealed class As4SignedMessageVerifier
             else
                 throw new CryptographicException("Unexpected AS4 signed reference.");
             if (expected.Length != 32 || !CryptographicOperations.FixedTimeEquals(expected, actual))
-                throw new CryptographicException("AS4 signed-part digest mismatch.");
+                throw new CryptographicException("AS4 signed-part digest mismatch (" +
+                    (uri == "#" + bodyId ? "SOAP body" : uri == "#" + messagingId ? "messaging header" : "attachment") + ").");
         }
         if (seen.Count != 3 || !seen.Contains("#" + bodyId) || !seen.Contains("#" + messagingId) || !seen.Contains("cid:" + parts.AttachmentContentId))
             throw new CryptographicException("Required AS4 parts are not signed.");

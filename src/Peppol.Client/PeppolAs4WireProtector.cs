@@ -87,7 +87,8 @@ public sealed class PeppolAs4WireProtector : IPeppolAs4WireProtector
         var security = doc.CreateElement("wsse", "Security", Wsse);
         As4XmlAttribute.Set(security, "s", "mustUnderstand", Soap, "true");
         header.AppendChild(security);
-        security.AppendChild(PeppolBinarySecurityToken.Create(doc, signingCertificate, signingTokenId));
+        var signingToken = PeppolBinarySecurityToken.Create(doc, signingCertificate, signingTokenId);
+        security.AppendChild(signingToken);
         using var key = signingCertificate.GetRSAPrivateKey() ?? throw new CryptographicException("RSA signing key required.");
         var signed = new BodyAndMessagingSignedXml(doc, body, messaging, bodyId, messagingId) { SigningKey = key };
         var info = signed.SignedInfo ?? throw new CryptographicException("SignedInfo unavailable.");
@@ -114,9 +115,14 @@ public sealed class PeppolAs4WireProtector : IPeppolAs4WireProtector
                 throw new CryptographicException("Missing AS4 signature evidence.");
             expected.Add(reference.Uri, (byte[])reference.DigestValue.Clone());
         }
-        security.AppendChild(doc.ImportNode(signed.GetXml(), true));
+        var signature = doc.ImportNode(signed.GetXml(), true);
+        security.AppendChild(signature);
         var encrypted = As4AttachmentEncryption.Encrypt(compressedSbdh.Span, recipientCertificate);
         As4AttachmentEncryptionMetadata.Append(security, payloadId, recipientCertificate, encrypted);
+        // Receivers process WS-Security tokens in document order. Decrypt the
+        // attachment before checking its signature over the plaintext bytes.
+        security.AppendChild(signingToken);
+        security.AppendChild(signature);
         cancellationToken.ThrowIfCancellationRequested();
         var soap = XDocument.Parse(doc.OuterXml, LoadOptions.PreserveWhitespace);
         var mime = As4MimePackage.Create(soap, encrypted.Ciphertext, "rootpart@peppol", payloadId);

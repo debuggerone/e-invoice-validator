@@ -51,12 +51,20 @@ internal static class As4Peer
 
     // The test inputs and certificates are synthetic; retain the exact verifier
     // exception so an interop failure is diagnosable without weakening the host.
-    private sealed class DiagnosticVerifier(IInboundMessageVerifierWithDiagnostics inner, string work) : IInboundMessageVerifierWithDiagnostics
+    private sealed class DiagnosticVerifier(IInboundMessageVerifierWithDiagnostics inner, string work, X509Certificate2 recipient) : IInboundMessageVerifierWithDiagnostics
     {
         public async Task<VerifiedInboundMessage> VerifyWithDiagnosticsAsync(ReadOnlyMemory<byte> package, string contentType, CancellationToken cancellationToken)
         {
             File.WriteAllBytes(Path.Combine(work, "phase4-request.mime"), package.ToArray());
             File.WriteAllText(Path.Combine(work, "phase4-content-type.txt"), contentType);
+            try
+            {
+                var parsed = As4MimeReader.Parse(package, contentType);
+                var plaintext = As4EncryptedAttachmentReader.Decrypt(parsed, recipient);
+                File.WriteAllBytes(Path.Combine(work, "phase4-decrypted.gz"), plaintext);
+                CryptographicOperations.ZeroMemory(plaintext);
+            }
+            catch (Exception ex) { Console.Error.WriteLine("Synthetic decryption diagnostic: " + ex); }
             try { return await inner.VerifyWithDiagnosticsAsync(package, contentType, cancellationToken); }
             catch (Exception ex) { Console.Error.WriteLine(ex); throw; }
         }
@@ -77,7 +85,7 @@ internal static class As4Peer
         var routing = new FileInboundRoutingPolicy(Path.Combine(work, "routing"));
         routing.Grant(Receiver, Billing);
         var inbox = new FileInbox(Path.Combine(work, "inbox"));
-        var receive = new IncomingMessageReceiver(new DiagnosticVerifier(verifier, work), inbox, routing);
+        var receive = new IncomingMessageReceiver(new DiagnosticVerifier(verifier, work, key), inbox, routing);
         var receipts = new PeppolReceiptFactory(key, key, signature);
         var ingress = new AccessPointIngress(receive, receipts, receiptEvidence: new InboundReceiptEvidenceStore(Path.Combine(work, "received-evidence")));
         var handler = new AccessPointHttpHandler(ingress, new PeppolSignedErrorFactory(key));
