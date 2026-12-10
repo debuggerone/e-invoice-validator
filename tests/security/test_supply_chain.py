@@ -25,4 +25,14 @@ class SupplyChain(unittest.TestCase):
    report['projects'][0]['frameworks']=[{'topLevelPackages':[{'id':'Bad','vulnerabilities':[{'severity':'High'}]}]}]
    self.assertNotEqual(run(),0)
    del report['sources'];self.assertNotEqual(run(),0)
+ def test_conformance_identity_and_unverified_claims(self):
+  with tempfile.TemporaryDirectory(dir=ROOT/'var') as td:
+   path=Path(td)/'matrix.json';script=ROOT/'scripts'/'verify-conformance-matrix.py'
+   profiles=[{'standard':s,'rules':[{'status':'unresolved','fixtures':[{'verified':False}]}]} for s in (['en16931']*3+['xrechnung']*8+['zugferd']*5+['peppol']*2)]
+   doc={'schema_version':1,'ci_run':'123','commit':'abc','profiles':profiles,'status_counts':{'verified':0,'unsupported':0,'unresolved':18,'unreachable':0,'not_applicable':0}}
+   def run(commit='abc'):
+    path.write_text(json.dumps(doc));return subprocess.run([sys.executable,str(script),str(path),'123',commit],capture_output=True).returncode
+   self.assertEqual(run(),0);self.assertNotEqual(run('wrong'),0)
+   doc['profiles'][0]['rules'][0]['fixtures'][0]['verified']=True
+   self.assertNotEqual(run(),0)
 if __name__=='__main__': unittest.main()

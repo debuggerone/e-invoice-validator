@@ -86,6 +86,13 @@ jobs:
           done
           mkdir -p "$GITHUB_WORKSPACE/var/ci/release-output"
           tar --sort=name --mtime="@$(git log -1 --format=%ct)" --owner=0 --group=0 --numeric-owner -C "$corpus_root" -czf "$GITHUB_WORKSPACE/var/ci/release-output/conformance-rule-corpora.tar.gz" en16931/corpus xrechnung/corpus zugferd/corpus peppol/corpus
+      - name: Retrieve and verify conformance inventory
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/var/ci/release-inventory"
+          gh run download "$RELEASE_RUN" --name conformance-matrix --dir "$GITHUB_WORKSPACE/var/ci/release-inventory"
+          python3 scripts/verify-conformance-matrix.py "$GITHUB_WORKSPACE/var/ci/release-inventory/conformance-matrix.json" "$RELEASE_RUN" "$GITHUB_SHA"
+          cp "$GITHUB_WORKSPACE"/var/ci/release-inventory/conformance-matrix.* "$GITHUB_WORKSPACE/var/ci/release-output/"
       - name: Sign validated packages
         if: ${{ inputs.release_mode == 'author-signature' }}
         shell: bash

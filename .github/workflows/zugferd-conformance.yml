@@ -13,6 +13,32 @@ on:
     secrets:
       RULES_READ_TOKEN:
         required: true
+      ZUGFERD_EXAMPLES_PARTS:
+        required: false
+      ZUGFERD_EXAMPLES_1:
+        required: false
+      ZUGFERD_EXAMPLES_2:
+        required: false
+      ZUGFERD_EXAMPLES_3:
+        required: false
+      ZUGFERD_EXAMPLES_4:
+        required: false
+      ZUGFERD_EXAMPLES_5:
+        required: false
+      ZUGFERD_EXAMPLES_6:
+        required: false
+      ZUGFERD_EXAMPLES_7:
+        required: false
+      ZUGFERD_EXAMPLES_8:
+        required: false
+      ZUGFERD_EXAMPLES_9:
+        required: false
+      ZUGFERD_EXAMPLES_10:
+        required: false
+      ZUGFERD_EXAMPLES_11:
+        required: false
+      ZUGFERD_EXAMPLES_12:
+        required: false
   workflow_dispatch:
     inputs:
       archive_url:

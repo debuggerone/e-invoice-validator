@@ -51,22 +51,40 @@ public sealed class PeppolAs4Client
     /// <summary>Sends a reserved message and authenticates the correlated AS4 receipt.</summary>
     public async Task<Receipt> SendAsync(string messageId, CancellationToken cancellationToken = default)
     {
-        var message = await _outbox.ReadAsync(messageId, cancellationToken).ConfigureAwait(false)
-            ?? throw new InvalidOperationException("Outbox payload is missing.");
-        Validate(message);
-        return await _outbox.SendReservedAsync(messageId, _client, _transport, cancellationToken).ConfigureAwait(false);
+        var started=System.Diagnostics.Stopwatch.GetTimestamp();
+        using var activity=PeppolTelemetry.Source.StartActivity("peppol.send");
+        var outcome="error";
+        try {
+            var message = await _outbox.ReadAsync(messageId, cancellationToken).ConfigureAwait(false)
+                ?? throw new InvalidOperationException("Outbox payload is missing.");
+            Validate(message);
+            var receipt=await _outbox.SendReservedAsync(messageId, _client, _transport, cancellationToken).ConfigureAwait(false);
+            outcome="receipt"; return receipt;
+        } finally {
+            activity?.SetTag("delivery.outcome",outcome);
+            PeppolTelemetry.Record("send",outcome,System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+        }
     }
 
     /// <summary>Retransmit an uncertain message with the same signed and encrypted bytes after recovery.</summary>
     public async Task<Receipt> RetransmitUncertainAsync(string messageId, CancellationToken cancellationToken = default)
     {
-        var message = await _outbox.ReadAsync(messageId, cancellationToken).ConfigureAwait(false)
-            ?? throw new InvalidOperationException("Outbox payload is missing.");
-        Validate(message);
-        using var retained = await _transport.Signals!.OpenSubmissionAsync(message,
-            () => throw new InvalidOperationException("Retransmission requires previously frozen bytes."), true, cancellationToken).ConfigureAwait(false);
-        return await new DurablePeppolSender(_client, _outbox.States, _transport)
-            .SendClaimedAsync(message, true, cancellationToken).ConfigureAwait(false);
+        var started=System.Diagnostics.Stopwatch.GetTimestamp();
+        using var activity=PeppolTelemetry.Source.StartActivity("peppol.retransmit");
+        var outcome="error";
+        try {
+            var message = await _outbox.ReadAsync(messageId, cancellationToken).ConfigureAwait(false)
+                ?? throw new InvalidOperationException("Outbox payload is missing.");
+            Validate(message);
+            using var retained = await _transport.Signals!.OpenSubmissionAsync(message,
+                () => throw new InvalidOperationException("Retransmission requires previously frozen bytes."), true, cancellationToken).ConfigureAwait(false);
+            var receipt=await new DurablePeppolSender(_client, _outbox.States, _transport)
+                .SendClaimedAsync(message, true, cancellationToken).ConfigureAwait(false);
+            outcome="receipt"; return receipt;
+        } finally {
+            activity?.SetTag("delivery.outcome",outcome);
+            PeppolTelemetry.Record("retransmit",outcome,System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+        }
     }
 
     private void Validate(Message message)

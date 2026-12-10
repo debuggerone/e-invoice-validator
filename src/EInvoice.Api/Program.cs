@@ -36,6 +36,7 @@ if (qpdfPath is not null || veraPdfPath is not null || hybridWorkPath is not nul
         throw new InvalidOperationException("EINVOICE_QPDF_PATH, EINVOICE_VERAPDF_PATH and EINVOICE_HYBRID_WORK_PATH must all be absolute paths.");
 }
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton<ApiMetrics>();
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = ApiLimits.MaxRequestBytes);
 FileWebhookOutbox? webhookOutbox = null;
 var webhookUrl = Environment.GetEnvironmentVariable("EINVOICE_WEBHOOK_URL");
@@ -55,7 +56,7 @@ if (webhookUrl is not null || webhookKey is not null || webhookDirectory is not 
     builder.Services.AddHostedService<WebhookDeliveryWorker>();
 }
 var app = builder.Build();
-var metrics = new ApiMetrics();
+var metrics = app.Services.GetRequiredService<ApiMetrics>();
 app.Use(async (HttpContext context, RequestDelegate next) =>
 {
     var operation = context.Request.Path.Value switch

@@ -6,6 +6,11 @@ internal sealed class ApiMetrics
     private static readonly string[] StatusClasses = ["2xx", "3xx", "4xx", "5xx", "other"];
     private readonly long[] counts = new long[Operations.Length * StatusClasses.Length];
     private readonly long[] validationCounts = new long[3];
+    private long webhookAttempts, webhookDeferred, webhookErrors;
+    public void RecordWebhookBatch(int attempts, int deferred) {
+        Interlocked.Add(ref webhookAttempts,attempts); Interlocked.Add(ref webhookDeferred,deferred);
+    }
+    public void RecordWebhookError() => Interlocked.Increment(ref webhookErrors);
 
     public void Record(int operation, int status)
     {
@@ -41,6 +46,9 @@ internal sealed class ApiMetrics
         for (var index = 0; index < outcomes.Length; index++)
             output.Append("einvoice_validation_results_total{outcome=\"").Append(outcomes[index]).Append("\"} ")
                 .Append(Interlocked.Read(ref validationCounts[index]).ToString(System.Globalization.CultureInfo.InvariantCulture)).Append('\n');
+        output.Append("# HELP einvoice_webhook_delivery_attempts_total Webhook delivery attempts.\n# TYPE einvoice_webhook_delivery_attempts_total counter\n").Append("einvoice_webhook_delivery_attempts_total ").Append(Interlocked.Read(ref webhookAttempts)).Append('\n');
+        output.Append("# HELP einvoice_webhook_delivery_deferred_total Webhook attempts deferred for retry.\n# TYPE einvoice_webhook_delivery_deferred_total counter\n").Append("einvoice_webhook_delivery_deferred_total ").Append(Interlocked.Read(ref webhookDeferred)).Append('\n');
+        output.Append("# HELP einvoice_webhook_outbox_errors_total Webhook outbox processing errors.\n# TYPE einvoice_webhook_outbox_errors_total counter\n").Append("einvoice_webhook_outbox_errors_total ").Append(Interlocked.Read(ref webhookErrors)).Append('\n');
         return output.ToString();
     }
 }

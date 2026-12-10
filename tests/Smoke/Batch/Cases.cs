@@ -8,6 +8,11 @@ internal static class Cases
 {
     public static async Task Run()
     {
+        var instruments = new System.Collections.Concurrent.ConcurrentBag<string>();
+        using var listener = new System.Diagnostics.Metrics.MeterListener();
+        listener.InstrumentPublished=(instrument,observer)=>{ if(instrument.Meter.Name==BatchTelemetry.InstrumentationName) observer.EnableMeasurementEvents(instrument); };
+        listener.SetMeasurementEventCallback<long>((instrument,value,tags,state)=>instruments.Add(instrument.Name));
+        listener.Start();
         var running = 0;
         var peak = 0;
         var validator = new InvoiceBatchValidator(document =>
@@ -45,6 +50,8 @@ internal static class Cases
         if (rejected.Count != 1 || rejected[0].Status != BatchDocumentStatus.Rejected || rejected[0].Validation is not null)
             throw new Exception("Oversized batch input was not rejected.");
 
+        if (!instruments.Contains("einvoice.batch.queue.depth") || !instruments.Contains("einvoice.batch.workers.active") || !instruments.Contains("einvoice.batch.rejected"))
+            throw new Exception("Batch telemetry did not record bounded queue and rejection measurements.");
         using var cancelled = new CancellationTokenSource(); cancelled.Cancel();
         try
         {

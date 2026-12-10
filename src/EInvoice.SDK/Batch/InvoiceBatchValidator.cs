@@ -97,6 +97,7 @@ public sealed class InvoiceBatchValidator
             while (!ended || queued > 0 || active.Count > 0 || read is not null)
             {
                 token.ThrowIfCancellationRequested();
+                BatchTelemetry.RecordDepth(queued,active.Count);
                 // One pending MoveNext is included in the documented queue bound.
                 if (!ended && read is null && queued < options.QueueCapacity) read = iterator.MoveNextAsync().AsTask();
                 if (queued > workers && workers < workerLimit) workers++;
@@ -140,6 +141,7 @@ public sealed class InvoiceBatchValidator
                         error = "Batch queue byte limit reached.";
                     if (error is not null || document is null || xml is null)
                     {
+                        BatchTelemetry.RecordRejection();
                         await output.WriteAsync(new(current, document?.CorrelationId is { Length: <= 256 } id ? id : null,
                             document?.TenantId is { Length: <= 256 } tenant ? tenant : null, BatchDocumentStatus.Rejected, null, error), token).ConfigureAwait(false);
                         continue;

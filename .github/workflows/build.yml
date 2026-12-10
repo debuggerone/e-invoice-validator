@@ -32,12 +32,14 @@ jobs:
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           global-json-file: global.json
-      - run: dotnet build EInvoice.slnx
+      - run: dotnet restore EInvoice.slnx --locked-mode
+      - run: dotnet restore tests/Peppol.Client.Tests/Peppol.Client.Tests.csproj --locked-mode
+      - run: dotnet build EInvoice.slnx --no-restore
       - run: dotnet build examples/ValidateInvoice/ValidateInvoice.csproj
         if: ${{ always() }}
       - run: dotnet run --project tests/Smoke --no-build
         if: ${{ always() }}
-      - run: dotnet test tests/Peppol.Client.Tests/Peppol.Client.Tests.csproj
+      - run: dotnet test tests/Peppol.Client.Tests/Peppol.Client.Tests.csproj --no-restore
         if: ${{ always() }}
       - run: bash tests/Smoke/cli-syntax.sh
         if: ${{ always() && runner.os == 'Linux' }}
