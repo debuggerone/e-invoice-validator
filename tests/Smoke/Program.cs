@@ -1007,7 +1007,7 @@ try
         var frenchIdentity = routingAndNote.Replace("<cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>", "<cbc:ProfileID>B1</cbc:ProfileID><cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>");
         var identityGood = EInvoice.SDK.France.FrenchInvoice15IdentitySupplement.Check(Encoding.UTF8.GetBytes(frenchIdentity));
         var identityBad = EInvoice.SDK.France.FrenchInvoice15IdentitySupplement.Check(Encoding.UTF8.GetBytes(frenchIdentity.Replace(">B1<", ">B3<").Replace(">380<", ">999<")));
-        CheckFrench(identityGood.Complete && identityGood.Issues.Count == 0 && identityBad.Issues.Any(i => i.Rule == "BR-FR-04") && identityBad.Issues.Any(i => i.Rule == "BR-FR-08"), "French document type and framework use the exact allowed values");
+        CheckFrench(identityGood.Complete && !identityGood.Issues.Any(i => i.Rule is "BR-FR-04" or "BR-FR-08") && identityBad.Issues.Any(i => i.Rule == "BR-FR-04") && identityBad.Issues.Any(i => i.Rule == "BR-FR-08"), "French document type and framework use the exact allowed values");
         var idTooLong = frenchIdentity.Replace("<cbc:ProfileID>", "<cbc:ID>" + new string('A', 36) + "</cbc:ID><cbc:ProfileID>");
         var idBadCharacter = frenchIdentity.Replace("<cbc:ProfileID>", "<cbc:ID>invalid.id</cbc:ID><cbc:ProfileID>");
         var idGood = frenchIdentity.Replace("<cbc:ProfileID>", "<cbc:ID>A_1+2/3-4</cbc:ID><cbc:ProfileID>");
@@ -1026,7 +1026,7 @@ try
               "French date checks retain independent findings when another date cannot be interpreted");
         CheckFrench(EInvoice.SDK.France.FrenchInvoice15IdentitySupplement.Check(Encoding.UTF8.GetBytes(idTooLong)).Issues.Any(i => i.Rule == "BR-FR-01") &&
               EInvoice.SDK.France.FrenchInvoice15IdentitySupplement.Check(Encoding.UTF8.GetBytes(idBadCharacter)).Issues.Any(i => i.Rule == "BR-FR-02") &&
-              EInvoice.SDK.France.FrenchInvoice15IdentitySupplement.Check(Encoding.UTF8.GetBytes(idGood)).Issues.Count == 0,
+              !EInvoice.SDK.France.FrenchInvoice15IdentitySupplement.Check(Encoding.UTF8.GetBytes(idGood)).Issues.Any(i => i.Rule is "BR-FR-01" or "BR-FR-02"),
               "French invoice identifiers enforce length and allowed characters");
         var priorInvoice = frenchIdentity.Replace("</Invoice>", "<cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>" + new string('A', 36) + "</cbc:ID></cac:InvoiceDocumentReference></cac:BillingReference></Invoice>");
         var priorTooLong = EInvoice.SDK.France.FrenchInvoice15IdentitySupplement.Check(Encoding.UTF8.GetBytes(priorInvoice));
@@ -1756,10 +1756,18 @@ try
         CheckFrench(context.Complete && context.Issues.Any(i => i.Rule == "BR-FR-CO-01") && context.Issues.Any(i => i.Rule == "BR-FR-CO-02") && !missingContext.Complete,
               "French contextual checks require external date and duplicate evidence");
         const string identityXml = """<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cbc:ID>INV-1</cbc:ID><cbc:IssueDate>2026-12-10</cbc:IssueDate><cac:AccountingSupplierParty><cac:Party><cac:PartyLegalEntity><cbc:CompanyID schemeID="0002">123456789</cbc:CompanyID></cac:PartyLegalEntity></cac:Party></cac:AccountingSupplierParty></Invoice>""";
+        var missingPartyFields = EInvoice.SDK.France.FrenchInvoice15PartyRequirements.Check(Encoding.UTF8.GetBytes(identityXml));
+        CheckFrench(missingPartyFields.Complete && new[] { "BR-06", "BR-07", "BR-09", "BR-11" }.All(rule => missingPartyFields.Issues.Any(i => i.Rule == rule)),
+            "French invoice requires seller and buyer legal names and postal countries");
         var partialIdentityXml = identityXml.Replace("INV-1", "invalid id").Replace("2026-12-10", "not-a-date");
         var partialIdentity = EInvoice.SDK.France.FrenchInvoice15IdentitySupplement.Check(Encoding.UTF8.GetBytes(partialIdentityXml));
         CheckFrench(!partialIdentity.Complete && partialIdentity.Issues.Any(i => i.Rule == "BR-FR-02"),
             "French identity retains an independently invalid identifier when its date is unreadable");
+        var missingInvoiceIdentity = identityXml.Replace("<cbc:ID>INV-1</cbc:ID>", "").Replace("<cbc:IssueDate>2026-12-10</cbc:IssueDate>", "");
+        var missingInvoiceIdentityIssues = EInvoice.SDK.France.FrenchInvoice15IdentitySupplement.Check(Encoding.UTF8.GetBytes(missingInvoiceIdentity)).Issues;
+        CheckFrench(missingInvoiceIdentityIssues.Any(i => i.Rule == "BR-01") && missingInvoiceIdentityIssues.Any(i => i.Rule == "BR-02") &&
+                    missingInvoiceIdentityIssues.Any(i => i.Rule == "BR-03") && missingInvoiceIdentityIssues.Any(i => i.Rule == "BR-05"),
+            "French invoice validation requires a profile, number, issue date and currency");
         var identity = EInvoice.SDK.France.FrenchInvoiceContext15.ReadIdentity(Encoding.UTF8.GetBytes(identityXml));
         var deliveryContext = identityXml.Replace("</Invoice>", "<cac:InvoiceLine><cac:Delivery><cbc:ActualDeliveryDate>2026-12-01</cbc:ActualDeliveryDate></cac:Delivery></cac:InvoiceLine></Invoice>");
         CheckFrench(EInvoice.SDK.France.FrenchInvoiceContext15.HasDeliveryDateOrPeriod(Encoding.UTF8.GetBytes(identityXml)) == false &&

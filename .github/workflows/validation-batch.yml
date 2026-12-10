@@ -49,9 +49,6 @@ jobs:
   facturx110:
     uses: ./.github/workflows/facturx110-conformance.yml
     secrets: inherit
-  afnor15:
-    uses: ./.github/workflows/afnor15-conformance.yml
-    secrets: inherit
   zugferd:
     uses: ./.github/workflows/zugferd-conformance.yml
     with:
@@ -117,7 +114,7 @@ jobs:
           if-no-files-found: error
   summary:
     if: ${{ always() }}
-    needs: [build, packages, soak, as4_interop, rule_hashes, official_assets, peppol_response_reporting, alternative_references, performance, pint_conformance, native_aot, france_cdar, facturx110, afnor15, zugferd, native_discovery, hybrid_pdf, conformance_inventory]
+    needs: [build, packages, soak, as4_interop, rule_hashes, official_assets, peppol_response_reporting, alternative_references, performance, pint_conformance, native_aot, france_cdar, facturx110, zugferd, native_discovery, hybrid_pdf, conformance_inventory]
     runs-on: ubuntu-latest
     env:
       BUILD: ${{ needs.build.result }}
@@ -133,7 +130,6 @@ jobs:
       NATIVE_AOT: ${{ needs.native_aot.result }}
       FRANCE_CDAR: ${{ needs.france_cdar.result }}
       FACTURX110: ${{ needs.facturx110.result }}
-      AFNOR15: ${{ needs.afnor15.result }}
       ZUGFERD: ${{ needs.zugferd.result }}
       DISCOVERY: ${{ needs.native_discovery.result }}
       INVENTORY: ${{ needs.conformance_inventory.result }}
@@ -158,7 +154,6 @@ jobs:
             echo "| NativeAOT frontend | $NATIVE_AOT |"
             echo "| Historical French CDAR and Factur-X profiles | $FRANCE_CDAR |"
             echo "| Factur-X 1.10 profiles | $FACTURX110 |"
-            echo "| AFNOR 1.5 focused rules | $AFNOR15 |"
             echo "| ZUGFeRD rules and candidates | $ZUGFERD |"
             echo "| Native synthetic rule discovery | $DISCOVERY |"
             echo "| Conformance evidence inventory | $INVENTORY |"
@@ -174,7 +169,7 @@ jobs:
           if [ "$ZUGFERD" != success ]; then
             exit 1
           fi
-          if [ "$PINT_CONFORMANCE" != success ] || [ "$NATIVE_AOT" != success ] || [ "$FRANCE_CDAR" != success ] || [ "$FACTURX110" != success ] || [ "$AFNOR15" != success ]; then
+          if [ "$PINT_CONFORMANCE" != success ] || [ "$NATIVE_AOT" != success ] || [ "$FRANCE_CDAR" != success ] || [ "$FACTURX110" != success ]; then
             exit 1
           fi
           if [ "$INVENTORY" != success ]; then

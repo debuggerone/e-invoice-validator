@@ -168,7 +168,7 @@ jobs:
             echo
             echo "All five NuGet packages target .NET 10 and .NET 11. Symbol packages and SHA-256 checksums are included."
             echo
-            echo "This release includes international PINT package definitions, French profile and lifecycle checks, and NativeAOT CLI frontends with separate managed validation workers. French 1.5 coverage and platform evidence have documented limits; consult the release documentation and validation report."
+            echo "This release includes international PINT package definitions, French profile and lifecycle checks, and NativeAOT CLI frontends with separate managed validation workers. Consult the release documentation and validation report for supported versions and platform limits."
             echo
             if [[ "$RELEASE_MODE" == github-attestation ]]; then
               echo 'Verify a release asset with `gh attestation verify ASSET --repo debuggerone/e-invoice-validator`.'

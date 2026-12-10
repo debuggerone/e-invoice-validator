@@ -64,6 +64,7 @@ public sealed class French15CompositeValidator
         var textLimits = FrenchInvoice15TextLimits.Check(xml);
         var requiredNoteReview = requiredNoteContent is null ? null : FrenchInvoice15NotesSupplement.CheckRequiredContent(xml, requiredNoteContent);
         var identity = FrenchInvoice15IdentitySupplement.Check(xml);
+        var parties = FrenchInvoice15PartyRequirements.Check(xml);
         var dates = FrenchInvoice15DateSupplement.Check(xml, includeIssueDate: false);
         var routing = FrenchInvoice15RoutingSupplement.Check(xml, processedAsB2B);
         var lifecycleAddresses = FrenchInvoice15RoutingSupplement.CheckLifecycleAddresses(xml, expectsLifecycleStatuses);
@@ -119,7 +120,7 @@ public sealed class French15CompositeValidator
         // current supplemental implementations, including explicit directory context.
         var historical = baseline.Issues.Where(i => !IsReplacedInvoiceRule(i.Rule) &&
             !(addressedToChorusPro && MatchesRule(i.Rule, "BR-FR-CPRO-19")));
-        return Combine(historical, [(amount.Issues, amount.Complete), (business.Issues, business.Complete), (requiredNotes.Issues, requiredNotes.Complete), (textLimits.Issues, textLimits.Complete), (requiredNoteReview?.Issues ?? [], requiredNoteReview?.Complete ?? false), (identity.Issues, identity.Complete), (dates.Issues, dates.Complete), (routing.Issues, routing.Complete), (lifecycleAddresses.Issues, lifecycleAddresses.Complete), (sellerDirectory.Issues, sellerDirectory.Complete), (buyerDirectory.Issues, buyerDirectory.Complete),
+        return Combine(historical, [(amount.Issues, amount.Complete), (business.Issues, business.Complete), (requiredNotes.Issues, requiredNotes.Complete), (textLimits.Issues, textLimits.Complete), (requiredNoteReview?.Issues ?? [], requiredNoteReview?.Complete ?? false), (identity.Issues, identity.Complete), (parties.Issues, parties.Complete), (dates.Issues, dates.Complete), (routing.Issues, routing.Complete), (lifecycleAddresses.Issues, lifecycleAddresses.Complete), (sellerDirectory.Issues, sellerDirectory.Complete), (buyerDirectory.Issues, buyerDirectory.Complete),
             (multiSeller.Issues, multiSeller.Complete), (multiStructure.Issues, multiStructure.Complete), (creditReference.Issues, creditReference.Complete), (vat.Issues, vat.Complete), (vatCategory.Issues, vatCategory.Complete), (entity.Issues, entity.Complete),
             (codes?.Issues ?? [], codes?.Complete ?? false), (chorus?.Issues ?? [], chorus?.Complete ?? false),
             (contextResult?.Issues ?? [], contextResult?.Complete ?? false), (businessContextResult?.Issues ?? [], businessContextResult?.Complete ?? false),
@@ -191,7 +192,7 @@ public sealed class French15CompositeValidator
     // field or reference cannot be assessed. Unclassified technical failures must
     // never turn an incomplete validation into a rejection.
     private static bool IsIndependentlyEstablishedRule(string? rule) =>
-        rule is "BR-FR-01" or "BR-FR-02" or "BR-FR-03" or "BR-FR-04" or "BR-FR-05" or "BR-FR-07" or "BR-FR-08" or "BR-FR-09" or "BR-FR-12" or "BR-FR-13" or "BR-FR-14" or "BR-FR-18" or "BR-FR-20" or
+        rule is "BR-01" or "BR-02" or "BR-03" or "BR-05" or "BR-06" or "BR-07" or "BR-09" or "BR-11" or "BR-FR-01" or "BR-FR-02" or "BR-FR-03" or "BR-FR-04" or "BR-FR-05" or "BR-FR-07" or "BR-FR-08" or "BR-FR-09" or "BR-FR-12" or "BR-FR-13" or "BR-FR-14" or "BR-FR-18" or "BR-FR-20" or
             "BR-FR-23" or "BR-FR-24" or "BR-FR-25" or "BR-FR-26" or "BR-FR-27" or "BR-FR-28" or "BR-FR-29" or "BR-FR-30" or "BR-FR-31" or "BR-FR-32" or
             "BR-FR-CO-01" or "BR-FR-CO-02" or "BR-FR-CO-06" or "BR-FR-CO-10" or "BR-FR-CO-11" or "BR-FR-CO-13" or "BR-FR-CO-14" or "BR-FR-CO-15" or "BR-FR-CO-16" or "BR-FR-CO-17" or "BR-FR-CO-18" or "BR-FR-BD-13" or
             "BR-FR-MV-01" or "BR-FR-MV-02" or "BR-FR-MV-03" or "BR-FR-MV-04" or "BR-FR-MV-05" or "BR-FR-MV-06" or
