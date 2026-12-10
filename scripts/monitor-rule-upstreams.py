@@ -159,9 +159,8 @@ def main():
                                            'upstream_digest': current_asset['upstream_digest']})
             item['changed_assets'] = changed_assets
             item['changed'] = bool(changed_assets)
-        if family == 'peppol' and item['changed']:
+        if family == 'peppol':
             tag = quote(current['tag_name'], safe='')
-            item['code_list_diffs'] = peppol_codelist_diffs(repository, peppol_lock['commit'], current['tag_name'])
             item['schematron_diffs'] = []
             for entry in peppol_lock['files']:
                 old = fetch(entry['url'])
@@ -169,9 +168,15 @@ def main():
                     raise ValueError('Pinned Peppol source no longer matches its digest')
                 new_url = f"https://raw.githubusercontent.com/{repository}/{tag}/{entry['path']}"
                 new = fetch(new_url)
+                candidate_sha256 = hashlib.sha256(new).hexdigest()
                 item['schematron_diffs'].append({'path': entry['path'], 'baseline_sha256': entry['sha256'],
-                                                 'candidate_sha256': hashlib.sha256(new).hexdigest(),
+                                                 'candidate_sha256': candidate_sha256,
                                                  'candidate_url': new_url, **compare_schematron(old, new)})
+                if candidate_sha256 != entry['sha256']:
+                    item['changed'] = True
+            item['code_list_diffs'] = peppol_codelist_diffs(repository, peppol_lock['commit'], current['tag_name'])
+            if item['code_list_diffs']:
+                item['changed'] = True
         records.append(item)
     for family, url, pattern, baseline, license_note in (
         ('zugferd', 'https://www.ferd-net.de/downloads/veroeffentlichungen',
