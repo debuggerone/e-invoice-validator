@@ -1,17 +1,22 @@
 # EN 16931 rule coverage (issue #5)
 
-Inventory: upstream release validation-1.3.17, preprocessed UBL and CII Schematron assertions. Rows are unique assertion IDs per syntax; repeated contexts sharing an ID are not independently counted. UBL includes invoice and credit note; implemented does not imply both document types have a targeted test. Source: https://github.com/ConnectingEurope/eInvoicing-EN16931/tree/validation-1.3.17
+The numbers in the original [planning CSV](../tests/Conformance/rule-coverage.csv) are historical: it recorded 32 targeted negative tests against 981 UBL source-checkout IDs and 18 against 810 CII IDs. They are not a current coverage measurement and its former “not targeted” counts must not be interpreted as today's gaps. The pinned CEN 1.3.17 source checkout and the released UBL assets differ: UBL-SR-59 occurs in the release but not the checkout. The release inventory contains **982 UBL IDs and 810 CII IDs**, including separate UBL Invoice and CreditNote profile replays; repeated contexts sharing an ID are not separately counted. See the [source inventory](validation/ISSUE-3-RULE-SOURCE-INVENTORY.md) and [per-syntax gap registers](validation/ISSUES-23-33-RULE-GAPS.md).
 
-| Syntax | Unique IDs | Targeted negative test implemented | Not targeted |
-|---|---:|---:|---:|
-| UBL | 981 | 32 | 949 |
-| CII | 810 | 18 | 792 |
+The completed [validation batch 48532775949](https://github.com/debuggerone/e-invoice-validator/actions/runs/48532775949), revision `4cd20799d712400af0a5d58bb8278fb77a6fa20d`, produced `official-rule-coverage` and `native-rule-witnesses-en16931` artifacts. Their `rule-coverage.csv` and `results/inventory.csv` list the 982 UBL and 810 CII release IDs as **not-assessed** under the formal `ci_coverage` field; this is not a count of failed tests. The native `corpus-replay.json` separately reports the following results for this revision:
 
-Full inventory: [rule-coverage.csv](../tests/Conformance/rule-coverage.csv). This is an implementation inventory, not measured execution coverage. Incidental failures and synthetic rules are not counted. CI status remains not-verified until the corresponding logs demonstrate the expected rule. This matrix does not inventory XRechnung CIUS, Peppol or Factur-X-specific assertions, XSD or profile routing; those must be tracked separately. No claim of complete EN 16931 test coverage is made.
+| Profile | Inventoried IDs | Candidate pairs marked matched | Negative evidence: complete rule diagnostic | Negative evidence: direct probe | Negative evidence: original syntax pattern after type error | Source-failure / schema-unreachable classifications |
+|---|---:|---:|---:|---:|---:|---:|
+| UBL Invoice | 982 | 975 | 938 | 33 | 4 | 4 / 3 |
+| UBL CreditNote | 982 | 973 | 930 | 39 | 4 | 5 / 4 |
+| CII | 810 | 793 | 754 | 31 | 8 | 15 / 2 |
+
+These are per-profile rule-ID records, not independent occurrence counts or a percentage of proven rules. A complete rule diagnostic is a full native validation finding; a direct probe or original syntax-pattern probe is weaker and can execute a rule after the normal pipeline stops. The report explicitly states that a positive case without an ID does not prove that the rule context fired. Its unreachable labels describe the recorded source/schema classifications, not a general proof for every environment. The inventory, source and compiled-predicate equivalence, conditional contexts, severity and independent reference comparisons remain separate evidence requirements. Consult the artifacts for the exact document and stylesheet hashes and individual classifications.
+
+The same batch's `cen-official-rule-comparison` artifact records 1,140 upstream CEN rule-scoped cases, zero mismatches and no execution errors for the direct stylesheet comparison. These cases are often fragments and this result is not whole-invoice acceptance or complete native pipeline coverage. A successful CI job and an empty SVRL do not establish that all official rules were exercised. Newer revisions require their own completed run and artifact review.
 
 ## Expanded profile inventory
 
-CI now generates a separate per-profile, per-source, per-rule CSV from the verified EN16931, XRechnung and Peppol assets. The authorized ZUGFeRD workflow generates its own inventory across all five profiles. SHA-256 identifies each rule source; unresolved assertion IDs fail the inventory step. The generated inventories intentionally mark execution coverage as not-assessed. They are not proof that each rule has a targeted passing test. ZUGFeRD requires its authorized archive workflow; XSD and routing checks are outside the Schematron assertion inventory. The static EN16931 CSV remains the targeted-test planning matrix until the execution evidence is integrated.
+CI now generates a separate per-profile, per-source, per-rule CSV from the verified EN16931, XRechnung and Peppol assets. The authorized ZUGFeRD workflow generates its own inventory across all five profiles. SHA-256 identifies each rule source; unresolved assertion IDs fail the inventory step. The generated inventories intentionally mark execution coverage as not-assessed. They are not proof that each rule has a targeted passing test. ZUGFeRD requires its authorized archive workflow; XSD and routing checks are outside the Schematron assertion inventory. The static EN16931 CSV is retained as historical planning data; it is not updated from the runtime artifacts.
 
 ## Targeted execution evidence
 
@@ -21,7 +26,7 @@ The official EN16931 mutation tests can emit JSONL evidence via RULE_COVERAGE_EV
 
 For the later CI replay, `scripts/prepare-en16931-package.py` combines the verified CEN EN 16931 1.3.17 stylesheet archives with the UBL 2.1 and CII D16B syntax schemas from the pinned KoSIT configuration. The package records each asset path, SHA-256, source and license information and registers the UBL invoice, credit note and CII syntax separately. The input archives must first be verified against `resources/rule-packages.lock.json`; the generated per-file hashes do not independently authenticate the input archives. KoSIT schema assets retain their upstream license terms.
 
-The committed synthetic EN 16931, XRechnung and ZUGFeRD candidates include SHA-256 checksums. Their expected verdicts remain hypotheses pending profile-specific replay. A rejected candidate can fail at XML, profile or XSD level before reaching the intended business rule. The replay artifacts retain diagnostic stages and rule IDs; a verdict match alone does not establish targeted rule coverage or reference-validator parity.
+The committed synthetic EN 16931, XRechnung and ZUGFeRD candidates include SHA-256 checksums. The batch linked above includes profile-specific replay artifacts; their recorded results support only the exact inputs, rule versions and execution paths in those artifacts. Candidates not present in a reviewed completed replay remain hypotheses. A rejected candidate can fail at XML, profile or XSD level before reaching the intended business rule. The replay artifacts retain diagnostic stages and rule IDs; a verdict match alone does not establish targeted rule coverage or reference-validator parity.
 
 Portable profiles declare XSD dependencies for their selected syntax and stylesheet dependencies per validation step. The loader restricts each resolver to those declared assets and rechecks file hashes. An asset's presence elsewhere in a package does not authorize an undeclared schema or stylesheet include.
 
