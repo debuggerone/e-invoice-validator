@@ -354,10 +354,14 @@ internal static class WebhookCases
             await File.WriteAllTextAsync(crashEvent + ".retry", "previous evidence");
             await File.WriteAllTextAsync(crashRetry, "retry evidence");
             await reopened.DispatchAsync(new FakeSender(System.Net.HttpStatusCode.OK), 10);
-            var recovered = Directory.GetFiles(Path.Combine(root, "quarantine"), crashId.ToString("N") + ".json.retry.*");
-            if (File.Exists(crashRetry) || File.ReadAllText(crashEvent + ".retry") != "previous evidence" ||
+            var recoveredPrefix = Path.GetFileName(crashEvent) + ".retry.";
+            var recovered = Directory.EnumerateFiles(Path.Combine(root, "quarantine"))
+                .Where(path => Path.GetFileName(path).StartsWith(recoveredPrefix, StringComparison.Ordinal)).ToArray();
+            var retryStillPending = File.Exists(crashRetry);
+            var existingEvidence = File.ReadAllText(crashEvent + ".retry");
+            if (retryStillPending || existingEvidence != "previous evidence" ||
                 recovered.Length != 1 || File.ReadAllText(recovered[0]) != "retry evidence")
-                throw new Exception("Quarantine crash recovery lost colliding evidence");
+                throw new Exception($"Quarantine crash recovery failed: retry pending={retryStillPending}, existing preserved={existingEvidence == "previous evidence"}, recovered files={recovered.Length}");
         }
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }
