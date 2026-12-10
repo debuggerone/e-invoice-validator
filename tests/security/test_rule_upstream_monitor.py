@@ -1,4 +1,5 @@
 """Regression cases for official release comparison without network access."""
+import hashlib
 import importlib.util
 from pathlib import Path
 import unittest
@@ -25,6 +26,13 @@ class UpstreamMonitorTests(unittest.TestCase):
         new = b'<CodeList><Code><Id>01</Id><Name>X</Name></Code><Code><Id>03</Id><Name>C</Name></Code></CodeList>'
         self.assertEqual({'added': ['03'], 'removed': ['02'], 'changed': ['01']},
                          monitor.compare_codelists(old, new))
+
+    def test_git_blob_integrity_detects_substitution(self):
+        data = b'<schema/>'
+        digest = hashlib.sha1(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest()
+        monitor.verify_git_blob(data, digest)
+        with self.assertRaises(ValueError):
+            monitor.verify_git_blob(data + b' ', digest)
 
     def test_untrusted_url_and_doctype_are_rejected(self):
         with self.assertRaises(ValueError):

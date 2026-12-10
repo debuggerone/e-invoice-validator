@@ -93,6 +93,12 @@ def compare_codelists(old, new):
             'changed': sorted(key for key in before.keys() & after.keys() if before[key] != after[key])}
 
 
+def verify_git_blob(data, expected):
+    actual = hashlib.sha1(f'blob {len(data)}\0'.encode() + data).hexdigest()
+    if actual != expected:
+        raise ValueError('Upstream content does not match Git blob')
+
+
 def peppol_codelist_diffs(repository, baseline, candidate):
     def tree(ref):
         data = json.loads(fetch(f'{GITHUB_API}/repos/{repository}/git/trees/{quote(ref, safe="")}?recursive=1', api=True))
@@ -112,6 +118,7 @@ def peppol_codelist_diffs(repository, baseline, candidate):
                 continue
             url = f'https://raw.githubusercontent.com/{repository}/{quote(ref, safe="")}/{path}'
             payload = fetch(url)
+            verify_git_blob(payload, existing[path])
             row[label+'_sha256'] = hashlib.sha256(payload).hexdigest()
             row[label+'_url'] = url
             row[label+'_entries'] = codelist_entries(payload)
@@ -160,21 +167,29 @@ def main():
             item['changed_assets'] = changed_assets
             item['changed'] = bool(changed_assets)
         if family == 'peppol':
-            tag = quote(current['tag_name'], safe='')
+            commit = json.loads(fetch(f"{GITHUB_API}/repos/{repository}/commits/{quote(current['tag_name'], safe='')}", api=True))['sha']
+            if not re.fullmatch(r'[0-9a-f]{40}', commit):
+                raise ValueError('Invalid upstream commit identity')
+            item['candidate_commit'] = commit
+            candidate_tree = json.loads(fetch(f'{GITHUB_API}/repos/{repository}/git/trees/{commit}?recursive=1', api=True))
+            if candidate_tree.get('truncated'):
+                raise ValueError('Upstream tree response is incomplete')
+            candidate_blobs = {entry['path']: entry['sha'] for entry in candidate_tree['tree'] if entry.get('type') == 'blob'}
             item['schematron_diffs'] = []
             for entry in peppol_lock['files']:
                 old = fetch(entry['url'])
                 if len(old) != entry['size'] or hashlib.sha256(old).hexdigest() != entry['sha256']:
                     raise ValueError('Pinned Peppol source no longer matches its digest')
-                new_url = f"https://raw.githubusercontent.com/{repository}/{tag}/{entry['path']}"
+                new_url = f"https://raw.githubusercontent.com/{repository}/{commit}/{entry['path']}"
                 new = fetch(new_url)
+                verify_git_blob(new, candidate_blobs[entry['path']])
                 candidate_sha256 = hashlib.sha256(new).hexdigest()
                 item['schematron_diffs'].append({'path': entry['path'], 'baseline_sha256': entry['sha256'],
-                                                 'candidate_sha256': candidate_sha256,
+                                                 'candidate_sha256': candidate_sha256, 'candidate_git_blob': candidate_blobs[entry['path']],
                                                  'candidate_url': new_url, **compare_schematron(old, new)})
                 if candidate_sha256 != entry['sha256']:
                     item['changed'] = True
-            item['code_list_diffs'] = peppol_codelist_diffs(repository, peppol_lock['commit'], current['tag_name'])
+            item['code_list_diffs'] = peppol_codelist_diffs(repository, peppol_lock['commit'], commit)
             if item['code_list_diffs']:
                 item['changed'] = True
         records.append(item)

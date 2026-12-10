@@ -52,6 +52,53 @@ internal static class PortableCases
   check(parallel.All(x=>x),"Portable cached profiles validate concurrently without cross-contamination");
   PortableRulePackage.InvalidateCaches();
   check(PortableRulePackage.Load(root).Validate(Invoice(ids[0]),"2.5.2",validator).IsValid,"Portable package recompiles after cache invalidation");
+  if (!OperatingSystem.IsWindows())
+  {
+   // A link to identical bytes must still be rejected, including the manifest itself.
+   var manifestPath=Path.Combine(root,"manifest.json");
+   var manifestCopy=Path.Combine(root,"manifest-copy.json");
+   File.Move(manifestPath,manifestCopy);
+   File.CreateSymbolicLink(manifestPath,manifestCopy);
+   bool linkRejected=false;
+   try { PortableRulePackage.Load(root); } catch(InvalidDataException) { linkRejected=true; }
+   check(linkRejected,"Portable rejects linked manifest");
+   File.Delete(manifestPath); File.Move(manifestCopy,manifestPath);
+   var schemaCopy=Path.Combine(root,"schema-copy.xsd");
+   File.Move(xsd,schemaCopy);
+   File.CreateSymbolicLink(xsd,schemaCopy);
+   linkRejected=false;
+   try { PortableRulePackage.Load(root); } catch(InvalidDataException) { linkRejected=true; }
+   check(linkRejected,"Portable rejects linked asset even when bytes match");
+   File.Delete(xsd); File.Move(schemaCopy,xsd);
+
+   var good=File.ReadAllBytes(sheet);
+   var bad=System.Text.Encoding.UTF8.GetBytes("not a verified stylesheet");
+   var writer=Task.Run(()=>{
+    for(int i=0;i<80;i++) {
+     var replacement=Path.Combine(root,"replacement-"+i);
+     File.WriteAllBytes(replacement,i%2==0?bad:good);
+     File.Move(replacement,sheet,true);
+    }
+   });
+   for(int i=0;i<20;i++) {
+    try { var captured=PortableRulePackage.Load(root); check(captured.Validate(Invoice(ids[0]),"2.5.2",validator).IsValid,"Concurrent replacement executes only verified snapshot"); }
+    catch(InvalidDataException) { }
+   }
+   writer.GetAwaiter().GetResult();
+   File.WriteAllBytes(sheet,good);
+   check(PortableRulePackage.Load(root).Validate(Invoice(ids[0]),"2.5.2",validator).IsValid,"Verified package works after rollback");
+  }
+  if (OperatingSystem.IsWindows())
+  {
+   // Win32 ordinarily aliases trailing-dot names to the existing file.
+   manifest["artifacts"]!["schema"]!["path"]="invoice.xsd.";
+   Save();
+   bool aliasRejected=false;
+   try { PortableRulePackage.Load(root); } catch(InvalidDataException) { aliasRejected=true; }
+   check(aliasRejected,"Portable rejects Windows trailing-dot path aliases");
+   manifest["artifacts"]!["schema"]!["path"]="invoice.xsd";
+   Save();
+  }
   var originalSchema=File.ReadAllBytes(xsd);
   File.AppendAllText(xsd," ");
   bool schemaRejected=false;

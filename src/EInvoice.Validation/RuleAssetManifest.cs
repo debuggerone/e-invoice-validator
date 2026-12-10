@@ -18,8 +18,6 @@ public sealed record RuleAssetManifest(string Version, string Source, string Lic
   if(!Uri.TryCreate(Source,UriKind.Absolute,out var uri)||uri.Scheme!=Uri.UriSchemeHttps)
    throw new InvalidDataException("Expected HTTPS provenance");
   var root=System.IO.Path.GetFullPath(directory);
-  if(!Directory.Exists(root)) throw new DirectoryNotFoundException("Rule bundle directory missing");
-  if((File.GetAttributes(root)&FileAttributes.ReparsePoint)!=0) throw new InvalidDataException("Linked rule bundle directory");
   if(capture && Assets.Count>4096) throw new InvalidDataException("Rule package exceeds asset count limit");
   long totalBytes=0;
   var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -31,13 +29,7 @@ public sealed record RuleAssetManifest(string Version, string Source, string Lic
     throw new InvalidDataException("Invalid or duplicate rule asset path");
    if(asset.Sha256 is null||asset.Sha256.Length!=64||!asset.Sha256.All(Uri.IsHexDigit))
     throw new InvalidDataException("Invalid SHA-256 digest");
-   var current=root;
-   foreach(var segment in asset.Path.Split('/'))
-   {
-    current=System.IO.Path.Combine(current,segment);
-    if((File.GetAttributes(current)&FileAttributes.ReparsePoint)!=0) throw new InvalidDataException("Linked rule asset");
-   }
-   using var stream=File.OpenRead(current);
+   using var stream=SecureRuleFile.Open(root,asset.Path);
    if(capture)
    {
     var length=stream.Length;

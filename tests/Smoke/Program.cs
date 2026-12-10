@@ -23,10 +23,48 @@ AppDomain.CurrentDomain.UnhandledException += (_, e) => {
  Console.Error.WriteLine("Unhandled smoke test exception: " + e.ExceptionObject);
  Console.Error.Flush();
 };
+if(args.Length>=2 && args[0]=="--windows-worker-test") {
+ if(args[1]=="sleep") { await Task.Delay(TimeSpan.FromSeconds(30)); return; }
+ Console.OpenStandardInput().CopyTo(Stream.Null);
+ if(args[1]=="cpu") {
+  File.WriteAllText(args[2],"started");
+  while(true) { System.Threading.Thread.SpinWait(100_000); }
+ }
+ if(args[1]=="memory") {
+  var allocations=new List<IntPtr>();
+  try {
+   for(var i=0;i<64;i++) {
+    var allocation=System.Runtime.InteropServices.Marshal.AllocHGlobal(16*1024*1024);
+    allocations.Add(allocation);
+    for(var offset=0;offset<16*1024*1024;offset+=4096) System.Runtime.InteropServices.Marshal.WriteByte(allocation,offset,1);
+   }
+   throw new Exception("Job memory limit did not prevent allocation");
+  } catch(OutOfMemoryException) {
+   if(allocations.Count<4) throw;
+  } finally { foreach(var allocation in allocations) System.Runtime.InteropServices.Marshal.FreeHGlobal(allocation); }
+ }
+ if(args[1]=="processes") {
+  var children=new List<System.Diagnostics.Process>();
+  bool limited=false;
+  try {
+   for(var i=0;i<8;i++) {
+    var start=new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute=false,CreateNoWindow=true };
+    start.ArgumentList.Add(System.Reflection.Assembly.GetExecutingAssembly().Location);
+    start.ArgumentList.Add("--windows-worker-test"); start.ArgumentList.Add("sleep");
+    children.Add(System.Diagnostics.Process.Start(start) ?? throw new Exception("Child did not start"));
+   }
+  } catch(System.ComponentModel.Win32Exception) { limited=true; }
+  finally { foreach(var child in children) { try { child.Kill(); } catch(InvalidOperationException) {} child.Dispose(); } }
+  if(!limited || children.Count==0) throw new Exception("Job process limit did not prevent a child from starting");
+ }
+ Console.Write("{\"Result\":{\"Issues\":[],\"Complete\":true},\"Error\":null}");
+ return;
+}
 if(args.Length==7 && args[0]=="--hybrid-integration-from-icc") { SmokeCases.Hybrid.Integration.Run(args[1],args[2],args[3],args[4],args[5],args[6],true); return; }
 if(args.Length==1 && args[0]=="--adversarial") { SmokeCases.Adversarial.Cases.Run(); return; }
 if(args.Length==2 && args[0]=="--webhook-crash-child") { await WebhookCases.CrashChildAsync(args[1]); return; }
 if(args.Length==2 && args[0]=="--webhook-restart-child") { await WebhookCases.RestartChildAsync(args[1]); return; }
+if(args.Length==3 && args[0]=="--webhook-enqueue-child") { await WebhookCases.EnqueueChildAsync(args[1],args[2]); return; }
 if(args.Length==7 && args[0]=="--hybrid-integration") { SmokeCases.Hybrid.Integration.Run(args[1],args[2],args[3],args[4],args[5],args[6]); return; }
 if(args.Length==4 && args[0]=="--shared-contract-fixtures") { SmokeCases.Official.SharedContractFixtures.Run(args[1],args[2],args[3]); return; }
 if(args.Length==2 && args[0]=="--official-assets") { SmokeCases.Official.Cases.Run(args[1]); return; }
@@ -50,6 +88,15 @@ if(args.Length==3 && args[0]=="--compare-xrechnung") {
 }
 SmokeCases.Amounts.ArithmeticProperties.Run();
 await SmokeCases.Batch.Cases.Run();
+var workerOptionsTypes=new[] { typeof(string),typeof(IReadOnlyList<string>),typeof(TimeSpan),typeof(long),typeof(long),typeof(string) };
+Check(typeof(ValidationWorkerOptions).GetConstructor(workerOptionsTypes) is not null &&
+ typeof(ValidationWorkerOptions).GetMethod("Deconstruct",workerOptionsTypes.Select(t=>t.MakeByRefType()).ToArray()) is not null,
+ "Validation worker options retain v0.1.1 binary signatures");
+var legacyOptions=new ValidationWorkerOptions("worker",[],TimeSpan.FromSeconds(1),128_000_000,64_000_000,null);
+var (legacyExecutable,legacyArguments,legacyTimeout,legacyWorkingSet,legacyHeap,legacyCgroup)=legacyOptions;
+Check(legacyExecutable=="worker" && legacyArguments.Count==0 && legacyTimeout==TimeSpan.FromSeconds(1) &&
+ legacyWorkingSet==128_000_000 && legacyHeap==64_000_000 && legacyCgroup is null && legacyOptions.MaxConcurrency==4,
+ "Legacy validation worker constructor and deconstruction preserve values and defaults");
 if (OperatingSystem.IsLinux()) {
  var worker=new IsolatedValidator(new ValidationWorkerOptions("/bin/sh", ["-c", "exec /bin/sleep 10"],
   TimeSpan.FromMilliseconds(500), 128_000_000, 64_000_000, MaxConcurrency: 1, MaxQueued: 0));
@@ -63,6 +110,20 @@ if (OperatingSystem.IsLinux()) {
  bool propagated=false;
  try { await worker.ValidateAsync([], ".", "v1",cancelled.Token); } catch(OperationCanceledException) { propagated=true; }
  Check(propagated,"Worker cancellation propagates");
+ using var runningCancellation=new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
+ propagated=false;
+ try { await worker.ValidateAsync([], ".", "v1",runningCancellation.Token); } catch(OperationCanceledException) { propagated=true; }
+ Check(propagated,"Cancellation terminates a running worker");
+ var crash=new IsolatedValidator(new ValidationWorkerOptions("/bin/sh", ["-c", "exit 42"],
+  TimeSpan.FromSeconds(5),128_000_000,64_000_000));
+ Check(!(await crash.ValidateAsync([], ".", "v1")).Complete,"Worker crash returns an incomplete result");
+ var excessiveOutput=new IsolatedValidator(new ValidationWorkerOptions("/bin/sh", ["-c", "exec /usr/bin/head -c 9000000 /dev/zero"],
+  TimeSpan.FromSeconds(10),128_000_000,64_000_000));
+ Check(!(await excessiveOutput.ValidateAsync([], ".", "v1")).Complete,"Worker output is bounded");
+ var recovery=new IsolatedValidator(new ValidationWorkerOptions("/bin/sh", ["-c",
+  "/usr/bin/cat >/dev/null; printf '%s' '{\"Result\":{\"Issues\":[],\"Complete\":true},\"Error\":null}'"],
+  TimeSpan.FromSeconds(5),128_000_000,64_000_000));
+ Check((await recovery.ValidateAsync([], ".", "v1")).Complete,"A new worker runs after failures");
  var unavailableSandbox=new IsolatedValidator(new ValidationWorkerOptions("/bin/sh", ["-c", "exit 0"],
   TimeSpan.FromSeconds(2),128_000_000,64_000_000,
   LinuxBubblewrap:"/nonexistent/einvoice-bwrap",LinuxWorkerRoot:"/usr"));
@@ -77,6 +138,31 @@ if (OperatingSystem.IsLinux()) {
   var joinedResult=await joined.ValidateAsync([], ".", "v1");
   Check(joinedResult.Complete && joinedResult.IsValid,"Worker starts only after launcher joins configured cgroup");
  } finally { Directory.Delete(fakeCgroup,true); }
+ var realCgroup=Environment.GetEnvironmentVariable("EINVOICE_TEST_CGROUP_ROOT");
+ if (!string.IsNullOrEmpty(realCgroup)) {
+  var memoryExhaustion=new IsolatedValidator(new ValidationWorkerOptions("/usr/bin/python3", ["-c",
+   "a=bytearray(512*1024*1024)"], TimeSpan.FromSeconds(15),128_000_000,64_000_000,LinuxCgroupRoot:realCgroup));
+  Check(!(await memoryExhaustion.ValidateAsync([], ".", "v1")).Complete,"Cgroup terminates worker exceeding memory limit");
+  var processExhaustion=new IsolatedValidator(new ValidationWorkerOptions("/usr/bin/python3", ["-c", """
+import subprocess, sys
+children=[]
+try:
+    for _ in range(16):
+        children.append(subprocess.Popen(['/bin/sleep', '30']))
+    raise RuntimeError('process limit was not enforced')
+except BlockingIOError:
+    pass
+finally:
+    for child in children:
+        child.terminate()
+    for child in children:
+        child.wait()
+sys.stdin.buffer.read()
+print('{"Result":{"Issues":[],"Complete":true},"Error":null}')
+"""], TimeSpan.FromSeconds(15),128_000_000,64_000_000,LinuxCgroupRoot:realCgroup,LinuxMaxProcesses:4));
+  Check((await processExhaustion.ValidateAsync([], ".", "v1")).Complete,"Cgroup enforces process limit");
+  Check((await processExhaustion.ValidateAsync([], ".", "v1")).Complete,"Cgroup worker recovers after exhaustion");
+ } else Console.WriteLine("SKIP cgroup exhaustion: EINVOICE_TEST_CGROUP_ROOT is not set");
  var bwrap=Environment.GetEnvironmentVariable("EINVOICE_TEST_BWRAP");
  if (!string.IsNullOrEmpty(bwrap)) {
   using var readlink=System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("/usr/bin/readlink") {
@@ -91,8 +177,38 @@ if (OperatingSystem.IsLinux()) {
     TimeSpan.FromSeconds(10),128_000_000,64_000_000,LinuxBubblewrap:bwrap,LinuxWorkerRoot:"/usr"));
    var sandboxResult=await sandbox.ValidateAsync([], ".", "v1");
    Check(sandboxResult.Complete && sandboxResult.IsValid,"Bubblewrap separates network namespace, environment and host files");
+   var privateTmp=new IsolatedValidator(new ValidationWorkerOptions("/bin/sh", ["-c",
+    "test ! -e /tmp/einvoice-job-marker && touch /tmp/einvoice-job-marker && /usr/bin/cat >/dev/null && printf '%s' '{\"Result\":{\"Issues\":[],\"Complete\":true},\"Error\":null}'"],
+    TimeSpan.FromSeconds(10),128_000_000,64_000_000,LinuxBubblewrap:bwrap,LinuxWorkerRoot:"/usr"));
+   Check((await privateTmp.ValidateAsync([], ".", "v1")).Complete && (await privateTmp.ValidateAsync([], ".", "v1")).Complete,
+    "Sandbox temporary files do not cross job boundaries");
   } finally { Environment.SetEnvironmentVariable("EINVOICE_WORKER_TEST_SECRET",null); }
  } else Console.WriteLine("SKIP bubblewrap integration: EINVOICE_TEST_BWRAP is not set");
+}
+if(OperatingSystem.IsWindows()) {
+ var dotnetRoot=Environment.GetEnvironmentVariable("DOTNET_ROOT") ?? throw new Exception("DOTNET_ROOT is required for Windows worker smoke tests");
+ var dotnet=Path.Combine(dotnetRoot,"dotnet.exe");
+ var assembly=System.Reflection.Assembly.GetExecutingAssembly().Location;
+ IsolatedValidator WindowsWorker(string mode, int cpuSeconds=20, int processes=8, params string[] extra) =>
+  new(new ValidationWorkerOptions(dotnet, [assembly,"--windows-worker-test",mode,..extra],
+   TimeSpan.FromSeconds(30),512_000_000,128_000_000,WindowsJobLimits:true,WindowsCpuSeconds:cpuSeconds,WindowsMaxProcesses:processes));
+ var memoryResult=await WindowsWorker("memory").ValidateAsync([], ".", "v1");
+ Check(memoryResult.Complete && memoryResult.IsValid,"Windows job enforces commit memory limit");
+ var processResult=await WindowsWorker("processes",processes:2).ValidateAsync([], ".", "v1");
+ Check(processResult.Complete && processResult.IsValid,"Windows job enforces active process limit");
+ var marker=Path.GetFullPath(Path.Combine("var","windows-cpu-"+Guid.NewGuid().ToString("N")));
+ try {
+  Directory.CreateDirectory(Path.GetDirectoryName(marker)!);
+  var clock=System.Diagnostics.Stopwatch.StartNew();
+  var cpuResult=await WindowsWorker("cpu",1,8,marker).ValidateAsync([], ".", "v1");
+  Check(File.Exists(marker) && !cpuResult.Complete && clock.Elapsed<TimeSpan.FromSeconds(25),"Windows job terminates a worker exceeding CPU time");
+ } finally { File.Delete(marker); }
+ using var cancelledWindows=new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
+ bool windowsCancellation=false;
+ try { await WindowsWorker("sleep").ValidateAsync([], ".", "v1",cancelledWindows.Token); }
+ catch(OperationCanceledException) { windowsCancellation=true; }
+ Check(windowsCancellation,"Windows worker cancellation propagates");
+ Check((await WindowsWorker("processes",processes:2).ValidateAsync([], ".", "v1")).Complete,"Windows job recovers after exhaustion and cancellation");
 }
 if(args.Length==1 && args[0]=="--sandbox-only") return;
 PersistenceCases.RunAsync().GetAwaiter().GetResult();

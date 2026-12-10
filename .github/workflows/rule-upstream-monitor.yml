@@ -29,6 +29,30 @@ jobs:
           set -euo pipefail
           mkdir -p var/ci/upstream-monitor
           python3 scripts/monitor-rule-upstreams.py --output var/ci/upstream-monitor/candidates.json
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare pinned Schematron compiler
+        run: |
+          git init var/ci/upstream-monitor/schematron
+          git -C var/ci/upstream-monitor/schematron remote add origin https://github.com/Schematron/schematron.git
+          git -C var/ci/upstream-monitor/schematron fetch --depth=1 origin 77dcd36c53d12ed786c144ece3b2af7694abdc56
+          git -C var/ci/upstream-monitor/schematron checkout --detach FETCH_HEAD
+          test "$(git -C var/ci/upstream-monitor/schematron rev-parse HEAD)" = 77dcd36c53d12ed786c144ece3b2af7694abdc56
+          python3 scripts/fetch-public-maven.py saxon var/ci/upstream-monitor/Saxon-HE-10.9.jar
+          printf '%s  %s\n' 491d8edf4ec811d15c2b2417b007218b9b938f15e4dfbad004025beb4e70e960 var/ci/upstream-monitor/Saxon-HE-10.9.jar | sha256sum --check --status
+      - name: Execute official candidate rule examples
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/test-peppol-upstream-candidate.py --proposal var/ci/upstream-monitor/candidates.json --compiler var/ci/upstream-monitor/schematron --saxon var/ci/upstream-monitor/Saxon-HE-10.9.jar --output var/ci/upstream-monitor/peppol-regression.json
+      - name: Publish candidate regression evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: peppol-candidate-regression
+          path: var/ci/upstream-monitor/peppol-regression.json
+          if-no-files-found: warn
       - name: Publish update proposal
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -43,22 +67,33 @@ jobs:
           set -euo pipefail
           changed=$(python3 -c 'import json; d=json.load(open("var/ci/upstream-monitor/candidates.json")); print("true" if any(s["changed"] for s in d["sources"]) else "false")')
           if [ "$changed" != true ]; then exit 0; fi
-          if gh pr list --state open --json headRefName --jq '.[].headRefName' | grep -q '^automation/upstream-rule-update'; then
-            echo "An update proposal is already open. The new comparison is available as a workflow artifact."
-            exit 0
-          fi
-          branch="automation/upstream-rule-update-$GITHUB_RUN_ID"
+          # Only update a same-repository automation branch; never force-push or
+          # reset reviewer's commits. A concurrent update causes a safe push failure.
+          branch=$(gh pr list --state open --base "${{ github.event.repository.default_branch }}" --limit 100 \
+            --json headRefName,isCrossRepository --jq '[.[] | select(.isCrossRepository == false and (.headRefName == "automation/upstream-rule-update" or (.headRefName | startswith("automation/upstream-rule-update-")))) | .headRefName][0] // ""')
           git config user.name github-actions
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git switch -c "$branch"
+          existing=true
+          if [ -n "$branch" ]; then
+            git check-ref-format --branch "$branch" >/dev/null
+            git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" fetch "$REPO_URL" "refs/heads/$branch:refs/remotes/origin/$branch"
+            git switch -c "$branch" "refs/remotes/origin/$branch"
+          else
+            existing=false
+            branch="automation/upstream-rule-update-$GITHUB_RUN_ID"
+            git switch -c "$branch"
+          fi
           mkdir -p docs/validation/upstream
           cp var/ci/upstream-monitor/candidates.json docs/validation/upstream/candidates.json
-          git add docs/validation/upstream/candidates.json
+          cp var/ci/upstream-monitor/peppol-regression.json docs/validation/upstream/peppol-regression.json
+          git add docs/validation/upstream/candidates.json docs/validation/upstream/peppol-regression.json
+          if git diff --cached --quiet; then echo 'Proposal already current'; exit 0; fi
           git commit -m 'Inventory upstream rule updates for review'
           git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push "$REPO_URL" "HEAD:refs/heads/$branch"
+          if [ "$existing" = true ]; then echo "Updated existing proposal $branch"; exit 0; fi
           cat > var/ci/upstream-monitor/pull-request.md <<'BODY'
           This proposal records official upstream releases, pinned baselines, candidate sources, asset digests when provided upstream, and Peppol Schematron rule differences. Review source terms and provenance before importing any new rules.
 
-          Candidate-specific rule and code-list regression results require importing the exact candidate and running the integrated validation batch. The proposal does not activate a new rule version. Preserve existing bundles for historical replay and rollback.
+          The attached candidate regression report records the executed official R058 snippet cases and their source fingerprints. Full invoice and code-list regression results require importing the exact candidate and running the integrated validation batch. The proposal does not activate a new rule version. Preserve existing bundles for historical replay and rollback.
           BODY
           gh pr create --head "$branch" --base "${{ github.event.repository.default_branch }}" --title 'Review upstream rule releases' --body-file var/ci/upstream-monitor/pull-request.md

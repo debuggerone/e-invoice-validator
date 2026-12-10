@@ -17,13 +17,21 @@ if (string.Equals(Environment.GetEnvironmentVariable("EINVOICE_PREWARM_RULES"), 
 var workerPath = Environment.GetEnvironmentVariable("EINVOICE_VALIDATION_WORKER");
 var cgroupRoot = Environment.GetEnvironmentVariable("EINVOICE_VALIDATION_CGROUP_ROOT");
 if (string.IsNullOrWhiteSpace(cgroupRoot)) cgroupRoot = null;
+var bubblewrap = Environment.GetEnvironmentVariable("EINVOICE_VALIDATION_BWRAP");
+var workerRoot = Environment.GetEnvironmentVariable("EINVOICE_VALIDATION_WORKER_ROOT");
+if (string.IsNullOrWhiteSpace(bubblewrap)) bubblewrap = null;
+if (string.IsNullOrWhiteSpace(workerRoot)) workerRoot = null;
+if ((bubblewrap is null) != (workerRoot is null))
+    throw new InvalidOperationException("EINVOICE_VALIDATION_BWRAP and EINVOICE_VALIDATION_WORKER_ROOT must be configured together.");
 IsolatedValidator? isolatedValidator = null;
 if (!string.IsNullOrWhiteSpace(workerPath))
 {
     if (!Path.IsPathFullyQualified(workerPath)) throw new InvalidOperationException("EINVOICE_VALIDATION_WORKER must be an absolute path.");
-    isolatedValidator = new IsolatedValidator(new ValidationWorkerOptions(workerPath, [], TimeSpan.FromSeconds(30), 1_000_000_000, 512_000_000, cgroupRoot));
+    isolatedValidator = new IsolatedValidator(new ValidationWorkerOptions(workerPath, [], TimeSpan.FromSeconds(30), 1_000_000_000, 512_000_000, cgroupRoot,
+        LinuxBubblewrap: bubblewrap, LinuxWorkerRoot: workerRoot));
 }
-else if (cgroupRoot is not null) throw new InvalidOperationException("EINVOICE_VALIDATION_CGROUP_ROOT requires a validation worker.");
+else if (cgroupRoot is not null || bubblewrap is not null)
+    throw new InvalidOperationException("Worker isolation configuration requires EINVOICE_VALIDATION_WORKER.");
 var expectedKey = Encoding.UTF8.GetBytes(apiKey);
 var qpdfPath = Environment.GetEnvironmentVariable("EINVOICE_QPDF_PATH");
 var veraPdfPath = Environment.GetEnvironmentVariable("EINVOICE_VERAPDF_PATH");
@@ -36,6 +44,8 @@ if (qpdfPath is not null || veraPdfPath is not null || hybridWorkPath is not nul
 }
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton(new ApiMetrics(ruleVersion));
+builder.Services.AddSingleton<RequestAdmission>();
+builder.Services.AddHostedService<RequestDrainService>();
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = ApiLimits.MaxRequestBytes);
 FileWebhookOutbox? webhookOutbox = null;
 var webhookUrl = Environment.GetEnvironmentVariable("EINVOICE_WEBHOOK_URL");
@@ -62,6 +72,7 @@ else if (maxPendingSetting is not null) throw new InvalidOperationException("EIN
 var readiness = new RuleReadiness(packageRoot, ruleVersion, webhookOutbox);
 var app = builder.Build();
 var metrics = app.Services.GetRequiredService<ApiMetrics>();
+app.UseMiddleware<RequestAdmissionMiddleware>();
 app.Use(async (HttpContext context, RequestDelegate next) =>
 {
     var operation = context.Request.Path.Value switch
@@ -87,6 +98,8 @@ app.Use(async (HttpContext context, RequestDelegate next) =>
 
 app.MapGet("/healthz", () => Results.Ok(new { status = "ok" }));
 app.MapGet("/readyz", async () => {
+    if (app.Lifetime.ApplicationStopping.IsCancellationRequested)
+        return Results.Json(new { status="not_ready" },statusCode:503);
     var ready=await readiness.IsReadyAsync();
     if(workerPath is not null && !File.Exists(workerPath)) ready=false;
     return ready ? Results.Ok(new { status="ready" }) : Results.Json(new { status="not_ready" },statusCode:503);

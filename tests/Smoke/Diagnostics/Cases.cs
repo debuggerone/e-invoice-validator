@@ -125,8 +125,7 @@ internal static class Cases {
    File.WriteAllText(collectionSheet,$"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output><xsl:value-of select="count(uri-collection('{directoryUri}'))"/></svrl:schematron-output></xsl:template></xsl:stylesheet>""");
    var collectionBlocked=new Validator(new SaxonSchematron()).Validate(xml,schemas,[collectionSheet]);
    check(!collectionBlocked.Complete && !collectionBlocked.IsValid,"Stylesheet directory collections are rejected");
-   // Exercise runtime calls through a dynamically obtained function, so a
-   // lexical scan of literal function calls cannot substitute for the resolver.
+   // Dynamic function lookup is rejected before stylesheet compilation.
    var dynamicSheet=Path.GetFullPath(Path.Combine(temp,"dynamic-resource.xsl"));
    var expression=$"function-lookup(QName('http://www.w3.org/2005/xpath-functions','unparsed-text'), 1)('{new Uri(secret).AbsoluteUri}')";
    File.WriteAllText(dynamicSheet,$"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output><svrl:failed-assert><svrl:text><xsl:value-of select="{System.Security.SecurityElement.Escape(expression)}"/></svrl:text></svrl:failed-assert></svrl:schematron-output></xsl:template></xsl:stylesheet>""");
@@ -178,6 +177,22 @@ internal static class Cases {
    bool queryRejected=false;
    try { verifiedEngine.Evaluate(xml,querySheet,queryAssets); } catch(Exception e) when(e is not OutOfMemoryException) { queryRejected=true; }
    check(queryRejected,"Declared resource does not authorize URI query variants");
+   // Confirm the same verified text asset is usable without dynamic function
+   // lookup, then verify that lookup and nested compilation fail closed.
+   var textAllowedSheet=Path.GetFullPath(Path.Combine(temp,"text-allowed.xsl"));
+   File.WriteAllText(textAllowedSheet,"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template match="/"><out><xsl:value-of select="unparsed-text('codes.xml')"/></out></xsl:template></xsl:stylesheet>""");
+   var textAssets=new Dictionary<string,string> { [new Uri(textAllowedSheet).AbsoluteUri]=Hash(textAllowedSheet), [new Uri(codes).AbsoluteUri]=Hash(codes) };
+   check(verifiedEngine.Evaluate(xml,textAllowedSheet,textAssets).Root?.Value.Contains("<code>ok</code>")==true,"Text function resolves a declared asset");
+   var escapedLookup=Path.GetFullPath(Path.Combine(temp,"escaped-lookup.xsl"));
+   File.WriteAllText(escapedLookup,"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template match="/"><out><xsl:value-of select="function-&#108;ookup(QName('http://www.w3.org/2005/xpath-functions','concat'), 2)('a','b')"/></out></xsl:template></xsl:stylesheet>""");
+   bool escapedLookupRejected=false;
+   try { verifiedEngine.Evaluate(xml,escapedLookup); } catch(InvalidDataException) { escapedLookupRejected=true; }
+   check(escapedLookupRejected,"Character references cannot bypass the dynamic function restriction");
+   var splitTextSheet=Path.GetFullPath(Path.Combine(temp,"split-text.xsl"));
+   File.WriteAllText(splitTextSheet,"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" expand-text="yes"><xsl:template match="/"><out>{trans<![CDATA[form]]>(map{})}</out></xsl:template></xsl:stylesheet>""");
+   bool splitTextRejected=false;
+   try { verifiedEngine.Evaluate(xml,splitTextSheet); } catch(InvalidDataException) { splitTextRejected=true; }
+   check(splitTextRejected,"CDATA boundaries cannot split prohibited names in expanded text");
    var parallelReports=new bool[32];
    Parallel.For(0,parallelReports.Length,i=> {
     var parallelReport=verifiedEngine.Evaluate(System.Text.Encoding.UTF8.GetBytes("<invoice>"+i+"</invoice>"),allowed,assets);
@@ -203,6 +218,14 @@ internal static class Cases {
    File.WriteAllText(includeMain,"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:include href="included.xsl"/><xsl:template match="/"><svrl:schematron-output><xsl:call-template name="check"/></svrl:schematron-output></xsl:template></xsl:stylesheet>""");
    var includedAssets=new Dictionary<string,string> { [new Uri(includeMain).AbsoluteUri]=Hash(includeMain), [new Uri(include).AbsoluteUri]=Hash(include) };
    check(verifiedEngine.Evaluate(xml,includeMain,includedAssets).Root?.Name==XName.Get("schematron-output","http://purl.oclc.org/dsdl/svrl"),"Verified stylesheet include resolves");
+   var forbiddenInclude=Path.GetFullPath(Path.Combine(temp,"forbidden-include.xsl"));
+   File.WriteAllText(forbiddenInclude,"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template name="check"><xsl:value-of select="function-lookup(QName('http://www.w3.org/2005/xpath-functions','concat'),2)('a','b')"/></xsl:template></xsl:stylesheet>""");
+   File.WriteAllText(includeMain,"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:include href="forbidden-include.xsl"/><xsl:template match="/"><out><xsl:call-template name="check"/></out></xsl:template></xsl:stylesheet>""");
+   var forbiddenAssets=new Dictionary<string,string> { [new Uri(includeMain).AbsoluteUri]=Hash(includeMain), [new Uri(forbiddenInclude).AbsoluteUri]=Hash(forbiddenInclude) };
+   bool forbiddenIncludeRejected=false;
+   try { verifiedEngine.Evaluate(xml,includeMain,forbiddenAssets); } catch(Exception e) when(e is not OutOfMemoryException) { forbiddenIncludeRejected=true; }
+   check(forbiddenIncludeRejected,"Verified imported modules cannot bypass dynamic function restrictions");
+   File.WriteAllText(includeMain,"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:include href="included.xsl"/><xsl:template match="/"><svrl:schematron-output><xsl:call-template name="check"/></svrl:schematron-output></xsl:template></xsl:stylesheet>""");
    includedAssets.Remove(new Uri(include).AbsoluteUri);
    rejected=false;
    try { verifiedEngine.Evaluate(xml,includeMain,includedAssets); } catch(Exception e) when(e is not OutOfMemoryException) { rejected=true; }

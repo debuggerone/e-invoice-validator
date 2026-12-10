@@ -1,0 +1,11 @@
+--b
+Content-Type: application/soap+xml
+Content-ID: <s>
+
+<s/>
+--b
+Content-Type: application/octet-stream
+Content-ID: <a>
+
+x
+--b--

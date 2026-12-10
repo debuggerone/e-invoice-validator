@@ -16,11 +16,63 @@ public sealed class PersistentOutbox
     private readonly As4DurableDeliveryState _states;
 
     public PersistentOutbox(string directory, int maxPayloadBytes = 16 * 1024 * 1024)
+        : this(directory, maxPayloadBytes, TimeSpan.FromSeconds(30), CancellationToken.None) { }
+
+    /// <summary>Opens an outbox, waiting at most the specified time for concurrent initialization.</summary>
+    public PersistentOutbox(string directory, int maxPayloadBytes, TimeSpan initializationTimeout, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(directory);
+        if (initializationTimeout <= TimeSpan.Zero || initializationTimeout > TimeSpan.FromMinutes(10))
+            throw new ArgumentOutOfRangeException(nameof(initializationTimeout));
+        cancellationToken.ThrowIfCancellationRequested();
         var root = Path.GetFullPath(directory);
-        _payloads = new FileInbox(Path.Combine(root, "payloads"), maxPayloadBytes);
-        _states = new As4DurableDeliveryState(Path.Combine(root, "states"));
+        Directory.CreateDirectory(root);
+        // Never reconstruct one half of an existing outbox: missing delivery
+        // states could otherwise turn a previously sent payload into an orphan.
+        // Keep the lock file in place, because deleting it permits split locks.
+        using var initialization = AcquireInitializationLock(Path.Combine(root, ".initialization.lock"),
+            initializationTimeout, cancellationToken);
+        var payloadDirectory = Path.Combine(root, "payloads");
+        var stateDirectory = Path.Combine(root, "states");
+        var marker = Path.Combine(root, ".outbox-v1");
+        var hasPayloads = Directory.Exists(payloadDirectory);
+        var hasStates = Directory.Exists(stateDirectory);
+        if (hasPayloads != hasStates || File.Exists(marker) && !hasPayloads)
+            throw new IOException("Outbox storage is incomplete; restore it before starting recovery.");
+        _payloads = new FileInbox(payloadDirectory, maxPayloadBytes);
+        _states = new As4DurableDeliveryState(stateDirectory);
+        if (!File.Exists(marker))
+        {
+            var temporary = marker + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None,
+                    4096, FileOptions.WriteThrough))
+                {
+                    stream.WriteByte(1);
+                    stream.Flush(flushToDisk: true);
+                }
+                File.Move(temporary, marker);
+            }
+            finally { if (File.Exists(temporary)) File.Delete(temporary); }
+        }
+    }
+
+    private static FileStream AcquireInitializationLock(string path, TimeSpan timeout, CancellationToken cancellationToken)
+    {
+        var start = System.Diagnostics.Stopwatch.GetTimestamp();
+        while (true)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            try { return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+            catch (IOException error)
+            {
+                var remaining = timeout - System.Diagnostics.Stopwatch.GetElapsedTime(start);
+                if (remaining <= TimeSpan.Zero) throw new TimeoutException("Outbox initialization lock was unavailable.", error);
+                if (cancellationToken.WaitHandle.WaitOne(remaining < TimeSpan.FromMilliseconds(25) ? remaining : TimeSpan.FromMilliseconds(25)))
+                    cancellationToken.ThrowIfCancellationRequested();
+            }
+        }
     }
 
     /// <summary>Exposes the state store for the durable sending coordinator.</summary>

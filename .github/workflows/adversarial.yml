@@ -34,3 +34,72 @@ jobs:
         run: |
           timeout --kill-after=10s 120s dotnet run --project tests/Smoke --no-build -- --adversarial
           timeout --kill-after=10s 120s dotnet test tests/Peppol.Client.Tests/Peppol.Client.Tests.csproj --no-build --no-restore --filter FullyQualifiedName~AdversarialMimeTests
+  coverage_fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: ./.github/actions/restore-public-dependencies
+      - run: mkdir -p var/ci/{tmp,cache,dotnet-home,tool-cache} var/fuzz/{tools,artifacts,corpus,downloads,root}
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          global-json-file: global.json
+      - name: Install PDF and namespace tools
+        run: sudo apt-get update && sudo apt-get install -y qpdf bubblewrap strace
+      - name: Fetch and verify pinned fuzzing tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 https://github.com/Metalnem/libfuzzer-dotnet/releases/download/v2025.05.02.0904/libfuzzer-dotnet-ubuntu -o var/fuzz/tools/libfuzzer-dotnet
+          echo 'c2c2a90d94c409a4af339a0d4f244e0442c5a5d249be0f1252ba07871f285958  var/fuzz/tools/libfuzzer-dotnet' | sha256sum -c -
+          chmod +x var/fuzz/tools/libfuzzer-dotnet
+          curl --fail --location --retry 3 https://api.nuget.org/v3-flatcontainer/sharpfuzz.commandline/2.2.0/sharpfuzz.commandline.2.2.0.nupkg -o var/fuzz/downloads/sharpfuzz.commandline.2.2.0.nupkg
+          echo '5e8a319364aad087eb905627f145035652a9bafe7dafd85ad5ba5b0fb7984a68  var/fuzz/downloads/sharpfuzz.commandline.2.2.0.nupkg' | sha256sum -c -
+          dotnet tool install SharpFuzz.CommandLine --version 2.2.0 --tool-path var/fuzz/tools --add-source var/fuzz/downloads
+      - name: Publish fuzz harness
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet publish tests/Fuzz/Fuzz.csproj -c Release -o var/fuzz/publish
+          echo 'ce5e9f63243e37a54d6c24e6a5cc42f7c2e446d0313874375a86dbb312bb2e69  var/nuget/sharpfuzz/2.2.0/sharpfuzz.2.2.0.nupkg' | sha256sum -c -
+          echo 'a7db820b3a89fb6acc5824224e4c61b191074c4114f276aa44af5e64aad06418  var/nuget/sharpfuzz.common/2.2.0/sharpfuzz.common.2.2.0.nupkg' | sha256sum -c -
+      - name: Replay regressions and external-access canaries
+        run: bash tests/Fuzz/replay.sh
+      - name: Instrument managed targets
+        run: |
+          set -euo pipefail
+          for assembly in EInvoice.SDK EInvoice.Validation Peppol.Client; do var/fuzz/tools/sharpfuzz "var/fuzz/publish/$assembly.dll"; done
+      - name: Run coverage-guided fuzzing
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp -R tests/Fuzz/corpus/. var/fuzz/corpus/
+          mkdir -p var/fuzz/corpus/trust
+          qpdf --empty var/fuzz/corpus/pdf/empty.pdf
+          openssl req -x509 -newkey rsa:2048 -nodes -subj '/CN=synthetic-fuzz-seed' -days 1 -keyout var/fuzz/root/seed.key -out var/fuzz/root/seed.pem
+          openssl x509 -in var/fuzz/root/seed.pem -outform DER -out var/fuzz/corpus/trust/seed.der
+          rm var/fuzz/root/seed.key var/fuzz/root/seed.pem
+          for target in xml mime manifest manifest-json pdf trust; do
+            mkdir -p "var/fuzz/artifacts/$target"
+            timeout --kill-after=10s 100s bwrap --unshare-net --ro-bind / / \
+              --bind "$GITHUB_WORKSPACE/var/fuzz" "$GITHUB_WORKSPACE/var/fuzz" \
+              --bind "$TMPDIR" "$TMPDIR" --clearenv \
+              --setenv PATH "$PATH" --setenv DOTNET_ROOT "$DOTNET_ROOT" \
+              --setenv DOTNET_CLI_HOME "$DOTNET_CLI_HOME" --setenv TMPDIR "$TMPDIR" \
+              --setenv EINVOICE_FUZZ_TARGET "$target" --setenv EINVOICE_FUZZ_ROOT "$GITHUB_WORKSPACE/var/fuzz/root" \
+              -- var/fuzz/tools/libfuzzer-dotnet \
+              -max_total_time=60 -timeout=5 -rss_limit_mb=1024 -max_len=65536 \
+              -artifact_prefix="$GITHUB_WORKSPACE/var/fuzz/artifacts/$target/" \
+              --target_path="$(command -v dotnet)" --target_arg="$GITHUB_WORKSPACE/var/fuzz/publish/Fuzz.dll" \
+              "var/fuzz/corpus/$target"
+          done
+      - name: Preserve crash inputs
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: coverage-fuzz-crashes
+          path: |
+            var/fuzz/artifacts/
+            var/fuzz/replay/access.trace
+          if-no-files-found: ignore
+          retention-days: 30

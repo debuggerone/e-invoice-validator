@@ -1,0 +1,35 @@
+name: Generate fuzz dependency lock
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
+  DOTNET_CLI_HOME: ${{ github.workspace }}/var/ci/dotnet-home
+  DOTNET_INSTALL_DIR: ${{ github.workspace }}/var/ci/dotnet
+  RUNNER_TOOL_CACHE: ${{ github.workspace }}/var/ci/tool-cache
+  TMPDIR: ${{ github.workspace }}/var/ci/tmp
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - run: mkdir -p var/ci/{tmp,dotnet-home,tool-cache}
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          global-json-file: global.json
+      - name: Restore in an isolated project copy
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p var/fuzz-lock/source
+          tar --exclude='./var' --exclude='./.git' --exclude='./bluarg' -cf - . | tar -xf - -C var/fuzz-lock/source
+          cd var/fuzz-lock/source
+          dotnet restore tests/Fuzz/Fuzz.csproj --use-lock-file
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fuzz-nuget-lock
+          path: var/fuzz-lock/source/tests/Fuzz/packages.lock.json
+          if-no-files-found: error
+          retention-days: 7

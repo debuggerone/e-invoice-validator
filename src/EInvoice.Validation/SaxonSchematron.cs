@@ -79,6 +79,7 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron
         lock (batchGate) if (immutableSnapshots.TryGetValue(identity, out var saved)) return saved;
         var engine = ConfigureProcessor(uri => bytes.TryGetValue(uri.AbsoluteUri, out var file) ? file : throw new InvalidDataException("Resource is not a declared stylesheet dependency"));
         using var stream = new MemoryStream(bytes[sheet.AbsoluteUri], false);
+        CheckStylesheet(bytes[sheet.AbsoluteUri], sheet, true);
         using var reader = XmlReader.Create(stream, ReaderSettings(), sheet.AbsoluteUri);
         var prepared = new Prepared(engine, engine.NewXsltCompiler().Compile(reader));
         lock (batchGate)
@@ -90,7 +91,7 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron
     }
 
     private static string Identity(Uri sheet, IReadOnlyDictionary<string,string> assets) =>
-        System.Text.Json.JsonSerializer.Serialize(new { Sheet = sheet.AbsoluteUri, Assets = assets.OrderBy(p => p.Key, StringComparer.Ordinal), Engine = typeof(Processor).Assembly.FullName, Policy = "verified-local-no-dtd-v1" });
+        System.Text.Json.JsonSerializer.Serialize(new { Sheet = sheet.AbsoluteUri, Assets = assets.OrderBy(p => p.Key, StringComparer.Ordinal), Engine = typeof(Processor).Assembly.FullName, Policy = "verified-local-no-dtd-v2" });
 
     private static Processor ConfigureProcessor(Func<Uri, byte[]> resolve)
     {
@@ -107,6 +108,7 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron
             if(request.Nature==ResourceRequest.TEXT_NATURE) return request.Encoding is null
                 ? new TextResource(new MemoryStream(bytes,false),uri)
                 : new TextResource(new MemoryStream(bytes,false),request.Encoding,uri);
+            CheckStylesheet(bytes, uri);
             var reader=XmlReader.Create(new MemoryStream(bytes,false),ReaderSettings(),uri.AbsoluteUri);
             return new XmlReaderResource(processor.NewDocumentBuilder(),reader);
         }, false);
@@ -114,6 +116,62 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron
         // must never return null, which would invoke direct URI resolution.
         return processor;
     }
+
+    // SaxonCS has no configuration switch for fn:transform. Reject its
+    // name and indirect function lookup before any module is compiled. This
+    // deliberately conservative check also examines literal text and AVTs.
+    // It supplements the runtime resolvers; it is not an XSLT sandbox.
+    private static void CheckStylesheet(byte[] bytes, Uri uri, bool principal = false)
+    {
+        using var reader = XmlReader.Create(new MemoryStream(bytes, false), ReaderSettings(), uri.AbsoluteUri);
+        if (reader.MoveToContent() != XmlNodeType.Element) throw new InvalidDataException("Invalid XML resource");
+        bool stylesheet = reader.NamespaceURI == "http://www.w3.org/1999/XSL/Transform" &&
+            reader.LocalName is "stylesheet" or "transform" or "package";
+        if (!stylesheet)
+        {
+            // Simplified stylesheets are not supported, including in imports.
+            if (principal || reader.GetAttribute("version", "http://www.w3.org/1999/XSL/Transform") is not null)
+                throw new InvalidDataException("Unsupported stylesheet root");
+            return;
+        }
+        // XML parsers may report one logical text node in several chunks,
+        // including separate CDATA sections. Inspect their concatenation before
+        // Saxon can coalesce and interpret expanded text as an XPath expression.
+        var text = new System.Text.StringBuilder();
+        void CheckText()
+        {
+            if (text.Length != 0 && UnsafeStylesheetText(text.ToString()))
+                throw new InvalidDataException("Unsupported dynamic stylesheet capability");
+            text.Clear();
+        }
+        do
+        {
+            if (reader.NodeType is XmlNodeType.Text or XmlNodeType.CDATA or XmlNodeType.Whitespace or XmlNodeType.SignificantWhitespace)
+            {
+                text.Append(reader.Value);
+                continue;
+            }
+            CheckText();
+            if (reader.NodeType == XmlNodeType.Element && reader.NamespaceURI == "http://www.w3.org/1999/XSL/Transform" &&
+                reader.LocalName is "result-document" or "evaluate" or "use-package" or "import-schema")
+                throw new InvalidDataException("Unsupported stylesheet capability");
+            if (reader.NodeType == XmlNodeType.Element && reader.HasAttributes)
+            {
+                while (reader.MoveToNextAttribute())
+                {
+                    if (reader.Prefix != "xmlns" && reader.Name != "xmlns" && UnsafeStylesheetText(reader.Value))
+                        throw new InvalidDataException("Unsupported dynamic stylesheet capability");
+                }
+                reader.MoveToElement();
+            }
+        } while (reader.Read());
+        CheckText();
+    }
+
+    private static bool UnsafeStylesheetText(string value) =>
+        System.Text.RegularExpressions.Regex.IsMatch(value,
+            @"(?<![\p{L}\p{N}_.-])(transform|function-lookup|load-xquery-module)(?![\p{L}\p{N}_.-])",
+            System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     private static XmlReaderSettings ReaderSettings() => new()
     {
@@ -144,7 +202,13 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron
         {
             if (batchSnapshots is not null) throw new InvalidDataException("Verified batch requires a bounded asset manifest.");
             var engine = ConfigureProcessor(_ => throw new InvalidDataException("Resource is not a declared stylesheet dependency"));
-            using var stream = File.OpenRead(path);
+            using var input = File.OpenRead(path);
+            if (input.Length > 64_000_000) throw new InvalidDataException("Stylesheet asset exceeds byte limit");
+            var bytes = new byte[checked((int)input.Length)];
+            input.ReadExactly(bytes);
+            if (input.ReadByte() != -1) throw new InvalidDataException("Stylesheet asset changed while reading");
+            CheckStylesheet(bytes, sheet, true);
+            using var stream = new MemoryStream(bytes, false);
             using var reader = XmlReader.Create(stream, ReaderSettings(), sheet.AbsoluteUri);
             return new Prepared(engine, engine.NewXsltCompiler().Compile(reader));
         }
@@ -206,6 +270,7 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron
                         bytes.Add(asset.Key, file);
                     }
                     var engine = ConfigureProcessor(uri => bytes.TryGetValue(uri.AbsoluteUri, out var file) ? file : throw new InvalidDataException("Resource is not a declared stylesheet dependency"));
+                    CheckStylesheet(bytes[sheet.AbsoluteUri], sheet, true);
                     using var stream = new MemoryStream(bytes[sheet.AbsoluteUri], false);
                     using var reader = XmlReader.Create(stream, ReaderSettings(), sheet.AbsoluteUri);
                     return new Prepared(engine, engine.NewXsltCompiler().Compile(reader));

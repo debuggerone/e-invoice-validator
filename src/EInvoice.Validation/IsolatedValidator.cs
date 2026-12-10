@@ -9,7 +9,22 @@ namespace EInvoice.Validation;
 public sealed record ValidationWorkerOptions(string Executable, IReadOnlyList<string> Arguments,
  TimeSpan Timeout, long MaxWorkingSetBytes, long MaxManagedHeapBytes, string? LinuxCgroupRoot = null,
  int MaxConcurrency = 4, int MaxQueued = 16, int LinuxMaxProcesses = 32, int LinuxCpuQuotaPercent = 100,
- string? LinuxBubblewrap = null, string? LinuxWorkerRoot = null);
+ string? LinuxBubblewrap = null, string? LinuxWorkerRoot = null,
+ bool WindowsJobLimits = false, int WindowsCpuSeconds = 30, int WindowsMaxProcesses = 32)
+{
+ // Preserve the v0.1.1 metadata signatures for previously compiled callers.
+ public ValidationWorkerOptions(string Executable, IReadOnlyList<string> Arguments,
+  TimeSpan Timeout, long MaxWorkingSetBytes, long MaxManagedHeapBytes, string? LinuxCgroupRoot)
+  : this(Executable,Arguments,Timeout,MaxWorkingSetBytes,MaxManagedHeapBytes,LinuxCgroupRoot,
+   4,16,32,100,null,null,false,30,32) { }
+
+ public void Deconstruct(out string Executable, out IReadOnlyList<string> Arguments,
+  out TimeSpan Timeout, out long MaxWorkingSetBytes, out long MaxManagedHeapBytes, out string? LinuxCgroupRoot)
+ {
+  Executable=this.Executable; Arguments=this.Arguments; Timeout=this.Timeout;
+  MaxWorkingSetBytes=this.MaxWorkingSetBytes; MaxManagedHeapBytes=this.MaxManagedHeapBytes; LinuxCgroupRoot=this.LinuxCgroupRoot;
+ }
+}
 
 /// <summary>Worker protocol metadata; the XML bytes follow as a separate framed payload.</summary>
 public sealed record ValidationWorkerRequest(string PackageRoot, string Version, int XmlLength);
@@ -36,6 +51,8 @@ public sealed class IsolatedValidator
      options.LinuxCgroupRoot is not null && (!OperatingSystem.IsLinux() || !Path.IsPathFullyQualified(options.LinuxCgroupRoot)) ||
      options.MaxConcurrency is <1 or >128 || options.MaxQueued is <0 or >10000 ||
      options.LinuxMaxProcesses is <1 or >4096 || options.LinuxCpuQuotaPercent is <1 or >10000 ||
+     options.WindowsCpuSeconds is <1 or >3600 || options.WindowsMaxProcesses is <1 or >4096 ||
+     options.WindowsJobLimits && (!OperatingSystem.IsWindows() || !Path.IsPathFullyQualified(options.Executable)) ||
      (options.LinuxBubblewrap is null) != (options.LinuxWorkerRoot is null) ||
      options.LinuxBubblewrap is not null && (!OperatingSystem.IsLinux() || !Path.IsPathFullyQualified(options.LinuxBubblewrap) ||
        !Path.IsPathFullyQualified(options.LinuxWorkerRoot!) || Path.GetFullPath(options.LinuxWorkerRoot!) == Path.GetPathRoot(options.LinuxWorkerRoot!) ||
@@ -102,10 +119,12 @@ public sealed class IsolatedValidator
   using var limit=CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
   limit.CancelAfter(options.Timeout);
   int memoryExceeded=0;
+  Microsoft.Win32.SafeHandles.SafeFileHandle? windowsJob=null;
   void Kill() { try { if(!process.HasExited) process.Kill(entireProcessTree:true); } catch(InvalidOperationException) {} catch(System.ComponentModel.Win32Exception) {} }
   try
   {
    cancellationToken.ThrowIfCancellationRequested();
+   if(options.WindowsJobLimits) windowsJob=WindowsWorkerJob.Create(options.MaxWorkingSetBytes,options.WindowsCpuSeconds,options.WindowsMaxProcesses);
    if(cgroup is not null) {
     // The parent must receive a delegated cgroup v2 directory with the required controllers.
     Directory.CreateDirectory(cgroup);
@@ -115,6 +134,7 @@ public sealed class IsolatedValidator
     File.WriteAllText(Path.Combine(cgroup,"cpu.max"),$"{options.LinuxCpuQuotaPercent * 1000} 100000");
    }
    if(!process.Start()) return Failure("Validation worker failed to start");
+   if(windowsJob is not null) WindowsWorkerJob.Assign(windowsJob,process.Handle);
    async Task WriteRequest() {
     var header=new byte[4];
     BinaryPrimitives.WriteInt32BigEndian(header,metadata.Length);
@@ -163,7 +183,13 @@ public sealed class IsolatedValidator
   }
   finally {
    Kill();
+   windowsJob?.Dispose();
    if(cgroup is not null) {
+    // Kill descendants even if the original worker has already exited or
+    // reparented them. This is best effort; a supervisor must reap stale
+    // groups if the host itself crashes.
+    try { File.WriteAllText(Path.Combine(cgroup,"cgroup.kill"),"1"); }
+    catch(Exception e) when(e is IOException or UnauthorizedAccessException) {}
     try { if(!process.HasExited) await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(2)); }
     catch(Exception e) when(e is InvalidOperationException or TimeoutException) {}
     try { Directory.Delete(cgroup); }

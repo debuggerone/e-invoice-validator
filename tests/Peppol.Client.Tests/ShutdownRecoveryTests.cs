@@ -48,6 +48,18 @@ public sealed class ShutdownRecoveryTests
             var deadline = DateTime.UtcNow.AddSeconds(45);
             while (!File.Exists(ready) && !child.HasExited && DateTime.UtcNow < deadline) await Task.Delay(50);
             Assert.True(File.Exists(ready), "AS4 crash probe did not reach the in-flight state.");
+            // A replacement process may start while the old sender is still alive.
+            // It must observe the in-flight record and cannot take its lease.
+            var replacement = new PersistentOutbox(root);
+            var overlapNow = DateTimeOffset.UtcNow;
+            Assert.False(replacement.States.TryClaim("crash-probe@example.org", overlapNow, out _));
+            Assert.Throws<IOException>(() => replacement.States.MarkInterruptedUncertain("crash-probe@example.org", overlapNow, overlapNow));
+            var otherTenant = new PersistentOutbox(Path.Combine(root, "other-tenant"));
+            var otherMessage = new Message("crash-probe@example.org", new Participant("scheme", "other-sender"),
+                new Participant("scheme", "other-receiver"), new Capability("invoice", "billing"), new byte[] { 9 });
+            await otherTenant.EnqueueAsync(otherMessage);
+            Assert.Equal(new byte[] { 9 }, (await otherTenant.ReadAsync(otherMessage.Id))!.Payload);
+            Assert.Equal(As4DurableDeliveryState.Status.Reserved, otherTenant.States.Read(otherMessage.Id)!.State);
             child.Kill(entireProcessTree: true);
             await child.WaitForExitAsync();
             var restarted = new PersistentOutbox(root);
@@ -72,6 +84,65 @@ public sealed class ShutdownRecoveryTests
         finally
         {
             if (!child.HasExited) { child.Kill(entireProcessTree: true); await child.WaitForExitAsync(); }
+            if (Directory.Exists(root)) Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public async Task InitializationLockProbe()
+    {
+        var root = Environment.GetEnvironmentVariable("EINVOICE_INIT_PROBE_DIRECTORY");
+        if (root is null) return;
+        using var held = new FileStream(Path.Combine(root, ".initialization.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        // Simulate interruption after writing the new marker but before rename.
+        using (var pending = new FileStream(Path.Combine(root, ".outbox-v1.crashed.tmp"), FileMode.CreateNew, FileAccess.Write, FileShare.None))
+        {
+            pending.WriteByte(1);
+            pending.Flush(flushToDisk: true);
+        }
+        File.WriteAllText(Path.Combine(root, "init-ready"), "ready");
+        await Task.Delay(TimeSpan.FromSeconds(90));
+        throw new TimeoutException("The initialization probe was not terminated by its parent.");
+    }
+
+    [Fact]
+    public async Task KilledInitializerReleasesLockAndLegacyStoreRemainsRecoverable()
+    {
+        if (Environment.GetEnvironmentVariable("EINVOICE_INIT_PROBE_DIRECTORY") is not null) return;
+        var root = Path.Combine(AppContext.BaseDirectory, "var", "init-crash-" + Guid.NewGuid().ToString("N"));
+        var original = new PersistentOutbox(root);
+        var message = new Message("init-crash-id", new Participant("scheme", "sender"),
+            new Participant("scheme", "receiver"), new Capability("invoice", "billing"), new byte[] { 4, 2 });
+        await original.EnqueueAsync(message);
+        original.States.Transition(message.Id, As4DurableDeliveryState.Status.Sending, DateTimeOffset.UtcNow);
+        File.Delete(Path.Combine(root, ".outbox-v1"));
+        var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet") { UseShellExecute = false };
+        start.ArgumentList.Add("vstest");
+        start.ArgumentList.Add(typeof(ShutdownRecoveryTests).Assembly.Location);
+        start.ArgumentList.Add("--TestCaseFilter:FullyQualifiedName~ShutdownRecoveryTests.InitializationLockProbe");
+        start.Environment["EINVOICE_INIT_PROBE_DIRECTORY"] = root;
+        using var child = Process.Start(start) ?? throw new InvalidOperationException("Could not start initialization probe.");
+        Task<PersistentOutbox>? opening = null;
+        try
+        {
+            var deadline = DateTime.UtcNow.AddSeconds(45);
+            while (!File.Exists(Path.Combine(root, "init-ready")) && !child.HasExited && DateTime.UtcNow < deadline) await Task.Delay(50);
+            Assert.True(File.Exists(Path.Combine(root, "init-ready")), "Initialization probe did not acquire the lock.");
+            opening = Task.Run(() => new PersistentOutbox(root, 1024, TimeSpan.FromSeconds(15), CancellationToken.None));
+            await Task.Delay(200);
+            Assert.False(opening.IsCompleted);
+            child.Kill(entireProcessTree: true);
+            await child.WaitForExitAsync();
+            var recovered = await opening.WaitAsync(TimeSpan.FromSeconds(10));
+            Assert.True(File.Exists(Path.Combine(root, ".outbox-v1")));
+            Assert.Equal(As4DurableDeliveryState.Status.Sending, recovered.States.Read(message.Id)!.State);
+            Assert.False(recovered.States.TryClaim(message.Id, DateTimeOffset.UtcNow, out _));
+            Assert.Equal(new byte[] { 4, 2 }, (await recovered.ReadAsync(message.Id))!.Payload);
+        }
+        finally
+        {
+            if (!child.HasExited) { child.Kill(entireProcessTree: true); await child.WaitForExitAsync(); }
+            if (opening is not null) { try { await opening.WaitAsync(TimeSpan.FromSeconds(16)); } catch (Exception) { } }
             if (Directory.Exists(root)) Directory.Delete(root, true);
         }
     }

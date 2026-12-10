@@ -6,7 +6,7 @@ namespace EInvoice.SDK.Webhooks;
 public sealed record WebhookDelivery(Guid Id, HttpStatusCode? Status, string? Error);
 public sealed record WebhookQueueCapacity(int Pending, int Limit);
 
-/// <summary>Single-instance durable queue; receivers must deduplicate event IDs.</summary>
+/// <summary>File-backed durable queue using shared-filesystem locks; receivers must deduplicate event IDs.</summary>
 public sealed class FileWebhookOutbox
 {
     private readonly string directory;
@@ -37,6 +37,8 @@ public sealed class FileWebhookOutbox
         await gate.WaitAsync(cancellationToken);
         try
         {
+            using var storageLock = await AcquireLockAsync(".queue.lock", cancellationToken);
+            EnsureConfiguration();
             if (File.Exists(target))
             {
                 if (new FileInfo(target).Length > MaxEventBytes) throw new InvalidDataException("Stored event exceeds the size limit.");
@@ -74,7 +76,12 @@ public sealed class FileWebhookOutbox
     public async Task<WebhookQueueCapacity> GetCapacityAsync(CancellationToken cancellationToken = default)
     {
         await gate.WaitAsync(cancellationToken);
-        try { return new WebhookQueueCapacity(CountPending(cancellationToken), maxPending); }
+        try
+        {
+            using var storageLock = await AcquireLockAsync(".queue.lock", cancellationToken);
+            EnsureConfiguration();
+            return new WebhookQueueCapacity(CountPending(cancellationToken), maxPending);
+        }
         finally { gate.Release(); }
     }
 
@@ -85,6 +92,14 @@ public sealed class FileWebhookOutbox
         await dispatchGate.WaitAsync(cancellationToken);
         try
         {
+            using var dispatchLock = await AcquireLockAsync(".dispatch.lock", cancellationToken);
+            await gate.WaitAsync(cancellationToken);
+            try
+            {
+                using var queueLock = await AcquireLockAsync(".queue.lock", cancellationToken);
+                EnsureConfiguration();
+            }
+            finally { gate.Release(); }
             var results = new List<WebhookDelivery>();
             foreach (var path in Directory.EnumerateFiles(directory, "*.json").OrderBy(x => x, StringComparer.Ordinal).Take(limit))
             {
@@ -100,7 +115,12 @@ public sealed class FileWebhookOutbox
                     if ((int)status is >= 200 and < 300)
                     {
                         await gate.WaitAsync(cancellationToken);
-                        try { File.Delete(path); }
+                        try
+                        {
+                            using var queueLock = await AcquireLockAsync(".queue.lock", cancellationToken);
+                            EnsureConfiguration();
+                            File.Delete(path);
+                        }
                         finally { gate.Release(); }
                     }
                     results.Add(new(notification.Id, status, null));
@@ -117,6 +137,52 @@ public sealed class FileWebhookOutbox
             return results;
         }
         finally { dispatchGate.Release(); }
+    }
+
+    // Lock files are never deleted or renamed: doing so could split owners
+    // between different inodes. The OS releases the open lock on process exit.
+    private async Task<FileStream> AcquireLockAsync(string name, CancellationToken cancellationToken)
+    {
+        var start = System.Diagnostics.Stopwatch.GetTimestamp();
+        var path = Path.Combine(directory, name);
+        while (true)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            try { return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+            catch (IOException error)
+            {
+                if (!Directory.Exists(directory)) throw new IOException("Webhook outbox directory is unavailable.", error);
+                var remaining = TimeSpan.FromSeconds(30) - System.Diagnostics.Stopwatch.GetElapsedTime(start);
+                if (remaining <= TimeSpan.Zero) throw new IOException("Webhook outbox lock timed out.", error);
+                await Task.Delay(remaining < TimeSpan.FromMilliseconds(25) ? remaining : TimeSpan.FromMilliseconds(25), cancellationToken);
+            }
+        }
+    }
+
+    // Existing queues are upgraded in place while the queue lock is held.
+    // Every cooperating process must use the same capacity for this directory.
+    private void EnsureConfiguration()
+    {
+        var path = Path.Combine(directory, ".queue-config");
+        var expected = maxPending.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        if (File.Exists(path))
+        {
+            if (File.ReadAllText(path) != expected) throw new IOException("Webhook outbox capacity configuration differs.");
+            return;
+        }
+        var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
+            using (var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(false), 1024, leaveOpen: true))
+            {
+                writer.Write(expected);
+                writer.Flush();
+                stream.Flush(flushToDisk: true);
+            }
+            File.Move(temporary, path);
+        }
+        finally { if (File.Exists(temporary)) File.Delete(temporary); }
     }
 
     private string EventPath(Guid id) => Path.Combine(directory, id.ToString("N") + ".json");

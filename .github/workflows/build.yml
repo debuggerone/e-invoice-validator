@@ -45,9 +45,27 @@ jobs:
         run: |
           if command -v bwrap >/dev/null && bwrap --unshare-all --ro-bind /usr /usr --ro-bind-try /lib /lib --ro-bind-try /lib64 /lib64 --ro-bind-try /bin /bin -- /bin/true; then
             EINVOICE_TEST_BWRAP="$(command -v bwrap)" dotnet run --project tests/Smoke --no-build -- --sandbox-only
+            bash tests/Smoke/api-worker-sandbox.sh
           else
             echo '::notice::SKIP bubblewrap isolation smoke: bubblewrap or unprivileged namespaces unavailable'
           fi
+      - name: Verify delegated cgroup exhaustion and recovery
+        if: ${{ runner.os == 'Linux' }}
+        shell: bash
+        run: |
+          dotnet_path="$(command -v dotnet)"
+          sudo systemd-run --scope --property=Delegate=yes /bin/bash -eu -c '
+            scope="/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)"
+            mkdir "$scope/host"
+            echo $$ > "$scope/host/cgroup.procs"
+            echo "+memory +cpu +pids" > "$scope/cgroup.subtree_control"
+            cd "$2"
+            export EINVOICE_TEST_CGROUP_ROOT="$scope"
+            export DOTNET_CLI_HOME="$2/var/ci/dotnet-home"
+            export NUGET_PACKAGES="$2/var/nuget"
+            export TMPDIR="$2/var/ci/tmp"
+            "$1" run --project tests/Smoke --no-build -- --sandbox-only
+          ' bash "$dotnet_path" "$GITHUB_WORKSPACE"
       - run: dotnet test tests/Peppol.Client.Tests/Peppol.Client.Tests.csproj --no-restore
         if: ${{ always() }}
       - run: bash tests/Smoke/cli-syntax.sh

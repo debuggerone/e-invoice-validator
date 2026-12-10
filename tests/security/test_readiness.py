@@ -44,6 +44,29 @@ class Readiness(unittest.TestCase):
     queued.unlink();time.sleep(5.1);self.assertEqual(request()[0],200)
     (root/'rules.xsl').write_text('tampered');time.sleep(5.1)
     status,body=request();self.assertEqual(status,503);self.assertEqual(json.loads(body),{'status':'not_ready'});self.assertNotIn(str(root),body)
+    if os.name != 'nt':
+     # Leave an authenticated request in the body reader, initiate graceful stop,
+     # then finish the request. The process must drain it before exiting.
+     (root/'rules.xsl').write_bytes(xsl)
+     time.sleep(5.1)
+     self.assertEqual(request()[0],200)
+     body=b'<invoice>1</invoice>'
+     with socket.create_connection(('127.0.0.1',port),timeout=5) as client:
+      client.settimeout(10)
+      client.sendall((f'POST /v1/invoices/inspect HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer synthetic-key\r\nContent-Type: application/xml\r\nContent-Length: {len(body)}\r\nConnection: close\r\n\r\n').encode()+body[:1])
+      time.sleep(.5)
+      proc.terminate()
+      time.sleep(.3)
+      self.assertIsNone(proc.poll(),'API exited before the admitted request drained')
+      client.sendall(body[1:])
+      response=b''
+      while True:
+       chunk=client.recv(65536)
+       if not chunk: break
+       response+=chunk
+      self.assertTrue(response.startswith(b'HTTP/1.1 '),response)
+     proc.wait(timeout=10)
+     self.assertEqual(proc.returncode,0)
    finally:
     proc.terminate();proc.wait(timeout=10)
 if __name__=='__main__':unittest.main()

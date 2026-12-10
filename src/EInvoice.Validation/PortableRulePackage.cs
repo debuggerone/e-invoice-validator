@@ -34,7 +34,7 @@ public static class PortableRulePackage
   var options=new JsonSerializerOptions { PropertyNamingPolicy=JsonNamingPolicy.CamelCase, UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow };
   // licenseEvidence is optional upstream metadata and is accepted by the DTO below.
   byte[] manifestBytes;
-  using(var stream=File.OpenRead(Path.Combine(root,"manifest.json")))
+  using(var stream=SecureRuleFile.Open(root,"manifest.json"))
   {
    if(stream.Length>16_000_000) throw new InvalidDataException("Manifest exceeds byte limit");
    manifestBytes=new byte[checked((int)stream.Length)];
