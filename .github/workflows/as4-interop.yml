@@ -24,6 +24,9 @@ jobs:
           submodules: recursive
           token: ${{ secrets.RULES_READ_TOKEN }}
           persist-credentials: false
+      - name: Restore reviewed public dependencies
+        id: public_dependencies
+        uses: ./.github/actions/restore-public-dependencies
       - run: mkdir -p var/ci/tmp var/ci/interop var/ci/dotnet-home
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -102,3 +105,11 @@ jobs:
             var/ci/interop/*-response.xml
           if-no-files-found: warn
           retention-days: 14
+      - name: Save reviewed public dependencies
+        if: ${{ always() && steps.public_dependencies.outcome == 'success' }}
+        uses: ./.github/actions/save-public-dependencies
+        with:
+          nuget-key: ${{ steps.public_dependencies.outputs.nuget-key }}
+          nuget-hit: ${{ steps.public_dependencies.outputs.nuget-hit }}
+          rules-key: ${{ steps.public_dependencies.outputs.rules-key }}
+          rules-hit: ${{ steps.public_dependencies.outputs.rules-hit }}

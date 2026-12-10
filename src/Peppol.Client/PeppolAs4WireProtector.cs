@@ -82,10 +82,10 @@ public sealed class PeppolAs4WireProtector : IPeppolAs4WireProtector
         var bodyId = "body-" + suffix;
         var messagingId = "messaging-" + suffix;
         var signingTokenId = "signer-" + suffix;
-        body.SetAttribute("Id", Wsu, bodyId);
-        messaging.SetAttribute("Id", Wsu, messagingId);
+        As4XmlAttribute.Set(body, "wsu", "Id", Wsu, bodyId);
+        As4XmlAttribute.Set(messaging, "wsu", "Id", Wsu, messagingId);
         var security = doc.CreateElement("wsse", "Security", Wsse);
-        security.SetAttribute("mustUnderstand", Soap, "true");
+        As4XmlAttribute.Set(security, "s", "mustUnderstand", Soap, "true");
         header.AppendChild(security);
         security.AppendChild(PeppolBinarySecurityToken.Create(doc, signingCertificate, signingTokenId));
         using var key = signingCertificate.GetRSAPrivateKey() ?? throw new CryptographicException("RSA signing key required.");

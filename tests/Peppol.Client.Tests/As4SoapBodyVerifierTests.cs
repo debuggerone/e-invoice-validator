@@ -30,6 +30,9 @@ public sealed class As4SoapBodyVerifierTests
         xml.LoadXml($"<s:Envelope xmlns:s='{Soap}'><s:Header/><s:Body><Value>original</Value></s:Body></s:Envelope>");
         var signed = As4SoapBodySigner.Sign(xml, certificate);
         As4SoapBodyVerifier.Verify(signed, certificate, trust);
+        var wire = new XmlDocument { PreserveWhitespace = true };
+        wire.LoadXml(signed.OuterXml);
+        As4SoapBodyVerifier.Verify(wire, certificate, trust);
 
         var altered = (XmlDocument)signed.CloneNode(true);
         var value = altered.GetElementsByTagName("Value")[0]!;

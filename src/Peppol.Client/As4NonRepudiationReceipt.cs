@@ -66,8 +66,8 @@ public static class As4NonRepudiationReceipt
         envelope.AppendChild(header);
         var messaging = document.CreateElement("eb", "Messaging", Eb);
         header.AppendChild(messaging);
-        messaging.SetAttribute("Id", Wsu, "receipt-messaging");
-        messaging.SetAttribute("mustUnderstand", Soap, "true");
+        As4XmlAttribute.Set(messaging, "wsu", "Id", Wsu, "receipt-messaging");
+        As4XmlAttribute.Set(messaging, "s", "mustUnderstand", Soap, "true");
         var signal = document.CreateElement("eb", "SignalMessage", Eb);
         messaging.AppendChild(signal);
         var info = document.CreateElement("eb", "MessageInfo", Eb);
@@ -87,11 +87,11 @@ public static class As4NonRepudiationReceipt
         }
         var security = document.CreateElement("wsse", "Security", Wsse);
         header.AppendChild(security);
-        security.SetAttribute("mustUnderstand", Soap, "true");
+        As4XmlAttribute.Set(security, "s", "mustUnderstand", Soap, "true");
         security.AppendChild(PeppolBinarySecurityToken.Create(document, certificate, "receipt-signing-token"));
         var body = document.CreateElement("s", "Body", Soap);
         envelope.AppendChild(body);
-        body.SetAttribute("Id", Wsu, "receipt-body");
+        As4XmlAttribute.Set(body, "wsu", "Id", Wsu, "receipt-body");
         var signed = new ReceiptSignedXml(document, messaging, body) { SigningKey = key };
         var signedInfo = signed.SignedInfo ?? throw new CryptographicException("SignedInfo unavailable.");
         signedInfo.CanonicalizationMethod = SignedXml.XmlDsigExcC14NTransformUrl;

@@ -45,8 +45,8 @@ public sealed class PeppolSignedErrorFactory
         var header = doc.CreateElement("s", "Header", Soap);
         envelope.AppendChild(header);
         var messaging = doc.CreateElement("eb", "Messaging", Eb);
-        messaging.SetAttribute("Id", Wsu, "error-messaging");
-        messaging.SetAttribute("mustUnderstand", Soap, "true");
+        As4XmlAttribute.Set(messaging, "wsu", "Id", Wsu, "error-messaging");
+        As4XmlAttribute.Set(messaging, "s", "mustUnderstand", Soap, "true");
         header.AppendChild(messaging);
         var signal = doc.CreateElement("eb", "SignalMessage", Eb);
         messaging.AppendChild(signal);
@@ -63,11 +63,11 @@ public sealed class PeppolSignedErrorFactory
         error.SetAttribute("refToMessageInError", authenticatedMessageId);
         signal.AppendChild(error);
         var security = doc.CreateElement("wsse", "Security", Wsse);
-        security.SetAttribute("mustUnderstand", Soap, "true");
+        As4XmlAttribute.Set(security, "s", "mustUnderstand", Soap, "true");
         header.AppendChild(security);
         security.AppendChild(PeppolBinarySecurityToken.Create(doc, certificate, "error-signing-token"));
         var body = doc.CreateElement("s", "Body", Soap);
-        body.SetAttribute("Id", Wsu, "error-body");
+        As4XmlAttribute.Set(body, "wsu", "Id", Wsu, "error-body");
         envelope.AppendChild(body);
         var signed = new ErrorSignedXml(doc, messaging, body) { SigningKey = key };
         var infoToSign = signed.SignedInfo ?? throw new CryptographicException("SignedInfo unavailable.");

@@ -19,6 +19,15 @@ public sealed class As4MimeInteroperabilityTests
     }
 
     [Fact]
+    public void FirstSoapPartMayOmitContentIdWhenStartIsAbsent()
+    {
+        const string wire = "--b\r\nContent-Type: application/soap+xml\r\n\r\n<Envelope/>\r\n--b\r\nContent-Type: application/octet-stream\r\nContent-ID: <file@example.org>\r\n\r\ndata\r\n--b--\r\n";
+        var parts = As4MimeReader.Parse(Encoding.ASCII.GetBytes(wire), "multipart/related; boundary=b; type=\"application/soap+xml\"");
+        Assert.Equal("", parts.SoapContentId);
+        Assert.Equal("file@example.org", parts.AttachmentContentId);
+    }
+
+    [Fact]
     public void StandaloneSoapFaultMayOmitHeader()
     {
         var document = As4SoapResponseParser.Parse(Encoding.UTF8.GetBytes(

@@ -63,7 +63,7 @@ public static class As4SoapBodySigner
                         throw new CryptographicException("Duplicate signature reference ID");
             }
         }
-        body.SetAttribute("Id", WsuNs, bodyId);
+        As4XmlAttribute.Set(body, "wsu", "Id", WsuNs, bodyId);
         using var key = signingCertificate.GetRSAPrivateKey()
             ?? throw new CryptographicException("RSA signing key required");
         var signed = new SoapSignedXml(result) { SigningKey = key };
@@ -78,7 +78,7 @@ public static class As4SoapBodySigner
         signed.KeyInfo = keyInfo;
         signed.ComputeSignature();
         var security = result.CreateElement("wsse", "Security", WsseNs);
-        security.SetAttribute("mustUnderstand", SoapNs, "true");
+        As4XmlAttribute.Set(security, "s", "mustUnderstand", SoapNs, "true");
         security.AppendChild(result.ImportNode(signed.GetXml(), true));
         header.AppendChild(security);
         return result;

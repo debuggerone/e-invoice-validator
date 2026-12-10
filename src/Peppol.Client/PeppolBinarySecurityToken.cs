@@ -21,7 +21,7 @@ public static class PeppolBinarySecurityToken
         ArgumentNullException.ThrowIfNull(certificate);
         ValidateId(tokenId);
         var token = document.CreateElement("wsse", "BinarySecurityToken", Wsse);
-        token.SetAttribute("Id", Wsu, tokenId);
+        As4XmlAttribute.Set(token, "wsu", "Id", Wsu, tokenId);
         token.SetAttribute("ValueType", X509v3);
         token.SetAttribute("EncodingType", Base64Binary);
         token.InnerText = Convert.ToBase64String(certificate.RawData);

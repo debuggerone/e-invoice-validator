@@ -25,9 +25,12 @@ public static class As4MimeReader
     internal static As4MimeParts ParseUserMessage(ReadOnlyMemory<byte> package, string contentType, int maxBytes, bool peppol)
     {
         var (soap, attachment) = Read(package, contentType, maxBytes, requireAttachment: true, peppol: peppol);
-        if (soap.Id is null || attachment?.Id is null || soap.Id == attachment.Id || !attachment.HasType("application/octet-stream"))
-            throw new InvalidDataException("A user message requires distinct SOAP and encrypted attachment Content-IDs.");
-        return new As4MimeParts(soap.Bytes, soap.Id, attachment.Bytes, attachment.Id);
+        // The MIME start parameter and the SOAP part's Content-ID are optional.
+        // Read() selects the first part when start is absent and requires an
+        // exact match when it is present. The signed attachment still needs an ID.
+        if (attachment?.Id is null || soap.Id is not null && soap.Id == attachment.Id || !attachment.HasType("application/octet-stream"))
+            throw new InvalidDataException("A user message requires a distinct encrypted attachment Content-ID.");
+        return new As4MimeParts(soap.Bytes, soap.Id ?? "", attachment.Bytes, attachment.Id);
     }
 
     /// <summary>A synchronous signed signal carries a SOAP envelope and no business attachment.</summary>
