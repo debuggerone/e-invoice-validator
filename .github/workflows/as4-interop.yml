@@ -80,12 +80,16 @@ jobs:
           grep -q '^READY' "$work/phase4-server.log"
           send_status=0
           dotnet run --project tests/Smoke --no-build -- --interop-send "$work/one.p12" "$work/two.cer" http://127.0.0.1:18761/as4 resources/validation-rules/tests/conformance/peppol/3.0.22/invoice/invoice.xml "$work" || send_status=$?
-          dotnet run --project tests/Smoke --no-build -- --interop-receive "$work/two.p12" "$work/one.cer" http://127.0.0.1:18762/ "$work/package" "$GITHUB_WORKSPACE/var/peppol-codelists-9.8" "$work" > "$work/dotnet-server.log" 2>&1 &
+          dotnet run --project tests/Smoke --no-build -- --interop-receive-duplicate "$work/two.p12" "$work/one.cer" http://127.0.0.1:18762/ "$work/package" "$GITHUB_WORKSPACE/var/peppol-codelists-9.8" "$work" > "$work/dotnet-server.log" 2>&1 &
           dotnet_pid=$!
           for i in $(seq 1 90); do grep -q '^READY' "$work/dotnet-server.log" && break; kill -0 "$dotnet_pid"; sleep 1; done
           grep -q '^READY' "$work/dotnet-server.log"
           receive_status=0
           java -cp "$java_cp" org.einvoice.interop.Peer send "$work/one.p12" "$work/two.cer" http://127.0.0.1:18762/ resources/validation-rules/tests/conformance/peppol/3.0.22/invoice/invoice.xml || receive_status=$?
+          if [ "$receive_status" -eq 0 ]; then
+            curl --fail --silent --show-error --max-time 60 -H "Content-Type: $(cat "$work/phase4-content-type.txt")" \
+              --data-binary "@$work/phase4-request.mime" http://127.0.0.1:18762/ > "$work/duplicate-response.xml" || receive_status=$?
+          fi
           if [ "$receive_status" -ne 0 ]; then
             sleep 2
             cat "$work/dotnet-server.log"
@@ -94,6 +98,12 @@ jobs:
           wait "$dotnet_pid" || receive_status=$?
           if [ "$send_status" -ne 0 ] || [ "$receive_status" -ne 0 ]; then exit 1; fi
           echo 'Both authenticated AS4 directions and signed receipts completed.'
+      - name: Exercise independently signed SMP metadata
+        shell: bash
+        run: tests/Interop/Smp/exercise.sh "$GITHUB_WORKSPACE/var/ci/interop" "$GITHUB_WORKSPACE"
+      - name: Exercise AS4 delivery to independent Oxalis receiver
+        shell: bash
+        run: tests/Interop/Oxalis/exercise.sh "$GITHUB_WORKSPACE/var/ci/interop" "$GITHUB_WORKSPACE"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -106,6 +116,12 @@ jobs:
             var/ci/interop/*-content-type.txt
             var/ci/interop/*-signal.xml
             var/ci/interop/*-response.xml
+            var/ci/interop/smp-server.log
+            var/ci/interop/smp-signed.xml
+            var/ci/interop/oxalis-server.log
+            var/ci/interop/oxalis-client/*.mime
+            var/ci/interop/oxalis-client/*-content-type.txt
+            var/ci/interop/oxalis-client/*-response.xml
             var/ci/interop/fixture-license-EUPL-1.2.txt
             var/ci/interop/fixture-provenance.txt
           if-no-files-found: warn

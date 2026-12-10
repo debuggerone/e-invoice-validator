@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using EInvoice.Validation;
 using EInvoice.SDK.Webhooks;
+using EInvoice.SDK.RuleUpdates;
 
 // A single background integrity probe per instance; requests never wait indefinitely.
 internal sealed class RuleReadiness
@@ -11,16 +12,18 @@ internal sealed class RuleReadiness
     private readonly string root, version;
     private readonly FileWebhookOutbox? outbox;
     private readonly SignedRuleTrust? trust;
+    private readonly RuleActivationManager? activation;
     private readonly byte[] initialManifestHash;
     private readonly object gate = new();
     private Task<bool>? inFlight;
     private long completedAt;
-    public RuleReadiness(string root, string version, FileWebhookOutbox? outbox = null, SignedRuleTrust? trust = null)
+    public RuleReadiness(string root, string version, FileWebhookOutbox? outbox = null, SignedRuleTrust? trust = null, RuleActivationManager? activation = null)
     {
         this.root = Path.GetFullPath(root);
         this.version = version;
         this.outbox = outbox;
         this.trust = trust;
+        this.activation = activation;
         initialManifestHash = ManifestHash();
     }
     private byte[] ManifestBytes()
@@ -39,6 +42,21 @@ internal sealed class RuleReadiness
     {
         try
         {
+            if (activation is not null)
+            {
+                var snapshot = activation.Capture();
+                using var key = RSA.Create();
+                key.ImportSubjectPublicKeyInfo(Convert.FromBase64String(snapshot.RuleTrustPublicKey), out _);
+                var package = PortableRulePackage.LoadSignedWithIdentity(snapshot.PackageRoot, key, Convert.FromBase64String(snapshot.RuleTrustSignature));
+                if (!string.Equals(package.ManifestSha256, snapshot.Package.ManifestSha256, StringComparison.OrdinalIgnoreCase) || package.Version != snapshot.Authorization.Version)
+                    return false;
+                if (outbox is not null)
+                {
+                    var capacity = outbox.GetCapacityAsync().GetAwaiter().GetResult();
+                    if (capacity.Pending >= capacity.Limit) return false;
+                }
+                return true;
+            }
             var bytes = ManifestBytes();
             if (!CryptographicOperations.FixedTimeEquals(initialManifestHash, SHA256.HashData(bytes)))
                 return false;

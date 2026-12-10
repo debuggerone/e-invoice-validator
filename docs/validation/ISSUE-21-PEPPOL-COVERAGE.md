@@ -1,6 +1,6 @@
 # Issue #21 — Peppol BIS Billing UBL-SR candidate coverage matrix
 
-Snapshot: 2026-12-09. Source: actual changed-file listing of PR #62, not a CI result. This is a **candidate-to-target mapping**, not a complete applicable-rule inventory or verified coverage.
+Historical snapshot: 2026-12-09. Issue #21 has since closed; later CI evidence and coverage limitations are recorded in #81 and `docs/rule-coverage.md`. This table preserves the state of the earlier review. Source: actual changed-file listing of PR #62, not a CI result. This is a **candidate-to-target mapping**, not a complete applicable-rule inventory or verified coverage.
 
 **Observed:** 44 XML files with UBL-SR targets 11–56 excluding 38 and 41. These filenames are not proof that the corresponding business rules are triggered. No pinned rulebook was reconciled and no native replay evidence was inspected for this matrix.
 

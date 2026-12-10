@@ -67,20 +67,74 @@ if (mode == "production")
         throw new InvalidOperationException("Production worker must be inside the sandbox worker directory.");
 }
 IsolatedValidator? isolatedValidator = null;
+ValidationWorkerOptions? isolatedOptions = null;
 if (!string.IsNullOrWhiteSpace(workerPath))
 {
     if (!Path.IsPathFullyQualified(workerPath))
         throw new InvalidOperationException("EINVOICE_VALIDATION_WORKER must be an absolute path.");
-    isolatedValidator = new IsolatedValidator(new ValidationWorkerOptions(workerPath, [], TimeSpan.FromSeconds(30), 1_000_000_000, 512_000_000, cgroupRoot,
+    isolatedOptions = new ValidationWorkerOptions(workerPath, [], TimeSpan.FromSeconds(30), 1_000_000_000, 512_000_000, cgroupRoot,
         LinuxBubblewrap: bubblewrap, LinuxWorkerRoot: workerRoot)
     {
         PrewarmRules = string.Equals(Environment.GetEnvironmentVariable("EINVOICE_PREWARM_RULES"), "true", StringComparison.OrdinalIgnoreCase),
         RuleTrustPublicKey = workerPublicKey,
         RuleTrustSignature = workerSignature
-    });
+    };
+    isolatedValidator = new IsolatedValidator(isolatedOptions);
 }
 else if (cgroupRoot is not null || bubblewrap is not null)
     throw new InvalidOperationException("Worker isolation configuration requires EINVOICE_VALIDATION_WORKER.");
+var activationScope = Environment.GetEnvironmentVariable("EINVOICE_ACTIVATION_SCOPE");
+var activationMetadataPath = Environment.GetEnvironmentVariable("EINVOICE_ACTIVATION_METADATA_PATH");
+var activationSignaturePath = Environment.GetEnvironmentVariable("EINVOICE_ACTIVATION_SIGNATURE_PATH");
+var activationKeyPath = Environment.GetEnvironmentVariable("EINVOICE_ACTIVATION_KEY_PATH");
+var activationStatePath = Environment.GetEnvironmentVariable("EINVOICE_ACTIVATION_STATE_PATH");
+var activationSmokePath = Environment.GetEnvironmentVariable("EINVOICE_ACTIVATION_SMOKE_XML_PATH");
+var updatePath = Environment.GetEnvironmentVariable("EINVOICE_ACTIVATION_UPDATE_PATH");
+var updateRoot = Environment.GetEnvironmentVariable("EINVOICE_ACTIVATION_UPDATE_ROOT");
+IsolatedRuleActivationValidator? activatedValidator = null;
+RuleActivationManager? activationManager = null;
+byte[]? activationSmoke = null;
+if (new[] { activationScope, activationMetadataPath, activationSignaturePath, activationKeyPath, activationStatePath, activationSmokePath }.Any(value => value is not null))
+{
+    if (mode != "production" || isolatedOptions is null || workerPublicKey is null || workerSignature is null ||
+        string.IsNullOrWhiteSpace(activationScope) ||
+        new[] { activationMetadataPath, activationSignaturePath, activationKeyPath, activationStatePath, activationSmokePath }
+            .Any(value => string.IsNullOrWhiteSpace(value) || !Path.IsPathFullyQualified(value)))
+        throw new InvalidOperationException("Rule activation requires production worker trust and all absolute activation paths.");
+    foreach (var path in new[] { activationMetadataPath!, activationSignaturePath!, activationKeyPath!, activationStatePath!, activationSmokePath! })
+    {
+        var relative = Path.GetRelativePath(Path.GetFullPath(packageRoot), Path.GetFullPath(path));
+        if (!Path.IsPathRooted(relative) && relative != ".." && !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            throw new InvalidOperationException("Activation trust and state must be provisioned outside the rule package.");
+    }
+    var activationKey = RSA.Create();
+    var activationPem = Encoding.UTF8.GetString(SignedRuleTrust.ReadProtectedFile(activationKeyPath!, 16384)).Trim();
+    if (!activationPem.StartsWith("-----BEGIN PUBLIC KEY-----", StringComparison.Ordinal) &&
+        !activationPem.StartsWith("-----BEGIN RSA PUBLIC KEY-----", StringComparison.Ordinal))
+        throw new InvalidDataException("Expected a PEM RSA activation public key.");
+    activationKey.ImportFromPem(activationPem);
+    var packageKey = RSA.Create();
+    packageKey.ImportSubjectPublicKeyInfo(Convert.FromBase64String(workerPublicKey), out _);
+    var manager = new RuleActivationManager(activationScope!, new FileRuleActivationState(activationStatePath!, activationScope!), activationKey, packageKey, prewarmInProcess: false);
+    var smoke = SignedRuleTrust.ReadProtectedFile(activationSmokePath!, 16384);
+    activationSmoke = smoke;
+    try
+    {
+        _ = manager.Activate(packageRoot, Convert.FromBase64String(workerSignature),
+            SignedRuleTrust.ReadProtectedFile(activationMetadataPath!, 16384), SignedRuleTrust.ReadProtectedFile(activationSignaturePath!, 8192),
+            candidate => string.Equals(candidate.Authorization.Version, ruleVersion, StringComparison.Ordinal) &&
+                candidate.CreateIsolated(isolatedOptions! with { PrewarmRules = true }).ValidateAsync(smoke).GetAwaiter().GetResult().IsValid);
+    }
+    catch (InvalidOperationException) when (!string.IsNullOrWhiteSpace(updatePath) && !string.IsNullOrWhiteSpace(updateRoot))
+    {
+        var restorer = new RuleActivationUpdateWorker(manager, isolatedOptions!, updatePath!, updateRoot!, smoke,
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<RuleActivationUpdateWorker>.Instance);
+        restorer.ApplyOnce();
+        _ = manager.Capture();
+    }
+    activationManager = manager;
+    activatedValidator = new IsolatedRuleActivationValidator(manager, isolatedOptions!);
+}
 if (isolatedValidator is null && string.Equals(Environment.GetEnvironmentVariable("EINVOICE_PREWARM_RULES"), "true", StringComparison.OrdinalIgnoreCase)) sdk.Prewarm();
 var expectedKey = Encoding.UTF8.GetBytes(apiKey);
 var qpdfPath = Environment.GetEnvironmentVariable("EINVOICE_QPDF_PATH");
@@ -93,7 +147,15 @@ if (qpdfPath is not null || veraPdfPath is not null || hybridWorkPath is not nul
         throw new InvalidOperationException("EINVOICE_QPDF_PATH, EINVOICE_VERAPDF_PATH and EINVOICE_HYBRID_WORK_PATH must all be absolute paths.");
 }
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddSingleton(new ApiMetrics(ruleVersion));
+if (updatePath is not null || updateRoot is not null)
+{
+    if (activationManager is null || isolatedOptions is null || activationSmoke is null ||
+        string.IsNullOrWhiteSpace(updatePath) || string.IsNullOrWhiteSpace(updateRoot))
+        throw new InvalidOperationException("Live rule updates require protected activation and both update paths.");
+    builder.Services.AddHostedService(serviceProvider => new RuleActivationUpdateWorker(activationManager!, isolatedOptions!,
+        updatePath!, updateRoot!, activationSmoke!, serviceProvider.GetRequiredService<ILogger<RuleActivationUpdateWorker>>()));
+}
+builder.Services.AddSingleton(new ApiMetrics(ruleVersion, activationManager is null ? null : () => activationManager!.Capture().Authorization.Version));
 builder.Services.AddSingleton(RequestAdmission.FromSetting(Environment.GetEnvironmentVariable("EINVOICE_API_MAX_CONCURRENT_REQUESTS")));
 builder.Services.AddHostedService<RequestDrainService>();
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = ApiLimits.MaxRequestBytes);
@@ -123,7 +185,7 @@ if (webhookUrl is not null || webhookKey is not null || webhookDirectory is not 
 }
 else if (maxPendingSetting is not null)
     throw new InvalidOperationException("EINVOICE_WEBHOOK_MAX_PENDING requires a configured webhook outbox.");
-var readiness = new RuleReadiness(packageRoot, ruleVersion, webhookOutbox, ruleTrust);
+var readiness = new RuleReadiness(packageRoot, ruleVersion, webhookOutbox, ruleTrust, activationManager);
 var app = builder.Build();
 var metrics = app.Services.GetRequiredService<ApiMetrics>();
 app.UseMiddleware<RequestAdmissionMiddleware>();
@@ -180,6 +242,11 @@ app.MapGet("/readyz", async () =>
             status = "not_ready"
         }, statusCode: 503);
     var ready = await readiness.IsReadyAsync();
+    if (activationManager is not null)
+    {
+        try { _ = activationManager.Capture(); }
+        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException or OperationCanceledException)) { ready = false; }
+    }
     if (workerPath is not null && !File.Exists(workerPath))
         ready = false;
     return ready ? Results.Ok(new
@@ -272,9 +339,25 @@ invoices.MapPost("/validate", async (HttpRequest request, CancellationToken canc
     var input = await ReadBoundedAsync(request, cancellationToken);
     if (input.Error is not null)
         return ProblemFor(input.Error);
-    var result = isolatedValidator is null
-        ? sdk.Validate(input.Bytes!, ruleVersion)
-        : await isolatedValidator.ValidateAsync(input.Bytes!, packageRoot, ruleVersion, cancellationToken);
+    Result result;
+    RuleActivationAuthorization? usedAuthorization = null;
+    try
+    {
+        if (activatedValidator is not null)
+        {
+            var validated = await activatedValidator.ValidateWithContextAsync(input.Bytes!, cancellationToken);
+            result = validated.Result;
+            usedAuthorization = validated.Authorization;
+        }
+        else
+            result = isolatedValidator is null
+                ? sdk.Validate(input.Bytes!, ruleVersion)
+                : await isolatedValidator.ValidateAsync(input.Bytes!, packageRoot, ruleVersion, cancellationToken);
+    }
+    catch (Exception ex) when (activatedValidator is not null && ex is not (OutOfMemoryException or StackOverflowException or OperationCanceledException))
+    {
+        return Results.Problem(statusCode: StatusCodes.Status503ServiceUnavailable, title: "Authorized rule snapshot is unavailable.");
+    }
     metrics.RecordValidation(result.Complete, result.IsValid);
     Guid? operationId = null;
     if (webhookOutbox is not null)
@@ -295,6 +378,9 @@ invoices.MapPost("/validate", async (HttpRequest request, CancellationToken canc
         result.Complete,
         result.IsValid,
         result.Outcome,
+        ruleVersion = usedAuthorization?.Version ?? ruleVersion,
+        ruleManifestSha256 = usedAuthorization?.ManifestSha256,
+        ruleActivationSequence = usedAuthorization?.Sequence,
         result.Issues,
         guidance = result.Issues.Select(issue => DiagnosticGuidance.Find(issue, result.Profile)).Where(advice => advice is not null),
         operationId

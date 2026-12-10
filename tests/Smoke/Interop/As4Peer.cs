@@ -72,7 +72,7 @@ internal static class As4Peer
             (await VerifyWithDiagnosticsAsync(package, contentType, cancellationToken)).Message;
     }
 
-    public static async Task ReceiveAsync(string keyPath, string peerCertPath, string listen, string rules, string codeLists, string work)
+    public static async Task ReceiveAsync(string keyPath, string peerCertPath, string listen, string rules, string codeLists, string work, bool expectDuplicate = false)
     {
         using var key = LoadKey(keyPath);
         using var peer = LoadCert(peerCertPath);
@@ -96,8 +96,15 @@ internal static class As4Peer
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(2));
         var context = await listener.GetContextAsync().WaitAsync(timeout.Token);
         await handler.HandleAsync(context, timeout.Token);
+        if (expectDuplicate)
+        {
+            var duplicate = await listener.GetContextAsync().WaitAsync(timeout.Token);
+            await handler.HandleAsync(duplicate, timeout.Token);
+        }
         if (!Directory.EnumerateFiles(Path.Combine(work, "inbox"), "*.json").Any())
             throw new InvalidDataException("Independent peer did not deliver an authenticated message.");
+        if (expectDuplicate && Directory.EnumerateFiles(Path.Combine(work, "inbox"), "*.json").Count() != 1)
+            throw new InvalidDataException("A repeated independent AS4 message created another inbox record.");
         Console.WriteLine("Independent peer's signed and encrypted AS4 was authenticated and acknowledged.");
     }
 }

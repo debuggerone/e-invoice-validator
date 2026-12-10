@@ -135,6 +135,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+          export EINVOICE_PDFTOTEXT_PATH="$(command -v pdftotext)"
           python3 scripts/fetch-rule-packages.py
           python3 scripts/extract-rule-packages.py
           rules="$GITHUB_WORKSPACE/var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31"

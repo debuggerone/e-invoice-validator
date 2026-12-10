@@ -34,7 +34,7 @@ The #81 validation batch now calls the reusable `witness-discovery.yml` for EN 1
 
 The native runner checks complete baseline validation, prioritizes seed elements mentioned by target-rule contexts, and deterministically mutates values, amounts, cardinality and every available attribute. A newly observed diagnostic records rule ID, severity, package profile and source stylesheet SHA. `scripts/package-native-discovery-results.py` accepts only baselines whose SHA belongs to the staged project seed set, packages positive/negative full XML candidates, and emits one result for every inventoried ID in every profile, including profiles with no valid seed or no completed run. Budget exhaustion, unavailable valid baselines and rules not triggered by available mutations remain distinct gaps. The result labels absence of a positive diagnostic separately from proof that the positive rule context fired; it does not claim independent reference parity. The mutation budget is configurable and finite, so no complete witness coverage is implied.
 
-This wiring is implementation only. No local validator execution, CI run, build or evidence result has been produced; #81 remains open, as do the remaining rule-witness checkboxes until their concrete cases actually exist and meet their acceptance criteria.
+This paragraph originally described implementation before integration. The later CI runs and their scope are recorded in #81; issue #33 is closed. Consult the current conformance matrix for individual witness statuses and remaining limitations rather than treating this historical inventory as proof of complete coverage.
 
 ## Durable conformance and release corpus
 

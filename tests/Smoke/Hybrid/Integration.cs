@@ -16,6 +16,34 @@ internal static class Integration
         var model = InvoiceXml.Read(File.ReadAllBytes(invoicePath));
         if (!model.Succeeded || model.Document is null)
             throw new InvalidDataException("Synthetic business input could not be read.");
+        var comparisonInvoice = model.Document with
+        {
+            Id = "INV-1",
+            Totals = new InvoiceTotals(null, null, null, null, null, null, null, null, 123.45m),
+            Lines = [new InvoiceLine("L1", "Item", 2m, "C62", 50m, 100m, "S", 19m)],
+            TaxSubtotals = [new InvoiceTaxSubtotal("S", 19m, 100m, 19m)]
+        };
+        var compared = HybridInvoiceComparer.CompareFields(comparisonInvoice, new Dictionary<string, IReadOnlyList<string>>
+        {
+            ["invoice.id"] = ["INV-1"],
+            ["totals.payable"] = ["123.46"],
+            ["seller.name"] = ["first", "second"],
+            ["lines[0].net"] = ["99.00"],
+            ["tax[0].amount"] = ["19.00"]
+        });
+        if (!compared.Fields.Any(field => field.Field == "invoice.id" && field.Status == HybridFieldComparisonStatus.Match) ||
+            !compared.Fields.Any(field => field.Field == "totals.payable" && field.Status == HybridFieldComparisonStatus.Mismatch) ||
+            compared.Fields.Any(field => field.Field == "seller.name" && field.Status != HybridFieldComparisonStatus.Inconclusive) ||
+            !compared.Fields.Any(field => field.Field == "lines[0].net" && field.Status == HybridFieldComparisonStatus.Mismatch) ||
+            !compared.Fields.Any(field => field.Field == "tax[0].amount" && field.Status == HybridFieldComparisonStatus.Match))
+            throw new InvalidDataException("Hybrid field comparison did not preserve match, mismatch and ambiguity.");
+        var labeledText = new HybridInvoiceTextExtractor(_ => "Rechnungsnummer: INV-1\nZahlbetrag: 123,46\nVerkäufer: A\nVerkäufer: B\nPosition L1 Nettobetrag: 99,00\nSteuer S 19% Betrag: 19,00", CultureInfo.GetCultureInfo("de-DE"));
+        var extractedFields = labeledText.Extract([]);
+        if (extractedFields["totals.payable"].Single() != "123.46" || extractedFields["seller.name"].Count != 2 ||
+            HybridInvoiceComparer.CompareFields(comparisonInvoice, extractedFields).Fields.Single(field => field.Field == "totals.payable").Status != HybridFieldComparisonStatus.Mismatch ||
+            HybridInvoiceComparer.CompareFields(comparisonInvoice, extractedFields).Fields.Single(field => field.Field == "lines[0].net").Status != HybridFieldComparisonStatus.Mismatch ||
+            HybridInvoiceComparer.CompareFields(comparisonInvoice, extractedFields).Fields.Single(field => field.Field == "tax[0].amount").Status != HybridFieldComparisonStatus.Match)
+            throw new InvalidDataException("Labeled text extraction did not preserve amounts or ambiguous candidates.");
         var qpdfWork = Path.Combine(privateRoot, "issue-qpdf");
         var verifier = new VeraPdfValidator(veraPdf, Path.Combine(privateRoot, "issue-verapdf"));
         var writer = new HybridInvoiceWriter(new QpdfHybridWriter(qpdf, qpdfWork),
@@ -32,6 +60,15 @@ internal static class Integration
             var read = reader.Read(result.Pdf);
             if (!read.Succeeded || read.Xml is null || !read.Xml.AsSpan().SequenceEqual(result.Xml))
                 throw new InvalidDataException("Issued PDF did not contain the exact validated XML.");
+            var pdfText = Environment.GetEnvironmentVariable("EINVOICE_PDFTOTEXT_PATH");
+            if (!string.IsNullOrEmpty(pdfText))
+            {
+                var comparer = new HybridInvoiceComparer(reader,
+                    new PdftotextInvoiceExtractor(pdfText, Path.Combine(privateRoot, "pdf-text"), CultureInfo.GetCultureInfo("de-DE")));
+                var fields = comparer.Compare(result.Pdf);
+                if (fields.Error is not null || !fields.Fields.Any(field => field.Field == "invoice.id" && field.Status == HybridFieldComparisonStatus.Match))
+                    throw new InvalidDataException("Independent PDF text extraction did not recover the generated invoice number.");
+            }
         }
         Console.WriteLine("Invoice and credit note calculated, validated and embedded using all PDF designs.");
     }

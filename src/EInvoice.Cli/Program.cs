@@ -18,6 +18,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice validate-signed <rule-package-root> <rule-version> <invoice.xml> <public-key.pem> <signature-file>");
     output.WriteLine("  einvoice rules-sign <rule-package-root> <private-key.pem> <signature-file>");
     output.WriteLine("  einvoice rules-verify <rule-package-root> <public-key.pem> <signature-file>");
+    output.WriteLine("  einvoice rules-init-state <scope> <new-journal-file>");
     return exitCode;
 }
 
@@ -80,6 +81,12 @@ try
 {
     if (args.Length == 1 && (args[0] == "--help" || args[0] == "-h"))
         return Usage(0);
+    if (args.Length == 3 && args[0] == "rules-init-state")
+    {
+        FileRuleActivationState.Initialize(Path.GetFullPath(args[2]), args[1]);
+        Console.WriteLine("Rule activation state initialized.");
+        return 0;
+    }
     if (args.Length == 2 && args[0] == "inspect")
     {
         var result = InvoiceXml.Read(ReadInput(args[1]));

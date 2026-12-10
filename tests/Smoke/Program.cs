@@ -278,6 +278,8 @@ if (args.Length == 1 && args[0] == "--appcontainer-only")
 }
 if (args.Length == 6 && args[0] == "--interop-send") { await SmokeCases.Interop.As4Peer.SendAsync(args[1], args[2], args[3], args[4], args[5]); return; }
 if (args.Length == 7 && args[0] == "--interop-receive") { await SmokeCases.Interop.As4Peer.ReceiveAsync(args[1], args[2], args[3], args[4], args[5], args[6]); return; }
+if (args.Length == 7 && args[0] == "--interop-receive-duplicate") { await SmokeCases.Interop.As4Peer.ReceiveAsync(args[1], args[2], args[3], args[4], args[5], args[6], true); return; }
+if (args.Length == 4 && args[0] == "--interop-smp") { SmokeCases.Interop.SmpPeer.Verify(args[1], args[2], args[3]); return; }
 if (args.Length == 8 && args[0] == "--issue-hybrid") { SmokeCases.Hybrid.Integration.IssueFromBusinessData(args[1], args[2], args[3], args[4], args[5], args[6], args[7]); return; }
 if (args.Length == 7 && args[0] == "--hybrid-integration-from-icc") { SmokeCases.Hybrid.Integration.Run(args[1], args[2], args[3], args[4], args[5], args[6], true); return; }
 if (args.Length == 1 && args[0] == "--adversarial") { SmokeCases.Adversarial.Cases.Run(); return; }

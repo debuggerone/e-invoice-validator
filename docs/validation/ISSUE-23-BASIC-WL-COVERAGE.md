@@ -1,6 +1,6 @@
 # Issue #23 — ZUGFeRD/Factur-X 2.5.2 BASIC WL coverage audit
 
-Source: `tests/Conformance/generated/zugferd-basic-wl/manifest.json` on main.
+Historical pre-integration audit of `tests/Conformance/generated/zugferd-basic-wl/manifest.json`. These numbers describe that earlier snapshot, not the current rule corpus or current CI results. Issue #23 is closed; later evidence and remaining coverage limitations are tracked in #81 and `docs/rule-coverage.md`.
 
 | Metric | Observed | Verification |
 | --- | ---: | --- |
@@ -11,6 +11,6 @@ Source: `tests/Conformance/generated/zugferd-basic-wl/manifest.json` on main.
 | Confirmed rule coverage | 0 | No native validation evidence in manifest |
 | Full rule inventory | Unknown | Requires pinned verified BASIC WL 2.5.2 rule bundle |
 
-**Blockers:** Obtain and pin the exact BASIC WL rule bundle with source hashes; extract profile-specific applicable rule IDs; run XSD and native rule validation for each candidate; verify severity and target rule; update the coverage matrix and identify missing cases. Do not count a synthetic seed as a passing positive test.
+**Historical blockers at the time of this audit:** Obtain and pin the exact BASIC WL rule bundle with source hashes; extract profile-specific applicable rule IDs; run XSD and native rule validation for each candidate; verify severity and target rule; update the coverage matrix and identify missing cases. Do not count a synthetic seed as a passing positive test.
 
-This audit deliberately does not equate candidate count with rule coverage or claim Issue #23 is complete.
+The historical candidate count must not be interpreted as measured rule coverage.

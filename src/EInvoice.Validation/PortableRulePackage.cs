@@ -27,12 +27,16 @@ public static class PortableRulePackage
 
     /// <summary>Authenticate the exact manifest bytes using an externally trusted RSA public key and detached RSA-PSS/SHA-256 signature.</summary>
     public static ProfileRuleRegistry LoadSigned(string packageRoot, RSA trustedPublicKey, byte[] signature)
+        => LoadSignedWithIdentity(packageRoot, trustedPublicKey, signature).Registry;
+
+    /// <summary>Authenticates and captures a package, retaining the identity of the signed manifest.</summary>
+    public static LoadedRulePackage LoadSignedWithIdentity(string packageRoot, RSA trustedPublicKey, byte[] signature)
     {
         ArgumentNullException.ThrowIfNull(trustedPublicKey);
         ArgumentNullException.ThrowIfNull(signature);
         if (trustedPublicKey.KeySize < 2048)
             throw new ArgumentException("RSA trust key must be at least 2048 bits", nameof(trustedPublicKey));
-        return LoadCore(packageRoot, trustedPublicKey, signature).Registry;
+        return LoadCore(packageRoot, trustedPublicKey, signature);
     }
     private static LoadedRulePackage LoadCore(string packageRoot, RSA? trustedPublicKey, byte[]? signature)
     {

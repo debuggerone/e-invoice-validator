@@ -73,6 +73,76 @@ internal static class PortableCases
         Save();
         var validator = new Validator(new SaxonSchematron());
         byte[] Invoice(string id) => System.Text.Encoding.UTF8.GetBytes($"""<r:CrossIndustryInvoice xmlns:r="{ns}" xmlns:a="{ram}"><r:ExchangedDocumentContext><a:GuidelineSpecifiedDocumentContextParameter><a:ID>{id}</a:ID></a:GuidelineSpecifiedDocumentContextParameter></r:ExchangedDocumentContext></r:CrossIndustryInvoice>""");
+        var activationState = new ActivationState();
+        var manager = new RuleActivationManager("test", activationState, trustedKey, trustedKey);
+        var identityForActivation = new ProfileIdentity(InvoiceSyntax.CrossIndustryInvoice, ids[0], null);
+        var activation = new RuleActivationAuthorization("test", 1, "zugferd", "2.5.2",
+            Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(root, "manifest.json")))).ToLowerInvariant(),
+            identityForActivation, DateTimeOffset.UtcNow.AddMinutes(-1), DateTimeOffset.UtcNow.AddMinutes(10));
+        byte[] Metadata(RuleActivationAuthorization item) => System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(item);
+        byte[] SignMetadata(byte[] bytes) => signingKey.SignData(bytes, HashAlgorithmName.SHA256, RSASignaturePadding.Pss);
+        var metadata = Metadata(activation);
+        var activated = manager.Activate(root, signature, metadata, SignMetadata(metadata),
+            candidate => candidate.Validate(Invoice(ids[0]), validator).IsValid);
+        check(activated.Validate(Invoice(ids[0]), validator).IsValid &&
+            !activated.Validate(Invoice(ids[1]), validator).IsValid, "Rule activation binds the exact authorized profile");
+        var replayRejected = false;
+        try { manager.Activate(root, signature, metadata, SignMetadata(metadata), _ => true); }
+        catch (InvalidOperationException) { replayRejected = true; }
+        check(replayRejected, "Rule activation rejects replayed sequence");
+        var foreignScope = Metadata(activation with { Scope = "other", Sequence = 2 });
+        var foreignRejected = false;
+        try { manager.Activate(root, signature, foreignScope, SignMetadata(foreignScope), _ => true); }
+        catch (InvalidDataException) { foreignRejected = true; }
+        check(foreignRejected, "Rule activation rejects metadata from another scope");
+        var expired = Metadata(activation with { Sequence = 2, ValidFrom = DateTimeOffset.UtcNow.AddMinutes(-2), ValidUntil = DateTimeOffset.UtcNow.AddMinutes(-1) });
+        var expiredRejected = false;
+        try { manager.Activate(root, signature, expired, SignMetadata(expired), _ => true); }
+        catch (InvalidDataException) { expiredRejected = true; }
+        check(expiredRejected, "Rule activation rejects expired authorizations");
+        var newer = Metadata(activation with { Sequence = 2 });
+        var smokeRejected = false;
+        try { manager.Activate(root, signature, newer, SignMetadata(newer), _ => false); }
+        catch (InvalidDataException) { smokeRejected = true; }
+        check(smokeRejected && ReferenceEquals(manager.Capture(), activated) && activationState.Read("test").Sequence == 1,
+            "Failed staged rule activation retains the previous snapshot and state");
+        var restarted = new RuleActivationManager("test", activationState, trustedKey, trustedKey);
+        check(restarted.Activate(root, signature, metadata, SignMetadata(metadata), _ => true).Authorization.Sequence == 1,
+            "Restart restores only the exact previously authorized snapshot");
+        var rollbackMetadata = Metadata(activation with { Sequence = 3 });
+        var outcome = restarted.ActivateWithRollback(new(root, signature, newer, SignMetadata(newer)),
+            new(root, signature, rollbackMetadata, SignMetadata(rollbackMetadata)), _ => true, _ => false);
+        check(outcome.RolledBack && outcome.Active.Authorization.Sequence == 3 && restarted.Capture().Authorization.Sequence == 3,
+            "Unhealthy activation rolls back only with fresh signed authorization");
+        var supersededRejected = false;
+        try { manager.Capture(); }
+        catch (InvalidOperationException) { supersededRejected = true; }
+        check(supersededRejected && activated.Validate(Invoice(ids[0]), validator).IsValid,
+            "Superseded instances reject new captures while existing snapshots stay pinned");
+        check(manager.Activate(root, signature, rollbackMetadata, SignMetadata(rollbackMetadata), _ => true).Authorization.Sequence == 3,
+            "Another instance adopts the exact authorization already committed to shared state");
+        restarted.RetireTrust();
+        var revokedRejected = false;
+        try { restarted.Capture(); }
+        catch (InvalidOperationException) { revokedRejected = true; }
+        check(revokedRejected, "Retiring trust rejects new rule captures");
+        var journalPath = Path.Combine(root, "activation-state.journal");
+        FileRuleActivationState.Initialize(journalPath, "test");
+        var journal = new FileRuleActivationState(journalPath, "test");
+        check(journal.TryAdvance("test", 0, 1, activation.ManifestSha256) &&
+            !journal.TryAdvance("test", 0, 2, activation.ManifestSha256) &&
+            new FileRuleActivationState(journalPath, "test").Read("test").Sequence == 1,
+            "Activation journal persists monotonic compare-and-advance state");
+        var contenders = new[] { 2L, 3L }.Select(sequence => Task.Run(() =>
+            new FileRuleActivationState(journalPath, "test").TryAdvance("test", 1, sequence, activation.ManifestSha256))).ToArray();
+        Task.WaitAll(contenders);
+        check(contenders.Count(task => task.Result) == 1 && journal.Read("test").Sequence > 1,
+            "Concurrent journal activations allow exactly one transition from the same sequence");
+        using (var broken = new FileStream(journalPath, FileMode.Append, FileAccess.Write, FileShare.None)) broken.WriteByte(0);
+        var corruptRejected = false;
+        try { journal.Read("test"); }
+        catch (InvalidDataException) { corruptRejected = true; }
+        check(corruptRejected, "Interrupted activation journal fails closed");
         using (var oldRules = new TemporaryPackage())
         using (var newRules = new TemporaryPackage())
         {
@@ -299,6 +369,19 @@ internal static class PortableCases
                 throw new InvalidDataException("Snapshot was mutated");
             assets.Values.First()[0] = 0;
             return System.Xml.Linq.XDocument.Parse("<svrl:schematron-output xmlns:svrl='http://purl.oclc.org/dsdl/svrl'/>");
+        }
+    }
+    private sealed class ActivationState : IRuleActivationState
+    {
+        private long sequence;
+        private string? hash;
+        public RuleActivationStateRecord Read(string scope) => new(sequence, hash);
+        public bool TryAdvance(string scope, long expectedSequence, long nextSequence, string authorizationSha256)
+        {
+            if (sequence != expectedSequence) return false;
+            sequence = nextSequence;
+            hash = authorizationSha256;
+            return true;
         }
     }
     private sealed class TemporaryPackage : IDisposable

@@ -1,4 +1,4 @@
-import hashlib,json,os,shutil,socket,subprocess,tempfile,time,unittest,urllib.request,urllib.error
+import concurrent.futures,hashlib,json,os,shutil,socket,subprocess,tempfile,time,unittest,urllib.request,urllib.error
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -107,3 +107,66 @@ class ProductionRuleTrust(unittest.TestCase):
     rejected=validate();self.assertFalse(rejected['complete']);self.assertFalse(rejected['isValid'])
    finally:
     if failed_process.poll() is None: failed_process.terminate();failed_process.wait(timeout=15)
+   # Signed activation metadata is pinned to a durable monotonic scope and exercised in the sandbox.
+   scope='api-test'; metadata=root/'activation.json'; activation_sig=root/'activation.sig'; state=root/'activation.state'; smoke=root/'activation-smoke.xml'
+   smoke.write_bytes(invoice)
+   metadata.write_text(json.dumps({'Scope':scope,'Sequence':1,'Standard':'zugferd','Version':'test',
+    'ManifestSha256':hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
+    'Profile':{'Syntax':2,'SpecificationId':'test','ProcessId':None},
+    'ValidFrom':'2020-01-01T00:00:00Z','ValidUntil':'2099-01-01T00:00:00Z'}))
+   run('openssl','dgst','-sha256','-sign',str(private),'-sigopt','rsa_padding_mode:pss','-sigopt','rsa_pss_saltlen:digest','-out',str(activation_sig),str(metadata))
+   state.write_bytes(b'EIVACT01'+hashlib.sha256(scope.encode()).digest())
+   active_env=env.copy();active_env.update(EINVOICE_ACTIVATION_SCOPE=scope,EINVOICE_ACTIVATION_METADATA_PATH=str(metadata),
+    EINVOICE_ACTIVATION_SIGNATURE_PATH=str(activation_sig),EINVOICE_ACTIVATION_KEY_PATH=str(public),
+    EINVOICE_ACTIVATION_STATE_PATH=str(state),EINVOICE_ACTIVATION_SMOKE_XML_PATH=str(smoke),
+    EINVOICE_ACTIVATION_UPDATE_ROOT=str(root),EINVOICE_ACTIVATION_UPDATE_PATH=str(root/'update.json'))
+   incomplete=active_env.copy();incomplete.pop('EINVOICE_ACTIVATION_SIGNATURE_PATH');rejects(incomplete)
+   active=start(active_env)
+   try:
+    for _ in range(300):
+     try:
+      with urllib.request.urlopen(url+'/readyz',timeout=1) as response:
+       if response.status==200: break
+     except (urllib.error.URLError,TimeoutError): pass
+     if active.poll() is not None: self.fail('API rejected signed activation or isolated smoke validation')
+     time.sleep(.1)
+    else: self.fail('API did not become ready after signed activation')
+    result=validate();self.assertTrue(result['complete']);self.assertTrue(result['isValid']);self.assertEqual(result['ruleActivationSequence'],1)
+    package2=root/'rules-v2';shutil.copytree(package,package2)
+    updated_manifest=dict(manifest);updated_manifest['version']='test2';manifest2=package2/'manifest.json';manifest2.write_text(json.dumps(updated_manifest))
+    proof2=root/'manifest-v2.sig';run('openssl','dgst','-sha256','-sign',str(private),'-sigopt','rsa_padding_mode:pss','-sigopt','rsa_pss_saltlen:digest','-out',str(proof2),str(manifest2))
+    meta2=root/'activation-v2.json';meta2.write_text(json.dumps({'Scope':scope,'Sequence':2,'Standard':'zugferd','Version':'test2',
+     'ManifestSha256':hashlib.sha256(manifest2.read_bytes()).hexdigest(),'Profile':{'Syntax':2,'SpecificationId':'test','ProcessId':None},
+     'ValidFrom':'2020-01-01T00:00:00Z','ValidUntil':'2099-01-01T00:00:00Z'}))
+    sig2=root/'activation-v2.sig';run('openssl','dgst','-sha256','-sign',str(private),'-sigopt','rsa_padding_mode:pss','-sigopt','rsa_pss_saltlen:digest','-out',str(sig2),str(meta2))
+    update={'PackageRoot':str(package2),'PackageSignaturePath':str(proof2),'MetadataPath':str(meta2),'MetadataSignaturePath':str(sig2)}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+     ongoing=[pool.submit(validate) for _ in range(4)]
+     pending=root/'update.tmp';pending.write_text(json.dumps(update));pending.replace(root/'update.json')
+     for _ in range(90):
+      try: result=validate()
+      except urllib.error.HTTPError as error:
+       if error.code!=503: raise
+       time.sleep(1);continue
+      if result['ruleActivationSequence']==2: break
+      time.sleep(1)
+     else: self.fail('API did not atomically activate the signed update')
+     for request in ongoing:
+      pinned=request.result(timeout=30);self.assertTrue(pinned['isValid']);self.assertIn(pinned['ruleActivationSequence'],(1,2))
+    self.assertTrue(result['isValid']);self.assertEqual(result['ruleVersion'],'test2')
+    active.terminate();active.wait(timeout=15);active=start(active_env)
+    for _ in range(300):
+     try:
+      with urllib.request.urlopen(url+'/readyz',timeout=1) as response:
+       if response.status==200: break
+     except (urllib.error.URLError,TimeoutError): pass
+     if active.poll() is not None: self.fail('API did not restore the last authorized rule version')
+     time.sleep(.1)
+    else: self.fail('API did not become ready after rule update restart')
+    self.assertEqual(validate()['ruleActivationSequence'],2)
+    with state.open('ab') as damaged: damaged.write(b'\x00')
+    with self.assertRaises(urllib.error.HTTPError) as raised: validate()
+    self.assertEqual(raised.exception.code,503)
+   finally:
+    if active.poll() is None: active.terminate();active.wait(timeout=15)
+   rejects(active_env)
