@@ -28,7 +28,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p var/ci/upstream-monitor
-          python3 scripts/monitor-rule-upstreams.py --output var/ci/upstream-monitor/candidates.json
+          branch=$(gh pr list --state open --base "${{ github.event.repository.default_branch }}" --limit 100 \
+            --json headRefName,isCrossRepository --jq '[.[] | select(.isCrossRepository == false and (.headRefName == "automation/upstream-rule-update" or (.headRefName | startswith("automation/upstream-rule-update-")))) | .headRefName][0] // ""')
+          previous=()
+          if [ -n "$branch" ]; then
+            gh api "repos/${{ github.repository }}/contents/docs/validation/upstream/candidates.json?ref=$branch" --jq .content | base64 -d > var/ci/upstream-monitor/previous.json
+            previous=(--previous-report var/ci/upstream-monitor/previous.json)
+          fi
+          python3 scripts/monitor-rule-upstreams.py --output var/ci/upstream-monitor/candidates.json "${previous[@]}"
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
@@ -94,6 +101,6 @@ jobs:
           cat > var/ci/upstream-monitor/pull-request.md <<'BODY'
           This proposal records official upstream releases, pinned baselines, candidate sources, asset digests when provided upstream, and Peppol Schematron rule differences. Review source terms and provenance before importing any new rules.
 
-          The attached candidate regression report records the executed official R058 snippet cases and their source fingerprints. Full invoice and code-list regression results require importing the exact candidate and running the integrated validation batch. The proposal does not activate a new rule version. Preserve existing bundles for historical replay and rollback.
+          The attached candidate regression report records available official changed-rule snippet cases, source fingerprints, and uncovered rules. Full invoice and code-list regression results require importing the exact candidate and running the integrated validation batch. The proposal does not activate a new rule version. Preserve existing bundles for historical replay and rollback.
           BODY
           gh pr create --head "$branch" --base "${{ github.event.repository.default_branch }}" --title 'Review upstream rule releases' --body-file var/ci/upstream-monitor/pull-request.md

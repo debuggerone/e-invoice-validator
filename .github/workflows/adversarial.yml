@@ -18,6 +18,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/restore-public-dependencies
       - run: mkdir -p var/ci/{tmp,cache,dotnet-home,tool-cache}
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
@@ -39,6 +41,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/restore-public-dependencies
       - run: mkdir -p var/ci/{tmp,cache,dotnet-home,tool-cache} var/fuzz/{tools,artifacts,corpus,downloads,root}
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
@@ -82,17 +86,12 @@ jobs:
           rm var/fuzz/root/seed.key var/fuzz/root/seed.pem
           for target in xml mime manifest manifest-json pdf trust; do
             mkdir -p "var/fuzz/artifacts/$target"
-            timeout --kill-after=10s 100s bwrap --unshare-net --ro-bind / / \
-              --bind "$GITHUB_WORKSPACE/var/fuzz" "$GITHUB_WORKSPACE/var/fuzz" \
-              --bind "$TMPDIR" "$TMPDIR" --clearenv \
-              --setenv PATH "$PATH" --setenv DOTNET_ROOT "$DOTNET_ROOT" \
-              --setenv DOTNET_CLI_HOME "$DOTNET_CLI_HOME" --setenv TMPDIR "$TMPDIR" \
-              --setenv EINVOICE_FUZZ_TARGET "$target" --setenv EINVOICE_FUZZ_ROOT "$GITHUB_WORKSPACE/var/fuzz/root" \
-              -- var/fuzz/tools/libfuzzer-dotnet \
+            timeout --kill-after=10s 100s bash tests/Fuzz/sandbox.sh "$target" \
+              /tools/libfuzzer-dotnet \
               -max_total_time=60 -timeout=5 -rss_limit_mb=1024 -max_len=65536 \
-              -artifact_prefix="$GITHUB_WORKSPACE/var/fuzz/artifacts/$target/" \
-              --target_path="$(command -v dotnet)" --target_arg="$GITHUB_WORKSPACE/var/fuzz/publish/Fuzz.dll" \
-              "var/fuzz/corpus/$target"
+              -artifact_prefix="/artifacts/$target/" \
+              --target_path=/runtime/dotnet --target_arg=/harness/Fuzz.dll \
+              "/corpus/$target"
           done
       - name: Preserve crash inputs
         if: ${{ always() }}
@@ -102,5 +101,6 @@ jobs:
           path: |
             var/fuzz/artifacts/
             var/fuzz/replay/access.trace
+            var/fuzz/replay/boundary.trace
           if-no-files-found: ignore
           retention-days: 30

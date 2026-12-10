@@ -8,12 +8,27 @@ SCRIPT = Path(__file__).resolve().parents[2] / 'scripts' / 'monitor-rule-upstrea
 spec = importlib.util.spec_from_file_location('upstream_monitor', SCRIPT)
 monitor = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(monitor)
+candidate_spec = importlib.util.spec_from_file_location('candidate_regression', SCRIPT.parent / 'test-peppol-upstream-candidate.py')
+candidate = importlib.util.module_from_spec(candidate_spec)
+candidate_spec.loader.exec_module(candidate)
 
 
 class UpstreamMonitorTests(unittest.TestCase):
+    def test_candidate_fixture_matching_uses_complete_rule_ids(self):
+        paths = ['rules/unit-UBL/UBL-IN_BR-01.xml', 'rules/unit-UBL/BR-010.xml',
+                 'rules/unit-UBL/BR-01-2.xml']
+        self.assertEqual([paths[0], paths[2]], candidate.matching_fixtures('BR-01', paths))
+
     def test_numeric_version_order_handles_factur_x_minor_versions(self):
         page = '<p>Factur-X 1.09.2</p><p>Factur-X 1.10</p>'
         self.assertEqual('1.10', monitor.version(page, r'Factur-X[\s-]+(\d+\.\d+(?:\.\d+)?)'))
+
+    def test_page_fingerprint_ignores_markup_and_scripts_but_detects_release_changes(self):
+        original = b'<a href="/release.zip">Version 1.0</a><script>rotating nonce</script>'
+        equivalent = b'<div><a href="/release.zip">Version   1.0</a></div><script>other nonce</script>'
+        changed = b'<a href="/release-v2.zip">Version 1.0</a>'
+        self.assertEqual(monitor.release_page_fingerprint(original), monitor.release_page_fingerprint(equivalent))
+        self.assertNotEqual(monitor.release_page_fingerprint(original), monitor.release_page_fingerprint(changed))
 
     def test_schematron_diff_includes_assertion_changes(self):
         before = b'<schema><assert id="A" test="true()">ok</assert><assert id="B" test="true()"/></schema>'

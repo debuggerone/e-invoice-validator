@@ -1,11 +1,11 @@
 --b
 Content-Type: application/soap+xml
-Content-ID: <s>
+Content-ID: <s@example.org>
 
 <s/>
 --b
 Content-Type: application/octet-stream
-Content-ID: <a>
+Content-ID: <a@example.org>
 
 x
 --b--

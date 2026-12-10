@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import html
+from html.parser import HTMLParser
 import json
 import os
 from pathlib import Path
@@ -45,6 +46,32 @@ def version(text, pattern):
     if not versions:
         raise ValueError('No upstream version found for pattern: ' + pattern)
     return max(versions, key=lambda value: tuple(int(part) for part in value.split('.')))
+
+
+class ReleasePage(HTMLParser):
+    """Stable visible text and link inventory; ignore markup and dynamic scripts."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.hidden = 0
+        self.text = []
+        self.links = []
+    def handle_starttag(self, tag, attrs):
+        if tag in ('script', 'style', 'noscript'): self.hidden += 1
+        if tag == 'a' and not self.hidden:
+            href = dict(attrs).get('href')
+            if href: self.links.append(href.strip())
+    def handle_endtag(self, tag):
+        if tag in ('script', 'style', 'noscript') and self.hidden: self.hidden -= 1
+    def handle_data(self, data):
+        if not self.hidden: self.text.extend(data.split())
+
+
+def release_page_fingerprint(page):
+    parser = ReleasePage()
+    parser.feed(page.decode('utf-8'))
+    payload = json.dumps({'text': ' '.join(parser.text), 'links': sorted(set(parser.links))},
+                         ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()
+    return hashlib.sha256(payload).hexdigest()
 
 
 def schema_rules(data):
@@ -133,10 +160,14 @@ def peppol_codelist_diffs(repository, baseline, candidate):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--previous-report', type=Path, help='Previously recorded review proposal for same-version correction detection')
     args = parser.parse_args()
     locked = json.loads((ROOT / 'resources/rule-packages.lock.json').read_text())['packages']
     peppol_lock = json.loads((ROOT / 'resources/validation-rules/resources/validation-rules/peppol/3.0.22/source-lock.json').read_text())
     records = []
+    previous = {}
+    if args.previous_report is not None:
+        previous = {item['family']: item for item in json.loads(args.previous_report.read_text())['sources']}
     for family, repository in (
         ('en16931', 'ConnectingEurope/eInvoicing-EN16931'),
         ('xrechnung', 'itplr-kosit/validator-configuration-xrechnung'),
@@ -201,9 +232,17 @@ def main():
     ):
         page = fetch(url)
         latest = version(page.decode('utf-8'), pattern)
+        semantic_hash = release_page_fingerprint(page)
+        old = previous.get(family, {})
+        comparable = old.get('latest') == latest and bool(old.get('source_page_semantic_sha256'))
+        correction = comparable and (old['source_page_semantic_sha256'] != semantic_hash or old.get('same_version_page_change') is True)
         records.append({'family': family, 'baseline': baseline, 'latest': latest, 'source': url,
                         'source_page_sha256': hashlib.sha256(page).hexdigest(),
-                        'license': license_note, 'changed': latest != baseline})
+                        'source_page_semantic_sha256': semantic_hash,
+                        'same_version_page_change': correction if comparable else None,
+                        'same_version_check': 'compared' if comparable else 'no comparable previous page fingerprint',
+                        'same_version_limitations': 'Detects changes in visible page text or links, not replacement of a package at an unchanged URL.',
+                        'license': license_note, 'changed': latest != baseline or correction})
     report = {'schema_version': 1, 'sources': records,
               'regression_status': 'pending: candidate rules must be imported and run through the integrated validation batch',
               'activation': 'manual review and explicit version registration required'}

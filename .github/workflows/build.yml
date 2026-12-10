@@ -54,11 +54,26 @@ jobs:
         shell: bash
         run: |
           dotnet_path="$(command -v dotnet)"
-          sudo systemd-run --scope --property=Delegate=yes /bin/bash -eu -c '
-            scope="/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)"
+          sudo systemd-run --scope --property="Delegate=cpu memory pids" /bin/bash -eu -c '
+            scope="/sys/fs/cgroup$(cut -d: -f3 "/proc/$$/cgroup")"
             mkdir "$scope/host"
+            printf "Delegated cgroup: %s\nAvailable controllers: " "$scope"
+            cat "$scope/cgroup.controllers"
+            printf "Parent cgroup type: "
+            cat "$scope/cgroup.type"
+            printf "Host cgroup type: "
+            cat "$scope/host/cgroup.type"
+            printf "Scope processes: "
+            cat "$scope/cgroup.procs"
+            printf "Moving shell PID %s into host subgroup\n" "$$"
             echo $$ > "$scope/host/cgroup.procs"
-            echo "+memory +cpu +pids" > "$scope/cgroup.subtree_control"
+            for controller in memory cpu pids; do
+              if ! grep -qw "$controller" "$scope/cgroup.controllers"; then
+                echo "Required cgroup controller unavailable: $controller" >&2
+                exit 1
+              fi
+              printf "+%s" "$controller" > "$scope/cgroup.subtree_control"
+            done
             cd "$2"
             export EINVOICE_TEST_CGROUP_ROOT="$scope"
             export DOTNET_CLI_HOME="$2/var/ci/dotnet-home"
@@ -73,6 +88,10 @@ jobs:
       - name: Verify rule package signing round trip
         if: ${{ runner.os == 'Linux' }}
         run: bash tests/Smoke/rule-signatures.sh
+      - name: Probe Windows AppContainer profile support
+        if: ${{ always() && runner.os == 'Windows' }}
+        shell: pwsh
+        run: ./tests/Smoke/windows-appcontainer-probe.ps1
       - name: Check CLI syntax on Windows
         if: ${{ always() && runner.os == 'Windows' }}
         shell: pwsh

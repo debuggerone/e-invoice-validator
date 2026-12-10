@@ -143,9 +143,27 @@ if (OperatingSystem.IsLinux()) {
  } finally { Directory.Delete(fakeCgroup,true); }
  var realCgroup=Environment.GetEnvironmentVariable("EINVOICE_TEST_CGROUP_ROOT");
  if (!string.IsNullOrEmpty(realCgroup)) {
-  var memoryExhaustion=new IsolatedValidator(new ValidationWorkerOptions("/usr/bin/python3", ["-c",
-   "a=bytearray(512*1024*1024)"], TimeSpan.FromSeconds(15),128_000_000,64_000_000,LinuxCgroupRoot:realCgroup));
-  Check(!(await memoryExhaustion.ValidateAsync([], ".", "v1")).Complete,"Cgroup terminates worker exceeding memory limit");
+  long OomKills() => long.Parse(File.ReadLines(Path.Combine(realCgroup,"memory.events"))
+   .Select(line=>line.Split(' ',StringSplitOptions.RemoveEmptyEntries))
+   .Single(parts=>parts[0]=="oom_kill")[1],System.Globalization.CultureInfo.InvariantCulture);
+  var oomBefore=OomKills();
+  var memoryMarker=Path.GetFullPath(Path.Combine("var","cgroup-memory-"+Guid.NewGuid().ToString("N")));
+  try {
+   var memoryExhaustion=new IsolatedValidator(new ValidationWorkerOptions("/usr/bin/python3", ["-c", """
+import sys
+with open('/proc/self/cgroup', encoding='utf-8') as f:
+    group = f.read().strip().split(':', 2)[2]
+with open('/sys/fs/cgroup' + group + '/memory.max', encoding='utf-8') as f:
+    limit = f.read().strip()
+with open(sys.argv[1], 'w', encoding='utf-8') as f:
+    f.write(limit)
+    f.flush()
+a=bytearray(512*1024*1024)
+""",memoryMarker], TimeSpan.FromSeconds(15),128_000_000,64_000_000,LinuxCgroupRoot:realCgroup));
+   var memoryResult=await memoryExhaustion.ValidateAsync([], ".", "v1");
+   Check(File.Exists(memoryMarker) && File.ReadAllText(memoryMarker)=="128000000" && !memoryResult.Complete && OomKills()>oomBefore,
+    "Cgroup memory limit was applied and the kernel recorded an OOM kill");
+  } finally { File.Delete(memoryMarker); }
   var processExhaustion=new IsolatedValidator(new ValidationWorkerOptions("/usr/bin/python3", ["-c", """
 import subprocess, sys
 children=[]

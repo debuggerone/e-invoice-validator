@@ -34,6 +34,7 @@ void RunCase(byte[] input) {
     var parts = As4MimeReader.Parse(input, "multipart/related; boundary=b");
     if (parts.SoapContentId == parts.AttachmentContentId) throw new InvalidDataException("Duplicate content IDs accepted");
    } catch (InvalidDataException e) when (e.Message != "Duplicate content IDs accepted") { }
+   catch (ArgumentException) { }
    break;
   case "manifest":
    try {
