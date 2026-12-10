@@ -66,9 +66,31 @@ jobs:
       template_is_hybrid: ${{ fromJSON(inputs.pdf_config || '{}').template_is_hybrid || false }}
       pdfa_level: ${{ fromJSON(inputs.pdf_config || '{}').pdfa_level || '3b' }}
       jurisdiction: ${{ fromJSON(inputs.pdf_config || '{}').jurisdiction || 'factur-x' }}
+  conformance_inventory:
+    needs: native_discovery
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: native-rule-witnesses-*
+          path: var/ci/corpus-download
+      - name: Build evidence inventory
+        run: |
+          set -euo pipefail
+          mkdir -p var/ci/corpus
+          for standard in en16931 xrechnung zugferd peppol; do mv "var/ci/corpus-download/native-rule-witnesses-$standard" "var/ci/corpus/$standard"; done
+          python3 tools/coverage/conformance_matrix.py --root var/ci/corpus --repository "$GITHUB_REPOSITORY" --run-id "$GITHUB_RUN_ID" --commit "$GITHUB_SHA" --json var/ci/conformance-matrix.json --markdown var/ci/conformance-matrix.md
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: conformance-matrix
+          path: |
+            var/ci/conformance-matrix.json
+            var/ci/conformance-matrix.md
+          if-no-files-found: error
   summary:
     if: ${{ always() }}
-    needs: [build, packages, rule_hashes, official_assets, peppol_response_reporting, alternative_references, performance, zugferd, native_discovery, hybrid_pdf]
+    needs: [build, packages, rule_hashes, official_assets, peppol_response_reporting, alternative_references, performance, zugferd, native_discovery, hybrid_pdf, conformance_inventory]
     runs-on: ubuntu-latest
     env:
       BUILD: ${{ needs.build.result }}
@@ -80,6 +102,7 @@ jobs:
       PERFORMANCE: ${{ needs.performance.result }}
       ZUGFERD: ${{ needs.zugferd.result }}
       DISCOVERY: ${{ needs.native_discovery.result }}
+      INVENTORY: ${{ needs.conformance_inventory.result }}
       HYBRID_PDF: ${{ needs.hybrid_pdf.result }}
     steps:
       - name: Summarize all validation jobs
@@ -97,6 +120,7 @@ jobs:
             echo "| Native performance regression | $PERFORMANCE |"
             echo "| ZUGFeRD rules and candidates | $ZUGFERD |"
             echo "| Native synthetic rule discovery | $DISCOVERY |"
+            echo "| Conformance evidence inventory | $INVENTORY |"
             if [ "$HYBRID_PDF" = skipped ]; then
               echo '| Hybrid PDF integration | outstanding: verified bundle and template inputs required |'
             else
@@ -107,6 +131,9 @@ jobs:
             exit 1
           fi
           if [ "$ZUGFERD" != success ]; then
+            exit 1
+          fi
+          if [ "$INVENTORY" != success ]; then
             exit 1
           fi
           if [ "$DISCOVERY" != success ]; then

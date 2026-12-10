@@ -32,6 +32,21 @@ internal static class Cases {
    var actual = new Validator(new Stub(_=>XDocument.Parse(severityReport))).Validate(xml,schemas,["first"]);
    check(actual.Complete && actual.IsValid==valid && actual.Issues.Single().Severity==expected,"Diagnostics severity "+attribute+"="+level);
   }
+  string? telemetryOutcome=null; var measurements=new List<string>();
+  using(var activityListener=new System.Diagnostics.ActivityListener {
+   ShouldListenTo=source=>source.Name==ValidationTelemetry.InstrumentationName,
+   Sample=(ref System.Diagnostics.ActivityCreationOptions<System.Diagnostics.ActivityContext> _) => System.Diagnostics.ActivitySamplingResult.AllData,
+   ActivityStopped=activity=>telemetryOutcome=activity.GetTagItem("validation.outcome") as string
+  })
+  using(var meterListener=new System.Diagnostics.Metrics.MeterListener()) {
+   System.Diagnostics.ActivitySource.AddActivityListener(activityListener);
+   meterListener.InstrumentPublished=(instrument,listener)=>{ if(instrument.Meter.Name==ValidationTelemetry.InstrumentationName) listener.EnableMeasurementEvents(instrument); };
+   meterListener.SetMeasurementEventCallback<long>((instrument,value,tags,state)=>measurements.Add(instrument.Name));
+   meterListener.SetMeasurementEventCallback<double>((instrument,value,tags,state)=>measurements.Add(instrument.Name));
+   meterListener.Start();
+   var observed=validator.Validate(xml,schemas,["first"]);
+   check(observed.Complete && telemetryOutcome=="valid" && measurements.Contains("einvoice.validation.results") && measurements.Contains("einvoice.validation.duration"),"Optional telemetry records bounded outcome and duration");
+  }
   var bad=new Validator(new Stub(_=>throw new IOException("private path"))).Validate(xml,schemas,["first"]);
   check(!bad.IsValid&&!bad.Complete,"Diagnostics failed execution incomplete");
   check(bad.Issues.Single().StylesheetIndex==0&&!bad.Issues.Single().Message.Contains("private path"),"Diagnostics execution context without path");
@@ -65,10 +80,21 @@ internal static class Cases {
    sharedOutcomes[i]=valid ? actual.IsValid && actual.Complete : !actual.IsValid && !actual.Complete;
   });
   check(sharedOutcomes.All(x=>x),"Parallel validation supports a shared schema set");
+  var atLimitReport=new XDocument(new XElement(XName.Get("schematron-output","http://purl.oclc.org/dsdl/svrl"),
+   Enumerable.Range(0,1000).Select(_=>new XElement(XName.Get("failed-assert","http://purl.oclc.org/dsdl/svrl"),new XAttribute("flag","warning")))));
+  var atLimit=new Validator(new Stub(_=>atLimitReport)).Validate(xml,schemas,["first"]);
+  check(atLimit.Complete && atLimit.IsValid && atLimit.Issues.Count==1000,"Exact diagnostic limit remains complete");
   var noisyReport=new XDocument(new XElement(XName.Get("schematron-output","http://purl.oclc.org/dsdl/svrl"),
    Enumerable.Range(0,1001).Select(_=>new XElement(XName.Get("failed-assert","http://purl.oclc.org/dsdl/svrl")))));
   var noisy=new Validator(new Stub(_=>noisyReport)).Validate(xml,schemas,["first"]);
   check(!noisy.Complete && !noisy.IsValid && noisy.Issues.Count==1001 && noisy.Issues.Last().Message=="Diagnostic limit exceeded","Excessive rule diagnostics fail closed");
+  var longFieldReport=XDocument.Parse("<svrl:schematron-output xmlns:svrl='http://purl.oclc.org/dsdl/svrl'><svrl:failed-assert flag='warning'><svrl:text>0123456789</svrl:text></svrl:failed-assert></svrl:schematron-output>");
+  var longField=new Validator(new Stub(_=>longFieldReport),new DiagnosticLimits(MaxFieldCharacters:9)).Validate(xml,schemas,["first"]);
+  check(!longField.Complete && !longField.IsValid && longField.Issues.Last().Message=="Diagnostic limit exceeded","Long diagnostic fails closed");
+  var aggregate=new Validator(new Stub(_=>noisyReport),new DiagnosticLimits(MaxTotalCharacters:100)).Validate(xml,schemas,["first"]);
+  check(!aggregate.Complete && !aggregate.IsValid && aggregate.Issues.Last().Message=="Diagnostic limit exceeded","Aggregate diagnostics fail closed");
+  var customCount=new Validator(new Stub(_=>noisyReport),new DiagnosticLimits(MaxCount:2)).Validate(xml,schemas,["first"]);
+  check(!customCount.Complete && !customCount.IsValid && customCount.Issues.Count==3,"Configured diagnostic count fails closed");
   var repeatedSchemas=new XmlSchemaSet { XmlResolver=null };
   using(var reader=XmlReader.Create(new StringReader("""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="invoice"><xs:complexType><xs:sequence><xs:element name="item" type="xs:int" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element></xs:schema>"""))) repeatedSchemas.Add(null,reader);
   var repeated=System.Text.Encoding.UTF8.GetBytes("<invoice>"+string.Concat(Enumerable.Repeat("<item>bad</item>",1001))+"</invoice>");
@@ -77,6 +103,16 @@ internal static class Cases {
   var temp=Path.Combine("var","tests","saxon-security-"+Guid.NewGuid().ToString("N"));
   Directory.CreateDirectory(temp);
   try {
+   var excessiveSheet=Path.GetFullPath(Path.Combine(temp,"excessive.xsl"));
+   File.WriteAllText(excessiveSheet,"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output><xsl:for-each select="1 to 1001"><svrl:failed-assert flag="warning"><svrl:text>warning</svrl:text></svrl:failed-assert></xsl:for-each></svrl:schematron-output></xsl:template></xsl:stylesheet>""");
+   var excessiveSaxon=new Validator(new SaxonSchematron()).Validate(xml,schemas,[excessiveSheet]);
+   check(!excessiveSaxon.Complete && !excessiveSaxon.IsValid && excessiveSaxon.Issues.Last().Message=="Diagnostic limit exceeded","Saxon warning flood fails closed");
+   var boundedSaxon=new Validator(new SaxonSchematron(128)).Validate(xml,schemas,[excessiveSheet]);
+   check(!boundedSaxon.Complete && !boundedSaxon.IsValid && boundedSaxon.Issues.Any(i=>i.Stage=="schematron"),"SVRL byte limit fails closed");
+   var malformedSheet=Path.GetFullPath(Path.Combine(temp,"malformed.xsl"));
+   File.WriteAllText(malformedSheet,"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template match="/"><wrong/></xsl:template></xsl:stylesheet>""");
+   var malformedSaxon=new Validator(new SaxonSchematron()).Validate(xml,schemas,[malformedSheet]);
+   check(!malformedSaxon.Complete && !malformedSaxon.IsValid,"Saxon invalid report fails closed");
    var secret=Path.GetFullPath(Path.Combine(temp,"secret.txt"));
    File.WriteAllText(secret,"private-marker");
    var sheet=Path.Combine(temp,"external.xsl");
@@ -133,6 +169,6 @@ internal static class Cases {
    try { verifiedEngine.Evaluate(xml,includeMain,includedAssets); } catch(Exception e) when(e is not OutOfMemoryException) { rejected=true; }
    check(rejected,"Undeclared stylesheet include is rejected");
   } finally { Directory.Delete(temp,true); }
-  return 25;
+  return 33;
  }
 }

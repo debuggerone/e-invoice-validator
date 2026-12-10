@@ -12,7 +12,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 RULE_RE = re.compile(r"\b(?:BR|BT|PEPPOL|UBL|CII|FX|DE|XR|R)[-_][A-Z0-9][A-Z0-9_.-]*\b", re.I)
-SKIP = {".git", "node_modules", "bin", "obj", ".venv", "vendor"}
+SKIP = {".git", "node_modules", "bin", "obj", ".venv", "vendor", "var"}
 SUFFIXES = {".sch", ".xslt", ".xsl", ".xml", ".json", ".xsd"}
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()

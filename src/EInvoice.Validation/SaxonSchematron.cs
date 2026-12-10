@@ -9,7 +9,8 @@ public sealed class SaxonSchematron : IVerifiedSchematron
 {
     private sealed class BoundedOutput : MemoryStream
     {
-        private const long Limit=40_000_000;
+        private readonly long Limit;
+        public BoundedOutput(long limit) { Limit=limit; }
         private void Ensure(int count) { if(count<0 || Position>Limit-count) throw new InvalidDataException("SVRL output exceeds byte limit"); }
         public override void Write(byte[] buffer,int offset,int count) { Ensure(count); base.Write(buffer,offset,count); }
         public override void Write(ReadOnlySpan<byte> buffer) { Ensure(buffer.Length); base.Write(buffer); }
@@ -27,7 +28,13 @@ public sealed class SaxonSchematron : IVerifiedSchematron
 
     private readonly Dictionary<string, (long Generation, Prepared Prepared)>? batchSnapshots;
     private readonly object batchGate = new();
+    private readonly int maxSvrlBytes = 40_000_000;
     public SaxonSchematron() { }
+    /// <summary>Set a stricter per-execution SVRL byte limit than the default 40 MB hard cap.</summary>
+    public SaxonSchematron(int maxSvrlBytes) {
+        if(maxSvrlBytes < 1 || maxSvrlBytes > 40_000_000) throw new ArgumentOutOfRangeException(nameof(maxSvrlBytes));
+        this.maxSvrlBytes=maxSvrlBytes;
+    }
     private SaxonSchematron(bool batch) { if (batch) batchSnapshots = new(StringComparer.Ordinal); }
     public static SaxonSchematron ForVerifiedBatch() => new(true);
 
@@ -183,7 +190,7 @@ public sealed class SaxonSchematron : IVerifiedSchematron
         var transformer = prepared.Stylesheet.Load30();
         transformer.ResultDocumentHandler = (_,_) => throw new InvalidDataException("Secondary stylesheet output is prohibited");
         transformer.GlobalContextItem = input;
-        using var output = new BoundedOutput();
+        using var output = new BoundedOutput(maxSvrlBytes);
         var serializer = processor.NewSerializer();
         serializer.OutputStream = output;
         transformer.ApplyTemplates(input, serializer);

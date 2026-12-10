@@ -20,17 +20,17 @@ jobs:
         shell: bash
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Restore reviewed public dependencies
         id: public_dependencies
         uses: ./.github/actions/restore-public-dependencies
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: 9ad4858b8a27efc63b2d90c6e8dad73a59460b08
           path: var/ci/perf-baseline
           persist-credentials: false
       - run: mkdir -p "$GITHUB_WORKSPACE/var/ci/tmp" "$GITHUB_WORKSPACE/var/ci/dotnet-home"
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           global-json-file: global.json
       - name: Prepare pinned XRechnung package
@@ -77,7 +77,7 @@ jobs:
         if: ${{ !cancelled() && steps.harness_build.outcome == 'success' && runner.os == 'Linux' }}
         run: |
           python scripts/benchmark-http.py "$GITHUB_WORKSPACE/var/ci/performance/baseline-api/EInvoice.Api.dll" "$GITHUB_WORKSPACE/var/ci/performance/candidate-api/EInvoice.Api.dll" "$GITHUB_WORKSPACE/var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31" benchmarks/Performance/workload.json var/ci/performance
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: performance-native-raw-${{ matrix.os }}
@@ -118,11 +118,11 @@ jobs:
       GOPATH: ${{ github.workspace }}/var/ci/go
       GOCACHE: ${{ github.workspace }}/var/ci/go-cache
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Restore reviewed public dependencies
         id: public_dependencies
         uses: ./.github/actions/restore-public-dependencies
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         continue-on-error: true
         with:
           name: performance-native-raw-${{ matrix.os }}
@@ -132,7 +132,7 @@ jobs:
           python scripts/fetch-rule-packages.py
           python scripts/extract-rule-packages.py
       - if: ${{ contains(fromJSON('["kosit","mustang","phive"]'), matrix.engine) }}
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: '21'
@@ -153,7 +153,7 @@ jobs:
           cargo +1.99.0 install --locked --version 0.4.0 einvoice-cli --root "$GITHUB_WORKSPACE/var/ci/external/rust-validator"
           "$GITHUB_WORKSPACE/var/ci/external/rust-validator/bin/einvoice-validate" rules fetch xrechnung
       - if: matrix.engine == 'go'
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version: '1.25.5'
           cache: false
@@ -168,7 +168,7 @@ jobs:
         if: ${{ success() && matrix.engine == 'phive' }}
         run: |
           python scripts/benchmark-phive-warm.py "$GITHUB_WORKSPACE/var/ci/external/phive/target/phive-benchmark-adapter-1.0.0.jar" benchmarks/Performance/workload.json var/ci/native-performance/candidate-1.json var/ci/external
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: performance-external-${{ matrix.engine }}-${{ matrix.os }}

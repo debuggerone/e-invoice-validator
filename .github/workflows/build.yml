@@ -9,6 +9,8 @@ env:
   RUNNER_TOOL_CACHE: ${{ github.workspace }}/var/ci/tool-cache
   TMPDIR: ${{ github.workspace }}/var/ci/tmp
   XDG_CACHE_HOME: ${{ github.workspace }}/var/ci/cache
+permissions:
+  contents: read
 jobs:
   build:
     strategy:
@@ -17,7 +19,7 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Restore reviewed public dependencies
         id: public_dependencies
         uses: ./.github/actions/restore-public-dependencies
@@ -27,7 +29,7 @@ jobs:
           foreach ($dir in @('tmp', 'cache', 'dotnet-home', 'tool-cache')) {
             New-Item -ItemType Directory -Force -Path (Join-Path $env:GITHUB_WORKSPACE "var/ci/$dir") | Out-Null
           }
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           global-json-file: global.json
       - run: dotnet build EInvoice.slnx
@@ -99,7 +101,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Restore reviewed public dependencies
         id: public_dependencies
         uses: ./.github/actions/restore-public-dependencies

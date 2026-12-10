@@ -14,10 +14,20 @@ public record Result(IReadOnlyList<Issue> Issues, bool Complete) {
 }
 public interface ISchematron { XDocument Evaluate(byte[] xml, string trustedStylesheet); }
 public interface IVerifiedSchematron : ISchematron { XDocument Evaluate(byte[] xml, string trustedStylesheet, IReadOnlyDictionary<string,string> verifiedAssets); }
-public sealed class Validator(ISchematron schematron) {
+/// <summary>Limits diagnostics retained in a validation result; exceeding a limit makes the result incomplete.</summary>
+public sealed record DiagnosticLimits(int MaxCount = 1000, int MaxFieldCharacters = 16384, int MaxTotalCharacters = 1000000);
+public sealed class Validator {
+ private readonly ISchematron schematron;
+ private readonly DiagnosticLimits diagnosticLimits;
+ public Validator(ISchematron schematron) : this(schematron, null) { }
+ public Validator(ISchematron schematron, DiagnosticLimits? diagnosticLimits) {
+  ArgumentNullException.ThrowIfNull(schematron);
+  this.schematron=schematron; this.diagnosticLimits=diagnosticLimits ?? new();
+  if(this.diagnosticLimits.MaxCount < 1 || this.diagnosticLimits.MaxCount > 1000 || this.diagnosticLimits.MaxFieldCharacters < 1 || this.diagnosticLimits.MaxFieldCharacters > 16384 || this.diagnosticLimits.MaxTotalCharacters < 1 || this.diagnosticLimits.MaxTotalCharacters > 1000000)
+   throw new ArgumentOutOfRangeException(nameof(diagnosticLimits),"Diagnostic limits must be positive and no greater than the supported hard limits.");
+ }
  // Bound diagnostic accumulation as well as input size: a small invalid document can
  // otherwise produce an exceptionally large number of schema or rule messages.
- private const int MaxDiagnostics = 1000;
  private sealed class DiagnosticLimitException : Exception { }
  private struct TemporalSuffix {
   private char a,b,c,d,e,f,sa,sb,sc,sd,se,sf;
@@ -39,10 +49,36 @@ public sealed class Validator(ISchematron schematron) {
  public Result Validate(byte[] xml, XmlSchemaSet schemas, IReadOnlyList<string> stylesheets, IReadOnlyDictionary<string,string>? severityOverrides) =>
   Validate(xml,schemas,stylesheets,severityOverrides,null);
  public Result Validate(byte[] xml, XmlSchemaSet schemas, IReadOnlyList<string> stylesheets, IReadOnlyDictionary<string,string>? severityOverrides, IReadOnlyList<IReadOnlyDictionary<string,string>>? stylesheetAssets = null) {
+  var start=System.Diagnostics.Stopwatch.GetTimestamp();
+  using var activity=ValidationTelemetry.Source.StartActivity("invoice.validate");
+  var outcome="error";
+  try {
+   var result=ValidateCore(xml,schemas,stylesheets,severityOverrides,stylesheetAssets);
+   outcome=!result.Complete?"incomplete":result.IsValid?"valid":"invalid";
+   return result;
+  } finally {
+   activity?.SetTag("validation.outcome",outcome);
+   ValidationTelemetry.Record(outcome,System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+  }
+ }
+ private Result ValidateCore(byte[] xml, XmlSchemaSet schemas, IReadOnlyList<string> stylesheets, IReadOnlyDictionary<string,string>? severityOverrides, IReadOnlyList<IReadOnlyDictionary<string,string>>? stylesheetAssets) {
   if(severityOverrides is not null && severityOverrides.Any(p=>string.IsNullOrWhiteSpace(p.Key) || p.Value is not ("error" or "fatal" or "warning" or "information")))
    throw new ArgumentException("Invalid trusted severity override",nameof(severityOverrides));
   ArgumentNullException.ThrowIfNull(xml);
   var issues = new List<Issue>();
+  int diagnosticCharacters=0;
+  void AddDiagnostic(Issue issue) {
+   if(issues.Count >= diagnosticLimits.MaxCount) throw new DiagnosticLimitException();
+   long size=0;
+   foreach(var field in new[]{issue.Stage,issue.Severity,issue.Message,issue.Rule,issue.Location,issue.Test}) {
+    if(field is null) continue;
+    if(field.Length > diagnosticLimits.MaxFieldCharacters) throw new DiagnosticLimitException();
+    size += field.Length;
+   }
+   if(size > diagnosticLimits.MaxTotalCharacters-diagnosticCharacters) throw new DiagnosticLimitException();
+   diagnosticCharacters+=(int)size; issues.Add(issue);
+  }
+  Result DiagnosticLimit() { issues.Add(new("validation","error","Diagnostic limit exceeded")); return new(issues,false); }
   if (xml.Length > 40_000_000) return new([new("xml","error","XML input exceeds byte limit")],false);
   if (schemas.Count == 0 || stylesheets.Count == 0) return new([new("configuration","error","Missing rule bundle")],false);
   if(stylesheetAssets is not null && stylesheetAssets.Count!=stylesheets.Count) return new([new("configuration","error","Stylesheet asset registration mismatch")],false);
@@ -52,8 +88,7 @@ public sealed class Validator(ISchematron schematron) {
   var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 20_000_000, ValidationType = ValidationType.Schema, Schemas = schemas };
   settings.ValidationFlags |= XmlSchemaValidationFlags.ReportValidationWarnings;
   settings.ValidationEventHandler += (_, e) => {
-   if (issues.Count >= MaxDiagnostics) throw new DiagnosticLimitException();
-   issues.Add(new Issue("xsd", e.Severity == XmlSeverityType.Error ? "error" : "warning", e.Message) { Line=e.Exception?.LineNumber, Column=e.Exception?.LinePosition });
+   AddDiagnostic(new Issue("xsd", e.Severity == XmlSeverityType.Error ? "error" : "warning", e.Message) { Line=e.Exception?.LineNumber, Column=e.Exception?.LinePosition });
   };
   // Some platform XSD parsers accept offsets beyond the XML Schema limit.
   // Check only schema-typed temporal values, never arbitrary invoice strings.
@@ -62,8 +97,7 @@ public sealed class Validator(ISchematron schematron) {
    var code = (info?.MemberType ?? info?.SchemaType)?.Datatype?.TypeCode;
    if (code is not (XmlTypeCode.Date or XmlTypeCode.DateTime or XmlTypeCode.Time or XmlTypeCode.GYear or XmlTypeCode.GYearMonth or XmlTypeCode.GMonth or XmlTypeCode.GMonthDay or XmlTypeCode.GDay)) return;
    if (value.InvalidOffset()) {
-    if (issues.Count >= MaxDiagnostics) throw new DiagnosticLimitException();
-    issues.Add(new("xsd","error","Timezone offset exceeds XML Schema limits"));
+    AddDiagnostic(new("xsd","error","Timezone offset exceeds XML Schema limits"));
    }
   }
   try { using var stream = new MemoryStream(xml); using var reader = XmlReader.Create(stream,settings); int nodes=0; while(reader.Read()) {
@@ -87,15 +121,15 @@ public sealed class Validator(ISchematron schematron) {
     var suffix=elementText.Pop(); suffix.Append(reader.Value); elementText.Push(suffix);
    }
   } }
-  catch(XmlException e) { issues.Add(new Issue("xml","error",e.Message) { Line=e.LineNumber, Column=e.LinePosition }); }
-  catch(DiagnosticLimitException) { issues.Add(new("validation","error","Diagnostic limit exceeded")); return new(issues,false); }
+  catch(XmlException e) { try { AddDiagnostic(new Issue("xml","error",e.Message) { Line=e.LineNumber, Column=e.LinePosition }); } catch(DiagnosticLimitException) { return DiagnosticLimit(); } }
+  catch(DiagnosticLimitException) { return DiagnosticLimit(); }
   if(issues.Any(x=>x.Severity=="error")) return new(issues,false);
   XNamespace svrl = "http://purl.oclc.org/dsdl/svrl";
   for(int index=0; index<stylesheets.Count; index++) {
    XDocument report;
    try {
     if(schematron is SaxonSchematron saxon) {
-     report=saxon.EvaluateForValidation(xml,stylesheets[index],stylesheetAssets?[index],MaxDiagnostics-issues.Count+1);
+     report=saxon.EvaluateForValidation(xml,stylesheets[index],stylesheetAssets?[index],diagnosticLimits.MaxCount-issues.Count+1);
     } else if(stylesheetAssets is not null) {
      if(schematron is not IVerifiedSchematron verified) throw new InvalidOperationException("Verified stylesheet execution required");
      report=verified.Evaluate(xml,stylesheets[index],stylesheetAssets[index]);
@@ -107,12 +141,12 @@ public sealed class Validator(ISchematron schematron) {
    }
    if(report.Root?.Name != svrl+"schematron-output") { issues.Add(new Issue("schematron","error","Invalid SVRL output") { StylesheetIndex=index }); return new(issues,false); }
    foreach(var item in report.Descendants().Where(x=>x.Name==svrl+"failed-assert" || x.Name==svrl+"successful-report")) {
-    if (issues.Count >= MaxDiagnostics) { issues.Add(new("validation","error","Diagnostic limit exceeded")); return new(issues,false); }
     var flag = ((string?)item.Attribute("flag") ?? (string?)item.Attribute("role") ?? "").ToLowerInvariant();
     var rule=(string?)item.Attribute("id");
     var severity=flag switch { "warning" or "warn"=>"warning", "information" or "info"=>"information", _=>"error" };
     if(rule is not null && severityOverrides is not null && severityOverrides.TryGetValue(rule,out var level)) severity=level=="fatal"?"error":level;
-    issues.Add(new Issue("schematron",severity,item.Element(svrl+"text")?.Value ?? item.Value,(string?)item.Attribute("id")) { Location=(string?)item.Attribute("location"), Test=(string?)item.Attribute("test"), StylesheetIndex=index });
+    try { AddDiagnostic(new Issue("schematron",severity,item.Element(svrl+"text")?.Value ?? item.Value,(string?)item.Attribute("id")) { Location=(string?)item.Attribute("location"), Test=(string?)item.Attribute("test"), StylesheetIndex=index }); }
+    catch(DiagnosticLimitException) { return DiagnosticLimit(); }
    }
   }
   return new(issues,true);

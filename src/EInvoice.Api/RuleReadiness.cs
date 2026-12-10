@@ -1,0 +1,40 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using EInvoice.Validation;
+
+// A single background integrity probe per instance; requests never wait indefinitely.
+internal sealed class RuleReadiness
+{
+ private readonly string root, version;
+ private readonly byte[] initialManifestHash;
+ private readonly object gate=new();
+ private Task<bool>? inFlight;
+ public RuleReadiness(string root,string version) {
+  this.root=Path.GetFullPath(root);this.version=version;
+  initialManifestHash=ManifestHash();
+ }
+ private byte[] ManifestBytes() {
+  using var stream=File.OpenRead(Path.Combine(root,"manifest.json"));
+  if(stream.Length>1_000_000) throw new InvalidDataException("Manifest exceeds readiness limit");
+  var bytes=new byte[(int)stream.Length]; stream.ReadExactly(bytes);
+  if(stream.ReadByte()!=-1) throw new InvalidDataException("Manifest changed during read");
+  return bytes;
+ }
+ private byte[] ManifestHash() => SHA256.HashData(ManifestBytes());
+ private bool Check() {
+  try {
+   var bytes=ManifestBytes();
+   if(!CryptographicOperations.FixedTimeEquals(initialManifestHash,SHA256.HashData(bytes))) return false;
+   using var json=JsonDocument.Parse(bytes);
+   if(!json.RootElement.TryGetProperty("version",out var v) || v.GetString()!=version) return false;
+   _=PortableRulePackage.Load(root);
+   return CryptographicOperations.FixedTimeEquals(initialManifestHash,ManifestHash());
+  } catch(Exception e) when(e is not (OutOfMemoryException or StackOverflowException)) { return false; }
+ }
+ public async Task<bool> IsReadyAsync() {
+  Task<bool> task;
+  lock(gate) { if(inFlight is null || inFlight.IsCompleted) inFlight=Task.Run(Check);task=inFlight; }
+  try { return await task.WaitAsync(TimeSpan.FromSeconds(3)); }
+  catch(TimeoutException) { return false; }
+ }
+}

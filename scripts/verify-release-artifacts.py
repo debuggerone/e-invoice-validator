@@ -32,6 +32,6 @@ for package in root.glob('*.nupkg'):
         found.add(package_id)
 if found != expected or len(list(root.glob('*.snupkg'))) != len(expected):
     raise SystemExit('Incomplete SDK package set')
-for name in ('SHA256SUMS', 'dependency-license-inventory.json', 'validation-worker-linux-x64.tar.gz'):
+for name in ('SHA256SUMS', 'dependency-license-inventory.json', 'dependency-sbom.cdx.json', 'vulnerabilities.json', 'validation-worker-linux-x64.tar.gz'):
     if not (root / name).is_file():
         raise SystemExit(f'Missing artifact: {name}')

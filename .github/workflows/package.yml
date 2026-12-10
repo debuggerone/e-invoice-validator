@@ -19,11 +19,11 @@ jobs:
   packages:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Restore reviewed public dependencies
         id: public_dependencies
         uses: ./.github/actions/restore-public-dependencies
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           global-json-file: global.json
       - name: Validate version
@@ -38,12 +38,22 @@ jobs:
         env:
           PACKAGE_VERSION: ${{ inputs.version }}
         run: |
+          python3 -m unittest discover -s tests/security -p 'test_*.py' -v
           dotnet build EInvoice.slnx -c Release /p:Version="$PACKAGE_VERSION"
+          DOTNET_EXECUTABLE="$(command -v dotnet)" EINVOICE_API_BINARY="$GITHUB_WORKSPACE/src/EInvoice.Api/bin/Release/net10.0/EInvoice.Api.dll" python3 -m unittest discover -s tests/security -p 'test_readiness.py' -v
           dotnet run --project tests/Smoke -c Release --no-build
           dotnet test tests/Peppol.Client.Tests/Peppol.Client.Tests.csproj -c Release /p:Version="$PACKAGE_VERSION"
           dotnet build examples/ValidateInvoice/ValidateInvoice.csproj -c Release /p:Version="$PACKAGE_VERSION"
+      - name: Scan resolved dependencies for advisories
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/var/ci/security"
+          dotnet list EInvoice.slnx package --vulnerable --include-transitive --format json > "$GITHUB_WORKSPACE/var/ci/security/vulnerabilities.json"
+          python3 scripts/check-vulnerability-report.py "$GITHUB_WORKSPACE/var/ci/security/vulnerabilities.json"
+      - name: Build deterministic dependency SBOM
+        run: python3 scripts/build-dependency-sbom.py --output "$GITHUB_WORKSPACE/var/ci/security/dependency-sbom.cdx.json"
       - name: Check out the public API baseline
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ed43668dd12d2dd371b52e6b27eba490420f4e30
           path: var/ci/compat-source
@@ -86,6 +96,7 @@ jobs:
           tar --sort=name --mtime="@$(git log -1 --format=%ct)" --owner=0 --group=0 --numeric-owner -C "$GITHUB_WORKSPACE/var/ci/validation-worker" -czf "$GITHUB_WORKSPACE/var/ci/packages/validation-worker-linux-x64.tar.gz" .
           python3 scripts/check-package-contents.py "$GITHUB_WORKSPACE/var/ci/packages"
           python3 scripts/inventory-nuget-licenses.py > "$GITHUB_WORKSPACE/var/ci/packages/dependency-license-inventory.json"
+          cp "$GITHUB_WORKSPACE/var/ci/security/dependency-sbom.cdx.json" "$GITHUB_WORKSPACE/var/ci/security/vulnerabilities.json" "$GITHUB_WORKSPACE/var/ci/packages/"
           (cd "$GITHUB_WORKSPACE/var/ci/packages" && sha256sum * > SHA256SUMS)
       - name: Consume validation package independently
         env:
@@ -128,7 +139,7 @@ jobs:
           print(f'Standalone package consumed; SaxonCS-HE transitive ASP.NET packages: {sorted(aspnet)}')
           PYCODE
           dotnet run --project "$consumer/PackageConsumer.csproj" -c Release --no-restore /p:PackageVersion="$PACKAGE_VERSION"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: nuget-packages
           path: ${{ github.workspace }}/var/ci/packages/*
@@ -142,7 +153,7 @@ jobs:
           docker build --platform linux/amd64 --label "org.opencontainers.image.revision=$GITHUB_SHA" --iidfile "$out/image.id" --tag "$image" .
           docker image save "$image" | gzip -n > "$out/api-image.tar.gz"
           (cd "$out" && sha256sum api-image.tar.gz image.id > SHA256SUMS)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: api-container
           path: ${{ github.workspace }}/var/ci/container/*

@@ -13,6 +13,7 @@ if (string.IsNullOrWhiteSpace(apiKey) || string.IsNullOrWhiteSpace(packageRoot) 
     throw new InvalidOperationException("EINVOICE_API_KEY, EINVOICE_RULE_PACKAGE_PATH, and EINVOICE_RULE_VERSION must be configured.");
 
 var sdk = EInvoiceSdk.FromRulePackage(packageRoot);
+var readiness = new RuleReadiness(packageRoot, ruleVersion);
 if (string.Equals(Environment.GetEnvironmentVariable("EINVOICE_PREWARM_RULES"), "true", StringComparison.OrdinalIgnoreCase)) sdk.Prewarm();
 var workerPath = Environment.GetEnvironmentVariable("EINVOICE_VALIDATION_WORKER");
 var cgroupRoot = Environment.GetEnvironmentVariable("EINVOICE_VALIDATION_CGROUP_ROOT");
@@ -71,6 +72,11 @@ app.Use(async (HttpContext context, RequestDelegate next) =>
 });
 
 app.MapGet("/healthz", () => Results.Ok(new { status = "ok" }));
+app.MapGet("/readyz", async () => {
+    var ready=await readiness.IsReadyAsync();
+    if(workerPath is not null && !File.Exists(workerPath)) ready=false;
+    return ready ? Results.Ok(new { status="ready" }) : Results.Json(new { status="not_ready" },statusCode:503);
+});
 
 var invoices = app.MapGroup("/v1/invoices").AddEndpointFilter(async (context, next) =>
 {

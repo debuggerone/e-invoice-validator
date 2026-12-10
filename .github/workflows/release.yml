@@ -42,8 +42,8 @@ jobs:
       TIMESTAMP_URL: ${{ inputs.timestamp_url }}
       RELEASE_MODE: ${{ inputs.release_mode }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           global-json-file: global.json
       - name: Require matching complete validation and licensing review
@@ -102,7 +102,7 @@ jobs:
           dotnet nuget sign "$GITHUB_WORKSPACE"/var/ci/release-input/*.nupkg --certificate-path "$GITHUB_WORKSPACE/var/ci/release-secrets/signing.pfx" --certificate-password "$SIGNING_PASSWORD" --timestamper "$TIMESTAMP_URL" --output "$GITHUB_WORKSPACE/var/ci/release-output"
           for package in "$GITHUB_WORKSPACE"/var/ci/release-output/*.nupkg; do dotnet nuget verify "$package" --all; done
           cp "$GITHUB_WORKSPACE"/var/ci/release-input/*.snupkg "$GITHUB_WORKSPACE/var/ci/release-output/"
-          cp "$GITHUB_WORKSPACE/var/ci/release-input/dependency-license-inventory.json" "$GITHUB_WORKSPACE/var/ci/release-input/validation-worker-linux-x64.tar.gz" "$GITHUB_WORKSPACE/var/ci/release-output/"
+          cp "$GITHUB_WORKSPACE/var/ci/release-input/dependency-license-inventory.json" "$GITHUB_WORKSPACE/var/ci/release-input/dependency-sbom.cdx.json" "$GITHUB_WORKSPACE/var/ci/release-input/vulnerabilities.json" "$GITHUB_WORKSPACE/var/ci/release-input/validation-worker-linux-x64.tar.gz" "$GITHUB_WORKSPACE/var/ci/release-output/"
           (cd "$GITHUB_WORKSPACE/var/ci/release-output" && sha256sum * > SHA256SUMS)
       - name: Prepare validated packages for GitHub attestation
         if: ${{ inputs.release_mode == 'github-attestation' }}
@@ -111,14 +111,14 @@ jobs:
           set -euo pipefail
           cp "$GITHUB_WORKSPACE"/var/ci/release-input/*.nupkg "$GITHUB_WORKSPACE/var/ci/release-output/"
           cp "$GITHUB_WORKSPACE"/var/ci/release-input/*.snupkg "$GITHUB_WORKSPACE/var/ci/release-output/"
-          cp "$GITHUB_WORKSPACE/var/ci/release-input/dependency-license-inventory.json" "$GITHUB_WORKSPACE/var/ci/release-input/validation-worker-linux-x64.tar.gz" "$GITHUB_WORKSPACE/var/ci/release-output/"
+          cp "$GITHUB_WORKSPACE/var/ci/release-input/dependency-license-inventory.json" "$GITHUB_WORKSPACE/var/ci/release-input/dependency-sbom.cdx.json" "$GITHUB_WORKSPACE/var/ci/release-input/vulnerabilities.json" "$GITHUB_WORKSPACE/var/ci/release-input/validation-worker-linux-x64.tar.gz" "$GITHUB_WORKSPACE/var/ci/release-output/"
           (cd "$GITHUB_WORKSPACE/var/ci/release-output" && sha256sum * > SHA256SUMS)
       - name: Attest the validated NuGet packages
         if: ${{ inputs.release_mode == 'github-attestation' }}
-        uses: actions/attest-build-provenance@v3
+        uses: actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661 # v3
         with:
-          subject-path: ${{ github.workspace }}/var/ci/release-output/*.nupkg
-      - uses: actions/upload-artifact@v4
+          subject-path: ${{ github.workspace }}/var/ci/release-output/*
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ inputs.release_mode == 'author-signature' && 'signed-release-packages' || 'attested-release-packages' }}
           path: ${{ github.workspace }}/var/ci/release-output/*
@@ -182,10 +182,10 @@ jobs:
       cancel-in-progress: false
     runs-on: [self-hosted, linux, x64, einvoice-deploy]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.validation_run_id }}
