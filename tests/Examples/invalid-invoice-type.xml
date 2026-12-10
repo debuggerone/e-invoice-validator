@@ -5,9 +5,9 @@
   <ns1:ID>EN16931-UBL-DRAFT-001</ns1:ID>
   <ns1:IssueDate>2019-01-25</ns1:IssueDate>
   <ns1:DueDate>2019-02-24</ns1:DueDate>
-  <ns1:InvoiceTypeCode>380</ns1:InvoiceTypeCode>
+  <ns1:InvoiceTypeCode>999</ns1:InvoiceTypeCode>
   <ns1:Note>text</ns1:Note>
-  <ns1:DocumentCurrencyCode>ZZZ</ns1:DocumentCurrencyCode>
+  <ns1:DocumentCurrencyCode>DKK</ns1:DocumentCurrencyCode>
   <ns1:AccountingCost>n/a</ns1:AccountingCost>
   <ns1:BuyerReference>n/a</ns1:BuyerReference>
   <ns2:InvoicePeriod>
@@ -102,10 +102,10 @@
     </ns2:PayeeFinancialAccount>
   </ns2:PaymentMeans>
   <ns2:TaxTotal>
-    <ns1:TaxAmount currencyID="ZZZ">156435.89</ns1:TaxAmount>
+    <ns1:TaxAmount currencyID="DKK">156435.89</ns1:TaxAmount>
     <ns2:TaxSubtotal>
-      <ns1:TaxableAmount currencyID="ZZZ">625743.54</ns1:TaxableAmount>
-      <ns1:TaxAmount currencyID="ZZZ">156435.89</ns1:TaxAmount>
+      <ns1:TaxableAmount currencyID="DKK">625743.54</ns1:TaxableAmount>
+      <ns1:TaxAmount currencyID="DKK">156435.89</ns1:TaxAmount>
       <ns2:TaxCategory>
         <ns1:ID>S</ns1:ID>
         <ns1:Percent>25</ns1:Percent>
@@ -116,15 +116,15 @@
     </ns2:TaxSubtotal>
   </ns2:TaxTotal>
   <ns2:LegalMonetaryTotal>
-    <ns1:LineExtensionAmount currencyID="ZZZ">625743.54</ns1:LineExtensionAmount>
-    <ns1:TaxExclusiveAmount currencyID="ZZZ">625743.54</ns1:TaxExclusiveAmount>
-    <ns1:TaxInclusiveAmount currencyID="ZZZ">782179.43</ns1:TaxInclusiveAmount>
-    <ns1:PayableAmount currencyID="ZZZ">782179.43</ns1:PayableAmount>
+    <ns1:LineExtensionAmount currencyID="DKK">625743.54</ns1:LineExtensionAmount>
+    <ns1:TaxExclusiveAmount currencyID="DKK">625743.54</ns1:TaxExclusiveAmount>
+    <ns1:TaxInclusiveAmount currencyID="DKK">782179.43</ns1:TaxInclusiveAmount>
+    <ns1:PayableAmount currencyID="DKK">782179.43</ns1:PayableAmount>
   </ns2:LegalMonetaryTotal>
   <ns2:InvoiceLine>
     <ns1:ID>1</ns1:ID>
     <ns1:InvoicedQuantity unitCode="KWH">1</ns1:InvoicedQuantity>
-    <ns1:LineExtensionAmount currencyID="ZZZ">625743.54</ns1:LineExtensionAmount>
+    <ns1:LineExtensionAmount currencyID="DKK">625743.54</ns1:LineExtensionAmount>
     <ns1:AccountingCost>n/a</ns1:AccountingCost>
     <ns2:InvoicePeriod>
       <ns1:StartDate>2018-09-01</ns1:StartDate>
@@ -148,7 +148,7 @@
       </ns2:ClassifiedTaxCategory>
     </ns2:Item>
     <ns2:Price>
-      <ns1:PriceAmount currencyID="ZZZ">625743.54</ns1:PriceAmount>
+      <ns1:PriceAmount currencyID="DKK">625743.54</ns1:PriceAmount>
     </ns2:Price>
   </ns2:InvoiceLine>
 </ns0:Invoice>

@@ -1,0 +1,12 @@
+name: Release integration triage
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rules:
+    uses: ./.github/workflows/rule-assets.yml
+    secrets: inherit
+  as4:
+    uses: ./.github/workflows/as4-interop.yml
+    secrets: inherit

@@ -7,7 +7,7 @@
 [![License AGPL v3](https://img.shields.io/badge/license-AGPL_v3-blue)](LICENSE)
 [![Commercial licensing](https://img.shields.io/badge/commercial_licensing-available-356650)](COMMERCIAL-LICENSING.md)
 
-A supplier sends an XRechnung. The XML opens, the totals look right, and the receiving system rejects it. In the example below, the entire problem fits in three letters. The supplier entered `ZZZ` as the invoice currency. Rule `BR-CL-04` tells the developer which field to fix before resubmitting the invoice.
+A supplier sends an XRechnung. The XML opens, the totals look right, and the receiving system rejects it. In the example below, the entire problem fits in three digits. The supplier entered `999` as the invoice type. Rule `BR-CL-01` tells the developer which field to fix before resubmitting the invoice.
 
 This C# SDK runs invoice validation locally. It reads the declared profile, selects the matching versioned rule package, validates the XML against its schema and runs the business rules with Saxon. The CLI, .NET SDK and HTTP API expose the validation result, including rule IDs and severity. [Architecture](docs/architecture.md)
 
@@ -26,10 +26,10 @@ python3 scripts/prepare-xrechnung-package.py "$rules"
 
 samples=tests/Conformance/generated/xrechnung-ubl-invoice
 dotnet run --project src/EInvoice.Cli -- validate "$rules" 2026-08-31 "$samples/positive-complete.xml"
-dotnet run --project src/EInvoice.Cli -- validate "$rules" 2026-08-31 tests/Examples/invalid-currency.xml
+dotnet run --project src/EInvoice.Cli -- validate "$rules" 2026-08-31 tests/Examples/invalid-invoice-type.xml
 ```
 
-The second command is an intentional failure. Look for `BR-CL-04` in the JSON `Issues` array. The CLI exits with `0` for a valid invoice, `2` for a rejected invoice and `3` for an incomplete or operational failure. The JSON `outcome` reports the same distinction; `Complete` remains false when schema rejection stops later business rules. [Example invoice](tests/Examples/invalid-currency.xml) · [Rule package setup](docs/rule-package-updates.md)
+The second command is an intentional failure. Look for `BR-CL-01` in the JSON `Issues` array. The CLI exits with `0` for a valid invoice, `2` for a rejected invoice and `3` for an incomplete or operational failure. The JSON `outcome` reports the same distinction; `Complete` remains false when schema rejection stops later business rules. [Example invoice](tests/Examples/invalid-invoice-type.xml) · [Rule package setup](docs/rule-package-updates.md)
 
 ## CLI from a release
 

@@ -214,11 +214,11 @@ jobs:
           dotnet run --project src/EInvoice.Cli --no-build -- validate "$rules" 2026-08-31 "$samples/positive-complete.xml" > var/ci/cli-valid.json
           jq -e '.outcome == "valid"' var/ci/cli-valid.json
           set +e
-          dotnet run --project src/EInvoice.Cli --no-build -- validate "$rules" 2026-08-31 "tests/Examples/invalid-currency.xml" > var/ci/cli-invalid.json
+          dotnet run --project src/EInvoice.Cli --no-build -- validate "$rules" 2026-08-31 "tests/Examples/invalid-invoice-type.xml" > var/ci/cli-invalid.json
           status=$?
           set -e
           test "$status" -eq 2
-          jq -e '.outcome == "rejected" and ([.Issues[] | select(.Severity == "error" or .Severity == "fatal")] | length == 1) and any(.Issues[]; .Rule == "BR-CL-04")' var/ci/cli-invalid.json || { cat var/ci/cli-invalid.json; exit 1; }
+          jq -e '.outcome == "rejected" and ([.Issues[] | select(.Severity == "error" or .Severity == "fatal")] | length == 1) and any(.Issues[]; .Rule == "BR-CL-01")' var/ci/cli-invalid.json || { cat var/ci/cli-invalid.json; exit 1; }
       - name: Compare Peppol rule releases using a pinned acceptance document
         if: ${{ !cancelled() }}
         shell: bash

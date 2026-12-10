@@ -46,6 +46,19 @@ internal static class As4Peer
         Console.WriteLine("Independent peer accepted signed and encrypted AS4 and returned a verified receipt.");
     }
 
+    // The test inputs and certificates are synthetic; retain the exact verifier
+    // exception so an interop failure is diagnosable without weakening the host.
+    private sealed class DiagnosticVerifier(IInboundMessageVerifierWithDiagnostics inner) : IInboundMessageVerifierWithDiagnostics
+    {
+        public async Task<VerifiedInboundMessage> VerifyWithDiagnosticsAsync(ReadOnlyMemory<byte> package, string contentType, CancellationToken cancellationToken)
+        {
+            try { return await inner.VerifyWithDiagnosticsAsync(package, contentType, cancellationToken); }
+            catch (Exception ex) { Console.Error.WriteLine(ex); throw; }
+        }
+        public async Task<Message> VerifyAsync(ReadOnlyMemory<byte> package, string contentType, CancellationToken cancellationToken) =>
+            (await VerifyWithDiagnosticsAsync(package, contentType, cancellationToken)).Message;
+    }
+
     public static async Task ReceiveAsync(string keyPath, string peerCertPath, string listen, string rules, string codeLists, string work)
     {
         using var key = LoadKey(keyPath);
@@ -59,7 +72,7 @@ internal static class As4Peer
         var routing = new FileInboundRoutingPolicy(Path.Combine(work, "routing"));
         routing.Grant(Receiver, Billing);
         var inbox = new FileInbox(Path.Combine(work, "inbox"));
-        var receive = new IncomingMessageReceiver(verifier, inbox, routing);
+        var receive = new IncomingMessageReceiver(new DiagnosticVerifier(verifier), inbox, routing);
         var receipts = new PeppolReceiptFactory(key, key, signature);
         var ingress = new AccessPointIngress(receive, receipts, receiptEvidence: new InboundReceiptEvidenceStore(Path.Combine(work, "received-evidence")));
         var handler = new AccessPointHttpHandler(ingress, new PeppolSignedErrorFactory(key));

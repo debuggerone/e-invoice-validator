@@ -27,6 +27,8 @@ import com.helger.phase4.model.pmode.resolve.AS4DefaultPModeResolver;
 import com.helger.phase4.peppol.Phase4PeppolSender;
 import com.helger.phase4.sender.EAS4UserMessageSendResult;
 import com.helger.xml.serialize.read.DOMReader;
+import com.helger.servlet.mock.MockServletContext;
+import com.helger.web.scope.mgr.WebScopeManager;
 
 public final class Peer {
   private static final char[] PASSWORD = "interop-only".toCharArray();
@@ -56,6 +58,7 @@ public final class Peer {
   public static void main(String[] args) throws Exception {
     if (args.length < 4 || (args[0].equals("send") && args.length < 5))
       throw new IllegalArgumentException("receive|send key.p12 peer.cer address [invoice.xml]");
+    WebScopeManager.onGlobalBegin(MockServletContext.create());
     GlobalDebug.setDebugModeDirect(true);
     var factory = crypto(args[1], args[2]);
     if (args[0].equals("receive")) {

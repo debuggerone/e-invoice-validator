@@ -81,7 +81,11 @@ jobs:
           grep -q '^READY' "$work/dotnet-server.log"
           receive_status=0
           java -cp "$java_cp" org.einvoice.interop.Peer send "$work/one.p12" "$work/two.cer" http://127.0.0.1:18762/ resources/validation-rules/tests/conformance/peppol/3.0.22/invoice/invoice.xml || receive_status=$?
-          if [ "$receive_status" -ne 0 ]; then kill "$dotnet_pid" 2>/dev/null || true; fi
+          if [ "$receive_status" -ne 0 ]; then
+            sleep 2
+            cat "$work/dotnet-server.log"
+            kill "$dotnet_pid" 2>/dev/null || true
+          fi
           wait "$dotnet_pid" || receive_status=$?
           if [ "$send_status" -ne 0 ] || [ "$receive_status" -ne 0 ]; then exit 1; fi
           echo 'Both authenticated AS4 directions and signed receipts completed.'

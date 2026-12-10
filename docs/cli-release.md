@@ -10,10 +10,10 @@ python3 scripts/extract-rule-packages.py
 rules=var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31
 python3 scripts/prepare-xrechnung-package.py "$rules"
 dotnet app/EInvoice.Cli.dll validate "$rules" 2026-08-31 examples/valid-xrechnung.xml
-dotnet app/EInvoice.Cli.dll validate "$rules" 2026-08-31 examples/invalid-currency.xml
+dotnet app/EInvoice.Cli.dll validate "$rules" 2026-08-31 examples/invalid-invoice-type.xml
 ```
 
-The second example contains an invalid currency code and should trigger `BR-CL-04`. Both examples derive from the CEN EN 16931 example identified in the project conformance manifest and are distributed under EUPL-1.2; its license is in `licenses/`. The package lock pins upstream archive URLs, sizes and SHA-256 digests; downloads and extraction reject mismatches. Hash verification establishes integrity against this release's lock file, not independent publisher authentication. Extraction requires a fresh destination under the archive's project-local `var/` directory.
+The second example contains an invalid invoice type code and should trigger the blocking rule `BR-CL-01`; the selected profile may also emit non-blocking warnings. Both examples derive from the CEN EN 16931 example identified in the project conformance manifest and are distributed under EUPL-1.2; its license is in `licenses/`. The package lock pins upstream archive URLs, sizes and SHA-256 digests; downloads and extraction reject mismatches. Hash verification establishes integrity against this release's lock file, not independent publisher authentication. Extraction requires a fresh destination under the archive's project-local `var/` directory.
 
 Validation produces JSON with `outcome`: `valid`, `rejected`, or `incomplete`. Exit codes are 0, 2, and 3 respectively; 64 indicates command-line usage. A schema rejection may have `Complete: false` because business rules were not run; `outcome` records that the document was nevertheless rejected. Operational errors also return `incomplete`. This distinguishes them from older CLI releases, where both rejection and technical failure returned 2.
 
