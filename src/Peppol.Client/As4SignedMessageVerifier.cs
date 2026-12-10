@@ -159,8 +159,24 @@ public sealed class As4SignedMessageVerifier
     }
     private static Stream Canonicalize(XmlElement element, XmlElement method)
     {
-        var nodes = element.SelectNodes(". | .//node() | .//@* | .//namespace::*")
-            ?? throw new CryptographicException("Cannot canonicalize signed element.");
+        // The signed subtree inherits namespace declarations from its ancestors.
+        // Materialize the in-scope namespaces before canonicalization so an
+        // InclusiveNamespaces prefix is preserved even if declared on Envelope.
+        var navigator = element.CreateNavigator() ?? throw new CryptographicException("Cannot inspect signed namespaces.");
+        var detached = new XmlDocument { PreserveWhitespace = true, XmlResolver = null };
+        var root = (XmlElement)detached.ImportNode(element, true);
+        detached.AppendChild(root);
+        foreach (var (prefix, namespaceUri) in navigator.GetNamespacesInScope(System.Xml.XmlNamespaceScope.All))
+        {
+            if (prefix == "xml" || prefix == "xmlns") continue;
+            var localName = prefix.Length == 0 ? "xmlns" : prefix;
+            if (root.GetAttributeNode(localName, "http://www.w3.org/2000/xmlns/") is not null) continue;
+            var declaration = prefix.Length == 0
+                ? detached.CreateAttribute("", "xmlns", "http://www.w3.org/2000/xmlns/")
+                : detached.CreateAttribute("xmlns", prefix, "http://www.w3.org/2000/xmlns/");
+            declaration.Value = namespaceUri;
+            root.SetAttributeNode(declaration);
+        }
         var parameters = method.ChildNodes.OfType<XmlElement>().ToArray();
         if (parameters.Length > 1 || parameters.Any(e => e.LocalName != "InclusiveNamespaces" ||
             e.NamespaceURI != SignedXml.XmlDsigExcC14NTransformUrl || !e.HasAttribute("PrefixList") || e.HasChildNodes))
@@ -169,7 +185,7 @@ public sealed class As4SignedMessageVerifier
         if (prefixes?.Length > 1024)
             throw new CryptographicException("Canonicalization prefix list exceeds limit.");
         var transform = new XmlDsigExcC14NTransform(false, prefixes);
-        transform.LoadInput(nodes);
+        transform.LoadInput(detached);
         return (Stream)transform.GetOutput(typeof(Stream));
     }
     private static XmlElement Single(XmlNode parent, string path, XmlNamespaceManager ns)
