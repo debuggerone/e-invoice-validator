@@ -99,6 +99,8 @@ if(args.Length==1 && args[0]=="--appcontainer-only") {
    foreach(var argument in new[]{sid,scratch,"--",Path.Combine(root,"dotnet.exe"),System.Reflection.Assembly.GetExecutingAssembly().Location,
     "--windows-worker-test","appcontainer",canary,port}) diagnostic.ArgumentList.Add(argument);
    diagnostic.Environment.Clear(); diagnostic.Environment["DOTNET_ROOT"]=root; diagnostic.Environment["TEMP"]=scratch; diagnostic.Environment["TMP"]=scratch;
+   diagnostic.Environment["LOCALAPPDATA"]=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+   diagnostic.Environment["SystemRoot"]=Environment.GetFolderPath(Environment.SpecialFolder.Windows);
    using var probe=System.Diagnostics.Process.Start(diagnostic) ?? throw new Exception("AppContainer diagnostic did not start");
    var stderr=probe.StandardError.ReadToEndAsync(); var stdout=probe.StandardOutput.ReadToEndAsync();
    await probe.StandardInput.BaseStream.WriteAsync(new byte[]{0}); probe.StandardInput.Close();
@@ -106,7 +108,8 @@ if(args.Length==1 && args[0]=="--appcontainer-only") {
    catch(TimeoutException) { probe.Kill(entireProcessTree:true); await probe.WaitForExitAsync(); }
    var errors=await stderr; _=await stdout;
    var errorType=System.Text.RegularExpressions.Regex.Match(errors,@"[A-Za-z0-9_.]+Exception(?: \([0-9]+\))?").Value;
-   Console.Error.WriteLine($"AppContainer synthetic diagnostic exit={probe.ExitCode}; exception={errorType}");
+   var operation=System.Text.RegularExpressions.Regex.Match(errors,@"Native operation: [A-Za-z0-9_]+").Value;
+   Console.Error.WriteLine($"AppContainer synthetic diagnostic exit={probe.ExitCode}; exception={errorType}; {operation}");
   }
   Check(result.Complete && result.IsValid,"AppContainer token blocks host file and network access and excludes host secrets");
  } finally { Environment.SetEnvironmentVariable("EINVOICE_APPCONTAINER_TEST_SECRET",null); }

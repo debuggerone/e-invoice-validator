@@ -71,6 +71,8 @@ jobs:
       - name: Replay regressions and external-access canaries
         run: bash tests/Fuzz/replay.sh
       - name: Instrument managed targets
+        env:
+          DOTNET_ROLL_FORWARD: Major
         run: |
           set -euo pipefail
           for assembly in EInvoice.SDK EInvoice.Validation Peppol.Client; do var/fuzz/tools/sharpfuzz "var/fuzz/publish/$assembly.dll"; done

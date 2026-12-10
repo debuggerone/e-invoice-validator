@@ -54,7 +54,13 @@ internal sealed class AppContainerProcess : IDisposable {
  [DllImport("kernel32.dll")] [return:MarshalAs(UnmanagedType.Bool)] static extern bool CloseHandle(IntPtr handle);
  [DllImport("kernel32.dll",SetLastError=true)] static extern uint WaitForSingleObject(IntPtr handle,uint milliseconds);
  [DllImport("kernel32.dll",SetLastError=true)] [return:MarshalAs(UnmanagedType.Bool)] static extern bool GetExitCodeProcess(IntPtr process,out uint code);
- static void Require(bool ok) { if(!ok) throw new Win32Exception(Marshal.GetLastWin32Error()); }
+ static void Require(bool ok, [System.Runtime.CompilerServices.CallerArgumentExpression("ok")] string? expression=null) {
+  if(!ok) {
+   var error=Marshal.GetLastWin32Error();
+   var operation=expression?.Split('(')[0] ?? "unknown";
+   throw new Win32Exception(error,"Native operation: " + operation);
+  }
+ }
  static string Quote(string value) {
   var result=new StringBuilder("\""); var slashes=0;
   foreach(char c in value) { if(c=='\\') { slashes++; continue; } if(c=='\"') { result.Append('\\',slashes*2+1).Append(c); slashes=0; continue; } result.Append('\\',slashes).Append(c); slashes=0; }

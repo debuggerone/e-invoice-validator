@@ -126,6 +126,14 @@ public sealed class IsolatedValidator
   // An absolute executable is recommended; the platform supplies executable lookup.
   start.Environment.Clear();
   if(options.WindowsAppContainerLauncher is not null) {
+   // AppContainer profile resolution uses the calling account's local profile.
+   // Supply only OS paths, never the application's inherited environment.
+   var localAppData=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+   var systemRoot=Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+   if(!Path.IsPathFullyQualified(localAppData) || !Path.IsPathFullyQualified(systemRoot))
+    return Failure("Windows AppContainer host profile paths are unavailable");
+   start.Environment["LOCALAPPDATA"]=localAppData;
+   start.Environment["SystemRoot"]=systemRoot;
    start.Environment["TEMP"]=options.WindowsAppContainerWorkingDirectory!;
    start.Environment["TMP"]=options.WindowsAppContainerWorkingDirectory!;
    if(options.WindowsAppContainerDotnetRoot is not null) start.Environment["DOTNET_ROOT"]=options.WindowsAppContainerDotnetRoot;
