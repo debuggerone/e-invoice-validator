@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Index checksum-verified discovery corpora without promoting candidates to proof."""
-import argparse, json, subprocess, sys
+import argparse, hashlib, json, subprocess, sys
 from collections import Counter
 from pathlib import Path
 STANDARDS=('en16931','xrechnung','zugferd','peppol')
 STATUS={'candidate_pair':'unresolved','not_applicable_to_syntax':'not_applicable','not_applicable_to_profile':'not_applicable','unreachable_as_source_failure':'unreachable','unreachable_by_schema':'unreachable'}
-def build(root, repository, run_id, commit):
+def build(root, repository, run_id, commit, reference_root=None):
  profiles=[]
  for standard in STANDARDS:
   corpus=root/standard/'corpus'
@@ -42,11 +42,18 @@ def build(root, repository, run_id, commit):
       native={'scope':'native_replay_only','positive_sha256':pos['sha256'],'negative_sha256':neg[0]['sha256'],'severity':neg[1]['Severity'],'ci_run':run_id,'commit':commit}
     rules.append({'id':rule['id'],'status':status,'source_status':rule['status'],'reason':rule.get('reason'),'source_inventory':rule.get('source_inventory'),'fixtures':fixtures,'native_replay':native})
    profiles.append({'standard':standard,'profile':profile['profile'],'syntax':profile['syntax'],'document_identifier':profile['document_identifier'],'rules':rules})
+ references=[]
+ if reference_root is not None:
+  cen=reference_root/'cen-official-rule-comparison'/'comparison.json'
+  kosit=reference_root/'kosit-reference-comparison'/'comparison.json'
+  official=json.loads(cen.read_text()); comparisons=json.loads(kosit.read_text())
+  if not isinstance(official,dict) or not isinstance(official.get('cases'),list) or not isinstance(comparisons,list): raise ValueError('Invalid reference comparison evidence')
+  references=[{'kind':'CEN official rule assertions','artifact':'cen-official-rule-comparison/comparison.json','sha256':hashlib.sha256(cen.read_bytes()).hexdigest(),'cases':official['caseCount'],'mismatches':official['mismatchCount'],'execution_errors':official.get('executionErrors',{})}, {'kind':'KoSIT reference comparison','artifact':'kosit-reference-comparison/comparison.json','sha256':hashlib.sha256(kosit.read_bytes()).hexdigest(),'cases':len(comparisons),'mismatches':sum(x.get('match') is not True for x in comparisons)}]
  counts=Counter(r['status'] for p in profiles for r in p['rules'])
- return {'schema_version':1,'repository':repository,'commit':commit,'ci_run':run_id,'evidence_kind':'checksum-verified corpus with native CI replay; not independent conformance proof','status_counts':{name:counts[name] for name in ('verified','unsupported','unresolved','unreachable','not_applicable')},'profiles':profiles,'limitations':['Verified means a matched native positive and exact-rule negative replay, not independent conformance.','Normative text and unlisted requirements are not inferred from discovered identifiers.']}
+ return {'schema_version':1,'repository':repository,'commit':commit,'ci_run':run_id,'evidence_kind':'checksum-verified corpus with native CI replay; not independent conformance proof','status_counts':{name:counts[name] for name in ('verified','unsupported','unresolved','unreachable','not_applicable')},'profiles':profiles,'reference_evidence':references,'limitations':['Verified means a matched native positive and exact-rule negative replay, not independent conformance.','Normative text and unlisted requirements are not inferred from discovered identifiers.']}
 def main():
- p=argparse.ArgumentParser();p.add_argument('--root',required=True,type=Path);p.add_argument('--repository',required=True);p.add_argument('--run-id',required=True);p.add_argument('--commit',required=True);p.add_argument('--json',required=True,type=Path);p.add_argument('--markdown',required=True,type=Path);a=p.parse_args()
- data=build(a.root,a.repository,a.run_id,a.commit);a.json.write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n')
+ p=argparse.ArgumentParser();p.add_argument('--root',required=True,type=Path);p.add_argument('--repository',required=True);p.add_argument('--run-id',required=True);p.add_argument('--commit',required=True);p.add_argument('--reference',type=Path);p.add_argument('--json',required=True,type=Path);p.add_argument('--markdown',required=True,type=Path);a=p.parse_args()
+ data=build(a.root,a.repository,a.run_id,a.commit,a.reference);a.json.write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n')
  lines=['# Rule evidence inventory','','CI run: '+a.run_id+'; commit: '+a.commit,'','Verified counts represent matched native replay only, not independent conformance.','','| Profile | Native verified | Unresolved | Unreachable | Not applicable |','| --- | ---: | ---: | ---: | ---: |']
  for profile in data['profiles']:
   counts=Counter(r['status'] for r in profile['rules']);lines.append('| '+profile['profile']+' | '+str(counts['verified'])+' | '+str(counts['unresolved'])+' | '+str(counts['unreachable'])+' | '+str(counts['not_applicable'])+' |')

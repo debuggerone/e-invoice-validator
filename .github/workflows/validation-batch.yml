@@ -67,7 +67,7 @@ jobs:
       pdfa_level: ${{ fromJSON(inputs.pdf_config || '{}').pdfa_level || '3b' }}
       jurisdiction: ${{ fromJSON(inputs.pdf_config || '{}').jurisdiction || 'factur-x' }}
   conformance_inventory:
-    needs: native_discovery
+    needs: [native_discovery, official_assets]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -75,12 +75,20 @@ jobs:
         with:
           pattern: native-rule-witnesses-*
           path: var/ci/corpus-download
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: cen-official-rule-comparison
+          path: var/ci/references/cen-official-rule-comparison
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: kosit-reference-comparison
+          path: var/ci/references/kosit-reference-comparison
       - name: Build evidence inventory
         run: |
           set -euo pipefail
           mkdir -p var/ci/corpus
           for standard in en16931 xrechnung zugferd peppol; do mv "var/ci/corpus-download/native-rule-witnesses-$standard" "var/ci/corpus/$standard"; done
-          python3 tools/coverage/conformance_matrix.py --root var/ci/corpus --repository "$GITHUB_REPOSITORY" --run-id "$GITHUB_RUN_ID" --commit "$GITHUB_SHA" --json var/ci/conformance-matrix.json --markdown var/ci/conformance-matrix.md
+          python3 tools/coverage/conformance_matrix.py --root var/ci/corpus --repository "$GITHUB_REPOSITORY" --run-id "$GITHUB_RUN_ID" --commit "$GITHUB_SHA" --reference var/ci/references --json var/ci/conformance-matrix.json --markdown var/ci/conformance-matrix.md
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: conformance-matrix

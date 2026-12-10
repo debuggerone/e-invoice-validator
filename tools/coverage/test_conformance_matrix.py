@@ -17,8 +17,12 @@ class MatrixEvidence(unittest.TestCase):
     observations=[{'field':'positive','sha256':'a'*64,'Complete':True,'IsValid':True,'profile':'profile-id'}, {'field':'negative','sha256':'b'*64,'Complete':True,'diagnostics':[{'Stage':'schematron','Rule':'BR-01','Severity':'error'}]}]
     (folder/'corpus-replay.json').write_text(json.dumps({'results':[{'profile':'p','rule':'BR-01','matched':True,'observations':observations}]}))
    with patch.object(matrix.subprocess,'run'):
-    output=matrix.build(root,'owner/repo','123','abc')
+    ref=root/'references';cen=ref/'cen-official-rule-comparison';kosit=ref/'kosit-reference-comparison';cen.mkdir(parents=True);kosit.mkdir()
+    (cen/'comparison.json').write_text(json.dumps({'cases':[{}],'caseCount':1,'mismatchCount':0,'executionErrors':{}}))
+    (kosit/'comparison.json').write_text(json.dumps([{'match':True}]))
+    output=matrix.build(root,'owner/repo','123','abc',ref)
     self.assertEqual(output['status_counts']['verified'],4)
+    self.assertEqual([x['mismatches'] for x in output['reference_evidence']],[0,0])
     replay=root/'peppol'/'corpus-replay.json';data=json.loads(replay.read_text());data['results'][0]['observations'][1]['diagnostics'][0]['Rule']='OTHER';replay.write_text(json.dumps(data))
     output=matrix.build(root,'owner/repo','123','abc')
     self.assertEqual(output['status_counts']['verified'],3);self.assertEqual(output['status_counts']['unresolved'],1)
