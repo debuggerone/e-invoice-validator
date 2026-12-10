@@ -70,7 +70,7 @@ internal static class ConformanceCorpusReplay
      if(!verified)failures++;results.Add(new {profile=label,rule=id,status,matched=verified?(bool?)null:false,sourceProofVerified=verified});continue;
     }
     if(status is "not_applicable_to_syntax" or "not_applicable_to_profile" or "unreachable_as_source_failure" or "unreachable_by_schema") { results.Add(new {profile=label,rule=id,status,matched=(bool?)null});continue; }
-    bool positive=false,negative=false;object? reusedPositive=null;object? partialNegative=null;object? constrainedPositive=null;object? cvdPositive=null;object? cvdNegative=null;
+    bool positive=false,negative=false;object? reusedPositive=null;object? partialNegative=null;object? constrainedPositive=null;object? cvdPositive=null;object? cvdNegative=null;object? positiveEvidence=null;object? negativeEvidence=null;
     var positiveProcesses=new HashSet<string?>(StringComparer.Ordinal);
     var observed = new List<object>();
     foreach(var field in new[]{"positive","negative"}) foreach(var item in rule.GetProperty(field).EnumerateArray())
@@ -115,7 +115,7 @@ internal static class ConformanceCorpusReplay
       try {
        partialNegative=schemaFirst.ObserveSyntaxPattern(File.ReadAllBytes(Path.Combine(corpusRoot,"xml",parts[1])),
             expectedHash,identity!,expectedSyntax,detectedIdentity.ProcessId,id!,requiredSeverity);
-       negative=partialNegative is not null;
+       negative=partialNegative is not null; if(negative)negativeEvidence=partialNegative;
       } catch(Exception e) when(e is not (OutOfMemoryException or OperationCanceledException or StackOverflowException)) {
        observed.Add(new {field,sha256=expectedHash,syntaxPatternError=e.GetType().FullName,detail=e.Message});
       }
@@ -124,15 +124,17 @@ internal static class ConformanceCorpusReplay
          detectedIdentity.SpecificationId==identity && item.TryGetProperty("expected_stage",out var runtimeStage) &&
          runtimeStage.GetString()=="upstream-schematron-error" && item.GetProperty("severity").GetString() is string runtimeSeverity &&
          actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule is null && i.Severity=="error"))
-      negative |= schemaFirst.Matches(File.ReadAllBytes(Path.Combine(corpusRoot,"xml",parts[1])),identity!,id,runtimeSeverity,actual,expectedStage:"schematron");
+      if(schemaFirst.Matches(File.ReadAllBytes(Path.Combine(corpusRoot,"xml",parts[1])),identity!,id,runtimeSeverity,actual,expectedStage:"schematron"))
+      { negative=true;negativeEvidence=new {kind="original-rule-after-pipeline-stop",documentSha256=expectedHash,rule=id,severity=runtimeSeverity,stoppedAt="schematron",complete=false}; }
      if (field == "negative" && !actual.Complete && item.TryGetProperty("expected_stage", out var stage) &&
          stage.GetString() is "profile" or "xsd" or "rule-or-schema" && item.TryGetProperty("severity",out var expectedSeverity) &&
          expectedSeverity.GetString() is string directSeverity)
      {
       string expectedStage = stage.GetString()=="profile" ? "profile" : "xsd";
       if (expectedStage=="profile" || (detectedIdentity?.Syntax==expectedSyntax && detectedIdentity.SpecificationId==identity))
-       try { negative |= schemaFirst.Matches(File.ReadAllBytes(Path.Combine(corpusRoot, "xml", parts[1])),
-           identity!, id!, directSeverity, actual, expectedSyntax, expectedStage, detectedIdentity?.ProcessId); }
+       try { if(schemaFirst.Matches(File.ReadAllBytes(Path.Combine(corpusRoot, "xml", parts[1])),
+           identity!, id!, directSeverity, actual, expectedSyntax, expectedStage, detectedIdentity?.ProcessId))
+           { negative=true;negativeEvidence=new {kind="original-rule-after-pipeline-stop",documentSha256=expectedHash,rule=id,severity=directSeverity,stoppedAt=expectedStage,complete=false}; } }
        catch(Exception ex) when(ex is not (OutOfMemoryException or StackOverflowException))
        { observed.Add(new {field,sha256=expectedHash,probeErrorType=ex.GetType().FullName}); }
       continue;
@@ -145,7 +147,7 @@ internal static class ConformanceCorpusReplay
       cvdPositive=CvdClassificationEvidence.Observe(File.ReadAllBytes(Path.Combine(corpusRoot,"xml",parts[1])),expectedHash,detectedIdentity,actual,false);
       if(cvdPositive is not null)positive=true;
      }
-     if(field=="positive" && actual.IsValid && findings.Length==0 && !cvdClassification)positive=true;
+     if(field=="positive" && actual.IsValid && findings.Length==0 && !cvdClassification) { positive=true;positiveEvidence=new {kind="complete-valid-positive",documentSha256=expectedHash,profile=identity,complete=true}; }
      if(field=="positive" && !positive && label=="zugferd-extended" && id=="BR-FXEXT-CII-DT-097a" && findings.Length==0)
      {
       try { constrainedPositive=FerdDate205ConflictProof.Observe(File.ReadAllBytes(Path.Combine(corpusRoot,"xml",parts[1])),expectedHash,detectedIdentity,actual,positiveTrace,packageRoot);positive=constrainedPositive is not null; }
@@ -164,10 +166,11 @@ internal static class ConformanceCorpusReplay
        if(item.TryGetProperty("kind",out var kind) && kind.GetString()=="cvd-separated-classification-negative")
        {
         cvdNegative=CvdClassificationEvidence.Observe(File.ReadAllBytes(Path.Combine(corpusRoot,"xml",parts[1])),expectedHash,detectedIdentity,actual,true);
-        if(cvdNegative is not null)negative=true;
+        if(cvdNegative is not null){negative=true;negativeEvidence=cvdNegative;}
        }
       }
-      else if(severity is not null && findings.Any(i=>i.Severity==severity))negative=true;
+      else if(severity is not null && findings.Any(i=>i.Severity==severity))
+      { negative=true;negativeEvidence=new {kind="complete-rule-diagnostic",documentSha256=expectedHash,profile=identity,rule=id,severity,complete=true}; }
      }
     }
     if(!positive && id is not null && positiveProcesses.Count>0 &&
@@ -180,8 +183,9 @@ internal static class ConformanceCorpusReplay
       reusedPositive=positiveTrace.Find(candidate.Value.Bytes,candidate.Key,candidate.Value.Identity,id);
       if(reusedPositive is not null){positive=true;break;}
      }
+    negativeEvidence ??= partialNegative;
     var matched=positive && negative;if(!matched)failures++;
-    results.Add(new {profile=label,rule=id,status,positiveWithoutDiagnostic=positive && constrainedPositive is null && cvdPositive is null,negativeDiagnostic=negative,matched,reusedPositive,partialNegative,constrainedPositive,cvdPositive,cvdNegative,observations=observed});
+    results.Add(new {profile=label,rule=id,status,positiveWithoutDiagnostic=positive && constrainedPositive is null && cvdPositive is null,negativeDiagnostic=negative,matched,reusedPositive,partialNegative,constrainedPositive,cvdPositive,cvdNegative,positiveEvidence,negativeEvidence,observations=observed});
    }
   }
   var report=Environment.GetEnvironmentVariable("RULE_CORPUS_REPLAY_REPORT");

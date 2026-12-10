@@ -23,13 +23,20 @@ class MatrixEvidence(unittest.TestCase):
     output=matrix.build(root,'owner/repo','123','abc',ref)
     self.assertEqual(output['status_counts']['verified'],4)
     self.assertEqual([x['mismatches'] for x in output['reference_evidence']],[0,0])
-    replay=root/'peppol'/'corpus-replay.json';data=json.loads(replay.read_text());data['results'][0]['observations'][1]['diagnostics'][0]['Rule']='OTHER';replay.write_text(json.dumps(data))
+    replay=root/'peppol'/'corpus-replay.json';data=json.loads(replay.read_text());data['results'][0]['observations'][1]['diagnostics'][0]['Rule']='OTHER'
+    data['results'][0]['positiveEvidence']={'kind':'complete-valid-positive','documentSha256':'a'*64,'profile':'profile-id','complete':True}
+    data['results'][0]['negativeEvidence']={'kind':'complete-rule-diagnostic','documentSha256':'b'*64,'profile':'profile-id','rule':'BR-01','severity':'error','complete':True}
+    replay.write_text(json.dumps(data))
     output=matrix.build(root,'owner/repo','123','abc')
     self.assertEqual(output['status_counts']['verified'],3)
     self.assertEqual(output['status_counts']['replay_matched'],1)
     row=next(p for p in output['profiles'] if p['standard']=='peppol')['rules'][0]
     self.assertEqual(row['native_replay']['scope'],'native_replay_report')
     self.assertEqual(len(row['native_replay']['report_sha256']),64)
+    data['results'][0]['negativeEvidence']['rule']='OTHER';replay.write_text(json.dumps(data))
+    output=matrix.build(root,'owner/repo','123','abc')
+    self.assertEqual(output['status_counts']['unresolved'],1)
+    data['results'][0]['negativeEvidence']['rule']='BR-01'
     data['results'][0]['negativeDiagnostic']=False;replay.write_text(json.dumps(data))
     with self.assertRaisesRegex(ValueError,'Inconsistent successful replay'):
      matrix.build(root,'owner/repo','123','abc')
