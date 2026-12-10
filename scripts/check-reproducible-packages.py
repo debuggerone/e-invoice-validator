@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""Compare all package members, ignoring ZIP metadata such as timestamps."""
+import hashlib,sys,zipfile
+from pathlib import Path
+if len(sys.argv)!=3: raise SystemExit('Usage: check-reproducible-packages.py FIRST SECOND')
+def inventory(folder):
+ out={}
+ for path in sorted(Path(folder).glob('*.nupkg')):
+  with zipfile.ZipFile(path) as archive:
+   names=archive.namelist()
+   if len(names)!=len(set(names)): raise ValueError('Duplicate ZIP member: '+path.name)
+   out[path.name]={name:hashlib.sha256(archive.read(name)).hexdigest() for name in sorted(names)}
+ if len(out)!=5: raise ValueError('Expected exactly five SDK NuGet packages')
+ return out
+first,second=map(inventory,sys.argv[1:])
+if first!=second: raise SystemExit('Clean build package members differ')
+print('All five clean build packages have identical member names and contents; ZIP metadata not compared')

@@ -101,6 +101,22 @@ jobs:
           python3 scripts/inventory-nuget-licenses.py > "$GITHUB_WORKSPACE/var/ci/packages/dependency-license-inventory.json"
           cp "$GITHUB_WORKSPACE/var/ci/security/dependency-sbom.cdx.json" "$GITHUB_WORKSPACE/var/ci/security/vulnerabilities.json" "$GITHUB_WORKSPACE/var/ci/packages/"
           (cd "$GITHUB_WORKSPACE/var/ci/packages" && sha256sum * > SHA256SUMS)
+      - name: Compare clean package rebuild contents
+        env:
+          PACKAGE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          for build in one two; do
+            source="$GITHUB_WORKSPACE/var/ci/repro/$build/source"
+            output="$GITHUB_WORKSPACE/var/ci/repro/$build/packages"
+            mkdir -p "$source" "$output"
+            git archive "$GITHUB_SHA" | tar -x -C "$source"
+            dotnet restore "$source/EInvoice.slnx" --locked-mode /p:Version="$PACKAGE_VERSION"
+            for project in EInvoice.Validation Peppol.Core Peppol.Discovery Peppol.Client EInvoice.SDK; do
+              dotnet pack "$source/src/$project/$project.csproj" -c Release --no-restore -o "$output" /p:Version="$PACKAGE_VERSION" "/p:PathMap=$source=/_/"
+            done
+          done
+          python3 scripts/check-reproducible-packages.py var/ci/repro/one/packages var/ci/repro/two/packages
       - name: Consume validation package independently
         env:
           PACKAGE_VERSION: ${{ inputs.version }}

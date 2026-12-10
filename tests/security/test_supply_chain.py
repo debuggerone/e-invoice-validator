@@ -1,4 +1,4 @@
-import base64, importlib.util, json, subprocess, sys, tempfile, unittest
+import base64, importlib.util, json, subprocess, sys, tempfile, unittest, zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 def load(name):
@@ -32,6 +32,16 @@ class SupplyChain(unittest.TestCase):
    def run(): return subprocess.run([sys.executable,str(script),str(root)],capture_output=True).returncode
    file.write_text('steps:\n  - uses: actions/checkout@v4\n');self.assertNotEqual(run(),0)
    file.write_text('steps:\n  - uses: actions/checkout@'+'a'*40+' # v4\n  - uses: ./.github/actions/local\n');self.assertEqual(run(),0)
+ def test_rebuild_comparison_rejects_modified_package(self):
+  with tempfile.TemporaryDirectory(dir=ROOT/'var') as td:
+   one=Path(td)/'one';two=Path(td)/'two';one.mkdir();two.mkdir()
+   for folder in (one,two):
+    for i in range(5):
+     with zipfile.ZipFile(folder/(str(i)+'.nupkg'),'w') as archive: archive.writestr('lib/item.dll',str(i))
+   command=[sys.executable,str(ROOT/'scripts'/'check-reproducible-packages.py'),str(one),str(two)]
+   self.assertEqual(subprocess.run(command,capture_output=True).returncode,0)
+   with zipfile.ZipFile(two/'0.nupkg','w') as archive: archive.writestr('lib/item.dll','tampered')
+   self.assertNotEqual(subprocess.run(command,capture_output=True).returncode,0)
  def test_conformance_identity_and_unverified_claims(self):
   with tempfile.TemporaryDirectory(dir=ROOT/'var') as td:
    path=Path(td)/'matrix.json';script=ROOT/'scripts'/'verify-conformance-matrix.py'
