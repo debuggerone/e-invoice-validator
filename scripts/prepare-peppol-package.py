@@ -7,6 +7,7 @@ come from the previously hash-verified KoSIT archive. Generated XSLT hashes
 are local build fingerprints, not independent signatures of compiler output.
 """
 import argparse
+import os
 import hashlib
 import json
 import re
@@ -14,7 +15,9 @@ from pathlib import Path
 import shutil
 import xml.etree.ElementTree as ET
 
-SHARED=Path(__file__).resolve().parents[1]/'resources/validation-rules/resources/validation-rules/peppol/3.0.22'
+VERSION=os.environ.get('PEPPOL_RULE_VERSION','3.0.22')
+if VERSION not in ('3.0.22','3.1.0'): raise ValueError('Unsupported Peppol version')
+SHARED=Path(__file__).resolve().parents[1]/('resources/peppol-3.1.0' if VERSION=='3.1.0' else 'resources/validation-rules/resources/validation-rules/peppol/3.0.22')
 
 
 def main():
@@ -27,7 +30,7 @@ def main():
     args=parser.parse_args()
     contract=json.loads((SHARED/'profile-contract.json').read_text(encoding='utf-8'))
     source_lock=json.loads((SHARED/'source-lock.json').read_text(encoding='utf-8'))
-    if contract['contractVersion']!=1 or contract['standard']!='peppol' or contract['version']!='3.0.22':
+    if contract['contractVersion']!=1 or contract['standard']!='peppol' or contract['version']!=VERSION:
         raise ValueError('Unsupported shared Peppol contract')
     PEPPOL=source_lock['source']
     KOSIT=contract['provenance']['kositRelease']

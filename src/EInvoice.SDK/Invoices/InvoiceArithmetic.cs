@@ -18,8 +18,8 @@ public static class InvoiceArithmetic
         {
             try
             {
-                if (decimal.Round(actual, currencyScale, MidpointRounding.AwayFromZero) !=
-                    decimal.Round(calculate(), currencyScale, MidpointRounding.AwayFromZero))
+                if (InvoiceRounding.Round(actual, currencyScale) !=
+                    InvoiceRounding.Round(calculate(), currencyScale))
                     issues.Add(new Issue("arithmetic", "error", message, rule));
             }
             catch (OverflowException)

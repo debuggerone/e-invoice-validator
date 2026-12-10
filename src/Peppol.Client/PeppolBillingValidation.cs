@@ -5,13 +5,21 @@ using Peppol.Core;
 
 namespace Peppol.Client;
 
-/// <summary>Validates exact UBL Billing 3.0 profile and process against the explicit 3.0.22 package.</summary>
+/// <summary>Validates the UBL Billing profile and process against an explicitly selected package version.</summary>
 public sealed class PeppolBillingValidation
 {
     private readonly ProfileRuleRegistry _rules;
     private readonly Validator _validator = new(new SaxonSchematron());
+    private readonly string _version;
 
-    public PeppolBillingValidation(string trustedRulePackageRoot) => _rules = PortableRulePackage.Load(trustedRulePackageRoot);
+    public PeppolBillingValidation(string trustedRulePackageRoot) : this(trustedRulePackageRoot, "3.0.22") { }
+
+    public PeppolBillingValidation(string trustedRulePackageRoot, string ruleVersion)
+    {
+        if (string.IsNullOrWhiteSpace(ruleVersion)) throw new ArgumentException("Rule version is required.", nameof(ruleVersion));
+        _rules = PortableRulePackage.Load(trustedRulePackageRoot);
+        _version = ruleVersion;
+    }
 
     /// <summary>Returns the full diagnostics, including warnings; incomplete results fail closed.</summary>
     public Result Validate(Message message)
@@ -23,6 +31,6 @@ public sealed class PeppolBillingValidation
         if (identity.Identity is null || identity.Identity.SpecificationId != "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0" ||
             identity.Identity.ProcessId != message.Capability.Process)
             throw new InvalidDataException("Billing document profile or process does not match the AS4 capability.");
-        return _rules.Validate(message.Payload, "3.0.22", _validator);
+        return _rules.Validate(message.Payload, _version, _validator);
     }
 }

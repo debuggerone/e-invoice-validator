@@ -1,0 +1,22 @@
+{
+  "version": "3.1.0",
+  "upstream": "OpenPEPPOL/peppol-bis-invoice-3",
+  "commit": "35f81dfd97a01043af84e4c546686fd6ff824877",
+  "source": "https://github.com/OpenPEPPOL/peppol-bis-invoice-3/tree/35f81dfd97a01043af84e4c546686fd6ff824877/rules/sch",
+  "files": [
+    {
+      "path": "rules/sch/CEN-EN16931-UBL.sch",
+      "gitBlobSha1": "5a1abd5063916ae49c2dc66b70a98c7b48798c42",
+      "size": 311637,
+      "sha256": "a292cf3f33688432e37aa66da1d03aaacb4eaecbdd8ad6040f30e6310d4634d5",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/35f81dfd97a01043af84e4c546686fd6ff824877/rules/sch/CEN-EN16931-UBL.sch"
+    },
+    {
+      "path": "rules/sch/PEPPOL-EN16931-UBL.sch",
+      "gitBlobSha1": "dddd1f89191c8d33a41fd0656f1ea447133f46e3",
+      "size": 139117,
+      "sha256": "6436303f7a2c1a4bf5eddd5c89fb0c60e2d563cd725f2ab12b2fd5ad98680ad6",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/35f81dfd97a01043af84e4c546686fd6ff824877/rules/sch/PEPPOL-EN16931-UBL.sch"
+    }
+  ]
+}

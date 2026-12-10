@@ -63,6 +63,14 @@ public sealed class ProfileRuleRegistry
         }
     }
 
+    /// <summary>Checks an exact registration without process-independent fallback.</summary>
+    public bool ContainsExact(ProfileIdentity profile, string version)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+        ArgumentException.ThrowIfNullOrWhiteSpace(version);
+        return bundles.ContainsKey((profile, version));
+    }
+
     public Result Validate(byte[] xml, string version, Validator validator)
     {
         ArgumentNullException.ThrowIfNull(xml);
@@ -71,7 +79,12 @@ public sealed class ProfileRuleRegistry
             return new([new("configuration", "error", "Explicit rule version required")], false);
         var detected = ProfileDetection.Detect(xml);
         if (detected.Error is not null)
-            return new([detected.Error], false);
+            return new Result([detected.Error], false)
+            {
+                // A parser exception with a location establishes malformed input.
+                // Resource limits and unsupported profiles remain inconclusive.
+                RejectedDuringSchema = detected.Error.Stage == "xml" && detected.Error.Line is > 0
+            };
         if (detected.Identity is null)
             return new([new("profile", "error", "Missing identity")], false);
         if (!bundles.TryGetValue((detected.Identity, version), out var bundle) &&
@@ -80,6 +93,6 @@ public sealed class ProfileRuleRegistry
                ProcessId = null
            }, version), out bundle) && bundle.IgnoreProcessId))
             return new([new("profile", "error", "No registered rule bundle for exact syntax, profile, process and version")], false);
-        return validator.ValidateSnapshot(xml, bundle!.Schemas, bundle.Stylesheets, bundle.SeverityOverrides, bundle.StylesheetAssets, bundle.StylesheetSnapshots);
+        return validator.ValidateSnapshot(xml, bundle!.Schemas, bundle.Stylesheets, bundle.SeverityOverrides, bundle.StylesheetAssets, bundle.StylesheetSnapshots) with { Profile = detected.Identity };
     }
 }

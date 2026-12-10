@@ -12,8 +12,17 @@ test "$(git -C "$schematron" rev-parse HEAD)" = 77dcd36c53d12ed786c144ece3b2af76
 test -z "$(git -C "$schematron" status --porcelain --untracked-files=all)"
 test "$(wc -c < "$saxon")" -eq 5754909
 printf '%s  %s\n' 491d8edf4ec811d15c2b2417b007218b9b938f15e4dfbad004025beb4e70e960 "$saxon" | sha256sum --check --status
-printf '%s  %s\n' 268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3 "$rules/CEN-EN16931-UBL.sch" | sha256sum --check --status
-printf '%s  %s\n' f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148 "$rules/PEPPOL-EN16931-UBL.sch" | sha256sum --check --status
+python3 - "$rules" "${PEPPOL_RULE_VERSION:-3.0.22}" "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" <<'PYCODE'
+import hashlib,json,pathlib,sys
+root=pathlib.Path(sys.argv[3])
+version=sys.argv[2]
+if version not in ('3.0.22','3.1.0'): raise SystemExit('Unsupported Peppol version')
+shared='resources/peppol-3.1.0' if version=='3.1.0' else 'resources/validation-rules/resources/validation-rules/peppol/3.0.22'
+lock=json.loads((root/shared/'source-lock.json').read_text())
+for item in lock['files']:
+ data=(pathlib.Path(sys.argv[1])/pathlib.Path(item['path']).name).read_bytes()
+ if len(data)!=item['size'] or hashlib.sha256(data).hexdigest()!=item['sha256']: raise SystemExit('Peppol source checksum mismatch')
+PYCODE
 compiler="$schematron/trunk/schematron/code"
 for stage in iso_dsdl_include iso_abstract_expand iso_svrl_for_xslt2; do
   test -f "$compiler/$stage.xsl"

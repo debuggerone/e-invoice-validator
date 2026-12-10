@@ -1,6 +1,8 @@
 // Exercises hybrid PDF embedding, extraction and PDF/A checks using external tools.
 
 using EInvoice.SDK.Hybrid;
+using EInvoice.SDK;
+using System.Globalization;
 using EInvoice.SDK.Invoices;
 using EInvoice.Validation;
 
@@ -8,6 +10,32 @@ namespace SmokeCases.Hybrid;
 
 internal static class Integration
 {
+    public static void IssueFromBusinessData(string qpdf, string veraPdf, string iccPath, string fontPath, string rules, string invoicePath, string privateRoot)
+    {
+        var sdk = EInvoiceSdk.FromRulePackage(rules);
+        var model = InvoiceXml.Read(File.ReadAllBytes(invoicePath));
+        if (!model.Succeeded || model.Document is null)
+            throw new InvalidDataException("Synthetic business input could not be read.");
+        var qpdfWork = Path.Combine(privateRoot, "issue-qpdf");
+        var verifier = new VeraPdfValidator(veraPdf, Path.Combine(privateRoot, "issue-verapdf"));
+        var writer = new HybridInvoiceWriter(new QpdfHybridWriter(qpdf, qpdfWork),
+            new QpdfHybridBackend(qpdf, qpdfWork), verifier, xml => sdk.Validate(xml, "2026-08-31"));
+        var issuer = new InvoiceIssuer(sdk, new HybridInvoiceGenerator(writer));
+        var reader = new HybridInvoiceReader(new QpdfHybridBackend(qpdf, qpdfWork), verifier);
+        foreach (var typeCode in new[] { "380", "381" })
+        foreach (var design in Enum.GetValues<HybridInvoiceDesign>())
+        {
+            var result = issuer.Issue(model.Document with { TypeCode = typeCode }, "2026-08-31", "XRECHNUNG",
+                File.ReadAllBytes(iccPath), File.ReadAllBytes(fontPath), CultureInfo.GetCultureInfo("de-DE"), design);
+            if (!result.Succeeded || result.Pdf is null || result.Xml is null)
+                throw new InvalidDataException($"Invoice issuance failed ({typeCode}, {design}): " + string.Join("; ", result.Issues.Select(i => i.Rule + ": " + i.Message)));
+            var read = reader.Read(result.Pdf);
+            if (!read.Succeeded || read.Xml is null || !read.Xml.AsSpan().SequenceEqual(result.Xml))
+                throw new InvalidDataException("Issued PDF did not contain the exact validated XML.");
+        }
+        Console.WriteLine("Invoice and credit note calculated, validated and embedded using all PDF designs.");
+    }
+
     // These are integration checks for external PDF engines and packaging. Official invoice
     // rule validation is a separate suite and is not simulated or claimed here.
     public static void Run(string qpdf, string veraPdf, string templatePath, string invoicePath, string privateRoot, string profile, bool generateTemplate = false)

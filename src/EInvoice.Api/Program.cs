@@ -1,5 +1,6 @@
 // Configures the HTTP API, validation routes and service dependencies.
 
+using EInvoice.SDK.RuleUpdates;
 using System.Security.Cryptography;
 using System.Text;
 using EInvoice.SDK;
@@ -293,7 +294,9 @@ invoices.MapPost("/validate", async (HttpRequest request, CancellationToken canc
     {
         result.Complete,
         result.IsValid,
+        result.Outcome,
         result.Issues,
+        guidance = result.Issues.Select(issue => DiagnosticGuidance.Find(issue, result.Profile)).Where(advice => advice is not null),
         operationId
     });
 });

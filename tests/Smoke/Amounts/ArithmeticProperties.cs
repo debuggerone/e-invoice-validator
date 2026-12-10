@@ -19,7 +19,8 @@ internal static class ArithmeticProperties
                     int units = sign * random.Next(1, 21), unitPrice = random.Next(1, 10000);
                     int line = units * unitPrice, allowance = random.Next(0, 10), charge = random.Next(0, 10);
                     int basis = line - allowance + charge;
-                    int vat = Math.Sign(basis) * ((Math.Abs(basis) * 19 + 50) / 100);
+                    int rawVat = basis * 19;
+                    int vat = rawVat >= 0 ? (rawVat + 50) / 100 : -((-rawVat + 49) / 100);
                     int gross = basis + vat, paid = random.Next(0, 20), rounding = random.Next(-1, 2);
                     var totals = new InvoiceTotals(line / divisor, basis / divisor, vat / divisor, gross / divisor,
                         allowance / divisor, charge / divisor, paid / divisor, rounding / divisor, (gross - paid + rounding) / divisor);

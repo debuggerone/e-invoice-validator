@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
 using EInvoice.Validation;
+using EInvoice.SDK.RuleUpdates;
 
 namespace SmokeCases.Profiles;
 
@@ -72,6 +73,58 @@ internal static class PortableCases
         Save();
         var validator = new Validator(new SaxonSchematron());
         byte[] Invoice(string id) => System.Text.Encoding.UTF8.GetBytes($"""<r:CrossIndustryInvoice xmlns:r="{ns}" xmlns:a="{ram}"><r:ExchangedDocumentContext><a:GuidelineSpecifiedDocumentContextParameter><a:ID>{id}</a:ID></a:GuidelineSpecifiedDocumentContextParameter></r:ExchangedDocumentContext></r:CrossIndustryInvoice>""");
+        using (var oldRules = new TemporaryPackage())
+        using (var newRules = new TemporaryPackage())
+        {
+            void PrepareComparisonPackage(string target, string version, string severity)
+            {
+                File.Copy(xsd, Path.Combine(target, "invoice.xsd"));
+                var targetSheet = Path.Combine(target, "rules.xsl");
+                File.WriteAllText(targetSheet, $"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output><svrl:failed-assert id="DE-R-T02" location="/invoice" flag="{severity}"><svrl:text>Example</svrl:text></svrl:failed-assert></svrl:schematron-output></xsl:template></xsl:stylesheet>""");
+                var copy = (JsonObject)manifest.DeepClone();
+                copy["version"] = version;
+                copy["artifacts"]!["rules"] = Asset(targetSheet);
+                File.WriteAllText(Path.Combine(target, "manifest.json"), copy.ToJsonString());
+            }
+            PrepareComparisonPackage(oldRules.Root, "old", "warning");
+            PrepareComparisonPackage(newRules.Root, "new", "error");
+            var runner = new RuleUpdateComparison(oldRules.Root, newRules.Root);
+            var comparison = runner.Compare(Invoice(ids[0]));
+            var unsupported = runner.Compare(Invoice("urn:unsupported"));
+            check(unsupported.OldResult.Outcome == "incomplete" && unsupported.NewResult.Outcome == "incomplete" && unsupported.Findings is null,
+                "Rule-update comparison does not infer changes from incomplete validation");
+            var identity = new ProfileIdentity(InvoiceSyntax.CrossIndustryInvoice, ids[0], null);
+            var timeline = new RuleTimeline([
+                new(identity, oldRules.Root, comparison.OldPackage.ManifestSha256, "old", new DateOnly(2024, 12, 1), new DateOnly(2025, 1, 1), new DateOnly(2026, 1, 1)),
+                new(identity, newRules.Root, comparison.NewPackage.ManifestSha256, "new", new DateOnly(2025, 12, 1), new DateOnly(2026, 1, 1), null)
+            ]);
+            check(timeline.Resolve(identity, new DateOnly(2025, 12, 31)).Package.Version == "old" &&
+                timeline.Resolve(identity, new DateOnly(2026, 1, 1)).Package.Version == "new",
+                "Historical rule selection respects exact effective boundaries");
+            var gapRejected = false;
+            try { timeline.Resolve(identity, new DateOnly(2024, 12, 31)); }
+            catch (InvalidOperationException) { gapRejected = true; }
+            check(gapRejected, "Historical rule selection rejects uncovered dates");
+            var history = timeline.Validate(Invoice(ids[0]), new DateOnly(2025, 6, 1));
+            using var historyStream = new MemoryStream();
+            history.WriteTo(historyStream);
+            check(history.Result.Outcome == "valid" && history.ManifestSha256 == comparison.OldPackage.ManifestSha256 && historyStream.Length > 0,
+                "Historical validation records its input and rule context");
+            var overlapRejected = false;
+            try
+            {
+                _ = new RuleTimeline([
+                    new(identity, oldRules.Root, comparison.OldPackage.ManifestSha256, "old", new DateOnly(2024, 1, 1), new DateOnly(2025, 1, 1), null),
+                    new(identity, newRules.Root, comparison.NewPackage.ManifestSha256, "new", new DateOnly(2025, 1, 1), new DateOnly(2026, 1, 1), null)
+                ]);
+            }
+            catch (ArgumentException) { overlapRejected = true; }
+            check(overlapRejected, "Historical rule selection rejects overlapping intervals");
+            check(comparison.OldResult.Outcome == "valid" && comparison.NewResult.Outcome == "rejected" &&
+                comparison.Findings?.SeverityChanged is [{ Before.Severity: "warning", After.Severity: "error" }] &&
+                comparison.OldPackage.ManifestSha256 != comparison.NewPackage.ManifestSha256,
+                "Rule-update comparison identifies severity changes and captured package identities");
+        }
         check(signedRegistry.Validate(Invoice(ids[0]), "2.5.2", validator).IsValid, "Signed package validates with trusted key");
         var customValidator = new Validator(new SnapshotStub());
         check(registry.Validate(Invoice(ids[0]), "2.5.2", customValidator).IsValid, "Custom snapshot engine executes portable rules");

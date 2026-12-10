@@ -4,10 +4,14 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import os
 import urllib.parse
 import urllib.request
 
-lock=json.loads((Path(__file__).resolve().parents[1]/'resources/validation-rules/resources/validation-rules/peppol/3.0.22/codelists.lock.json').read_text(encoding='utf-8'))
+version=os.environ.get('PEPPOL_RULE_VERSION','3.0.22')
+if version not in ('3.0.22','3.1.0'): raise ValueError('Unsupported Peppol version')
+shared='resources/peppol-3.1.0' if version=='3.1.0' else 'resources/validation-rules/resources/validation-rules/peppol/3.0.22'
+lock=json.loads((Path(__file__).resolve().parents[1]/shared/'codelists.lock.json').read_text(encoding='utf-8'))
 target=Path(sys.argv[1])
 for entry in lock['files']:
     rel=Path(entry['path'])

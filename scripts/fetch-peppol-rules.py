@@ -6,8 +6,14 @@ import pathlib
 import urllib.parse
 import urllib.request
 import sys
+import os
 
-LOCK = json.loads((pathlib.Path(__file__).resolve().parents[1] / "resources/validation-rules/resources/validation-rules/peppol/3.0.22/source-lock.json").read_text(encoding="utf-8"))
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+VERSION = os.environ.get("PEPPOL_RULE_VERSION", "3.0.22")
+if VERSION not in ("3.0.22", "3.1.0"):
+    raise ValueError("Unsupported Peppol version")
+SHARED = ROOT / ("resources/peppol-3.1.0" if VERSION == "3.1.0" else "resources/validation-rules/resources/validation-rules/peppol/3.0.22")
+LOCK = json.loads((SHARED / "source-lock.json").read_text(encoding="utf-8"))
 COMMIT = LOCK["commit"]
 FILES = [(pathlib.PurePosixPath(item["path"]).name,item["gitBlobSha1"],item["size"],item["sha256"]) for item in LOCK["files"]]
 BASE = "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/" + COMMIT + "/rules/sch/"

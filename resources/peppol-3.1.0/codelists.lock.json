@@ -1,0 +1,125 @@
+{
+  "commit": "35f81dfd97a01043af84e4c546686fd6ff824877",
+  "license": "See upstream license terms; download-only pending redistribution review",
+  "files": [
+    {
+      "path": "structure/codelist/ISO3166-1_Alpha2.xml",
+      "size": 19471,
+      "gitBlobSha1": "4dfdc80296ac320aee9d633a0b464b14436dbc97",
+      "sha256": "c4f2f980f5e143894e76ab9f6412b4780fb5b313ca66cfa955967acf73135603",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/35f81dfd97a01043af84e4c546686fd6ff824877/structure/codelist/ISO3166-1_Alpha2.xml"
+    },
+    {
+      "path": "structure/codelist/ISO4217_2015.xml",
+      "size": 11229,
+      "gitBlobSha1": "8130f7b5775d4c523e391c433a946094e98a264d",
+      "sha256": "c349388cb3c474d13db4fd6ec6c8e44dd6d8d366c7664790a0f5a4a679bb392d",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/35f81dfd97a01043af84e4c546686fd6ff824877/structure/codelist/ISO4217_2015.xml"
+    },
+    {
+      "path": "structure/codelist/MimeCode.xml",
+      "size": 998,
+      "gitBlobSha1": "a63a4676094e08b540fcf8468b6b3cd3e4da7996",
+      "sha256": "51c999f79dac76d6ea50f71e5ed3d4d3be0788245e7dd9e46f80dd70ef13c968",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/35f81dfd97a01043af84e4c546686fd6ff824877/structure/codelist/MimeCode.xml"
+    },
+    {
+      "path": "structure/codelist/SEPA.xml",
+      "size": 396,
+      "gitBlobSha1": "ed925d7573e28564a1590bcaa72f598c3845f093",
+      "sha256": "91f2cc3f5d2b56a482d9e4bdf730c5ec5dea08ce029a7adb5d1b47a10f4b5c3a",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/35f81dfd97a01043af84e4c546686fd6ff824877/structure/codelist/SEPA.xml"
+    },
+    {
+      "path": "structure/codelist/UNCL1001-cn.xml",
+      "size": 1534,
+      "gitBlobSha1": "ace5ba82b2668c951660bb1eb41a875445b32eda",
+      "sha256": "106747b9464c9d4b43984a1c2a3d8255ad7326fbe44a0149ab9cb3e03679b5e9",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/35f81dfd97a01043af84e4c546686fd6ff824877/structure/codelist/UNCL1001-cn.xml"
+    },
+    {
+      "path": "structure/codelist/UNCL1001-inv.xml",
+      "size": 6885,
+      "gitBlobSha1": "8083bceeadda690632ac72080ee92be136de2d78",
+      "sha256": "fb1393fbac9526c5e7bb0b64d4b8f6f4e632fecf28f29c6e6a772bd8bbbb33c6",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/35f81dfd97a01043af84e4c546686fd6ff824877/structure/codelist/UNCL1001-inv.xml"
+    },
+    {
+      "path": "structure/codelist/UNCL1153.xml",
+      "size": 146456,
+      "gitBlobSha1": "cf5279810e1d1286d4169342ed13954b7cf1deda",
+      "sha256": "9aa4447f1010652f1ef3ba8b2e369956c7bbeab01bf7d662df6d657aa919efd1",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/35f81dfd97a01043af84e4c546686fd6ff824877/structure/codelist/UNCL1153.xml"
+    },
+    {
+      "path": "structure/codelist/UNCL2005.xml",
+      "size": 572,
+      "gitBlobSha1": "5cf9179d665149d2573335b5a0aabb341ec198c4",
+      "sha256": "46a995c8d9057963d0ffa3ea55c6fc9840ba6269aae9b813ab800ea96ad951df",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/35f81dfd97a01043af84e4c546686fd6ff824877/structure/codelist/UNCL2005.xml"
+    },
+    {
+      "path": "structure/codelist/UNCL4461.xml",
+      "size": 19102,
+      "gitBlobSha1": "c2952b91d1492502ce9735b5be87ed2fa5d403b9",
+      "sha256": "44ff6da99db0237bba41de3abf02e3ad53ac488a77b1b4a1871f3895b960192e",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/35f81dfd97a01043af84e4c546686fd6ff824877/structure/codelist/UNCL4461.xml"
+    },
+    {
+      "path": "structure/codelist/UNCL5189.xml",
+      "size": 1934,
+      "gitBlobSha1": "507838613bd665d86901d701aac99d0dcbb810cf",
+      "sha256": "2701a9e4fd3b78142e8a73daafb1d258f1bbe9f3660a9f7c4dc9b3a09c12e44e",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/35f81dfd97a01043af84e4c546686fd6ff824877/structure/codelist/UNCL5189.xml"
+    },
+    {
+      "path": "structure/codelist/UNCL5305.xml",
+      "size": 2680,
+      "gitBlobSha1": "4a477ebd8be37051d4de90f27e0c4e0dada883a0",
+      "sha256": "42c711bc62a51babd88b4707be2c111f3ec6e747faec62bca0170b2a42f259af",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/35f81dfd97a01043af84e4c546686fd6ff824877/structure/codelist/UNCL5305.xml"
+    },
+    {
+      "path": "structure/codelist/UNCL7143.xml",
+      "size": 34606,
+      "gitBlobSha1": "5711e9885860f1bf2686fab6ff3ba3c36d59ece3",
+      "sha256": "deb41879f0ad102cb2f00ec1dcf938023582a19ad9f82ed713124f8d0c5752a9",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/35f81dfd97a01043af84e4c546686fd6ff824877/structure/codelist/UNCL7143.xml"
+    },
+    {
+      "path": "structure/codelist/UNCL7161.xml",
+      "size": 30045,
+      "gitBlobSha1": "410a168c7978e66172d65822806349409c4bf998",
+      "sha256": "252395527c1841bce692d5487cc9a3794032ebe8b0dccb92804a83ea645b89f9",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/35f81dfd97a01043af84e4c546686fd6ff824877/structure/codelist/UNCL7161.xml"
+    },
+    {
+      "path": "structure/codelist/UNECERec20-11e.xml",
+      "size": 316074,
+      "gitBlobSha1": "c054c37eb11cf671badeb319e82d59596f7e0c67",
+      "sha256": "4a15a2b6312819fecdda6610796586fcfc81d4909497e4b7600bdf050accbf94",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/35f81dfd97a01043af84e4c546686fd6ff824877/structure/codelist/UNECERec20-11e.xml"
+    },
+    {
+      "path": "structure/codelist/VATEX.xml",
+      "size": 28154,
+      "gitBlobSha1": "2caae50dd0b8525b60a74c4397271310a9daab0b",
+      "sha256": "6ac6e2bc6f9800e2c40a90a902c62ae83841e8b4a735f944c0a2d78f92478e0a",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/35f81dfd97a01043af84e4c546686fd6ff824877/structure/codelist/VATEX.xml"
+    },
+    {
+      "path": "structure/codelist/eas.xml",
+      "size": 7136,
+      "gitBlobSha1": "91917dc1368cd7e29a7653dd1db11972e25b43b6",
+      "sha256": "fa78d9bf0aeeffa38add1e4dd9b723aff17a124a31997f694f507ef0f803ad02",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/35f81dfd97a01043af84e4c546686fd6ff824877/structure/codelist/eas.xml"
+    },
+    {
+      "path": "structure/codelist/icd.xml",
+      "size": 81697,
+      "gitBlobSha1": "9b7d02f93f872b61a1f0e8120f72d97a8cff5752",
+      "sha256": "cea4efd1dbd5cd2c591ac70f219402c9dd896a648711039afc5440d822e1d400",
+      "url": "https://raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/35f81dfd97a01043af84e4c546686fd6ff824877/structure/codelist/icd.xml"
+    }
+  ]
+}

@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Security.Cryptography;
 using EInvoice.SDK;
 using EInvoice.SDK.Invoices;
+using EInvoice.SDK.RuleUpdates;
 using EInvoice.Validation;
 
 static int Usage(int exitCode = 64)
@@ -13,6 +14,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice inspect <invoice.xml>");
     output.WriteLine("  einvoice convert <UblInvoice|UblCreditNote|CrossIndustryInvoice> <source.xml> <output.xml> [--allow-lossy]");
     output.WriteLine("  einvoice validate <rule-package-root> <rule-version> <invoice.xml>");
+    output.WriteLine("  einvoice compare-rules <old-package-root> <new-package-root> [--human] <invoice.xml> [more invoices...]");
     output.WriteLine("  einvoice validate-signed <rule-package-root> <rule-version> <invoice.xml> <public-key.pem> <signature-file>");
     output.WriteLine("  einvoice rules-sign <rule-package-root> <private-key.pem> <signature-file>");
     output.WriteLine("  einvoice rules-verify <rule-package-root> <public-key.pem> <signature-file>");
@@ -69,6 +71,10 @@ static async Task WriteOutputAsync(string path, byte[] content)
     }
     finally { if (File.Exists(temporary)) File.Delete(temporary); }
 }
+
+static string SafeText(string? value) => new((value ?? "-").Select(c => char.IsControl(c) ? ' ' : c).ToArray());
+static string Outcome(Result result) => result.Outcome;
+static int ValidationExit(Result result) => result.Outcome switch { "valid" => 0, "rejected" => 2, _ => 3 };
 
 try
 {
@@ -153,6 +159,52 @@ try
         return 0;
     }
 
+    if (args.Length >= 4 && args[0] == "compare-rules")
+    {
+        var human = args[3] == "--human";
+        var files = args.Skip(human ? 4 : 3).ToArray();
+        if (files.Length is < 1 or > 1000)
+            throw new ArgumentException("Between one and 1000 invoice paths are required per invocation.");
+        var comparison = new RuleUpdateComparison(args[1], args[2]);
+        var exit = 0;
+        foreach (var path in files)
+        {
+            try
+            {
+                var compared = comparison.Compare(ReadInput(path));
+                if (human)
+                {
+                    Console.WriteLine($"{SafeText(path)} [{compared.InvoiceSha256}]: {Outcome(compared.OldResult)} -> {Outcome(compared.NewResult)}");
+                    Console.WriteLine($"  {SafeText(compared.OldPackage.Standard)} {SafeText(compared.OldPackage.Version)} ({compared.OldPackage.ManifestSha256}) -> {SafeText(compared.NewPackage.Version)} ({compared.NewPackage.ManifestSha256})");
+                    Console.WriteLine($"  profile: {SafeText(compared.Profile?.SpecificationId)}; process: {SafeText(compared.Profile?.ProcessId)}");
+                    if (compared.Findings is null) Console.WriteLine("  Finding comparison unavailable: at least one evaluation stopped early.");
+                    else
+                    {
+                        foreach (var issue in compared.Findings.Added) Console.WriteLine($"  + {SafeText(issue.Rule)} {SafeText(issue.Severity)} {SafeText(issue.Location)} {SafeText(issue.Message)}");
+                        foreach (var issue in compared.Findings.Removed) Console.WriteLine($"  - {SafeText(issue.Rule)} {SafeText(issue.Severity)} {SafeText(issue.Location)} {SafeText(issue.Message)}");
+                        foreach (var change in compared.Findings.SeverityChanged) Console.WriteLine($"  ~ {SafeText(change.Before.Rule)} {SafeText(change.Before.Severity)} -> {SafeText(change.After.Severity)} {SafeText(change.After.Location)} {SafeText(change.After.Message)}");
+                    }
+                }
+                else
+                    Console.WriteLine(JsonSerializer.Serialize(new
+                    {
+                        input = path,
+                        oldOutcome = Outcome(compared.OldResult),
+                        newOutcome = Outcome(compared.NewResult),
+                        comparison = compared
+                    }));
+                exit = Math.Max(exit, Math.Max(ValidationExit(compared.OldResult), ValidationExit(compared.NewResult)));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+            {
+                if (human) Console.WriteLine($"{SafeText(path)}: incomplete ({ex.GetType().Name})");
+                else Console.WriteLine(JsonSerializer.Serialize(new { input = path, outcome = "incomplete", error = ex.GetType().Name }));
+                exit = 3;
+            }
+        }
+        return exit;
+    }
+
     if (args.Length == 6 && args[0] == "validate-signed")
     {
         using var key = RSA.Create();
@@ -161,33 +213,45 @@ try
             throw new InvalidDataException("Expected a public key PEM.");
         key.ImportFromPem(pem);
         var sdk = EInvoiceSdk.FromSignedRulePackage(args[1], key, File.ReadAllBytes(args[5]));
-        var result = sdk.Validate(ReadInput(args[3]), args[2]);
+        var invoice = ReadInput(args[3]);
+        var result = sdk.Validate(invoice, args[2]);
         Console.WriteLine(JsonSerializer.Serialize(new
         {
             result.Complete,
             result.IsValid,
-            result.Issues
+            outcome = Outcome(result),
+            result.Issues,
+            guidance = result.Issues.Select(issue => DiagnosticGuidance.Find(issue, result.Profile)).Where(advice => advice is not null)
         }, new JsonSerializerOptions { WriteIndented = true }));
-        return result.IsValid ? 0 : 2;
+        return ValidationExit(result);
     }
 
     if (args.Length == 4 && args[0] == "validate")
     {
         var sdk = EInvoiceSdk.FromRulePackage(args[1]);
-        var result = sdk.Validate(ReadInput(args[3]), args[2]);
+        var invoice = ReadInput(args[3]);
+        var result = sdk.Validate(invoice, args[2]);
         Console.WriteLine(JsonSerializer.Serialize(new
         {
             result.Complete,
             result.IsValid,
-            result.Issues
+            outcome = Outcome(result),
+            result.Issues,
+            guidance = result.Issues.Select(issue => DiagnosticGuidance.Find(issue, result.Profile)).Where(advice => advice is not null)
         }, new JsonSerializerOptions { WriteIndented = true }));
-        return result.IsValid ? 0 : 2;
+        return ValidationExit(result);
     }
 
     return Usage();
 }
 catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is CryptographicException || ex is JsonException || ex is System.Xml.XmlException || ex is System.Xml.Schema.XmlSchemaException)
 {
+    if (args.Length > 0 && (args[0] is "validate" or "validate-signed" or "compare-rules"))
+    {
+        Console.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = ex.GetType().Name }));
+        Console.Error.WriteLine(ex.Message);
+        return 3;
+    }
     Console.Error.WriteLine(ex.Message);
     return 2;
 }

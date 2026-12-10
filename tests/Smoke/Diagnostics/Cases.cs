@@ -64,12 +64,12 @@ internal static class Cases
             check(observed.Complete && telemetryOutcome == "valid" && measurements.Contains("einvoice.validation.results") && measurements.Contains("einvoice.validation.duration"), "Optional telemetry records bounded outcome and duration");
         }
         var bad = new Validator(new Stub(_ => throw new IOException("private path"))).Validate(xml, schemas, ["first"]);
-        check(!bad.IsValid && !bad.Complete, "Diagnostics failed execution incomplete");
+        check(!bad.IsValid && !bad.Complete && bad.Outcome == "incomplete", "Diagnostics failed execution incomplete");
         check(bad.Issues.Single().StylesheetIndex == 0 && !bad.Issues.Single().Message.Contains("private path"), "Diagnostics execution context without path");
         var malformed = new Validator(new Stub(_ => XDocument.Parse("<wrong/>"))).Validate(xml, schemas, ["first"]);
         check(!malformed.Complete && malformed.Issues.Single().StylesheetIndex == 0, "Diagnostics invalid SVRL");
         var invalid = validator.Validate(System.Text.Encoding.UTF8.GetBytes("<invoice>abc</invoice>"), schemas, ["first"]);
-        check(invalid.Issues.Any(i => i.Stage == "xsd" && i.Line > 0 && i.Column > 0), "Diagnostics schema coordinates");
+        check(invalid.Outcome == "rejected" && invalid.Issues.Any(i => i.Stage == "xsd" && i.Line > 0 && i.Column > 0), "Diagnostics schema coordinates and rejection outcome");
         var broken = validator.Validate(System.Text.Encoding.UTF8.GetBytes("<invoice>"), schemas, ["first"]);
         check(broken.Issues.Any(i => i.Stage == "xml" && i.Line > 0 && i.Column > 0), "Diagnostics XML coordinates");
         // Each parallel caller owns its schema set; the shared validator must not mix diagnostics.

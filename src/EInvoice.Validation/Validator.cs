@@ -31,6 +31,12 @@ public record Issue(string Stage, string Severity, string Message, string? Rule 
 public record Result(IReadOnlyList<Issue> Issues, bool Complete)
 {
     public bool IsValid => Complete && !Issues.Any(x => x.Severity is not ("warning" or "information"));
+    /// <summary>Set when XML or schema checks conclusively reject input before business rules run.</summary>
+    public bool RejectedDuringSchema { get; init; }
+    /// <summary>Declared profile selected by the registry, when profile detection succeeds.</summary>
+    public ProfileIdentity? Profile { get; init; }
+    /// <summary>Distinguishes a rejected document from an inconclusive technical failure.</summary>
+    public string Outcome => RejectedDuringSchema ? "rejected" : !Complete ? "incomplete" : IsValid ? "valid" : "rejected";
 }
 public interface ISchematron
 {
@@ -266,7 +272,7 @@ public sealed class Validator
         catch (XmlException e) { try { AddDiagnostic(new Issue("xml", "error", e.Message) { Line = e.LineNumber, Column = e.LinePosition }); } catch (DiagnosticLimitException) { return DiagnosticLimit(); } }
         catch (DiagnosticLimitException) { return DiagnosticLimit(); }
         if (issues.Any(x => x.Severity == "error"))
-            return new(issues, false);
+            return new Result(issues, false) { RejectedDuringSchema = true };
         XNamespace svrl = "http://purl.oclc.org/dsdl/svrl";
         for (int index = 0; index < stylesheets.Count; index++)
         {

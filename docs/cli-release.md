@@ -1,0 +1,28 @@
+# Command-line release
+
+Download `einvoice-cli.tar.gz` and `SHA256SUMS` from the same GitHub release. Check the release provenance or signature using the release notes, and verify the checksum before extracting. The archive is framework-dependent: install the .NET 10 runtime and Python 3.11 or newer. Rule assets are fetched separately from their upstream publishers; their applicable licenses and notices remain in the downloaded packages.
+
+From the extracted archive's directory:
+
+```bash
+python3 scripts/fetch-rule-packages.py
+python3 scripts/extract-rule-packages.py
+rules=var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31
+python3 scripts/prepare-xrechnung-package.py "$rules"
+dotnet app/EInvoice.Cli.dll validate "$rules" 2026-08-31 examples/valid-xrechnung.xml
+dotnet app/EInvoice.Cli.dll validate "$rules" 2026-08-31 examples/invalid-currency.xml
+```
+
+The second example contains an invalid currency code and should trigger `BR-CL-04`. Both examples derive from the CEN EN 16931 example identified in the project conformance manifest and are distributed under EUPL-1.2; its license is in `licenses/`. The package lock pins upstream archive URLs, sizes and SHA-256 digests; downloads and extraction reject mismatches. Hash verification establishes integrity against this release's lock file, not independent publisher authentication. Extraction requires a fresh destination under the archive's project-local `var/` directory.
+
+Validation produces JSON with `outcome`: `valid`, `rejected`, or `incomplete`. Exit codes are 0, 2, and 3 respectively; 64 indicates command-line usage. A schema rejection may have `Complete: false` because business rules were not run; `outcome` records that the document was nevertheless rejected. Operational errors also return `incomplete`. This distinguishes them from older CLI releases, where both rejection and technical failure returned 2.
+
+Compare explicitly selected package snapshots with:
+
+```bash
+dotnet app/EInvoice.Cli.dll compare-rules old-package new-package invoice-a.xml invoice-b.xml
+```
+
+The command writes one JSON record per invoice, up to 1000 per invocation. Pass `--human` before the invoice paths for a readable summary. Records contain each package's standard, version and exact manifest SHA-256, the input hash, detected profile, outcomes and finding differences. Finding deltas are omitted if either validation is incomplete. A hash identifies the captured manifest and its declared asset hashes; the caller must independently trust the package source. Comparison currently loads unsigned manifests and does not provide signature authentication.
+
+For date-based SDK selection, `RuleTimeline` accepts caller-provided publication, effective and retirement dates for exact profile identities. Effective dates are inclusive, retirement dates exclusive, and overlaps or uncovered dates fail. The selected package's captured manifest hash, version and exact registration are checked before returning it. Callers must supply authoritative dates and independently authenticate the packages; a manifest hash is not a signature.

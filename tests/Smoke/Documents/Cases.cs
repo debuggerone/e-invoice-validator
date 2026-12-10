@@ -327,6 +327,25 @@ internal static class Cases
             Lines = [pricedLine with { NetAmount = 19m }]
         }).Any(x => x.Rule == "INV-ARITH-009"),
             "Line arithmetic detects a wrong net amount");
+        var calculated = InvoiceCalculator.Calculate(document with
+        {
+            Lines =
+            [
+                new InvoiceLine("1", "Standard", 2m, "C62", 100m, null, "S", 19m),
+                new InvoiceLine("2", "Reduced", 1m, "C62", 50m, null, "S", 7m)
+            ],
+            Adjustments = [new InvoiceAdjustment(false, null, 200m, 5m, null, "Discount", "S", 19m, "VAT")],
+            TaxSubtotals = [],
+            Totals = null
+        });
+        check(calculated.Lines[0].NetAmount == 200m && calculated.Totals is
+            { LineExtensionAmount: 250m, TaxExclusiveAmount: 240m, TaxAmount: 39.60m,
+              TaxInclusiveAmount: 279.60m, PayableAmount: 279.60m } &&
+              calculated.TaxSubtotals.Count == 2 && calculated.Adjustments[0].Amount == 10m && InvoiceArithmetic.Check(calculated).Count == 0,
+            "Invoice calculator applies document discounts to the matching tax group");
+        var calculatedCredit = InvoiceCalculator.Calculate(calculated with { TypeCode = "381" });
+        check(calculatedCredit.Totals?.PayableAmount == 279.60m,
+            "Credit note calculation preserves the caller's amount sign convention");
         var changedTotal = document with
         {
             Totals = document.Totals! with
@@ -344,7 +363,7 @@ internal static class Cases
         var unsafeXml = "<!DOCTYPE Invoice [<!ENTITY x SYSTEM 'file:///etc/passwd'>]>" + UblInvoice;
         check(!InvoiceXml.Read(Bytes(unsafeXml)).Succeeded, "Invoice model rejects DTD and external entity input");
         check(!InvoiceXml.Read(Bytes(new string(' ', 40_000_001))).Succeeded, "Invoice model enforces byte limit");
-        return 55;
+        return 57;
     }
 
     private sealed class FakeBackend(HybridPdfContents contents) : IHybridPdfBackend

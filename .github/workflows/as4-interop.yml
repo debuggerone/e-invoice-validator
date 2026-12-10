@@ -1,0 +1,96 @@
+name: Independent AS4 interoperability
+on:
+  workflow_call:
+    secrets:
+      RULES_READ_TOKEN:
+        required: true
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  phase4:
+    environment:
+      name: test
+      deployment: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
+      DOTNET_CLI_HOME: ${{ github.workspace }}/var/ci/dotnet-home
+      TMPDIR: ${{ github.workspace }}/var/ci/tmp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          token: ${{ secrets.RULES_READ_TOKEN }}
+          persist-credentials: false
+      - run: mkdir -p var/ci/tmp var/ci/interop var/ci/dotnet-home
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Prepare verified Billing rules and identifier lists
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/fetch-rule-packages.py
+          python3 scripts/extract-rule-packages.py
+          python3 scripts/fetch-peppol-rules.py var/ci/interop/rules
+          python3 scripts/fetch-peppol-codelists.py var/ci/interop/codelists
+          python3 scripts/fetch-en16931-uncl4451-source.py var/ci/interop/cen
+          python3 scripts/fetch-peppol-identifiers.py
+          git init var/ci/interop/schematron
+          git -C var/ci/interop/schematron remote add origin https://github.com/Schematron/schematron.git
+          git -C var/ci/interop/schematron fetch --depth=1 origin 77dcd36c53d12ed786c144ece3b2af7694abdc56
+          git -C var/ci/interop/schematron checkout --detach FETCH_HEAD
+          python3 scripts/fetch-public-maven.py saxon var/ci/interop/Saxon-HE-10.9.jar
+          scripts/compile-peppol-rules.sh var/ci/interop/rules var/ci/interop/schematron var/ci/interop/Saxon-HE-10.9.jar
+          python3 scripts/prepare-peppol-package.py var/ci/extracted var/ci/interop/rules var/ci/interop/package --codelists var/ci/interop/codelists --cen-source var/ci/interop/cen
+      - name: Build both implementations
+        shell: bash
+        run: |
+          dotnet build tests/Smoke/Smoke.csproj
+          mvn -B -f tests/Interop/Phase4/pom.xml -Dmaven.repo.local="$GITHUB_WORKSPACE/var/ci/interop/maven" -DskipTests compile org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies -DincludeScope=runtime
+      - name: Exercise both message directions and authenticated receipts
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          work="$GITHUB_WORKSPACE/var/ci/interop"
+          for item in 'one:POP000001' 'two:POP000002'; do
+            name="${item%%:*}"; common_name="${item#*:}"
+            openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=$common_name" -keyout "$work/$name.key" -out "$work/$name.pem" >/dev/null 2>&1
+            openssl x509 -in "$work/$name.pem" -outform DER -out "$work/$name.cer"
+            openssl pkcs12 -export -name ap -inkey "$work/$name.key" -in "$work/$name.pem" -out "$work/$name.p12" -passout pass:interop-only
+          done
+          java_cp="$GITHUB_WORKSPACE/tests/Interop/Phase4/target/classes:$GITHUB_WORKSPACE/tests/Interop/Phase4/target/dependency/*"
+          java -cp "$java_cp" org.einvoice.interop.Peer receive "$work/two.p12" "$work/one.cer" 18761 > "$work/phase4-server.log" 2>&1 &
+          peer_pid=$!
+          trap 'kill "$peer_pid" "${dotnet_pid:-}" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do grep -q '^READY' "$work/phase4-server.log" && break; kill -0 "$peer_pid"; sleep 1; done
+          grep -q '^READY' "$work/phase4-server.log"
+          send_status=0
+          dotnet run --project tests/Smoke --no-build -- --interop-send "$work/one.p12" "$work/two.cer" http://127.0.0.1:18761/as4 resources/validation-rules/tests/conformance/peppol/3.0.22/invoice/invoice.xml "$work" || send_status=$?
+          dotnet run --project tests/Smoke --no-build -- --interop-receive "$work/two.p12" "$work/one.cer" http://127.0.0.1:18762/ "$work/package" "$GITHUB_WORKSPACE/var/peppol-codelists-9.8" "$work" > "$work/dotnet-server.log" 2>&1 &
+          dotnet_pid=$!
+          for i in $(seq 1 90); do grep -q '^READY' "$work/dotnet-server.log" && break; kill -0 "$dotnet_pid"; sleep 1; done
+          grep -q '^READY' "$work/dotnet-server.log"
+          receive_status=0
+          java -cp "$java_cp" org.einvoice.interop.Peer send "$work/one.p12" "$work/two.cer" http://127.0.0.1:18762/ resources/validation-rules/tests/conformance/peppol/3.0.22/invoice/invoice.xml || receive_status=$?
+          if [ "$receive_status" -ne 0 ]; then kill "$dotnet_pid" 2>/dev/null || true; fi
+          wait "$dotnet_pid" || receive_status=$?
+          if [ "$send_status" -ne 0 ] || [ "$receive_status" -ne 0 ]; then exit 1; fi
+          echo 'Both authenticated AS4 directions and signed receipts completed.'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: independent-as4-interop
+          path: |
+            var/ci/interop/phase4-server.log
+            var/ci/interop/dotnet-server.log
+          if-no-files-found: warn
+          retention-days: 14

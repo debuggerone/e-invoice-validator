@@ -114,12 +114,13 @@ if (args.Length >= 2 && args[0] == "--windows-worker-test")
         var allocations = new List<IntPtr>();
         try
         {
-            for (var i = 0; i < 64; i++)
+            // The Job Object limits committed memory, not resident pages. Avoid
+            // faulting every page in: the separate working-set monitor would race
+            // the commit-limit test and kill the worker before it can report OOM.
+            for (var i = 0; i < 256; i++)
             {
-                var allocation = System.Runtime.InteropServices.Marshal.AllocHGlobal(16 * 1024 * 1024);
+                var allocation = System.Runtime.InteropServices.Marshal.AllocHGlobal(4 * 1024 * 1024);
                 allocations.Add(allocation);
-                for (var offset = 0; offset < 16 * 1024 * 1024; offset += 4096)
-                    System.Runtime.InteropServices.Marshal.WriteByte(allocation, offset, 1);
             }
             throw new Exception("Job memory limit did not prevent allocation");
         }
@@ -275,6 +276,9 @@ if (args.Length == 1 && args[0] == "--appcontainer-only")
     finally { Environment.SetEnvironmentVariable("EINVOICE_APPCONTAINER_TEST_SECRET", null); }
     return;
 }
+if (args.Length == 6 && args[0] == "--interop-send") { await SmokeCases.Interop.As4Peer.SendAsync(args[1], args[2], args[3], args[4], args[5]); return; }
+if (args.Length == 7 && args[0] == "--interop-receive") { await SmokeCases.Interop.As4Peer.ReceiveAsync(args[1], args[2], args[3], args[4], args[5], args[6]); return; }
+if (args.Length == 8 && args[0] == "--issue-hybrid") { SmokeCases.Hybrid.Integration.IssueFromBusinessData(args[1], args[2], args[3], args[4], args[5], args[6], args[7]); return; }
 if (args.Length == 7 && args[0] == "--hybrid-integration-from-icc") { SmokeCases.Hybrid.Integration.Run(args[1], args[2], args[3], args[4], args[5], args[6], true); return; }
 if (args.Length == 1 && args[0] == "--adversarial") { SmokeCases.Adversarial.Cases.Run(); return; }
 if (args.Length == 2 && args[0] == "--webhook-crash-child") { await WebhookCases.CrashChildAsync(args[1]); return; }

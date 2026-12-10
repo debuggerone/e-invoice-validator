@@ -29,7 +29,11 @@ dotnet run --project src/EInvoice.Cli -- validate "$rules" 2026-08-31 "$samples/
 dotnet run --project src/EInvoice.Cli -- validate "$rules" 2026-08-31 "$samples/invalid-currency-with-contact.xml"
 ```
 
-The second command is an intentional failure. Look for `BR-CL-04` in the JSON `Issues` array. The CLI exits with `0` for a valid invoice and `2` for a rejected invoice or an execution error. Use `Complete` to distinguish a completed business-rule evaluation from an early stop, such as a schema error. [Example invoice](tests/Conformance/generated/xrechnung-ubl-invoice/invalid-currency-with-contact.xml) · [Rule package setup](docs/rule-package-updates.md)
+The second command is an intentional failure. Look for `BR-CL-04` in the JSON `Issues` array. The CLI exits with `0` for a valid invoice, `2` for a rejected invoice and `3` for an incomplete or operational failure. The JSON `outcome` reports the same distinction; `Complete` remains false when schema rejection stops later business rules. [Example invoice](tests/Conformance/generated/xrechnung-ubl-invoice/invalid-currency-with-contact.xml) · [Rule package setup](docs/rule-package-updates.md)
+
+## CLI from a release
+
+Download `einvoice-cli.tar.gz` and `SHA256SUMS` from a release that includes the CLI archive, verify the release provenance and the archive checksum, and extract it into a writable directory. The archive includes the CLI, rule setup scripts and two examples; it requires the .NET 10 runtime and Python 3.11 or newer. Follow the [release CLI guide](docs/cli-release.md) for rule setup, example commands and rule-update comparisons.
 
 ## Install packages
 
@@ -91,7 +95,7 @@ foreach (var issue in result.Issues)
 | Extract or embed invoice XML in a hybrid PDF and check PDF/A | [Hybrid PDF integration](docs/hybrid-pdf-integration.md) |
 | Integrate validation into a service or subscribe to events | [HTTP API](docs/api.md) · [Webhooks](docs/webhooks.md) |
 | Run longer stability and recovery workloads | [Soak testing](docs/stability-soak.md) |
-| Send or receive over Peppol, configure discovery, and prepare certificates | [Peppol client](docs/peppol/client.md) · [Access Point onboarding](docs/peppol/access-point-onboarding.md) |
+| Send or receive over Peppol, configure discovery, and prepare certificates | [Peppol client](docs/peppol/client.md) · [Access Point onboarding](docs/peppol/access-point-onboarding.md) · [Independent AS4 interoperability](docs/peppol/independent-as4-interop.md) |
 
 ## C# formatting
 

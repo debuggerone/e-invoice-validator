@@ -20,7 +20,10 @@ public static class PortableRulePackage
     private sealed record Step(string Id, string Type, string Artifact, string[]? Dependencies, string? ResultFormat, string? OnFailure, string? XsltVersion, string[]? PreloadedSchemas, string[]? TrustedInternalDtdSchemas);
     private sealed record Profile(string Syntax, string[] DocumentIdentifiers, Step[] Steps, string[]? ProcessIdentifiers, Dictionary<string, string>? SeverityOverrides);
     private sealed record Manifest(int SchemaVersion, string Standard, string Version, Dictionary<string, Asset> Artifacts, Dictionary<string, Profile> Profiles);
-    public static ProfileRuleRegistry Load(string packageRoot) => LoadCore(packageRoot, null, null);
+    public static ProfileRuleRegistry Load(string packageRoot) => LoadCore(packageRoot, null, null).Registry;
+
+    /// <summary>Loads verified assets and identifies the exact manifest used to create the registry.</summary>
+    public static LoadedRulePackage LoadWithIdentity(string packageRoot) => LoadCore(packageRoot, null, null);
 
     /// <summary>Authenticate the exact manifest bytes using an externally trusted RSA public key and detached RSA-PSS/SHA-256 signature.</summary>
     public static ProfileRuleRegistry LoadSigned(string packageRoot, RSA trustedPublicKey, byte[] signature)
@@ -29,9 +32,9 @@ public static class PortableRulePackage
         ArgumentNullException.ThrowIfNull(signature);
         if (trustedPublicKey.KeySize < 2048)
             throw new ArgumentException("RSA trust key must be at least 2048 bits", nameof(trustedPublicKey));
-        return LoadCore(packageRoot, trustedPublicKey, signature);
+        return LoadCore(packageRoot, trustedPublicKey, signature).Registry;
     }
-    private static ProfileRuleRegistry LoadCore(string packageRoot, RSA? trustedPublicKey, byte[]? signature)
+    private static LoadedRulePackage LoadCore(string packageRoot, RSA? trustedPublicKey, byte[]? signature)
     {
         var root = Path.GetFullPath(packageRoot);
         var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
@@ -129,6 +132,10 @@ public static class PortableRulePackage
                     });
             }
         }
-        return new ProfileRuleRegistry(bundles);
+        return new LoadedRulePackage(new ProfileRuleRegistry(bundles), manifest.Standard, manifest.Version,
+            Convert.ToHexString(SHA256.HashData(manifestBytes)).ToLowerInvariant());
     }
 }
+
+/// <summary>Identity of a registry and the exact verified manifest from which it was loaded.</summary>
+public sealed record LoadedRulePackage(ProfileRuleRegistry Registry, string Standard, string Version, string ManifestSha256);

@@ -86,6 +86,42 @@ jobs:
         with:
           global-json-file: global.json
           dotnet-version: 10.0.405
+      - name: Verify release CLI examples
+        shell: bash
+        run: |
+          set -euo pipefail
+          rules=var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31
+          samples=tests/Conformance/generated/xrechnung-ubl-invoice
+          dotnet build src/EInvoice.Cli/EInvoice.Cli.csproj
+          dotnet run --project src/EInvoice.Cli --no-build -- validate "$rules" 2026-08-31 "$samples/positive-complete.xml" > var/ci/cli-valid.json
+          jq -e '.outcome == "valid"' var/ci/cli-valid.json
+          set +e
+          dotnet run --project src/EInvoice.Cli --no-build -- validate "$rules" 2026-08-31 "$samples/invalid-currency-with-contact.xml" > var/ci/cli-invalid.json
+          status=$?
+          set -e
+          test "$status" -eq 2
+          jq -e '.outcome == "rejected" and ([.Issues[] | select(.Severity == "error" or .Severity == "fatal")] | length == 1) and any(.Issues[]; .Rule == "BR-CL-04")' var/ci/cli-invalid.json
+      - name: Compare Peppol rule releases using a pinned acceptance document
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PEPPOL_RULE_VERSION=3.1.0
+          python3 scripts/fetch-peppol-rules.py var/ci/peppol-310-rules
+          python3 scripts/fetch-peppol-codelists.py var/ci/peppol-310-codelists
+          scripts/compile-peppol-rules.sh var/ci/peppol-310-rules var/ci/schematron var/ci/Saxon-HE-10.9.jar
+          python3 scripts/prepare-peppol-package.py var/ci/extracted var/ci/peppol-310-rules var/ci/peppol-310-portable --codelists var/ci/peppol-310-codelists --cen-source var/ci/en16931-uncl4451-source
+          set +e
+          dotnet run --project src/EInvoice.Cli --no-build -- compare-rules var/ci/peppol-portable var/ci/peppol-310-portable tests/Conformance/rule-updates/de-r-t02.xml > var/ci/rule-update-comparison.json
+          status=$?
+          set -e
+          test "$status" -eq 2
+          jq -e '.oldOutcome == "valid" and .newOutcome == "rejected" and any(.comparison.Findings.SeverityChanged[]; .Before.Rule == "DE-R-T02" and .Before.Severity == "warning" and .After.Severity == "error")' var/ci/rule-update-comparison.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: rule-update-comparison
+          path: var/ci/rule-update-comparison.json
+          if-no-files-found: warn
       - run: python3 scripts/fetch-cen-fixtures.py
       - name: Replay official CEN rule-scoped positive and negative cases
         if: always()

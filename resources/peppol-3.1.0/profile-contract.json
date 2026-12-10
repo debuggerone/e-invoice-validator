@@ -1,0 +1,51 @@
+{
+  "contractVersion": 1,
+  "standard": "peppol",
+  "version": "3.1.0",
+  "provenance": {
+    "peppolRepository": "https://github.com/OpenPEPPOL/peppol-bis-invoice-3",
+    "peppolCommit": "35f81dfd97a01043af84e4c546686fd6ff824877",
+    "kositRelease": "https://github.com/itplr-kosit/validator-configuration-xrechnung/releases/tag/v2026-08-31",
+    "kositArchiveSha256": "2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf01221a8",
+    "distribution": "Generate a local package from pinned downloads; do not redistribute upstream artifacts without confirmed rights."
+  },
+  "profiles": {
+    "invoice": {
+      "syntax": "UblInvoice",
+      "documentIdentifiers": [
+        "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0"
+      ],
+      "processIdentifiers": [
+        "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0"
+      ],
+      "schema": "syntax/ubl/maindoc/UBL-Invoice-2.1.xsd"
+    },
+    "creditnote": {
+      "syntax": "UblCreditNote",
+      "documentIdentifiers": [
+        "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0"
+      ],
+      "processIdentifiers": [
+        "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0"
+      ],
+      "schema": "syntax/ubl/maindoc/UBL-CreditNote-2.1.xsd"
+    }
+  },
+  "schemaDependencyPrefix": "syntax/ubl/",
+  "preloadedSchemas": [
+    "syntax/ubl/common/UBL-xmldsig-core-schema-2.1.xsd"
+  ],
+  "trustedInternalDtdSchemas": [
+    "syntax/ubl/common/UBL-xmldsig-core-schema-2.1.xsd"
+  ],
+  "ruleSteps": [
+    {
+      "id": "cen",
+      "artifact": "rules/CEN-EN16931-UBL.xslt"
+    },
+    {
+      "id": "peppol",
+      "artifact": "rules/PEPPOL-EN16931-UBL.xslt"
+    }
+  ]
+}

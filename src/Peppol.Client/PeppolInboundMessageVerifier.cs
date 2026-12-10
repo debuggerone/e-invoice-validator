@@ -101,7 +101,7 @@ public sealed class PeppolInboundMessageVerifier : IInboundMessageVerifierWithDi
                 _codeLists.Capabilities.Validate(message.Capability);
                 result = _billing.Validate(message);
                 if (!result.IsValid)
-                    throw new InvalidDataException("Billing document failed the configured 3.0.22 validation rules.");
+                    throw new InvalidDataException("Billing document failed the configured validation rules.");
             }
             EInvoice.Validation.Result? responseResult = null;
             var responseKind = PeppolResponseRulesProfile.Kind(message.Capability);

@@ -130,6 +130,26 @@ jobs:
             "$template_path" \
             "$GITHUB_WORKSPACE/tests/Conformance/generated/zugferd-minimum/positive.xml" \
             "$GITHUB_WORKSPACE/var/runtime/hybrid" MINIMUM
+      - name: Calculate, validate and issue synthetic invoices and credit notes
+        if: ${{ !inputs.bundle_url }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/fetch-rule-packages.py
+          python3 scripts/extract-rule-packages.py
+          rules="$GITHUB_WORKSPACE/var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31"
+          python3 scripts/prepare-xrechnung-package.py "$rules"
+          font=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+          test -r "$font"
+          export JAVA_HOME="$GITHUB_WORKSPACE/var/dependencies/hybrid/jre"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          export _JAVA_OPTIONS='-Xmx512m'
+          dotnet run --project tests/Smoke --no-build -- --issue-hybrid \
+            "$GITHUB_WORKSPACE/var/dependencies/hybrid/qpdf/bin/qpdf" \
+            "$GITHUB_WORKSPACE/var/dependencies/hybrid/verapdf/verapdf" \
+            "$GITHUB_WORKSPACE/var/dependencies/hybrid/downloads/srgb.icc" "$font" "$rules" \
+            "$GITHUB_WORKSPACE/tests/Conformance/generated/xrechnung-cii/positive-complete.xml" \
+            "$GITHUB_WORKSPACE/var/runtime/hybrid"
       - name: Save reviewed public dependencies
         if: ${{ always() && steps.public_dependencies.outcome == 'success' }}
         uses: ./.github/actions/save-public-dependencies

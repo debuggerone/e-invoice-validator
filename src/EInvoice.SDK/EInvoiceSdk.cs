@@ -43,6 +43,9 @@ public sealed class EInvoiceSdk
     public InvoiceConversionResult Convert(byte[] xml, InvoiceSyntax targetSyntax, bool allowLossy = false) =>
         InvoiceConverter.Convert(xml, targetSyntax, allowLossy);
 
+    /// <summary>Calculate amounts from quantities, prices and explicit adjustments before profile validation.</summary>
+    public InvoiceDocument Calculate(InvoiceDocument document) => InvoiceCalculator.Calculate(document);
+
     public IReadOnlyList<Issue> CheckArithmetic(InvoiceDocument document, int currencyScale = 2) =>
         InvoiceArithmetic.Check(document, currencyScale);
 
