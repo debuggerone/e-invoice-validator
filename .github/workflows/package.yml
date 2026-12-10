@@ -45,6 +45,7 @@ jobs:
           dotnet restore tests/Peppol.Client.Tests/Peppol.Client.Tests.csproj --locked-mode /p:Version="$PACKAGE_VERSION"
           dotnet build EInvoice.slnx -c Release --no-restore /p:Version="$PACKAGE_VERSION"
           DOTNET_EXECUTABLE="$(command -v dotnet)" EINVOICE_API_BINARY="$GITHUB_WORKSPACE/src/EInvoice.Api/bin/Release/net10.0/EInvoice.Api.dll" python3 -m unittest discover -s tests/security -p 'test_readiness.py' -v
+          DOTNET_EXECUTABLE="$(command -v dotnet)" EINVOICE_TEST_CONFIGURATION=Release EINVOICE_API_BINARY="$GITHUB_WORKSPACE/src/EInvoice.Api/bin/Release/net10.0/EInvoice.Api.dll" python3 -m unittest discover -s tests/security -p 'test_api_trust.py' -v
           dotnet run --project tests/Smoke -c Release --no-build
           dotnet test tests/Peppol.Client.Tests/Peppol.Client.Tests.csproj -c Release --no-restore /p:Version="$PACKAGE_VERSION"
           dotnet build examples/ValidateInvoice/ValidateInvoice.csproj -c Release /p:Version="$PACKAGE_VERSION"

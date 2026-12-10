@@ -16,7 +16,7 @@ class Readiness(unittest.TestCase):
    with socket.socket() as sock:
     sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
    queue=root/'queue';queue.mkdir()
-   env=os.environ.copy();env.update(ASPNETCORE_URLS=f'http://127.0.0.1:{port}',EINVOICE_API_KEY='synthetic-key',EINVOICE_RULE_PACKAGE_PATH=str(root),EINVOICE_RULE_VERSION='test-version',EINVOICE_WEBHOOK_URL='https://example.invalid/webhook',EINVOICE_WEBHOOK_KEY_BASE64=base64.b64encode(b'a'*32).decode(),EINVOICE_WEBHOOK_OUTBOX_PATH=str(queue),EINVOICE_WEBHOOK_MAX_PENDING='1')
+   env=os.environ.copy();env.update(ASPNETCORE_URLS=f'http://127.0.0.1:{port}',EINVOICE_API_KEY='synthetic-key',EINVOICE_RULE_PACKAGE_PATH=str(root),EINVOICE_RULE_VERSION='test-version',EINVOICE_WEBHOOK_URL='https://example.invalid/webhook',EINVOICE_WEBHOOK_KEY_BASE64=base64.b64encode(b'a'*32).decode(),EINVOICE_WEBHOOK_OUTBOX_PATH=str(queue),EINVOICE_WEBHOOK_MAX_PENDING='1',EINVOICE_API_MAX_CONCURRENT_REQUESTS='1')
    framework=os.environ.get('EINVOICE_TEST_FRAMEWORK','net10.0')
    if framework not in ('net10.0','net11.0'): self.fail('Unsupported test target framework')
    proc=subprocess.Popen([dotnet,os.environ.get('EINVOICE_API_BINARY',str(ROOT/'src/EInvoice.Api/bin/Debug'/framework/'EInvoice.Api.dll'))],cwd=ROOT,env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
@@ -57,6 +57,12 @@ class Readiness(unittest.TestCase):
       client.settimeout(10)
       client.sendall((f'POST /v1/invoices/inspect HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer synthetic-key\r\nContent-Type: application/xml\r\nContent-Length: {len(body)}\r\nConnection: close\r\n\r\n').encode()+body[:1])
       time.sleep(.5)
+      overloaded=urllib.request.Request(f'http://127.0.0.1:{port}/v1/invoices/inspect',data=body,headers={'Authorization':'Bearer synthetic-key','Content-Type':'application/xml'},method='POST')
+      with self.assertRaises(urllib.error.HTTPError) as busy: urllib.request.urlopen(overloaded,timeout=5)
+      self.assertEqual(busy.exception.code,503)
+      self.assertEqual(busy.exception.headers.get('Retry-After'),'1')
+      busy.exception.close()
+      self.assertEqual(request()[0],200)
       proc.terminate()
       time.sleep(.3)
       self.assertIsNone(proc.poll(),'API exited before the admitted request drained')

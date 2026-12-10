@@ -25,6 +25,12 @@ AppDomain.CurrentDomain.UnhandledException += (_, e) => {
 };
 if(args.Length>=2 && args[0]=="--windows-worker-test") {
  if(args[1]=="sleep") { await Task.Delay(TimeSpan.FromSeconds(30)); return; }
+ var configuredScratch=Environment.GetEnvironmentVariable("EINVOICE_WORKER_SCRATCH");
+ if(configuredScratch is not null) {
+  if(!Path.IsPathFullyQualified(configuredScratch) || !Directory.Exists(configuredScratch)) throw new Exception("APPCONTAINER_TEST_SCRATCH_INVALID");
+  Environment.SetEnvironmentVariable("TMP",configuredScratch);
+  Environment.SetEnvironmentVariable("TEMP",configuredScratch);
+ }
  Console.OpenStandardInput().CopyTo(Stream.Null);
  if(args[1]=="cpu") {
   File.WriteAllText(args[2],"started");
@@ -60,6 +66,7 @@ if(args.Length>=2 && args[0]=="--windows-worker-test") {
   await Task.Delay(1000);
  }
  if(args[1]=="memory") {
+  File.WriteAllText(args[2],"started");
   var allocations=new List<IntPtr>();
   try {
    for(var i=0;i<64;i++) {
@@ -156,7 +163,7 @@ if(args.Length==1 && args[0]=="--appcontainer-only") {
    var operation=System.Text.RegularExpressions.Regex.Match(errors,@"Native operation: [A-Za-z0-9_]+").Value;
    Console.Error.WriteLine($"AppContainer temporary synthetic diagnostic exit={probe.ExitCode}; exception={errorType}; marker={marker}; {operation}");
   }
-  Check(firstTemp.Complete && secondTemp.Complete,"Consecutive AppContainer jobs use separate temporary directories");
+  Check(firstTemp.Complete && secondTemp.Complete,"Consecutive AppContainer workers reset temp to per-request scratch");
   Check(!Directory.EnumerateDirectories(scratch,"einvoice-*").Any(),"Completed AppContainer job temporary directories are removed");
   var job1=new WindowsAppContainerJob(sid,scratch);
   var job2=new WindowsAppContainerJob(sid2,scratch2);
@@ -323,8 +330,29 @@ if(OperatingSystem.IsWindows()) {
  IsolatedValidator WindowsWorker(string mode, int cpuSeconds=20, int processes=8, params string[] extra) =>
   new(new ValidationWorkerOptions(dotnet, [assembly,"--windows-worker-test",mode,..extra],
    TimeSpan.FromSeconds(30),512_000_000,128_000_000,WindowsJobLimits:true,WindowsCpuSeconds:cpuSeconds,WindowsMaxProcesses:processes));
- var memoryResult=await WindowsWorker("memory").ValidateAsync([], ".", "v1");
- Check(memoryResult.Complete && memoryResult.IsValid,"Windows job enforces commit memory limit");
+ var readyResult=await WindowsWorker("ready").ValidateAsync([], ".", "v1");
+ if(!readyResult.Complete) {
+  var start=new System.Diagnostics.ProcessStartInfo(dotnet) { UseShellExecute=false,RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true,CreateNoWindow=true };
+  foreach(var argument in new[]{assembly,"--windows-worker-test","ready"}) start.ArgumentList.Add(argument);
+  start.Environment.Clear(); start.Environment["DOTNET_GCHeapHardLimit"]="7A12000";
+  using var probe=System.Diagnostics.Process.Start(start) ?? throw new Exception("Windows worker diagnostic did not start");
+  var stderr=probe.StandardError.ReadToEndAsync(); var stdout=probe.StandardOutput.ReadToEndAsync();
+  probe.StandardInput.Close();
+  try { await probe.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(15)); }
+  catch(TimeoutException) { probe.Kill(entireProcessTree:true); await probe.WaitForExitAsync(); }
+  var error=await stderr; _=await stdout;
+  var missingRuntime=error.Contains("install or update .NET",StringComparison.OrdinalIgnoreCase) || error.Contains("No frameworks were found",StringComparison.OrdinalIgnoreCase);
+  Console.Error.WriteLine($"Windows synthetic worker diagnostic exit={probe.ExitCode}; missingRuntime={missingRuntime}");
+ }
+ Check(readyResult.Complete && readyResult.IsValid,"Windows job worker starts before testing limits");
+ var memoryMarker=Path.GetFullPath(Path.Combine("var","windows-memory-"+Guid.NewGuid().ToString("N")));
+ try {
+  Directory.CreateDirectory(Path.GetDirectoryName(memoryMarker)!);
+  var memoryResult=await WindowsWorker("memory",20,8,memoryMarker).ValidateAsync([], ".", "v1");
+  if(!memoryResult.Complete || !memoryResult.IsValid)
+   Console.Error.WriteLine($"Windows memory synthetic diagnostic started={File.Exists(memoryMarker)}; complete={memoryResult.Complete}; issues={string.Join(',',memoryResult.Issues.Select(i=>i.Stage))}");
+  Check(File.Exists(memoryMarker) && memoryResult.Complete && memoryResult.IsValid,"Windows job enforces commit memory limit");
+ } finally { File.Delete(memoryMarker); }
  var processResult=await WindowsWorker("processes",processes:2).ValidateAsync([], ".", "v1");
  Check(processResult.Complete && processResult.IsValid,"Windows job enforces active process limit");
  var marker=Path.GetFullPath(Path.Combine("var","windows-cpu-"+Guid.NewGuid().ToString("N")));

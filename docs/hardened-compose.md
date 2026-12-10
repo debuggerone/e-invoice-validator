@@ -1,0 +1,25 @@
+# Hardened Compose deployment
+
+`compose.hardened.yaml` is an explicit Linux deployment profile. It runs the API as the image's non-root user with a read-only root filesystem, a 64 MiB no-exec temporary filesystem, no Linux capabilities and no-new-privileges. Docker is asked to enforce a 3 GiB total memory and swap limit, two CPUs and 256 PIDs for the entire container, including the API and its workers. Admission is limited to two concurrent invoice requests per process. These are aggregate container limits, not per-request reservations: a worker or native allocation can still cause the container to hit its memory limit and be killed. The defaults are starting values; size them against measured peak load and host capacity.
+
+The API listens only on `127.0.0.1:8080` on the Docker host. Its sole Compose network is marked `internal`; no external gateway is configured. This is not a host firewall or tenant isolation boundary: published ports, the Docker host, attached services and the daemon's network implementation still need explicit access controls. The profile does not configure webhooks or external egress. Protect the host, API key and rule bundle independently. The bundled namespace worker clears the child environment and mounts `/usr`, system libraries, `/worker` and `/rules` read-only with private `/tmp`; it does not expose the API's environment to the worker. The worker receives only explicit resource settings and the public rule-verification key and signature; it does not receive API credentials. Those mounted trees and the trusted stylesheet package must themselves contain no secrets.
+
+Build the hardened image from the exact reviewed API image digest, retain its build logs and inventory the resulting added bubblewrap package and its transitive OS dependencies:
+
+```sh
+docker build -f Dockerfile.hardened \
+  --build-arg EINVOICE_BASE_IMAGE='registry.example/einvoice-api@sha256:REPLACE_WITH_VERIFIED_DIGEST' \
+  -t einvoice-api-hardened:review .
+docker image inspect einvoice-api-hardened:review
+```
+
+This Dockerfile installs bubblewrap from the base image's configured apt repositories, so the resulting image must be scanned, its dependencies and source reviewed, and the exact resulting digest retained before deployment. It is not the unchanged, checksum-verified image emitted by the existing release workflow; the existing `scripts/deploy-api.sh` uses `compose.yaml` and does not deploy this profile. Publish and deploy the reviewed hardened image through an approved image workflow. Set `EINVOICE_HARDENED_IMAGE` to its immutable digest, `EINVOICE_RULE_PACKAGE_PATH` to an absolute, private, verified rule directory, and `EINVOICE_RULE_VERSION` and `EINVOICE_API_KEY` from the deployment's protected configuration. Set `EINVOICE_RULE_PUBLIC_KEY_PATH` and `EINVOICE_RULE_SIGNATURE_PATH` to separately provisioned absolute host files containing the trusted RSA public key and detached signature; Compose mounts them read-only outside `/rules`; ensure the host key source is independently controlled and is not a hard link, bind-mount alias, or other writable alias of the rule package. The profile forces production trust mode and refuses startup without the worker and both trust files. Then run:
+
+```sh
+docker compose -f compose.hardened.yaml config
+docker compose -f compose.hardened.yaml up -d --no-build
+```
+
+The entrypoint runs the same bubblewrap namespace and mount setup before starting the API and verifies the worker and rule manifest are readable. The API also configures bubblewrap for every validation. Missing bubblewrap, a failed preflight, or a failed worker namespace does not cause an unsandboxed fallback. The host kernel, Docker daemon, seccomp policy and unprivileged user namespaces must permit bubblewrap's user, PID and network namespaces for the non-root container user. Many default Docker/seccomp or distribution policies deny these operations; on those hosts the profile intentionally fails to start. Provision and review a host-specific policy that permits the required operations without disabling seccomp, or choose another isolation architecture. Do not work around the preflight with privileged mode, added capabilities or unconfined seccomp.
+
+Before routing production traffic, verify the container remains running, `/readyz` is ready, and an authenticated validation using a known fixture completes in the worker. Test a deliberately unavailable namespace policy and confirm startup fails, then inspect the effective Docker cgroup CPU, memory, swap and PID settings on the actual host, exercise resource exhaustion and confirm the proxy cannot reach unintended destinations. `/readyz` checks package and worker presence; it does not itself execute a validation. Set an ingress rate limit and request-size limits, configure monitoring and alerting for OOM, restarts and incomplete results, and rehearse shutdown and recovery. The supplied profile and configuration smoke are not evidence of kernel isolation, per-worker cgroup limits, production throughput, egress denial on every Docker installation, or recovery after a host failure.

@@ -8,12 +8,13 @@ internal sealed class RuleReadiness
 {
  private readonly string root, version;
  private readonly FileWebhookOutbox? outbox;
+ private readonly SignedRuleTrust? trust;
  private readonly byte[] initialManifestHash;
  private readonly object gate=new();
  private Task<bool>? inFlight;
  private long completedAt;
- public RuleReadiness(string root,string version,FileWebhookOutbox? outbox=null) {
-  this.root=Path.GetFullPath(root);this.version=version;this.outbox=outbox;
+ public RuleReadiness(string root,string version,FileWebhookOutbox? outbox=null,SignedRuleTrust? trust=null) {
+  this.root=Path.GetFullPath(root);this.version=version;this.outbox=outbox;this.trust=trust;
   initialManifestHash=ManifestHash();
  }
  private byte[] ManifestBytes() {
@@ -30,7 +31,7 @@ internal sealed class RuleReadiness
    if(!CryptographicOperations.FixedTimeEquals(initialManifestHash,SHA256.HashData(bytes))) return false;
    using var json=JsonDocument.Parse(bytes);
    if(!json.RootElement.TryGetProperty("version",out var v) || v.GetString()!=version) return false;
-   _=PortableRulePackage.Load(root);
+   _=trust is null ? PortableRulePackage.Load(root) : trust.Load(root);
    if(outbox is not null) {
     var capacity=outbox.GetCapacityAsync().GetAwaiter().GetResult();
     if(capacity.Pending>=capacity.Limit) return false;

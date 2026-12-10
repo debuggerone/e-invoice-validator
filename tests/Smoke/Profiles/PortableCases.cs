@@ -30,6 +30,11 @@ internal static class PortableCases
   byte[] Sign()=>signingKey.SignData(File.ReadAllBytes(Path.Combine(root,"manifest.json")),HashAlgorithmName.SHA256,RSASignaturePadding.Pss);
   var signature=Sign();
   var signedRegistry=PortableRulePackage.LoadSigned(root,trustedKey,signature);
+  var keyBytes=trustedKey.ExportSubjectPublicKeyInfo();
+  var proofBytes=(byte[])signature.Clone();
+  var trustSnapshot=new SignedRuleTrust(keyBytes,proofBytes);
+  keyBytes[0]^=1; proofBytes[0]^=1;
+  _=trustSnapshot.Load(root);
   bool SignatureRejected(byte[] proof) { try { PortableRulePackage.LoadSigned(root,trustedKey,proof); return false; } catch(Exception e) when(e is InvalidDataException or CryptographicException) { return true; } }
   using var wrongKey=RSA.Create(2048);
   bool wrongKeyRejected=false;

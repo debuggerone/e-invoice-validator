@@ -72,6 +72,7 @@ public sealed class Validator {
   ArgumentNullException.ThrowIfNull(xml);
   var issues = new List<Issue>();
   int diagnosticCharacters=0;
+  static long DiagnosticSize(Issue issue) => new[]{issue.Stage,issue.Severity,issue.Message,issue.Rule,issue.Location,issue.Test}.Sum(field=>(long)(field?.Length ?? 0));
   void AddDiagnostic(Issue issue) {
    if(issues.Count >= diagnosticLimits.MaxCount) throw new DiagnosticLimitException();
    long size=0;
@@ -83,13 +84,27 @@ public sealed class Validator {
    if(size > diagnosticLimits.MaxTotalCharacters-diagnosticCharacters) throw new DiagnosticLimitException();
    diagnosticCharacters+=(int)size; issues.Add(issue);
   }
-  Result DiagnosticLimit() { issues.Add(new("validation","error","Diagnostic limit exceeded")); return new(issues,false); }
-  if (xml.Length > 40_000_000) return new([new("xml","error","XML input exceeds byte limit")],false);
-  if (schemas.Count == 0 || stylesheets.Count == 0) return new([new("configuration","error","Missing rule bundle")],false);
-  if(stylesheetAssets is not null && stylesheetAssets.Count!=stylesheets.Count) return new([new("configuration","error","Stylesheet asset registration mismatch")],false);
+  Result DiagnosticLimit() {
+   var marker=new Issue("validation","error","Diagnostic limit exceeded");
+   long size=DiagnosticSize(marker);
+   if(new[]{marker.Stage,marker.Severity,marker.Message}.Any(field=>field.Length>diagnosticLimits.MaxFieldCharacters) || size>diagnosticLimits.MaxTotalCharacters)
+    return new(issues,false);
+   if(issues.Count<diagnosticLimits.MaxCount && diagnosticCharacters+size<=diagnosticLimits.MaxTotalCharacters)
+    AddDiagnostic(marker);
+   else if(issues.Count>0 && diagnosticCharacters-DiagnosticSize(issues[^1])+size<=diagnosticLimits.MaxTotalCharacters) {
+    diagnosticCharacters-=(int)DiagnosticSize(issues[^1]);
+    issues.RemoveAt(issues.Count-1);
+    AddDiagnostic(marker);
+   }
+   return new(issues,false);
+  }
+  Result StopWith(Issue issue) { try { AddDiagnostic(issue); } catch(DiagnosticLimitException) { return DiagnosticLimit(); } return new(issues,false); }
+  if (xml.Length > 40_000_000) return StopWith(new("xml","error","XML input exceeds byte limit"));
+  if (schemas.Count == 0 || stylesheets.Count == 0) return StopWith(new("configuration","error","Missing rule bundle"));
+  if(stylesheetAssets is not null && stylesheetAssets.Count!=stylesheets.Count) return StopWith(new("configuration","error","Stylesheet asset registration mismatch"));
   // XmlSchemaSet.Compile mutates the set. Registries reuse a set across requests.
   try { lock (schemas) { if (!schemas.IsCompiled) schemas.Compile(); } }
-  catch(XmlSchemaException e) { return new([new Issue("configuration","error","Schema compilation failed") { Line=e.LineNumber, Column=e.LinePosition }],false); }
+  catch(XmlSchemaException e) { return StopWith(new Issue("configuration","error","Schema compilation failed") { Line=e.LineNumber, Column=e.LinePosition }); }
   var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 20_000_000, ValidationType = ValidationType.Schema, Schemas = schemas };
   settings.ValidationFlags |= XmlSchemaValidationFlags.ReportValidationWarnings;
   settings.ValidationEventHandler += (_, e) => {
@@ -106,11 +121,11 @@ public sealed class Validator {
    }
   }
   try { using var stream = new MemoryStream(xml); using var reader = XmlReader.Create(stream,settings); int nodes=0; while(reader.Read()) {
-   if (reader.Depth > 128) { issues.Add(new("xml","error","XML nesting exceeds depth limit")); return new(issues,false); }
+   if (reader.Depth > 128) { AddDiagnostic(new("xml","error","XML nesting exceeds depth limit")); return new(issues,false); }
    nodes+=1+reader.AttributeCount;
-   if (nodes > 500_000) { issues.Add(new("xml","error","XML node count exceeds limit")); return new(issues,false); }
+   if (nodes > 500_000) { AddDiagnostic(new("xml","error","XML node count exceeds limit")); return new(issues,false); }
    if (reader.NodeType == XmlNodeType.Element && reader.Depth == 0 && !schemas.GlobalElements.Contains(new XmlQualifiedName(reader.LocalName, reader.NamespaceURI))) {
-    issues.Add(new("xsd","error","Root element is not declared in the selected schema bundle"));
+    AddDiagnostic(new("xsd","error","Root element is not declared in the selected schema bundle"));
    }
    if (reader.NodeType == XmlNodeType.Element) {
     bool empty = reader.IsEmptyElement;
@@ -147,10 +162,9 @@ public sealed class Validator {
     } else report = schematron.Evaluate(xml,stylesheets[index]);
    }
    catch(Exception e) when (e is not (OutOfMemoryException or OperationCanceledException or StackOverflowException)) {
-    issues.Add(new Issue("schematron","error","Rule execution failed (" + e.GetType().Name + ")") { StylesheetIndex=index });
-    return new(issues,false);
+    return StopWith(new Issue("schematron","error","Rule execution failed (" + e.GetType().Name + ")") { StylesheetIndex=index });
    }
-   if(report.Root?.Name != svrl+"schematron-output") { issues.Add(new Issue("schematron","error","Invalid SVRL output") { StylesheetIndex=index }); return new(issues,false); }
+   if(report.Root?.Name != svrl+"schematron-output") return StopWith(new Issue("schematron","error","Invalid SVRL output") { StylesheetIndex=index });
    foreach(var item in report.Descendants().Where(x=>x.Name==svrl+"failed-assert" || x.Name==svrl+"successful-report")) {
     var flag = ((string?)item.Attribute("flag") ?? (string?)item.Attribute("role") ?? "").ToLowerInvariant();
     var rule=(string?)item.Attribute("id");

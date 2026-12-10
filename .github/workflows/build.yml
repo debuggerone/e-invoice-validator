@@ -44,6 +44,9 @@ jobs:
         if: ${{ always() }}
       - run: dotnet run --project tests/Smoke --no-build
         if: ${{ always() }}
+      - name: Verify hardened Compose configuration
+        if: ${{ always() && runner.os == 'Linux' && matrix.framework == 'net10.0' }}
+        run: python3 tests/security/test_hardened_compose.py
       - name: Bubblewrap isolation smoke
         if: ${{ always() && runner.os == 'Linux' }}
         shell: bash
@@ -92,6 +95,10 @@ jobs:
         if: ${{ always() }}
       - run: bash tests/Smoke/cli-syntax.sh
         if: ${{ always() && runner.os == 'Linux' }}
+      - name: Verify production rule trust and worker fail-closed behavior
+        if: ${{ runner.os == 'Linux' }}
+        shell: bash
+        run: DOTNET_EXECUTABLE="$(command -v dotnet)" python3 -m unittest discover -s tests/security -p 'test_api_trust.py' -v
       - name: Verify rule package signing round trip
         if: ${{ runner.os == 'Linux' }}
         run: bash tests/Smoke/rule-signatures.sh

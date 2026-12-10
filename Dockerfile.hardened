@@ -1,0 +1,10 @@
+# Build only from a reviewed, digest-pinned API image produced by this project.
+ARG EINVOICE_BASE_IMAGE
+FROM ${EINVOICE_BASE_IMAGE}
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends bubblewrap \
+    && rm -rf /var/lib/apt/lists/*
+COPY deploy/hardened/start.sh /usr/local/bin/einvoice-hardened-start
+USER $APP_UID
+ENTRYPOINT ["/bin/sh", "/usr/local/bin/einvoice-hardened-start"]

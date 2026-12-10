@@ -94,7 +94,7 @@ internal sealed class AppContainerProcess : IDisposable {
    // AppContainer creation may otherwise redirect TEMP/TMP to the shared profile.
    // Supply a sorted, explicit Unicode environment for the child, containing only
    // the paths and CLR cap that the trusted host supplied for this request.
-   var names=new[]{"DOTNET_GCHeapHardLimit","DOTNET_ROOT","EINVOICE_WORKER_SCRATCH","LOCALAPPDATA","SystemRoot","TEMP","TMP"};
+   var names=new[]{"DOTNET_GCHeapHardLimit","DOTNET_ROOT","EINVOICE_WORKER_SCRATCH","EINVOICE_WORKER_RULE_TRUST_REQUIRED","EINVOICE_WORKER_RULE_PUBLIC_KEY","EINVOICE_WORKER_RULE_SIGNATURE","LOCALAPPDATA","SystemRoot","TEMP","TMP"};
    var entries=names.Select(name=>(Name:name,Value:Environment.GetEnvironmentVariable(name)))
     .Where(pair=>pair.Value is not null).OrderBy(pair=>pair.Name,StringComparer.OrdinalIgnoreCase)
     .Select(pair=>pair.Name+"="+pair.Value);

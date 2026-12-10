@@ -1,0 +1,40 @@
+# Requires Docker Compose on Linux, a verified hardened image and host support
+# for unprivileged user/network namespaces under the configured seccomp policy.
+services:
+  api:
+    image: '${EINVOICE_HARDENED_IMAGE:?Set EINVOICE_HARDENED_IMAGE to a verified hardened image digest}'
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:8080:8080'
+    environment:
+      EINVOICE_API_KEY: '${EINVOICE_API_KEY:?Set EINVOICE_API_KEY}'
+      EINVOICE_RULE_PACKAGE_PATH: /rules
+      EINVOICE_TRUST_MODE: production
+      EINVOICE_RULE_PUBLIC_KEY_PATH: /trust/public.pem
+      EINVOICE_RULE_SIGNATURE_PATH: /trust/manifest.sig
+      EINVOICE_RULE_VERSION: '${EINVOICE_RULE_VERSION:?Set EINVOICE_RULE_VERSION}'
+      EINVOICE_VALIDATION_WORKER: /worker/EInvoice.Validation.Worker
+      EINVOICE_VALIDATION_BWRAP: /usr/bin/bwrap
+      EINVOICE_VALIDATION_WORKER_ROOT: /worker
+      EINVOICE_API_MAX_CONCURRENT_REQUESTS: '2'
+    volumes:
+      - '${EINVOICE_RULE_PACKAGE_PATH:?Set EINVOICE_RULE_PACKAGE_PATH}:/rules:ro'
+      - '${EINVOICE_RULE_PUBLIC_KEY_PATH:?Set EINVOICE_RULE_PUBLIC_KEY_PATH}:/trust/public.pem:ro'
+      - '${EINVOICE_RULE_SIGNATURE_PATH:?Set EINVOICE_RULE_SIGNATURE_PATH}:/trust/manifest.sig:ro'
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 3g
+    memswap_limit: 3g
+    cpus: 2.0
+    pids_limit: 256
+    stop_grace_period: 45s
+    networks:
+      - validation
+networks:
+  validation:
+    internal: true

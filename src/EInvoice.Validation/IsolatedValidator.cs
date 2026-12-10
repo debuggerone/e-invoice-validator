@@ -13,6 +13,9 @@ public sealed record ValidationWorkerOptions(string Executable, IReadOnlyList<st
  bool WindowsJobLimits = false, int WindowsCpuSeconds = 30, int WindowsMaxProcesses = 32)
 {
  /// <summary>Trusted AppContainer supervisor and pre-provisioned package SID. Both require Windows job limits.</summary>
+ /// <summary>Externally trusted RSA SubjectPublicKeyInfo and detached signature, encoded as base64.</summary>
+ public string? RuleTrustPublicKey { get; init; }
+ public string? RuleTrustSignature { get; init; }
  public string? WindowsAppContainerLauncher { get; init; }
  public string? WindowsAppContainerSid { get; init; }
  public string? WindowsAppContainerWorkingDirectory { get; init; }
@@ -62,6 +65,8 @@ public sealed class IsolatedValidator
      options.LinuxCgroupRoot is not null && (!OperatingSystem.IsLinux() || !Path.IsPathFullyQualified(options.LinuxCgroupRoot)) ||
      options.MaxConcurrency is <1 or >128 || options.MaxQueued is <0 or >10000 ||
      options.LinuxMaxProcesses is <1 or >4096 || options.LinuxCpuQuotaPercent is <1 or >10000 ||
+     (options.RuleTrustPublicKey is null) != (options.RuleTrustSignature is null) ||
+     options.RuleTrustPublicKey is not null && (options.RuleTrustPublicKey.Length is 0 or >11000 || options.RuleTrustSignature!.Length is 0 or >11000) ||
      options.WindowsCpuSeconds is <1 or >3600 || options.WindowsMaxProcesses is <1 or >4096 ||
      options.WindowsJobLimits && (!OperatingSystem.IsWindows() || !Path.IsPathFullyQualified(options.Executable)) ||
      (options.WindowsAppContainerLauncher is null) != (options.WindowsAppContainerSid is null) ||
@@ -163,6 +168,11 @@ public sealed class IsolatedValidator
   // Avoid inheriting application credentials and runtime injection settings.
   // An absolute executable is recommended; the platform supplies executable lookup.
   start.Environment.Clear();
+  if(options.RuleTrustPublicKey is not null) {
+   start.Environment["EINVOICE_WORKER_RULE_TRUST_REQUIRED"]="true";
+   start.Environment["EINVOICE_WORKER_RULE_PUBLIC_KEY"] = options.RuleTrustPublicKey;
+   start.Environment["EINVOICE_WORKER_RULE_SIGNATURE"] = options.RuleTrustSignature!;
+  }
   if(options.WindowsAppContainerLauncher is not null) {
    // AppContainer profile resolution uses the calling account's local profile.
    // Supply only OS paths, never the application's inherited environment.

@@ -7,6 +7,15 @@ var input=Console.OpenStandardInput();
 var output=Console.OpenStandardOutput();
 try
 {
+ // Windows may replace TMP/TEMP with the AppContainer profile directory while
+ // constructing the child process. Restore the host-provisioned per-job path
+ // before loading rules or processing untrusted input.
+ var scratch=Environment.GetEnvironmentVariable("EINVOICE_WORKER_SCRATCH");
+ if(OperatingSystem.IsWindows() && scratch is not null) {
+  if(!Path.IsPathFullyQualified(scratch) || !Directory.Exists(scratch)) throw new InvalidDataException("Invalid worker scratch directory");
+  Environment.SetEnvironmentVariable("TMP",scratch);
+  Environment.SetEnvironmentVariable("TEMP",scratch);
+ }
  var header=new byte[4];
  await input.ReadExactlyAsync(header);
  int metadataLength=BinaryPrimitives.ReadInt32BigEndian(header);
@@ -19,13 +28,23 @@ try
   throw new InvalidDataException("Invalid request");
  var xml=new byte[request.XmlLength];
  await input.ReadExactlyAsync(xml);
- var registry=PortableRulePackage.Load(request.PackageRoot);
+ var required=Environment.GetEnvironmentVariable("EINVOICE_WORKER_RULE_TRUST_REQUIRED");
+ var publicKey=Environment.GetEnvironmentVariable("EINVOICE_WORKER_RULE_PUBLIC_KEY");
+ var signature=Environment.GetEnvironmentVariable("EINVOICE_WORKER_RULE_SIGNATURE");
+ ProfileRuleRegistry registry;
+ if(required == "true") {
+  if(string.IsNullOrEmpty(publicKey) || string.IsNullOrEmpty(signature)) throw new InvalidDataException("Missing trusted rule signature configuration");
+  registry=new SignedRuleTrust(Convert.FromBase64String(publicKey),Convert.FromBase64String(signature)).Load(request.PackageRoot);
+ } else {
+  if(required is not null || publicKey is not null || signature is not null) throw new InvalidDataException("Invalid trusted rule configuration");
+  registry=PortableRulePackage.Load(request.PackageRoot);
+ }
  var result=registry.Validate(xml,request.Version,new Validator(new SaxonSchematron()));
  await JsonSerializer.SerializeAsync(output,new ValidationWorkerResponse(result,null));
  await output.FlushAsync();
  return 0;
 }
-catch(Exception e) when(e is IOException or InvalidOperationException or ArgumentException or JsonException or UnauthorizedAccessException or System.Xml.XmlException or System.Xml.Schema.XmlSchemaException)
+catch(Exception e) when(e is IOException or InvalidOperationException or ArgumentException or JsonException or UnauthorizedAccessException or System.Xml.XmlException or System.Xml.Schema.XmlSchemaException or System.Security.Cryptography.CryptographicException or FormatException)
 {
  await JsonSerializer.SerializeAsync(output,new ValidationWorkerResponse(null,e.GetType().Name));
  await output.FlushAsync();

@@ -12,9 +12,38 @@ var ruleVersion = Environment.GetEnvironmentVariable("EINVOICE_RULE_VERSION");
 if (string.IsNullOrWhiteSpace(apiKey) || string.IsNullOrWhiteSpace(packageRoot) || string.IsNullOrWhiteSpace(ruleVersion))
     throw new InvalidOperationException("EINVOICE_API_KEY, EINVOICE_RULE_PACKAGE_PATH, and EINVOICE_RULE_VERSION must be configured.");
 
-var sdk = EInvoiceSdk.FromRulePackage(packageRoot);
-if (string.Equals(Environment.GetEnvironmentVariable("EINVOICE_PREWARM_RULES"), "true", StringComparison.OrdinalIgnoreCase)) sdk.Prewarm();
+var mode = Environment.GetEnvironmentVariable("EINVOICE_TRUST_MODE") ?? "development";
+if (mode is not ("production" or "development")) throw new InvalidOperationException("EINVOICE_TRUST_MODE must be production or development.");
 var workerPath = Environment.GetEnvironmentVariable("EINVOICE_VALIDATION_WORKER");
+var publicKeyPath = Environment.GetEnvironmentVariable("EINVOICE_RULE_PUBLIC_KEY_PATH");
+var signaturePath = Environment.GetEnvironmentVariable("EINVOICE_RULE_SIGNATURE_PATH");
+SignedRuleTrust? ruleTrust = null;
+string? workerPublicKey = null, workerSignature = null;
+if (mode == "production")
+{
+    if (string.IsNullOrWhiteSpace(workerPath) || !Path.IsPathFullyQualified(workerPath) || !File.Exists(workerPath))
+        throw new InvalidOperationException("Production requires an available absolute validation worker path.");
+    if (string.IsNullOrWhiteSpace(publicKeyPath) || !Path.IsPathFullyQualified(publicKeyPath) ||
+        string.IsNullOrWhiteSpace(signaturePath) || !Path.IsPathFullyQualified(signaturePath))
+        throw new InvalidOperationException("Production requires absolute public key and signature paths.");
+    var relativeKey = Path.GetRelativePath(Path.GetFullPath(packageRoot), Path.GetFullPath(publicKeyPath));
+    if (!Path.IsPathRooted(relativeKey) && relativeKey != ".." && !relativeKey.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+        throw new InvalidOperationException("The trusted public key must be provisioned outside the rule package.");
+    var pem = Encoding.UTF8.GetString(SignedRuleTrust.ReadProtectedFile(publicKeyPath, 16384)).Trim();
+    if (!pem.StartsWith("-----BEGIN PUBLIC KEY-----", StringComparison.Ordinal) && !pem.StartsWith("-----BEGIN RSA PUBLIC KEY-----", StringComparison.Ordinal))
+        throw new InvalidDataException("Expected a PEM RSA public key.");
+    using var rsa = RSA.Create();
+    rsa.ImportFromPem(pem);
+    var key = rsa.ExportSubjectPublicKeyInfo();
+    var proof = SignedRuleTrust.ReadProtectedFile(signaturePath, 8192);
+    ruleTrust = new SignedRuleTrust(key, proof);
+    workerPublicKey = Convert.ToBase64String(key);
+    workerSignature = Convert.ToBase64String(proof);
+}
+else if (publicKeyPath is not null || signaturePath is not null)
+    throw new InvalidOperationException("Rule trust paths require production mode.");
+var sdk = ruleTrust is null ? EInvoiceSdk.FromRulePackage(packageRoot) : new EInvoiceSdk(ruleTrust.Load(packageRoot));
+if (string.Equals(Environment.GetEnvironmentVariable("EINVOICE_PREWARM_RULES"), "true", StringComparison.OrdinalIgnoreCase)) sdk.Prewarm();
 var cgroupRoot = Environment.GetEnvironmentVariable("EINVOICE_VALIDATION_CGROUP_ROOT");
 if (string.IsNullOrWhiteSpace(cgroupRoot)) cgroupRoot = null;
 var bubblewrap = Environment.GetEnvironmentVariable("EINVOICE_VALIDATION_BWRAP");
@@ -28,7 +57,7 @@ if (!string.IsNullOrWhiteSpace(workerPath))
 {
     if (!Path.IsPathFullyQualified(workerPath)) throw new InvalidOperationException("EINVOICE_VALIDATION_WORKER must be an absolute path.");
     isolatedValidator = new IsolatedValidator(new ValidationWorkerOptions(workerPath, [], TimeSpan.FromSeconds(30), 1_000_000_000, 512_000_000, cgroupRoot,
-        LinuxBubblewrap: bubblewrap, LinuxWorkerRoot: workerRoot));
+        LinuxBubblewrap: bubblewrap, LinuxWorkerRoot: workerRoot) { RuleTrustPublicKey = workerPublicKey, RuleTrustSignature = workerSignature });
 }
 else if (cgroupRoot is not null || bubblewrap is not null)
     throw new InvalidOperationException("Worker isolation configuration requires EINVOICE_VALIDATION_WORKER.");
@@ -44,7 +73,7 @@ if (qpdfPath is not null || veraPdfPath is not null || hybridWorkPath is not nul
 }
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton(new ApiMetrics(ruleVersion));
-builder.Services.AddSingleton<RequestAdmission>();
+builder.Services.AddSingleton(RequestAdmission.FromSetting(Environment.GetEnvironmentVariable("EINVOICE_API_MAX_CONCURRENT_REQUESTS")));
 builder.Services.AddHostedService<RequestDrainService>();
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = ApiLimits.MaxRequestBytes);
 FileWebhookOutbox? webhookOutbox = null;
@@ -69,7 +98,7 @@ if (webhookUrl is not null || webhookKey is not null || webhookDirectory is not 
     builder.Services.AddHostedService<WebhookDeliveryWorker>();
 }
 else if (maxPendingSetting is not null) throw new InvalidOperationException("EINVOICE_WEBHOOK_MAX_PENDING requires a configured webhook outbox.");
-var readiness = new RuleReadiness(packageRoot, ruleVersion, webhookOutbox);
+var readiness = new RuleReadiness(packageRoot, ruleVersion, webhookOutbox, ruleTrust);
 var app = builder.Build();
 var metrics = app.Services.GetRequiredService<ApiMetrics>();
 app.UseMiddleware<RequestAdmissionMiddleware>();

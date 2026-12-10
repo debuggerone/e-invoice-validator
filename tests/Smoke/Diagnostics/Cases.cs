@@ -9,6 +9,10 @@ internal static class Cases {
   public XDocument Evaluate(byte[] xml,string sheet) => evaluate(sheet);
  }
  internal static int Run(Action<bool,string> check) {
+  static bool Within(Result result,DiagnosticLimits limits) {
+   var fields=result.Issues.SelectMany(i=>new[]{i.Stage,i.Severity,i.Message,i.Rule,i.Location,i.Test}).Where(f=>f is not null).ToArray();
+   return result.Issues.Count<=limits.MaxCount && fields.All(f=>f!.Length<=limits.MaxFieldCharacters) && fields.Sum(f=>(long)f!.Length)<=limits.MaxTotalCharacters;
+  }
   var schemas=new XmlSchemaSet { XmlResolver=null };
   using(var r=XmlReader.Create(new StringReader("""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="invoice" type="xs:decimal"/></xs:schema>"""))) schemas.Add(null,r);
   var xml=System.Text.Encoding.UTF8.GetBytes("<invoice>1</invoice>");
@@ -87,14 +91,35 @@ internal static class Cases {
   var noisyReport=new XDocument(new XElement(XName.Get("schematron-output","http://purl.oclc.org/dsdl/svrl"),
    Enumerable.Range(0,1001).Select(_=>new XElement(XName.Get("failed-assert","http://purl.oclc.org/dsdl/svrl")))));
   var noisy=new Validator(new Stub(_=>noisyReport)).Validate(xml,schemas,["first"]);
-  check(!noisy.Complete && !noisy.IsValid && noisy.Issues.Count==1001 && noisy.Issues.Last().Message=="Diagnostic limit exceeded","Excessive rule diagnostics fail closed");
+  check(!noisy.Complete && !noisy.IsValid && noisy.Issues.Count==1000 && noisy.Issues.Last().Message=="Diagnostic limit exceeded" && Within(noisy,new()),"Excessive rule diagnostics fail closed within the hard budget");
   var longFieldReport=XDocument.Parse("<svrl:schematron-output xmlns:svrl='http://purl.oclc.org/dsdl/svrl'><svrl:failed-assert flag='warning'><svrl:text>0123456789</svrl:text></svrl:failed-assert></svrl:schematron-output>");
   var longField=new Validator(new Stub(_=>longFieldReport),new DiagnosticLimits(MaxFieldCharacters:9)).Validate(xml,schemas,["first"]);
-  check(!longField.Complete && !longField.IsValid && longField.Issues.Last().Message=="Diagnostic limit exceeded","Long diagnostic fails closed");
+  check(!longField.Complete && !longField.IsValid && Within(longField,new DiagnosticLimits(MaxFieldCharacters:9)),"Long diagnostic fails closed within its field budget");
   var aggregate=new Validator(new Stub(_=>noisyReport),new DiagnosticLimits(MaxTotalCharacters:100)).Validate(xml,schemas,["first"]);
-  check(!aggregate.Complete && !aggregate.IsValid && aggregate.Issues.Last().Message=="Diagnostic limit exceeded","Aggregate diagnostics fail closed");
+  check(!aggregate.Complete && !aggregate.IsValid && Within(aggregate,new DiagnosticLimits(MaxTotalCharacters:100)),"Aggregate diagnostics fail closed within their character budget");
   var customCount=new Validator(new Stub(_=>noisyReport),new DiagnosticLimits(MaxCount:2)).Validate(xml,schemas,["first"]);
-  check(!customCount.Complete && !customCount.IsValid && customCount.Issues.Count==3,"Configured diagnostic count fails closed");
+  check(!customCount.Complete && !customCount.IsValid && customCount.Issues.Count==2 && Within(customCount,new DiagnosticLimits(MaxCount:2)),"Configured diagnostic count fails closed");
+  var limitedFailure=new Validator(new Stub(sheet=>sheet=="first" ? XDocument.Parse(report) : throw new IOException()),new DiagnosticLimits(MaxCount:1))
+   .Validate(xml,schemas,["first","second"]);
+  check(!limitedFailure.Complete && limitedFailure.Issues.Count==1 && limitedFailure.Issues.Last().Message=="Diagnostic limit exceeded",
+   "Rule execution errors respect an exhausted diagnostic count");
+  var limitedInvalidReport=new Validator(new Stub(sheet=>XDocument.Parse(sheet=="first"?report:"<wrong/>")),new DiagnosticLimits(MaxCount:1))
+   .Validate(xml,schemas,["first","second"]);
+  check(!limitedInvalidReport.Complete && limitedInvalidReport.Issues.Count==1 && limitedInvalidReport.Issues.Last().Message=="Diagnostic limit exceeded",
+   "Invalid report errors respect an exhausted diagnostic count");
+  var limitedConfiguration=new Validator(new Stub(_=>XDocument.Parse(empty)),new DiagnosticLimits(MaxFieldCharacters:4))
+   .Validate(xml,new XmlSchemaSet(),["first"]);
+  check(!limitedConfiguration.Complete && limitedConfiguration.Issues.Count==0 && Within(limitedConfiguration,new DiagnosticLimits(MaxFieldCharacters:4)),
+   "Configuration errors respect diagnostic field limits");
+  var limitedRuleFailure=new Validator(new Stub(_=>throw new IOException()),new DiagnosticLimits(MaxTotalCharacters:10))
+   .Validate(xml,schemas,["first"]);
+  check(!limitedRuleFailure.Complete && limitedRuleFailure.Issues.Count==0 && Within(limitedRuleFailure,new DiagnosticLimits(MaxTotalCharacters:10)),
+   "Rule execution errors respect aggregate diagnostic limits");
+  var smallWarning=XDocument.Parse("<svrl:schematron-output xmlns:svrl='http://purl.oclc.org/dsdl/svrl'><svrl:failed-assert flag='warning'/></svrl:schematron-output>");
+  var tinyBudget=new DiagnosticLimits(MaxCount:1,MaxTotalCharacters:17);
+  var retained=new Validator(new Stub(sheet=>sheet=="first"?smallWarning:throw new IOException()),tinyBudget).Validate(xml,schemas,["first","second"]);
+  check(!retained.Complete && !retained.IsValid && retained.Issues.Count==1 && retained.Issues[0].Severity=="warning" && Within(retained,tinyBudget),
+   "A limit marker that cannot fit leaves the retained warning and incomplete flag");
   var repeatedSchemas=new XmlSchemaSet { XmlResolver=null };
   using(var reader=XmlReader.Create(new StringReader("""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="invoice"><xs:complexType><xs:sequence><xs:element name="item" type="xs:int" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element></xs:schema>"""))) repeatedSchemas.Add(null,reader);
   var repeated=System.Text.Encoding.UTF8.GetBytes("<invoice>"+string.Concat(Enumerable.Repeat("<item>bad</item>",1001))+"</invoice>");
@@ -109,6 +134,10 @@ internal static class Cases {
    check(!excessiveSaxon.Complete && !excessiveSaxon.IsValid && excessiveSaxon.Issues.Last().Message=="Diagnostic limit exceeded","Saxon warning flood fails closed");
    var boundedSaxon=new Validator(new SaxonSchematron(128)).Validate(xml,schemas,[excessiveSheet]);
    check(!boundedSaxon.Complete && !boundedSaxon.IsValid && boundedSaxon.Issues.Any(i=>i.Stage=="schematron"),"SVRL byte limit fails closed");
+   var emptyReportSheet=Path.GetFullPath(Path.Combine(temp,"empty-report.xsl"));
+   File.WriteAllText(emptyReportSheet,"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output/></xsl:template></xsl:stylesheet>""");
+   var emptyReport=new Validator(new SaxonSchematron()).Validate(xml,schemas,[emptyReportSheet]);
+   check(emptyReport.Complete && emptyReport.IsValid && emptyReport.Issues.Count==0,"Empty SVRL reports no findings, not rule coverage");
    var malformedSheet=Path.GetFullPath(Path.Combine(temp,"malformed.xsl"));
    File.WriteAllText(malformedSheet,"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template match="/"><wrong/></xsl:template></xsl:stylesheet>""");
    var malformedSaxon=new Validator(new SaxonSchematron()).Validate(xml,schemas,[malformedSheet]);
@@ -197,6 +226,16 @@ internal static class Cases {
    bool splitTextRejected=false;
    try { verifiedEngine.Evaluate(xml,splitTextSheet); } catch(InvalidDataException) { splitTextRejected=true; }
    check(splitTextRejected,"CDATA boundaries cannot split prohibited names in expanded text");
+   // Public snapshots can be mutated by their callers and must never use the
+   // package-owned identity shortcut used by registry validation.
+   var mutablePath=Path.GetFullPath(Path.Combine(temp,"mutable-snapshot.xsl"));
+   var mutableOne="""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template match="/"><out>one</out></xsl:template></xsl:stylesheet>""";
+   var mutableTwo=mutableOne.Replace(">one<",">two<",StringComparison.Ordinal);
+   var mutableBytes=System.Text.Encoding.UTF8.GetBytes(mutableOne);
+   var publicSnapshot=new Dictionary<string,byte[]> { [new Uri(mutablePath).AbsoluteUri]=mutableBytes };
+   check(verifiedEngine.EvaluateSnapshot(xml,mutablePath,publicSnapshot).Root?.Value=="one","Public snapshot starts with caller bytes");
+   System.Text.Encoding.UTF8.GetBytes(mutableTwo).CopyTo(mutableBytes,0);
+   check(verifiedEngine.EvaluateSnapshot(xml,mutablePath,publicSnapshot).Root?.Value=="two","Public snapshot mutation cannot reuse stale compilation");
    var parallelReports=new bool[32];
    Parallel.For(0,parallelReports.Length,i=> {
     var parallelReport=verifiedEngine.Evaluate(System.Text.Encoding.UTF8.GetBytes("<invoice>"+i+"</invoice>"),allowed,assets);

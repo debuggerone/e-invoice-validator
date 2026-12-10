@@ -28,6 +28,10 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron
 
     private readonly Dictionary<string, (long Generation, Prepared Prepared)>? batchSnapshots;
     private readonly Dictionary<string, Prepared> immutableSnapshots = new(StringComparer.Ordinal);
+    // These keys are private package-owned dictionaries, never exposed to
+    // callers. Public EvaluateSnapshot continues to copy and hash every call.
+    private readonly Dictionary<IReadOnlyDictionary<string,byte[]>, (string Sheet, long Generation, Prepared Prepared)> ownedSnapshots =
+        new(System.Collections.Generic.ReferenceEqualityComparer.Instance);
     private readonly object batchGate = new();
     private readonly int maxSvrlBytes = 40_000_000;
     public SaxonSchematron() { }
@@ -52,7 +56,28 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron
     // The caller must already have authenticated these bytes against its manifest.
     // Copy them so subsequent mutation cannot change the compiled package.
     internal void PrewarmSnapshot(string stylesheet, IReadOnlyDictionary<string,byte[]> verifiedAssets) =>
-        _ = PrepareSnapshot(stylesheet, verifiedAssets);
+        _ = PrepareOwnedSnapshot(stylesheet, verifiedAssets);
+
+    private Prepared PrepareOwnedSnapshot(string stylesheet, IReadOnlyDictionary<string,byte[]> assets)
+    {
+        var sheet = new Uri(Path.GetFullPath(stylesheet)).AbsoluteUri;
+        lock (batchGate)
+        {
+            long generation;
+            lock (CacheGate) generation = cacheGeneration;
+            if (ownedSnapshots.TryGetValue(assets, out var saved) && saved.Generation == generation && saved.Sheet == sheet)
+                return saved.Prepared;
+            // PrepareSnapshot owns and hashes a fresh copy. The package-owned
+            // input cannot be mutated through public APIs or custom providers.
+            var prepared = PrepareSnapshot(stylesheet, assets);
+            lock (CacheGate) if (generation == cacheGeneration)
+            {
+                if (ownedSnapshots.Count >= CacheCapacity && !ownedSnapshots.ContainsKey(assets)) ownedSnapshots.Clear();
+                ownedSnapshots[assets] = (sheet, generation, prepared);
+            }
+            return prepared;
+        }
+    }
 
     private Prepared PrepareSnapshot(string stylesheet, IReadOnlyDictionary<string,byte[]> verifiedAssets)
     {
@@ -299,7 +324,7 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron
         EvaluateCore(xml, stylesheet, null, null, PrepareSnapshot(stylesheet, assets));
 
     internal XDocument EvaluateForValidationSnapshot(byte[] xml, string stylesheet, IReadOnlyDictionary<string,byte[]> assets,
-        int findingLimit) => EvaluateCore(xml, stylesheet, null, findingLimit, PrepareSnapshot(stylesheet, assets));
+        int findingLimit) => EvaluateCore(xml, stylesheet, null, findingLimit, PrepareOwnedSnapshot(stylesheet, assets));
 
     private XDocument EvaluateCore(byte[] xml, string trustedStylesheet,
         IReadOnlyDictionary<string,string>? verifiedAssets, int? findingLimit = null, Prepared? snapshot = null)
