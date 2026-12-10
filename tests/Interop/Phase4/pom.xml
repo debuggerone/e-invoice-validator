@@ -10,5 +10,6 @@
     <dependency><groupId>com.helger.phase4</groupId><artifactId>phase4-peppol-client</artifactId><version>4.9.3</version></dependency>
     <dependency><groupId>org.slf4j</groupId><artifactId>slf4j-simple</artifactId></dependency>
     <dependency><groupId>jakarta.servlet</groupId><artifactId>jakarta.servlet-api</artifactId></dependency>
+    <dependency><groupId>com.sun.xml.bind</groupId><artifactId>jaxb-impl</artifactId></dependency>
   </dependencies>
 </project>
