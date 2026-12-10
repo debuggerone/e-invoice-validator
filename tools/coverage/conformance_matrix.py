@@ -11,7 +11,10 @@ def build(root, repository, run_id, commit, reference_root=None):
   corpus=root/standard/'corpus'
   subprocess.run([sys.executable,'scripts/verify-release-rule-corpus.py',str(corpus),standard],check=True,stdout=subprocess.DEVNULL)
   manifest=json.loads((corpus/'manifest.json').read_text())
-  replay=json.loads((root/standard/'corpus-replay.json').read_text())
+  replay_path=root/standard/'corpus-replay.json'
+  replay_bytes=replay_path.read_bytes()
+  replay_hash=hashlib.sha256(replay_bytes).hexdigest()
+  replay=json.loads(replay_bytes)
   replay_index={}
   for item in replay['results']:
    key=(item['profile'],item['rule'])
@@ -40,6 +43,23 @@ def build(root, repository, run_id, commit, reference_root=None):
      if pos and neg:
       status='verified'; positive[pos['sha256']]['verified']=True;negative[neg[0]['sha256']]['verified']=True
       native={'scope':'native_replay_only','positive_sha256':pos['sha256'],'negative_sha256':neg[0]['sha256'],'severity':neg[1]['Severity'],'ci_run':run_id,'commit':commit}
+    if status=='unresolved' and observed and observed.get('matched') is True:
+     positive_result = (observed.get('positiveWithoutDiagnostic') is True or
+                        isinstance(observed.get('constrainedPositive'),dict) or
+                        isinstance(observed.get('cvdPositive'),dict))
+     if observed.get('status') != rule['status'] or not positive_result or observed.get('negativeDiagnostic') is not True:
+      raise ValueError('Inconsistent successful replay: '+profile['profile']+'/'+rule['id'])
+     status='replay_matched'
+     native={'scope':'native_replay_report','ci_run':run_id,'commit':commit,
+             'report':'corpus-replay.json',
+             'report_sha256':replay_hash,
+             'positive_without_diagnostic':observed.get('positiveWithoutDiagnostic'),
+             'negative_diagnostic':observed.get('negativeDiagnostic'),
+             'reused_positive':observed.get('reusedPositive'),
+             'partial_negative':observed.get('partialNegative'),
+             'constrained_positive':observed.get('constrainedPositive'),
+             'cvd_positive':observed.get('cvdPositive'),
+             'cvd_negative':observed.get('cvdNegative')}
     rules.append({'id':rule['id'],'status':status,'source_status':rule['status'],'reason':rule.get('reason'),'source_inventory':rule.get('source_inventory'),'fixtures':fixtures,'native_replay':native})
    profiles.append({'standard':standard,'profile':profile['profile'],'syntax':profile['syntax'],'document_identifier':profile['document_identifier'],'rules':rules})
  references=[]
@@ -50,13 +70,13 @@ def build(root, repository, run_id, commit, reference_root=None):
   if not isinstance(official,dict) or not isinstance(official.get('cases'),list) or not isinstance(comparisons,list): raise ValueError('Invalid reference comparison evidence')
   references=[{'kind':'CEN official rule assertions','artifact':'cen-official-rule-comparison/comparison.json','sha256':hashlib.sha256(cen.read_bytes()).hexdigest(),'cases':official['caseCount'],'mismatches':official['mismatchCount'],'execution_errors':official.get('executionErrors',{})}, {'kind':'KoSIT reference comparison','artifact':'kosit-reference-comparison/comparison.json','sha256':hashlib.sha256(kosit.read_bytes()).hexdigest(),'cases':len(comparisons),'mismatches':sum(x.get('match') is not True for x in comparisons)}]
  counts=Counter(r['status'] for p in profiles for r in p['rules'])
- return {'schema_version':1,'repository':repository,'commit':commit,'ci_run':run_id,'evidence_kind':'checksum-verified corpus with native CI replay; not independent conformance proof','status_counts':{name:counts[name] for name in ('verified','unsupported','unresolved','unreachable','not_applicable')},'profiles':profiles,'reference_evidence':references,'limitations':['Verified means a matched native positive and exact-rule negative replay, not independent conformance.','Normative text and unlisted requirements are not inferred from discovered identifiers.']}
+ return {'schema_version':1,'repository':repository,'commit':commit,'ci_run':run_id,'evidence_kind':'checksum-verified corpus with native CI replay; not independent conformance proof','status_counts':{name:counts[name] for name in ('verified','replay_matched','unsupported','unresolved','unreachable','not_applicable')},'profiles':profiles,'reference_evidence':references,'limitations':['Verified requires a matching manifest fixture, complete valid positive and exact-rule negative diagnostic among recorded observations.','Replay matched reports the native replay verdict and retains special-case evidence; observations may be truncated and this category can include partial transforms or constrained positive cases.','Neither category proves independent conformance.','Normative text and unlisted requirements are not inferred from discovered identifiers.']}
 def main():
  p=argparse.ArgumentParser();p.add_argument('--root',required=True,type=Path);p.add_argument('--repository',required=True);p.add_argument('--run-id',required=True);p.add_argument('--commit',required=True);p.add_argument('--reference',type=Path);p.add_argument('--json',required=True,type=Path);p.add_argument('--markdown',required=True,type=Path);a=p.parse_args()
  data=build(a.root,a.repository,a.run_id,a.commit,a.reference);a.json.write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n')
- lines=['# Rule evidence inventory','','CI run: '+a.run_id+'; commit: '+a.commit,'','Verified counts represent matched native replay only, not independent conformance.','','| Profile | Native verified | Unresolved | Unreachable | Not applicable |','| --- | ---: | ---: | ---: | ---: |']
+ lines=['# Rule evidence inventory','','CI run: '+a.run_id+'; commit: '+a.commit,'','Native verified requires complete matching observations. Replay matched records additional successful native replay verdicts, including partial or constrained evidence. See JSON for each case and its replay report. Neither category establishes independent conformance.','','| Profile | Native verified | Replay matched | Unresolved | Unreachable | Not applicable |','| --- | ---: | ---: | ---: | ---: | ---: |']
  for profile in data['profiles']:
-  counts=Counter(r['status'] for r in profile['rules']);lines.append('| '+profile['profile']+' | '+str(counts['verified'])+' | '+str(counts['unresolved'])+' | '+str(counts['unreachable'])+' | '+str(counts['not_applicable'])+' |')
+  counts=Counter(r['status'] for r in profile['rules']);lines.append('| '+profile['profile']+' | '+str(counts['verified'])+' | '+str(counts['replay_matched'])+' | '+str(counts['unresolved'])+' | '+str(counts['unreachable'])+' | '+str(counts['not_applicable'])+' |')
  for reference in data['reference_evidence']:
   lines += ['', reference['kind']+': '+str(reference['cases'])+' cases; '+str(reference['mismatches'])+' mismatches. Run-level evidence, not per-rule independent proof.']
  lines+=['','No percentage or conformance claim can be inferred from this inventory.'];a.markdown.write_text('\n'.join(lines)+'\n')

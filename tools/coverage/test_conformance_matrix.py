@@ -15,7 +15,7 @@ class MatrixEvidence(unittest.TestCase):
     profile={'profile':'p','syntax':'invoice','document_identifier':'profile-id','rules':[rule]}
     (folder/'corpus'/'manifest.json').write_text(json.dumps({'profiles':[profile]}))
     observations=[{'field':'positive','sha256':'a'*64,'Complete':True,'IsValid':True,'profile':'profile-id'}, {'field':'negative','sha256':'b'*64,'Complete':True,'diagnostics':[{'Stage':'schematron','Rule':'BR-01','Severity':'error'}]}]
-    (folder/'corpus-replay.json').write_text(json.dumps({'results':[{'profile':'p','rule':'BR-01','matched':True,'observations':observations}]}))
+    (folder/'corpus-replay.json').write_text(json.dumps({'results':[{'profile':'p','rule':'BR-01','status':'candidate_pair','matched':True,'positiveWithoutDiagnostic':True,'negativeDiagnostic':True,'observations':observations}]}))
    with patch.object(matrix.subprocess,'run'):
     ref=root/'references';cen=ref/'cen-official-rule-comparison';kosit=ref/'kosit-reference-comparison';cen.mkdir(parents=True);kosit.mkdir()
     (cen/'comparison.json').write_text(json.dumps({'cases':[{}],'caseCount':1,'mismatchCount':0,'executionErrors':{}}))
@@ -25,5 +25,15 @@ class MatrixEvidence(unittest.TestCase):
     self.assertEqual([x['mismatches'] for x in output['reference_evidence']],[0,0])
     replay=root/'peppol'/'corpus-replay.json';data=json.loads(replay.read_text());data['results'][0]['observations'][1]['diagnostics'][0]['Rule']='OTHER';replay.write_text(json.dumps(data))
     output=matrix.build(root,'owner/repo','123','abc')
-    self.assertEqual(output['status_counts']['verified'],3);self.assertEqual(output['status_counts']['unresolved'],1)
+    self.assertEqual(output['status_counts']['verified'],3)
+    self.assertEqual(output['status_counts']['replay_matched'],1)
+    row=next(p for p in output['profiles'] if p['standard']=='peppol')['rules'][0]
+    self.assertEqual(row['native_replay']['scope'],'native_replay_report')
+    self.assertEqual(len(row['native_replay']['report_sha256']),64)
+    data['results'][0]['negativeDiagnostic']=False;replay.write_text(json.dumps(data))
+    with self.assertRaisesRegex(ValueError,'Inconsistent successful replay'):
+     matrix.build(root,'owner/repo','123','abc')
+    data['results'][0]['matched']=False;replay.write_text(json.dumps(data))
+    output=matrix.build(root,'owner/repo','123','abc')
+    self.assertEqual(output['status_counts']['unresolved'],1)
 if __name__=='__main__':unittest.main()
