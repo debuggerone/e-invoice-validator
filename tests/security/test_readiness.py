@@ -29,6 +29,11 @@ class Readiness(unittest.TestCase):
       time.sleep(.1)
     else:self.fail('API did not start')
     self.assertEqual(status,200);self.assertEqual(json.loads(body),{'status':'ready'})
+    metrics_url=f'http://127.0.0.1:{port}/v1/invoices/metrics'
+    with self.assertRaises(urllib.error.HTTPError) as denied: urllib.request.urlopen(metrics_url,timeout=5)
+    self.assertEqual(denied.exception.code,401)
+    with urllib.request.urlopen(urllib.request.Request(metrics_url,headers={'Authorization':'Bearer synthetic-key'}),timeout=5) as response:
+     metrics=response.read().decode();self.assertIn('einvoice_webhook_delivery_attempts_total 0',metrics);self.assertNotIn('synthetic-key',metrics);self.assertNotIn(str(root),metrics)
     (root/'rules.xsl').write_text('tampered')
     status,body=request();self.assertEqual(status,503);self.assertEqual(json.loads(body),{'status':'not_ready'});self.assertNotIn(str(root),body)
    finally:

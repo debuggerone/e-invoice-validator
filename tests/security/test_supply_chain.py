@@ -25,6 +25,13 @@ class SupplyChain(unittest.TestCase):
    report['projects'][0]['frameworks']=[{'topLevelPackages':[{'id':'Bad','vulnerabilities':[{'severity':'High'}]}]}]
    self.assertNotEqual(run(),0)
    del report['sources'];self.assertNotEqual(run(),0)
+ def test_action_pin_gate_rejects_mutable_refs(self):
+  with tempfile.TemporaryDirectory(dir=ROOT/'var') as td:
+   root=Path(td);wf=root/'.github'/'workflows';wf.mkdir(parents=True)
+   file=wf/'test.yml';script=ROOT/'scripts'/'check-action-pins.py'
+   def run(): return subprocess.run([sys.executable,str(script),str(root)],capture_output=True).returncode
+   file.write_text('steps:\n  - uses: actions/checkout@v4\n');self.assertNotEqual(run(),0)
+   file.write_text('steps:\n  - uses: actions/checkout@'+'a'*40+' # v4\n  - uses: ./.github/actions/local\n');self.assertEqual(run(),0)
  def test_conformance_identity_and_unverified_claims(self):
   with tempfile.TemporaryDirectory(dir=ROOT/'var') as td:
    path=Path(td)/'matrix.json';script=ROOT/'scripts'/'verify-conformance-matrix.py'

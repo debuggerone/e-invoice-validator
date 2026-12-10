@@ -38,6 +38,7 @@ jobs:
         env:
           PACKAGE_VERSION: ${{ inputs.version }}
         run: |
+          python3 scripts/check-action-pins.py
           python3 -m unittest discover -s tests/security -p 'test_*.py' -v
           dotnet restore EInvoice.slnx --locked-mode /p:Version="$PACKAGE_VERSION"
           dotnet restore tests/Peppol.Client.Tests/Peppol.Client.Tests.csproj --locked-mode /p:Version="$PACKAGE_VERSION"
