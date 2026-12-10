@@ -14,7 +14,7 @@ public sealed record FrenchSchemaCheckResult(bool Complete, bool SchemaConforman
 
 /// <summary>Versioned local schema descriptor; its exact bytes require independent authentication.</summary>
 public sealed record FrenchSchemaPackageDefinition(RuleAssetManifest Manifest, string Entry, string RootName, string RootNamespace,
-    IReadOnlyList<string> PreloadedSchemas, IReadOnlyList<string> TrustedInternalDtdSchemas);
+    IReadOnlyList<string> PreloadedSchemas, IReadOnlyList<string> TrustedInternalDtdSchemas, IReadOnlyDictionary<string, string>? SchemaAliases = null);
 
 /// <summary>
 /// Validates the exact caller-selected French exchange schema using verified local dependencies.
@@ -42,11 +42,11 @@ public sealed class FrenchExchangeSchemaValidator
             ?? throw new InvalidDataException("Missing French schema definition.");
         if (definition.Manifest is null || definition.PreloadedSchemas is null || definition.TrustedInternalDtdSchemas is null)
             throw new InvalidDataException("Incomplete French schema definition.");
-        return new(root, definition.Manifest, definition.Entry, definition.RootName, definition.RootNamespace, definition.PreloadedSchemas, definition.TrustedInternalDtdSchemas);
+        return new(root, definition.Manifest, definition.Entry, definition.RootName, definition.RootNamespace, definition.PreloadedSchemas, definition.TrustedInternalDtdSchemas, definition.SchemaAliases);
     }
 
     public FrenchExchangeSchemaValidator(string trustedRoot, RuleAssetManifest trustedManifest, string entry, string rootName, string rootNamespace,
-        IReadOnlyList<string>? preloadedSchemas = null, IReadOnlyList<string>? trustedInternalDtdSchemas = null)
+        IReadOnlyList<string>? preloadedSchemas = null, IReadOnlyList<string>? trustedInternalDtdSchemas = null, IReadOnlyDictionary<string, string>? schemaAliases = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(trustedRoot);
         ArgumentNullException.ThrowIfNull(trustedManifest);
@@ -57,7 +57,7 @@ public sealed class FrenchExchangeSchemaValidator
             throw new ArgumentException("The root namespace must be empty or a non-blank namespace.", nameof(rootNamespace));
         this.rootName = rootName;
         this.rootNamespace = rootNamespace;
-        schemas = VerifiedSchemaLoader.Load(trustedRoot, trustedManifest, entry, preloadedSchemas, trustedInternalDtdSchemas);
+        schemas = VerifiedSchemaLoader.Load(trustedRoot, trustedManifest, entry, preloadedSchemas, trustedInternalDtdSchemas, aliases: schemaAliases);
         if (!schemas.GlobalElements.Contains(new XmlQualifiedName(rootName, rootNamespace)))
             throw new InvalidDataException("The selected schema does not declare the configured root element.");
     }

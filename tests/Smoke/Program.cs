@@ -758,7 +758,8 @@ try
               !HasRule(cdar.Replace("<a:Name>Issuer</a:Name>", ""), "FR-PPF-G7-46", false) &&
               !HasRule(cdar, "FR-PPF-G7-46"),
               "French public-platform messages require names for non-platform parties");
-        CheckFrench(HasRule(noIssuer, "BR-FR-CDV-07") && HasRule(cdar.Replace("<a:TypeCode>23</a:TypeCode>", "<a:TypeCode>305</a:TypeCode>"), "BR-FR-CDV-07") &&
+        CheckFrench(HasRule(noIssuer, "BR-FR-CDV-07") && !HasRule(cdar.Replace("<a:TypeCode>23</a:TypeCode>", "<a:TypeCode>305</a:TypeCode>"), "BR-FR-CDV-07") &&
+              HasRule(recipient.Replace("<a:TypeCode>23</a:TypeCode>", "<a:TypeCode>305</a:TypeCode>"), "BR-FR-CDV-07") &&
               HasRule(recipient, "BR-FR-CDV-08") && !HasRule(recipientWithEndpoint, "BR-FR-CDV-08"), "French CDAR issuer and recipient requirements respect message context");
         CheckFrench(HasRule(cdar.Replace("<a:GlobalID>issuer-1</a:GlobalID><a:RoleCode>SE", "<a:GlobalID>issuer-1</a:GlobalID><a:RoleCode>WK"), "BR-FR-CDV-CL-03") &&
               HasRule(recipient.Replace("<a:RoleCode>BY</a:RoleCode>", "<a:RoleCode>UNKNOWN</a:RoleCode>"), "BR-FR-CDV-CL-04") &&

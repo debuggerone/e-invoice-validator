@@ -28,6 +28,15 @@ internal static class SchemaCases
         }
         var schema = VerifiedSchemaLoader.Load(root, Manifest("main.xsd", "child.xsd"), "main.xsd");
         check(schema.IsCompiled && schema.GlobalElements.Contains(new XmlQualifiedName("invoice")), "Verified schema includes");
+        File.WriteAllText(Path.Combine(root, "main.xsd"), Main("alias.xsd"));
+        var aliasManifest = Manifest("main.xsd", "child.xsd");
+        var aliasedSchema = VerifiedSchemaLoader.Load(root, aliasManifest, "main.xsd", aliases: new Dictionary<string, string> { ["alias.xsd"] = "child.xsd" });
+        check(aliasedSchema.IsCompiled && aliasedSchema.GlobalElements.Contains(new XmlQualifiedName("invoice")), "Verified schema aliases resolve to a declared canonical dependency");
+        bool badAliasRejected = false;
+        try { VerifiedSchemaLoader.Load(root, aliasManifest, "main.xsd", aliases: new Dictionary<string, string> { ["../escape.xsd"] = "child.xsd" }); }
+        catch (ArgumentException) { badAliasRejected = true; }
+        check(badAliasRejected, "Verified schema rejects aliases outside its bundle");
+        File.WriteAllText(Path.Combine(root, "main.xsd"), Main("child.xsd"));
         bool undeclaredRejected = false;
         try
         {

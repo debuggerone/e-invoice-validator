@@ -1,1 +1,2 @@
 tests/Fuzz/corpus/mime/*.mime binary
+resources/dependency-licenses/texts/*.txt -text

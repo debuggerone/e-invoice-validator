@@ -56,9 +56,7 @@ jobs:
         run: |
           curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' --max-filesize 200000000 --max-time 180 --output var/ci/france/dgfip.zip https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/specification_externes_b2b/specifications-externes-v3.2.zip
           echo 'cd8f6e817e37f329e6f62a35aa131b78a51379bec953445b774fa8adbaaa3862  var/ci/france/dgfip.zip' | sha256sum --check
-          curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' --max-filesize 200000000 --max-time 180 --output var/ci/france/kosit.zip https://github.com/itplr-kosit/validator-configuration-xrechnung/releases/download/v2026-08-31/xrechnung-3.0.2-validator-configuration-2026-08-31.zip
-          echo '2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf01221a8  var/ci/france/kosit.zip' | sha256sum --check
-          python3 tests/Conformance/france/exchange.py src/EInvoice.Cli/bin/Debug/net10.0/EInvoice.Cli.dll var/ci/france var/ci/france/dgfip.zip var/ci/france/kosit.zip
+          python3 tests/Conformance/france/exchange.py src/EInvoice.Cli/bin/Debug/net10.0/EInvoice.Cli.dll var/ci/france var/ci/france/dgfip.zip
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

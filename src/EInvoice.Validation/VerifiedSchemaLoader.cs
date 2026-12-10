@@ -11,16 +11,16 @@ public static class VerifiedSchemaLoader
 {
     public static XmlSchemaSet Load(string directory, RuleAssetManifest manifest, string entry, IReadOnlyList<string>? preloadedSchemas, IReadOnlyList<string>? trustedInternalDtdSchemas) =>
      Load(directory, manifest, entry, preloadedSchemas, trustedInternalDtdSchemas, null);
-    public static XmlSchemaSet Load(string directory, RuleAssetManifest manifest, string entry, IReadOnlyList<string>? preloadedSchemas = null, IReadOnlyList<string>? trustedInternalDtdSchemas = null, IReadOnlyList<string>? declaredDependencies = null)
+    public static XmlSchemaSet Load(string directory, RuleAssetManifest manifest, string entry, IReadOnlyList<string>? preloadedSchemas = null, IReadOnlyList<string>? trustedInternalDtdSchemas = null, IReadOnlyList<string>? declaredDependencies = null, IReadOnlyDictionary<string, string>? aliases = null)
     {
-        return LoadSnapshot(directory, manifest, manifest.Capture(directory), entry, preloadedSchemas, trustedInternalDtdSchemas, declaredDependencies);
+        return LoadSnapshot(directory, manifest, manifest.Capture(directory), entry, preloadedSchemas, trustedInternalDtdSchemas, declaredDependencies, aliases);
     }
-    internal static XmlSchemaSet LoadSnapshot(string directory, RuleAssetManifest manifest, IReadOnlyDictionary<string, byte[]> snapshot, string entry, IReadOnlyList<string>? preloadedSchemas, IReadOnlyList<string>? trustedInternalDtdSchemas, IReadOnlyList<string>? declaredDependencies)
+    internal static XmlSchemaSet LoadSnapshot(string directory, RuleAssetManifest manifest, IReadOnlyDictionary<string, byte[]> snapshot, string entry, IReadOnlyList<string>? preloadedSchemas, IReadOnlyList<string>? trustedInternalDtdSchemas, IReadOnlyList<string>? declaredDependencies, IReadOnlyDictionary<string, string>? aliases = null)
     {
         var allowed = declaredDependencies is null ? manifest.Assets : manifest.Assets.Where(a => a.Path == entry || declaredDependencies.Contains(a.Path, StringComparer.Ordinal)).ToArray();
         if (declaredDependencies is not null && declaredDependencies.Any(path => !manifest.Assets.Any(a => a.Path == path)))
             throw new ArgumentException("Unknown schema dependency", nameof(declaredDependencies));
-        var resolver = new BundleResolver(directory, allowed, snapshot);
+        var resolver = new BundleResolver(directory, allowed, snapshot, aliases);
         var schemas = new XmlSchemaSet { XmlResolver = resolver };
         // Some normative schemas import a namespace without schemaLocation.
         // Resolve those explicitly from the same verified bundle, never the network.
@@ -47,11 +47,21 @@ public static class VerifiedSchemaLoader
     {
         private readonly Uri root;
         private readonly Dictionary<string, byte[]> allowed;
-        public BundleResolver(string directory, IReadOnlyList<RuleAsset> assets, IReadOnlyDictionary<string, byte[]> snapshot)
+        private readonly Dictionary<string, Uri> aliases;
+        public BundleResolver(string directory, IReadOnlyList<RuleAsset> assets, IReadOnlyDictionary<string, byte[]> snapshot, IReadOnlyDictionary<string, string>? schemaAliases)
         {
             var full = Path.GetFullPath(directory);
             root = new Uri(Path.TrimEndingDirectorySeparator(full) + Path.DirectorySeparatorChar);
             allowed = assets.ToDictionary(x => new Uri(root, x.Path).AbsoluteUri, x => snapshot[x.Path], StringComparer.Ordinal);
+            aliases = new Dictionary<string, Uri>(StringComparer.Ordinal);
+            foreach (var (alias, target) in schemaAliases ?? new Dictionary<string, string>())
+            {
+                var source = new Uri(root, alias);
+                var destination = new Uri(root, target);
+                if (!source.IsFile || !destination.IsFile || !source.AbsoluteUri.StartsWith(root.AbsoluteUri, StringComparison.Ordinal) ||
+                    allowed.ContainsKey(source.AbsoluteUri) || !allowed.ContainsKey(destination.AbsoluteUri) || !aliases.TryAdd(source.AbsoluteUri, destination))
+                    throw new ArgumentException("Invalid schema alias", nameof(schemaAliases));
+            }
         }
         public override ICredentials? Credentials
         {
@@ -64,6 +74,7 @@ public static class VerifiedSchemaLoader
             if (string.IsNullOrWhiteSpace(relativeUri))
                 throw new XmlException("Missing schema location");
             var result = new Uri(baseUri ?? root, relativeUri);
+            if (aliases.TryGetValue(result.AbsoluteUri, out var canonical)) result = canonical;
             if (!result.IsFile || !allowed.ContainsKey(result.AbsoluteUri))
                 throw new XmlException("Schema dependency not in verified bundle");
             return result;
