@@ -1,3 +1,5 @@
+// Sends messages with persistent delivery state and receipt trust checks.
+
 using Peppol.Core;
 
 namespace Peppol.Client;

@@ -1,3 +1,5 @@
+// Encrypts the AS4 SOAP body for a recipient certificate.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Security.Cryptography.Xml;
@@ -62,7 +64,8 @@ public static class As4SoapBodyEncryption
             cipherValue.InnerText = Convert.ToBase64String(encrypted);
             cipherData.AppendChild(cipherValue);
             ed.AppendChild(cipherData);
-            while (body.HasChildNodes) body.RemoveChild(body.FirstChild!);
+            while (body.HasChildNodes)
+                body.RemoveChild(body.FirstChild!);
             body.AppendChild(ed);
             return document;
         }

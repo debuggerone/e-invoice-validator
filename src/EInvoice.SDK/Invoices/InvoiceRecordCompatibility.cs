@@ -1,10 +1,18 @@
+// Preserves compatibility for invoice record APIs.
+
 namespace EInvoice.SDK.Invoices;
 
 // Keep constructors and deconstruction available to clients compiled against the original records.
 public sealed partial record InvoiceParty
 {
-    public string? TaxRegistrationId { get; init; }
-    public string? TaxRegistrationScheme { get; init; }
+    public string? TaxRegistrationId
+    {
+        get; init;
+    }
+    public string? TaxRegistrationScheme
+    {
+        get; init;
+    }
     public IReadOnlyList<InvoiceIdentifier> AdditionalIdentifiers { get; init; } = Array.Empty<InvoiceIdentifier>();
     public InvoiceParty(
         string? Name,
@@ -32,10 +40,22 @@ public sealed partial record InvoiceParty
 public sealed partial record InvoiceLine
 {
     public IReadOnlyList<InvoiceItemAttribute> Attributes { get; init; } = Array.Empty<InvoiceItemAttribute>();
-    public decimal? GrossUnitPrice { get; init; }
-    public decimal? PriceDiscountAmount { get; init; }
-    public string? InvoicedObjectId { get; init; }
-    public string? InvoicedObjectScheme { get; init; }
+    public decimal? GrossUnitPrice
+    {
+        get; init;
+    }
+    public decimal? PriceDiscountAmount
+    {
+        get; init;
+    }
+    public string? InvoicedObjectId
+    {
+        get; init;
+    }
+    public string? InvoicedObjectScheme
+    {
+        get; init;
+    }
     public InvoiceLine(
         string? Id,
         string? Description,

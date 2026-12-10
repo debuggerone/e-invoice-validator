@@ -1,3 +1,5 @@
+// Combines participant and capability code lists for Peppol.
+
 using System.Security.Cryptography;
 using System.Text.Json;
 
@@ -28,13 +30,16 @@ public sealed record OpenPeppolCodeLists(PeppolParticipantRegistry Participants,
                 document.TryGetProperty("abstract", out var abstractValue) && abstractValue.ValueKind == JsonValueKind.True ||
                 first <= 0 || profile <= first + 2 || last <= profile + 2 || last + 2 >= documentValue.Length ||
                 documentValue.Any(char.IsWhiteSpace) ||
-                !document.TryGetProperty("process-ids", out var ids) || ids.ValueKind != JsonValueKind.Array) continue;
+                !document.TryGetProperty("process-ids", out var ids) || ids.ValueKind != JsonValueKind.Array)
+                continue;
             foreach (var process in ids.EnumerateArray())
             {
                 var scheme = Text(process, "scheme");
                 var value = Text(process, "value");
-                if (scheme != "cenbii-procid-ubl" || !activeProcesses.Contains((scheme, value))) continue;
-                if (!value.Any(char.IsWhiteSpace)) capabilities.Add(new Capability(documentValue, value));
+                if (scheme != "cenbii-procid-ubl" || !activeProcesses.Contains((scheme, value)))
+                    continue;
+                if (!value.Any(char.IsWhiteSpace))
+                    capabilities.Add(new Capability(documentValue, value));
             }
         }
         return new OpenPeppolCodeLists(new PeppolParticipantRegistry(schemes, validatePublishedFormats: true), new PeppolCapabilityRegistry(capabilities));
@@ -43,14 +48,19 @@ public sealed record OpenPeppolCodeLists(PeppolParticipantRegistry Participants,
     private static JsonDocument Read(string directory, string name, string expectedHash)
     {
         using var stream = new FileStream(Path.Combine(directory, name), FileMode.Open, FileAccess.Read, FileShare.Read);
-        if (stream.Length is <= 0 or > 5_000_000) throw new InvalidDataException("Invalid Peppol code list size.");
+        if (stream.Length is <= 0 or > 5_000_000)
+            throw new InvalidDataException("Invalid Peppol code list size.");
         using var buffer = new MemoryStream();
         stream.CopyTo(buffer);
         var bytes = buffer.ToArray();
         if (!string.Equals(Convert.ToHexString(SHA256.HashData(bytes)), expectedHash, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Peppol code list hash mismatch: " + name);
         var document = JsonDocument.Parse(bytes);
-        if (Text(document.RootElement, "version") != "9.8") { document.Dispose(); throw new InvalidDataException("Unexpected Peppol code list version."); }
+        if (Text(document.RootElement, "version") != "9.8")
+        {
+            document.Dispose();
+            throw new InvalidDataException("Unexpected Peppol code list version.");
+        }
         return document;
     }
 

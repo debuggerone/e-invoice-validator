@@ -1,3 +1,5 @@
+// Handles negotiation of hybrid cryptography for AS4 messages.
+
 using System;
 using System.Security.Cryptography;
 
@@ -32,7 +34,8 @@ public static class As4HybridNegotiation
         Validate(local, expectedRecipient, now, requireAuthentication: false);
         if (peer is null)
         {
-            if (local.Required) throw new CryptographicException("Required hybrid capability missing");
+            if (local.Required)
+                throw new CryptographicException("Required hybrid capability missing");
             return new Selection(false, null);
         }
         Validate(peer, expectedRecipient, now, requireAuthentication: true);

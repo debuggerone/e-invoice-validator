@@ -1,3 +1,5 @@
+// Verifies inbound Peppol messages and exposes diagnostics.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
@@ -46,7 +48,8 @@ public sealed class PeppolInboundMessageVerifier : IInboundMessageVerifierWithDi
         _responses = responses;
         _reporting = reporting;
         _reportingAuthority = reportingAuthority;
-        if (maxDecompressedBytes <= 0) throw new ArgumentOutOfRangeException(nameof(maxDecompressedBytes));
+        if (maxDecompressedBytes <= 0)
+            throw new ArgumentOutOfRangeException(nameof(maxDecompressedBytes));
         _maxDecompressedBytes = maxDecompressedBytes;
     }
 
@@ -76,7 +79,10 @@ public sealed class PeppolInboundMessageVerifier : IInboundMessageVerifierWithDi
                 throw new CryptographicException("Invalid signed AS4 message ID.");
             authenticatedId = id;
             byte[] plaintext;
-            try { plaintext = await As4PayloadCompression.DecompressAsync(compressed, _maxDecompressedBytes, cancellationToken).ConfigureAwait(false); }
+            try
+            {
+                plaintext = await As4PayloadCompression.DecompressAsync(compressed, _maxDecompressedBytes, cancellationToken).ConfigureAwait(false);
+            }
             catch (Exception ex) when (ex is InvalidDataException or IOException)
             {
                 throw new AuthenticatedAs4Failure(id, "EBMS:0303", ex);
@@ -94,7 +100,8 @@ public sealed class PeppolInboundMessageVerifier : IInboundMessageVerifierWithDi
                 _codeLists.Participants.Validate(message.Receiver);
                 _codeLists.Capabilities.Validate(message.Capability);
                 result = _billing.Validate(message);
-                if (!result.IsValid) throw new InvalidDataException("Billing document failed the configured 3.0.22 validation rules.");
+                if (!result.IsValid)
+                    throw new InvalidDataException("Billing document failed the configured 3.0.22 validation rules.");
             }
             EInvoice.Validation.Result? responseResult = null;
             var responseKind = PeppolResponseRulesProfile.Kind(message.Capability);
@@ -107,18 +114,21 @@ public sealed class PeppolInboundMessageVerifier : IInboundMessageVerifierWithDi
                 _codeLists.Participants.Validate(message.Receiver);
                 _codeLists.Capabilities.Validate(message.Capability);
                 responseResult = responseKind == 111 ? _responses.ValidateInvoiceResponse(message.Payload) : _responses.ValidateMessageResponse(message.Payload);
-                if (!responseResult.IsValid) throw new InvalidDataException("Response failed the configured profile validation rules.");
+                if (!responseResult.IsValid)
+                    throw new InvalidDataException("Response failed the configured profile validation rules.");
             }
             EInvoice.Validation.Result? reportingResult = null;
             if (PeppolReportingDocument.IsStatistics(message))
             {
-                if (_codeLists is null || _reporting is null) throw new InvalidOperationException("Pinned code lists and reporting rules are required for report reception.");
+                if (_codeLists is null || _reporting is null)
+                    throw new InvalidOperationException("Pinned code lists and reporting rules are required for report reception.");
                 _codeLists.Participants.Validate(message.Sender);
                 _codeLists.Participants.Validate(message.Receiver);
                 _codeLists.Capabilities.Validate(message.Capability);
                 var transaction = PeppolReportingProfile.ValidateRouting(message, _reportingAuthority, peer);
                 reportingResult = transaction ? _reporting.ValidateTransaction(message.Payload) : _reporting.ValidateEndUser(message.Payload);
-                if (!reportingResult.IsValid) throw new InvalidDataException("Report failed the configured reporting profile rules.");
+                if (!reportingResult.IsValid)
+                    throw new InvalidDataException("Report failed the configured reporting profile rules.");
             }
             return new VerifiedInboundMessage(message, result) { ResponseValidation = responseResult, ReportingValidation = reportingResult, PeerAccessPointId = peer, ReceiptBinding = binding };
         }
@@ -132,7 +142,8 @@ public sealed class PeppolInboundMessageVerifier : IInboundMessageVerifierWithDi
 
     private static Message ParseAndBind(XmlDocument signed, byte[] payload)
     {
-        var ns = new XmlNamespaceManager(signed.NameTable); ns.AddNamespace("eb", Eb);
+        var ns = new XmlNamespaceManager(signed.NameTable);
+        ns.AddNamespace("eb", Eb);
         ns.AddNamespace("s", "http://www.w3.org/2003/05/soap-envelope");
         var user = Single(signed, "/s:Envelope/s:Header/eb:Messaging/eb:UserMessage", ns);
         var messageId = Single(user, "eb:MessageInfo/eb:MessageId", ns).InnerText;
@@ -158,11 +169,16 @@ public sealed class PeppolInboundMessageVerifier : IInboundMessageVerifierWithDi
         if (Property(partProperties, ns, "MimeType") != "application/xml" || Property(partProperties, ns, "CompressionType") != "application/gzip")
             throw new CryptographicException("Unsupported AS4 attachment properties.");
         using var source = new MemoryStream(payload, writable: false);
-        using var reader = XmlReader.Create(source, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit,
-            XmlResolver = null, MaxCharactersInDocument = 20_000_000 });
+        using var reader = XmlReader.Create(source, new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null,
+            MaxCharactersInDocument = 20_000_000
+        });
         var doc = XDocument.Load(reader, LoadOptions.PreserveWhitespace);
         var root = doc.Root;
-        if (root?.Name != Sbdh + "StandardBusinessDocument") throw new CryptographicException("Invalid SBDH root.");
+        if (root?.Name != Sbdh + "StandardBusinessDocument")
+            throw new CryptographicException("Invalid SBDH root.");
         var header = One(root.Elements(Sbdh + "StandardBusinessDocumentHeader"));
         if (root.Elements().First() != header || One(header.Elements(Sbdh + "HeaderVersion")).Value != "1.0")
             throw new CryptographicException("Invalid SBDH version or header position.");
@@ -172,7 +188,8 @@ public sealed class PeppolInboundMessageVerifier : IInboundMessageVerifierWithDi
         var receiver = new Participant((string?)receiverId.Attribute("Authority") ?? "", receiverId.Value);
         var scope = One(header.Elements(Sbdh + "BusinessScope"));
         var country = One(Scope(scope, "COUNTRY_C1").Elements(Sbdh + "InstanceIdentifier")).Value;
-        if (!PeppolReportingCountries.EndUser(country)) throw new CryptographicException("Invalid SBDH sender country.");
+        if (!PeppolReportingCountries.EndUser(country))
+            throw new CryptographicException("Invalid SBDH sender country.");
         var scopeKeys = scope.Elements(Sbdh + "Scope").Select(s => One(s.Elements(Sbdh + "Type")).Value).ToArray();
         if (scopeKeys.Distinct(StringComparer.Ordinal).Count() != scopeKeys.Length)
             throw new CryptographicException("Duplicate SBDH scope type.");
@@ -195,11 +212,13 @@ public sealed class PeppolInboundMessageVerifier : IInboundMessageVerifierWithDi
             !string.Equals(capability.ProcessScheme, service.GetAttribute("type"), StringComparison.Ordinal))
             throw new CryptographicException("SBDH and signed AS4 routing data do not match.");
         var documents = root.Elements().Where(x => x.Name != Sbdh + "StandardBusinessDocumentHeader").ToArray();
-        if (documents.Length != 1) throw new CryptographicException("Expected exactly one business document.");
+        if (documents.Length != 1)
+            throw new CryptographicException("Expected exactly one business document.");
         var business = documents[0];
         var docId = capability.DocumentType;
         var prefix = business.Name.NamespaceName + "::" + business.Name.LocalName + "##";
-        if (!docId.StartsWith(prefix, StringComparison.Ordinal)) throw new CryptographicException("Business document type does not match SBDH.");
+        if (!docId.StartsWith(prefix, StringComparison.Ordinal))
+            throw new CryptographicException("Business document type does not match SBDH.");
         var identification = One(header.Elements(Sbdh + "DocumentIdentification"));
         var versionSeparator = docId.LastIndexOf("::", StringComparison.Ordinal);
         if (versionSeparator < prefix.Length || One(identification.Elements(Sbdh + "Standard")).Value != business.Name.NamespaceName ||
@@ -209,7 +228,9 @@ public sealed class PeppolInboundMessageVerifier : IInboundMessageVerifierWithDi
             throw new CryptographicException("SBDH document identification differs from the signed document type.");
         _ = XmlConvert.ToDateTimeOffset(One(identification.Elements(Sbdh + "CreationDateAndTime")).Value);
         return new Message(messageId, sender, receiver, capability, Encoding.UTF8.GetBytes(business.ToString(SaveOptions.DisableFormatting)))
-            { SenderCountry = country };
+        {
+            SenderCountry = country
+        };
     }
 
     private static string Property(XmlElement parent, XmlNamespaceManager ns, string name)

@@ -1,3 +1,5 @@
+// Builds SOAP envelopes for AS4 receipt and error signals.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Security.Cryptography.Xml;
@@ -22,7 +24,8 @@ public static class As4SignalEnvelope
     {
         ValidateId(signalId, nameof(signalId));
         ValidateId(referencedMessageId, nameof(referencedMessageId));
-        if (timestamp == default) throw new ArgumentOutOfRangeException(nameof(timestamp));
+        if (timestamp == default)
+            throw new ArgumentOutOfRangeException(nameof(timestamp));
         ArgumentNullException.ThrowIfNull(signingCertificate);
         using var key = signingCertificate.GetRSAPrivateKey() ??
             throw new CryptographicException("An RSA signing private key is required.");
@@ -57,8 +60,13 @@ public static class As4SignalEnvelope
         signed.ComputeSignature();
         security.AppendChild(document.ImportNode(signed.GetXml(), true));
         using var output = new MemoryStream();
-        using (var writer = XmlWriter.Create(output, new XmlWriterSettings { Encoding = new System.Text.UTF8Encoding(false),
-            OmitXmlDeclaration = false, CloseOutput = false })) document.Save(writer);
+        using (var writer = XmlWriter.Create(output, new XmlWriterSettings
+        {
+            Encoding = new System.Text.UTF8Encoding(false),
+            OmitXmlDeclaration = false,
+            CloseOutput = false
+        }))
+            document.Save(writer);
         return output.ToArray();
     }
 

@@ -1,3 +1,5 @@
+// Checks signature verification and rejects tampering and ambiguous security structures.
+
 using System;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;

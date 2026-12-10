@@ -1,3 +1,5 @@
+// Runs hybrid PDF processing with bounded process resources.
+
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
@@ -10,8 +12,13 @@ if (args.Length < 4 || !long.TryParse(args[0], NumberStyles.None, CultureInfo.In
     throw new ArgumentException("Expected CPU seconds, memory bytes, --, and an absolute executable path.");
 
 var job = Job.Create(seconds, memory);
-var start = new ProcessStartInfo(args[3]) { UseShellExecute = false, CreateNoWindow = true,
-    RedirectStandardOutput = true, RedirectStandardError = true };
+var start = new ProcessStartInfo(args[3])
+{
+    UseShellExecute = false,
+    CreateNoWindow = true,
+    RedirectStandardOutput = true,
+    RedirectStandardError = true
+};
 foreach (var argument in args.Skip(4)) start.ArgumentList.Add(argument);
 using var child = Process.Start(start) ?? throw new InvalidOperationException("Unable to start the PDF tool.");
 var stdout = child.StandardOutput.BaseStream.CopyToAsync(Console.OpenStandardOutput());
@@ -37,7 +44,10 @@ internal static class Job
         public uint PriorityClass, SchedulingClass;
     }
     [StructLayout(LayoutKind.Sequential)]
-    private struct IoCounters { public ulong ReadOperationCount, WriteOperationCount, OtherOperationCount, ReadTransferCount, WriteTransferCount, OtherTransferCount; }
+    private struct IoCounters
+    {
+        public ulong ReadOperationCount, WriteOperationCount, OtherOperationCount, ReadTransferCount, WriteTransferCount, OtherTransferCount;
+    }
     [StructLayout(LayoutKind.Sequential)]
     private struct ExtendedLimit
     {
@@ -57,17 +67,26 @@ internal static class Job
     public static Microsoft.Win32.SafeHandles.SafeFileHandle Create(long seconds, long memory)
     {
         var job = CreateJobObject(IntPtr.Zero, null);
-        if (job.IsInvalid) { job.Dispose(); throw new Win32Exception(Marshal.GetLastWin32Error()); }
+        if (job.IsInvalid)
+        {
+            job.Dispose();
+            throw new Win32Exception(Marshal.GetLastWin32Error());
+        }
         try
         {
             var limits = new ExtendedLimit
             {
-                BasicLimitInformation = new BasicLimit { PerJobUserTimeLimit = checked(seconds * TimeSpan.TicksPerSecond),
-                    LimitFlags = LimitJobTime | LimitActiveProcesses | LimitJobMemory | KillOnClose, ActiveProcessLimit = 32 },
+                BasicLimitInformation = new BasicLimit
+                {
+                    PerJobUserTimeLimit = checked(seconds * TimeSpan.TicksPerSecond),
+                    LimitFlags = LimitJobTime | LimitActiveProcesses | LimitJobMemory | KillOnClose,
+                    ActiveProcessLimit = 32
+                },
                 JobMemoryLimit = (UIntPtr)checked((ulong)memory)
             };
             if (!SetInformationJobObject(job, 9, ref limits, (uint)Marshal.SizeOf<ExtendedLimit>()) ||
-                !AssignProcessToJobObject(job, GetCurrentProcess())) throw new Win32Exception(Marshal.GetLastWin32Error());
+                !AssignProcessToJobObject(job, GetCurrentProcess()))
+                throw new Win32Exception(Marshal.GetLastWin32Error());
             return job;
         }
         catch { job.Dispose(); throw; }

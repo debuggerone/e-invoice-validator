@@ -1,3 +1,5 @@
+// Loads inbound recipient routing policy from a file.
+
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -36,10 +38,14 @@ public sealed class FileInboundRoutingPolicy : IInboundRoutingPolicy
                 JsonSerializer.Serialize(stream, entry);
                 stream.Flush(flushToDisk: true);
             }
-            try { File.Move(temp, path); }
+            try
+            {
+                File.Move(temp, path);
+            }
             catch (IOException) when (File.Exists(path))
             {
-                if (!ReadMatch(path, entry)) throw new InvalidDataException("Routing entry mismatch.");
+                if (!ReadMatch(path, entry))
+                    throw new InvalidDataException("Routing entry mismatch.");
             }
         }
         finally { if (File.Exists(temp)) File.Delete(temp); }
@@ -50,7 +56,10 @@ public sealed class FileInboundRoutingPolicy : IInboundRoutingPolicy
         cancellationToken.ThrowIfCancellationRequested();
         var entry = Build(recipient, capability);
         var path = PathFor(entry);
-        try { return Task.FromResult(ReadMatch(path, entry)); }
+        try
+        {
+            return Task.FromResult(ReadMatch(path, entry));
+        }
         catch (FileNotFoundException) { return Task.FromResult(false); }
     }
 
@@ -61,7 +70,8 @@ public sealed class FileInboundRoutingPolicy : IInboundRoutingPolicy
         var path = PathFor(entry);
         try
         {
-            if (!ReadMatch(path, entry)) throw new InvalidDataException("Routing entry mismatch.");
+            if (!ReadMatch(path, entry))
+                throw new InvalidDataException("Routing entry mismatch.");
             File.Delete(path);
         }
         catch (FileNotFoundException) { }
@@ -83,7 +93,8 @@ public sealed class FileInboundRoutingPolicy : IInboundRoutingPolicy
     private static bool ReadMatch(string path, Entry expected)
     {
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-        if (stream.Length > 128 * 1024) throw new InvalidDataException("Routing entry too large.");
+        if (stream.Length > 128 * 1024)
+            throw new InvalidDataException("Routing entry too large.");
         var actual = JsonSerializer.Deserialize<Entry>(stream) ?? throw new InvalidDataException("Invalid routing entry.");
         return actual == expected;
     }

@@ -92,6 +92,17 @@ foreach (var issue in result.Issues)
 | Integrate validation into a service or subscribe to events | [HTTP API](docs/api.md) · [Webhooks](docs/webhooks.md) |
 | Send or receive over Peppol, configure discovery, and prepare certificates | [Peppol client](docs/peppol/client.md) · [Access Point onboarding](docs/peppol/access-point-onboarding.md) |
 
+## C# formatting
+
+The repository uses [`.editorconfig`](.editorconfig) for C# whitespace and indentation. To format all versioned C# files without including local `var/` data, run from the repository root with the SDK specified in `global.json`:
+
+```bash
+mapfile -d '' files < <(git ls-files -z '*.cs')
+dotnet format whitespace --folder . --include "${files[@]}"
+```
+
+The short comment at the top of each file describes its responsibility; API documentation and security boundaries remain in the XML comments and the technical guides.
+
 ## License
 
 The project's own contributions are available under AGPL-3.0-only. Organizations that need other terms can request a paid commercial agreement covering the SDK, the rules repository or both. [Public license](LICENSE) · [Commercial licensing](COMMERCIAL-LICENSING.md) · [Third-party terms](docs/licensing.md)

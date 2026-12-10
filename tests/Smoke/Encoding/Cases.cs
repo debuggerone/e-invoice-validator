@@ -1,7 +1,11 @@
+// Provides encoding edge cases for invoice validation smoke checks.
+
 namespace SmokeCases.Encoding;
-internal static class Cases {
- internal static (string Name,string Xml,bool Valid,string? Rule)[] All => [
-  ("surrounding whitespace","<invoice> 5 </invoice>",true,null),
+
+internal static class Cases
+{
+    internal static (string Name, string Xml, bool Valid, string? Rule)[] All => [
+     ("surrounding whitespace","<invoice> 5 </invoice>",true,null),
   ("tab whitespace","<invoice>\t5</invoice>",true,null),
   ("newline whitespace","<invoice>\n5</invoice>",true,null),
   ("whitespace only","<invoice>   </invoice>",false,null),
@@ -14,5 +18,5 @@ internal static class Cases {
   ("BOM","﻿<invoice>1</invoice>",true,null),
   ("leading comment","<!--before--><invoice>1</invoice>",true,null),
   ("trailing comment","<invoice>1</invoice><!--after-->",true,null)
- ];
+    ];
 }

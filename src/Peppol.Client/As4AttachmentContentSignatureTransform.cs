@@ -1,3 +1,5 @@
+// Implements the XML signature transform for AS4 attachment content.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.Xml;
 using System.Xml;
@@ -17,7 +19,8 @@ public sealed class As4AttachmentContentSignatureTransform : Transform
     public override Type[] OutputTypes => new[] { typeof(Stream) };
     public override void LoadInnerXml(XmlNodeList nodeList)
     {
-        if (nodeList is not null && nodeList.Count != 0) throw new CryptographicException("Attachment transform parameters are unsupported.");
+        if (nodeList is not null && nodeList.Count != 0)
+            throw new CryptographicException("Attachment transform parameters are unsupported.");
     }
     protected override XmlNodeList? GetInnerXml() => null;
     public override void LoadInput(object obj) => _input = obj as Stream ?? throw new CryptographicException("Attachment transform requires a binary stream.");

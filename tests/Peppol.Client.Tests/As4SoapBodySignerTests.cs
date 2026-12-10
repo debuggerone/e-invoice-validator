@@ -1,3 +1,5 @@
+// Checks SOAP body signing and rejects ambiguous or presecured envelopes.
+
 using System;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;

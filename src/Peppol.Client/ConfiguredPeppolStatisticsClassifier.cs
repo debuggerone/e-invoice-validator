@@ -1,3 +1,5 @@
+// Classifies transactions using configured participant and provider information.
+
 using System.Text.Json;
 using Peppol.Core;
 
@@ -21,7 +23,8 @@ public sealed class ConfiguredPeppolStatisticsClassifier : IPeppolStatisticsClas
     public ConfiguredPeppolStatisticsClassifier(string localProviderId, IEnumerable<StatisticsParticipant> participants, OpenPeppolCodeLists lists,
         Func<DateTimeOffset>? clock = null)
     {
-        if (string.IsNullOrWhiteSpace(localProviderId) || localProviderId.Any(char.IsControl)) throw new ArgumentException("Invalid local provider identity.", nameof(localProviderId));
+        if (string.IsNullOrWhiteSpace(localProviderId) || localProviderId.Any(char.IsControl))
+            throw new ArgumentException("Invalid local provider identity.", nameof(localProviderId));
         ArgumentNullException.ThrowIfNull(participants);
         _localProviderId = localProviderId;
         _lists = lists ?? throw new ArgumentNullException(nameof(lists));
@@ -36,15 +39,18 @@ public sealed class ConfiguredPeppolStatisticsClassifier : IPeppolStatisticsClas
                 !PeppolReportingCountries.Transaction(entry.Country) ||
                 entry.EndUserKey is not null && (string.IsNullOrWhiteSpace(entry.EndUserKey) || entry.EndUserKey.Any(char.IsControl)))
                 throw new ArgumentException("Invalid reporting participant mapping.", nameof(participants));
-            if (!_participants.TryAdd(key, entry)) throw new ArgumentException("Duplicate participant mapping.", nameof(participants));
+            if (!_participants.TryAdd(key, entry))
+                throw new ArgumentException("Duplicate participant mapping.", nameof(participants));
         }
-        if (_participants.Count == 0) throw new ArgumentException("At least one participant mapping is required.", nameof(participants));
+        if (_participants.Count == 0)
+            throw new ArgumentException("At least one participant mapping is required.", nameof(participants));
     }
 
     public static ConfiguredPeppolStatisticsClassifier Load(string path, string localProviderId, string codeListDirectory)
     {
         var file = new FileInfo(path);
-        if (file.Length is <= 0 or > 4_000_000) throw new InvalidDataException("Invalid statistics directory size.");
+        if (file.Length is <= 0 or > 4_000_000)
+            throw new InvalidDataException("Invalid statistics directory size.");
         using var stream = file.OpenRead();
         var entries = JsonSerializer.Deserialize<StatisticsParticipant[]>(stream)
             ?? throw new InvalidDataException("Invalid statistics directory.");
@@ -55,7 +61,8 @@ public sealed class ConfiguredPeppolStatisticsClassifier : IPeppolStatisticsClas
     {
         ArgumentNullException.ThrowIfNull(message);
         cancellationToken.ThrowIfCancellationRequested();
-        if (!Enum.IsDefined(direction)) throw new ArgumentOutOfRangeException(nameof(direction));
+        if (!Enum.IsDefined(direction))
+            throw new ArgumentOutOfRangeException(nameof(direction));
         var sender = Find(message.Sender);
         if (message.SenderCountry is { } country && sender.Country != country)
             throw new InvalidDataException("Authenticated SBDH sender country differs from the reporting directory.");
@@ -66,7 +73,8 @@ public sealed class ConfiguredPeppolStatisticsClassifier : IPeppolStatisticsClas
             !PeppolReportingCountries.EndUser(local.Country))
             throw new InvalidDataException("Local participant is not mapped to this provider and a stable end user.");
         var now = _clock();
-        if (now == default) throw new InvalidOperationException("Invalid statistics clock.");
+        if (now == default)
+            throw new InvalidOperationException("Invalid statistics clock.");
         var date = DateOnly.FromDateTime(now.UtcDateTime);
         var capability = message.Capability ?? throw new ArgumentException("Missing capability.", nameof(message));
         _lists.Participants.Validate(message.Sender);

@@ -1,3 +1,5 @@
+// Exposes the SDK entry points for invoice operations.
+
 using EInvoice.SDK.Invoices;
 using EInvoice.SDK.Batch;
 using EInvoice.Validation;
@@ -20,7 +22,8 @@ public sealed class EInvoiceSdk
             defaultEngine = new SaxonSchematron();
             this.validator = new Validator(defaultEngine);
         }
-        else this.validator = validator;
+        else
+            this.validator = validator;
     }
 
     public static EInvoiceSdk FromRulePackage(string trustedPackageRoot) =>

@@ -1,3 +1,5 @@
+// Checks HTTPS delivery, timeout limits and rejection of unsafe endpoints and redirects.
+
 using System;
 using System.Net;
 using System.Net.Http;
@@ -12,9 +14,18 @@ public sealed class As4HttpSenderTests
 {
     private sealed class CaptureHandler : HttpMessageHandler
     {
-        public HttpMethod? Method { get; private set; }
-        public Uri? Endpoint { get; private set; }
-        public HttpVersionPolicy? VersionPolicy { get; private set; }
+        public HttpMethod? Method
+        {
+            get; private set;
+        }
+        public Uri? Endpoint
+        {
+            get; private set;
+        }
+        public HttpVersionPolicy? VersionPolicy
+        {
+            get; private set;
+        }
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
             CancellationToken cancellationToken)
         {

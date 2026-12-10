@@ -1,3 +1,5 @@
+// Persists and coordinates pending webhook deliveries.
+
 using System.Net;
 using System.Text.Json;
 
@@ -19,7 +21,8 @@ public sealed class FileWebhookOutbox
 
     public FileWebhookOutbox(string directory, int maxPending)
     {
-        if (maxPending is < 1 or > 100_000) throw new ArgumentOutOfRangeException(nameof(maxPending));
+        if (maxPending is < 1 or > 100_000)
+            throw new ArgumentOutOfRangeException(nameof(maxPending));
         this.maxPending = maxPending;
         ArgumentException.ThrowIfNullOrWhiteSpace(directory);
         this.directory = Path.GetFullPath(directory);
@@ -32,7 +35,8 @@ public sealed class FileWebhookOutbox
         if (notification.Id == Guid.Empty || string.IsNullOrWhiteSpace(notification.Type) || string.IsNullOrWhiteSpace(notification.ResourceId))
             throw new ArgumentException("Event ID, type and resource ID are required.", nameof(notification));
         var payload = JsonSerializer.SerializeToUtf8Bytes(notification);
-        if (payload.Length > MaxEventBytes) throw new ArgumentException("Event exceeds the size limit.", nameof(notification));
+        if (payload.Length > MaxEventBytes)
+            throw new ArgumentException("Event exceeds the size limit.", nameof(notification));
         var target = EventPath(notification.Id);
         await gate.WaitAsync(cancellationToken);
         try
@@ -41,12 +45,15 @@ public sealed class FileWebhookOutbox
             EnsureConfiguration();
             if (File.Exists(target))
             {
-                if (new FileInfo(target).Length > MaxEventBytes) throw new InvalidDataException("Stored event exceeds the size limit.");
+                if (new FileInfo(target).Length > MaxEventBytes)
+                    throw new InvalidDataException("Stored event exceeds the size limit.");
                 var existing = await File.ReadAllBytesAsync(target, cancellationToken);
-                if (!existing.AsSpan().SequenceEqual(payload)) throw new InvalidOperationException("Event ID already exists with different content.");
+                if (!existing.AsSpan().SequenceEqual(payload))
+                    throw new InvalidOperationException("Event ID already exists with different content.");
                 return;
             }
-            if (CountPending(cancellationToken) >= maxPending) throw new IOException("Webhook outbox is full.");
+            if (CountPending(cancellationToken) >= maxPending)
+                throw new IOException("Webhook outbox is full.");
             var temporary = Path.Combine(directory, "." + Guid.NewGuid().ToString("N") + ".tmp");
             try
             {
@@ -65,10 +72,12 @@ public sealed class FileWebhookOutbox
 
     private int CountPending(CancellationToken cancellationToken)
     {
-        var count=0;
-        foreach (var _ in Directory.EnumerateFiles(directory, "*.json")) {
+        var count = 0;
+        foreach (var _ in Directory.EnumerateFiles(directory, "*.json"))
+        {
             cancellationToken.ThrowIfCancellationRequested();
-            if (++count >= maxPending) break;
+            if (++count >= maxPending)
+                break;
         }
         return count;
     }
@@ -88,7 +97,8 @@ public sealed class FileWebhookOutbox
     public async Task<IReadOnlyList<WebhookDelivery>> DispatchAsync(IWebhookSender sender, int limit, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(sender);
-        if (limit is <= 0 or > 1000) throw new ArgumentOutOfRangeException(nameof(limit));
+        if (limit is <= 0 or > 1000)
+            throw new ArgumentOutOfRangeException(nameof(limit));
         await dispatchGate.WaitAsync(cancellationToken);
         try
         {
@@ -104,7 +114,8 @@ public sealed class FileWebhookOutbox
             foreach (var path in Directory.EnumerateFiles(directory, "*.json").OrderBy(x => x, StringComparer.Ordinal).Take(limit))
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (new FileInfo(path).Length > MaxEventBytes) throw new InvalidDataException("Stored event exceeds the size limit.");
+                if (new FileInfo(path).Length > MaxEventBytes)
+                    throw new InvalidDataException("Stored event exceeds the size limit.");
                 var payload = await File.ReadAllBytesAsync(path, cancellationToken);
                 var notification = JsonSerializer.Deserialize<WebhookEvent>(payload) ?? throw new InvalidDataException("Empty event record.");
                 if (notification.Id == Guid.Empty || string.IsNullOrWhiteSpace(notification.Type) || string.IsNullOrWhiteSpace(notification.ResourceId) || !string.Equals(path, EventPath(notification.Id), StringComparison.Ordinal))
@@ -148,12 +159,17 @@ public sealed class FileWebhookOutbox
         while (true)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            try { return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+            try
+            {
+                return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            }
             catch (IOException error)
             {
-                if (!Directory.Exists(directory)) throw new IOException("Webhook outbox directory is unavailable.", error);
+                if (!Directory.Exists(directory))
+                    throw new IOException("Webhook outbox directory is unavailable.", error);
                 var remaining = TimeSpan.FromSeconds(30) - System.Diagnostics.Stopwatch.GetElapsedTime(start);
-                if (remaining <= TimeSpan.Zero) throw new IOException("Webhook outbox lock timed out.", error);
+                if (remaining <= TimeSpan.Zero)
+                    throw new IOException("Webhook outbox lock timed out.", error);
                 await Task.Delay(remaining < TimeSpan.FromMilliseconds(25) ? remaining : TimeSpan.FromMilliseconds(25), cancellationToken);
             }
         }
@@ -167,7 +183,8 @@ public sealed class FileWebhookOutbox
         var expected = maxPending.ToString(System.Globalization.CultureInfo.InvariantCulture);
         if (File.Exists(path))
         {
-            if (File.ReadAllText(path) != expected) throw new IOException("Webhook outbox capacity configuration differs.");
+            if (File.ReadAllText(path) != expected)
+                throw new IOException("Webhook outbox capacity configuration differs.");
             return;
         }
         var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";

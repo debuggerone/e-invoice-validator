@@ -1,3 +1,5 @@
+// Builds ebMS 3 SOAP envelopes for Peppol messages.
+
 using System.Xml.Linq;
 using Peppol.Core;
 

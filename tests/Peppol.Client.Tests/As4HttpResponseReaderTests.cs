@@ -1,3 +1,5 @@
+// Checks bounded SOAP responses and rejects unsafe HTTP framing and content.
+
 using System;
 using System.IO;
 using System.Net;

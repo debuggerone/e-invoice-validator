@@ -1,3 +1,5 @@
+// Applies validation rules to Peppol response documents.
+
 using System.Text.Json;
 using EInvoice.Validation;
 
@@ -8,8 +10,10 @@ internal static class PeppolResponseRulesProfile
     public static int Kind(Peppol.Core.Capability capability)
     {
         ArgumentNullException.ThrowIfNull(capability);
-        if (capability.DocumentType.Contains("##urn:fdc:peppol.eu:poacc:trns:invoice_response:3::", StringComparison.Ordinal)) return 111;
-        if (capability.DocumentType.Contains("##urn:fdc:peppol.eu:poacc:trns:mlr:3::", StringComparison.Ordinal)) return 71;
+        if (capability.DocumentType.Contains("##urn:fdc:peppol.eu:poacc:trns:invoice_response:3::", StringComparison.Ordinal))
+            return 111;
+        if (capability.DocumentType.Contains("##urn:fdc:peppol.eu:poacc:trns:mlr:3::", StringComparison.Ordinal))
+            return 71;
         return 0;
     }
 
@@ -20,11 +24,16 @@ internal static class PeppolResponseRulesProfile
             throw new InvalidDataException("Invalid response document size.");
         using var source = new MemoryStream(message.Payload, writable: false);
         using var reader = System.Xml.XmlReader.Create(source, new System.Xml.XmlReaderSettings
-        { DtdProcessing = System.Xml.DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 4 * 1024 * 1024 });
+        {
+            DtdProcessing = System.Xml.DtdProcessing.Prohibit,
+            XmlResolver = null,
+            MaxCharactersInDocument = 4 * 1024 * 1024
+        });
         var root = System.Xml.Linq.XDocument.Load(reader).Root;
         System.Xml.Linq.XNamespace ubl = "urn:oasis:names:specification:ubl:schema:xsd:ApplicationResponse-2";
         System.Xml.Linq.XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
-        if (root?.Name != ubl + "ApplicationResponse") throw new InvalidDataException("Invalid response document root.");
+        if (root?.Name != ubl + "ApplicationResponse")
+            throw new InvalidDataException("Invalid response document root.");
         var customization = root.Elements(cbc + "CustomizationID").Take(2).ToArray();
         var profile = root.Elements(cbc + "ProfileID").Take(2).ToArray();
         if (customization.Length != 1 || profile.Length != 1 || profile[0].Value != message.Capability.Process ||
@@ -52,7 +61,8 @@ public sealed class PeppolResponseRules
         var root = Path.GetFullPath(packageRoot);
         var configPath = Path.Combine(root, "response-rules.json");
         var info = new FileInfo(configPath);
-        if (info.Length > 1024 * 1024) throw new InvalidDataException("Response package manifest is too large.");
+        if (info.Length > 1024 * 1024)
+            throw new InvalidDataException("Response package manifest is too large.");
         var package = JsonSerializer.Deserialize<Package>(File.ReadAllText(configPath), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
             ?? throw new InvalidDataException("Invalid response package manifest.");
         if (package.Version != Version || package.SourceCommit != SourceCommit || package.Assets is null ||
@@ -81,22 +91,29 @@ public sealed class PeppolResponseRules
         if (xml.Length is 0 or > 4 * 1024 * 1024)
             return new Result([new Issue("configuration", "error", "Invalid response document size.")], false);
         var result = Validate(xml, _t111);
-        if (!result.Complete) return result;
+        if (!result.Complete)
+            return result;
         using var source = new MemoryStream(xml, writable: false);
-        using var reader = System.Xml.XmlReader.Create(source, new System.Xml.XmlReaderSettings { DtdProcessing = System.Xml.DtdProcessing.Prohibit,
-            XmlResolver = null, MaxCharactersInDocument = 4 * 1024 * 1024 });
+        using var reader = System.Xml.XmlReader.Create(source, new System.Xml.XmlReaderSettings
+        {
+            DtdProcessing = System.Xml.DtdProcessing.Prohibit,
+            XmlResolver = null,
+            MaxCharactersInDocument = 4 * 1024 * 1024
+        });
         var document = System.Xml.Linq.XDocument.Load(reader);
         System.Xml.Linq.XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
         var issues = new List<Issue>(result.Issues);
         foreach (var code in document.Descendants(cbc + "ResponseCode"))
         {
-            if (issues.Count >= 1000) return new Result(issues.AsReadOnly(), false);
+            if (issues.Count >= 1000)
+                return new Result(issues.AsReadOnly(), false);
             if (!_t111Lists["UNCL4343-T111"].Contains(code.Value.Trim()))
                 issues.Add(new Issue("codelist", "error", "Invoice response status is not in the pinned T111 list.", "T111-STATUS-CODE"));
         }
         foreach (var code in document.Descendants(cbc + "StatusReasonCode"))
         {
-            if (issues.Count >= 1000) return new Result(issues.AsReadOnly(), false);
+            if (issues.Count >= 1000)
+                return new Result(issues.AsReadOnly(), false);
             var listId = ((string?)code.Attribute("listID"))?.Trim();
             if (listId is null || !_t111Lists["ClarificationListID"].Contains(listId) ||
                 !_t111Lists.TryGetValue(listId, out var values) || !values.Contains(code.Value.Trim()))
@@ -114,14 +131,20 @@ public sealed class PeppolResponseRules
         if (matching.Length != 1 || !string.Equals(matching[0].Sha256, expectedHash, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Missing pinned T111 code list: " + name);
         using var stream = File.OpenRead(Path.Combine(root, relative));
-        if (stream.Length is <= 0 or > 1_000_000) throw new InvalidDataException("Invalid T111 code-list size.");
-        using var buffer = new MemoryStream(); stream.CopyTo(buffer);
+        if (stream.Length is <= 0 or > 1_000_000)
+            throw new InvalidDataException("Invalid T111 code-list size.");
+        using var buffer = new MemoryStream();
+        stream.CopyTo(buffer);
         var bytes = buffer.ToArray();
         if (!System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(System.Security.Cryptography.SHA256.HashData(bytes), Convert.FromHexString(expectedHash)))
             throw new InvalidDataException("T111 code-list hash mismatch: " + name);
         using var input = new MemoryStream(bytes, writable: false);
-        using var reader = System.Xml.XmlReader.Create(input, new System.Xml.XmlReaderSettings { DtdProcessing = System.Xml.DtdProcessing.Prohibit,
-            XmlResolver = null, MaxCharactersInDocument = 1_000_000 });
+        using var reader = System.Xml.XmlReader.Create(input, new System.Xml.XmlReaderSettings
+        {
+            DtdProcessing = System.Xml.DtdProcessing.Prohibit,
+            XmlResolver = null,
+            MaxCharactersInDocument = 1_000_000
+        });
         var rootNode = System.Xml.Linq.XDocument.Load(reader).Root;
         System.Xml.Linq.XNamespace ns = "urn:fdc:difi.no:2017:vefa:structure:CodeList-1";
         if (rootNode?.Name != ns + "CodeList" || rootNode.Element(ns + "Identifier")?.Value != name)

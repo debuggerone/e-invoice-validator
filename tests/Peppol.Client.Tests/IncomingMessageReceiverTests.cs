@@ -1,3 +1,5 @@
+// Checks that incoming messages are verified before persistence.
+
 using System;
 using System.IO;
 using System.Threading;
@@ -13,15 +15,23 @@ public sealed class IncomingMessageReceiverTests
     {
         public Task<Message> VerifyAsync(ReadOnlyMemory<byte> package, string contentType, CancellationToken cancellationToken)
         {
-            if (reject) throw new InvalidDataException("Authentication failed");
+            if (reject)
+                throw new InvalidDataException("Authentication failed");
             return Task.FromResult(new Message("m1", new Participant("scheme", "sender"),
                 new Participant("scheme", "receiver"), new Capability("invoice", "billing"), package.ToArray()));
         }
     }
     private sealed class Inbox : IReplaySafeInbox
     {
-        public int Count { get; private set; }
-        public Task StoreAsync(Message message, CancellationToken ct) { Count++; return Task.CompletedTask; }
+        public int Count
+        {
+            get; private set;
+        }
+        public Task StoreAsync(Message message, CancellationToken ct)
+        {
+            Count++;
+            return Task.CompletedTask;
+        }
     }
     private sealed class Routing : IInboundRoutingPolicy
     {

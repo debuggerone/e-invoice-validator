@@ -1,3 +1,5 @@
+// Stores and retrieves invoice response documents on disk.
+
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -17,7 +19,10 @@ public sealed class FileInvoiceResponseStore
     public sealed record StoredResponse(string SenderId, string ReceiverId, string ResponseId, string InvoiceId,
         string StatusCode, byte[] Xml)
     {
-        public string? OriginalMessageId { get; init; }
+        public string? OriginalMessageId
+        {
+            get; init;
+        }
     }
     private static readonly XNamespace Cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
     private static readonly XNamespace Cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
@@ -27,7 +32,8 @@ public sealed class FileInvoiceResponseStore
     public FileInvoiceResponseStore(string directory, PersistentOutbox? outbox = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(directory);
-        _directory = Path.GetFullPath(directory); Directory.CreateDirectory(_directory);
+        _directory = Path.GetFullPath(directory);
+        Directory.CreateDirectory(_directory);
         _outbox = outbox;
     }
 
@@ -35,7 +41,8 @@ public sealed class FileInvoiceResponseStore
     public async Task StoreAuthenticatedAsync(Message message, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(message);
-        if (_outbox is null) throw new InvalidOperationException("Outbox is required to correlate invoice responses.");
+        if (_outbox is null)
+            throw new InvalidOperationException("Outbox is required to correlate invoice responses.");
         var response = PeppolInvoiceResponse.Parse(message.Payload);
         var original = await _outbox.FindInvoiceAsync(response, message.Sender, message.Receiver, cancellationToken).ConfigureAwait(false);
         if (original is null)
@@ -50,16 +57,23 @@ public sealed class FileInvoiceResponseStore
         ArgumentNullException.ThrowIfNull(message);
         var sender = PeppolIdentifiers.ParticipantId(message.Sender);
         var receiver = PeppolIdentifiers.ParticipantId(message.Receiver);
-        _ = PeppolIdentifiers.DocumentTypeId(message.Capability); _ = PeppolIdentifiers.ProcessId(message.Capability);
+        _ = PeppolIdentifiers.DocumentTypeId(message.Capability);
+        _ = PeppolIdentifiers.ProcessId(message.Capability);
         var response = PeppolInvoiceResponse.Parse(message.Payload);
         using var source = new MemoryStream(message.Payload, writable: false);
-        using var reader = XmlReader.Create(source, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit,
-            XmlResolver = null, MaxCharactersInDocument = 4 * 1024 * 1024 });
+        using var reader = XmlReader.Create(source, new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null,
+            MaxCharactersInDocument = 4 * 1024 * 1024
+        });
         var root = XDocument.Load(reader).Root ?? throw new InvalidDataException("Invalid invoice response.");
         EnsureEndpoint(root, "SenderParty", message.Sender);
         EnsureEndpoint(root, "ReceiverParty", message.Receiver);
         var data = new StoredResponse(sender, receiver, response.ResponseId, response.InvoiceId, response.StatusCode, (byte[])message.Payload.Clone())
-        { OriginalMessageId = originalMessageId };
+        {
+            OriginalMessageId = originalMessageId
+        };
         var bytes = JsonSerializer.SerializeToUtf8Bytes(data);
         var path = PathFor(sender, response.ResponseId);
         var temp = Path.Combine(_directory, "." + Guid.NewGuid().ToString("N") + ".tmp");
@@ -67,9 +81,13 @@ public sealed class FileInvoiceResponseStore
         {
             using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
             {
-                stream.Write(bytes); stream.Flush(flushToDisk: true);
+                stream.Write(bytes);
+                stream.Flush(flushToDisk: true);
             }
-            try { File.Move(temp, path); }
+            try
+            {
+                File.Move(temp, path);
+            }
             catch (IOException) when (File.Exists(path))
             {
                 if (new FileInfo(path).Length != bytes.Length || !CryptographicOperations.FixedTimeEquals(File.ReadAllBytes(path), bytes))
@@ -81,12 +99,14 @@ public sealed class FileInvoiceResponseStore
 
     public IReadOnlyList<StoredResponse> FindByInvoice(string invoiceId)
     {
-        if (string.IsNullOrWhiteSpace(invoiceId) || invoiceId.Length > 4096 || invoiceId.Any(char.IsControl)) throw new ArgumentException("Invalid invoice ID.", nameof(invoiceId));
+        if (string.IsNullOrWhiteSpace(invoiceId) || invoiceId.Length > 4096 || invoiceId.Any(char.IsControl))
+            throw new ArgumentException("Invalid invoice ID.", nameof(invoiceId));
         var results = new List<StoredResponse>();
         foreach (var path in Directory.EnumerateFiles(_directory, "*.json"))
         {
             using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-            if (stream.Length > 6 * 1024 * 1024) throw new InvalidDataException("Invoice response record too large.");
+            if (stream.Length > 6 * 1024 * 1024)
+                throw new InvalidDataException("Invoice response record too large.");
             var record = JsonSerializer.Deserialize<StoredResponse>(stream) ?? throw new InvalidDataException("Invalid invoice response record.");
             if (record.Xml is null || string.IsNullOrWhiteSpace(record.SenderId) || string.IsNullOrWhiteSpace(record.ResponseId) ||
                 !string.Equals(Path.GetFileName(path), Path.GetFileName(PathFor(record.SenderId, record.ResponseId)), StringComparison.Ordinal))
@@ -94,7 +114,8 @@ public sealed class FileInvoiceResponseStore
             var parsed = PeppolInvoiceResponse.Parse(record.Xml);
             if (parsed.ResponseId != record.ResponseId || parsed.InvoiceId != record.InvoiceId || parsed.StatusCode != record.StatusCode)
                 throw new InvalidDataException("Invoice response content mismatch.");
-            if (record.InvoiceId == invoiceId) results.Add(record);
+            if (record.InvoiceId == invoiceId)
+                results.Add(record);
         }
         return results.AsReadOnly();
     }
@@ -102,7 +123,8 @@ public sealed class FileInvoiceResponseStore
     private static void EnsureEndpoint(XElement root, string partyName, Participant participant)
     {
         var parties = root.Elements(Cac + partyName).Take(2).ToArray();
-        if (parties.Length != 1) throw new InvalidDataException("Missing or ambiguous invoice response party.");
+        if (parties.Length != 1)
+            throw new InvalidDataException("Missing or ambiguous invoice response party.");
         var endpoints = parties[0].Elements(Cbc + "EndpointID").Take(2).ToArray();
         if (endpoints.Length != 1 || string.IsNullOrWhiteSpace((string?)endpoints[0].Attribute("schemeID")))
             throw new InvalidDataException("Missing or ambiguous invoice response endpoint.");

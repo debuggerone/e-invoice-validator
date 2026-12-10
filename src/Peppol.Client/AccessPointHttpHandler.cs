@@ -1,9 +1,14 @@
+// Routes inbound HTTP requests to the access point and records outcomes.
+
 using System.Net;
 using System.Net.Http.Headers;
 
 namespace Peppol.Client;
 
-public enum AccessPointRoutingOutcome { Accepted, NotServiced, InvalidRequest, Timeout, Failure, RejectedMethod, RejectedMediaType, TooLarge, ReceiptRetentionExpired }
+public enum AccessPointRoutingOutcome
+{
+    Accepted, NotServiced, InvalidRequest, Timeout, Failure, RejectedMethod, RejectedMediaType, TooLarge, ReceiptRetentionExpired
+}
 public sealed record AccessPointRoutingEvent(AccessPointRoutingOutcome Outcome, TimeSpan Duration);
 
 /// <summary>
@@ -29,13 +34,16 @@ public sealed class AccessPointHttpHandler
     {
         _ingress = ingress ?? throw new ArgumentNullException(nameof(ingress));
         _errors = errors ?? throw new ArgumentNullException(nameof(errors));
-        if ((statistics is null) != (classifier is null)) throw new ArgumentException("Statistics journal and classifier must be supplied together.");
+        if ((statistics is null) != (classifier is null))
+            throw new ArgumentException("Statistics journal and classifier must be supplied together.");
         _statistics = statistics;
         _classifier = classifier;
         _observe = observe;
-        if (maxRequestBytes <= 0) throw new ArgumentOutOfRangeException(nameof(maxRequestBytes));
+        if (maxRequestBytes <= 0)
+            throw new ArgumentOutOfRangeException(nameof(maxRequestBytes));
         _timeout = timeout ?? TimeSpan.FromSeconds(60);
-        if (_timeout <= TimeSpan.Zero || _timeout > TimeSpan.FromMinutes(10)) throw new ArgumentOutOfRangeException(nameof(timeout));
+        if (_timeout <= TimeSpan.Zero || _timeout > TimeSpan.FromMinutes(10))
+            throw new ArgumentOutOfRangeException(nameof(timeout));
         _maxRequestBytes = maxRequestBytes;
     }
 
@@ -92,7 +100,10 @@ public sealed class AccessPointHttpHandler
             StatisticsClassification? classification = null;
             if (_statistics is not null && _classifier is not null && !PeppolReportingDocument.IsStatistics(accepted.Message))
             {
-                try { classification = _statistics.ReadIntent(PeppolTransactionDirection.Incoming, accepted.Message.Id); }
+                try
+                {
+                    classification = _statistics.ReadIntent(PeppolTransactionDirection.Incoming, accepted.Message.Id);
+                }
                 catch (FileNotFoundException)
                 {
                     classification = await _classifier.ClassifyAsync(accepted.Message, PeppolTransactionDirection.Incoming, ct).ConfigureAwait(false);
@@ -110,7 +121,8 @@ public sealed class AccessPointHttpHandler
             context.Response.ContentType = "application/soap+xml; charset=utf-8";
             context.Response.ContentLength64 = receipt.Length;
             await context.Response.OutputStream.WriteAsync(receipt, ct).ConfigureAwait(false);
-            if (classification is not null) _statistics!.Record(classification, receipt);
+            if (classification is not null)
+                _statistics!.Record(classification, receipt);
             outcome = AccessPointRoutingOutcome.Accepted;
         }
         catch (AuthenticatedAs4Failure ex)
@@ -147,7 +159,10 @@ public sealed class AccessPointHttpHandler
         finally
         {
             context.Response.Close();
-            try { _observe?.Invoke(new AccessPointRoutingEvent(outcome, System.Diagnostics.Stopwatch.GetElapsedTime(started))); }
+            try
+            {
+                _observe?.Invoke(new AccessPointRoutingEvent(outcome, System.Diagnostics.Stopwatch.GetElapsedTime(started)));
+            }
             catch (Exception) { /* Observability must not change the delivery result. */ }
         }
     }

@@ -1,3 +1,5 @@
+// Applies validation rules to Peppol reporting documents.
+
 using System.Text.Json;
 using EInvoice.Validation;
 
@@ -18,7 +20,8 @@ public sealed class PeppolReportingRules
     {
         root = Path.GetFullPath(root);
         var path = Path.Combine(root, "report-rules.json");
-        if (new FileInfo(path).Length > 1024 * 1024) throw new InvalidDataException("Reporting rule manifest too large.");
+        if (new FileInfo(path).Length > 1024 * 1024)
+            throw new InvalidDataException("Reporting rule manifest too large.");
         var package = JsonSerializer.Deserialize<Package>(File.ReadAllText(path), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
             ?? throw new InvalidDataException("Invalid reporting rule manifest.");
         if (package.Version != "tsr-1.0.4-eusr-1.1.4" || package.SourceCommit != "5829a42e67f57c7c17de762a14cd202127b4a1d7" || package.Assets is null)
@@ -27,7 +30,8 @@ public sealed class PeppolReportingRules
         manifest.Verify(root);
         _tsrSchema = VerifiedSchemaLoader.Load(root, manifest, "tsr.xsd");
         _eusrSchema = VerifiedSchemaLoader.Load(root, manifest, "eusr.xsd");
-        _tsr = Path.Combine(root, "tsr.xslt"); _eusr = Path.Combine(root, "eusr.xslt");
+        _tsr = Path.Combine(root, "tsr.xslt");
+        _eusr = Path.Combine(root, "eusr.xslt");
         _assets = package.Assets.ToDictionary(x => new Uri(Path.Combine(root, x.Path)).AbsoluteUri, x => x.Sha256, StringComparer.Ordinal);
     }
     public Result ValidateTransaction(byte[] xml) => _validator.Validate(xml, _tsrSchema, [_tsr], null, [_assets]);

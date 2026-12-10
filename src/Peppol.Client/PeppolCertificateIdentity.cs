@@ -1,3 +1,5 @@
+// Extracts and checks identities represented by Peppol certificates.
+
 using System.Formats.Asn1;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
@@ -31,15 +33,18 @@ public static class PeppolCertificateIdentity
                     var oid = attribute.ReadObjectIdentifier();
                     if (oid == "2.5.4.3")
                     {
-                        if (name is not null) throw new CryptographicException("Certificate contains multiple common names.");
+                        if (name is not null)
+                            throw new CryptographicException("Certificate contains multiple common names.");
                         var tag = attribute.PeekTag();
-                        if (tag.TagClass != TagClass.Universal) throw new CryptographicException("Unsupported common name encoding.");
+                        if (tag.TagClass != TagClass.Universal)
+                            throw new CryptographicException("Unsupported common name encoding.");
                         var encoding = (UniversalTagNumber)tag.TagValue;
                         if (encoding is not (UniversalTagNumber.UTF8String or UniversalTagNumber.PrintableString or UniversalTagNumber.IA5String or UniversalTagNumber.BMPString))
                             throw new CryptographicException("Unsupported common name encoding.");
                         name = attribute.ReadCharacterString(encoding);
                     }
-                    else _ = attribute.ReadEncodedValue();
+                    else
+                        _ = attribute.ReadEncodedValue();
                     attribute.ThrowIfNotEmpty();
                 }
             }

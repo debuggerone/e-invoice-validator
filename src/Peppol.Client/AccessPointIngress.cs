@@ -1,3 +1,5 @@
+// Defines inbound AS4 acceptance, receipt creation, and routing contracts.
+
 using Peppol.Core;
 
 namespace Peppol.Client;
@@ -14,10 +16,22 @@ public interface IAs4ReceiptFactory
 
 public sealed record AcceptedAs4Message(Message Message, byte[] Receipt)
 {
-    public EInvoice.Validation.Result? BillingValidation { get; init; }
-    public EInvoice.Validation.Result? ResponseValidation { get; init; }
-    public EInvoice.Validation.Result? ReportingValidation { get; init; }
-    public string? PeerAccessPointId { get; init; }
+    public EInvoice.Validation.Result? BillingValidation
+    {
+        get; init;
+    }
+    public EInvoice.Validation.Result? ResponseValidation
+    {
+        get; init;
+    }
+    public EInvoice.Validation.Result? ReportingValidation
+    {
+        get; init;
+    }
+    public string? PeerAccessPointId
+    {
+        get; init;
+    }
 }
 
 /// <summary>
@@ -40,15 +54,18 @@ public sealed class AccessPointIngress
         _receiver = receiver ?? throw new ArgumentNullException(nameof(receiver));
         _receipts = receipts ?? throw new ArgumentNullException(nameof(receipts));
         _receiptEvidence = receiptEvidence ?? throw new ArgumentNullException(nameof(receiptEvidence), "Durable inbound receipt evidence is required.");
-        if (maxPackageBytes <= 0) throw new ArgumentOutOfRangeException(nameof(maxPackageBytes));
-        if (maxReceiptBytes <= 0) throw new ArgumentOutOfRangeException(nameof(maxReceiptBytes));
+        if (maxPackageBytes <= 0)
+            throw new ArgumentOutOfRangeException(nameof(maxPackageBytes));
+        if (maxReceiptBytes <= 0)
+            throw new ArgumentOutOfRangeException(nameof(maxReceiptBytes));
         _maxPackageBytes = maxPackageBytes;
         _maxReceiptBytes = maxReceiptBytes;
     }
 
     public async Task<AcceptedAs4Message> HandleAsync(ReadOnlyMemory<byte> package, string contentType, CancellationToken ct = default)
     {
-        if (package.IsEmpty || package.Length > _maxPackageBytes) throw new ArgumentException("Invalid AS4 package size.", nameof(package));
+        if (package.IsEmpty || package.Length > _maxPackageBytes)
+            throw new ArgumentException("Invalid AS4 package size.", nameof(package));
         // Both verification and receipt generation use identical immutable bytes.
         var copy = package.ToArray();
         var verified = await _receiver.ReceiveWithDiagnosticsAsync(copy, contentType, ct).ConfigureAwait(false);

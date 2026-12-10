@@ -1,3 +1,5 @@
+// Validates formats used by Peppol identifier schemes.
+
 using System.Text.RegularExpressions;
 
 namespace Peppol.Core;
@@ -11,22 +13,44 @@ public static class PeppolSchemeFormats
         ArgumentNullException.ThrowIfNull(value);
         var pattern = scheme switch
         {
-            "0002" => "[0-9]{9}([0-9]{5})?", "0007" => "[0-9]{10}", "0009" => "[0-9]{14}",
-            "0060" => "[0-9]{9}", "0088" => "[0-9]{13}", "0096" => "[0-9]{10}",
-            "0097" => "[0-9]{11,16}", "0106" => "[0-9]{8}", "0151" => "[0-9]{11}",
-            "0158" => "[0-9]{8}", "0183" => "CHE[0-9]{9}", "0184" => "[1-9][0-9]{7}",
-            "0190" => "[0-9]{20}", "0191" => "[1789][0-9]{7}", "0192" => "[0-9]{9}",
+            "0002" => "[0-9]{9}([0-9]{5})?",
+            "0007" => "[0-9]{10}",
+            "0009" => "[0-9]{14}",
+            "0060" => "[0-9]{9}",
+            "0088" => "[0-9]{13}",
+            "0096" => "[0-9]{10}",
+            "0097" => "[0-9]{11,16}",
+            "0106" => "[0-9]{8}",
+            "0151" => "[0-9]{11}",
+            "0158" => "[0-9]{8}",
+            "0183" => "CHE[0-9]{9}",
+            "0184" => "[1-9][0-9]{7}",
+            "0190" => "[0-9]{20}",
+            "0191" => "[1789][0-9]{7}",
+            "0192" => "[0-9]{9}",
             "0195" => "[a-z]{5}([0-9]{8}|[0-9]{9}|[RST][0-9]{2}[a-z]{2}[0-9]{4})[0-9a-z]",
-            "0196" => "[0-9]{10}", "0198" => "DK[0-9]{8}", "0199" => "[A-Z0-9]{18}[0-9]{2}",
-            "0200" => "[0-9]{9}", "0201" => "[0-9a-zA-Z]{6}",
-            "0204" => "[0-9]{2,12}(-[0-9A-Z]{0,30})?-[0-9]{2}", "0208" => "[01][0-9]{9}",
-            "0210" => "[A-Z0-9]+", "0211" => "IT[0-9]{11}", "0216" => "[A-Z0-9]+",
-            "0218" => "[0-9]{9}([0-9]{2})?", "0225" => "[A-Z0-9_.-]{1,130}",
-            "0235" => "1[0-9]{9}", "0240" => "[0-9]{11}",
+            "0196" => "[0-9]{10}",
+            "0198" => "DK[0-9]{8}",
+            "0199" => "[A-Z0-9]{18}[0-9]{2}",
+            "0200" => "[0-9]{9}",
+            "0201" => "[0-9a-zA-Z]{6}",
+            "0204" => "[0-9]{2,12}(-[0-9A-Z]{0,30})?-[0-9]{2}",
+            "0208" => "[01][0-9]{9}",
+            "0210" => "[A-Z0-9]+",
+            "0211" => "IT[0-9]{11}",
+            "0216" => "[A-Z0-9]+",
+            "0218" => "[0-9]{9}([0-9]{2})?",
+            "0225" => "[A-Z0-9_.-]{1,130}",
+            "0235" => "1[0-9]{9}",
+            "0240" => "[0-9]{11}",
             "0242" => "[0-9]{6}(-[0-9A-Z_]{3,12}(\\.[0-9A-Z\\-._~]{3,24})?)?",
-            "0244" => "[0-9]{13}", "0245" => "[0-9]{10}",
-            "0246" => "DE[0-9]{9}(-[0-9]{5})?(\\.[0-9A-Z]{1,8})?", "0248" => "OM[0-9]{10}",
-            "9910" => "HU[0-9]{8}", "9915" => "[A-Z][A-Z0-9]*", _ => null
+            "0244" => "[0-9]{13}",
+            "0245" => "[0-9]{10}",
+            "0246" => "DE[0-9]{9}(-[0-9]{5})?(\\.[0-9A-Z]{1,8})?",
+            "0248" => "OM[0-9]{10}",
+            "9910" => "HU[0-9]{8}",
+            "9915" => "[A-Z][A-Z0-9]*",
+            _ => null
         };
         if (pattern is not null && !Regex.IsMatch(value, "\\A(?:" + pattern + ")\\z",
                 RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.NonBacktracking, TimeSpan.FromSeconds(1)))
@@ -51,34 +75,54 @@ public static class PeppolSchemeFormats
             "9910" => Hungarian(s[2..]),
             _ => true
         };
-        if (!valid) throw new ArgumentException("Participant identifier fails the published scheme checksum.", nameof(value));
+        if (!valid)
+            throw new ArgumentException("Participant identifier fails the published scheme checksum.", nameof(value));
     }
 
     private static int Weighted(string value, int[] weights, int modulus, int offset)
     {
         var sum = offset;
-        for (var i = 0; i < weights.Length; i++) sum += (value[i] - '0') * weights[i];
+        for (var i = 0; i < weights.Length; i++)
+            sum += (value[i] - '0') * weights[i];
         return ((sum % modulus) + modulus) % modulus;
     }
     private static bool Mod11(string s, int[] weights, int digit) => (11 - Weighted(s, weights, 11, 0)) % 11 == s[digit] - '0';
     private static bool Luhn(string s)
     {
         var sum = 0;
-        for (var i = 0; i < s.Length; i++) { var d = s[i] - '0'; if ((s.Length - i) % 2 == 0) { d *= 2; if (d > 9) d -= 9; } sum += d; }
+        for (var i = 0; i < s.Length; i++)
+        {
+            var d = s[i] - '0';
+            if ((s.Length - i) % 2 == 0)
+            {
+                d *= 2;
+                if (d > 9)
+                    d -= 9;
+            }
+            sum += d;
+        }
         return sum % 10 == 0;
     }
     private static bool Gln(string s)
     {
         var sum = 0;
-        for (var i = 0; i < s.Length - 1; i++) sum += (s[i] - '0') * ((s.Length - i) % 2 == 0 ? 3 : 1);
+        for (var i = 0; i < s.Length - 1; i++)
+            sum += (s[i] - '0') * ((s.Length - i) % 2 == 0 ? 3 : 1);
         return (10 - sum % 10) % 10 == s[^1] - '0';
     }
     private static bool Lithuanian(string s)
     {
         var sum = 0;
-        for (var i = 0; i < s.Length - 1; i++) sum += (s[i] - '0') * (i % 9 + 1);
+        for (var i = 0; i < s.Length - 1; i++)
+            sum += (s[i] - '0') * (i % 9 + 1);
         var check = sum % 11;
-        if (check == 10) { sum = 0; for (var i = 0; i < s.Length - 1; i++) sum += (s[i] - '0') * ((i + 2) % 9 + 1); check = sum % 11; }
+        if (check == 10)
+        {
+            sum = 0;
+            for (var i = 0; i < s.Length - 1; i++)
+                sum += (s[i] - '0') * ((i + 2) % 9 + 1);
+            check = sum % 11;
+        }
         return check % 10 == s[^1] - '0';
     }
     private static int Mod97(string s)
@@ -87,7 +131,8 @@ public static class PeppolSchemeFormats
         foreach (var c in s)
         {
             var n = char.IsAsciiDigit(c) ? c - '0' : c - 'A' + 10;
-            if (n >= 10) remainder = (remainder * 10 + n / 10) % 97;
+            if (n >= 10)
+                remainder = (remainder * 10 + n / 10) % 97;
             remainder = (remainder * 10 + n % 10) % 97;
         }
         return remainder;

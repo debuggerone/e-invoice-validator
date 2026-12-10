@@ -1,3 +1,5 @@
+// Discovers recipient service metadata through SML and SMP.
+
 using System.Net;
 using System.Text;
 using System.Xml;
@@ -52,8 +54,10 @@ public sealed class SmpDiscovery : IDiscovery, IDisposable
         ArgumentNullException.ThrowIfNull(resolver);
         ArgumentNullException.ThrowIfNull(verifier);
         ArgumentException.ThrowIfNullOrWhiteSpace(smlDomain);
-        if (timeout <= TimeSpan.Zero || timeout > TimeSpan.FromMinutes(10)) throw new ArgumentOutOfRangeException(nameof(timeout));
-        if (maxMetadataBytes <= 0 || maxMetadataBytes > 16 * 1024 * 1024) throw new ArgumentOutOfRangeException(nameof(maxMetadataBytes));
+        if (timeout <= TimeSpan.Zero || timeout > TimeSpan.FromMinutes(10))
+            throw new ArgumentOutOfRangeException(nameof(timeout));
+        if (maxMetadataBytes <= 0 || maxMetadataBytes > 16 * 1024 * 1024)
+            throw new ArgumentOutOfRangeException(nameof(maxMetadataBytes));
         _resolver = resolver;
         _verifier = verifier;
         _redirects = redirects;
@@ -106,7 +110,8 @@ public sealed class SmpDiscovery : IDiscovery, IDisposable
         var now = System.Diagnostics.Stopwatch.GetTimestamp();
         if (_cache.TryGetValue(key, out var cached))
         {
-            if (now < cached.Expires) return (byte[])cached.Bytes.Clone();
+            if (now < cached.Expires)
+                return (byte[])cached.Bytes.Clone();
             _cache.TryRemove(key, out _);
         }
         using var request = new HttpRequestMessage(HttpMethod.Get, metadataUri);
@@ -127,8 +132,10 @@ public sealed class SmpDiscovery : IDiscovery, IDisposable
             var delay = response.Headers.RetryAfter?.Delta;
             if (delay is null && response.Headers.RetryAfter?.Date is DateTimeOffset retryDate)
                 delay = retryDate - DateTimeOffset.UtcNow;
-            if (delay < TimeSpan.Zero) delay = TimeSpan.Zero;
-            if (delay > TimeSpan.FromDays(1)) delay = TimeSpan.FromDays(1);
+            if (delay < TimeSpan.Zero)
+                delay = TimeSpan.Zero;
+            if (delay > TimeSpan.FromDays(1))
+                delay = TimeSpan.FromDays(1);
             throw new SmpDiscoveryException(failure, response.StatusCode, delay);
         }
         var contentType = response.Content.Headers.ContentType;
@@ -144,7 +151,8 @@ public sealed class SmpDiscovery : IDiscovery, IDisposable
         int read;
         while ((read = await input.ReadAsync(buffer, ct).ConfigureAwait(false)) != 0)
         {
-            if (output.Length + read > _maxBytes) throw new InvalidDataException("SMP metadata exceeds the configured limit.");
+            if (output.Length + read > _maxBytes)
+                throw new InvalidDataException("SMP metadata exceeds the configured limit.");
             output.Write(buffer, 0, read);
         }
         var bytes = output.ToArray();
@@ -158,10 +166,12 @@ public sealed class SmpDiscovery : IDiscovery, IDisposable
             response.Headers.Vary.Count == 0 && bytes.Length <= 1024 * 1024)
         {
             var ttl = maxAge.Value - age;
-            if (ttl > TimeSpan.FromMinutes(5)) ttl = TimeSpan.FromMinutes(5);
+            if (ttl > TimeSpan.FromMinutes(5))
+                ttl = TimeSpan.FromMinutes(5);
             if (ttl > TimeSpan.Zero)
             {
-                if (_cache.Count >= 64) _cache.Clear();
+                if (_cache.Count >= 64)
+                    _cache.Clear();
                 var expires = System.Diagnostics.Stopwatch.GetTimestamp() + (long)(ttl.TotalSeconds * System.Diagnostics.Stopwatch.Frequency);
                 _cache[key] = ((byte[])bytes.Clone(), expires);
             }
@@ -182,7 +192,9 @@ public sealed class SmpDiscovery : IDiscovery, IDisposable
             using var text = new StreamReader(input, StrictUtf8, detectEncodingFromByteOrderMarks: false);
             using var reader = XmlReader.Create(text, new XmlReaderSettings
             {
-                DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = bytes.Length
+                DtdProcessing = DtdProcessing.Prohibit,
+                XmlResolver = null,
+                MaxCharactersInDocument = bytes.Length
             });
             if (!reader.Read() || reader.NodeType != XmlNodeType.XmlDeclaration ||
                 reader.GetAttribute("version") != "1.0" ||

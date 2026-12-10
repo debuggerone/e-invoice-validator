@@ -1,3 +1,5 @@
+// Interprets veraPDF validation results for hybrid invoices.
+
 using System.Diagnostics;
 using System.Text;
 using System.Xml;
@@ -6,7 +8,10 @@ using System.Xml.Linq;
 namespace EInvoice.SDK.Hybrid;
 
 /// <summary>PDF/A-3 validation levels supported by the veraPDF adapter.</summary>
-public enum PdfA3Level { A, B, U }
+public enum PdfA3Level
+{
+    A, B, U
+}
 
 /// <summary>Adapter for a separately installed, trusted veraPDF CLI. The caller manages its version and runtime.</summary>
 public sealed class VeraPdfValidator : IPdfAValidator
@@ -20,37 +25,52 @@ public sealed class VeraPdfValidator : IPdfAValidator
 
     public VeraPdfValidator(string executable, string privateWorkingDirectory, TimeSpan? timeout = null, PdfA3Level level = PdfA3Level.B)
     {
-        if (!Path.IsPathFullyQualified(executable)) throw new ArgumentException("An absolute trusted executable path is required.", nameof(executable));
-        if (!Path.IsPathFullyQualified(privateWorkingDirectory)) throw new ArgumentException("An absolute private working directory is required.", nameof(privateWorkingDirectory));
+        if (!Path.IsPathFullyQualified(executable))
+            throw new ArgumentException("An absolute trusted executable path is required.", nameof(executable));
+        if (!Path.IsPathFullyQualified(privateWorkingDirectory))
+            throw new ArgumentException("An absolute private working directory is required.", nameof(privateWorkingDirectory));
         this.executable = executable;
         workingDirectory = privateWorkingDirectory;
         this.timeout = timeout ?? TimeSpan.FromMinutes(2);
-        flavour = level switch { PdfA3Level.A => "3a", PdfA3Level.B => "3b", PdfA3Level.U => "3u", _ => throw new ArgumentOutOfRangeException(nameof(level)) };
-        if (this.timeout <= TimeSpan.Zero || this.timeout > TimeSpan.FromHours(1)) throw new ArgumentOutOfRangeException(nameof(timeout));
+        flavour = level switch
+        {
+            PdfA3Level.A => "3a",
+            PdfA3Level.B => "3b",
+            PdfA3Level.U => "3u",
+            _ => throw new ArgumentOutOfRangeException(nameof(level))
+        };
+        if (this.timeout <= TimeSpan.Zero || this.timeout > TimeSpan.FromHours(1))
+            throw new ArgumentOutOfRangeException(nameof(timeout));
     }
 
     public PdfAValidationResult Validate(byte[] pdf)
     {
         ArgumentNullException.ThrowIfNull(pdf);
-        if (pdf.Length > MaxPdfBytes) return Failed("PDF exceeds the validator byte limit.");
+        if (pdf.Length > MaxPdfBytes)
+            return Failed("PDF exceeds the validator byte limit.");
         string? path = null;
         try
         {
-            if (OperatingSystem.IsWindows()) Directory.CreateDirectory(workingDirectory);
+            if (OperatingSystem.IsWindows())
+                Directory.CreateDirectory(workingDirectory);
             else
             {
                 Directory.CreateDirectory(workingDirectory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
                 var mode = File.GetUnixFileMode(workingDirectory);
                 var sharedAccess = UnixFileMode.GroupRead | UnixFileMode.GroupWrite | UnixFileMode.GroupExecute |
                     UnixFileMode.OtherRead | UnixFileMode.OtherWrite | UnixFileMode.OtherExecute;
-                if ((mode & sharedAccess) != 0) return Failed("veraPDF working directory must be private to the application account.");
+                if ((mode & sharedAccess) != 0)
+                    return Failed("veraPDF working directory must be private to the application account.");
             }
             path = Path.Combine(workingDirectory, Guid.NewGuid().ToString("N") + ".pdf");
             var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.None };
-            if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
-            using (var file = new FileStream(path, options)) file.Write(pdf);
+            if (!OperatingSystem.IsWindows())
+                options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+            using (var file = new FileStream(path, options))
+                file.Write(pdf);
             var start = HybridPdfProcess.Command(executable, timeout, MaxPdfBytes, java: true);
-            foreach (var arg in new[] { "--format", "xml", "--flavour", flavour, "--maxfailuresdisplayed", "1", path }) start.ArgumentList.Add(arg);
+            foreach (var arg in new[] { "--format", "xml", "--flavour", flavour, "--maxfailuresdisplayed", "1", path })
+                start.ArgumentList.Add(arg);
             using var process = Process.Start(start) ?? throw new InvalidOperationException("Could not start validator.");
             using var cancellation = new CancellationTokenSource(timeout);
             try
@@ -71,7 +91,11 @@ public sealed class VeraPdfValidator : IPdfAValidator
             }
             catch
             {
-                if (!process.HasExited) { process.Kill(entireProcessTree: true); process.WaitForExit(); }
+                if (!process.HasExited)
+                {
+                    process.Kill(entireProcessTree: true);
+                    process.WaitForExit();
+                }
                 throw;
             }
         }
@@ -81,7 +105,15 @@ public sealed class VeraPdfValidator : IPdfAValidator
         }
         finally
         {
-            if (path is not null) { try { File.Delete(path); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+            if (path is not null)
+            {
+                try
+                {
+                    File.Delete(path);
+                }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+            }
         }
     }
 
@@ -94,15 +126,18 @@ public sealed class VeraPdfValidator : IPdfAValidator
         while ((read = await reader.ReadAsync(buffer.AsMemory(), cancellation)) != 0)
         {
             var remaining = MaxOutputCharacters - result.Length;
-            if (read > remaining) truncated = true;
-            if (remaining > 0) result.Append(buffer, 0, Math.Min(read, remaining));
+            if (read > remaining)
+                truncated = true;
+            if (remaining > 0)
+                result.Append(buffer, 0, Math.Min(read, remaining));
         }
         return (result.ToString(), truncated);
     }
 
     internal static PdfAValidationResult ParseReport(string xml, string flavour = "3b")
     {
-        if (flavour is not ("3a" or "3b" or "3u")) return Failed("Unsupported PDF/A validation level.");
+        if (flavour is not ("3a" or "3b" or "3u"))
+            return Failed("Unsupported PDF/A validation level.");
         try
         {
             using var input = new StringReader(xml);

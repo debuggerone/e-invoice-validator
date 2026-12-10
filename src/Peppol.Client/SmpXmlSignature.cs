@@ -1,3 +1,5 @@
+// Signs and verifies SMP XML metadata.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Security.Cryptography.Xml;
@@ -22,11 +24,16 @@ public static class SmpXmlSignature
         ArgumentNullException.ThrowIfNull(validateSigner);
         if (maxBytes <= 0 || xml.Length == 0 || xml.Length > maxBytes)
             throw new ArgumentException("Invalid signed SMP metadata size.", nameof(xml));
-        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit,
-            XmlResolver = null, MaxCharactersInDocument = maxBytes };
+        var settings = new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null,
+            MaxCharactersInDocument = maxBytes
+        };
         var document = new XmlDocument { PreserveWhitespace = true, XmlResolver = null };
         using (var stream = new MemoryStream(xml.ToArray(), writable: false))
-        using (var reader = XmlReader.Create(stream, settings)) document.Load(reader);
+        using (var reader = XmlReader.Create(stream, settings))
+            document.Load(reader);
         if (document.DocumentElement is not XmlElement root || root.LocalName != "SignedServiceMetadata" || root.NamespaceURI != Smp)
             throw new CryptographicException("Unexpected SMP metadata document root.");
         var ns = new XmlNamespaceManager(document.NameTable);
@@ -41,7 +48,10 @@ public static class SmpXmlSignature
         if (certificates?.Count != 1 || certificates[0] is not XmlElement certificateElement)
             throw new CryptographicException("Exactly one SMP signer certificate is required.");
         byte[] certificateDer;
-        try { certificateDer = Convert.FromBase64String(certificateElement.InnerText); }
+        try
+        {
+            certificateDer = Convert.FromBase64String(certificateElement.InnerText);
+        }
         catch (FormatException ex) { throw new CryptographicException("Invalid SMP signer certificate encoding.", ex); }
         using var certificate = X509CertificateLoader.LoadCertificate(certificateDer);
         var signed = new SignedXml(document);

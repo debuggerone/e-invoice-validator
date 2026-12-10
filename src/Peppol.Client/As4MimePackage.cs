@@ -1,3 +1,5 @@
+// Builds MIME packages containing AS4 SOAP and attachment parts.
+
 using System.Net.Http.Headers;
 using System.Linq;
 using System.Text;
@@ -18,7 +20,8 @@ public static class As4MimePackage
     {
         ArgumentNullException.ThrowIfNull(soapEnvelope);
         ArgumentNullException.ThrowIfNull(payload);
-        if (payload.Length == 0) throw new ArgumentException("Payload is empty", nameof(payload));
+        if (payload.Length == 0)
+            throw new ArgumentException("Payload is empty", nameof(payload));
         if (soapEnvelope.DocumentType is not null)
             throw new ArgumentException("DOCTYPE is not permitted in AS4 SOAP", nameof(soapEnvelope));
         if (soapEnvelope.Root?.Name != XName.Get("Envelope", "http://www.w3.org/2003/05/soap-envelope") ||

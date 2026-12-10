@@ -1,3 +1,5 @@
+// Handles certificate security tokens in Peppol SOAP messages.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Security.Cryptography.Xml;
@@ -50,7 +52,8 @@ public static class PeppolBinarySecurityToken
         if (refs?.Count != 1 || refs[0] is not XmlElement reference || reference.GetAttribute("ValueType") != X509v3)
             throw new CryptographicException("Exactly one X.509 token reference is required.");
         var uri = reference.GetAttribute("URI");
-        if (!uri.StartsWith('#') || uri.Length < 2) throw new CryptographicException("Invalid token reference.");
+        if (!uri.StartsWith('#') || uri.Length < 2)
+            throw new CryptographicException("Invalid token reference.");
         var id = uri[1..];
         ValidateId(id);
         XmlElement? token = null;
@@ -69,7 +72,10 @@ public static class PeppolBinarySecurityToken
         if (token is null || token.GetAttribute("ValueType") != X509v3 || token.GetAttribute("EncodingType") != Base64Binary ||
             !ReferenceEquals(token.ParentNode, signature.ParentNode))
             throw new CryptographicException("Invalid binary security token.");
-        try { return X509CertificateLoader.LoadCertificate(Convert.FromBase64String(token.InnerText)); }
+        try
+        {
+            return X509CertificateLoader.LoadCertificate(Convert.FromBase64String(token.InnerText));
+        }
         catch (FormatException ex) { throw new CryptographicException("Invalid security token certificate encoding.", ex); }
     }
 

@@ -1,3 +1,5 @@
+// Reconciles pending AS4 deliveries with receipt and error evidence.
+
 namespace Peppol.Client;
 
 /// <summary>

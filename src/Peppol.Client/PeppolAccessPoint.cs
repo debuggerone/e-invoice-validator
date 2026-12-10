@@ -1,3 +1,5 @@
+// Coordinates Peppol access point message processing.
+
 using System.Net;
 
 namespace Peppol.Client;
@@ -26,12 +28,15 @@ public sealed class PeppolAccessPoint
         _server = server ?? throw new ArgumentNullException(nameof(server));
         _outbox = outbox ?? throw new ArgumentNullException(nameof(outbox));
         _observe = observe ?? throw new ArgumentNullException(nameof(observe));
-        if (batchSize is < 1 or > 10000) throw new ArgumentOutOfRangeException(nameof(batchSize));
-        if (interval <= TimeSpan.Zero || interval > TimeSpan.FromDays(1)) throw new ArgumentOutOfRangeException(nameof(interval));
+        if (batchSize is < 1 or > 10000)
+            throw new ArgumentOutOfRangeException(nameof(batchSize));
+        if (interval <= TimeSpan.Zero || interval > TimeSpan.FromDays(1))
+            throw new ArgumentOutOfRangeException(nameof(interval));
         _batchSize = batchSize;
         _interval = interval;
         _shutdownTimeout = shutdownTimeout ?? TimeSpan.FromSeconds(30);
-        if (_shutdownTimeout <= TimeSpan.Zero || _shutdownTimeout > TimeSpan.FromMinutes(10)) throw new ArgumentOutOfRangeException(nameof(shutdownTimeout));
+        if (_shutdownTimeout <= TimeSpan.Zero || _shutdownTimeout > TimeSpan.FromMinutes(10))
+            throw new ArgumentOutOfRangeException(nameof(shutdownTimeout));
     }
 
     public async Task RunAsync(HttpListener listener, CancellationToken cancellationToken)
@@ -52,7 +57,10 @@ public sealed class PeppolAccessPoint
             lifetime.Cancel();
             // Preserve a component failure when stopping its companion, while
             // treating normal linked cancellation as shutdown.
-            try { await ShutdownWait.WaitAsync(Task.WhenAll(inbound, outbound), _shutdownTimeout).ConfigureAwait(false); }
+            try
+            {
+                await ShutdownWait.WaitAsync(Task.WhenAll(inbound, outbound), _shutdownTimeout).ConfigureAwait(false);
+            }
             catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         }
     }

@@ -1,3 +1,5 @@
+// Coordinates external processes used for hybrid PDF operations.
+
 using System.Diagnostics;
 using System.Globalization;
 
@@ -14,7 +16,10 @@ internal static class HybridPdfProcess
     {
         var start = new ProcessStartInfo(executable)
         {
-            UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true
         };
         if (OperatingSystem.IsLinux())
         {
@@ -49,7 +54,8 @@ internal static class HybridPdfProcess
             start.ArgumentList.Add(java ? "6291456" : "1048576");
             start.ArgumentList.Add(executable);
         }
-        else throw new PlatformNotSupportedException("Hybrid PDF process resource limits are not configured for this operating system.");
+        else
+            throw new PlatformNotSupportedException("Hybrid PDF process resource limits are not configured for this operating system.");
         if (java)
             start.Environment["JAVA_TOOL_OPTIONS"] = "-Xms32m -Xmx512m -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -XX:MaxMetaspaceSize=256m -XX:CompressedClassSpaceSize=128m -XX:ReservedCodeCacheSize=128m";
         return start;

@@ -1,3 +1,5 @@
+// Creates and validates Peppol response documents.
+
 using EInvoice.Validation;
 
 namespace Peppol.Client;
@@ -18,10 +20,12 @@ public sealed class PeppolResponseService
 
     public ValidatedResponseDocument<PeppolInvoiceResponse> ReadInvoiceResponse(ReadOnlyMemory<byte> input)
     {
-        if (input.IsEmpty || input.Length > 4 * 1024 * 1024) throw new InvalidDataException("Invalid response document size.");
+        if (input.IsEmpty || input.Length > 4 * 1024 * 1024)
+            throw new InvalidDataException("Invalid response document size.");
         var xml = input.ToArray();
         var result = _rules.ValidateInvoiceResponse(xml);
-        if (!result.IsValid) throw new InvalidDataException("Invoice response failed the configured profile validation.");
+        if (!result.IsValid)
+            throw new InvalidDataException("Invoice response failed the configured profile validation.");
         return new ValidatedResponseDocument<PeppolInvoiceResponse>(PeppolInvoiceResponse.Parse(xml), xml, result);
     }
 
@@ -33,10 +37,12 @@ public sealed class PeppolResponseService
 
     public ValidatedResponseDocument<PeppolMessageLevelResponse> ReadMessageResponse(ReadOnlyMemory<byte> input)
     {
-        if (input.IsEmpty || input.Length > 4 * 1024 * 1024) throw new InvalidDataException("Invalid response document size.");
+        if (input.IsEmpty || input.Length > 4 * 1024 * 1024)
+            throw new InvalidDataException("Invalid response document size.");
         var xml = input.ToArray();
         var result = _rules.ValidateMessageResponse(xml);
-        if (!result.IsValid) throw new InvalidDataException("Message response failed the configured profile validation.");
+        if (!result.IsValid)
+            throw new InvalidDataException("Message response failed the configured profile validation.");
         return new ValidatedResponseDocument<PeppolMessageLevelResponse>(PeppolMessageLevelResponse.Parse(xml), xml, result);
     }
 }

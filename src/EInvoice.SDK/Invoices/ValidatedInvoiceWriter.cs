@@ -1,3 +1,5 @@
+// Serializes invoice documents after validation.
+
 using System.Xml;
 using EInvoice.Validation;
 
@@ -18,7 +20,8 @@ public sealed class ValidatedInvoiceWriter
     public InvoiceWriteResult Write(InvoiceDocument document, string ruleVersion)
     {
         ArgumentNullException.ThrowIfNull(document);
-        if (string.IsNullOrWhiteSpace(ruleVersion)) throw new ArgumentException("Rule version is required.", nameof(ruleVersion));
+        if (string.IsNullOrWhiteSpace(ruleVersion))
+            throw new ArgumentException("Rule version is required.", nameof(ruleVersion));
         try
         {
             var xml = InvoiceXml.Write(document);

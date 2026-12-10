@@ -1,3 +1,5 @@
+// Checks invoice responses against the pinned response rules.
+
 using System.Text;
 using System.Xml.Linq;
 using Peppol.Client;
@@ -12,7 +14,8 @@ public sealed class ResponseRulePackageTests
     {
         var directory = Environment.GetEnvironmentVariable("PEPPOL_RESPONSE_RULE_PACKAGE");
         var upstream = Environment.GetEnvironmentVariable("PEPPOL_RESPONSE_UPSTREAM_ROOT");
-        if (string.IsNullOrEmpty(directory) || string.IsNullOrEmpty(upstream)) return;
+        if (string.IsNullOrEmpty(directory) || string.IsNullOrEmpty(upstream))
+            return;
         var input = File.ReadAllBytes(Path.Combine(upstream, "rules", "examples", "Invoice reponse use cases", "T111-uc003-Invoice is accepted.xml"));
         var rules = new PeppolResponseRules(directory);
         var service = new PeppolResponseService(rules);

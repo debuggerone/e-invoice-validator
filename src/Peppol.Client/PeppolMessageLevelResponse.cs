@@ -1,3 +1,5 @@
+// Defines and handles Peppol message-level responses.
+
 using System.Globalization;
 using System.Text;
 using System.Xml;
@@ -8,15 +10,27 @@ namespace Peppol.Client;
 public sealed record MessageLevelParty(string Scheme, string EndpointId);
 public sealed record MessageLevelIssue(string Location, string Description, string ReasonCode)
 {
-    public string? ResponseCode { get; init; }
+    public string? ResponseCode
+    {
+        get; init;
+    }
 }
 public sealed record PeppolMessageLevelResponse(string ResponseId, DateOnly IssueDate, MessageLevelParty Sender,
     MessageLevelParty Receiver, string OriginalEnvelopeId, string StatusCode, string? Description = null)
 {
     public IReadOnlyList<MessageLevelIssue> Issues { get; init; } = Array.Empty<MessageLevelIssue>();
-    public string? IssueTime { get; init; }
-    public string? OriginalDocumentTypeCode { get; init; }
-    public string? OriginalDocumentVersion { get; init; }
+    public string? IssueTime
+    {
+        get; init;
+    }
+    public string? OriginalDocumentTypeCode
+    {
+        get; init;
+    }
+    public string? OriginalDocumentVersion
+    {
+        get; init;
+    }
     private static readonly XNamespace Ubl = "urn:oasis:names:specification:ubl:schema:xsd:ApplicationResponse-2";
     private static readonly XNamespace Cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
     private static readonly XNamespace Cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
@@ -30,7 +44,8 @@ public sealed record PeppolMessageLevelResponse(string ResponseId, DateOnly Issu
         XElement Party(string name, MessageLevelParty party) => new(Cac + name,
             new XElement(Cbc + "EndpointID", new XAttribute("schemeID", party.Scheme), party.EndpointId));
         var response = new XElement(Cac + "Response", new XElement(Cbc + "ResponseCode", StatusCode));
-        if (Description is not null) response.Add(new XElement(Cbc + "Description", Description));
+        if (Description is not null)
+            response.Add(new XElement(Cbc + "Description", Description));
         var documentResponse = new XElement(Cac + "DocumentResponse", response,
             new XElement(Cac + "DocumentReference", new XElement(Cbc + "ID", OriginalEnvelopeId),
                 OriginalDocumentTypeCode is null ? null : new XElement(Cbc + "DocumentTypeCode", OriginalDocumentTypeCode),
@@ -51,10 +66,15 @@ public sealed record PeppolMessageLevelResponse(string ResponseId, DateOnly Issu
     /// <summary>Reads core fields of a T71 document, without claiming full BIS conformance.</summary>
     public static PeppolMessageLevelResponse Parse(ReadOnlyMemory<byte> xml, int maxBytes = 4 * 1024 * 1024)
     {
-        if (maxBytes <= 0 || xml.IsEmpty || xml.Length > maxBytes) throw new InvalidDataException("Invalid message response size.");
+        if (maxBytes <= 0 || xml.IsEmpty || xml.Length > maxBytes)
+            throw new InvalidDataException("Invalid message response size.");
         using var source = new MemoryStream(xml.ToArray(), writable: false);
-        using var reader = XmlReader.Create(source, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit,
-            XmlResolver = null, MaxCharactersInDocument = maxBytes });
+        using var reader = XmlReader.Create(source, new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null,
+            MaxCharactersInDocument = maxBytes
+        });
         var root = XDocument.Load(reader).Root;
         if (root?.Name != Ubl + "ApplicationResponse" || Required(root, Cbc + "CustomizationID") != Customization || Required(root, Cbc + "ProfileID") != Profile)
             throw new InvalidDataException("Not a supported Peppol message response.");
@@ -70,7 +90,8 @@ public sealed record PeppolMessageLevelResponse(string ResponseId, DateOnly Issu
         var response = Single(documentResponse.Elements(Cac + "Response"));
         var code = Required(response, Cbc + "ResponseCode");
         var descriptions = response.Elements(Cbc + "Description").ToArray();
-        if (descriptions.Length > 1) throw new InvalidDataException("Ambiguous message response description.");
+        if (descriptions.Length > 1)
+            throw new InvalidDataException("Ambiguous message response description.");
         var issues = new List<MessageLevelIssue>();
         foreach (var line in documentResponse.Elements(Cac + "LineResponse"))
         {
@@ -78,38 +99,69 @@ public sealed record PeppolMessageLevelResponse(string ResponseId, DateOnly Issu
             var lineResponse = Single(line.Elements(Cac + "Response"));
             var status = Single(lineResponse.Elements(Cac + "Status"));
             issues.Add(new MessageLevelIssue(Required(lineReference, Cbc + "LineID"), Required(lineResponse, Cbc + "Description"),
-                Required(status, Cbc + "StatusReasonCode")) { ResponseCode = Optional(lineResponse, Cbc + "ResponseCode") });
+                Required(status, Cbc + "StatusReasonCode"))
+            {
+                ResponseCode = Optional(lineResponse, Cbc + "ResponseCode")
+            });
         }
         var reference = Single(documentResponse.Elements(Cac + "DocumentReference"));
         var result = new PeppolMessageLevelResponse(id, date, Party("SenderParty"), Party("ReceiverParty"),
             Required(reference, Cbc + "ID"), code,
-            descriptions.Length == 0 ? null : descriptions[0].Value) { Issues = issues.AsReadOnly(),
-                IssueTime = Optional(root, Cbc + "IssueTime"), OriginalDocumentTypeCode = Optional(reference, Cbc + "DocumentTypeCode"),
-                OriginalDocumentVersion = Optional(reference, Cbc + "VersionID") };
-        try { Validate(result); }
+            descriptions.Length == 0 ? null : descriptions[0].Value)
+        {
+            Issues = issues.AsReadOnly(),
+            IssueTime = Optional(root, Cbc + "IssueTime"),
+            OriginalDocumentTypeCode = Optional(reference, Cbc + "DocumentTypeCode"),
+            OriginalDocumentVersion = Optional(reference, Cbc + "VersionID")
+        };
+        try
+        {
+            Validate(result);
+        }
         catch (ArgumentException ex) { throw new InvalidDataException("Invalid message response fields.", ex); }
         return result;
     }
 
     private static void Validate(PeppolMessageLevelResponse value)
     {
-        RequiredValue(value.ResponseId); RequiredValue(value.OriginalEnvelopeId);
-        ArgumentNullException.ThrowIfNull(value.Sender); ArgumentNullException.ThrowIfNull(value.Receiver);
-        RequiredValue(value.Sender.Scheme); RequiredValue(value.Sender.EndpointId); RequiredValue(value.Receiver.Scheme); RequiredValue(value.Receiver.EndpointId);
+        RequiredValue(value.ResponseId);
+        RequiredValue(value.OriginalEnvelopeId);
+        ArgumentNullException.ThrowIfNull(value.Sender);
+        ArgumentNullException.ThrowIfNull(value.Receiver);
+        RequiredValue(value.Sender.Scheme);
+        RequiredValue(value.Sender.EndpointId);
+        RequiredValue(value.Receiver.Scheme);
+        RequiredValue(value.Receiver.EndpointId);
         if (value.IssueDate == default || value.StatusCode is not ("AB" or "AP" or "RE"))
             throw new ArgumentException("Invalid message response status, date or description.");
-        if (value.Description is not null) RequiredValue(value.Description);
-        if (value.IssueTime is not null) { RequiredValue(value.IssueTime); try { _ = XmlConvert.ToDateTime(value.IssueTime, XmlDateTimeSerializationMode.RoundtripKind); } catch (FormatException) { throw new ArgumentException("Invalid response time."); } }
-        if (value.OriginalDocumentTypeCode is not null) RequiredValue(value.OriginalDocumentTypeCode);
-        if (value.OriginalDocumentVersion is not null) RequiredValue(value.OriginalDocumentVersion);
+        if (value.Description is not null)
+            RequiredValue(value.Description);
+        if (value.IssueTime is not null)
+        {
+            RequiredValue(value.IssueTime);
+            try
+            {
+                _ = XmlConvert.ToDateTime(value.IssueTime, XmlDateTimeSerializationMode.RoundtripKind);
+            }
+            catch (FormatException) { throw new ArgumentException("Invalid response time."); }
+        }
+        if (value.OriginalDocumentTypeCode is not null)
+            RequiredValue(value.OriginalDocumentTypeCode);
+        if (value.OriginalDocumentVersion is not null)
+            RequiredValue(value.OriginalDocumentVersion);
         ArgumentNullException.ThrowIfNull(value.Issues);
-        if (value.Issues.Count > 10000) throw new ArgumentException("Too many message response issues.");
+        if (value.Issues.Count > 10000)
+            throw new ArgumentException("Too many message response issues.");
         foreach (var issue in value.Issues)
         {
-            if (issue is null) throw new ArgumentException("Invalid message response issue.");
-            RequiredValue(issue.Location); RequiredValue(issue.Description);
-            if (issue.ResponseCode is not null) RequiredValue(issue.ResponseCode);
-            if (issue.ReasonCode is not ("BV" or "BW" or "SV")) throw new ArgumentException("Unsupported message response reason code.");
+            if (issue is null)
+                throw new ArgumentException("Invalid message response issue.");
+            RequiredValue(issue.Location);
+            RequiredValue(issue.Description);
+            if (issue.ResponseCode is not null)
+                RequiredValue(issue.ResponseCode);
+            if (issue.ReasonCode is not ("BV" or "BW" or "SV"))
+                throw new ArgumentException("Unsupported message response reason code.");
         }
     }
     private static void RequiredValue(string value)
@@ -121,7 +173,12 @@ public sealed record PeppolMessageLevelResponse(string ResponseId, DateOnly Issu
     private static string? Optional(XElement parent, XName name)
     {
         var nodes = parent.Elements(name).Take(2).ToArray();
-        return nodes.Length switch { 0 => null, 1 => nodes[0].Value, _ => throw new InvalidDataException("Ambiguous message response field.") };
+        return nodes.Length switch
+        {
+            0 => null,
+            1 => nodes[0].Value,
+            _ => throw new InvalidDataException("Ambiguous message response field.")
+        };
     }
     private static XElement Single(IEnumerable<XElement> nodes)
     {

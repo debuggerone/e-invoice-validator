@@ -1,3 +1,5 @@
+// Checks acceptance of a pinned certificate and rejection of a wrong pin.
+
 using System;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;

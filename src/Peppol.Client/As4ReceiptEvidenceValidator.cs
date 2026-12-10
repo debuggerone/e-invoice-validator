@@ -1,3 +1,5 @@
+// Validates receipt evidence against the sent AS4 message.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.Xml;
 using System.Xml;
@@ -61,7 +63,10 @@ public sealed class As4ReceiptEvidenceValidator : IAs4ReceiptEvidenceValidator
                 method.GetAttribute("Algorithm") != SignedXml.XmlDsigSHA256Url || values?.Count != 1)
                 throw new CryptographicException("Unsupported receipt evidence digest.");
             byte[] actual;
-            try { actual = Convert.FromBase64String(values[0]!.InnerText); }
+            try
+            {
+                actual = Convert.FromBase64String(values[0]!.InnerText);
+            }
             catch (FormatException ex) { throw new CryptographicException("Invalid receipt evidence digest.", ex); }
             if (actual.Length != expected.Length || !CryptographicOperations.FixedTimeEquals(actual, expected))
                 throw new CryptographicException("Receipt evidence digest mismatch.");

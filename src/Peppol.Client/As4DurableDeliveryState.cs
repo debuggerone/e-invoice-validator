@@ -1,3 +1,5 @@
+// Persists AS4 delivery state across retries and restarts.
+
 using System;
 using System.IO;
 using System.Security.Cryptography;
@@ -14,7 +16,10 @@ namespace Peppol.Client;
 /// </summary>
 public sealed class As4DurableDeliveryState
 {
-    public enum Status { Reserved, Sending, AwaitingReceipt, Delivered, Failed, Uncertain }
+    public enum Status
+    {
+        Reserved, Sending, AwaitingReceipt, Delivered, Failed, Uncertain
+    }
     public sealed record Snapshot(string MessageId, Status State, DateTimeOffset UpdatedAt);
     private readonly string _directory;
 
@@ -46,9 +51,13 @@ public sealed class As4DurableDeliveryState
         var path = PathFor(messageId);
         // A missing state directory is a storage failure, not proof that this
         // message was never sent. Treating it as an orphan could duplicate it.
-        if (!Directory.Exists(_directory)) throw new IOException("AS4 delivery state directory is unavailable.");
+        if (!Directory.Exists(_directory))
+            throw new IOException("AS4 delivery state directory is unavailable.");
         string json;
-        try { json = File.ReadAllText(path); }
+        try
+        {
+            json = File.ReadAllText(path);
+        }
         catch (FileNotFoundException) when (Directory.Exists(_directory)) { return null; }
         var snapshot = JsonSerializer.Deserialize<Snapshot>(json)
             ?? throw new InvalidDataException("Invalid AS4 delivery record");
@@ -78,8 +87,10 @@ public sealed class As4DurableDeliveryState
 
     public Snapshot Transition(string messageId, Status next, DateTimeOffset now)
     {
-        if (!Enum.IsDefined(next)) throw new ArgumentOutOfRangeException(nameof(next));
-        if (now == default) throw new ArgumentOutOfRangeException(nameof(now));
+        if (!Enum.IsDefined(next))
+            throw new ArgumentOutOfRangeException(nameof(next));
+        if (now == default)
+            throw new ArgumentOutOfRangeException(nameof(now));
         var path = PathFor(messageId);
         // Exclusive creation/open serializes writers; contention must be retried
         // by the caller, never treated as an absent delivery record.
@@ -94,7 +105,8 @@ public sealed class As4DurableDeliveryState
 
     internal bool TryClaim(string messageId, DateTimeOffset now, bool retransmission, out Snapshot? claimed)
     {
-        if (now == default) throw new ArgumentOutOfRangeException(nameof(now));
+        if (now == default)
+            throw new ArgumentOutOfRangeException(nameof(now));
         var path = PathFor(messageId);
         using var guard = new FileStream(path + ".lock", FileMode.OpenOrCreate,
             FileAccess.ReadWrite, FileShare.None);

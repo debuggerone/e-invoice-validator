@@ -1,3 +1,5 @@
+// Resolves Peppol SML records through DNS NAPTR lookup.
+
 namespace Peppol.Discovery;
 
 /// <summary>DNS NAPTR answer as returned by the configured DNS client.</summary>
@@ -35,20 +37,24 @@ public sealed class NaptrSmlResolver : ISmlResolver
         var now = System.Diagnostics.Stopwatch.GetTimestamp();
         if (_cache.TryGetValue(participantDnsName, out var cached))
         {
-            if (now < cached.Expires) return cached.Uri;
+            if (now < cached.Expires)
+                return cached.Uri;
             _cache.TryRemove(participantDnsName, out _);
         }
         var records = await _lookup.QueryAsync(participantDnsName, cancellationToken).ConfigureAwait(false);
-        if (records is null) throw new InvalidDataException("DNS returned no NAPTR result.");
+        if (records is null)
+            throw new InvalidDataException("DNS returned no NAPTR result.");
         var eligible = records.Where(r => r is not null &&
             string.Equals(r.Flags, "U", StringComparison.OrdinalIgnoreCase) &&
             string.Equals(r.Service, "Meta:SMP", StringComparison.OrdinalIgnoreCase))
             .OrderBy(r => r.Order).ThenBy(r => r.Preference).ToArray();
-        if (eligible.Length == 0) throw new InvalidDataException("No Meta:SMP U-NAPTR record found.");
+        if (eligible.Length == 0)
+            throw new InvalidDataException("No Meta:SMP U-NAPTR record found.");
         var selected = eligible[0];
         if (eligible.Length > 1 && eligible[1].Order == selected.Order && eligible[1].Preference == selected.Preference)
             throw new InvalidDataException("Ambiguous equally preferred SMP NAPTR records.");
-        if (selected.Replacement != ".") throw new InvalidDataException("Unsupported SMP NAPTR replacement name.");
+        if (selected.Replacement != ".")
+            throw new InvalidDataException("Unsupported SMP NAPTR replacement name.");
         // RFC 4848 section 2.2 specifies a literal URI, with no captures or regex evaluation.
         string text;
         if (selected.Regexp is { Length: >= 6 and <= 255 } expression &&
@@ -69,7 +75,8 @@ public sealed class NaptrSmlResolver : ISmlResolver
         var ttl = Math.Min(eligible.Min(x => x.TtlSeconds), 300u);
         if (ttl > 0)
         {
-            if (_cache.Count >= 4096) _cache.Clear();
+            if (_cache.Count >= 4096)
+                _cache.Clear();
             var expires = System.Diagnostics.Stopwatch.GetTimestamp() + (long)ttl * System.Diagnostics.Stopwatch.Frequency;
             _cache[participantDnsName] = (uri, expires);
         }
@@ -88,10 +95,17 @@ public sealed class NaptrSmlResolver : ISmlResolver
             var c = expression[i];
             if (c == '\\' && i + 1 < expression.Length && expression[i + 1] == delimiter)
             {
-                buffer.Append(delimiter); i++; continue;
+                buffer.Append(delimiter);
+                i++;
+                continue;
             }
-            if (c == delimiter) { fields.Add(buffer.ToString()); buffer.Clear(); }
-            else buffer.Append(c);
+            if (c == delimiter)
+            {
+                fields.Add(buffer.ToString());
+                buffer.Clear();
+            }
+            else
+                buffer.Append(c);
         }
         fields.Add(buffer.ToString());
         if (fields.Count != 3 || fields[0].Length is < 2 or > 512 || fields[0][0] != '^' || fields[0][^1] != '$' ||
@@ -101,22 +115,28 @@ public sealed class NaptrSmlResolver : ISmlResolver
         for (var i = 0; i < fields[1].Length; i++)
         {
             var c = fields[1][i];
-            if (c == '$') throw new InvalidDataException("Unsupported SMP NAPTR replacement syntax.");
+            if (c == '$')
+                throw new InvalidDataException("Unsupported SMP NAPTR replacement syntax.");
             if (c == '\\')
             {
-                if (++i >= fields[1].Length || fields[1][i] is < '1' or > '9') throw new InvalidDataException("Unsupported SMP NAPTR backreference.");
+                if (++i >= fields[1].Length || fields[1][i] is < '1' or > '9')
+                    throw new InvalidDataException("Unsupported SMP NAPTR backreference.");
                 replacement.Append('$').Append(fields[1][i]);
             }
-            else replacement.Append(c);
+            else
+                replacement.Append(c);
         }
         try
         {
             var options = System.Text.RegularExpressions.RegexOptions.CultureInvariant | System.Text.RegularExpressions.RegexOptions.NonBacktracking;
-            if (fields[2].Length != 0) options |= System.Text.RegularExpressions.RegexOptions.IgnoreCase;
+            if (fields[2].Length != 0)
+                options |= System.Text.RegularExpressions.RegexOptions.IgnoreCase;
             var regex = new System.Text.RegularExpressions.Regex(fields[0], options, TimeSpan.FromMilliseconds(100));
-            if (!regex.IsMatch(name)) throw new InvalidDataException("SMP NAPTR substitution did not match the query name.");
+            if (!regex.IsMatch(name))
+                throw new InvalidDataException("SMP NAPTR substitution did not match the query name.");
             var result = regex.Replace(name, replacement.ToString(), 1);
-            if (result.Length > 4096) throw new InvalidDataException("SMP NAPTR result too long.");
+            if (result.Length > 4096)
+                throw new InvalidDataException("SMP NAPTR result too long.");
             return result;
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or System.Text.RegularExpressions.RegexMatchTimeoutException)

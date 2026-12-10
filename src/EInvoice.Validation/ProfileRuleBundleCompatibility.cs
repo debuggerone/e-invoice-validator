@@ -1,3 +1,5 @@
+// Preserves compatibility with the original rule bundle record API.
+
 using System.Xml.Schema;
 
 namespace EInvoice.Validation;
@@ -11,7 +13,7 @@ public sealed partial record ProfileRuleBundle
         XmlSchemaSet Schemas,
         IReadOnlyList<string> Stylesheets,
         bool IgnoreProcessId,
-        IReadOnlyDictionary<string,string>? SeverityOverrides)
+        IReadOnlyDictionary<string, string>? SeverityOverrides)
         : this(Identity, Version, Schemas, Stylesheets, IgnoreProcessId, SeverityOverrides, StylesheetAssets: null) { }
 
     public void Deconstruct(
@@ -20,7 +22,7 @@ public sealed partial record ProfileRuleBundle
         out XmlSchemaSet Schemas,
         out IReadOnlyList<string> Stylesheets,
         out bool IgnoreProcessId,
-        out IReadOnlyDictionary<string,string>? SeverityOverrides)
+        out IReadOnlyDictionary<string, string>? SeverityOverrides)
     {
         Identity = this.Identity;
         Version = this.Version;

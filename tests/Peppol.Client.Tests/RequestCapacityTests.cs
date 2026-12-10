@@ -1,3 +1,5 @@
+// Checks atomic concurrent admission limits, retry hints and capacity release.
+
 using System;
 using System.Linq;
 using System.Net;
@@ -35,10 +37,12 @@ public sealed class RequestCapacityTests
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var count = 0;
         app.UseMiddleware<RequestAdmissionMiddleware>();
-        app.Run(async context => {
+        app.Run(async context =>
+        {
             if (context.Request.Path.StartsWithSegments("/v1/invoices") && Interlocked.Increment(ref count) <= 2)
             {
-                if (Volatile.Read(ref count) == 2) entered.TrySetResult();
+                if (Volatile.Read(ref count) == 2)
+                    entered.TrySetResult();
                 await release.Task;
             }
             context.Response.StatusCode = 204;
@@ -79,7 +83,8 @@ public sealed class RequestCapacityTests
         Assert.Equal(3, admitted.Count(value => value));
         var stopped = admission.Stop();
         Assert.False(stopped.IsCompleted);
-        for (var i = 0; i < 3; i++) admission.Exit();
+        for (var i = 0; i < 3; i++)
+            admission.Exit();
         await stopped.WaitAsync(TimeSpan.FromSeconds(10));
         Assert.False(admission.TryEnter());
     }

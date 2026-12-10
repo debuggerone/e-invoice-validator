@@ -1,3 +1,5 @@
+// Builds and validates Peppol participant and document identifiers.
+
 using System.Security.Cryptography;
 using System.Text;
 
@@ -10,7 +12,7 @@ public static class PeppolIdentifiers
         ArgumentNullException.ThrowIfNull(participant);
         RequireScheme(participant.Scheme, nameof(participant.Scheme));
         Require(participant.Value, nameof(participant.Value));
-        return participant.Scheme+"::"+participant.Value;
+        return participant.Scheme + "::" + participant.Value;
     }
 
     public static string DocumentTypeId(Capability capability)
@@ -18,7 +20,7 @@ public static class PeppolIdentifiers
         ArgumentNullException.ThrowIfNull(capability);
         RequireScheme(capability.DocumentTypeScheme, nameof(capability.DocumentTypeScheme));
         Require(capability.DocumentType, nameof(capability.DocumentType));
-        return capability.DocumentTypeScheme+"::"+capability.DocumentType;
+        return capability.DocumentTypeScheme + "::" + capability.DocumentType;
     }
 
     public static string ProcessId(Capability capability)
@@ -26,7 +28,7 @@ public static class PeppolIdentifiers
         ArgumentNullException.ThrowIfNull(capability);
         RequireScheme(capability.ProcessScheme, nameof(capability.ProcessScheme));
         Require(capability.Process, nameof(capability.Process));
-        return capability.ProcessScheme+"::"+capability.Process;
+        return capability.ProcessScheme + "::" + capability.Process;
     }
 
     /// <summary>Returns the SHA-256/Base32 participant label used by the Peppol SML DNS lookup.</summary>
@@ -48,7 +50,7 @@ public static class PeppolIdentifiers
     private static string Base32(ReadOnlySpan<byte> bytes)
     {
         const string alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-        var output = new StringBuilder((bytes.Length*8+4)/5);
+        var output = new StringBuilder((bytes.Length * 8 + 4) / 5);
         var buffer = 0;
         var bits = 0;
         foreach (var value in bytes)
@@ -57,11 +59,12 @@ public static class PeppolIdentifiers
             bits += 8;
             while (bits >= 5)
             {
-                output.Append(alphabet[(buffer >> (bits-5)) & 31]);
+                output.Append(alphabet[(buffer >> (bits - 5)) & 31]);
                 bits -= 5;
             }
         }
-        if (bits > 0) output.Append(alphabet[(buffer << (5-bits)) & 31]);
+        if (bits > 0)
+            output.Append(alphabet[(buffer << (5 - bits)) & 31]);
         return output.ToString();
     }
 
@@ -74,6 +77,7 @@ public static class PeppolIdentifiers
     private static void RequireScheme(string value, string name)
     {
         Require(value, name);
-        if (value.Contains("::", StringComparison.Ordinal)) throw new ArgumentException("Identifier scheme is malformed.", name);
+        if (value.Contains("::", StringComparison.Ordinal))
+            throw new ArgumentException("Identifier scheme is malformed.", name);
     }
 }

@@ -1,3 +1,5 @@
+// Identifies message parts covered by AS4 signatures.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.Xml;
 using System.Xml;
@@ -19,7 +21,9 @@ public static class As4SignedPartReferences
     {
         ArgumentNullException.ThrowIfNull(authenticatedEnvelope);
         var ns = new XmlNamespaceManager(authenticatedEnvelope.NameTable);
-        ns.AddNamespace("s", Soap); ns.AddNamespace("wsse", Wsse); ns.AddNamespace("ds", SignedXml.XmlDsigNamespaceUrl);
+        ns.AddNamespace("s", Soap);
+        ns.AddNamespace("wsse", Wsse);
+        ns.AddNamespace("ds", SignedXml.XmlDsigNamespaceUrl);
         var signatures = authenticatedEnvelope.SelectNodes("/s:Envelope/s:Header/wsse:Security/ds:Signature", ns);
         if (signatures?.Count != 1 || authenticatedEnvelope.GetElementsByTagName("Signature", SignedXml.XmlDsigNamespaceUrl).Count != 1 ||
             signatures[0] is not XmlElement signature)
@@ -30,7 +34,8 @@ public static class As4SignedPartReferences
         var result = new List<XmlElement>(references.Count);
         foreach (XmlNode reference in references)
         {
-            if (reference is not XmlElement element) throw new CryptographicException("Invalid AS4 signature reference.");
+            if (reference is not XmlElement element)
+                throw new CryptographicException("Invalid AS4 signature reference.");
             // Clone to avoid later mutation of the authenticated envelope changing the evidence.
             result.Add((XmlElement)element.CloneNode(deep: true));
         }

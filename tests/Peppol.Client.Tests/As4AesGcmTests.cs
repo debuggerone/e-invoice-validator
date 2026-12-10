@@ -1,3 +1,5 @@
+// Checks authenticated encryption, tamper rejection and required hybrid negotiation.
+
 using System;
 using System.Security.Cryptography;
 using Peppol.Client;

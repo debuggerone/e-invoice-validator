@@ -1,3 +1,5 @@
+// Checks shutdown deadlines and durable recovery after interrupted sends or initialization.
+
 using System;
 using System.IO;
 using System.Diagnostics;
@@ -15,7 +17,8 @@ public sealed class ShutdownRecoveryTests
     public async Task CrashProbe()
     {
         var root = Environment.GetEnvironmentVariable("EINVOICE_CRASH_PROBE_DIRECTORY");
-        if (root is null) return;
+        if (root is null)
+            return;
         var outbox = new PersistentOutbox(root);
         var message = new Message("crash-probe@example.org", new Participant("scheme", "sender"),
             new Participant("scheme", "receiver"), new Capability("invoice", "billing"), new byte[] { 1, 2, 3 });
@@ -32,7 +35,8 @@ public sealed class ShutdownRecoveryTests
     public async Task KilledSenderLeavesDurableMessageForReconciliation()
     {
         // Defense in depth: an unexpectedly broad child test filter cannot recurse.
-        if (Environment.GetEnvironmentVariable("EINVOICE_CRASH_PROBE_DIRECTORY") is not null) return;
+        if (Environment.GetEnvironmentVariable("EINVOICE_CRASH_PROBE_DIRECTORY") is not null)
+            return;
         // The child runs only CrashProbe through the same built test assembly.
         var root = Path.Combine(AppContext.BaseDirectory, "var", "as4-crash-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
@@ -46,7 +50,8 @@ public sealed class ShutdownRecoveryTests
         {
             var ready = Path.Combine(root, "ready");
             var deadline = DateTime.UtcNow.AddSeconds(45);
-            while (!File.Exists(ready) && !child.HasExited && DateTime.UtcNow < deadline) await Task.Delay(50);
+            while (!File.Exists(ready) && !child.HasExited && DateTime.UtcNow < deadline)
+                await Task.Delay(50);
             Assert.True(File.Exists(ready), "AS4 crash probe did not reach the in-flight state.");
             // A replacement process may start while the old sender is still alive.
             // It must observe the in-flight record and cannot take its lease.
@@ -67,7 +72,8 @@ public sealed class ShutdownRecoveryTests
             Assert.NotNull(message);
             Assert.Equal(new byte[] { 1, 2, 3 }, message!.Payload);
             var found = new System.Collections.Generic.List<PersistentOutbox.RecoveryItem>();
-            await foreach (var item in restarted.FindRecoveryAsync()) found.Add(item);
+            await foreach (var item in restarted.FindRecoveryAsync())
+                found.Add(item);
             Assert.Single(found);
             Assert.Equal(As4DurableDeliveryState.Status.Sending, found[0].State!.State);
             Assert.False(restarted.States.TryClaim(message.Id, DateTimeOffset.UtcNow, out _));
@@ -76,15 +82,23 @@ public sealed class ShutdownRecoveryTests
             while (recovered is null)
             {
                 var now = DateTimeOffset.UtcNow;
-                try { recovered = restarted.States.MarkInterruptedUncertain(message.Id, now, now); }
+                try
+                {
+                    recovered = restarted.States.MarkInterruptedUncertain(message.Id, now, now);
+                }
                 catch (IOException) when (DateTime.UtcNow < leaseDeadline) { await Task.Delay(50); }
             }
             Assert.Equal(As4DurableDeliveryState.Status.Uncertain, recovered.State);
         }
         finally
         {
-            if (!child.HasExited) { child.Kill(entireProcessTree: true); await child.WaitForExitAsync(); }
-            if (Directory.Exists(root)) Directory.Delete(root, true);
+            if (!child.HasExited)
+            {
+                child.Kill(entireProcessTree: true);
+                await child.WaitForExitAsync();
+            }
+            if (Directory.Exists(root))
+                Directory.Delete(root, true);
         }
     }
 
@@ -92,7 +106,8 @@ public sealed class ShutdownRecoveryTests
     public async Task InitializationLockProbe()
     {
         var root = Environment.GetEnvironmentVariable("EINVOICE_INIT_PROBE_DIRECTORY");
-        if (root is null) return;
+        if (root is null)
+            return;
         using var held = new FileStream(Path.Combine(root, ".initialization.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
         // Simulate interruption after writing the new marker but before rename.
         using (var pending = new FileStream(Path.Combine(root, ".outbox-v1.crashed.tmp"), FileMode.CreateNew, FileAccess.Write, FileShare.None))
@@ -108,7 +123,8 @@ public sealed class ShutdownRecoveryTests
     [Fact]
     public async Task KilledInitializerReleasesLockAndLegacyStoreRemainsRecoverable()
     {
-        if (Environment.GetEnvironmentVariable("EINVOICE_INIT_PROBE_DIRECTORY") is not null) return;
+        if (Environment.GetEnvironmentVariable("EINVOICE_INIT_PROBE_DIRECTORY") is not null)
+            return;
         var root = Path.Combine(AppContext.BaseDirectory, "var", "init-crash-" + Guid.NewGuid().ToString("N"));
         var original = new PersistentOutbox(root);
         var message = new Message("init-crash-id", new Participant("scheme", "sender"),
@@ -126,7 +142,8 @@ public sealed class ShutdownRecoveryTests
         try
         {
             var deadline = DateTime.UtcNow.AddSeconds(45);
-            while (!File.Exists(Path.Combine(root, "init-ready")) && !child.HasExited && DateTime.UtcNow < deadline) await Task.Delay(50);
+            while (!File.Exists(Path.Combine(root, "init-ready")) && !child.HasExited && DateTime.UtcNow < deadline)
+                await Task.Delay(50);
             Assert.True(File.Exists(Path.Combine(root, "init-ready")), "Initialization probe did not acquire the lock.");
             opening = Task.Run(() => new PersistentOutbox(root, 1024, TimeSpan.FromSeconds(15), CancellationToken.None));
             await Task.Delay(200);
@@ -141,9 +158,21 @@ public sealed class ShutdownRecoveryTests
         }
         finally
         {
-            if (!child.HasExited) { child.Kill(entireProcessTree: true); await child.WaitForExitAsync(); }
-            if (opening is not null) { try { await opening.WaitAsync(TimeSpan.FromSeconds(16)); } catch (Exception) { } }
-            if (Directory.Exists(root)) Directory.Delete(root, true);
+            if (!child.HasExited)
+            {
+                child.Kill(entireProcessTree: true);
+                await child.WaitForExitAsync();
+            }
+            if (opening is not null)
+            {
+                try
+                {
+                    await opening.WaitAsync(TimeSpan.FromSeconds(16));
+                }
+                catch (Exception) { }
+            }
+            if (Directory.Exists(root))
+                Directory.Delete(root, true);
         }
     }
 
@@ -151,7 +180,7 @@ public sealed class ShutdownRecoveryTests
     public async Task ShutdownWaitTimesOutForNonCooperativeWork()
     {
         var pending = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        await Assert.ThrowsAsync<TimeoutException>(() => ShutdownWait.WaitAsync(pending.Task, TimeSpan.FromMilliseconds  (50)));
+        await Assert.ThrowsAsync<TimeoutException>(() => ShutdownWait.WaitAsync(pending.Task, TimeSpan.FromMilliseconds(50)));
         pending.SetResult();
         await pending.Task;
     }
@@ -192,8 +221,10 @@ public sealed class ShutdownRecoveryTests
         }
         finally
         {
-            if (Directory.Exists(path)) Directory.Delete(path, true);
-            if (Directory.Exists(path + "-offline")) Directory.Delete(path + "-offline", true);
+            if (Directory.Exists(path))
+                Directory.Delete(path, true);
+            if (Directory.Exists(path + "-offline"))
+                Directory.Delete(path + "-offline", true);
         }
     }
 }

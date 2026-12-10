@@ -1,19 +1,25 @@
+// Collects and renders API validation metrics.
+
 using System.Text;
 
 internal sealed class ApiMetrics
 {
     private readonly string ruleVersion;
-    public ApiMetrics(string ruleVersion) {
-        if (ruleVersion.Length is < 1 or > 128 || ruleVersion.Any(c => char.IsControl(c))) throw new ArgumentException("Invalid rule version for metrics.", nameof(ruleVersion));
-        this.ruleVersion=ruleVersion.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal);
+    public ApiMetrics(string ruleVersion)
+    {
+        if (ruleVersion.Length is < 1 or > 128 || ruleVersion.Any(c => char.IsControl(c)))
+            throw new ArgumentException("Invalid rule version for metrics.", nameof(ruleVersion));
+        this.ruleVersion = ruleVersion.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal);
     }
     private static readonly string[] Operations = ["inspect", "validate", "convert"];
     private static readonly string[] StatusClasses = ["2xx", "3xx", "4xx", "5xx", "other"];
     private readonly long[] counts = new long[Operations.Length * StatusClasses.Length];
     private readonly long[] validationCounts = new long[3];
     private long webhookAttempts, webhookDeferred, webhookErrors;
-    public void RecordWebhookBatch(int attempts, int deferred) {
-        Interlocked.Add(ref webhookAttempts,attempts); Interlocked.Add(ref webhookDeferred,deferred);
+    public void RecordWebhookBatch(int attempts, int deferred)
+    {
+        Interlocked.Add(ref webhookAttempts, attempts);
+        Interlocked.Add(ref webhookDeferred, deferred);
     }
     public void RecordWebhookError() => Interlocked.Increment(ref webhookErrors);
 

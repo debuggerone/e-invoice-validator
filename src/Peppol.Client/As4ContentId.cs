@@ -1,3 +1,5 @@
+// Normalizes and validates MIME content identifiers used by AS4.
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -65,13 +67,16 @@ public static class As4ContentId
 
     internal static bool MatchesWireReference(string value, string contentId)
     {
-        if (!value.StartsWith("cid:", StringComparison.OrdinalIgnoreCase)) return false;
+        if (!value.StartsWith("cid:", StringComparison.OrdinalIgnoreCase))
+            return false;
         var encoded = value[4..];
-        if (encoded.Contains('?') || encoded.Contains('#') || encoded.Length > 3000) return false;
+        if (encoded.Contains('?') || encoded.Contains('#') || encoded.Length > 3000)
+            return false;
         for (var i = 0; i < encoded.Length; i++)
             if (encoded[i] == '%')
             {
-                if (i + 2 >= encoded.Length || !Uri.IsHexDigit(encoded[i + 1]) || !Uri.IsHexDigit(encoded[i + 2])) return false;
+                if (i + 2 >= encoded.Length || !Uri.IsHexDigit(encoded[i + 1]) || !Uri.IsHexDigit(encoded[i + 2]))
+                    return false;
                 i += 2;
             }
         // Decode the URI form exactly once; the MIME header supplies the unescaped identifier.
@@ -102,7 +107,8 @@ public static class As4ContentId
         // must never be accepted as attachment references.
         for (var i = 0; i < encoded.Length; i++)
         {
-            if (encoded[i] != '%') continue;
+            if (encoded[i] != '%')
+                continue;
             if (i + 2 >= encoded.Length || !Uri.IsHexDigit(encoded[i + 1]) ||
                 !Uri.IsHexDigit(encoded[i + 2]))
                 throw new ArgumentException("Malformed cid: percent escape", nameof(uri));
@@ -127,9 +133,11 @@ public static class As4ContentId
             var candidate = Normalize(id);
             if (!seen.Add(candidate))
                 throw new CryptographicException("Duplicate AS4 MIME Content-ID");
-            if (string.Equals(candidate, requested, StringComparison.Ordinal)) found = true;
+            if (string.Equals(candidate, requested, StringComparison.Ordinal))
+                found = true;
         }
-        if (!found) throw new CryptographicException("Unresolved AS4 MIME attachment reference");
+        if (!found)
+            throw new CryptographicException("Unresolved AS4 MIME attachment reference");
         return requested;
     }
 

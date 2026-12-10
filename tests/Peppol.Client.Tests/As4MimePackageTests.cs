@@ -1,3 +1,5 @@
+// Checks multipart construction and rejection of ambiguous or malformed SOAP packages.
+
 using System;
 using System.Linq;
 using System.Xml.Linq;

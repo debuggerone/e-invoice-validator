@@ -1,3 +1,5 @@
+// Defines a report of delivery activity over a time interval.
+
 namespace Peppol.Core;
 
 /// <summary>Local snapshot counts, not a Peppol-mandated transaction report.</summary>
@@ -16,7 +18,8 @@ public sealed record DeliveryReport(DateTimeOffset FromInclusive, DateTimeOffset
         {
             if (snapshot is null || string.IsNullOrWhiteSpace(snapshot.MessageId) || snapshot.UpdatedAt == default || !Enum.IsDefined(snapshot.Status))
                 throw new ArgumentException("Invalid delivery snapshot.", nameof(snapshots));
-            if (!messageIds.Add(snapshot.MessageId)) throw new ArgumentException("Duplicate message snapshot.", nameof(snapshots));
+            if (!messageIds.Add(snapshot.MessageId))
+                throw new ArgumentException("Duplicate message snapshot.", nameof(snapshots));
             if (snapshot.UpdatedAt >= fromInclusive && snapshot.UpdatedAt < toExclusive)
                 counts[snapshot.Status] = checked(counts[snapshot.Status] + 1);
         }

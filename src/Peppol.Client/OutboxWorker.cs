@@ -1,3 +1,5 @@
+// Processes queued outbound messages and records delivery attempts.
+
 using Peppol.Core;
 
 namespace Peppol.Client;
@@ -30,7 +32,8 @@ public sealed class OutboxWorker
     {
         _outbox = outbox ?? throw new ArgumentNullException(nameof(outbox));
         _as4Client = client ?? throw new ArgumentNullException(nameof(client));
-        if (!client.UsesOutbox(outbox)) throw new ArgumentException("Client and worker must use the same outbox instance.", nameof(client));
+        if (!client.UsesOutbox(outbox))
+            throw new ArgumentException("Client and worker must use the same outbox instance.", nameof(client));
     }
 
     /// <summary>
@@ -40,13 +43,16 @@ public sealed class OutboxWorker
     /// </summary>
     public async Task<IReadOnlyList<OutboxAttempt>> RunOnceAsync(int maxAttempts, CancellationToken ct = default)
     {
-        if (maxAttempts < 1 || maxAttempts > 10000) throw new ArgumentOutOfRangeException(nameof(maxAttempts));
+        if (maxAttempts < 1 || maxAttempts > 10000)
+            throw new ArgumentOutOfRangeException(nameof(maxAttempts));
         var attempts = new List<OutboxAttempt>();
         await foreach (var item in _outbox.FindRecoveryAsync(ct).ConfigureAwait(false))
         {
             ct.ThrowIfCancellationRequested();
-            if (item.State is not null && item.State.State != As4DurableDeliveryState.Status.Reserved) continue;
-            if (attempts.Count == maxAttempts) break;
+            if (item.State is not null && item.State.State != As4DurableDeliveryState.Status.Reserved)
+                continue;
+            if (attempts.Count == maxAttempts)
+                break;
             try
             {
                 if (item.State is null)
@@ -67,7 +73,10 @@ public sealed class OutboxWorker
                 // State lookup is best-effort only: an unavailable store must not
                 // cause the worker to silently retry a potentially delivered message.
                 As4DurableDeliveryState.Status? state = null;
-                try { state = _outbox.States.Read(item.Message.Id)?.State; }
+                try
+                {
+                    state = _outbox.States.Read(item.Message.Id)?.State;
+                }
                 catch (Exception) { }
                 attempts.Add(new OutboxAttempt(item.Message.Id, state, ex));
             }
@@ -80,8 +89,10 @@ public sealed class OutboxWorker
         Func<IReadOnlyList<OutboxAttempt>, CancellationToken, Task> observe, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(observe);
-        if (maxAttemptsPerPass < 1 || maxAttemptsPerPass > 10000) throw new ArgumentOutOfRangeException(nameof(maxAttemptsPerPass));
-        if (interval <= TimeSpan.Zero || interval > TimeSpan.FromDays(1)) throw new ArgumentOutOfRangeException(nameof(interval));
+        if (maxAttemptsPerPass < 1 || maxAttemptsPerPass > 10000)
+            throw new ArgumentOutOfRangeException(nameof(maxAttemptsPerPass));
+        if (interval <= TimeSpan.Zero || interval > TimeSpan.FromDays(1))
+            throw new ArgumentOutOfRangeException(nameof(interval));
         using var timer = new PeriodicTimer(interval);
         do
         {

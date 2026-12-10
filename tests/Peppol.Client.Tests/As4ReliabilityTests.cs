@@ -1,3 +1,5 @@
+// Checks duplicate detection and retry behavior for transient and permanent failures.
+
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -23,9 +25,11 @@ public sealed class As4ReliabilityTests
     {
         int attempts = 0;
         int result = await As4Retry.ExecuteAsync<int>(
-            _ => {
+            _ =>
+            {
                 attempts++;
-                if (attempts < 3) throw new TimeoutException();
+                if (attempts < 3)
+                    throw new TimeoutException();
                 return Task.FromResult(42);
             },
             ex => ex is TimeoutException,
@@ -40,7 +44,8 @@ public sealed class As4ReliabilityTests
     {
         int attempts = 0;
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            As4Retry.ExecuteAsync<int>(_ => {
+            As4Retry.ExecuteAsync<int>(_ =>
+            {
                 attempts++;
                 throw new InvalidOperationException();
             }, ex => ex is TimeoutException, initialDelay: TimeSpan.Zero));

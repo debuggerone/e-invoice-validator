@@ -1,3 +1,5 @@
+// Persists outbound messages for later processing and delivery.
+
 using Peppol.Core;
 
 namespace Peppol.Client;
@@ -64,11 +66,15 @@ public sealed class PersistentOutbox
         while (true)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            try { return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+            try
+            {
+                return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            }
             catch (IOException error)
             {
                 var remaining = timeout - System.Diagnostics.Stopwatch.GetElapsedTime(start);
-                if (remaining <= TimeSpan.Zero) throw new TimeoutException("Outbox initialization lock was unavailable.", error);
+                if (remaining <= TimeSpan.Zero)
+                    throw new TimeoutException("Outbox initialization lock was unavailable.", error);
                 if (cancellationToken.WaitHandle.WaitOne(remaining < TimeSpan.FromMilliseconds(25) ? remaining : TimeSpan.FromMilliseconds(25)))
                     cancellationToken.ThrowIfCancellationRequested();
             }
@@ -84,12 +90,16 @@ public sealed class PersistentOutbox
         while (true)
         {
             ct.ThrowIfCancellationRequested();
-            try { return _states.AcquireLease(messageId); }
+            try
+            {
+                return _states.AcquireLease(messageId);
+            }
             catch (DirectoryNotFoundException) { throw; }
             catch (IOException error)
             {
                 var remaining = TimeSpan.FromSeconds(30) - System.Diagnostics.Stopwatch.GetElapsedTime(start);
-                if (remaining <= TimeSpan.Zero) throw new IOException("Outbox message lease timed out.", error);
+                if (remaining <= TimeSpan.Zero)
+                    throw new IOException("Outbox message lease timed out.", error);
                 await Task.Delay(remaining < TimeSpan.FromMilliseconds(25) ? remaining : TimeSpan.FromMilliseconds(25), ct).ConfigureAwait(false);
             }
         }
@@ -108,15 +118,20 @@ public sealed class PersistentOutbox
         var previousPayload = await _payloads.ReadAsync(message.Id, ct).ConfigureAwait(false);
         await _payloads.StoreAsync(message, ct).ConfigureAwait(false);
         var existing = _states.Read(message.Id);
-        if (existing is not null) return existing;
+        if (existing is not null)
+            return existing;
         if (previousPayload is not null)
             throw new InvalidOperationException("Outbox payload has no delivery state; reconcile before reserving it.");
-        try { return _states.Transition(message.Id, As4DurableDeliveryState.Status.Reserved, DateTimeOffset.UtcNow); }
+        try
+        {
+            return _states.Transition(message.Id, As4DurableDeliveryState.Status.Reserved, DateTimeOffset.UtcNow);
+        }
         catch (InvalidOperationException)
         {
             // Another writer may have reserved the identical payload concurrently.
             var concurrent = _states.Read(message.Id);
-            if (concurrent is null) throw;
+            if (concurrent is null)
+                throw;
             return concurrent;
         }
     }
@@ -158,32 +173,45 @@ public sealed class PersistentOutbox
         {
             var state = _states.Read(message.Id);
             if (state?.State is not (As4DurableDeliveryState.Status.Sending or As4DurableDeliveryState.Status.AwaitingReceipt or
-                As4DurableDeliveryState.Status.Uncertain or As4DurableDeliveryState.Status.Delivered)) continue;
+                As4DurableDeliveryState.Status.Uncertain or As4DurableDeliveryState.Status.Delivered))
+                continue;
             if (!string.Equals(PeppolIdentifiers.ParticipantId(message.Receiver), senderKey, StringComparison.OrdinalIgnoreCase) ||
-                !string.Equals(PeppolIdentifiers.ParticipantId(message.Sender), recipientKey, StringComparison.OrdinalIgnoreCase)) continue;
+                !string.Equals(PeppolIdentifiers.ParticipantId(message.Sender), recipientKey, StringComparison.OrdinalIgnoreCase))
+                continue;
             using var source = new MemoryStream(message.Payload, writable: false);
-            using var reader = System.Xml.XmlReader.Create(source, new System.Xml.XmlReaderSettings { DtdProcessing = System.Xml.DtdProcessing.Prohibit,
-                XmlResolver = null, MaxCharactersInDocument = 20_000_000 });
+            using var reader = System.Xml.XmlReader.Create(source, new System.Xml.XmlReaderSettings
+            {
+                DtdProcessing = System.Xml.DtdProcessing.Prohibit,
+                XmlResolver = null,
+                MaxCharactersInDocument = 20_000_000
+            });
             var root = System.Xml.Linq.XDocument.Load(reader).Root;
-            if (root is null) continue;
+            if (root is null)
+                continue;
             var isCii = root.Name == rsm + "CrossIndustryInvoice";
-            if (!isCii && root.Name != invoice + "Invoice" && root.Name != credit + "CreditNote") continue;
+            if (!isCii && root.Name != invoice + "Invoice" && root.Name != credit + "CreditNote")
+                continue;
             var document = isCii ? root.Elements(rsm + "ExchangedDocument").Take(2).ToArray() : new[] { root };
-            if (document.Length != 1) continue;
+            if (document.Length != 1)
+                continue;
             var ids = document[0].Elements(isCii ? ram + "ID" : cbc + "ID").Take(2).ToArray();
-            if (ids.Length != 1 || ids[0].Value != response.InvoiceId) continue;
+            if (ids.Length != 1 || ids[0].Value != response.InvoiceId)
+                continue;
             var typeName = isCii ? ram + "TypeCode" : root.Name == invoice + "Invoice" ? cbc + "InvoiceTypeCode" : cbc + "CreditNoteTypeCode";
             var types = document[0].Elements(typeName).Take(2).ToArray();
-            if (response.DocumentTypeCode is not null && (types.Length != 1 || types[0].Value != response.DocumentTypeCode)) continue;
+            if (response.DocumentTypeCode is not null && (types.Length != 1 || types[0].Value != response.DocumentTypeCode))
+                continue;
             if (response.InvoiceIssueDate is not null)
             {
                 var dates = isCii
                     ? document[0].Elements(ram + "IssueDateTime").SelectMany(x => x.Elements(udt + "DateTimeString")).Take(2).ToArray()
                     : document[0].Elements(cbc + "IssueDate").Take(2).ToArray();
                 var expected = response.InvoiceIssueDate.Value.ToString(isCii ? "yyyyMMdd" : "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
-                if (dates.Length != 1 || dates[0].Value != expected || isCii && (string?)dates[0].Attribute("format") != "102") continue;
+                if (dates.Length != 1 || dates[0].Value != expected || isCii && (string?)dates[0].Attribute("format") != "102")
+                    continue;
             }
-            if (match is not null) throw new InvalidDataException("Invoice response matches multiple outgoing invoices.");
+            if (match is not null)
+                throw new InvalidDataException("Invoice response matches multiple outgoing invoices.");
             match = message;
         }
         return match;
@@ -196,7 +224,8 @@ public sealed class PersistentOutbox
     /// </summary>
     public async Task<bool> PruneTerminalPayloadAsync(string messageId, DateTimeOffset cutoff, CancellationToken ct = default)
     {
-        if (cutoff == default || cutoff > DateTimeOffset.UtcNow) throw new ArgumentOutOfRangeException(nameof(cutoff));
+        if (cutoff == default || cutoff > DateTimeOffset.UtcNow)
+            throw new ArgumentOutOfRangeException(nameof(cutoff));
         ct.ThrowIfCancellationRequested();
         using var lease = _states.AcquireLease(messageId);
         var state = _states.Read(messageId);

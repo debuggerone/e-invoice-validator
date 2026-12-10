@@ -1,3 +1,5 @@
+// Validates participant identifiers for Peppol billing.
+
 namespace Peppol.Core;
 
 /// <summary>Fatal identifier checks from the pinned Peppol BIS Billing Schematron.</summary>
@@ -14,7 +16,8 @@ public static class PeppolBillingParticipantRules
     public static IReadOnlyList<Warning> ValidateEndpoints(byte[] payload)
     {
         ArgumentNullException.ThrowIfNull(payload);
-        if (payload.Length is 0 or > 20_000_000) throw new ArgumentException("Invalid Billing document size.", nameof(payload));
+        if (payload.Length is 0 or > 20_000_000)
+            throw new ArgumentException("Invalid Billing document size.", nameof(payload));
         using var stream = new MemoryStream(payload, writable: false);
         using var reader = System.Xml.XmlReader.Create(stream, new System.Xml.XmlReaderSettings
         {
@@ -30,7 +33,8 @@ public static class PeppolBillingParticipantRules
                      x.Name == cbc + "ID" && x.Parent?.Name == cac + "PartyIdentification"))
         {
             var scheme = (string?)endpoint.Attribute("schemeID");
-            if (scheme is null || scheme.Length != 4) continue;
+            if (scheme is null || scheme.Length != 4)
+                continue;
             Validate(new Participant("iso6523-actorid-upis", scheme + ":" + endpoint.Value));
             var value = endpoint.Value.Trim(' ', '\t', '\r', '\n');
             var rule = scheme switch
@@ -46,11 +50,13 @@ public static class PeppolBillingParticipantRules
                 "0217" when !Match(value, "[0-9]{12}") => "PEPPOL-COMMON-R057",
                 _ => null
             };
-            if (rule is not null) warnings.Add(new Warning(rule, scheme, value));
+            if (rule is not null)
+                warnings.Add(new Warning(rule, scheme, value));
         }
         foreach (var tax in document.Descendants(cac + "PartyTaxScheme"))
         {
-            if (!tax.Elements(cac + "TaxScheme").Any(x => x.Elements(cbc + "ID").Any(id => id.Value.Trim() == "VAT"))) continue;
+            if (!tax.Elements(cac + "TaxScheme").Any(x => x.Elements(cbc + "ID").Any(id => id.Value.Trim() == "VAT")))
+                continue;
             foreach (var id in tax.Elements(cbc + "CompanyID"))
             {
                 var value = id.Value.Trim(' ', '\t', '\r', '\n');
@@ -71,7 +77,8 @@ public static class PeppolBillingParticipantRules
     {
         ArgumentNullException.ThrowIfNull(participant);
         var separator = participant.Value.IndexOf(':');
-        if (separator != 4) throw new ArgumentException("Invalid participant identifier.", nameof(participant));
+        if (separator != 4)
+            throw new ArgumentException("Invalid participant identifier.", nameof(participant));
         var scheme = participant.Value[..separator];
         var value = participant.Value[(separator + 1)..];
         if (scheme is "0088" or "0192" or "0208" or "0007" or "0151")
@@ -89,20 +96,23 @@ public static class PeppolBillingParticipantRules
             "0151" => value.Length == 11 && Digits(value) && Abn(value),
             _ => true
         };
-        if (!valid) throw new ArgumentException("Participant identifier fails the Peppol Billing scheme rule.", nameof(participant));
+        if (!valid)
+            throw new ArgumentException("Participant identifier fails the Peppol Billing scheme rule.", nameof(participant));
     }
 
     private static bool Gln(string value)
     {
         var sum = 0;
-        for (var i = value.Length - 2; i >= 0; i--) sum += (value[i] - '0') * ((value.Length - 2 - i) % 2 == 0 ? 3 : 1);
+        for (var i = value.Length - 2; i >= 0; i--)
+            sum += (value[i] - '0') * ((value.Length - 2 - i) % 2 == 0 ? 3 : 1);
         return (10 - sum % 10) % 10 == value[^1] - '0';
     }
 
     private static bool Norwegian(string value)
     {
         var sum = 0;
-        for (var i = 7; i >= 0; i--) sum += (value[i] - '0') * ((7 - i) % 6 + 2);
+        for (var i = 7; i >= 0; i--)
+            sum += (value[i] - '0') * ((7 - i) % 6 + 2);
         return value.Any(c => c != '0') && (11 - sum % 11) % 11 == value[8] - '0';
     }
 
@@ -116,7 +126,12 @@ public static class PeppolBillingParticipantRules
         for (var i = 0; i < value.Length; i++)
         {
             var n = value[i] - '0';
-            if ((value.Length - i) % 2 == 0) { n *= 2; if (n > 9) n -= 9; }
+            if ((value.Length - i) % 2 == 0)
+            {
+                n *= 2;
+                if (n > 9)
+                    n -= 9;
+            }
             sum += n;
         }
         return sum % 10 == 0;
@@ -126,7 +141,8 @@ public static class PeppolBillingParticipantRules
     {
         int[] weights = [10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
         var sum = -(weights[0]);
-        for (var i = 0; i < weights.Length; i++) sum += (value[i] - '0') * weights[i];
+        for (var i = 0; i < weights.Length; i++)
+            sum += (value[i] - '0') * weights[i];
         return sum % 89 == 0;
     }
 }

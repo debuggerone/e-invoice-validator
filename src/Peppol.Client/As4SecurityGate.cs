@@ -1,3 +1,5 @@
+// Defines and applies security requirements for AS4 processing.
+
 namespace Peppol.Client;
 
 /// <summary>
@@ -26,7 +28,8 @@ public static class As4SecurityGate
         ArgumentNullException.ThrowIfNull(provider);
         ArgumentNullException.ThrowIfNull(message);
         cancellationToken.ThrowIfCancellationRequested();
-        if (message.Length == 0) throw new ArgumentException("Empty message", nameof(message));
+        if (message.Length == 0)
+            throw new ArgumentException("Empty message", nameof(message));
         if (!provider.Supports(mode))
             throw new NotSupportedException($"AS4 security mode {mode} is not implemented by the configured provider.");
         var protectedMessage = await provider.ProtectAsync(message, mode, cancellationToken);

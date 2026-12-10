@@ -1,3 +1,5 @@
+// Defines static document access rules.
+
 namespace EInvoice.SDK.Persistence;
 
 public sealed record DocumentGrant(string ActorId, string TenantId, AuditAction Action);
@@ -16,7 +18,8 @@ public sealed class StaticDocumentAccessPolicy : IDocumentAccessPolicy
             ArgumentNullException.ThrowIfNull(grant);
             ArgumentException.ThrowIfNullOrWhiteSpace(grant.ActorId);
             ArgumentException.ThrowIfNullOrWhiteSpace(grant.TenantId);
-            if (!Enum.IsDefined(grant.Action)) throw new ArgumentOutOfRangeException(nameof(grants));
+            if (!Enum.IsDefined(grant.Action))
+                throw new ArgumentOutOfRangeException(nameof(grants));
             this.grants.Add(grant);
         }
     }

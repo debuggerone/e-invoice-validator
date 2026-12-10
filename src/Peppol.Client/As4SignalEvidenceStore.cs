@@ -1,3 +1,5 @@
+// Persists evidence for received AS4 signals.
+
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -8,7 +10,10 @@ namespace Peppol.Client;
 /// <summary>Durably stores authenticated AS4 receipts and error signals for reconciliation.</summary>
 public sealed class As4SignalEvidenceStore
 {
-    public enum SignalKind { Receipt, Error }
+    public enum SignalKind
+    {
+        Receipt, Error
+    }
     private sealed record Entry(string MessageId, SignalKind Kind, byte[] Signal);
     private sealed record EndpointEntry(string MessageId, string Address, string TransportProfile, byte[] Certificate);
     private readonly string _directory;
@@ -25,24 +30,41 @@ public sealed class As4SignalEvidenceStore
     {
         var path = EndpointPath(message.Id) + ".mime";
         await using var guard = new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
-        if (File.Exists(path + ".pruned")) throw new InvalidOperationException("Protected submission has expired.");
+        if (File.Exists(path + ".pruned"))
+            throw new InvalidOperationException("Protected submission has expired.");
         var metadata = message.SenderCountry is null
-            ? JsonSerializer.SerializeToUtf8Bytes(new { message.Id, message.Sender, message.Receiver, message.Capability })
-            : JsonSerializer.SerializeToUtf8Bytes(new { message.Id, message.Sender, message.Receiver, message.Capability, message.SenderCountry });
+            ? JsonSerializer.SerializeToUtf8Bytes(new
+            {
+                message.Id,
+                message.Sender,
+                message.Receiver,
+                message.Capability
+            })
+            : JsonSerializer.SerializeToUtf8Bytes(new
+            {
+                message.Id,
+                message.Sender,
+                message.Receiver,
+                message.Capability,
+                message.SenderCountry
+            });
         using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        digest.AppendData(SHA256.HashData(metadata)); digest.AppendData(message.Payload);
+        digest.AppendData(SHA256.HashData(metadata));
+        digest.AppendData(message.Payload);
         var businessDigest = Convert.ToHexString(digest.GetHashAndReset());
         WireImage image;
         if (File.Exists(path))
         {
             await using var file = File.OpenRead(path);
-            if (file.Length > 46 * 1024 * 1024) throw new InvalidDataException("Protected submission exceeds size limit.");
+            if (file.Length > 46 * 1024 * 1024)
+                throw new InvalidDataException("Protected submission exceeds size limit.");
             image = await JsonSerializer.DeserializeAsync<WireImage>(file, cancellationToken: ct).ConfigureAwait(false)
                 ?? throw new InvalidDataException("Empty protected submission.");
         }
         else
         {
-            if (existingOnly) throw new InvalidOperationException("No retained protected message is available for retransmission.");
+            if (existingOnly)
+                throw new InvalidOperationException("No retained protected message is available for retransmission.");
             using var content = await create().ConfigureAwait(false);
             if (content.Headers.ContentType is not { } type || !string.Equals(type.MediaType, "multipart/related", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Expected a complete AS4 multipart.");
@@ -73,14 +95,17 @@ public sealed class As4SignalEvidenceStore
     public bool PruneSubmission(string messageId, As4DurableDeliveryState states, DateTimeOffset cutoff)
     {
         ArgumentNullException.ThrowIfNull(states);
-        if (cutoff == default || cutoff > DateTimeOffset.UtcNow) throw new ArgumentOutOfRangeException(nameof(cutoff));
+        if (cutoff == default || cutoff > DateTimeOffset.UtcNow)
+            throw new ArgumentOutOfRangeException(nameof(cutoff));
         using var lease = states.AcquireLease(messageId);
         var state = states.Read(messageId);
         if (state is null || state.State is not (As4DurableDeliveryState.Status.Delivered or As4DurableDeliveryState.Status.Failed) ||
-            state.UpdatedAt > cutoff) return false;
+            state.UpdatedAt > cutoff)
+            return false;
         var path = EndpointPath(messageId) + ".mime";
         using var guard = new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
-        if (!File.Exists(path)) return false;
+        if (!File.Exists(path))
+            return false;
         using (var tombstone = new FileStream(path + ".pruned", FileMode.OpenOrCreate, FileAccess.Write, FileShare.None, 1, FileOptions.WriteThrough))
             tombstone.Flush(true);
         File.Delete(path);
@@ -93,7 +118,8 @@ public sealed class As4SignalEvidenceStore
         ArgumentNullException.ThrowIfNull(endpoint);
         var path = EndpointPath(messageId);
         using var guard = new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
-        if (File.Exists(path + ".pruned")) throw new InvalidOperationException("AS4 endpoint evidence retention has expired.");
+        if (File.Exists(path + ".pruned"))
+            throw new InvalidOperationException("AS4 endpoint evidence retention has expired.");
         if (endpoint.Address is null || !endpoint.Address.IsAbsoluteUri || endpoint.Certificate is null || endpoint.Certificate.Length is 0 or > 1024 * 1024 || string.IsNullOrWhiteSpace(endpoint.TransportProfile))
             throw new ArgumentException("Invalid AS4 endpoint evidence.", nameof(endpoint));
         var entry = new EndpointEntry(messageId, endpoint.Address.AbsoluteUri, endpoint.TransportProfile, endpoint.Certificate);
@@ -102,8 +128,14 @@ public sealed class As4SignalEvidenceStore
         try
         {
             using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
-            { stream.Write(bytes); stream.Flush(flushToDisk: true); }
-            try { File.Move(temp, path); }
+            {
+                stream.Write(bytes);
+                stream.Flush(flushToDisk: true);
+            }
+            try
+            {
+                File.Move(temp, path);
+            }
             catch (IOException) when (File.Exists(path))
             {
                 var existing = ReadEndpoint(messageId);
@@ -117,7 +149,8 @@ public sealed class As4SignalEvidenceStore
     public Endpoint ReadEndpoint(string messageId)
     {
         using var stream = new FileStream(EndpointPath(messageId), FileMode.Open, FileAccess.Read, FileShare.Read);
-        if (stream.Length > 2 * 1024 * 1024) throw new InvalidDataException("AS4 endpoint evidence too large.");
+        if (stream.Length > 2 * 1024 * 1024)
+            throw new InvalidDataException("AS4 endpoint evidence too large.");
         var entry = JsonSerializer.Deserialize<EndpointEntry>(stream) ?? throw new InvalidDataException("Invalid AS4 endpoint evidence.");
         if (entry.MessageId != messageId || !Uri.TryCreate(entry.Address, UriKind.Absolute, out var address) ||
             address.Scheme != Uri.UriSchemeHttps || string.IsNullOrWhiteSpace(entry.TransportProfile) || entry.Certificate is null || entry.Certificate.Length is 0 or > 1024 * 1024)
@@ -127,23 +160,35 @@ public sealed class As4SignalEvidenceStore
     public bool PruneTerminalEndpoint(string messageId, As4DurableDeliveryState states, DateTimeOffset cutoff)
     {
         ArgumentNullException.ThrowIfNull(states);
-        if (cutoff == default || cutoff > DateTimeOffset.UtcNow) throw new ArgumentOutOfRangeException(nameof(cutoff));
+        if (cutoff == default || cutoff > DateTimeOffset.UtcNow)
+            throw new ArgumentOutOfRangeException(nameof(cutoff));
         using var lease = states.AcquireLease(messageId);
         var state = states.Read(messageId);
-        if (state is null || state.State is not (As4DurableDeliveryState.Status.Delivered or As4DurableDeliveryState.Status.Failed) || state.UpdatedAt > cutoff) return false;
+        if (state is null || state.State is not (As4DurableDeliveryState.Status.Delivered or As4DurableDeliveryState.Status.Failed) || state.UpdatedAt > cutoff)
+            return false;
         var path = EndpointPath(messageId);
         using var guard = new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
-        if (!File.Exists(path) || File.GetLastWriteTimeUtc(path) > cutoff.UtcDateTime) return false;
+        if (!File.Exists(path) || File.GetLastWriteTimeUtc(path) > cutoff.UtcDateTime)
+            return false;
         _ = ReadEndpoint(messageId);
         var digest = SHA256.HashData(File.ReadAllBytes(path));
         var temp = Path.Combine(_directory, "." + Guid.NewGuid().ToString("N") + ".tmp");
         try
         {
             using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
-            { stream.Write(digest); stream.Flush(flushToDisk: true); }
-            try { File.Move(temp, path + ".pruned"); }
+            {
+                stream.Write(digest);
+                stream.Flush(flushToDisk: true);
+            }
+            try
+            {
+                File.Move(temp, path + ".pruned");
+            }
             catch (IOException) when (File.Exists(path + ".pruned"))
-            { if (!CryptographicOperations.FixedTimeEquals(File.ReadAllBytes(path + ".pruned"), digest)) throw new InvalidDataException("Endpoint evidence tombstone mismatch."); }
+            {
+                if (!CryptographicOperations.FixedTimeEquals(File.ReadAllBytes(path + ".pruned"), digest))
+                    throw new InvalidDataException("Endpoint evidence tombstone mismatch.");
+            }
             File.Delete(path);
             return true;
         }
@@ -153,19 +198,28 @@ public sealed class As4SignalEvidenceStore
     {
         var path = PathFor(messageId, kind);
         using var guard = new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
-        if (File.Exists(path + ".pruned")) throw new InvalidOperationException("AS4 signal evidence retention has expired.");
-        if (signal.IsEmpty || signal.Length > 16 * 1024 * 1024) throw new ArgumentException("Invalid AS4 signal evidence.", nameof(signal));
+        if (File.Exists(path + ".pruned"))
+            throw new InvalidOperationException("AS4 signal evidence retention has expired.");
+        if (signal.IsEmpty || signal.Length > 16 * 1024 * 1024)
+            throw new ArgumentException("Invalid AS4 signal evidence.", nameof(signal));
         var bytes = JsonSerializer.SerializeToUtf8Bytes(new Entry(messageId, kind, signal.ToArray()));
         var temp = Path.Combine(_directory, "." + Guid.NewGuid().ToString("N") + ".tmp");
         try
         {
             using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
-            { stream.Write(bytes); stream.Flush(flushToDisk: true); }
-            try { File.Move(temp, path); }
+            {
+                stream.Write(bytes);
+                stream.Flush(flushToDisk: true);
+            }
+            try
+            {
+                File.Move(temp, path);
+            }
             catch (IOException) when (File.Exists(path))
             {
                 var existing = Read(messageId, kind);
-                if (!CryptographicOperations.FixedTimeEquals(existing, signal)) throw new InvalidDataException("Conflicting AS4 signal evidence.");
+                if (!CryptographicOperations.FixedTimeEquals(existing, signal))
+                    throw new InvalidDataException("Conflicting AS4 signal evidence.");
             }
         }
         finally { if (File.Exists(temp)) File.Delete(temp); }
@@ -173,23 +227,35 @@ public sealed class As4SignalEvidenceStore
     public bool PruneTerminal(string messageId, SignalKind kind, As4DurableDeliveryState states, DateTimeOffset cutoff)
     {
         ArgumentNullException.ThrowIfNull(states);
-        if (cutoff == default || cutoff > DateTimeOffset.UtcNow) throw new ArgumentOutOfRangeException(nameof(cutoff));
+        if (cutoff == default || cutoff > DateTimeOffset.UtcNow)
+            throw new ArgumentOutOfRangeException(nameof(cutoff));
         using var lease = states.AcquireLease(messageId);
         var state = states.Read(messageId);
-        if (state is null || state.State is not (As4DurableDeliveryState.Status.Delivered or As4DurableDeliveryState.Status.Failed) || state.UpdatedAt > cutoff) return false;
+        if (state is null || state.State is not (As4DurableDeliveryState.Status.Delivered or As4DurableDeliveryState.Status.Failed) || state.UpdatedAt > cutoff)
+            return false;
         var path = PathFor(messageId, kind);
         using var guard = new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
-        if (!File.Exists(path) || File.GetLastWriteTimeUtc(path) > cutoff.UtcDateTime) return false;
+        if (!File.Exists(path) || File.GetLastWriteTimeUtc(path) > cutoff.UtcDateTime)
+            return false;
         _ = Read(messageId, kind);
         var digest = SHA256.HashData(File.ReadAllBytes(path));
         var temp = Path.Combine(_directory, "." + Guid.NewGuid().ToString("N") + ".tmp");
         try
         {
             using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
-            { stream.Write(digest); stream.Flush(flushToDisk: true); }
-            try { File.Move(temp, path + ".pruned"); }
+            {
+                stream.Write(digest);
+                stream.Flush(flushToDisk: true);
+            }
+            try
+            {
+                File.Move(temp, path + ".pruned");
+            }
             catch (IOException) when (File.Exists(path + ".pruned"))
-            { if (!CryptographicOperations.FixedTimeEquals(File.ReadAllBytes(path + ".pruned"), digest)) throw new InvalidDataException("AS4 signal tombstone mismatch."); }
+            {
+                if (!CryptographicOperations.FixedTimeEquals(File.ReadAllBytes(path + ".pruned"), digest))
+                    throw new InvalidDataException("AS4 signal tombstone mismatch.");
+            }
             File.Delete(path);
             return true;
         }
@@ -198,7 +264,8 @@ public sealed class As4SignalEvidenceStore
     public byte[] Read(string messageId, SignalKind kind)
     {
         using var stream = new FileStream(PathFor(messageId, kind), FileMode.Open, FileAccess.Read, FileShare.Read);
-        if (stream.Length > 23 * 1024 * 1024) throw new InvalidDataException("AS4 signal evidence is too large.");
+        if (stream.Length > 23 * 1024 * 1024)
+            throw new InvalidDataException("AS4 signal evidence is too large.");
         var entry = JsonSerializer.Deserialize<Entry>(stream) ?? throw new InvalidDataException("Invalid AS4 signal evidence.");
         if (entry.MessageId != messageId || entry.Kind != kind || entry.Signal is null || entry.Signal.Length is 0 or > 16 * 1024 * 1024)
             throw new InvalidDataException("AS4 signal evidence mismatch.");
@@ -213,7 +280,8 @@ public sealed class As4SignalEvidenceStore
     }
     private string EndpointPath(string messageId)
     {
-        if (string.IsNullOrWhiteSpace(messageId) || messageId.Length > 1024 || messageId.Any(char.IsControl)) throw new ArgumentException("Invalid AS4 message ID.", nameof(messageId));
+        if (string.IsNullOrWhiteSpace(messageId) || messageId.Length > 1024 || messageId.Any(char.IsControl))
+            throw new ArgumentException("Invalid AS4 message ID.", nameof(messageId));
         return Path.Combine(_directory, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(messageId + "\0endpoint"))) + ".json");
     }
 }

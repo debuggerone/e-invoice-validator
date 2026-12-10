@@ -1,3 +1,5 @@
+// Loads and checks supported Peppol document capabilities.
+
 namespace Peppol.Core;
 
 /// <summary>

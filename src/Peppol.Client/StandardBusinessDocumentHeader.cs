@@ -1,3 +1,5 @@
+// Wraps messages in a Standard Business Document Header and hashes payloads.
+
 using System.Security.Cryptography;
 using Peppol.Core;
 

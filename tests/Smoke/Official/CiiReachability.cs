@@ -1,3 +1,5 @@
+// Analyzes CII fixture and rule reachability evidence.
+
 using System.Text.Json;
 
 namespace SmokeCases.Official;
@@ -14,11 +16,17 @@ internal static class CiiReachability
         var entry = inventory.RootElement.EnumerateArray().Single(e => e.GetProperty("edition").GetString() == edition);
         string Hash(string asset) => entry.GetProperty(asset).GetProperty("sha256").GetString()!;
         var result = new Dictionary<string, object>(StringComparer.Ordinal);
-        if (!pinned.Contains(Hash("runtime")) || !pinned.Contains(Hash("schema"))) return result;
+        if (!pinned.Contains(Hash("runtime")) || !pinned.Contains(Hash("schema")))
+            return result;
         foreach (var rule in entry.GetProperty("rules").EnumerateObject())
-            result.Add(rule.Name, new { status = rule.Value.GetProperty("status").GetString(),
-                reason = rule.Value.GetProperty("reason").GetString(), sourceSha256 = Hash("source"),
-                stylesheetSha256 = Hash("runtime"), schemaSha256 = Hash("schema") });
+            result.Add(rule.Name, new
+            {
+                status = rule.Value.GetProperty("status").GetString(),
+                reason = rule.Value.GetProperty("reason").GetString(),
+                sourceSha256 = Hash("source"),
+                stylesheetSha256 = Hash("runtime"),
+                schemaSha256 = Hash("schema")
+            });
         return result;
     }
 }

@@ -1,3 +1,5 @@
+// Provides duplicate detection and retry behavior for AS4 deliveries.
+
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 

@@ -1,3 +1,5 @@
+// Validates SMP service group documents before publication.
+
 using System.Xml;
 using System.Xml.Linq;
 using Peppol.Core;
@@ -23,18 +25,25 @@ public sealed class SmpServiceGroupValidator : ISmpServiceGroupValidator
     public void Validate(ReadOnlyMemory<byte> serviceGroup, Participant participant)
     {
         _ = PeppolIdentifiers.ParticipantId(participant);
-        if (serviceGroup.IsEmpty || serviceGroup.Length > 1024 * 1024) throw new InvalidDataException("Invalid service group size.");
+        if (serviceGroup.IsEmpty || serviceGroup.Length > 1024 * 1024)
+            throw new InvalidDataException("Invalid service group size.");
         using var source = new MemoryStream(serviceGroup.ToArray(), writable: false);
-        using var reader = XmlReader.Create(source, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit,
-            XmlResolver = null, MaxCharactersInDocument = 1024 * 1024 });
+        using var reader = XmlReader.Create(source, new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null,
+            MaxCharactersInDocument = 1024 * 1024
+        });
         var root = XDocument.Load(reader).Root;
-        if (root?.Name != Smp + "ServiceGroup") throw new InvalidDataException("Invalid SMP service group root.");
+        if (root?.Name != Smp + "ServiceGroup")
+            throw new InvalidDataException("Invalid SMP service group root.");
         var identifiers = root.Elements(Ids + "ParticipantIdentifier").Take(2).ToArray();
         if (identifiers.Length != 1 || !string.Equals((string?)identifiers[0].Attribute("scheme"), participant.Scheme, StringComparison.OrdinalIgnoreCase) ||
             !string.Equals(identifiers[0].Value, participant.Value, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Service group participant mismatch.");
         var collections = root.Elements(Smp + "ServiceMetadataReferenceCollection").Take(2).ToArray();
-        if (collections.Length != 1) throw new InvalidDataException("Missing or ambiguous SMP reference collection.");
+        if (collections.Length != 1)
+            throw new InvalidDataException("Missing or ambiguous SMP reference collection.");
         var expectedPrefix = _baseUri.AbsoluteUri.TrimEnd('/') + "/" + SmpPath.BuildServiceGroup(participant) + "/services/";
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var reference in collections[0].Elements(Smp + "ServiceMetadataReference"))

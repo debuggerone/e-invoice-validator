@@ -1,3 +1,5 @@
+// Reads and decrypts encrypted AS4 MIME attachments.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Xml;
@@ -33,8 +35,12 @@ public static class As4EncryptedAttachmentReader
         ArgumentNullException.ThrowIfNull(parts);
         var document = As4SoapResponseParser.Parse(parts.Soap);
         var ns = new XmlNamespaceManager(document.NameTable);
-        ns.AddNamespace("s", Soap); ns.AddNamespace("wsse", Wsse); ns.AddNamespace("wsu", Wsu);
-        ns.AddNamespace("ds", Ds); ns.AddNamespace("x", Enc); ns.AddNamespace("x11", Enc11);
+        ns.AddNamespace("s", Soap);
+        ns.AddNamespace("wsse", Wsse);
+        ns.AddNamespace("wsu", Wsu);
+        ns.AddNamespace("ds", Ds);
+        ns.AddNamespace("x", Enc);
+        ns.AddNamespace("x11", Enc11);
         var security = Single(document, "/s:Envelope/s:Header/wsse:Security", ns);
         if (document.GetElementsByTagName("Security", Wsse).Count != 1 ||
             document.GetElementsByTagName("EncryptedKey", Enc).Count != 1 ||
@@ -68,7 +74,8 @@ public static class As4EncryptedAttachmentReader
         foreach (XmlNode node in security.GetElementsByTagName("BinarySecurityToken", Wsse))
             if (node is XmlElement element && element.GetAttribute("Id", Wsu) == tokenId)
             {
-                if (token is not null) throw new CryptographicException("Ambiguous recipient token.");
+                if (token is not null)
+                    throw new CryptographicException("Ambiguous recipient token.");
                 token = element;
             }
         if (token is null || token.GetAttribute("ValueType") != PeppolBinarySecurityToken.X509v3 ||
@@ -88,7 +95,8 @@ public static class As4EncryptedAttachmentReader
     private static XmlElement Single(XmlNode parent, string path, XmlNamespaceManager ns)
     {
         var nodes = parent.SelectNodes(path, ns);
-        if (nodes?.Count != 1 || nodes[0] is not XmlElement result) throw new CryptographicException("Missing or ambiguous AS4 encryption element.");
+        if (nodes?.Count != 1 || nodes[0] is not XmlElement result)
+            throw new CryptographicException("Missing or ambiguous AS4 encryption element.");
         return result;
     }
 
@@ -106,6 +114,7 @@ public static class As4EncryptedAttachmentReader
                                 throw new CryptographicException("Ambiguous AS4 encryption ID.");
                             matches++;
                         }
-        if (matches != 1) throw new CryptographicException("Invalid AS4 encryption ID.");
+        if (matches != 1)
+            throw new CryptographicException("Invalid AS4 encryption ID.");
     }
 }

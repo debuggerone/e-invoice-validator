@@ -1,7 +1,11 @@
+// Provides datatype edge cases for invoice validation smoke checks.
+
 namespace SmokeCases.Datatypes;
-internal static class Cases {
- internal static (string Name,string Xml,bool Valid,string? Rule)[] All => [
-  ("invalid decimal 0","<invoice>1e2</invoice>",false,null),
+
+internal static class Cases
+{
+    internal static (string Name, string Xml, bool Valid, string? Rule)[] All => [
+     ("invalid decimal 0","<invoice>1e2</invoice>",false,null),
   ("invalid decimal 2","<invoice>NaN</invoice>",false,null),
   ("invalid decimal 3","<invoice>INF</invoice>",false,null),
   ("invalid decimal 5","<invoice>1,00</invoice>",false,null),
@@ -20,5 +24,5 @@ internal static class Cases {
   ("invalid decimal 20","<invoice>١٢</invoice>",false,null),
   ("invalid decimal 21","<invoice></invoice>",false,null),
   ("escaped invalid text","<invoice>&lt;1</invoice>",false,null)
- ];
+    ];
 }

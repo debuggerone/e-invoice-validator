@@ -1,3 +1,5 @@
+// Checks standalone validation and SDK packages from a consumer application.
+
 using System.Text;
 using System.Xml;
 using System.Xml.Schema;

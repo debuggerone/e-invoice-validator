@@ -1,3 +1,5 @@
+// Defines AS4 receipt validation results and verifier contracts.
+
 using System.Collections.Concurrent;
 
 namespace Peppol.Client;
@@ -24,7 +26,8 @@ public static class As4ReceiptValidation
         ArgumentNullException.ThrowIfNull(verifier);
         if (string.IsNullOrWhiteSpace(expectedMessageId))
             throw new ArgumentException("Expected message ID required", nameof(expectedMessageId));
-        if (receipt.IsEmpty) throw new ArgumentException("Receipt is empty", nameof(receipt));
+        if (receipt.IsEmpty)
+            throw new ArgumentException("Receipt is empty", nameof(receipt));
         var result = await verifier.VerifyAsync(receipt, cancellationToken).ConfigureAwait(false);
         if (result is null || !string.Equals(result.RefToMessageId, expectedMessageId, StringComparison.Ordinal))
             throw new InvalidOperationException("AS4 receipt message ID mismatch");

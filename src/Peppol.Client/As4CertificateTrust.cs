@@ -1,3 +1,5 @@
+// Evaluates certificate trust for AS4 message security.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 

@@ -1,3 +1,5 @@
+// Generates hybrid invoices with embedded XML.
+
 using System.Globalization;
 using System.Text;
 using EInvoice.SDK.Invoices;
@@ -81,17 +83,28 @@ public sealed class HybridInvoiceGenerator
             var width = 0;
             foreach (var c in line)
             {
-                if (c == '\n') { wrapped.Add(current.ToString()); current.Clear(); width = 0; continue; }
+                if (c == '\n')
+                {
+                    wrapped.Add(current.ToString());
+                    current.Clear();
+                    width = 0;
+                    continue;
+                }
                 var advance = font.Add(c);
                 if (width + advance > 51500 && current.Length > 0)
                 {
-                    wrapped.Add(current.ToString()); current.Clear(); width = 0;
+                    wrapped.Add(current.ToString());
+                    current.Clear();
+                    width = 0;
                 }
-                if (advance > 51500) throw new ArgumentException($"Glyph U+{(int)c:X4} exceeds page width.");
-                current.Append(c); width += advance;
+                if (advance > 51500)
+                    throw new ArgumentException($"Glyph U+{(int)c:X4} exceeds page width.");
+                current.Append(c);
+                width += advance;
             }
             wrapped.Add(current.ToString());
-            if (wrapped.Count > 4200) throw new ArgumentException("Invoice exceeds the page limit.");
+            if (wrapped.Count > 4200)
+                throw new ArgumentException("Invoice exceeds the page limit.");
         }
         var pages = new List<byte[]>();
         for (var first = 0; first < wrapped.Count; first += 42)
@@ -100,7 +113,8 @@ public sealed class HybridInvoiceGenerator
             for (var row = 0; row < Math.Min(42, wrapped.Count - first); row++)
             {
                 output.Append("BT /F1 10 Tf 40 ").Append(800 - row * 18).Append(" Td <");
-                foreach (var c in wrapped[first + row]) output.Append(((int)c).ToString("X4", CultureInfo.InvariantCulture));
+                foreach (var c in wrapped[first + row])
+                    output.Append(((int)c).ToString("X4", CultureInfo.InvariantCulture));
                 output.Append("> Tj ET\n");
             }
             pages.Add(Encoding.ASCII.GetBytes(output.ToString()));
@@ -109,8 +123,10 @@ public sealed class HybridInvoiceGenerator
 
         void AppendFields(object? value, string path, int depth)
         {
-            if (value is null) return;
-            if (depth > 8 || lines.Count > 4200) throw new ArgumentException("Invoice exceeds the rendering limit.");
+            if (value is null)
+                return;
+            if (depth > 8 || lines.Count > 4200)
+                throw new ArgumentException("Invoice exceeds the rendering limit.");
             if (value is string or decimal or DateOnly or bool || value.GetType().IsEnum)
             {
                 lines.Add(path + ": " + Value(value));
@@ -124,7 +140,8 @@ public sealed class HybridInvoiceGenerator
             if (value is System.Collections.IEnumerable collection)
             {
                 var index = 0;
-                foreach (var item in collection) AppendFields(item, path + " " + (++index).ToString(CultureInfo.InvariantCulture), depth + 1);
+                foreach (var item in collection)
+                    AppendFields(item, path + " " + (++index).ToString(CultureInfo.InvariantCulture), depth + 1);
                 return;
             }
             foreach (var property in value.GetType().GetProperties(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public))

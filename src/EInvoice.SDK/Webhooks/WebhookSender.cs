@@ -1,3 +1,5 @@
+// Sends queued webhook notifications.
+
 using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
@@ -26,8 +28,10 @@ public sealed class WebhookSender : IWebhookSender, IDisposable
         ArgumentNullException.ThrowIfNull(signingKey);
         if (!endpoint.IsAbsoluteUri || endpoint.Scheme != Uri.UriSchemeHttps || !string.IsNullOrEmpty(endpoint.UserInfo) || !string.IsNullOrEmpty(endpoint.Fragment))
             throw new ArgumentException("An absolute HTTPS endpoint without user information or fragment is required.", nameof(endpoint));
-        if (signingKey.Length < 32) throw new ArgumentException("A signing key of at least 32 bytes is required.", nameof(signingKey));
-        if (timeout <= TimeSpan.Zero || timeout > TimeSpan.FromMinutes(2)) throw new ArgumentOutOfRangeException(nameof(timeout));
+        if (signingKey.Length < 32)
+            throw new ArgumentException("A signing key of at least 32 bytes is required.", nameof(signingKey));
+        if (timeout <= TimeSpan.Zero || timeout > TimeSpan.FromMinutes(2))
+            throw new ArgumentOutOfRangeException(nameof(timeout));
         this.endpoint = endpoint;
         key = signingKey.ToArray();
         client = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false }) { Timeout = timeout };

@@ -1,3 +1,5 @@
+// Checks Content-ID normalization, limits and duplicate attachment rejection.
+
 using System;
 using Peppol.Client;
 using Xunit;

@@ -1,3 +1,5 @@
+// Checks persisted send outcomes and prevents automatic replay of uncertain delivery.
+
 using System;
 using System.IO;
 using System.Threading;
@@ -16,7 +18,10 @@ public sealed class DurablePeppolSenderTests
     }
     private sealed class Transport : ITransport
     {
-        public int Attempts { get; private set; }
+        public int Attempts
+        {
+            get; private set;
+        }
         public Task<Receipt> SendAsync(Message message, Endpoint endpoint, CancellationToken ct)
         {
             Attempts++;
@@ -42,8 +47,10 @@ public sealed class DurablePeppolSenderTests
             var sender = new DurablePeppolSender(new Client(new Discovery(), transport), state, new Trust(reject));
             var message = new Message("message-1", new Participant("iso6523-actorid-upis", "0088:123"),
                 new Participant("iso6523-actorid-upis", "0088:456"), new Capability("invoice", "billing"), new byte[] { 1 });
-            if (reject) await Assert.ThrowsAsync<InvalidDataException>(() => sender.SendAsync(message));
-            else await sender.SendAsync(message);
+            if (reject)
+                await Assert.ThrowsAsync<InvalidDataException>(() => sender.SendAsync(message));
+            else
+                await sender.SendAsync(message);
             Assert.Equal(expected, state.Read(message.Id)!.State);
             await Assert.ThrowsAsync<InvalidOperationException>(() => sender.SendAsync(message));
             Assert.Equal(1, transport.Attempts);

@@ -1,3 +1,5 @@
+// Defines required AS4 protection and security policy settings.
+
 namespace Peppol.Client;
 
 /// <summary>

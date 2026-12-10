@@ -1,3 +1,5 @@
+// Verifies signed AS4 receipt and error signals.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Security.Cryptography.Xml;
@@ -67,7 +69,10 @@ public sealed class As4SignedReceiptVerifier : IAs4ReceiptVerifier, IAs4ErrorVer
             throw new InvalidDataException("Invalid receipt size.");
         var document = As4SoapResponseParser.Parse(receipt.ToArray(), 16 * 1024 * 1024);
         var ns = new XmlNamespaceManager(document.NameTable);
-        ns.AddNamespace("s", Soap); ns.AddNamespace("eb", Eb); ns.AddNamespace("wsse", Wsse); ns.AddNamespace("ds", SignedXml.XmlDsigNamespaceUrl);
+        ns.AddNamespace("s", Soap);
+        ns.AddNamespace("eb", Eb);
+        ns.AddNamespace("wsse", Wsse);
+        ns.AddNamespace("ds", SignedXml.XmlDsigNamespaceUrl);
         var body = Single(document, "/s:Envelope/s:Body", ns);
         var messaging = Single(document, "/s:Envelope/s:Header/eb:Messaging", ns);
         var signature = Single(document, "/s:Envelope/s:Header/wsse:Security/ds:Signature", ns);
@@ -107,7 +112,8 @@ public sealed class As4SignedReceiptVerifier : IAs4ReceiptVerifier, IAs4ErrorVer
                 reference.TransformChain.Count != 1 || reference.TransformChain[0].Algorithm != SignedXml.XmlDsigExcC14NTransformUrl)
                 throw new CryptographicException("Unsupported AS4 receipt signed reference.");
         }
-        if (expected.Count != 0) throw new CryptographicException("Required receipt parts are unsigned.");
+        if (expected.Count != 0)
+            throw new CryptographicException("Required receipt parts are unsigned.");
         _validateCertificate(_certificate);
         if (!signed.CheckSignature(_certificate, verifySignatureOnly: true))
             throw new CryptographicException("AS4 receipt signature verification failed.");

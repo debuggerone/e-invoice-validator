@@ -1,3 +1,5 @@
+// Exercises hybrid PDF embedding, extraction and PDF/A checks using external tools.
+
 using EInvoice.SDK.Hybrid;
 using EInvoice.SDK.Invoices;
 using EInvoice.Validation;
@@ -21,7 +23,10 @@ internal static class Integration
         var veraWork = Path.Combine(privateRoot, "verapdf");
         var embedding = new QpdfHybridWriter(qpdf, qpdfWork);
         byte[] output;
-        try { output = embedding.Embed(template, invoice, profile, limits); }
+        try
+        {
+            output = embedding.Embed(template, invoice, profile, limits);
+        }
         catch (QpdfExecutionException ex) when (generateTemplate && Environment.GetEnvironmentVariable("EINVOICE_SYNTHETIC_HYBRID_DIAGNOSTICS") == "1")
         {
             // Explicit opt-in is restricted to the generated CI fixture; do not
@@ -33,9 +38,18 @@ internal static class Integration
             throw;
         }
         var level = (Environment.GetEnvironmentVariable("EINVOICE_HYBRID_PDFA_LEVEL") ?? "3b") switch
-        { "3a" => PdfA3Level.A, "3b" => PdfA3Level.B, "3u" => PdfA3Level.U, _ => throw new ArgumentException("Unsupported PDF/A level.") };
+        {
+            "3a" => PdfA3Level.A,
+            "3b" => PdfA3Level.B,
+            "3u" => PdfA3Level.U,
+            _ => throw new ArgumentException("Unsupported PDF/A level.")
+        };
         var jurisdiction = (Environment.GetEnvironmentVariable("EINVOICE_HYBRID_JURISDICTION") ?? "factur-x") switch
-        { "factur-x" => HybridInvoiceJurisdiction.FacturX, "germany" => HybridInvoiceJurisdiction.Germany, _ => throw new ArgumentException("Unsupported jurisdiction.") };
+        {
+            "factur-x" => HybridInvoiceJurisdiction.FacturX,
+            "germany" => HybridInvoiceJurisdiction.Germany,
+            _ => throw new ArgumentException("Unsupported jurisdiction.")
+        };
         var reader = new HybridInvoiceReader(new QpdfHybridBackend(qpdf, qpdfWork), new VeraPdfValidator(veraPdf, veraWork, level: level), limits, jurisdiction);
         var extracted = reader.Read(output);
         if (!extracted.Succeeded || extracted.Xml is null || !invoice.AsSpan().SequenceEqual(extracted.Xml))
@@ -48,11 +62,16 @@ internal static class Integration
                 var pdfPath = Path.Combine(privateRoot, "synthetic-diagnostic.pdf");
                 File.WriteAllBytes(pdfPath, output);
                 var start = new System.Diagnostics.ProcessStartInfo(veraPdf) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
-                foreach (var arg in new[] { "--format", "xml", "--flavour", "3b", "--maxfailuresdisplayed", "1", pdfPath }) start.ArgumentList.Add(arg);
+                foreach (var arg in new[] { "--format", "xml", "--flavour", "3b", "--maxfailuresdisplayed", "1", pdfPath })
+                    start.ArgumentList.Add(arg);
                 using var process = System.Diagnostics.Process.Start(start) ?? throw new InvalidOperationException("Could not start synthetic veraPDF diagnosis.");
                 var stdout = process.StandardOutput.ReadToEndAsync();
                 var stderr = process.StandardError.ReadToEndAsync();
-                if (!process.WaitForExit(120000)) { process.Kill(true); throw new TimeoutException("Synthetic veraPDF diagnosis timed out."); }
+                if (!process.WaitForExit(120000))
+                {
+                    process.Kill(true);
+                    throw new TimeoutException("Synthetic veraPDF diagnosis timed out.");
+                }
                 var report = stdout.GetAwaiter().GetResult().Replace(privateRoot, "[private-work-directory]", StringComparison.Ordinal);
                 var errors = stderr.GetAwaiter().GetResult().Replace(privateRoot, "[private-work-directory]", StringComparison.Ordinal);
                 Console.Error.WriteLine($"Synthetic veraPDF exit {process.ExitCode}: {new string(report.Take(12000).ToArray())} {new string(errors.Take(2000).ToArray())}");

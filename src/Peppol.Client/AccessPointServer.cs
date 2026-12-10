@@ -1,3 +1,5 @@
+// Hosts the access point HTTP listener and manages its lifecycle.
+
 using System.Net;
 
 namespace Peppol.Client;
@@ -19,16 +21,19 @@ public sealed class AccessPointServer
     public AccessPointServer(AccessPointHttpHandler handler, int maxConcurrentRequests, TimeSpan? shutdownTimeout)
     {
         _handler = handler ?? throw new ArgumentNullException(nameof(handler));
-        if (maxConcurrentRequests is < 1 or > 1024) throw new ArgumentOutOfRangeException(nameof(maxConcurrentRequests));
+        if (maxConcurrentRequests is < 1 or > 1024)
+            throw new ArgumentOutOfRangeException(nameof(maxConcurrentRequests));
         _maxConcurrentRequests = maxConcurrentRequests;
         _shutdownTimeout = shutdownTimeout ?? TimeSpan.FromSeconds(30);
-        if (_shutdownTimeout <= TimeSpan.Zero || _shutdownTimeout > TimeSpan.FromMinutes(10)) throw new ArgumentOutOfRangeException(nameof(shutdownTimeout));
+        if (_shutdownTimeout <= TimeSpan.Zero || _shutdownTimeout > TimeSpan.FromMinutes(10))
+            throw new ArgumentOutOfRangeException(nameof(shutdownTimeout));
     }
 
     public async Task RunAsync(HttpListener listener, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(listener);
-        if (listener.Prefixes.Count == 0) throw new ArgumentException("At least one listener prefix is required.", nameof(listener));
+        if (listener.Prefixes.Count == 0)
+            throw new ArgumentException("At least one listener prefix is required.", nameof(listener));
         var active = new HashSet<Task>();
         listener.Start();
         try
@@ -58,7 +63,10 @@ public sealed class AccessPointServer
             // non-cancellation failures so the supervisor can restart/report.
             if (active.Count != 0)
             {
-                try { await ShutdownWait.WaitAsync(Task.WhenAll(active), _shutdownTimeout).ConfigureAwait(false); }
+                try
+                {
+                    await ShutdownWait.WaitAsync(Task.WhenAll(active), _shutdownTimeout).ConfigureAwait(false);
+                }
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
             }
         }

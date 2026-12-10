@@ -1,3 +1,5 @@
+// Creates protected outbound Peppol AS4 packages.
+
 using System.IO.Compression;
 using System.Security.Cryptography.X509Certificates;
 using System.Xml.Linq;
@@ -30,7 +32,10 @@ public sealed class PeppolProtectedPackageFactory : IAs4ProtectedPackageFactory
     private readonly PeppolParticipantRegistry _participants;
     private readonly PeppolCapabilityRegistry? _capabilities;
     /// <summary>Directory lookup for messages whose originating application supplied no C1 country.</summary>
-    public Func<Participant, string>? ResolveSenderCountry { get; init; }
+    public Func<Participant, string>? ResolveSenderCountry
+    {
+        get; init;
+    }
     public string SenderAccessPointId => _senderAp;
 
     public PeppolProtectedPackageFactory(string senderAccessPointId, Func<X509Certificate2, string> validateAndIdentifyReceiver,
@@ -63,7 +68,8 @@ public sealed class PeppolProtectedPackageFactory : IAs4ProtectedPackageFactory
         if (string.IsNullOrWhiteSpace(recipientAp) || recipientAp.Any(char.IsControl))
             throw new InvalidDataException("Recipient certificate has no valid access point identity.");
         var now = _clock();
-        if (now == default) throw new InvalidOperationException("Invalid message creation time.");
+        if (now == default)
+            throw new InvalidOperationException("Invalid message creation time.");
         var sbdh = PeppolSbdh.Wrap(message, now, message.SenderCountry ?? ResolveSenderCountry?.Invoke(message.Sender));
         byte[] compressed;
         using (var buffer = new MemoryStream())

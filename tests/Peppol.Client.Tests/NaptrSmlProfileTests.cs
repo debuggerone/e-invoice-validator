@@ -1,3 +1,5 @@
+// Checks SML NAPTR profile resolution and rejects unsupported records.
+
 using Peppol.Discovery;
 using Xunit;
 

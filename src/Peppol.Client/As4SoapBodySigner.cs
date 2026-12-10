@@ -1,3 +1,5 @@
+// Signs AS4 SOAP message content.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Security.Cryptography.Xml;
@@ -54,7 +56,8 @@ public static class As4SoapBodySigner
         {
             foreach (XmlNode node in nodes)
             {
-                if (node is not XmlElement element) continue;
+                if (node is not XmlElement element)
+                    continue;
                 foreach (XmlAttribute attribute in element.Attributes)
                     if ((attribute.LocalName == "Id" || attribute.LocalName == "id") && attribute.Value == bodyId)
                         throw new CryptographicException("Duplicate signature reference ID");
@@ -85,7 +88,8 @@ public static class As4SoapBodySigner
     {
         public override XmlElement? GetIdElement(XmlDocument? document, string idValue)
         {
-            if (document is null || idValue != "as4-body") return null;
+            if (document is null || idValue != "as4-body")
+                return null;
             var ns = new XmlNamespaceManager(document.NameTable);
             ns.AddNamespace("soap", SoapNs);
             var body = document.SelectSingleNode("/soap:Envelope/soap:Body", ns) as XmlElement;

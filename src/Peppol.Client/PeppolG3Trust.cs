@@ -1,3 +1,5 @@
+// Configures Peppol G3 certificate trust by environment.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
@@ -5,7 +7,10 @@ using Peppol.Discovery;
 
 namespace Peppol.Client;
 
-public enum PeppolPkiEnvironment { Test, Production }
+public enum PeppolPkiEnvironment
+{
+    Test, Production
+}
 
 /// <summary>OpenPeppol G3 two-tier hierarchy with pinned environment and issuer role.</summary>
 public sealed class PeppolG3Trust : IDisposable
@@ -39,7 +44,10 @@ public sealed class PeppolG3Trust : IDisposable
         try
         {
             _smp = Load("PEPPOL_SERVICE_METADATA_PUBLISHER" + suffix);
-            try { _ap = Load("PEPPOL_ACCESS_POINT" + suffix); }
+            try
+            {
+                _ap = Load("PEPPOL_ACCESS_POINT" + suffix);
+            }
             catch { _smp.Dispose(); throw; }
         }
         catch { _root.Dispose(); throw; }

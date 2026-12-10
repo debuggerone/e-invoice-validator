@@ -1,3 +1,5 @@
+// Checks that delivery receipts are authenticated, positive and correlated to the message.
+
 using System;
 using System.Text;
 using System.Threading;

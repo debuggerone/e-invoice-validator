@@ -1,3 +1,5 @@
+// Encrypts AS4 attachments and wraps their content keys.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 
@@ -21,7 +23,8 @@ public static class As4AttachmentEncryption
     public static As4EncryptedAttachment Encrypt(ReadOnlySpan<byte> plaintext, X509Certificate2 recipient)
     {
         ArgumentNullException.ThrowIfNull(recipient);
-        if (plaintext.IsEmpty) throw new ArgumentException("Attachment is empty.", nameof(plaintext));
+        if (plaintext.IsEmpty)
+            throw new ArgumentException("Attachment is empty.", nameof(plaintext));
         using var rsa = recipient.GetRSAPublicKey() ?? throw new CryptographicException("RSA encryption key required.");
         var key = RandomNumberGenerator.GetBytes(KeyBytes);
         try
@@ -48,7 +51,8 @@ public static class As4AttachmentEncryption
         var key = rsa.Decrypt(encrypted.WrappedKey, RSAEncryptionPadding.OaepSHA256);
         try
         {
-            if (key.Length != KeyBytes) throw new CryptographicException("Invalid attachment encryption key.");
+            if (key.Length != KeyBytes)
+                throw new CryptographicException("Invalid attachment encryption key.");
             var length = encrypted.Ciphertext.Length - NonceBytes - TagBytes;
             var plaintext = new byte[length];
             using var cipher = new AesGcm(key, TagBytes);

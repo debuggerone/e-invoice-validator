@@ -1,3 +1,5 @@
+// Checks SOAP response structure and rejects DTDs and oversized XML.
+
 using System;
 using System.IO;
 using System.Text;

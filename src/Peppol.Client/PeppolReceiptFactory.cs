@@ -1,3 +1,5 @@
+// Creates receipts for accepted Peppol AS4 messages.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Xml;

@@ -1,3 +1,5 @@
+// Connects Peppol message sending to the AS4 transport.
+
 using Peppol.Core;
 using EInvoice.Validation;
 
@@ -22,14 +24,17 @@ public sealed class PeppolAs4Client
         PeppolStatisticsJournal? statistics = null, string? responseRulePackageRoot = null,
         string? reportingRulePackageRoot = null, Participant? reportingAuthority = null)
         : this(discovery, transport, outbox, codeListDirectory, billingRulePackageRoot, statistics,
-            responseRulePackageRoot, reportingRulePackageRoot, reportingAuthority, null) { }
+            responseRulePackageRoot, reportingRulePackageRoot, reportingAuthority, null)
+    {
+    }
 
     public PeppolAs4Client(IDiscovery discovery, As4Transport transport, PersistentOutbox outbox, string codeListDirectory,
         string billingRulePackageRoot, PeppolStatisticsJournal? statistics, string? responseRulePackageRoot,
         string? reportingRulePackageRoot, Participant? reportingAuthority, Func<Message, Endpoint, bool>? satisfiesEndpointPolicy)
     {
         _transport = transport ?? throw new ArgumentNullException(nameof(transport));
-        if (!transport.RetainsSignals) throw new ArgumentException("Durable AS4 client requires a persistent signal evidence store.", nameof(transport));
+        if (!transport.RetainsSignals)
+            throw new ArgumentException("Durable AS4 client requires a persistent signal evidence store.", nameof(transport));
         _outbox = outbox ?? throw new ArgumentNullException(nameof(outbox));
         ArgumentNullException.ThrowIfNull(discovery);
         _client = satisfiesEndpointPolicy is null ? new Client(discovery, transport) : new Client(discovery, transport, satisfiesEndpointPolicy);
@@ -51,39 +56,47 @@ public sealed class PeppolAs4Client
     /// <summary>Sends a reserved message and authenticates the correlated AS4 receipt.</summary>
     public async Task<Receipt> SendAsync(string messageId, CancellationToken cancellationToken = default)
     {
-        var started=System.Diagnostics.Stopwatch.GetTimestamp();
-        using var activity=PeppolTelemetry.Source.StartActivity("peppol.send");
-        var outcome="error";
-        try {
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        using var activity = PeppolTelemetry.Source.StartActivity("peppol.send");
+        var outcome = "error";
+        try
+        {
             var message = await _outbox.ReadAsync(messageId, cancellationToken).ConfigureAwait(false)
                 ?? throw new InvalidOperationException("Outbox payload is missing.");
             Validate(message);
-            var receipt=await _outbox.SendReservedAsync(messageId, _client, _transport, cancellationToken).ConfigureAwait(false);
-            outcome="receipt"; return receipt;
-        } finally {
-            activity?.SetTag("delivery.outcome",outcome);
-            PeppolTelemetry.Record("send",outcome,System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+            var receipt = await _outbox.SendReservedAsync(messageId, _client, _transport, cancellationToken).ConfigureAwait(false);
+            outcome = "receipt";
+            return receipt;
+        }
+        finally
+        {
+            activity?.SetTag("delivery.outcome", outcome);
+            PeppolTelemetry.Record("send", outcome, System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
         }
     }
 
     /// <summary>Retransmit an uncertain message with the same signed and encrypted bytes after recovery.</summary>
     public async Task<Receipt> RetransmitUncertainAsync(string messageId, CancellationToken cancellationToken = default)
     {
-        var started=System.Diagnostics.Stopwatch.GetTimestamp();
-        using var activity=PeppolTelemetry.Source.StartActivity("peppol.retransmit");
-        var outcome="error";
-        try {
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        using var activity = PeppolTelemetry.Source.StartActivity("peppol.retransmit");
+        var outcome = "error";
+        try
+        {
             var message = await _outbox.ReadAsync(messageId, cancellationToken).ConfigureAwait(false)
                 ?? throw new InvalidOperationException("Outbox payload is missing.");
             Validate(message);
             using var retained = await _transport.Signals!.OpenSubmissionAsync(message,
                 () => throw new InvalidOperationException("Retransmission requires previously frozen bytes."), true, cancellationToken).ConfigureAwait(false);
-            var receipt=await new DurablePeppolSender(_client, _outbox.States, _transport)
+            var receipt = await new DurablePeppolSender(_client, _outbox.States, _transport)
                 .SendClaimedAsync(message, true, cancellationToken).ConfigureAwait(false);
-            outcome="receipt"; return receipt;
-        } finally {
-            activity?.SetTag("delivery.outcome",outcome);
-            PeppolTelemetry.Record("retransmit",outcome,System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+            outcome = "receipt";
+            return receipt;
+        }
+        finally
+        {
+            activity?.SetTag("delivery.outcome", outcome);
+            PeppolTelemetry.Record("retransmit", outcome, System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
         }
     }
 
@@ -96,22 +109,27 @@ public sealed class PeppolAs4Client
         if (PeppolBillingParticipantRules.Applies(message.Capability))
         {
             var result = _billing.Validate(message);
-            if (!result.IsValid) throw new InvalidDataException("Billing document failed the configured 3.0.22 validation rules.");
+            if (!result.IsValid)
+                throw new InvalidDataException("Billing document failed the configured 3.0.22 validation rules.");
         }
         var responseKind = PeppolResponseRulesProfile.Kind(message.Capability);
         if (responseKind != 0)
         {
             PeppolResponseRulesProfile.ValidateRouting(message);
-            if (_responses is null) throw new InvalidOperationException("Pinned response rules are required for sending responses.");
+            if (_responses is null)
+                throw new InvalidOperationException("Pinned response rules are required for sending responses.");
             var result = responseKind == 111 ? _responses.ValidateInvoiceResponse(message.Payload) : _responses.ValidateMessageResponse(message.Payload);
-            if (!result.IsValid) throw new InvalidDataException("Response failed the configured profile validation rules.");
+            if (!result.IsValid)
+                throw new InvalidDataException("Response failed the configured profile validation rules.");
         }
         if (PeppolReportingDocument.IsStatistics(message))
         {
-            if (_reporting is null) throw new InvalidOperationException("Pinned reporting rules are required for sending reports.");
+            if (_reporting is null)
+                throw new InvalidOperationException("Pinned reporting rules are required for sending reports.");
             var transaction = PeppolReportingProfile.ValidateRouting(message, _reportingAuthority, SenderAccessPointId);
             var result = transaction ? _reporting.ValidateTransaction(message.Payload) : _reporting.ValidateEndUser(message.Payload);
-            if (!result.IsValid) throw new InvalidDataException("Report failed the configured reporting profile rules.");
+            if (!result.IsValid)
+                throw new InvalidDataException("Report failed the configured reporting profile rules.");
         }
     }
 
@@ -120,11 +138,13 @@ public sealed class PeppolAs4Client
 
     public Result InspectResponse(Message message)
     {
-        if (_responses is null) throw new InvalidOperationException("Pinned response rules are required.");
+        if (_responses is null)
+            throw new InvalidOperationException("Pinned response rules are required.");
         PeppolResponseRulesProfile.ValidateRouting(message);
         return PeppolResponseRulesProfile.Kind(message.Capability) switch
         {
-            111 => _responses.ValidateInvoiceResponse(message.Payload), 71 => _responses.ValidateMessageResponse(message.Payload),
+            111 => _responses.ValidateInvoiceResponse(message.Payload),
+            71 => _responses.ValidateMessageResponse(message.Payload),
             _ => throw new ArgumentException("Unsupported response profile.", nameof(message))
         };
     }

@@ -1,3 +1,5 @@
+// Configures the HTTP API, validation routes and service dependencies.
+
 using System.Security.Cryptography;
 using System.Text;
 using EInvoice.SDK;
@@ -67,9 +69,14 @@ if (mode == "production")
 IsolatedValidator? isolatedValidator = null;
 if (!string.IsNullOrWhiteSpace(workerPath))
 {
-    if (!Path.IsPathFullyQualified(workerPath)) throw new InvalidOperationException("EINVOICE_VALIDATION_WORKER must be an absolute path.");
+    if (!Path.IsPathFullyQualified(workerPath))
+        throw new InvalidOperationException("EINVOICE_VALIDATION_WORKER must be an absolute path.");
     isolatedValidator = new IsolatedValidator(new ValidationWorkerOptions(workerPath, [], TimeSpan.FromSeconds(30), 1_000_000_000, 512_000_000, cgroupRoot,
-        LinuxBubblewrap: bubblewrap, LinuxWorkerRoot: workerRoot) { RuleTrustPublicKey = workerPublicKey, RuleTrustSignature = workerSignature });
+        LinuxBubblewrap: bubblewrap, LinuxWorkerRoot: workerRoot)
+    {
+        RuleTrustPublicKey = workerPublicKey,
+        RuleTrustSignature = workerSignature
+    });
 }
 else if (cgroupRoot is not null || bubblewrap is not null)
     throw new InvalidOperationException("Worker isolation configuration requires EINVOICE_VALIDATION_WORKER.");
@@ -99,7 +106,10 @@ if (webhookUrl is not null || webhookKey is not null || webhookDirectory is not 
         throw new InvalidOperationException("Webhook URL, base64 key and absolute outbox path must all be configured.");
     var secret = Convert.FromBase64String(webhookKey);
     WebhookSender sender;
-    try { sender = new WebhookSender(new Uri(webhookUrl), secret, TimeSpan.FromSeconds(15)); }
+    try
+    {
+        sender = new WebhookSender(new Uri(webhookUrl), secret, TimeSpan.FromSeconds(15));
+    }
     finally { CryptographicOperations.ZeroMemory(secret); }
     var maxPending = 10_000;
     if (maxPendingSetting is not null && (!int.TryParse(maxPendingSetting, out maxPending) || maxPending is < 1 or > 100_000))
@@ -109,7 +119,8 @@ if (webhookUrl is not null || webhookKey is not null || webhookDirectory is not 
     builder.Services.AddSingleton(webhookOutbox);
     builder.Services.AddHostedService<WebhookDeliveryWorker>();
 }
-else if (maxPendingSetting is not null) throw new InvalidOperationException("EINVOICE_WEBHOOK_MAX_PENDING requires a configured webhook outbox.");
+else if (maxPendingSetting is not null)
+    throw new InvalidOperationException("EINVOICE_WEBHOOK_MAX_PENDING requires a configured webhook outbox.");
 var readiness = new RuleReadiness(packageRoot, ruleVersion, webhookOutbox, ruleTrust);
 var app = builder.Build();
 var metrics = app.Services.GetRequiredService<ApiMetrics>();
@@ -123,27 +134,59 @@ app.Use(async (HttpContext context, RequestDelegate next) =>
         "/v1/invoices/convert" => 2,
         _ => -1
     };
-    if (operation < 0) { await next(context); return; }
-    var operationName=operation switch { 0=>"inspect", 1=>"validate", _=>"convert" };
-    using var activity=ApiTelemetry.Source.StartActivity("invoice.api."+operationName);
-    var started=System.Diagnostics.Stopwatch.GetTimestamp();
+    if (operation < 0)
+    {
+        await next(context);
+        return;
+    }
+    var operationName = operation switch
+    {
+        0 => "inspect",
+        1 => "validate",
+        _ => "convert"
+    };
+    using var activity = ApiTelemetry.Source.StartActivity("invoice.api." + operationName);
+    var started = System.Diagnostics.Stopwatch.GetTimestamp();
     var status = 500;
-    try { await next(context); status = context.Response.StatusCode; }
-    finally {
+    try
+    {
+        await next(context);
+        status = context.Response.StatusCode;
+    }
+    finally
+    {
         metrics.Record(operation, status);
-        var statusClass=status switch { >=200 and <300=>"2xx", >=300 and <400=>"3xx", >=400 and <500=>"4xx", >=500 and <600=>"5xx", _=>"other" };
-        activity?.SetTag("http.status_class",statusClass);
-        ApiTelemetry.Record(operationName,status,System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+        var statusClass = status switch
+        {
+            >= 200 and < 300 => "2xx",
+            >= 300 and < 400 => "3xx",
+            >= 400 and < 500 => "4xx",
+            >= 500 and < 600 => "5xx",
+            _ => "other"
+        };
+        activity?.SetTag("http.status_class", statusClass);
+        ApiTelemetry.Record(operationName, status, System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
     }
 });
 
 app.MapGet("/healthz", () => Results.Ok(new { status = "ok" }));
-app.MapGet("/readyz", async () => {
+app.MapGet("/readyz", async () =>
+{
     if (app.Lifetime.ApplicationStopping.IsCancellationRequested)
-        return Results.Json(new { status="not_ready" },statusCode:503);
-    var ready=await readiness.IsReadyAsync();
-    if(workerPath is not null && !File.Exists(workerPath)) ready=false;
-    return ready ? Results.Ok(new { status="ready" }) : Results.Json(new { status="not_ready" },statusCode:503);
+        return Results.Json(new
+        {
+            status = "not_ready"
+        }, statusCode: 503);
+    var ready = await readiness.IsReadyAsync();
+    if (workerPath is not null && !File.Exists(workerPath))
+        ready = false;
+    return ready ? Results.Ok(new
+    {
+        status = "ready"
+    }) : Results.Json(new
+    {
+        status = "not_ready"
+    }, statusCode: 503);
 });
 
 var invoices = app.MapGroup("/v1/invoices").AddEndpointFilter(async (context, next) =>
@@ -166,38 +209,67 @@ invoices.MapPost("/hybrid/extract", async (HttpRequest request, string? level, s
         return Results.Problem(statusCode: StatusCodes.Status503ServiceUnavailable, title: "Hybrid invoice processing is not configured.");
     if (!string.Equals(request.ContentType?.Split(';', 2)[0].Trim(), "application/pdf", StringComparison.OrdinalIgnoreCase))
         return Results.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, title: "Expected a PDF document.");
-    var selectedLevel = (level ?? "3b").ToLowerInvariant() switch { "3a" => PdfA3Level.A, "3b" => PdfA3Level.B, "3u" => PdfA3Level.U, _ => (PdfA3Level?)null };
+    var selectedLevel = (level ?? "3b").ToLowerInvariant() switch
+    {
+        "3a" => PdfA3Level.A,
+        "3b" => PdfA3Level.B,
+        "3u" => PdfA3Level.U,
+        _ => (PdfA3Level?)null
+    };
     var selectedJurisdiction = (jurisdiction ?? "factur-x").ToLowerInvariant() switch
-    { "factur-x" => HybridInvoiceJurisdiction.FacturX, "germany" => HybridInvoiceJurisdiction.Germany, _ => (HybridInvoiceJurisdiction?)null };
+    {
+        "factur-x" => HybridInvoiceJurisdiction.FacturX,
+        "germany" => HybridInvoiceJurisdiction.Germany,
+        _ => (HybridInvoiceJurisdiction?)null
+    };
     if (selectedLevel is null || selectedJurisdiction is null)
         return Results.Problem(statusCode: StatusCodes.Status400BadRequest, title: "Unknown PDF/A level or jurisdiction.");
     var input = await ReadBoundedAsync(request, cancellationToken);
-    if (input.Error is not null) return ProblemFor(input.Error);
+    if (input.Error is not null)
+        return ProblemFor(input.Error);
     var work = Path.Combine(hybridWorkPath, "qpdf");
     var validatorWork = Path.Combine(hybridWorkPath, "verapdf");
     var hybrid = new HybridInvoiceReader(new QpdfHybridBackend(qpdfPath, work),
         new VeraPdfValidator(veraPdfPath, validatorWork, level: selectedLevel.Value), null, selectedJurisdiction.Value);
     var result = hybrid.Read(input.Bytes!);
-    if (!result.Succeeded) return Results.UnprocessableEntity(new { result.Issues, result.PdfA });
+    if (!result.Succeeded)
+        return Results.UnprocessableEntity(new
+        {
+            result.Issues,
+            result.PdfA
+        });
     return Results.File(result.Xml!, "application/xml; charset=utf-8", "invoice.xml");
 });
 
 invoices.MapPost("/inspect", async (HttpRequest request, CancellationToken cancellationToken) =>
 {
-    if (!HasXmlContentType(request)) return Results.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, title: "Expected an XML content type.");
+    if (!HasXmlContentType(request))
+        return Results.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, title: "Expected an XML content type.");
     var input = await ReadBoundedAsync(request, cancellationToken);
-    if (input.Error is not null) return ProblemFor(input.Error);
+    if (input.Error is not null)
+        return ProblemFor(input.Error);
     var result = sdk.Read(input.Bytes!);
     if (!result.Succeeded)
-        return Results.UnprocessableEntity(new { result.Issues, result.UnsupportedPaths });
-    return Results.Ok(new { result.Document, result.UnsupportedPaths, result.Issues });
+        return Results.UnprocessableEntity(new
+        {
+            result.Issues,
+            result.UnsupportedPaths
+        });
+    return Results.Ok(new
+    {
+        result.Document,
+        result.UnsupportedPaths,
+        result.Issues
+    });
 });
 
 invoices.MapPost("/validate", async (HttpRequest request, CancellationToken cancellationToken) =>
 {
-    if (!HasXmlContentType(request)) return Results.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, title: "Expected an XML content type.");
+    if (!HasXmlContentType(request))
+        return Results.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, title: "Expected an XML content type.");
     var input = await ReadBoundedAsync(request, cancellationToken);
-    if (input.Error is not null) return ProblemFor(input.Error);
+    if (input.Error is not null)
+        return ProblemFor(input.Error);
     var result = isolatedValidator is null
         ? sdk.Validate(input.Bytes!, ruleVersion)
         : await isolatedValidator.ValidateAsync(input.Bytes!, packageRoot, ruleVersion, cancellationToken);
@@ -206,26 +278,42 @@ invoices.MapPost("/validate", async (HttpRequest request, CancellationToken canc
     if (webhookOutbox is not null)
     {
         operationId = Guid.NewGuid();
-        try {
+        try
+        {
             await webhookOutbox.EnqueueAsync(new WebhookEvent(operationId.Value, result.Complete ? "invoice.validation.completed" : "invoice.validation.incomplete", DateTimeOffset.UtcNow, operationId.Value.ToString("D")), cancellationToken);
-        } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
             metrics.RecordWebhookError();
             return Results.Problem(statusCode: StatusCodes.Status503ServiceUnavailable, title: "Webhook queue is unavailable or full.");
         }
     }
-    return Results.Ok(new { result.Complete, result.IsValid, result.Issues, operationId });
+    return Results.Ok(new
+    {
+        result.Complete,
+        result.IsValid,
+        result.Issues,
+        operationId
+    });
 });
 
 invoices.MapPost("/convert", async (HttpRequest request, string target, bool? allowLossy, CancellationToken cancellationToken) =>
 {
-    if (!HasXmlContentType(request)) return Results.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, title: "Expected an XML content type.");
+    if (!HasXmlContentType(request))
+        return Results.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, title: "Expected an XML content type.");
     if (!Enum.GetNames<InvoiceSyntax>().Contains(target, StringComparer.OrdinalIgnoreCase) ||
         !Enum.TryParse<InvoiceSyntax>(target, ignoreCase: true, out var syntax))
         return Results.Problem(statusCode: StatusCodes.Status400BadRequest, title: "Unknown target syntax.", detail: "Use UblInvoice, UblCreditNote, or CrossIndustryInvoice.");
     var input = await ReadBoundedAsync(request, cancellationToken);
-    if (input.Error is not null) return ProblemFor(input.Error);
+    if (input.Error is not null)
+        return ProblemFor(input.Error);
     var result = InvoiceConverter.Convert(input.Bytes!, syntax, allowLossy ?? false);
-    if (!result.Succeeded) return Results.UnprocessableEntity(new { result.Losses, result.Issues });
+    if (!result.Succeeded)
+        return Results.UnprocessableEntity(new
+        {
+            result.Losses,
+            result.Issues
+        });
     return Results.File(result.Xml!, "application/xml; charset=utf-8", "invoice.xml");
 });
 
@@ -234,7 +322,8 @@ app.Run();
 static bool HasXmlContentType(HttpRequest request)
 {
     var value = request.ContentType;
-    if (value is null) return false;
+    if (value is null)
+        return false;
     var mediaType = value.Split(';', 2)[0].Trim();
     return mediaType.Equals("application/xml", StringComparison.OrdinalIgnoreCase)
         || mediaType.Equals("text/xml", StringComparison.OrdinalIgnoreCase)
@@ -244,14 +333,17 @@ static bool HasXmlContentType(HttpRequest request)
 
 static async Task<(byte[]? Bytes, string? Error)> ReadBoundedAsync(HttpRequest request, CancellationToken cancellationToken)
 {
-    if (request.ContentLength is > ApiLimits.MaxRequestBytes) return (null, "Request body exceeds the 40 MB limit.");
+    if (request.ContentLength is > ApiLimits.MaxRequestBytes)
+        return (null, "Request body exceeds the 40 MB limit.");
     await using var output = new MemoryStream();
     var buffer = new byte[64 * 1024];
     while (true)
     {
         var read = await request.Body.ReadAsync(buffer, cancellationToken);
-        if (read == 0) break;
-        if (output.Length + read > ApiLimits.MaxRequestBytes) return (null, "Request body exceeds the 40 MB limit.");
+        if (read == 0)
+            break;
+        if (output.Length + read > ApiLimits.MaxRequestBytes)
+            return (null, "Request body exceeds the 40 MB limit.");
         await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
     }
     return (output.ToArray(), null);
@@ -259,7 +351,9 @@ static async Task<(byte[]? Bytes, string? Error)> ReadBoundedAsync(HttpRequest r
 
 static IResult ProblemFor(string message) => Results.Problem(statusCode: StatusCodes.Status413PayloadTooLarge, title: "Request body is too large.", detail: message);
 
-public partial class Program { }
+public partial class Program
+{
+}
 
 internal static class ApiLimits
 {

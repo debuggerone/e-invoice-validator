@@ -1,3 +1,5 @@
+// Creates AS4 non-repudiation receipts.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Security.Cryptography.Xml;
@@ -54,30 +56,41 @@ public static class As4NonRepudiationReceipt
             }
             catch (FormatException ex) { throw new CryptographicException("Invalid message-part digest encoding.", ex); }
         }
-        if (!hasBody || !hasAttachment) throw new CryptographicException("Signed SOAP body and attachment references are required.");
+        if (!hasBody || !hasAttachment)
+            throw new CryptographicException("Signed SOAP body and attachment references are required.");
         using var key = certificate.GetRSAPrivateKey() ?? throw new CryptographicException("RSA signing key required.");
         var document = new XmlDocument { PreserveWhitespace = true, XmlResolver = null };
-        var envelope = document.CreateElement("s", "Envelope", Soap); document.AppendChild(envelope);
-        var header = document.CreateElement("s", "Header", Soap); envelope.AppendChild(header);
-        var messaging = document.CreateElement("eb", "Messaging", Eb); header.AppendChild(messaging);
+        var envelope = document.CreateElement("s", "Envelope", Soap);
+        document.AppendChild(envelope);
+        var header = document.CreateElement("s", "Header", Soap);
+        envelope.AppendChild(header);
+        var messaging = document.CreateElement("eb", "Messaging", Eb);
+        header.AppendChild(messaging);
         messaging.SetAttribute("Id", Wsu, "receipt-messaging");
         messaging.SetAttribute("mustUnderstand", Soap, "true");
-        var signal = document.CreateElement("eb", "SignalMessage", Eb); messaging.AppendChild(signal);
-        var info = document.CreateElement("eb", "MessageInfo", Eb); signal.AppendChild(info);
+        var signal = document.CreateElement("eb", "SignalMessage", Eb);
+        messaging.AppendChild(signal);
+        var info = document.CreateElement("eb", "MessageInfo", Eb);
+        signal.AppendChild(info);
         AddText(document, info, "Timestamp", timestamp.ToUniversalTime().ToString("O"));
         AddText(document, info, "MessageId", signalId);
         AddText(document, info, "RefToMessageId", referencedMessageId);
-        var receipt = document.CreateElement("eb", "Receipt", Eb); signal.AppendChild(receipt);
-        var nrr = document.CreateElement("bp", "NonRepudiationInformation", Bp); receipt.AppendChild(nrr);
+        var receipt = document.CreateElement("eb", "Receipt", Eb);
+        signal.AppendChild(receipt);
+        var nrr = document.CreateElement("bp", "NonRepudiationInformation", Bp);
+        receipt.AppendChild(nrr);
         foreach (var reference in verifiedReferences)
         {
             var part = document.CreateElement("bp", "MessagePartNRInformation", Bp);
-            part.AppendChild(document.ImportNode(reference, true)); nrr.AppendChild(part);
+            part.AppendChild(document.ImportNode(reference, true));
+            nrr.AppendChild(part);
         }
-        var security = document.CreateElement("wsse", "Security", Wsse); header.AppendChild(security);
+        var security = document.CreateElement("wsse", "Security", Wsse);
+        header.AppendChild(security);
         security.SetAttribute("mustUnderstand", Soap, "true");
         security.AppendChild(PeppolBinarySecurityToken.Create(document, certificate, "receipt-signing-token"));
-        var body = document.CreateElement("s", "Body", Soap); envelope.AppendChild(body);
+        var body = document.CreateElement("s", "Body", Soap);
+        envelope.AppendChild(body);
         body.SetAttribute("Id", Wsu, "receipt-body");
         var signed = new ReceiptSignedXml(document, messaging, body) { SigningKey = key };
         var signedInfo = signed.SignedInfo ?? throw new CryptographicException("SignedInfo unavailable.");
@@ -92,16 +105,24 @@ public static class As4NonRepudiationReceipt
         var keyInfo = new KeyInfo();
         keyInfo.AddClause(PeppolBinarySecurityToken.CreateKeyInfoReference(document, "receipt-signing-token"));
         signed.KeyInfo = keyInfo;
-        signed.ComputeSignature(); security.AppendChild(document.ImportNode(signed.GetXml(), true));
+        signed.ComputeSignature();
+        security.AppendChild(document.ImportNode(signed.GetXml(), true));
         using var output = new MemoryStream();
-        using (var writer = XmlWriter.Create(output, new XmlWriterSettings { Encoding = new System.Text.UTF8Encoding(false),
-            OmitXmlDeclaration = false, CloseOutput = false })) document.Save(writer);
+        using (var writer = XmlWriter.Create(output, new XmlWriterSettings
+        {
+            Encoding = new System.Text.UTF8Encoding(false),
+            OmitXmlDeclaration = false,
+            CloseOutput = false
+        }))
+            document.Save(writer);
         return output.ToArray();
     }
 
     private static void AddText(XmlDocument document, XmlElement parent, string name, string text)
     {
-        var child = document.CreateElement("eb", name, Eb); child.InnerText = text; parent.AppendChild(child);
+        var child = document.CreateElement("eb", name, Eb);
+        child.InnerText = text;
+        parent.AppendChild(child);
     }
     private static void ValidateId(string id, string name)
     {

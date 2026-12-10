@@ -1,3 +1,5 @@
+// Checks authenticated hybrid negotiation and rejection of missing or mismatched capabilities.
+
 using System;
 using System.Security.Cryptography;
 using Peppol.Client;

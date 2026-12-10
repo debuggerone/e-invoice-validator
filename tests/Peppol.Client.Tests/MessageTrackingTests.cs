@@ -1,3 +1,5 @@
+// Checks receipt-backed delivery transitions and reconciliation of uncertain sends.
+
 using System;
 using Peppol.Core;
 using Xunit;

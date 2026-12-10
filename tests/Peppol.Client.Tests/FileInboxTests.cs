@@ -1,3 +1,5 @@
+// Checks idempotent inbox delivery and rejection of changed payloads.
+
 using System;
 using System.IO;
 using System.Threading;

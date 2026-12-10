@@ -1,3 +1,5 @@
+// Reads bounded HTTP responses returned by AS4 endpoints.
+
 using System;
 using System.IO;
 using System.Net.Http;
@@ -16,10 +18,12 @@ public static class As4HttpResponseReader
         int maxBytes = DefaultMaxBytes, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(response);
-        if (maxBytes <= 0) throw new ArgumentOutOfRangeException(nameof(maxBytes));
+        if (maxBytes <= 0)
+            throw new ArgumentOutOfRangeException(nameof(maxBytes));
         // HTTP errors may carry an ebMS Error or SOAP Fault and must be
         // parsed by the caller rather than discarded here.
-        if (response.Content is null) throw new InvalidDataException("AS4 HTTP response has no content");
+        if (response.Content is null)
+            throw new InvalidDataException("AS4 HTTP response has no content");
         var mediaType = response.Content.Headers.ContentType?.MediaType;
         if (!string.Equals(mediaType, "application/soap+xml", StringComparison.OrdinalIgnoreCase) &&
             !string.Equals(mediaType, "multipart/related", StringComparison.OrdinalIgnoreCase))

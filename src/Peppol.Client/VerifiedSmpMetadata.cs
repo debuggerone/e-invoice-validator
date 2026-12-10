@@ -1,3 +1,5 @@
+// Verifies signed SMP metadata and publication data.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.RegularExpressions;
@@ -31,7 +33,8 @@ public sealed class VerifiedSmpMetadata : ISignedSmpMetadataVerifier, ISmpPublic
     {
         ArgumentNullException.ThrowIfNull(participant);
         ArgumentNullException.ThrowIfNull(capability);
-        if (now == default) throw new ArgumentOutOfRangeException(nameof(now));
+        if (now == default)
+            throw new ArgumentOutOfRangeException(nameof(now));
         var document = SmpXmlSignature.Verify(signedMetadata, _validateSigner);
         var ns = new XmlNamespaceManager(document.NameTable);
         ns.AddNamespace("s", Smp);
@@ -54,25 +57,32 @@ public sealed class VerifiedSmpMetadata : ISignedSmpMetadataVerifier, ISmpPublic
         {
             foreach (XmlNode node in processes)
             {
-                if (node is not XmlElement process) continue;
+                if (node is not XmlElement process)
+                    continue;
                 var processId = Single(process, "i:ProcessIdentifier", ns);
                 if (!string.Equals(processId.GetAttribute("scheme"), capability.ProcessScheme, StringComparison.Ordinal) ||
-                    !string.Equals(processId.InnerText, capability.Process, StringComparison.Ordinal)) continue;
+                    !string.Equals(processId.InnerText, capability.Process, StringComparison.Ordinal))
+                    continue;
                 var endpoints = process.SelectNodes("s:ServiceEndpointList/s:Endpoint", ns);
-                if (endpoints is null) continue;
+                if (endpoints is null)
+                    continue;
                 foreach (XmlNode endpoint in endpoints)
                     if (endpoint is XmlElement element && element.GetAttribute("transportProfile") == As4Profile && IsActive(element, ns, now))
                         candidates.Add(element);
             }
         }
-        if (candidates.Count != 1) throw new CryptographicException("SMP metadata has no unique active AS4 endpoint.");
+        if (candidates.Count != 1)
+            throw new CryptographicException("SMP metadata has no unique active AS4 endpoint.");
         var selected = candidates[0];
         var addressText = Single(selected, "a:EndpointReference/a:Address", ns).InnerText;
         if (!Uri.TryCreate(addressText, UriKind.Absolute, out var address) || address.Scheme != Uri.UriSchemeHttps || address.Port != 443 ||
             string.IsNullOrEmpty(address.Host) || !string.IsNullOrEmpty(address.UserInfo) || !string.IsNullOrEmpty(address.Fragment))
             throw new CryptographicException("Invalid AS4 endpoint URL.");
         byte[] der;
-        try { der = Convert.FromBase64String(Single(selected, "s:Certificate", ns).InnerText); }
+        try
+        {
+            der = Convert.FromBase64String(Single(selected, "s:Certificate", ns).InnerText);
+        }
         catch (FormatException ex) { throw new CryptographicException("Invalid AS4 endpoint certificate.", ex); }
         using var certificate = X509CertificateLoader.LoadCertificate(der);
         _validateEndpointCertificate(certificate);
@@ -127,7 +137,8 @@ public sealed class VerifiedSmpMetadata : ISignedSmpMetadataVerifier, ISmpPublic
     private static DateTimeOffset? OptionalDate(XmlElement parent, string xpath, XmlNamespaceManager ns, bool activation)
     {
         var nodes = parent.SelectNodes(xpath, ns);
-        if (nodes is null || nodes.Count == 0) return null;
+        if (nodes is null || nodes.Count == 0)
+            return null;
         if (nodes.Count != 1 || nodes[0] is not XmlElement value)
             throw new CryptographicException("Invalid SMP endpoint validity date.");
         try

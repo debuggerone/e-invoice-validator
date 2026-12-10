@@ -1,7 +1,11 @@
+// Provides monetary amount cases for invoice validation.
+
 namespace SmokeCases.Amounts;
-internal static class Cases {
- internal static (string Name,string Xml,bool Valid,string? Rule)[] All => [
-  ("positive integer","<invoice>1</invoice>",true,null),
+
+internal static class Cases
+{
+    internal static (string Name, string Xml, bool Valid, string? Rule)[] All => [
+     ("positive integer","<invoice>1</invoice>",true,null),
   ("positive fraction","<invoice>0.01</invoice>",true,null),
   ("small fraction","<invoice>0.000001</invoice>",true,null),
   ("upper boundary","<invoice>100</invoice>",true,null),
@@ -16,5 +20,5 @@ internal static class Cases {
   ("negative zero","<invoice>-0</invoice>",false,"TEST-001"),
   ("negative integer","<invoice>-1</invoice>",false,"TEST-001"),
   ("negative fraction","<invoice>-0.01</invoice>",false,"TEST-001")
- ];
+    ];
 }

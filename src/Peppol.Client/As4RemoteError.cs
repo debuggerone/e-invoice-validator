@@ -1,3 +1,5 @@
+// Represents errors and diagnostics returned by a remote AS4 endpoint.
+
 namespace Peppol.Client;
 
 public sealed record As4ErrorDiagnostic(string Code, string Severity, string? Detail);
@@ -15,6 +17,9 @@ public interface IAs4ErrorVerifier
 /// <summary>A verified, correlated failure signal received from the remote access point.</summary>
 public sealed class As4RemoteErrorException : Exception
 {
-    public As4RemoteError Error { get; }
+    public As4RemoteError Error
+    {
+        get;
+    }
     public As4RemoteErrorException(As4RemoteError error) : base("The remote access point rejected the message: " + error.ErrorCode) => Error = error;
 }

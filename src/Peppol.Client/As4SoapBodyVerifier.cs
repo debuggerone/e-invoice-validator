@@ -1,3 +1,5 @@
+// Verifies signatures over AS4 SOAP message content.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Security.Cryptography.Xml;

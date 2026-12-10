@@ -1,3 +1,5 @@
+// Handles document data used in Peppol reporting.
+
 using Peppol.Core;
 
 namespace Peppol.Client;

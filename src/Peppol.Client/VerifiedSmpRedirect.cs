@@ -1,3 +1,5 @@
+// Verifies signed SMP redirect metadata.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Xml;
@@ -30,7 +32,8 @@ public sealed class VerifiedSmpRedirect : ISignedSmpRedirectVerifier
     {
         if (string.Equals(PeppolCertificateIdentity.AccessPointSubjectCommonName(certificate), uid, StringComparison.Ordinal))
             return true;
-        if (!uid.Contains('=')) return false;
+        if (!uid.Contains('='))
+            return false;
         // Parse the full issuer-provisioned X.500 name. Comparing each decoded RDN
         // preserves repeated AVAs/RDN ordering and normalizes display punctuation.
         foreach (var order in new[] { X500DistinguishedNameFlags.None, X500DistinguishedNameFlags.Reversed })
@@ -59,11 +62,13 @@ public sealed class VerifiedSmpRedirect : ISignedSmpRedirectVerifier
     public SignedSmpRedirect? Inspect(ReadOnlyMemory<byte> signedMetadata)
     {
         var document = SmpXmlSignature.Verify(signedMetadata, _validateSmpSigner);
-        var ns = new XmlNamespaceManager(document.NameTable); ns.AddNamespace("s", Smp);
+        var ns = new XmlNamespaceManager(document.NameTable);
+        ns.AddNamespace("s", Smp);
         var metadata = Single(document, "/s:SignedServiceMetadata/s:ServiceMetadata", ns);
         var redirects = metadata.SelectNodes("s:Redirect", ns);
         var information = metadata.SelectNodes("s:ServiceInformation", ns);
-        if (redirects?.Count == 0 && information?.Count == 1) return null;
+        if (redirects?.Count == 0 && information?.Count == 1)
+            return null;
         if (redirects?.Count != 1 || information?.Count != 0 || redirects[0] is not XmlElement redirect)
             throw new CryptographicException("Invalid or ambiguous signed SMP redirect.");
         var uid = Single(redirect, "s:CertificateUID", ns).InnerText;
@@ -78,7 +83,8 @@ public sealed class VerifiedSmpRedirect : ISignedSmpRedirectVerifier
     public Endpoint VerifyDestination(ReadOnlyMemory<byte> signedMetadata, string certificateUid,
         Participant participant, Capability capability, DateTimeOffset now)
     {
-        if (string.IsNullOrWhiteSpace(certificateUid)) throw new ArgumentException("Certificate UID required.", nameof(certificateUid));
+        if (string.IsNullOrWhiteSpace(certificateUid))
+            throw new ArgumentException("Certificate UID required.", nameof(certificateUid));
         void ValidateBoundSigner(X509Certificate2 certificate)
         {
             _validateSmpSigner(certificate);

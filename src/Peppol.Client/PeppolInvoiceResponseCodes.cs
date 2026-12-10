@@ -1,3 +1,5 @@
+// Defines codes used in Peppol invoice responses.
+
 namespace Peppol.Client;
 
 /// <summary>OpenPeppol T111 clarification lists pinned in peppol-response-sources.lock.json.</summary>

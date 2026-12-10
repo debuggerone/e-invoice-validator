@@ -1,3 +1,5 @@
+// Defines the hybrid invoice model and supporting types.
+
 using EInvoice.SDK.Invoices;
 using EInvoice.Validation;
 
@@ -32,14 +34,20 @@ public sealed record HybridInvoiceResult(byte[]? Xml, InvoiceDocument? Document,
     PdfAValidationResult? PdfA, IReadOnlyList<Issue> Issues)
 {
     public bool Succeeded => Xml is not null && Document is not null && PdfA is { Complete: true, IsConformant: true } && Issues.Count == 0;
-    public HybridPdfMetadata? Metadata { get; init; }
+    public HybridPdfMetadata? Metadata
+    {
+        get; init;
+    }
 }
 
 /// <summary>
 /// Orchestrates extraction using an explicit trusted PDF backend and independent PDF/A validator.
 /// This class does not implement a PDF parser or claim PDF/A or Factur-X conformance by itself.
 /// </summary>
-public enum HybridInvoiceJurisdiction { FacturX, Germany }
+public enum HybridInvoiceJurisdiction
+{
+    FacturX, Germany
+}
 
 public sealed class HybridInvoiceReader
 {
@@ -53,7 +61,8 @@ public sealed class HybridInvoiceReader
 
     public HybridInvoiceReader(IHybridPdfBackend backend, IPdfAValidator validator, HybridPdfLimits? limits, HybridInvoiceJurisdiction jurisdiction)
     {
-        if (!Enum.IsDefined(jurisdiction)) throw new ArgumentOutOfRangeException(nameof(jurisdiction));
+        if (!Enum.IsDefined(jurisdiction))
+            throw new ArgumentOutOfRangeException(nameof(jurisdiction));
         this.jurisdiction = jurisdiction;
         this.backend = backend ?? throw new ArgumentNullException(nameof(backend));
         this.validator = validator ?? throw new ArgumentNullException(nameof(validator));
@@ -65,7 +74,8 @@ public sealed class HybridInvoiceReader
     public HybridInvoiceResult Read(byte[] pdf)
     {
         ArgumentNullException.ThrowIfNull(pdf);
-        if (pdf.Length > limits.MaxPdfBytes) return Failure("PDF exceeds the configured byte limit.");
+        if (pdf.Length > limits.MaxPdfBytes)
+            return Failure("PDF exceeds the configured byte limit.");
         var snapshot = (byte[])pdf.Clone();
         try
         {
@@ -77,7 +87,8 @@ public sealed class HybridInvoiceReader
             if (contents.Attachments.Any(a => string.IsNullOrEmpty(a.FileName) || a.FileName.Contains('/') || a.FileName.Contains('\\') || a.FileName.Contains('\0')))
                 return Failure("PDF contains an unsafe attachment name.");
             var candidates = contents.Attachments.Where(a => HybridProfiles.IsInvoiceName(a.FileName)).ToArray();
-            if (candidates.Length != 1) return Failure("Expected exactly one recognized invoice XML attachment.");
+            if (candidates.Length != 1)
+                return Failure("Expected exactly one recognized invoice XML attachment.");
             var attachment = candidates[0];
             if (contents.Metadata is null || !string.Equals(contents.Metadata.FileName, attachment.FileName, StringComparison.Ordinal) ||
                 !HybridProfiles.MatchesAttachment(contents.Metadata, attachment.FileName))
@@ -98,7 +109,10 @@ public sealed class HybridInvoiceReader
             var pdfa = validator.Validate(snapshot);
             if (!pdfa.Complete || !pdfa.IsConformant)
                 return new(null, null, pdfa, [new Issue("pdfa", "error", "Independent PDF/A validation failed or was incomplete.")]);
-            return new((byte[])attachment.Content.Clone(), invoice.Document, pdfa, Array.Empty<Issue>()) { Metadata = contents.Metadata };
+            return new((byte[])attachment.Content.Clone(), invoice.Document, pdfa, Array.Empty<Issue>())
+            {
+                Metadata = contents.Metadata
+            };
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or OperationCanceledException or StackOverflowException))
         {
@@ -157,7 +171,8 @@ public sealed class HybridInvoiceWriter
                 return new(null, invoiceValidation.Issues.Count > 0 ? invoiceValidation.Issues :
                     [new Issue("hybrid-pdf", "error", "Invoice validation was incomplete.")]);
             var pdf = writer.Embed(sourcePdf, invoiceXml, conformanceLevel, limits);
-            if (pdf.Length > limits.MaxPdfBytes) return Failure("Generated PDF exceeds the configured byte limit.");
+            if (pdf.Length > limits.MaxPdfBytes)
+                return Failure("Generated PDF exceeds the configured byte limit.");
             var extracted = reader.Read(pdf);
             if (!extracted.Succeeded || extracted.Xml is null)
                 return new(null, extracted.Issues);

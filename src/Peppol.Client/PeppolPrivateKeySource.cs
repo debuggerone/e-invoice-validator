@@ -1,3 +1,5 @@
+// Loads private keys used for Peppol message security.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 
@@ -31,22 +33,26 @@ public static class PeppolPrivateKeySource
         finally
         {
             foreach (var certificate in certificates)
-                if (!ReferenceEquals(certificate, selected)) certificate.Dispose();
+                if (!ReferenceEquals(certificate, selected))
+                    certificate.Dispose();
         }
     }
 
     /// <summary>Loads a private PKCS#12 from secret mounts. Pass the exact password characters.</summary>
     public static X509Certificate2 FromPkcs12(ReadOnlySpan<byte> pkcs12, ReadOnlySpan<char> password)
     {
-        if (pkcs12.IsEmpty || pkcs12.Length > 1024 * 1024) throw new ArgumentException("Invalid PKCS#12 size.", nameof(pkcs12));
+        if (pkcs12.IsEmpty || pkcs12.Length > 1024 * 1024)
+            throw new ArgumentException("Invalid PKCS#12 size.", nameof(pkcs12));
         var certificates = X509CertificateLoader.LoadPkcs12Collection(pkcs12, password, X509KeyStorageFlags.EphemeralKeySet);
         X509Certificate2? selected = null;
         try
         {
             foreach (var certificate in certificates)
             {
-                if (!certificate.HasPrivateKey) continue;
-                if (selected is not null) throw new CryptographicException("PKCS#12 must identify one private key.");
+                if (!certificate.HasPrivateKey)
+                    continue;
+                if (selected is not null)
+                    throw new CryptographicException("PKCS#12 must identify one private key.");
                 selected = certificate;
             }
             return selected ?? throw new CryptographicException("PKCS#12 contains no private key.");
@@ -55,7 +61,8 @@ public static class PeppolPrivateKeySource
         finally
         {
             foreach (var certificate in certificates)
-                if (!ReferenceEquals(certificate, selected)) certificate.Dispose();
+                if (!ReferenceEquals(certificate, selected))
+                    certificate.Dispose();
         }
     }
 }

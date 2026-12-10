@@ -1,3 +1,5 @@
+// Coordinates protected AS4 delivery and receipt verification.
+
 using System.Net.Http.Headers;
 using Peppol.Core;
 
@@ -46,13 +48,16 @@ public sealed class As4Transport : ITransport, IReceiptTrustPolicy, IDisposable
     {
         _packages = packages ?? throw new ArgumentNullException(nameof(packages));
         _receiptVerifier = receiptVerifier ?? throw new ArgumentNullException(nameof(receiptVerifier));
-        if ((statistics is null) != (classifier is null)) throw new ArgumentException("Statistics journal and classifier must be supplied together.");
+        if ((statistics is null) != (classifier is null))
+            throw new ArgumentException("Statistics journal and classifier must be supplied together.");
         _statistics = statistics;
         _classifier = classifier;
         _signals = signals;
         _timeout = timeout ?? TimeSpan.FromSeconds(60);
-        if (_timeout <= TimeSpan.Zero || _timeout > TimeSpan.FromMinutes(10)) throw new ArgumentOutOfRangeException(nameof(timeout));
-        if (maxReceiptBytes <= 0 || maxReceiptBytes > 16 * 1024 * 1024) throw new ArgumentOutOfRangeException(nameof(maxReceiptBytes));
+        if (_timeout <= TimeSpan.Zero || _timeout > TimeSpan.FromMinutes(10))
+            throw new ArgumentOutOfRangeException(nameof(timeout));
+        if (maxReceiptBytes <= 0 || maxReceiptBytes > 16 * 1024 * 1024)
+            throw new ArgumentOutOfRangeException(nameof(maxReceiptBytes));
         _maxReceiptBytes = maxReceiptBytes;
         _http = As4HttpSender.CreateClient(hybridTls);
     }
@@ -118,7 +123,8 @@ public sealed class As4Transport : ITransport, IReceiptTrustPolicy, IDisposable
         }
         var result = await As4ReceiptValidation.ValidateAsync(verifier, responseBytes, message.Id, ct).ConfigureAwait(false);
         _signals?.Store(message.Id, As4SignalEvidenceStore.SignalKind.Receipt, responseBytes);
-        if (classification is not null) _statistics!.Record(classification, responseBytes);
+        if (classification is not null)
+            _statistics!.Record(classification, responseBytes);
         if (!_verifiedReceipts.TryAdd(message.Id, result.Evidence!))
             throw new InvalidOperationException("A verified receipt for this message is already pending reconciliation.");
         return new Receipt(message.Id, result.Evidence!);
@@ -127,7 +133,8 @@ public sealed class As4Transport : ITransport, IReceiptTrustPolicy, IDisposable
     /// <summary>Consumes the receipt attestation created by this transport instance.</summary>
     private async Task<HttpResponseMessage> SendProtectedAsync(Uri address, HttpContent content, CancellationToken ct)
     {
-        if (_signals is null) return await As4HttpSender.SendAsync(_http, address, content, ct).ConfigureAwait(false);
+        if (_signals is null)
+            return await As4HttpSender.SendAsync(_http, address, content, ct).ConfigureAwait(false);
         var bytes = await content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
         async Task<HttpResponseMessage> Attempt(CancellationToken token)
         {

@@ -1,3 +1,5 @@
+// Loads trusted portable rule packages into the validation registry.
+
 using System.Text.Json;
 using System.Security.Cryptography;
 using System.Text.Json.Serialization;
@@ -7,115 +9,126 @@ namespace EInvoice.Validation;
 /// <summary>Adapts a trusted local portable v1 package to the existing validation registry.</summary>
 public static class PortableRulePackage
 {
- /// <summary>Retire cached compilations after changing the trusted package or policy.
- /// Existing registries remain immutable snapshots and should be replaced as well.</summary>
- public static void InvalidateCaches()
- {
-  VerifiedSchemaCache.Invalidate();
-  SaxonSchematron.InvalidateCache();
- }
- private sealed record Asset(string Path,string Sha256,string Source,string License,string Distribution,string? LicenseEvidence);
- private sealed record Step(string Id,string Type,string Artifact,string[]? Dependencies,string? ResultFormat,string? OnFailure,string? XsltVersion,string[]? PreloadedSchemas,string[]? TrustedInternalDtdSchemas);
- private sealed record Profile(string Syntax,string[] DocumentIdentifiers,Step[] Steps,string[]? ProcessIdentifiers,Dictionary<string,string>? SeverityOverrides);
- private sealed record Manifest(int SchemaVersion,string Standard,string Version,Dictionary<string,Asset> Artifacts,Dictionary<string,Profile> Profiles);
- public static ProfileRuleRegistry Load(string packageRoot) => LoadCore(packageRoot,null,null);
+    /// <summary>Retire cached compilations after changing the trusted package or policy.
+    /// Existing registries remain immutable snapshots and should be replaced as well.</summary>
+    public static void InvalidateCaches()
+    {
+        VerifiedSchemaCache.Invalidate();
+        SaxonSchematron.InvalidateCache();
+    }
+    private sealed record Asset(string Path, string Sha256, string Source, string License, string Distribution, string? LicenseEvidence);
+    private sealed record Step(string Id, string Type, string Artifact, string[]? Dependencies, string? ResultFormat, string? OnFailure, string? XsltVersion, string[]? PreloadedSchemas, string[]? TrustedInternalDtdSchemas);
+    private sealed record Profile(string Syntax, string[] DocumentIdentifiers, Step[] Steps, string[]? ProcessIdentifiers, Dictionary<string, string>? SeverityOverrides);
+    private sealed record Manifest(int SchemaVersion, string Standard, string Version, Dictionary<string, Asset> Artifacts, Dictionary<string, Profile> Profiles);
+    public static ProfileRuleRegistry Load(string packageRoot) => LoadCore(packageRoot, null, null);
 
- /// <summary>Authenticate the exact manifest bytes using an externally trusted RSA public key and detached RSA-PSS/SHA-256 signature.</summary>
- public static ProfileRuleRegistry LoadSigned(string packageRoot, RSA trustedPublicKey, byte[] signature)
- {
-  ArgumentNullException.ThrowIfNull(trustedPublicKey);
-  ArgumentNullException.ThrowIfNull(signature);
-  if(trustedPublicKey.KeySize < 2048) throw new ArgumentException("RSA trust key must be at least 2048 bits",nameof(trustedPublicKey));
-  return LoadCore(packageRoot,trustedPublicKey,signature);
- }
- private static ProfileRuleRegistry LoadCore(string packageRoot, RSA? trustedPublicKey, byte[]? signature)
- {
-  var root=Path.GetFullPath(packageRoot);
-  var options=new JsonSerializerOptions { PropertyNamingPolicy=JsonNamingPolicy.CamelCase, UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow };
-  // licenseEvidence is optional upstream metadata and is accepted by the DTO below.
-  byte[] manifestBytes;
-  using(var stream=SecureRuleFile.Open(root,"manifest.json"))
-  {
-   if(stream.Length>16_000_000) throw new InvalidDataException("Manifest exceeds byte limit");
-   manifestBytes=new byte[checked((int)stream.Length)];
-   stream.ReadExactly(manifestBytes);
-   if(stream.ReadByte()!=-1) throw new InvalidDataException("Manifest changed while reading");
-  }
-  if(trustedPublicKey is not null && !trustedPublicKey.VerifyData(manifestBytes,signature!,HashAlgorithmName.SHA256,RSASignaturePadding.Pss))
-   throw new InvalidDataException("Manifest signature verification failed");
-  var manifest=JsonSerializer.Deserialize<Manifest>(manifestBytes,options)
-   ?? throw new InvalidDataException("Missing manifest");
-  if(manifest.SchemaVersion!=1 || string.IsNullOrWhiteSpace(manifest.Standard) || string.IsNullOrWhiteSpace(manifest.Version) ||
-     manifest.Artifacts is null || manifest.Artifacts.Count==0 || manifest.Profiles is null || manifest.Profiles.Count==0)
-   throw new InvalidDataException("Incomplete or unsupported package");
-  var assets=new List<RuleAsset>();
-  foreach(var asset in manifest.Artifacts.Values)
-  {
-   if(asset is null || string.IsNullOrWhiteSpace(asset.License) || asset.Distribution is not ("bundled" or "download") ||
-      !Uri.TryCreate(asset.Source,UriKind.Absolute,out var source) || source.Scheme!=Uri.UriSchemeHttps)
-    throw new InvalidDataException("Invalid asset metadata");
-   assets.Add(new(asset.Path,asset.Sha256));
-  }
-  var verified=new RuleAssetManifest(manifest.Version,manifest.Artifacts.Values.First().Source,"See per-asset terms",assets);
-  var snapshot=verified.Capture(root);
-  string Resolve(string key) => manifest.Artifacts.TryGetValue(key,out var asset)?asset.Path:throw new InvalidDataException("Unknown artifact reference");
-  var bundles=new List<ProfileRuleBundle>();
-  foreach(var profile in manifest.Profiles.Values)
-  {
-   if(profile is null || profile.DocumentIdentifiers is null || profile.DocumentIdentifiers.Length==0 ||
-      profile.Steps is null || profile.Steps.Length<2)
-    throw new InvalidDataException("Incomplete profile");
-   var syntax=profile.Syntax switch {
-    "CrossIndustryInvoice"=>InvoiceSyntax.CrossIndustryInvoice,
-    "UblInvoice"=>InvoiceSyntax.UblInvoice,
-    "UblCreditNote"=>InvoiceSyntax.UblCreditNote,
-    _=>throw new InvalidDataException("Unsupported invoice syntax")
-   };
-   var processes=profile.ProcessIdentifiers;
-   if(processes is not null && (processes.Length==0 || processes.Any(string.IsNullOrWhiteSpace)))
-    throw new InvalidDataException("Invalid process identifiers");
-   if(manifest.Standard=="zugferd" && (syntax!=InvoiceSyntax.CrossIndustryInvoice || processes is not null))
-    throw new InvalidDataException("ZUGFeRD requires CII with process-independent registration");
-   if(manifest.Standard=="peppol" && (syntax==InvoiceSyntax.CrossIndustryInvoice || processes is null))
-    throw new InvalidDataException("Peppol requires UBL and explicit process identifiers");
-   var steps=profile.Steps;
-   if(steps.Any(s=>s is null || string.IsNullOrWhiteSpace(s.Id)) || steps.Select(s=>s.Id).Distinct(StringComparer.Ordinal).Count()!=steps.Length ||
-      steps[0].Type!="xsd" || steps[0].OnFailure!="stop" || steps[0].ResultFormat!="schema-diagnostics" ||
-      steps.Skip(1).Any(s=>s.Type!="xslt" || s.OnFailure!="continue" || s.ResultFormat!="svrl" || s.XsltVersion is not (null or "1.0" or "2.0" or "3.0")))
-    throw new InvalidDataException("Unsupported validation sequence");
-   foreach(var step in steps)
-   {
-    Resolve(step.Artifact);
-    foreach(var dependency in step.Dependencies ?? []) Resolve(dependency);
-   }
-   if(steps.Skip(1).Any(s=>s.PreloadedSchemas is not null || s.TrustedInternalDtdSchemas is not null))
-    throw new InvalidDataException("Schema preload options are restricted to the XSD step");
-   var dependencies=new HashSet<string>(steps[0].Dependencies ?? [],StringComparer.Ordinal);
-   string[] ResolveSchemaOptions(string[]? keys) {
-    if(keys is null) return [];
-    if(keys.Any(k=>!dependencies.Contains(k)) || keys.Distinct(StringComparer.Ordinal).Count()!=keys.Length)
-     throw new InvalidDataException("Schema preload must reference declared dependencies exactly once");
-    return keys.Select(Resolve).ToArray();
-   }
-   var preloaded=ResolveSchemaOptions(steps[0].PreloadedSchemas);
-   var internalDtd=ResolveSchemaOptions(steps[0].TrustedInternalDtdSchemas);
-   if(internalDtd.Any(p=>!preloaded.Contains(p,StringComparer.Ordinal)))
-    throw new InvalidDataException("Internal DTD schemas must be explicitly preloaded");
-   var schemas=VerifiedSchemaCache.Get(root,verified,Resolve(steps[0].Artifact),preloaded,internalDtd,(steps[0].Dependencies ?? []).Select(Resolve).ToArray(),snapshot);
-   var sheets=steps.Skip(1).Select(s=>Path.Combine(root,Resolve(s.Artifact))).ToArray();
-   var stylesheetAssets=steps.Skip(1).Select(step => (IReadOnlyDictionary<string,string>)
-    new[] { step.Artifact }.Concat(step.Dependencies ?? []).Distinct(StringComparer.Ordinal)
-     .ToDictionary(key=>new Uri(Path.Combine(root,Resolve(key))).AbsoluteUri,key=>manifest.Artifacts[key].Sha256,StringComparer.Ordinal)).ToArray();
-   var stylesheetSnapshots=steps.Skip(1).Select(step => (IReadOnlyDictionary<string,byte[]>)
-    new[] { step.Artifact }.Concat(step.Dependencies ?? []).Distinct(StringComparer.Ordinal)
-     .ToDictionary(key=>new Uri(Path.Combine(root,Resolve(key))).AbsoluteUri,key=>snapshot[Resolve(key)],StringComparer.Ordinal)).ToArray();
-   foreach(var identity in profile.DocumentIdentifiers)
-   {
-    if(string.IsNullOrWhiteSpace(identity)) throw new InvalidDataException("Missing document identifier");
-    foreach(var process in processes?.Cast<string?>() ?? new string?[]{null})
-     bundles.Add(new(new(syntax,identity,process),manifest.Version,schemas,sheets,IgnoreProcessId: (manifest.Standard is "zugferd" or "xrechnung" or "en16931") && processes is null, SeverityOverrides: profile.SeverityOverrides, StylesheetAssets:stylesheetAssets) { StylesheetSnapshots=stylesheetSnapshots });
-   }
-  }
-  return new ProfileRuleRegistry(bundles);
- }
+    /// <summary>Authenticate the exact manifest bytes using an externally trusted RSA public key and detached RSA-PSS/SHA-256 signature.</summary>
+    public static ProfileRuleRegistry LoadSigned(string packageRoot, RSA trustedPublicKey, byte[] signature)
+    {
+        ArgumentNullException.ThrowIfNull(trustedPublicKey);
+        ArgumentNullException.ThrowIfNull(signature);
+        if (trustedPublicKey.KeySize < 2048)
+            throw new ArgumentException("RSA trust key must be at least 2048 bits", nameof(trustedPublicKey));
+        return LoadCore(packageRoot, trustedPublicKey, signature);
+    }
+    private static ProfileRuleRegistry LoadCore(string packageRoot, RSA? trustedPublicKey, byte[]? signature)
+    {
+        var root = Path.GetFullPath(packageRoot);
+        var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
+        // licenseEvidence is optional upstream metadata and is accepted by the DTO below.
+        byte[] manifestBytes;
+        using (var stream = SecureRuleFile.Open(root, "manifest.json"))
+        {
+            if (stream.Length > 16_000_000)
+                throw new InvalidDataException("Manifest exceeds byte limit");
+            manifestBytes = new byte[checked((int)stream.Length)];
+            stream.ReadExactly(manifestBytes);
+            if (stream.ReadByte() != -1)
+                throw new InvalidDataException("Manifest changed while reading");
+        }
+        if (trustedPublicKey is not null && !trustedPublicKey.VerifyData(manifestBytes, signature!, HashAlgorithmName.SHA256, RSASignaturePadding.Pss))
+            throw new InvalidDataException("Manifest signature verification failed");
+        var manifest = JsonSerializer.Deserialize<Manifest>(manifestBytes, options)
+         ?? throw new InvalidDataException("Missing manifest");
+        if (manifest.SchemaVersion != 1 || string.IsNullOrWhiteSpace(manifest.Standard) || string.IsNullOrWhiteSpace(manifest.Version) ||
+           manifest.Artifacts is null || manifest.Artifacts.Count == 0 || manifest.Profiles is null || manifest.Profiles.Count == 0)
+            throw new InvalidDataException("Incomplete or unsupported package");
+        var assets = new List<RuleAsset>();
+        foreach (var asset in manifest.Artifacts.Values)
+        {
+            if (asset is null || string.IsNullOrWhiteSpace(asset.License) || asset.Distribution is not ("bundled" or "download") ||
+               !Uri.TryCreate(asset.Source, UriKind.Absolute, out var source) || source.Scheme != Uri.UriSchemeHttps)
+                throw new InvalidDataException("Invalid asset metadata");
+            assets.Add(new(asset.Path, asset.Sha256));
+        }
+        var verified = new RuleAssetManifest(manifest.Version, manifest.Artifacts.Values.First().Source, "See per-asset terms", assets);
+        var snapshot = verified.Capture(root);
+        string Resolve(string key) => manifest.Artifacts.TryGetValue(key, out var asset) ? asset.Path : throw new InvalidDataException("Unknown artifact reference");
+        var bundles = new List<ProfileRuleBundle>();
+        foreach (var profile in manifest.Profiles.Values)
+        {
+            if (profile is null || profile.DocumentIdentifiers is null || profile.DocumentIdentifiers.Length == 0 ||
+               profile.Steps is null || profile.Steps.Length < 2)
+                throw new InvalidDataException("Incomplete profile");
+            var syntax = profile.Syntax switch
+            {
+                "CrossIndustryInvoice" => InvoiceSyntax.CrossIndustryInvoice,
+                "UblInvoice" => InvoiceSyntax.UblInvoice,
+                "UblCreditNote" => InvoiceSyntax.UblCreditNote,
+                _ => throw new InvalidDataException("Unsupported invoice syntax")
+            };
+            var processes = profile.ProcessIdentifiers;
+            if (processes is not null && (processes.Length == 0 || processes.Any(string.IsNullOrWhiteSpace)))
+                throw new InvalidDataException("Invalid process identifiers");
+            if (manifest.Standard == "zugferd" && (syntax != InvoiceSyntax.CrossIndustryInvoice || processes is not null))
+                throw new InvalidDataException("ZUGFeRD requires CII with process-independent registration");
+            if (manifest.Standard == "peppol" && (syntax == InvoiceSyntax.CrossIndustryInvoice || processes is null))
+                throw new InvalidDataException("Peppol requires UBL and explicit process identifiers");
+            var steps = profile.Steps;
+            if (steps.Any(s => s is null || string.IsNullOrWhiteSpace(s.Id)) || steps.Select(s => s.Id).Distinct(StringComparer.Ordinal).Count() != steps.Length ||
+               steps[0].Type != "xsd" || steps[0].OnFailure != "stop" || steps[0].ResultFormat != "schema-diagnostics" ||
+               steps.Skip(1).Any(s => s.Type != "xslt" || s.OnFailure != "continue" || s.ResultFormat != "svrl" || s.XsltVersion is not (null or "1.0" or "2.0" or "3.0")))
+                throw new InvalidDataException("Unsupported validation sequence");
+            foreach (var step in steps)
+            {
+                Resolve(step.Artifact);
+                foreach (var dependency in step.Dependencies ?? [])
+                    Resolve(dependency);
+            }
+            if (steps.Skip(1).Any(s => s.PreloadedSchemas is not null || s.TrustedInternalDtdSchemas is not null))
+                throw new InvalidDataException("Schema preload options are restricted to the XSD step");
+            var dependencies = new HashSet<string>(steps[0].Dependencies ?? [], StringComparer.Ordinal);
+            string[] ResolveSchemaOptions(string[]? keys)
+            {
+                if (keys is null)
+                    return [];
+                if (keys.Any(k => !dependencies.Contains(k)) || keys.Distinct(StringComparer.Ordinal).Count() != keys.Length)
+                    throw new InvalidDataException("Schema preload must reference declared dependencies exactly once");
+                return keys.Select(Resolve).ToArray();
+            }
+            var preloaded = ResolveSchemaOptions(steps[0].PreloadedSchemas);
+            var internalDtd = ResolveSchemaOptions(steps[0].TrustedInternalDtdSchemas);
+            if (internalDtd.Any(p => !preloaded.Contains(p, StringComparer.Ordinal)))
+                throw new InvalidDataException("Internal DTD schemas must be explicitly preloaded");
+            var schemas = VerifiedSchemaCache.Get(root, verified, Resolve(steps[0].Artifact), preloaded, internalDtd, (steps[0].Dependencies ?? []).Select(Resolve).ToArray(), snapshot);
+            var sheets = steps.Skip(1).Select(s => Path.Combine(root, Resolve(s.Artifact))).ToArray();
+            var stylesheetAssets = steps.Skip(1).Select(step => (IReadOnlyDictionary<string, string>)
+             new[] { step.Artifact }.Concat(step.Dependencies ?? []).Distinct(StringComparer.Ordinal)
+              .ToDictionary(key => new Uri(Path.Combine(root, Resolve(key))).AbsoluteUri, key => manifest.Artifacts[key].Sha256, StringComparer.Ordinal)).ToArray();
+            var stylesheetSnapshots = steps.Skip(1).Select(step => (IReadOnlyDictionary<string, byte[]>)
+             new[] { step.Artifact }.Concat(step.Dependencies ?? []).Distinct(StringComparer.Ordinal)
+              .ToDictionary(key => new Uri(Path.Combine(root, Resolve(key))).AbsoluteUri, key => snapshot[Resolve(key)], StringComparer.Ordinal)).ToArray();
+            foreach (var identity in profile.DocumentIdentifiers)
+            {
+                if (string.IsNullOrWhiteSpace(identity))
+                    throw new InvalidDataException("Missing document identifier");
+                foreach (var process in processes?.Cast<string?>() ?? new string?[] { null })
+                    bundles.Add(new(new(syntax, identity, process), manifest.Version, schemas, sheets, IgnoreProcessId: (manifest.Standard is "zugferd" or "xrechnung" or "en16931") && processes is null, SeverityOverrides: profile.SeverityOverrides, StylesheetAssets: stylesheetAssets)
+                    {
+                        StylesheetSnapshots = stylesheetSnapshots
+                    });
+            }
+        }
+        return new ProfileRuleRegistry(bundles);
+    }
 }

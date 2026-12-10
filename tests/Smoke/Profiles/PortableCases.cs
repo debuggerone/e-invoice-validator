@@ -1,189 +1,256 @@
+// Checks portable rule packages, profile selection and asset integrity.
+
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
 using EInvoice.Validation;
 
 namespace SmokeCases.Profiles;
+
 internal static class PortableCases
 {
- internal static int Run(Action<bool,string> check)
- {
-  using var cleanup = new TemporaryPackage();
-  var root=cleanup.Root;
-  const string ns="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
-  const string ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
-  var ids=new[]{"urn:factur-x.eu:1p0:minimum","urn:factur-x.eu:1p0:basicwl","urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic","urn:cen.eu:en16931:2017","urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended"};
-  var xsd=Path.Combine(root,"invoice.xsd");
-  var sheet=Path.Combine(root,"rules.xsl");
-  File.WriteAllText(xsd,$"""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="{ns}" elementFormDefault="qualified"><xs:element name="CrossIndustryInvoice"><xs:complexType><xs:sequence><xs:element name="ExchangedDocumentContext"><xs:complexType><xs:sequence><xs:any namespace="{ram}" processContents="skip" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element></xs:sequence></xs:complexType></xs:element></xs:schema>""");
-  File.WriteAllText(sheet,"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output/></xsl:template></xsl:stylesheet>""");
-  JsonObject Asset(string path)=>new(){["path"]=Path.GetFileName(path),["sha256"]=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))).ToLowerInvariant(),["source"]="https://example.org/test",["license"]="Test fixture",["distribution"]="download"};
-  var profiles=new JsonObject();
-  for(int i=0;i<ids.Length;i++) profiles["p"+i]=new JsonObject{["syntax"]="CrossIndustryInvoice",["documentIdentifiers"]=new JsonArray(JsonValue.Create(ids[i])),["steps"]=JsonNode.Parse("""[{"id":"schema","type":"xsd","artifact":"schema","resultFormat":"schema-diagnostics","onFailure":"stop"},{"id":"rules","type":"xslt","artifact":"rules","resultFormat":"svrl","onFailure":"continue"}]""")};
-  var manifest=new JsonObject{["schemaVersion"]=1,["standard"]="zugferd",["version"]="2.5.2",["artifacts"]=new JsonObject{["schema"]=Asset(xsd),["rules"]=Asset(sheet)},["profiles"]=profiles};
-  void Save()=>File.WriteAllText(Path.Combine(root,"manifest.json"),manifest.ToJsonString());
-  Save();
-  var registry=PortableRulePackage.Load(root);
-  using var signingKey=RSA.Create(2048);
-  using var trustedKey=RSA.Create();
-  trustedKey.ImportParameters(signingKey.ExportParameters(false));
-  byte[] Sign()=>signingKey.SignData(File.ReadAllBytes(Path.Combine(root,"manifest.json")),HashAlgorithmName.SHA256,RSASignaturePadding.Pss);
-  var signature=Sign();
-  var signedRegistry=PortableRulePackage.LoadSigned(root,trustedKey,signature);
-  var keyBytes=trustedKey.ExportSubjectPublicKeyInfo();
-  var proofBytes=(byte[])signature.Clone();
-  var trustSnapshot=new SignedRuleTrust(keyBytes,proofBytes);
-  keyBytes[0]^=1; proofBytes[0]^=1;
-  _=trustSnapshot.Load(root);
-  bool SignatureRejected(byte[] proof) { try { PortableRulePackage.LoadSigned(root,trustedKey,proof); return false; } catch(Exception e) when(e is InvalidDataException or CryptographicException) { return true; } }
-  using var wrongKey=RSA.Create(2048);
-  bool wrongKeyRejected=false;
-  try { PortableRulePackage.LoadSigned(root,wrongKey,signature); } catch(InvalidDataException) { wrongKeyRejected=true; }
-  check(wrongKeyRejected,"Signed package rejects untrusted key");
-  var invalidSignature=(byte[])signature.Clone(); invalidSignature[0]^=1;
-  check(SignatureRejected(invalidSignature),"Signed package rejects invalid signature");
-  File.AppendAllText(Path.Combine(root,"manifest.json")," ");
-  check(SignatureRejected(signature),"Signed package rejects changed manifest bytes");
-  Save();
-  var validator=new Validator(new SaxonSchematron());
-  byte[] Invoice(string id)=>System.Text.Encoding.UTF8.GetBytes($"""<r:CrossIndustryInvoice xmlns:r="{ns}" xmlns:a="{ram}"><r:ExchangedDocumentContext><a:GuidelineSpecifiedDocumentContextParameter><a:ID>{id}</a:ID></a:GuidelineSpecifiedDocumentContextParameter></r:ExchangedDocumentContext></r:CrossIndustryInvoice>""");
-  check(signedRegistry.Validate(Invoice(ids[0]),"2.5.2",validator).IsValid,"Signed package validates with trusted key");
-  var customValidator=new Validator(new SnapshotStub());
-  check(registry.Validate(Invoice(ids[0]),"2.5.2",customValidator).IsValid,"Custom snapshot engine executes portable rules");
-  check(registry.Validate(Invoice(ids[0]),"2.5.2",customValidator).IsValid,"Custom snapshot engine cannot mutate registry snapshot");
-  registry.Prewarm(new SaxonSchematron());
-  var parallel=new bool[32];
-  Parallel.For(0,parallel.Length,i=>parallel[i]=registry.Validate(Invoice(ids[i%ids.Length]),"2.5.2",validator).IsValid);
-  check(parallel.All(x=>x),"Portable cached profiles validate concurrently without cross-contamination");
-  PortableRulePackage.InvalidateCaches();
-  check(PortableRulePackage.Load(root).Validate(Invoice(ids[0]),"2.5.2",validator).IsValid,"Portable package recompiles after cache invalidation");
-  if (!OperatingSystem.IsWindows())
-  {
-   // A link to identical bytes must still be rejected, including the manifest itself.
-   var manifestPath=Path.Combine(root,"manifest.json");
-   var manifestCopy=Path.Combine(root,"manifest-copy.json");
-   File.Move(manifestPath,manifestCopy);
-   File.CreateSymbolicLink(manifestPath,manifestCopy);
-   bool linkRejected=false;
-   try { PortableRulePackage.Load(root); } catch(InvalidDataException) { linkRejected=true; }
-   check(linkRejected,"Portable rejects linked manifest");
-   File.Delete(manifestPath); File.Move(manifestCopy,manifestPath);
-   var schemaCopy=Path.Combine(root,"schema-copy.xsd");
-   File.Move(xsd,schemaCopy);
-   File.CreateSymbolicLink(xsd,schemaCopy);
-   linkRejected=false;
-   try { PortableRulePackage.Load(root); } catch(InvalidDataException) { linkRejected=true; }
-   check(linkRejected,"Portable rejects linked asset even when bytes match");
-   File.Delete(xsd); File.Move(schemaCopy,xsd);
+    internal static int Run(Action<bool, string> check)
+    {
+        using var cleanup = new TemporaryPackage();
+        var root = cleanup.Root;
+        const string ns = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+        const string ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+        var ids = new[] { "urn:factur-x.eu:1p0:minimum", "urn:factur-x.eu:1p0:basicwl", "urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic", "urn:cen.eu:en16931:2017", "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended" };
+        var xsd = Path.Combine(root, "invoice.xsd");
+        var sheet = Path.Combine(root, "rules.xsl");
+        File.WriteAllText(xsd, $"""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="{ns}" elementFormDefault="qualified"><xs:element name="CrossIndustryInvoice"><xs:complexType><xs:sequence><xs:element name="ExchangedDocumentContext"><xs:complexType><xs:sequence><xs:any namespace="{ram}" processContents="skip" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element></xs:sequence></xs:complexType></xs:element></xs:schema>""");
+        File.WriteAllText(sheet, """<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output/></xsl:template></xsl:stylesheet>""");
+        JsonObject Asset(string path) => new()
+        {
+            ["path"] = Path.GetFileName(path),
+            ["sha256"] = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))).ToLowerInvariant(),
+            ["source"] = "https://example.org/test",
+            ["license"] = "Test fixture",
+            ["distribution"] = "download"
+        };
+        var profiles = new JsonObject();
+        for (int i = 0; i < ids.Length; i++)
+            profiles["p" + i] = new JsonObject { ["syntax"] = "CrossIndustryInvoice", ["documentIdentifiers"] = new JsonArray(JsonValue.Create(ids[i])), ["steps"] = JsonNode.Parse("""[{"id":"schema","type":"xsd","artifact":"schema","resultFormat":"schema-diagnostics","onFailure":"stop"},{"id":"rules","type":"xslt","artifact":"rules","resultFormat":"svrl","onFailure":"continue"}]""") };
+        var manifest = new JsonObject { ["schemaVersion"] = 1, ["standard"] = "zugferd", ["version"] = "2.5.2", ["artifacts"] = new JsonObject { ["schema"] = Asset(xsd), ["rules"] = Asset(sheet) }, ["profiles"] = profiles };
+        void Save() => File.WriteAllText(Path.Combine(root, "manifest.json"), manifest.ToJsonString());
+        Save();
+        var registry = PortableRulePackage.Load(root);
+        using var signingKey = RSA.Create(2048);
+        using var trustedKey = RSA.Create();
+        trustedKey.ImportParameters(signingKey.ExportParameters(false));
+        byte[] Sign() => signingKey.SignData(File.ReadAllBytes(Path.Combine(root, "manifest.json")), HashAlgorithmName.SHA256, RSASignaturePadding.Pss);
+        var signature = Sign();
+        var signedRegistry = PortableRulePackage.LoadSigned(root, trustedKey, signature);
+        var keyBytes = trustedKey.ExportSubjectPublicKeyInfo();
+        var proofBytes = (byte[])signature.Clone();
+        var trustSnapshot = new SignedRuleTrust(keyBytes, proofBytes);
+        keyBytes[0] ^= 1;
+        proofBytes[0] ^= 1;
+        _ = trustSnapshot.Load(root);
+        bool SignatureRejected(byte[] proof)
+        {
+            try
+            {
+                PortableRulePackage.LoadSigned(root, trustedKey, proof);
+                return false;
+            }
+            catch (Exception e) when (e is InvalidDataException or CryptographicException) { return true; }
+        }
+        using var wrongKey = RSA.Create(2048);
+        bool wrongKeyRejected = false;
+        try
+        {
+            PortableRulePackage.LoadSigned(root, wrongKey, signature);
+        }
+        catch (InvalidDataException) { wrongKeyRejected = true; }
+        check(wrongKeyRejected, "Signed package rejects untrusted key");
+        var invalidSignature = (byte[])signature.Clone();
+        invalidSignature[0] ^= 1;
+        check(SignatureRejected(invalidSignature), "Signed package rejects invalid signature");
+        File.AppendAllText(Path.Combine(root, "manifest.json"), " ");
+        check(SignatureRejected(signature), "Signed package rejects changed manifest bytes");
+        Save();
+        var validator = new Validator(new SaxonSchematron());
+        byte[] Invoice(string id) => System.Text.Encoding.UTF8.GetBytes($"""<r:CrossIndustryInvoice xmlns:r="{ns}" xmlns:a="{ram}"><r:ExchangedDocumentContext><a:GuidelineSpecifiedDocumentContextParameter><a:ID>{id}</a:ID></a:GuidelineSpecifiedDocumentContextParameter></r:ExchangedDocumentContext></r:CrossIndustryInvoice>""");
+        check(signedRegistry.Validate(Invoice(ids[0]), "2.5.2", validator).IsValid, "Signed package validates with trusted key");
+        var customValidator = new Validator(new SnapshotStub());
+        check(registry.Validate(Invoice(ids[0]), "2.5.2", customValidator).IsValid, "Custom snapshot engine executes portable rules");
+        check(registry.Validate(Invoice(ids[0]), "2.5.2", customValidator).IsValid, "Custom snapshot engine cannot mutate registry snapshot");
+        registry.Prewarm(new SaxonSchematron());
+        var parallel = new bool[32];
+        Parallel.For(0, parallel.Length, i => parallel[i] = registry.Validate(Invoice(ids[i % ids.Length]), "2.5.2", validator).IsValid);
+        check(parallel.All(x => x), "Portable cached profiles validate concurrently without cross-contamination");
+        PortableRulePackage.InvalidateCaches();
+        check(PortableRulePackage.Load(root).Validate(Invoice(ids[0]), "2.5.2", validator).IsValid, "Portable package recompiles after cache invalidation");
+        if (!OperatingSystem.IsWindows())
+        {
+            // A link to identical bytes must still be rejected, including the manifest itself.
+            var manifestPath = Path.Combine(root, "manifest.json");
+            var manifestCopy = Path.Combine(root, "manifest-copy.json");
+            File.Move(manifestPath, manifestCopy);
+            File.CreateSymbolicLink(manifestPath, manifestCopy);
+            bool linkRejected = false;
+            try
+            {
+                PortableRulePackage.Load(root);
+            }
+            catch (InvalidDataException) { linkRejected = true; }
+            check(linkRejected, "Portable rejects linked manifest");
+            File.Delete(manifestPath);
+            File.Move(manifestCopy, manifestPath);
+            var schemaCopy = Path.Combine(root, "schema-copy.xsd");
+            File.Move(xsd, schemaCopy);
+            File.CreateSymbolicLink(xsd, schemaCopy);
+            linkRejected = false;
+            try
+            {
+                PortableRulePackage.Load(root);
+            }
+            catch (InvalidDataException) { linkRejected = true; }
+            check(linkRejected, "Portable rejects linked asset even when bytes match");
+            File.Delete(xsd);
+            File.Move(schemaCopy, xsd);
 
-   var good=File.ReadAllBytes(sheet);
-   var bad=System.Text.Encoding.UTF8.GetBytes("not a verified stylesheet");
-   var writer=Task.Run(()=>{
-    for(int i=0;i<80;i++) {
-     var replacement=Path.Combine(root,"replacement-"+i);
-     File.WriteAllBytes(replacement,i%2==0?bad:good);
-     File.Move(replacement,sheet,true);
+            var good = File.ReadAllBytes(sheet);
+            var bad = System.Text.Encoding.UTF8.GetBytes("not a verified stylesheet");
+            var writer = Task.Run(() =>
+            {
+                for (int i = 0; i < 80; i++)
+                {
+                    var replacement = Path.Combine(root, "replacement-" + i);
+                    File.WriteAllBytes(replacement, i % 2 == 0 ? bad : good);
+                    File.Move(replacement, sheet, true);
+                }
+            });
+            for (int i = 0; i < 20; i++)
+            {
+                try
+                {
+                    var captured = PortableRulePackage.Load(root);
+                    check(captured.Validate(Invoice(ids[0]), "2.5.2", validator).IsValid, "Concurrent replacement executes only verified snapshot");
+                }
+                catch (InvalidDataException) { }
+            }
+            writer.GetAwaiter().GetResult();
+            File.WriteAllBytes(sheet, good);
+            check(PortableRulePackage.Load(root).Validate(Invoice(ids[0]), "2.5.2", validator).IsValid, "Verified package works after rollback");
+        }
+        if (OperatingSystem.IsWindows())
+        {
+            // Win32 ordinarily aliases trailing-dot names to the existing file.
+            manifest["artifacts"]!["schema"]!["path"] = "invoice.xsd.";
+            Save();
+            bool aliasRejected = false;
+            try
+            {
+                PortableRulePackage.Load(root);
+            }
+            catch (InvalidDataException) { aliasRejected = true; }
+            check(aliasRejected, "Portable rejects Windows trailing-dot path aliases");
+            manifest["artifacts"]!["schema"]!["path"] = "invoice.xsd";
+            Save();
+        }
+        var originalSchema = File.ReadAllBytes(xsd);
+        File.AppendAllText(xsd, " ");
+        bool schemaRejected = false;
+        try
+        {
+            PortableRulePackage.Load(root);
+        }
+        catch (InvalidDataException) { schemaRejected = true; }
+        check(schemaRejected, "Cached schema does not bypass package hash verification");
+        check(SignatureRejected(signature), "Signed package rejects changed asset despite valid manifest signature");
+        File.WriteAllBytes(xsd, originalSchema);
+        for (int i = 0; i < 10; i++)
+        {
+            manifest["version"] = "cache-" + i;
+            Save();
+            PortableRulePackage.Load(root);
+        }
+        manifest["version"] = "2.5.2";
+        Save();
+        check(PortableRulePackage.Load(root).Validate(Invoice(ids[0]), "2.5.2", validator).IsValid, "Portable schemas reload after bounded cache eviction");
+        foreach (var id in ids)
+            check(registry.Validate(Invoice(id), "2.5.2", validator).IsValid, "Portable profile " + id);
+        var processXml = System.Text.Encoding.UTF8.GetBytes(System.Text.Encoding.UTF8.GetString(Invoice(ids[0])).Replace("<a:GuidelineSpecifiedDocumentContextParameter>", "<a:BusinessProcessSpecifiedDocumentContextParameter><a:ID>urn:test:process</a:ID></a:BusinessProcessSpecifiedDocumentContextParameter><a:GuidelineSpecifiedDocumentContextParameter>"));
+        check(registry.Validate(processXml, "2.5.2", validator).IsValid, "ZUGFeRD optional process ID");
+        check(!registry.Validate(Invoice(ids[0]), "unknown", validator).IsValid, "Portable unknown version");
+        check(!registry.Validate(Invoice("urn:unknown"), "2.5.2", validator).IsValid, "Portable unknown profile");
+        bool Reject()
+        {
+            try
+            {
+                PortableRulePackage.Load(root);
+                return false;
+            }
+            catch (InvalidDataException) { return true; }
+            catch (FileNotFoundException) { return true; }
+        }
+        var original = File.ReadAllBytes(sheet);
+        File.AppendAllText(sheet, " ");
+        check(Reject(), "Portable rejects modified rule");
+        check(registry.Validate(Invoice(ids[0]), "2.5.2", validator).IsValid, "Registered snapshot survives stylesheet replacement");
+        PortableRulePackage.InvalidateCaches();
+        check(registry.Validate(Invoice(ids[0]), "2.5.2", validator).IsValid, "Registered snapshot survives cache invalidation");
+        File.WriteAllBytes(sheet, original);
+        File.Delete(sheet);
+        check(Reject(), "Portable rejects missing file");
+        File.WriteAllBytes(sheet, original);
+        profiles["p0"]!["steps"]![1]!["dependencies"] = new JsonArray(JsonValue.Create("missing"));
+        Save();
+        check(Reject(), "Portable rejects unknown dependency");
+        // Independent synthetic UBL packages exercise exact process matching without upstream downloads.
+        const string cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+        const string spec = "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0";
+        const string process = "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0";
+        int ublChecks = 0;
+        foreach (var (syntax, element) in new[] { ("UblInvoice", "Invoice"), ("UblCreditNote", "CreditNote") })
+        {
+            var ublNs = "urn:oasis:names:specification:ubl:schema:xsd:" + element + "-2";
+            File.WriteAllText(xsd, $"""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="{ublNs}" elementFormDefault="qualified"><xs:element name="{element}"><xs:complexType><xs:sequence><xs:any namespace="{cbc}" processContents="skip" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element></xs:schema>""");
+            manifest["standard"] = "peppol";
+            manifest["version"] = "3.0.22";
+            manifest["artifacts"]!["schema"] = Asset(xsd);
+            profiles.Clear();
+            profiles["ubl"] = new JsonObject { ["syntax"] = syntax, ["documentIdentifiers"] = new JsonArray(JsonValue.Create(spec)), ["processIdentifiers"] = new JsonArray(JsonValue.Create(process)), ["steps"] = JsonNode.Parse("""[{"id":"schema","type":"xsd","artifact":"schema","resultFormat":"schema-diagnostics","onFailure":"stop"},{"id":"rules","type":"xslt","artifact":"rules","resultFormat":"svrl","onFailure":"continue"}]""") };
+            Save();
+            var ublRegistry = PortableRulePackage.Load(root);
+            byte[] Ubl(string? id) => System.Text.Encoding.UTF8.GetBytes($"<{element} xmlns='{ublNs}' xmlns:cbc='{cbc}'><cbc:CustomizationID>{spec}</cbc:CustomizationID>" + (id is null ? "" : $"<cbc:ProfileID>{id}</cbc:ProfileID>") + $"</{element}>");
+            check(ublRegistry.Validate(Ubl(process), "3.0.22", validator).IsValid, "Portable " + syntax + " exact process");
+            check(!ublRegistry.Validate(Ubl("urn:wrong"), "3.0.22", validator).IsValid, "Portable " + syntax + " rejects wrong process");
+            check(!ublRegistry.Validate(Ubl(null), "3.0.22", validator).IsValid, "Portable " + syntax + " rejects missing process");
+            profiles["ubl"]!.AsObject().Remove("processIdentifiers");
+            Save();
+            check(Reject(), "Portable " + syntax + " rejects missing manifest process");
+            manifest["standard"] = "xrechnung";
+            manifest["version"] = "2026-08-31";
+            Save();
+            var xrRegistry = PortableRulePackage.Load(root);
+            check(xrRegistry.Validate(Ubl("urn:alternative:process"), "2026-08-31", validator).IsValid, "XRechnung " + syntax + " selection allows alternative process for rule evaluation");
+            check(xrRegistry.Validate(Ubl(null), "2026-08-31", validator).IsValid, "XRechnung " + syntax + " selection defers missing process to rules");
+            manifest["standard"] = "en16931";
+            manifest["version"] = "1.3.17";
+            Save();
+            var enRegistry = PortableRulePackage.Load(root);
+            check(enRegistry.Validate(Ubl("urn:alternative:process"), "1.3.17", validator).IsValid, "EN16931 " + syntax + " selection allows alternative process for rule evaluation");
+            ublChecks += 7;
+        }
+        return 11 + ublChecks;
     }
-   });
-   for(int i=0;i<20;i++) {
-    try { var captured=PortableRulePackage.Load(root); check(captured.Validate(Invoice(ids[0]),"2.5.2",validator).IsValid,"Concurrent replacement executes only verified snapshot"); }
-    catch(InvalidDataException) { }
-   }
-   writer.GetAwaiter().GetResult();
-   File.WriteAllBytes(sheet,good);
-   check(PortableRulePackage.Load(root).Validate(Invoice(ids[0]),"2.5.2",validator).IsValid,"Verified package works after rollback");
-  }
-  if (OperatingSystem.IsWindows())
-  {
-   // Win32 ordinarily aliases trailing-dot names to the existing file.
-   manifest["artifacts"]!["schema"]!["path"]="invoice.xsd.";
-   Save();
-   bool aliasRejected=false;
-   try { PortableRulePackage.Load(root); } catch(InvalidDataException) { aliasRejected=true; }
-   check(aliasRejected,"Portable rejects Windows trailing-dot path aliases");
-   manifest["artifacts"]!["schema"]!["path"]="invoice.xsd";
-   Save();
-  }
-  var originalSchema=File.ReadAllBytes(xsd);
-  File.AppendAllText(xsd," ");
-  bool schemaRejected=false;
-  try { PortableRulePackage.Load(root); } catch(InvalidDataException) { schemaRejected=true; }
-  check(schemaRejected,"Cached schema does not bypass package hash verification");
-  check(SignatureRejected(signature),"Signed package rejects changed asset despite valid manifest signature");
-  File.WriteAllBytes(xsd,originalSchema);
-  for(int i=0;i<10;i++) { manifest["version"]="cache-"+i; Save(); PortableRulePackage.Load(root); }
-  manifest["version"]="2.5.2"; Save();
-  check(PortableRulePackage.Load(root).Validate(Invoice(ids[0]),"2.5.2",validator).IsValid,"Portable schemas reload after bounded cache eviction");
-  foreach(var id in ids) check(registry.Validate(Invoice(id),"2.5.2",validator).IsValid,"Portable profile "+id);
-  var processXml=System.Text.Encoding.UTF8.GetBytes(System.Text.Encoding.UTF8.GetString(Invoice(ids[0])).Replace("<a:GuidelineSpecifiedDocumentContextParameter>","<a:BusinessProcessSpecifiedDocumentContextParameter><a:ID>urn:test:process</a:ID></a:BusinessProcessSpecifiedDocumentContextParameter><a:GuidelineSpecifiedDocumentContextParameter>"));
-  check(registry.Validate(processXml,"2.5.2",validator).IsValid,"ZUGFeRD optional process ID");
-  check(!registry.Validate(Invoice(ids[0]),"unknown",validator).IsValid,"Portable unknown version");
-  check(!registry.Validate(Invoice("urn:unknown"),"2.5.2",validator).IsValid,"Portable unknown profile");
-  bool Reject(){try{PortableRulePackage.Load(root);return false;}catch(InvalidDataException){return true;}catch(FileNotFoundException){return true;}}
-  var original=File.ReadAllBytes(sheet);
-  File.AppendAllText(sheet," ");
-  check(Reject(),"Portable rejects modified rule");
-  check(registry.Validate(Invoice(ids[0]),"2.5.2",validator).IsValid,"Registered snapshot survives stylesheet replacement");
-  PortableRulePackage.InvalidateCaches();
-  check(registry.Validate(Invoice(ids[0]),"2.5.2",validator).IsValid,"Registered snapshot survives cache invalidation");
-  File.WriteAllBytes(sheet,original);
-  File.Delete(sheet);
-  check(Reject(),"Portable rejects missing file");
-  File.WriteAllBytes(sheet,original);
-  profiles["p0"]!["steps"]![1]!["dependencies"]=new JsonArray(JsonValue.Create("missing"));
-  Save();
-  check(Reject(),"Portable rejects unknown dependency");
-  // Independent synthetic UBL packages exercise exact process matching without upstream downloads.
-  const string cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
-  const string spec="urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0";
-  const string process="urn:fdc:peppol.eu:2017:poacc:billing:01:1.0";
-  int ublChecks=0;
-  foreach(var (syntax,element) in new[]{("UblInvoice","Invoice"),("UblCreditNote","CreditNote")})
-  {
-   var ublNs="urn:oasis:names:specification:ubl:schema:xsd:"+element+"-2";
-   File.WriteAllText(xsd,$"""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="{ublNs}" elementFormDefault="qualified"><xs:element name="{element}"><xs:complexType><xs:sequence><xs:any namespace="{cbc}" processContents="skip" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element></xs:schema>""");
-   manifest["standard"]="peppol";
-   manifest["version"]="3.0.22";
-   manifest["artifacts"]!["schema"]=Asset(xsd);
-   profiles.Clear();
-   profiles["ubl"]=new JsonObject{["syntax"]=syntax,["documentIdentifiers"]=new JsonArray(JsonValue.Create(spec)),["processIdentifiers"]=new JsonArray(JsonValue.Create(process)),["steps"]=JsonNode.Parse("""[{"id":"schema","type":"xsd","artifact":"schema","resultFormat":"schema-diagnostics","onFailure":"stop"},{"id":"rules","type":"xslt","artifact":"rules","resultFormat":"svrl","onFailure":"continue"}]""")};
-   Save();
-   var ublRegistry=PortableRulePackage.Load(root);
-   byte[] Ubl(string? id)=>System.Text.Encoding.UTF8.GetBytes($"<{element} xmlns='{ublNs}' xmlns:cbc='{cbc}'><cbc:CustomizationID>{spec}</cbc:CustomizationID>"+(id is null?"":$"<cbc:ProfileID>{id}</cbc:ProfileID>")+$"</{element}>");
-   check(ublRegistry.Validate(Ubl(process),"3.0.22",validator).IsValid,"Portable "+syntax+" exact process");
-   check(!ublRegistry.Validate(Ubl("urn:wrong"),"3.0.22",validator).IsValid,"Portable "+syntax+" rejects wrong process");
-   check(!ublRegistry.Validate(Ubl(null),"3.0.22",validator).IsValid,"Portable "+syntax+" rejects missing process");
-   profiles["ubl"]!.AsObject().Remove("processIdentifiers");
-   Save();
-   check(Reject(),"Portable "+syntax+" rejects missing manifest process");
-   manifest["standard"]="xrechnung";
-   manifest["version"]="2026-08-31";
-   Save();
-   var xrRegistry=PortableRulePackage.Load(root);
-   check(xrRegistry.Validate(Ubl("urn:alternative:process"),"2026-08-31",validator).IsValid,"XRechnung "+syntax+" selection allows alternative process for rule evaluation");
-   check(xrRegistry.Validate(Ubl(null),"2026-08-31",validator).IsValid,"XRechnung "+syntax+" selection defers missing process to rules");
-   manifest["standard"]="en16931";
-   manifest["version"]="1.3.17";
-   Save();
-   var enRegistry=PortableRulePackage.Load(root);
-   check(enRegistry.Validate(Ubl("urn:alternative:process"),"1.3.17",validator).IsValid,"EN16931 "+syntax+" selection allows alternative process for rule evaluation");
-   ublChecks+=7;
-  }
-  return 11+ublChecks;
- }
- private sealed class SnapshotStub : ISnapshotSchematron
- {
-  public System.Xml.Linq.XDocument Evaluate(byte[] xml,string stylesheet) => throw new InvalidOperationException();
-  public System.Xml.Linq.XDocument EvaluateSnapshot(byte[] xml,string stylesheet,IReadOnlyDictionary<string,byte[]> assets)
-  {
-   if(assets[new Uri(Path.GetFullPath(stylesheet)).AbsoluteUri][0] != (byte)'<') throw new InvalidDataException("Snapshot was mutated");
-   assets.Values.First()[0]=0;
-   return System.Xml.Linq.XDocument.Parse("<svrl:schematron-output xmlns:svrl='http://purl.oclc.org/dsdl/svrl'/>");
-  }
- }
- private sealed class TemporaryPackage:IDisposable
- {
-  public string Root {get;}=Directory.CreateDirectory(Path.Combine("var","tests","portable-rules-"+Guid.NewGuid().ToString("N"))).FullName;
-  public void Dispose()=>Directory.Delete(Root,true);
- }
+    private sealed class SnapshotStub : ISnapshotSchematron
+    {
+        public System.Xml.Linq.XDocument Evaluate(byte[] xml, string stylesheet) => throw new InvalidOperationException();
+        public System.Xml.Linq.XDocument EvaluateSnapshot(byte[] xml, string stylesheet, IReadOnlyDictionary<string, byte[]> assets)
+        {
+            if (assets[new Uri(Path.GetFullPath(stylesheet)).AbsoluteUri][0] != (byte)'<')
+                throw new InvalidDataException("Snapshot was mutated");
+            assets.Values.First()[0] = 0;
+            return System.Xml.Linq.XDocument.Parse("<svrl:schematron-output xmlns:svrl='http://purl.oclc.org/dsdl/svrl'/>");
+        }
+    }
+    private sealed class TemporaryPackage : IDisposable
+    {
+        public string Root { get; } = Directory.CreateDirectory(Path.Combine("var", "tests", "portable-rules-" + Guid.NewGuid().ToString("N"))).FullName;
+        public void Dispose() => Directory.Delete(Root, true);
+    }
 }

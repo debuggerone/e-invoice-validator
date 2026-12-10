@@ -1,10 +1,15 @@
+// Defines transaction data and reports for Peppol statistics.
+
 using System.Globalization;
 using System.Text;
 using System.Xml.Linq;
 
 namespace Peppol.Client;
 
-public enum PeppolTransactionDirection { Incoming, Outgoing }
+public enum PeppolTransactionDirection
+{
+    Incoming, Outgoing
+}
 
 /// <summary>One deduplicated and positively acknowledged Peppol dataset.</summary>
 public sealed record AcknowledgedPeppolTransaction(string MessageId, DateOnly ReportingDate,
@@ -37,18 +42,25 @@ public static class TransactionStatisticsReport
         var seen = new HashSet<(PeppolTransactionDirection, string)>();
         foreach (var tx in acknowledgedTransactions)
         {
-            if (tx is null || !Enum.IsDefined(tx.Direction)) throw new ArgumentException("Invalid transaction record.");
+            if (tx is null || !Enum.IsDefined(tx.Direction))
+                throw new ArgumentException("Invalid transaction record.");
             Validate(tx.MessageId, "MessageId");
-            if (tx.ReportingDate < periodStart || tx.ReportingDate > periodEnd) continue;
-            if (!seen.Add((tx.Direction, tx.MessageId))) throw new ArgumentException("Duplicate transaction message ID and direction.");
-            Validate(tx.CounterpartyProviderId, "CounterpartyProviderId"); Validate(tx.TransportProfile, "TransportProfile");
+            if (tx.ReportingDate < periodStart || tx.ReportingDate > periodEnd)
+                continue;
+            if (!seen.Add((tx.Direction, tx.MessageId)))
+                throw new ArgumentException("Duplicate transaction message ID and direction.");
+            Validate(tx.CounterpartyProviderId, "CounterpartyProviderId");
+            Validate(tx.TransportProfile, "TransportProfile");
             if (!string.Equals(tx.TransportProfile, VerifiedSmpMetadata.As4Profile, StringComparison.Ordinal))
                 throw new ArgumentException("The reporting path supports only the configured AS4 v2 transport profile.");
-            Validate(tx.DocumentTypeScheme, "DocumentTypeScheme"); Validate(tx.DocumentType, "DocumentType");
-            Validate(tx.ProcessScheme, "ProcessScheme"); Validate(tx.Process, "Process");
+            Validate(tx.DocumentTypeScheme, "DocumentTypeScheme");
+            Validate(tx.DocumentType, "DocumentType");
+            Validate(tx.ProcessScheme, "ProcessScheme");
+            Validate(tx.Process, "Process");
             // Reports themselves must not be included in transaction statistics.
             if (tx.DocumentType.StartsWith("urn:fdc:peppol:transaction-statistics-report:", StringComparison.Ordinal) ||
-                tx.DocumentType.StartsWith("urn:fdc:peppol:end-user-statistics-report:", StringComparison.Ordinal)) continue;
+                tx.DocumentType.StartsWith("urn:fdc:peppol:end-user-statistics-report:", StringComparison.Ordinal))
+                continue;
             if (tx.Direction == PeppolTransactionDirection.Incoming && (!Country(tx.SenderCountry) || !Country(tx.ReceiverCountry)))
                 throw new ArgumentException("Incoming transactions require sender and receiver country codes.");
             entries.Add(tx);
@@ -85,6 +97,7 @@ public static class TransactionStatisticsReport
     private static bool Country(string? value) => PeppolReportingCountries.Transaction(value);
     private static void Validate(string value, string name)
     {
-        if (string.IsNullOrWhiteSpace(value) || value.Length > 4096 || value.Any(char.IsControl)) throw new ArgumentException("Invalid reporting value.", name);
+        if (string.IsNullOrWhiteSpace(value) || value.Length > 4096 || value.Any(char.IsControl))
+            throw new ArgumentException("Invalid reporting value.", name);
     }
 }

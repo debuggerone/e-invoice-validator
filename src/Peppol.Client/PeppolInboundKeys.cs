@@ -1,3 +1,5 @@
+// Uses inbound keys for message verification and receipt creation.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using Peppol.Core;
@@ -38,7 +40,8 @@ public sealed class PeppolInboundKeys : IInboundMessageVerifierWithDiagnostics, 
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            if (_keys.Count >= 16 || _keys.ContainsKey(id)) throw new InvalidOperationException("Duplicate key or AP retention limit reached.");
+            if (_keys.Count >= 16 || _keys.ContainsKey(id))
+                throw new InvalidOperationException("Duplicate key or AP retention limit reached.");
             var provider = new RotatingCertificateProvider(certificate, _trust.ValidateApEncryption);
             _keys.Add(id, new Key(provider, until));
         }
@@ -49,7 +52,8 @@ public sealed class PeppolInboundKeys : IInboundMessageVerifierWithDiagnostics, 
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            if (_keys.Remove(certificateSha256, out var removed)) removed.Provider.Dispose();
+            if (_keys.Remove(certificateSha256, out var removed))
+                removed.Provider.Dispose();
         }
     }
 
@@ -69,7 +73,11 @@ public sealed class PeppolInboundKeys : IInboundMessageVerifierWithDiagnostics, 
     internal RotatingCertificateProvider.Lease AcquireSigner(ReadOnlyMemory<byte> package, string contentType)
     {
         var key = Select(package, contentType);
-        try { _trust.ValidateApSigner(key.Certificate); return key; }
+        try
+        {
+            _trust.ValidateApSigner(key.Certificate);
+            return key;
+        }
         catch { key.Dispose(); throw; }
     }
 
@@ -97,7 +105,8 @@ public sealed class PeppolInboundKeys : IInboundMessageVerifierWithDiagnostics, 
         lock (_gate)
         {
             _disposed = true;
-            foreach (var key in _keys.Values) key.Provider.Dispose();
+            foreach (var key in _keys.Values)
+                key.Provider.Dispose();
             _keys.Clear();
         }
     }

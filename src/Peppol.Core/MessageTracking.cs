@@ -1,8 +1,16 @@
+// Defines message delivery states and tracking events.
+
 namespace Peppol.Core;
 
 /// <summary>Local delivery state. Transport delivery and a business response are distinct events.</summary>
-public enum DeliveryStatus { Queued, Sending, AwaitingReceipt, Delivered, Failed, Uncertain }
-public enum DeliveryEventKind { Queued, SendStarted, AwaitingReceipt, ReceiptAccepted, DeliveryFailed, DeliveryUncertain, ReconciledDelivered, ReconciledFailed }
+public enum DeliveryStatus
+{
+    Queued, Sending, AwaitingReceipt, Delivered, Failed, Uncertain
+}
+public enum DeliveryEventKind
+{
+    Queued, SendStarted, AwaitingReceipt, ReceiptAccepted, DeliveryFailed, DeliveryUncertain, ReconciledDelivered, ReconciledFailed
+}
 
 /// <summary>A trusted event supplied by the transport or an authorised reconciliation process.</summary>
 public sealed record DeliveryEvent(string MessageId, DeliveryEventKind Kind, DateTimeOffset OccurredAt, string? Evidence = null);

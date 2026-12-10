@@ -1,11 +1,19 @@
+// Persists append-only audit events to files.
+
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
 namespace EInvoice.SDK.Persistence;
 
-public enum AuditAction { Read, Store, Delete, Purge }
-public enum AuditOutcome { Succeeded, Denied, Failed }
+public enum AuditAction
+{
+    Read, Store, Delete, Purge
+}
+public enum AuditOutcome
+{
+    Succeeded, Denied, Failed
+}
 
 /// <summary>Append-only audit records for a single process. Callers must record access decisions.</summary>
 public sealed class FileAuditLog
@@ -23,8 +31,10 @@ public sealed class FileAuditLog
     public async Task AppendAsync(string tenantId, string actorId, AuditAction action, AuditOutcome outcome,
         CancellationToken cancellationToken = default)
     {
-        if (!Enum.IsDefined(action)) throw new ArgumentOutOfRangeException(nameof(action));
-        if (!Enum.IsDefined(outcome)) throw new ArgumentOutOfRangeException(nameof(outcome));
+        if (!Enum.IsDefined(action))
+            throw new ArgumentOutOfRangeException(nameof(action));
+        if (!Enum.IsDefined(outcome))
+            throw new ArgumentOutOfRangeException(nameof(outcome));
         var entry = new AuditEntry(1, Guid.NewGuid(), DateTimeOffset.UtcNow, Hash(tenantId), Hash(actorId), action.ToString(), outcome.ToString());
         var line = JsonSerializer.SerializeToUtf8Bytes(entry);
         await gate.WaitAsync(cancellationToken);

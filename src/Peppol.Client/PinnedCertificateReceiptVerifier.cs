@@ -1,3 +1,5 @@
+// Verifies receipt evidence against a pinned certificate.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Security.Cryptography.Xml;
@@ -39,7 +41,8 @@ public sealed class PinnedCertificateReceiptVerifier : IAs4ReceiptVerifier
     {
         cancellationToken.ThrowIfCancellationRequested();
         using var stream = new MemoryStream(receipt.ToArray(), writable: false);
-        var settings = new XmlReaderSettings {
+        var settings = new XmlReaderSettings
+        {
             DtdProcessing = DtdProcessing.Prohibit,
             XmlResolver = null,
             MaxCharactersInDocument = 10_000_000

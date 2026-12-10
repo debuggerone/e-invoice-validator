@@ -1,3 +1,5 @@
+// Defines country codes used by Peppol reporting rules.
+
 using System.Globalization;
 
 namespace Peppol.Client;
@@ -16,8 +18,10 @@ internal static class PeppolReportingCountries
     {
         // EUSR 1.1.4 and TSR 1.0.4 explicitly permit these additions;
         // ZZ is restricted to transaction reporting.
-        if (code is "1A" or "EL" or "XI" or "XK") return true;
-        if (code is null || code.Length != 2 || code.Any(c => c is < 'A' or > 'Z') || code == "ZZ") return false;
+        if (code is "1A" or "EL" or "XI" or "XK")
+            return true;
+        if (code is null || code.Length != 2 || code.Any(c => c is < 'A' or > 'Z') || code == "ZZ")
+            return false;
         try
         {
             var region = new RegionInfo(code);

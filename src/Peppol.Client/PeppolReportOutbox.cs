@@ -1,3 +1,5 @@
+// Queues Peppol reporting documents for delivery.
+
 using Peppol.Core;
 
 namespace Peppol.Client;
@@ -23,7 +25,8 @@ public sealed class PeppolReportOutbox
         _journal = journal ?? throw new ArgumentNullException(nameof(journal));
         _outbox = outbox ?? throw new ArgumentNullException(nameof(outbox));
         _rules = rules;
-        if (reportingAuthority is not null) _ = PeppolIdentifiers.ParticipantId(reportingAuthority);
+        if (reportingAuthority is not null)
+            _ = PeppolIdentifiers.ParticipantId(reportingAuthority);
         _authority = reportingAuthority;
     }
 
@@ -66,10 +69,12 @@ public sealed class PeppolReportOutbox
         if (month == default || month.Day != 1 || month.AddMonths(1) > DateOnly.FromDateTime(DateTime.UtcNow))
             throw new ArgumentException("The reporting month must be complete before submission.", nameof(month));
         var reports = _journal.CreateMonthlyReports(reporterId, month);
-        if (_rules is null) throw new InvalidOperationException("Pinned reporting rules are required before queuing a report.");
+        if (_rules is null)
+            throw new InvalidOperationException("Pinned reporting rules are required before queuing a report.");
         var payload = transaction ? reports.TransactionReport : reports.EndUserReport;
         var validation = transaction ? _rules.ValidateTransaction(payload) : _rules.ValidateEndUser(payload);
-        if (!validation.IsValid) throw new InvalidDataException("Report failed the configured reporting rules.");
+        if (!validation.IsValid)
+            throw new InvalidDataException("Report failed the configured reporting rules.");
         return new Message(messageId, sender, recipient, new Capability(transaction ? Tsr : Eusr, Process), payload);
     }
 }

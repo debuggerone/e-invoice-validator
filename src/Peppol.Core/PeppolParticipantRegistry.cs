@@ -1,3 +1,5 @@
+// Loads and checks Peppol participant identifier schemes.
+
 using System.Text;
 
 namespace Peppol.Core;
@@ -18,10 +20,12 @@ public sealed class PeppolParticipantRegistry
         _allowedSchemes = new HashSet<string>(StringComparer.Ordinal);
         foreach (var scheme in registerableSchemes)
         {
-            if (!ValidScheme(scheme)) throw new ArgumentException("Each participant scheme must contain four ASCII digits.", nameof(registerableSchemes));
+            if (!ValidScheme(scheme))
+                throw new ArgumentException("Each participant scheme must contain four ASCII digits.", nameof(registerableSchemes));
             _allowedSchemes.Add(scheme);
         }
-        if (_allowedSchemes.Count == 0) throw new ArgumentException("At least one registerable scheme is required.", nameof(registerableSchemes));
+        if (_allowedSchemes.Count == 0)
+            throw new ArgumentException("At least one registerable scheme is required.", nameof(registerableSchemes));
         _validatePublishedFormats = validatePublishedFormats;
     }
 
@@ -37,7 +41,8 @@ public sealed class PeppolParticipantRegistry
         var value = participant.Value[(separator + 1)..];
         if (string.IsNullOrWhiteSpace(value) || value.EnumerateRunes().Count() > 130 || value.Any(char.IsControl))
             throw new ArgumentException("Invalid participant identifier value.", nameof(participant));
-        if (_validatePublishedFormats) PeppolSchemeFormats.Validate(participant.Value[..separator], value);
+        if (_validatePublishedFormats)
+            PeppolSchemeFormats.Validate(participant.Value[..separator], value);
     }
 
     private static bool ValidScheme(string? value) => value is { Length: 4 } && value.All(char.IsAsciiDigit);

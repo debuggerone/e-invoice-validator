@@ -1,3 +1,5 @@
+// Schedules bounded batch validation and collects results.
+
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Threading.Channels;
@@ -6,7 +8,10 @@ using EInvoice.Validation;
 namespace EInvoice.SDK.Batch;
 
 public sealed record BatchValidationDocument(string CorrelationId, string TenantId, byte[] Xml, string RuleVersion);
-public enum BatchDocumentStatus { Completed, Rejected, Failed, TimedOut }
+public enum BatchDocumentStatus
+{
+    Completed, Rejected, Failed, TimedOut
+}
 public sealed record BatchValidationResult(long Index, string? CorrelationId, string? TenantId,
     BatchDocumentStatus Status, Result? Validation, string? Error);
 
@@ -25,7 +30,10 @@ public sealed record BatchValidationOptions
     public int MaximumWorkersPerTenant { get; init; } = 2;
     public int MaximumTenants { get; init; } = 64;
     public int MaximumDocumentBytes { get; init; } = 40_000_000;
-    public TimeSpan? DocumentTimeout { get; init; }
+    public TimeSpan? DocumentTimeout
+    {
+        get; init;
+    }
 }
 
 /// <summary>Optional bounded streaming orchestration for the existing synchronous validation API.</summary>
@@ -55,27 +63,37 @@ public sealed class InvoiceBatchValidator
             throw new ArgumentOutOfRangeException(nameof(options), "Invalid batch limits.");
         var memoryWorkers = (int)Math.Min(int.MaxValue, o.WorkerMemoryBudgetBytes / o.EstimatedBytesPerWorker);
         workerLimit = Math.Min(o.MaximumWorkers, Math.Min(o.MaximumCpuWorkers, memoryWorkers));
-        if (o.MinimumWorkers > workerLimit) throw new ArgumentException("Minimum workers exceeds CPU or memory worker budget.", nameof(options));
+        if (o.MinimumWorkers > workerLimit)
+            throw new ArgumentException("Minimum workers exceeds CPU or memory worker budget.", nameof(options));
     }
 
     public async IAsyncEnumerable<BatchValidationResult> ValidateAsync(IAsyncEnumerable<BatchValidationDocument> documents,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(documents);
-        if (!enumerationGate.Wait(0)) throw new InvalidOperationException("This batch validator already has an active enumeration.");
+        if (!enumerationGate.Wait(0))
+            throw new InvalidOperationException("This batch validator already has an active enumeration.");
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         var output = Channel.CreateBounded<BatchValidationResult>(new BoundedChannelOptions(options.ResultCapacity)
-        { SingleReader = true, SingleWriter = true, FullMode = BoundedChannelFullMode.Wait });
+        {
+            SingleReader = true,
+            SingleWriter = true,
+            FullMode = BoundedChannelFullMode.Wait
+        });
         var pump = PumpAsync(documents, output.Writer, stop.Token);
         try
         {
-            await foreach (var result in output.Reader.ReadAllAsync(cancellationToken).ConfigureAwait(false)) yield return result;
+            await foreach (var result in output.Reader.ReadAllAsync(cancellationToken).ConfigureAwait(false))
+                yield return result;
             await pump.ConfigureAwait(false);
         }
         finally
         {
             stop.Cancel();
-            try { await pump.ConfigureAwait(false); }
+            try
+            {
+                await pump.ConfigureAwait(false);
+            }
             catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
             finally { enumerationGate.Release(); }
         }
@@ -87,7 +105,10 @@ public sealed class InvoiceBatchValidator
         var tenantOrder = new Queue<string>();
         var active = new List<(string Tenant, Task<BatchValidationResult> Task)>();
         var activePerTenant = new Dictionary<string, int>(StringComparer.Ordinal);
-        var queued = 0; long queuedBytes = 0; var workers = options.MinimumWorkers; long index = 0;
+        var queued = 0;
+        long queuedBytes = 0;
+        var workers = options.MinimumWorkers;
+        long index = 0;
         Task<bool>? read = null;
         IAsyncEnumerator<BatchValidationDocument>? iterator = null;
         var ended = false;
@@ -97,19 +118,31 @@ public sealed class InvoiceBatchValidator
             while (!ended || queued > 0 || active.Count > 0 || read is not null)
             {
                 token.ThrowIfCancellationRequested();
-                BatchTelemetry.RecordDepth(queued,active.Count);
+                BatchTelemetry.RecordDepth(queued, active.Count);
                 // One pending MoveNext is included in the documented queue bound.
-                if (!ended && read is null && queued < options.QueueCapacity) read = iterator.MoveNextAsync().AsTask();
-                if (queued > workers && workers < workerLimit) workers++;
-                else if (queued == 0 && active.Count < workers && workers > options.MinimumWorkers) workers--;
+                if (!ended && read is null && queued < options.QueueCapacity)
+                    read = iterator.MoveNextAsync().AsTask();
+                if (queued > workers && workers < workerLimit)
+                    workers++;
+                else if (queued == 0 && active.Count < workers && workers > options.MinimumWorkers)
+                    workers--;
                 var attempts = tenantOrder.Count;
                 while (active.Count < workers && attempts-- > 0 && tenantOrder.Count > 0)
                 {
-                    var tenant = tenantOrder.Dequeue(); var queue = queues[tenant];
+                    var tenant = tenantOrder.Dequeue();
+                    var queue = queues[tenant];
                     if (activePerTenant.GetValueOrDefault(tenant) >= options.MaximumWorkersPerTenant)
-                    { tenantOrder.Enqueue(tenant); continue; }
-                    var item = queue.Dequeue(); queued--; queuedBytes -= item.Document.Xml.Length;
-                    if (queue.Count > 0) tenantOrder.Enqueue(tenant); else queues.Remove(tenant);
+                    {
+                        tenantOrder.Enqueue(tenant);
+                        continue;
+                    }
+                    var item = queue.Dequeue();
+                    queued--;
+                    queuedBytes -= item.Document.Xml.Length;
+                    if (queue.Count > 0)
+                        tenantOrder.Enqueue(tenant);
+                    else
+                        queues.Remove(tenant);
                     activePerTenant[tenant] = activePerTenant.GetValueOrDefault(tenant) + 1;
                     active.Add((tenant, Task.Run(() => Execute(item))));
                     attempts = tenantOrder.Count;
@@ -117,15 +150,24 @@ public sealed class InvoiceBatchValidator
                 var ready = active.FindIndex(x => x.Task.IsCompleted);
                 if (ready >= 0)
                 {
-                    var item = active[ready]; active.RemoveAt(ready);
-                    if (--activePerTenant[item.Tenant] == 0) activePerTenant.Remove(item.Tenant);
+                    var item = active[ready];
+                    active.RemoveAt(ready);
+                    if (--activePerTenant[item.Tenant] == 0)
+                        activePerTenant.Remove(item.Tenant);
                     await output.WriteAsync(await item.Task.ConfigureAwait(false), token).ConfigureAwait(false);
                     continue;
                 }
                 if (read is { IsCompleted: true })
                 {
-                    if (!await read.ConfigureAwait(false)) { ended = true; read = null; continue; }
-                    var document = iterator.Current; read = null; var current = index++;
+                    if (!await read.ConfigureAwait(false))
+                    {
+                        ended = true;
+                        read = null;
+                        continue;
+                    }
+                    var document = iterator.Current;
+                    read = null;
+                    var current = index++;
                     var xml = document?.Xml;
                     string? error = document is null ? "Document is null." :
                         string.IsNullOrWhiteSpace(document.CorrelationId) || document.CorrelationId.Length > 256 ? "Invalid correlation identifier." :
@@ -147,14 +189,25 @@ public sealed class InvoiceBatchValidator
                         continue;
                     }
                     if (!queues.TryGetValue(document.TenantId, out var target))
-                    { target = new Queue<Pending>(); queues.Add(document.TenantId, target); tenantOrder.Enqueue(document.TenantId); }
+                    {
+                        target = new Queue<Pending>();
+                        queues.Add(document.TenantId, target);
+                        tenantOrder.Enqueue(document.TenantId);
+                    }
                     // Snapshot only after all count and size admission checks.
-                    target.Enqueue(new Pending(current, document with { Xml = (byte[])xml.Clone() })); queued++; queuedBytes += xml.Length;
+                    target.Enqueue(new Pending(current, document with
+                    {
+                        Xml = (byte[])xml.Clone()
+                    }));
+                    queued++;
+                    queuedBytes += xml.Length;
                     continue;
                 }
                 var waits = active.Select(x => (Task)x.Task).ToList();
-                if (read is not null) waits.Add(read);
-                if (waits.Count == 0) break;
+                if (read is not null)
+                    waits.Add(read);
+                if (waits.Count == 0)
+                    break;
                 await Task.WhenAny(waits).WaitAsync(token).ConfigureAwait(false);
             }
             output.TryComplete();
@@ -164,9 +217,27 @@ public sealed class InvoiceBatchValidator
         {
             // Validator.Validate is synchronous and cannot be interrupted. Never abandon
             // or reuse a slot while it is still running, even if the caller cancels.
-            if (read is not null) { try { await read.ConfigureAwait(false); } catch { } }
-            try { await Task.WhenAll(active.Select(x => x.Task)).ConfigureAwait(false); } catch { }
-            if (iterator is not null) { try { await iterator.DisposeAsync().ConfigureAwait(false); } catch { } }
+            if (read is not null)
+            {
+                try
+                {
+                    await read.ConfigureAwait(false);
+                }
+                catch { }
+            }
+            try
+            {
+                await Task.WhenAll(active.Select(x => x.Task)).ConfigureAwait(false);
+            }
+            catch { }
+            if (iterator is not null)
+            {
+                try
+                {
+                    await iterator.DisposeAsync().ConfigureAwait(false);
+                }
+                catch { }
+            }
         }
     }
 
@@ -176,7 +247,8 @@ public sealed class InvoiceBatchValidator
         try
         {
             var result = validate(pending.Document);
-            if (result is null) return new(pending.Index, pending.Document.CorrelationId, pending.Document.TenantId, BatchDocumentStatus.Failed, null, "Validator returned no result.");
+            if (result is null)
+                return new(pending.Index, pending.Document.CorrelationId, pending.Document.TenantId, BatchDocumentStatus.Failed, null, "Validator returned no result.");
             if (options.DocumentTimeout is { } timeout && watch.Elapsed > timeout)
                 return new(pending.Index, pending.Document.CorrelationId, pending.Document.TenantId, BatchDocumentStatus.TimedOut, null, "Validation exceeded the configured execution time.");
             return new(pending.Index, pending.Document.CorrelationId, pending.Document.TenantId, BatchDocumentStatus.Completed, result, null);

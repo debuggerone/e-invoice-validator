@@ -1,3 +1,5 @@
+// Checks arithmetic relationships in invoice data.
+
 using EInvoice.Validation;
 
 namespace EInvoice.SDK.Invoices;
@@ -8,7 +10,8 @@ public static class InvoiceArithmetic
     public static IReadOnlyList<Issue> Check(InvoiceDocument invoice, int currencyScale = 2)
     {
         ArgumentNullException.ThrowIfNull(invoice);
-        if (currencyScale is < 0 or > 6) throw new ArgumentOutOfRangeException(nameof(currencyScale));
+        if (currencyScale is < 0 or > 6)
+            throw new ArgumentOutOfRangeException(nameof(currencyScale));
         var issues = new List<Issue>();
 
         void Compare(string rule, string message, decimal actual, Func<decimal> calculate)
@@ -39,7 +42,8 @@ public static class InvoiceArithmetic
             var adjustments = line.Adjustments ?? Array.Empty<InvoiceAdjustment>();
             if (line.Quantity is null || line.UnitPrice is null || line.NetAmount is null ||
                 (line.PriceBaseUnitCode is not null && line.PriceBaseUnitCode != line.UnitCode) ||
-                adjustments.Any(item => item.IsCharge is null || item.Amount is null)) continue;
+                adjustments.Any(item => item.IsCharge is null || item.Amount is null))
+                continue;
 
             Compare("INV-ARITH-009", "Line net amount does not account for price base, quantity and adjustments.",
                 line.NetAmount.Value, () => line.Quantity.Value * line.UnitPrice.Value / (line.PriceBaseQuantity ?? 1m)
@@ -54,7 +58,8 @@ public static class InvoiceArithmetic
         }
 
         var totals = invoice.Totals;
-        if (totals is null) return issues;
+        if (totals is null)
+            return issues;
         if (totals.LineExtensionAmount is not null && invoice.Lines.Count > 0 && invoice.Lines.All(line => line.NetAmount is not null))
             Compare("INV-ARITH-001", "Line extension total does not equal the sum of line amounts.",
                 totals.LineExtensionAmount.Value, () => invoice.Lines.Sum(line => line.NetAmount!.Value));

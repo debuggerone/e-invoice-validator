@@ -1,3 +1,5 @@
+// Builds Peppol-specific AS4 message envelopes.
+
 using System.Xml.Linq;
 using Peppol.Core;
 
@@ -23,7 +25,8 @@ public static class PeppolAs4Envelope
         Required(senderAccessPointId, nameof(senderAccessPointId));
         Required(receiverAccessPointId, nameof(receiverAccessPointId));
         Required(conversationId, nameof(conversationId));
-        if (timestamp == default) throw new ArgumentOutOfRangeException(nameof(timestamp));
+        if (timestamp == default)
+            throw new ArgumentOutOfRangeException(nameof(timestamp));
         var payloadId = As4ContentId.Normalize(payloadContentId);
         _ = PeppolIdentifiers.ParticipantId(message.Sender);
         _ = PeppolIdentifiers.ParticipantId(message.Receiver);

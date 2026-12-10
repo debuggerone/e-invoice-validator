@@ -1,3 +1,5 @@
+// Parses AS4 SOAP responses and faults.
+
 using System;
 using System.IO;
 using System.Text;
@@ -40,7 +42,8 @@ public static class As4SoapResponseParser
         var headerCount = document.SelectNodes("/s:Envelope/s:Header", ns)?.Count ?? 0;
         if (headerCount == 0 && document.SelectNodes("/s:Envelope/*", ns)?.Count == 1 &&
             document.GetElementsByTagName("Body", Soap).Count == 1 && document.GetElementsByTagName("Header", Soap).Count == 0 &&
-            FaultCode(document) is not null) return document;
+            FaultCode(document) is not null)
+            return document;
         if (headerCount != 1 ||
             document.SelectNodes("/s:Envelope/s:Body", ns)?.Count != 1 ||
             document.GetElementsByTagName("Header", Soap).Count != 1 ||
@@ -49,7 +52,8 @@ public static class As4SoapResponseParser
         var children = document.DocumentElement.ChildNodes;
         var elements = new System.Collections.Generic.List<XmlElement>();
         foreach (XmlNode child in children)
-            if (child is XmlElement element) elements.Add(element);
+            if (child is XmlElement element)
+                elements.Add(element);
         if (elements.Count != 2 || elements[0].LocalName != "Header" ||
             elements[0].NamespaceURI != Soap || elements[1].LocalName != "Body" ||
             elements[1].NamespaceURI != Soap)
@@ -58,9 +62,11 @@ public static class As4SoapResponseParser
     }
     internal static string? FaultCode(XmlDocument document)
     {
-        var ns = new XmlNamespaceManager(document.NameTable); ns.AddNamespace("s", Soap);
+        var ns = new XmlNamespaceManager(document.NameTable);
+        ns.AddNamespace("s", Soap);
         var fault = document.SelectSingleNode("/s:Envelope/s:Body/s:Fault", ns);
-        if (fault is null) return null;
+        if (fault is null)
+            return null;
         var code = fault.SelectSingleNode("s:Code/s:Value", ns)?.InnerText;
         if (document.SelectNodes("/s:Envelope/s:Body/*", ns)?.Count != 1 || string.IsNullOrWhiteSpace(code) ||
             code.Length > 128 || code.Any(char.IsControl))

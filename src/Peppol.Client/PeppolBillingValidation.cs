@@ -1,3 +1,5 @@
+// Validates Peppol billing documents using configured validation rules.
+
 using EInvoice.Validation;
 using Peppol.Core;
 

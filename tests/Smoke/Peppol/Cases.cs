@@ -1,3 +1,5 @@
+// Checks Peppol identifiers, discovery paths and related client behavior.
+
 using Peppol.Core;
 using Peppol.Discovery;
 
@@ -21,7 +23,10 @@ internal static class Cases
             "SMP service metadata path encoding");
         check(SmpPath.BuildServiceGroup(participant).Contains("%3A%3A", StringComparison.Ordinal), "SMP service group path encoding");
         var rejected = false;
-        try { _ = SmpPath.BuildSmlDnsName(new Participant("bad/scheme", "123"), SmpPath.TestSmlDomain); }
+        try
+        {
+            _ = SmpPath.BuildSmlDnsName(new Participant("bad/scheme", "123"), SmpPath.TestSmlDomain);
+        }
         catch (ArgumentException) { rejected = true; }
         check(rejected, "SML DNS name rejects invalid scheme labels");
         return 8;

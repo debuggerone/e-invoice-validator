@@ -1,3 +1,5 @@
+// Wraps and unwraps AS4 content keys for recipient certificates.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 

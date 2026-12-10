@@ -1,3 +1,5 @@
+// Persists identifiers used to detect duplicate AS4 messages.
+
 using System;
 using System.IO;
 using System.Security.Cryptography;

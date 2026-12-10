@@ -1,3 +1,5 @@
+// Parses AS4 MIME packages into SOAP and attachment parts.
+
 using System.Net.Http.Headers;
 using System.Text;
 
@@ -41,7 +43,8 @@ public static class As4MimeReader
         string? Parameter(string name)
         {
             var fields = type.Parameters.Where(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase)).ToArray();
-            if (fields.Length > 1) throw new InvalidDataException("Ambiguous MIME parameter: " + name);
+            if (fields.Length > 1)
+                throw new InvalidDataException("Ambiguous MIME parameter: " + name);
             return fields.SingleOrDefault()?.Value?.Trim('"');
         }
         var boundary = Parameter("boundary") ?? throw new InvalidDataException("Missing MIME boundary.");
@@ -54,29 +57,36 @@ public static class As4MimeReader
         var marker = Encoding.ASCII.GetBytes("--" + boundary);
         var bytes = package.Span;
         var opening = NextBoundary(bytes, marker, 0, out var position, out var closed);
-        if (opening < 0 || closed) throw new InvalidDataException("Missing opening MIME boundary.");
+        if (opening < 0 || closed)
+            throw new InvalidDataException("Missing opening MIME boundary.");
         var count = requireAttachment ? 2 : 1;
         var parts = new List<Part>(count);
         while (!closed)
         {
-            if (parts.Count == count) throw new InvalidDataException("Unexpected additional MIME part.");
+            if (parts.Count == count)
+                throw new InvalidDataException("Unexpected additional MIME part.");
             var headerEnd = bytes[position..].IndexOf("\r\n\r\n"u8);
-            if (headerEnd < 0 || headerEnd > 16384) throw new InvalidDataException("Invalid MIME part headers.");
+            if (headerEnd < 0 || headerEnd > 16384)
+                throw new InvalidDataException("Invalid MIME part headers.");
             var headers = Headers(bytes.Slice(position, headerEnd));
             var bodyStart = position + headerEnd + 4;
             var next = NextBoundary(bytes, marker, bodyStart, out position, out closed);
-            if (next < bodyStart + 2) throw new InvalidDataException("Missing closing MIME boundary.");
+            if (next < bodyStart + 2)
+                throw new InvalidDataException("Missing closing MIME boundary.");
             var body = bytes.Slice(bodyStart, next - bodyStart - 2);
-            if (body.IsEmpty) throw new InvalidDataException("Empty AS4 MIME part.");
+            if (body.IsEmpty)
+                throw new InvalidDataException("Empty AS4 MIME part.");
             parts.Add(new Part(headers, Decode(headers, body)));
         }
-        if (parts.Count != count) throw new InvalidDataException("Unexpected MIME part count.");
+        if (parts.Count != count)
+            throw new InvalidDataException("Unexpected MIME part count.");
         var roots = startId is null ? new[] { parts[0] } : parts.Where(p => p.Id == startId).ToArray();
         if (roots.Length != 1 || !roots[0].HasType("application/soap+xml"))
             throw new InvalidDataException("Missing or ambiguous SOAP root part.");
         if (peppol)
         {
-            if (!ReferenceEquals(roots[0], parts[0])) throw new InvalidDataException("The Peppol SBDH attachment must follow the SOAP header part.");
+            if (!ReferenceEquals(roots[0], parts[0]))
+                throw new InvalidDataException("The Peppol SBDH attachment must follow the SOAP header part.");
             if (parts[1].Headers.TryGetValue("Content-Disposition", out var value))
             {
                 if (!ContentDispositionHeaderValue.TryParse(value, out var disposition) ||
@@ -94,17 +104,24 @@ public static class As4MimeReader
         while (from < bytes.Length)
         {
             var offset = bytes[from..].IndexOf(marker);
-            if (offset < 0) break;
+            if (offset < 0)
+                break;
             var index = from + offset;
             from = index + marker.Length;
-            if (index != 0 && (index < 2 || !bytes.Slice(index - 2, 2).SequenceEqual("\r\n"u8))) continue;
+            if (index != 0 && (index < 2 || !bytes.Slice(index - 2, 2).SequenceEqual("\r\n"u8)))
+                continue;
             var end = from;
             var final = bytes[end..].StartsWith("--"u8);
-            if (final) end += 2;
-            while (end < bytes.Length && bytes[end] is 32 or 9) end++;
-            if (bytes[end..].StartsWith("\r\n"u8)) after = end + 2;
-            else if (final && end == bytes.Length) after = end;
-            else continue;
+            if (final)
+                end += 2;
+            while (end < bytes.Length && bytes[end] is 32 or 9)
+                end++;
+            if (bytes[end..].StartsWith("\r\n"u8))
+                after = end + 2;
+            else if (final && end == bytes.Length)
+                after = end;
+            else
+                continue;
             closed = final;
             return index;
         }
@@ -113,21 +130,25 @@ public static class As4MimeReader
 
     private static Dictionary<string, string> Headers(ReadOnlySpan<byte> bytes)
     {
-        foreach (var b in bytes) if (b > 126 || b < 32 && b is not (9 or 10 or 13))
-            throw new InvalidDataException("Invalid MIME header encoding.");
+        foreach (var b in bytes)
+            if (b > 126 || b < 32 && b is not (9 or 10 or 13))
+                throw new InvalidDataException("Invalid MIME header encoding.");
         var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         string? previous = null;
         foreach (var line in Encoding.ASCII.GetString(bytes).Split("\r\n", StringSplitOptions.None))
         {
-            if (line.Length == 0 || line.Contains('\r') || line.Contains('\n')) throw new InvalidDataException("Invalid MIME header line.");
+            if (line.Length == 0 || line.Contains('\r') || line.Contains('\n'))
+                throw new InvalidDataException("Invalid MIME header line.");
             if (line[0] is ' ' or '\t')
             {
-                if (previous is null) throw new InvalidDataException("Unexpected MIME header continuation.");
+                if (previous is null)
+                    throw new InvalidDataException("Unexpected MIME header continuation.");
                 result[previous] += " " + line.Trim();
                 continue;
             }
             var colon = line.IndexOf(':');
-            if (colon < 1) throw new InvalidDataException("Missing MIME header name.");
+            if (colon < 1)
+                throw new InvalidDataException("Missing MIME header name.");
             previous = line[..colon];
             if (previous.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '-') || !result.TryAdd(previous, line[(colon + 1)..].Trim()))
                 throw new InvalidDataException("Invalid or duplicate MIME header.");
@@ -137,18 +158,26 @@ public static class As4MimeReader
 
     private static byte[] Decode(Dictionary<string, string> headers, ReadOnlySpan<byte> body)
     {
-        if (!headers.TryGetValue("Content-Transfer-Encoding", out var encoding)) return body.ToArray();
+        if (!headers.TryGetValue("Content-Transfer-Encoding", out var encoding))
+            return body.ToArray();
         switch (encoding.ToLowerInvariant())
         {
             case "base64":
-                try { return Convert.FromBase64String(Encoding.ASCII.GetString(body)); }
+                try
+                {
+                    return Convert.FromBase64String(Encoding.ASCII.GetString(body));
+                }
                 catch (FormatException e) { throw new InvalidDataException("Invalid base64 MIME content.", e); }
             case "7bit":
-                foreach (var b in body) if (b > 127) throw new InvalidDataException("Non-ASCII 7bit MIME content.");
+                foreach (var b in body)
+                    if (b > 127)
+                        throw new InvalidDataException("Non-ASCII 7bit MIME content.");
                 return body.ToArray();
             case "8bit":
-            case "binary": return body.ToArray();
-            default: throw new InvalidDataException("Unsupported MIME transfer encoding.");
+            case "binary":
+                return body.ToArray();
+            default:
+                throw new InvalidDataException("Unsupported MIME transfer encoding.");
         }
     }
 }

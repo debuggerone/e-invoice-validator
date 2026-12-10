@@ -1,3 +1,5 @@
+// Generates PDF/A-3 templates for hybrid invoices.
+
 using System.Security.Cryptography;
 using System.Text;
 
@@ -32,16 +34,19 @@ public static class PdfA3TemplateGenerator
     internal static byte[] CreateWithPages(byte[] rgbIccProfile, string invoiceProfile, IReadOnlyList<byte[]> pages, EmbeddedTrueTypeFont? font = null)
     {
         ArgumentNullException.ThrowIfNull(rgbIccProfile);
-        if (HybridProfiles.Guideline(invoiceProfile) is null) throw new ArgumentException("Unsupported Factur-X profile.", nameof(invoiceProfile));
+        if (HybridProfiles.Guideline(invoiceProfile) is null)
+            throw new ArgumentException("Unsupported Factur-X profile.", nameof(invoiceProfile));
         if (rgbIccProfile.Length is < 128 or > MaxIccBytes ||
             !rgbIccProfile.AsSpan(36, 4).SequenceEqual("acsp"u8) ||
             !rgbIccProfile.AsSpan(16, 4).SequenceEqual("RGB "u8))
             throw new ArgumentException("A bounded RGB ICC profile is required.", nameof(rgbIccProfile));
         var declaredLength = System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(rgbIccProfile.AsSpan(0, 4));
-        if (declaredLength != rgbIccProfile.Length) throw new ArgumentException("ICC profile length is inconsistent.", nameof(rgbIccProfile));
+        if (declaredLength != rgbIccProfile.Length)
+            throw new ArgumentException("ICC profile length is inconsistent.", nameof(rgbIccProfile));
         var metadata = Encoding.UTF8.GetBytes(BuildXmp(invoiceProfile));
         using var pdf = new MemoryStream();
-        if (pages.Count is < 1 or > 100) throw new ArgumentException("Between one and 100 pages are supported.", nameof(pages));
+        if (pages.Count is < 1 or > 100)
+            throw new ArgumentException("Between one and 100 pages are supported.", nameof(pages));
         var fontObject = 6 + 2 * pages.Count;
         var offsets = new long[fontObject + (font is null ? 0 : 6)];
         WriteAscii(pdf, "%PDF-1.7\n%");
@@ -74,8 +79,10 @@ public static class PdfA3TemplateGenerator
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         hash.AppendData(rgbIccProfile);
         hash.AppendData(metadata);
-        foreach (var page in pages) hash.AppendData(page);
-        if (font is not null) hash.AppendData(font.Bytes);
+        foreach (var page in pages)
+            hash.AppendData(page);
+        if (font is not null)
+            hash.AppendData(font.Bytes);
         var id = Convert.ToHexString(hash.GetHashAndReset().AsSpan(0, 16));
         WriteAscii(pdf, $"trailer\n<< /Size {offsets.Length} /Root 1 0 R /ID [<{id}><{id}>] >>\nstartxref\n{xref.ToString(System.Globalization.CultureInfo.InvariantCulture)}\n%%EOF\n");
         return pdf.ToArray();

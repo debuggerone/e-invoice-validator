@@ -1,3 +1,5 @@
+// Applies authorization policies to document storage operations.
+
 namespace EInvoice.SDK.Persistence;
 
 /// <summary>Provides an application-specific authorization decision for a trusted caller identity.</summary>
@@ -36,7 +38,10 @@ public sealed class AuthorizedDocumentStore(FileDocumentStore store, FileAuditLo
         ArgumentException.ThrowIfNullOrWhiteSpace(actorId);
         ArgumentException.ThrowIfNullOrWhiteSpace(tenantId);
         bool allowed;
-        try { allowed = await policy.IsAllowedAsync(actorId, tenantId, action, cancellationToken); }
+        try
+        {
+            allowed = await policy.IsAllowedAsync(actorId, tenantId, action, cancellationToken);
+        }
         catch
         {
             await audit.AppendAsync(tenantId, actorId, action, AuditOutcome.Failed, CancellationToken.None);
@@ -48,7 +53,10 @@ public sealed class AuthorizedDocumentStore(FileDocumentStore store, FileAuditLo
             throw new UnauthorizedAccessException("Document access denied.");
         }
         T result;
-        try { result = await operation(); }
+        try
+        {
+            result = await operation();
+        }
         catch
         {
             await audit.AppendAsync(tenantId, actorId, action, AuditOutcome.Failed, CancellationToken.None);

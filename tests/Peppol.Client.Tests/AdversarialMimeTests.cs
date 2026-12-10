@@ -1,3 +1,5 @@
+// Checks deterministic MIME mutations and rejection of oversized or ambiguous headers.
+
 using System;
 using System.IO;
 using System.Text;

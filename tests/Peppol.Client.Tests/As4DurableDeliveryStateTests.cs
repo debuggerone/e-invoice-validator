@@ -1,3 +1,5 @@
+// Checks durable delivery transitions, replay rejection and restart recovery.
+
 using System;
 using System.IO;
 using Peppol.Client;

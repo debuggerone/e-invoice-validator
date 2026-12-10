@@ -1,3 +1,5 @@
+// Builds end-user activity data for Peppol statistics reporting.
+
 using System.Globalization;
 using System.Text;
 using System.Xml.Linq;
@@ -23,19 +25,27 @@ public static class EndUserStatisticsReport
 
     public static byte[] Create(string reporterId, DateOnly start, DateOnly end, IEnumerable<PeppolEndUserActivity> activity)
     {
-        Validate(reporterId, nameof(reporterId)); ArgumentNullException.ThrowIfNull(activity);
+        Validate(reporterId, nameof(reporterId));
+        ArgumentNullException.ThrowIfNull(activity);
         if (start == default || start.Day != 1 || end != new DateOnly(start.Year, start.Month, DateTime.DaysInMonth(start.Year, start.Month)))
             throw new ArgumentException("Report period must be a complete calendar month.");
         var rows = new List<PeppolEndUserActivity>();
         foreach (var item in activity)
         {
-            if (item is null || !Enum.IsDefined(item.Direction)) throw new ArgumentException("Invalid end-user activity.");
-            if (item.ReportingDate < start || item.ReportingDate > end) continue;
-            Validate(item.EndUserKey, "EndUserKey"); Validate(item.DocumentScheme, "DocumentScheme"); Validate(item.DocumentType, "DocumentType");
-            Validate(item.ProcessScheme, "ProcessScheme"); Validate(item.Process, "Process");
-            if (!PeppolReportingCountries.EndUser(item.Country)) throw new ArgumentException("End-user country is not in the pinned EUSR code list.");
+            if (item is null || !Enum.IsDefined(item.Direction))
+                throw new ArgumentException("Invalid end-user activity.");
+            if (item.ReportingDate < start || item.ReportingDate > end)
+                continue;
+            Validate(item.EndUserKey, "EndUserKey");
+            Validate(item.DocumentScheme, "DocumentScheme");
+            Validate(item.DocumentType, "DocumentType");
+            Validate(item.ProcessScheme, "ProcessScheme");
+            Validate(item.Process, "Process");
+            if (!PeppolReportingCountries.EndUser(item.Country))
+                throw new ArgumentException("End-user country is not in the pinned EUSR code list.");
             if (item.DocumentType.StartsWith("urn:fdc:peppol:transaction-statistics-report:", StringComparison.Ordinal) ||
-                item.DocumentType.StartsWith("urn:fdc:peppol:end-user-statistics-report:", StringComparison.Ordinal)) continue;
+                item.DocumentType.StartsWith("urn:fdc:peppol:end-user-statistics-report:", StringComparison.Ordinal))
+                continue;
             rows.Add(item);
         }
         XElement Key(string meta, string scheme, string value) => new(Ns + "Key", new XAttribute("metaSchemeID", meta), new XAttribute("schemeID", scheme), value);
@@ -44,7 +54,8 @@ public static class EndUserStatisticsReport
             var items = values.ToArray();
             var sent = items.Where(x => x.Direction == PeppolTransactionDirection.Outgoing).Select(x => x.EndUserKey).ToHashSet(StringComparer.Ordinal);
             var received = items.Where(x => x.Direction == PeppolTransactionDirection.Incoming).Select(x => x.EndUserKey).ToHashSet(StringComparer.Ordinal);
-            var union = new HashSet<string>(sent, StringComparer.Ordinal); union.UnionWith(received);
+            var union = new HashSet<string>(sent, StringComparer.Ordinal);
+            union.UnionWith(received);
             return new XElement(Ns + element, prefix, new XElement(Ns + "SendingEndUsers", sent.Count),
                 new XElement(Ns + "ReceivingEndUsers", received.Count), new XElement(Ns + "SendingOrReceivingEndUsers", union.Count));
         }
@@ -73,6 +84,7 @@ public static class EndUserStatisticsReport
     private static string Date(DateOnly value) => value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     private static void Validate(string value, string name)
     {
-        if (string.IsNullOrWhiteSpace(value) || value.Length > 4096 || value.Any(char.IsControl)) throw new ArgumentException("Invalid reporting value.", name);
+        if (string.IsNullOrWhiteSpace(value) || value.Length > 4096 || value.Any(char.IsControl))
+            throw new ArgumentException("Invalid reporting value.", name);
     }
 }

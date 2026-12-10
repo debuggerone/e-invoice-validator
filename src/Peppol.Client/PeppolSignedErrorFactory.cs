@@ -1,3 +1,5 @@
+// Creates signed AS4 error signals for Peppol messages.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Security.Cryptography.Xml;
@@ -24,7 +26,8 @@ public sealed class PeppolSignedErrorFactory
 
     internal byte[] CreateForPackage(ReadOnlyMemory<byte> package, string contentType, string messageId, string code, string? detail = null)
     {
-        if (_addressedKeys is null) return CreateFailure(messageId, DateTimeOffset.UtcNow, code, detail);
+        if (_addressedKeys is null)
+            return CreateFailure(messageId, DateTimeOffset.UtcNow, code, detail);
         using var key = _addressedKeys.AcquireSigner(package, contentType);
         return new PeppolSignedErrorFactory(key.Certificate).CreateFailure(messageId, DateTimeOffset.UtcNow, code, detail);
     }
@@ -37,22 +40,35 @@ public sealed class PeppolSignedErrorFactory
         var certificate = lease?.Certificate ?? _certificate ?? throw new InvalidOperationException("The addressed message is required to select the signing key.");
         using var key = certificate.GetRSAPrivateKey() ?? throw new CryptographicException("RSA signing key required.");
         var doc = new XmlDocument { PreserveWhitespace = true, XmlResolver = null };
-        var envelope = doc.CreateElement("s", "Envelope", Soap); doc.AppendChild(envelope);
-        var header = doc.CreateElement("s", "Header", Soap); envelope.AppendChild(header);
-        var messaging = doc.CreateElement("eb", "Messaging", Eb); messaging.SetAttribute("Id", Wsu, "error-messaging");
-        messaging.SetAttribute("mustUnderstand", Soap, "true"); header.AppendChild(messaging);
-        var signal = doc.CreateElement("eb", "SignalMessage", Eb); messaging.AppendChild(signal);
-        var info = doc.CreateElement("eb", "MessageInfo", Eb); signal.AppendChild(info);
+        var envelope = doc.CreateElement("s", "Envelope", Soap);
+        doc.AppendChild(envelope);
+        var header = doc.CreateElement("s", "Header", Soap);
+        envelope.AppendChild(header);
+        var messaging = doc.CreateElement("eb", "Messaging", Eb);
+        messaging.SetAttribute("Id", Wsu, "error-messaging");
+        messaging.SetAttribute("mustUnderstand", Soap, "true");
+        header.AppendChild(messaging);
+        var signal = doc.CreateElement("eb", "SignalMessage", Eb);
+        messaging.AppendChild(signal);
+        var info = doc.CreateElement("eb", "MessageInfo", Eb);
+        signal.AppendChild(info);
         AddText(doc, info, "Timestamp", timestamp.ToUniversalTime().ToString("O"));
         AddText(doc, info, "MessageId", Guid.NewGuid().ToString("N") + "@peppol.local");
         AddText(doc, info, "RefToMessageId", authenticatedMessageId);
         var error = doc.CreateElement("eb", "Error", Eb);
-        error.SetAttribute("errorCode", code); error.SetAttribute("severity", "failure");
-        if (detail is not null) error.SetAttribute("errorDetail", detail);
-        error.SetAttribute("refToMessageInError", authenticatedMessageId); signal.AppendChild(error);
-        var security = doc.CreateElement("wsse", "Security", Wsse); security.SetAttribute("mustUnderstand", Soap, "true"); header.AppendChild(security);
+        error.SetAttribute("errorCode", code);
+        error.SetAttribute("severity", "failure");
+        if (detail is not null)
+            error.SetAttribute("errorDetail", detail);
+        error.SetAttribute("refToMessageInError", authenticatedMessageId);
+        signal.AppendChild(error);
+        var security = doc.CreateElement("wsse", "Security", Wsse);
+        security.SetAttribute("mustUnderstand", Soap, "true");
+        header.AppendChild(security);
         security.AppendChild(PeppolBinarySecurityToken.Create(doc, certificate, "error-signing-token"));
-        var body = doc.CreateElement("s", "Body", Soap); body.SetAttribute("Id", Wsu, "error-body"); envelope.AppendChild(body);
+        var body = doc.CreateElement("s", "Body", Soap);
+        body.SetAttribute("Id", Wsu, "error-body");
+        envelope.AppendChild(body);
         var signed = new ErrorSignedXml(doc, messaging, body) { SigningKey = key };
         var infoToSign = signed.SignedInfo ?? throw new CryptographicException("SignedInfo unavailable.");
         infoToSign.CanonicalizationMethod = SignedXml.XmlDsigExcC14NTransformUrl;
@@ -60,25 +76,38 @@ public sealed class PeppolSignedErrorFactory
         foreach (var id in new[] { "error-messaging", "error-body" })
         {
             var reference = new Reference("#" + id) { DigestMethod = SignedXml.XmlDsigSHA256Url };
-            reference.AddTransform(new XmlDsigExcC14NTransform()); signed.AddReference(reference);
+            reference.AddTransform(new XmlDsigExcC14NTransform());
+            signed.AddReference(reference);
         }
-        var keyInfo = new KeyInfo(); keyInfo.AddClause(PeppolBinarySecurityToken.CreateKeyInfoReference(doc, "error-signing-token")); signed.KeyInfo = keyInfo;
-        signed.ComputeSignature(); security.AppendChild(doc.ImportNode(signed.GetXml(), true));
+        var keyInfo = new KeyInfo();
+        keyInfo.AddClause(PeppolBinarySecurityToken.CreateKeyInfoReference(doc, "error-signing-token"));
+        signed.KeyInfo = keyInfo;
+        signed.ComputeSignature();
+        security.AppendChild(doc.ImportNode(signed.GetXml(), true));
         using var output = new MemoryStream();
-        using (var writer = XmlWriter.Create(output, new XmlWriterSettings { Encoding = new System.Text.UTF8Encoding(false),
-            OmitXmlDeclaration = false, CloseOutput = false })) doc.Save(writer);
+        using (var writer = XmlWriter.Create(output, new XmlWriterSettings
+        {
+            Encoding = new System.Text.UTF8Encoding(false),
+            OmitXmlDeclaration = false,
+            CloseOutput = false
+        }))
+            doc.Save(writer);
         return output.ToArray();
     }
 
     private static void AddText(XmlDocument document, XmlElement parent, string name, string text)
     {
-        var child = document.CreateElement("eb", name, Eb); child.InnerText = text; parent.AppendChild(child);
+        var child = document.CreateElement("eb", name, Eb);
+        child.InnerText = text;
+        parent.AppendChild(child);
     }
     private sealed class ErrorSignedXml(XmlDocument document, XmlElement messaging, XmlElement body) : SignedXml(document)
     {
         public override XmlElement? GetIdElement(XmlDocument? doc, string idValue) => idValue switch
         {
-            "error-messaging" => messaging, "error-body" => body, _ => null
+            "error-messaging" => messaging,
+            "error-body" => body,
+            _ => null
         };
     }
 }

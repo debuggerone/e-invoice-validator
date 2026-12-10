@@ -1,3 +1,5 @@
+// Applies Peppol AS4 signing and encryption to outgoing messages.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Security.Cryptography.Xml;
@@ -27,7 +29,8 @@ public sealed class PeppolAs4WireProtector : IPeppolAs4WireProtector
     {
         _signingCertificate = signingCertificate ?? throw new ArgumentNullException(nameof(signingCertificate));
         _receiptEvidence = receiptEvidence ?? throw new ArgumentNullException(nameof(receiptEvidence));
-        if (!signingCertificate.HasPrivateKey) throw new ArgumentException("Signing certificate needs a private key.", nameof(signingCertificate));
+        if (!signingCertificate.HasPrivateKey)
+            throw new ArgumentException("Signing certificate needs a private key.", nameof(signingCertificate));
     }
 
     public PeppolAs4WireProtector(RotatingCertificateProvider certificates, As4ReceiptEvidenceStore receiptEvidence)
@@ -51,9 +54,12 @@ public sealed class PeppolAs4WireProtector : IPeppolAs4WireProtector
             throw new ArgumentException("Invalid AS4 envelope or attachment.");
         var payloadId = As4ContentId.Normalize(payloadContentId);
         var doc = new XmlDocument { PreserveWhitespace = true, XmlResolver = null };
-        using (var reader = envelope.CreateReader()) doc.Load(reader);
+        using (var reader = envelope.CreateReader())
+            doc.Load(reader);
         var ns = new XmlNamespaceManager(doc.NameTable);
-        ns.AddNamespace("s", Soap); ns.AddNamespace("eb", Eb); ns.AddNamespace("wsse", Wsse);
+        ns.AddNamespace("s", Soap);
+        ns.AddNamespace("eb", Eb);
+        ns.AddNamespace("wsse", Wsse);
         var header = Single(doc, "/s:Envelope/s:Header", ns);
         var body = Single(doc, "/s:Envelope/s:Body", ns);
         var messaging = Single(doc, "/s:Envelope/s:Header/eb:Messaging", ns);
@@ -76,8 +82,10 @@ public sealed class PeppolAs4WireProtector : IPeppolAs4WireProtector
         var bodyId = "body-" + suffix;
         var messagingId = "messaging-" + suffix;
         var signingTokenId = "signer-" + suffix;
-        body.SetAttribute("Id", Wsu, bodyId); messaging.SetAttribute("Id", Wsu, messagingId);
-        var security = doc.CreateElement("wsse", "Security", Wsse); security.SetAttribute("mustUnderstand", Soap, "true");
+        body.SetAttribute("Id", Wsu, bodyId);
+        messaging.SetAttribute("Id", Wsu, messagingId);
+        var security = doc.CreateElement("wsse", "Security", Wsse);
+        security.SetAttribute("mustUnderstand", Soap, "true");
         header.AppendChild(security);
         security.AppendChild(PeppolBinarySecurityToken.Create(doc, signingCertificate, signingTokenId));
         using var key = signingCertificate.GetRSAPrivateKey() ?? throw new CryptographicException("RSA signing key required.");
@@ -88,13 +96,16 @@ public sealed class PeppolAs4WireProtector : IPeppolAs4WireProtector
         foreach (var id in new[] { bodyId, messagingId })
         {
             var reference = new Reference("#" + id) { DigestMethod = SignedXml.XmlDsigSHA256Url };
-            reference.AddTransform(new XmlDsigExcC14NTransform()); signed.AddReference(reference);
+            reference.AddTransform(new XmlDsigExcC14NTransform());
+            signed.AddReference(reference);
         }
         using var attachment = new MemoryStream(compressedSbdh.ToArray(), writable: false);
         var attachmentReference = new Reference(attachment) { Uri = "cid:" + payloadId, DigestMethod = SignedXml.XmlDsigSHA256Url };
         attachmentReference.AddTransform(new As4AttachmentContentSignatureTransform());
         signed.AddReference(attachmentReference);
-        var keyInfo = new KeyInfo(); keyInfo.AddClause(PeppolBinarySecurityToken.CreateKeyInfoReference(doc, signingTokenId)); signed.KeyInfo = keyInfo;
+        var keyInfo = new KeyInfo();
+        keyInfo.AddClause(PeppolBinarySecurityToken.CreateKeyInfoReference(doc, signingTokenId));
+        signed.KeyInfo = keyInfo;
         signed.ComputeSignature();
         var expected = new Dictionary<string, byte[]>(StringComparer.Ordinal);
         foreach (Reference reference in info.References)
@@ -109,7 +120,10 @@ public sealed class PeppolAs4WireProtector : IPeppolAs4WireProtector
         cancellationToken.ThrowIfCancellationRequested();
         var soap = XDocument.Parse(doc.OuterXml, LoadOptions.PreserveWhitespace);
         var mime = As4MimePackage.Create(soap, encrypted.Ciphertext, "rootpart@peppol", payloadId);
-        try { _receiptEvidence.Store(messageId, expected); }
+        try
+        {
+            _receiptEvidence.Store(messageId, expected);
+        }
         catch
         {
             mime.Dispose();
@@ -121,7 +135,8 @@ public sealed class PeppolAs4WireProtector : IPeppolAs4WireProtector
     private static XmlElement Single(XmlNode parent, string path, XmlNamespaceManager ns)
     {
         var nodes = parent.SelectNodes(path, ns);
-        if (nodes?.Count != 1 || nodes[0] is not XmlElement result) throw new CryptographicException("Missing or ambiguous AS4 element.");
+        if (nodes?.Count != 1 || nodes[0] is not XmlElement result)
+            throw new CryptographicException("Missing or ambiguous AS4 element.");
         return result;
     }
     private sealed class BodyAndMessagingSignedXml(XmlDocument document, XmlElement body, XmlElement messaging,

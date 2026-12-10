@@ -1,3 +1,5 @@
+// Checks duplicate reservations survive reopening and invalid message IDs are rejected.
+
 using System;
 using System.IO;
 using Peppol.Client;
@@ -22,7 +24,8 @@ public sealed class As4DurableDuplicateStoreTests
         }
         finally
         {
-            if (Directory.Exists(path)) Directory.Delete(path, recursive: true);
+            if (Directory.Exists(path))
+                Directory.Delete(path, recursive: true);
         }
     }
 
@@ -39,7 +42,8 @@ public sealed class As4DurableDuplicateStoreTests
         }
         finally
         {
-            if (Directory.Exists(path)) Directory.Delete(path, recursive: true);
+            if (Directory.Exists(path))
+                Directory.Delete(path, recursive: true);
         }
     }
 }

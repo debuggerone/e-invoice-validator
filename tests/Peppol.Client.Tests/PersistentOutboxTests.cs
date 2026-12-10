@@ -1,3 +1,5 @@
+// Checks durable outbox reservations, concurrent access and conservative recovery after corruption.
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -24,7 +26,8 @@ public sealed class PersistentOutboxTests
             var reopened = new PersistentOutbox(directory);
             Assert.Equal(message.Id, (await reopened.ReadAsync(message.Id))!.Id);
             var pending = new List<PersistentOutbox.RecoveryItem>();
-            await foreach (var item in reopened.FindRecoveryAsync()) pending.Add(item);
+            await foreach (var item in reopened.FindRecoveryAsync())
+                pending.Add(item);
             Assert.Single(pending);
             Assert.Equal(As4DurableDeliveryState.Status.Reserved, pending[0].State!.State);
             await Assert.ThrowsAsync<InvalidDataException>(() => reopened.EnqueueAsync(message with { Payload = new byte[] { 4 } }));
@@ -41,7 +44,11 @@ public sealed class PersistentOutboxTests
             var secondRoot = Path.Combine(root, "second");
             var firstMessage = new Message("shared-id", new Participant("scheme", "first-sender"),
                 new Participant("scheme", "first-receiver"), new Capability("invoice", "billing"), new byte[] { 1 });
-            var secondMessage = firstMessage with { Payload = new byte[] { 2 }, Receiver = new Participant("scheme", "second-receiver") };
+            var secondMessage = firstMessage with
+            {
+                Payload = new byte[] { 2 },
+                Receiver = new Participant("scheme", "second-receiver")
+            };
             var first = new PersistentOutbox(firstRoot);
             var second = new PersistentOutbox(secondRoot);
             await Task.WhenAll(first.EnqueueAsync(firstMessage), second.EnqueueAsync(secondMessage));
@@ -51,8 +58,10 @@ public sealed class PersistentOutboxTests
             Assert.Equal(new byte[] { 2 }, (await second.ReadAsync("shared-id"))!.Payload);
             var firstRecovery = new List<PersistentOutbox.RecoveryItem>();
             var secondRecovery = new List<PersistentOutbox.RecoveryItem>();
-            await foreach (var item in first.FindRecoveryAsync()) firstRecovery.Add(item);
-            await foreach (var item in second.FindRecoveryAsync()) secondRecovery.Add(item);
+            await foreach (var item in first.FindRecoveryAsync())
+                firstRecovery.Add(item);
+            await foreach (var item in second.FindRecoveryAsync())
+                secondRecovery.Add(item);
             Assert.Single(firstRecovery);
             Assert.Single(secondRecovery);
             Assert.Equal(As4DurableDeliveryState.Status.Reserved, firstRecovery[0].State!.State);
@@ -125,7 +134,8 @@ public sealed class PersistentOutboxTests
             old.States.Transition(message.Id, As4DurableDeliveryState.Status.Sending, DateTimeOffset.UtcNow);
             File.Delete(Path.Combine(root, ".outbox-v1"));
             using var start = new ManualResetEventSlim();
-            var opens = Enumerable.Range(0, 12).Select(_ => Task.Run(() => {
+            var opens = Enumerable.Range(0, 12).Select(_ => Task.Run(() =>
+            {
                 start.Wait();
                 return new PersistentOutbox(root);
             })).ToArray();
@@ -168,8 +178,12 @@ public sealed class PersistentOutboxTests
             var second = new PersistentOutbox(secondRoot);
             var firstMessage = new Message("same-id", new Participant("scheme", "first-sender"),
                 new Participant("scheme", "first-receiver"), new Capability("invoice", "billing"), new byte[] { 1, 1 });
-            var secondMessage = firstMessage with { Sender = new Participant("scheme", "second-sender"),
-                Receiver = new Participant("scheme", "second-receiver"), Payload = new byte[] { 2, 2 } };
+            var secondMessage = firstMessage with
+            {
+                Sender = new Participant("scheme", "second-sender"),
+                Receiver = new Participant("scheme", "second-receiver"),
+                Payload = new byte[] { 2, 2 }
+            };
             await first.EnqueueAsync(firstMessage);
             await second.EnqueueAsync(secondMessage);
             first.States.Transition(firstMessage.Id, As4DurableDeliveryState.Status.Sending, DateTimeOffset.UtcNow);
@@ -177,12 +191,16 @@ public sealed class PersistentOutboxTests
             var intactState = await File.ReadAllBytesAsync(statePath);
             await File.WriteAllTextAsync(statePath, "{broken");
             var damaged = new PersistentOutbox(firstRoot);
-            await Assert.ThrowsAsync<System.Text.Json.JsonException>(async () => {
-                await foreach (var _ in damaged.FindRecoveryAsync()) { }
+            await Assert.ThrowsAsync<System.Text.Json.JsonException>(async () =>
+            {
+                await foreach (var _ in damaged.FindRecoveryAsync())
+                {
+                }
             });
             var healthy = new PersistentOutbox(secondRoot);
             var healthyRecovery = new List<PersistentOutbox.RecoveryItem>();
-            await foreach (var item in healthy.FindRecoveryAsync()) healthyRecovery.Add(item);
+            await foreach (var item in healthy.FindRecoveryAsync())
+                healthyRecovery.Add(item);
             Assert.Single(healthyRecovery);
             Assert.Equal(new byte[] { 2, 2 }, healthyRecovery[0].Message.Payload);
             Assert.Equal(As4DurableDeliveryState.Status.Reserved, healthyRecovery[0].State!.State);
@@ -194,7 +212,8 @@ public sealed class PersistentOutboxTests
             Directory.Move(stateDirectory + "-offline", stateDirectory);
             var restored = new PersistentOutbox(firstRoot);
             var firstRecovery = new List<PersistentOutbox.RecoveryItem>();
-            await foreach (var item in restored.FindRecoveryAsync()) firstRecovery.Add(item);
+            await foreach (var item in restored.FindRecoveryAsync())
+                firstRecovery.Add(item);
             Assert.Single(firstRecovery);
             Assert.Equal(new byte[] { 1, 1 }, firstRecovery[0].Message.Payload);
             Assert.Equal(As4DurableDeliveryState.Status.Sending, firstRecovery[0].State!.State);

@@ -1,3 +1,5 @@
+// Defines profile information for Peppol reporting documents.
+
 using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
@@ -12,15 +14,21 @@ internal static class PeppolReportingProfile
         ArgumentNullException.ThrowIfNull(message);
         if (authority is null || !string.Equals(PeppolIdentifiers.ParticipantId(authority), PeppolIdentifiers.ParticipantId(message.Receiver), StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Report recipient is not the configured reporting authority.");
-        if (message.Payload is null || message.Payload.Length is 0 or > 20_000_000) throw new InvalidDataException("Invalid report size.");
+        if (message.Payload is null || message.Payload.Length is 0 or > 20_000_000)
+            throw new InvalidDataException("Invalid report size.");
         using var source = new MemoryStream(message.Payload, writable: false);
-        using var reader = XmlReader.Create(source, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit,
-            XmlResolver = null, MaxCharactersInDocument = 20_000_000 });
+        using var reader = XmlReader.Create(source, new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null,
+            MaxCharactersInDocument = 20_000_000
+        });
         var root = XDocument.Load(reader).Root ?? throw new InvalidDataException("Missing report root.");
         XNamespace tsr = "urn:fdc:peppol:transaction-statistics-report:1.0";
         XNamespace eusr = "urn:fdc:peppol:end-user-statistics-report:1.1";
         var transaction = root.Name == tsr + "TransactionStatisticsReport";
-        if (!transaction && root.Name != eusr + "EndUserStatisticsReport") throw new InvalidDataException("Unsupported report root.");
+        if (!transaction && root.Name != eusr + "EndUserStatisticsReport")
+            throw new InvalidDataException("Unsupported report root.");
         var ns = transaction ? tsr : eusr;
         static XElement Single(IEnumerable<XElement> nodes)
         {

@@ -1,3 +1,5 @@
+// Checks shutdown stops admission and waits or times out for admitted requests.
+
 using System;
 using System.Linq;
 using System.Threading;
@@ -22,10 +24,14 @@ public sealed class RequestAdmissionTests
         var admission = new RequestAdmission();
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var entered = new CountdownEvent(16);
-        var requests = Enumerable.Range(0, 16).Select(_ => Task.Run(async () => {
+        var requests = Enumerable.Range(0, 16).Select(_ => Task.Run(async () =>
+        {
             Assert.True(admission.TryEnter());
             entered.Signal();
-            try { await release.Task; }
+            try
+            {
+                await release.Task;
+            }
             finally { admission.Exit(); }
         })).ToArray();
         Assert.True(entered.Wait(TimeSpan.FromSeconds(10)));
@@ -65,7 +71,8 @@ public sealed class RequestAdmissionTests
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         app.UseMiddleware<RequestAdmissionMiddleware>();
-        app.Run(async context => {
+        app.Run(async context =>
+        {
             entered.TrySetResult();
             // Deliberately ignore RequestAborted to exercise the deadline.
             await release.Task;
@@ -91,14 +98,22 @@ public sealed class RequestAdmissionTests
             app.Lifetime.StopApplication();
             Assert.False(app.Services.GetRequiredService<RequestAdmission>().TryEnter());
             using var deadline = new CancellationTokenSource(TimeSpan.FromMilliseconds(250));
-            try { await app.StopAsync(deadline.Token).WaitAsync(TimeSpan.FromSeconds(5)); }
+            try
+            {
+                await app.StopAsync(deadline.Token).WaitAsync(TimeSpan.FromSeconds(5));
+            }
             catch (OperationCanceledException) when (deadline.IsCancellationRequested) { }
             Assert.Equal(HttpStatusCode.NoContent, (await client.GetAsync(replacementAddress + "/v1/invoices/probe")).StatusCode);
         }
         finally
         {
             release.TrySetResult();
-            try { await request.WaitAsync(TimeSpan.FromSeconds(10)); } catch (HttpRequestException) { } catch (TaskCanceledException) { }
+            try
+            {
+                await request.WaitAsync(TimeSpan.FromSeconds(10));
+            }
+            catch (HttpRequestException) { }
+            catch (TaskCanceledException) { }
             await app.DisposeAsync();
         }
     }
@@ -109,10 +124,15 @@ public sealed class RequestAdmissionTests
         var admission = new RequestAdmission();
         using var gate = new ManualResetEventSlim();
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var attempts = Enumerable.Range(0, 64).Select(_ => Task.Run(async () => {
+        var attempts = Enumerable.Range(0, 64).Select(_ => Task.Run(async () =>
+        {
             gate.Wait();
-            if (!admission.TryEnter()) return;
-            try { await release.Task; }
+            if (!admission.TryEnter())
+                return;
+            try
+            {
+                await release.Task;
+            }
             finally { admission.Exit(); }
         })).ToArray();
         gate.Set();

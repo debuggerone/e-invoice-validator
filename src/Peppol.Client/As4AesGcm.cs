@@ -1,3 +1,5 @@
+// Encrypts and decrypts AS4 data using AES-GCM.
+
 using System.Security.Cryptography;
 
 namespace Peppol.Client;
@@ -16,7 +18,8 @@ public static class As4AesGcm
     public static byte[] Encrypt(ReadOnlySpan<byte> plaintext, ReadOnlySpan<byte> key,
         ReadOnlySpan<byte> associatedData)
     {
-        if (key.Length != KeySize) throw new ArgumentException("AES-256 key must be 32 bytes", nameof(key));
+        if (key.Length != KeySize)
+            throw new ArgumentException("AES-256 key must be 32 bytes", nameof(key));
         byte[] nonce = RandomNumberGenerator.GetBytes(NonceSize);
         byte[] ciphertext = new byte[plaintext.Length];
         byte[] tag = new byte[TagSize];
@@ -33,7 +36,8 @@ public static class As4AesGcm
     public static byte[] Decrypt(ReadOnlySpan<byte> envelope, ReadOnlySpan<byte> key,
         ReadOnlySpan<byte> associatedData)
     {
-        if (key.Length != KeySize) throw new ArgumentException("AES-256 key must be 32 bytes", nameof(key));
+        if (key.Length != KeySize)
+            throw new ArgumentException("AES-256 key must be 32 bytes", nameof(key));
         if (envelope.Length < NonceSize + TagSize)
             throw new ArgumentException("Invalid encrypted envelope", nameof(envelope));
         var nonce = envelope[..NonceSize];

@@ -1,3 +1,5 @@
+// Handles Peppol Standard Business Document Headers.
+
 using System.Text;
 using System.Xml;
 using System.Xml.Linq;
@@ -25,10 +27,16 @@ public static class PeppolSbdh
         if (!PeppolReportingCountries.EndUser(senderCountry))
             throw new ArgumentException("The SBDH requires a recognized country code for the original sender.", nameof(senderCountry));
         using var input = new MemoryStream(message.Payload, writable: false);
-        using var reader = XmlReader.Create(input, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit,
-            XmlResolver = null, MaxCharactersInDocument = 20_000_000 });
+        using var reader = XmlReader.Create(input, new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null,
+            MaxCharactersInDocument = 20_000_000
+        });
         var payload = XElement.Load(reader, LoadOptions.PreserveWhitespace);
-        while (reader.Read()) { }
+        while (reader.Read())
+        {
+        }
         var documentId = message.Capability.DocumentType;
         var firstSeparator = documentId.IndexOf("::", StringComparison.Ordinal);
         var lastSeparator = documentId.LastIndexOf("::", StringComparison.Ordinal);
@@ -38,7 +46,8 @@ public static class PeppolSbdh
             !string.Equals(documentId[(firstSeparator + 2)..profileSeparator], payload.Name.LocalName, StringComparison.Ordinal))
             throw new InvalidDataException("Business document root does not match the document identifier.");
         var version = documentId[(lastSeparator + 2)..];
-        if (string.IsNullOrWhiteSpace(version)) throw new InvalidDataException("Document type version is missing.");
+        if (string.IsNullOrWhiteSpace(version))
+            throw new InvalidDataException("Document type version is missing.");
         XElement Scope(string type, string value, string? scheme = null) => new(Ns + "Scope", new XElement(Ns + "Type", type),
             new XElement(Ns + "InstanceIdentifier", value), scheme is null ? null : new XElement(Ns + "Identifier", scheme));
         var scopes = new XElement(Ns + "BusinessScope",

@@ -1,3 +1,5 @@
+// Sends assembled AS4 messages over HTTPS with redirect-safe defaults.
+
 using System;
 using System.Net;
 using System.Net.Http;
@@ -15,7 +17,8 @@ public static class As4HttpSender
 {
     public static HttpClient CreateClient(HttpMessageHandler? handler = null)
     {
-        if (handler is not null) return new HttpClient(handler, disposeHandler: true);
+        if (handler is not null)
+            return new HttpClient(handler, disposeHandler: true);
         return new HttpClient(new HttpClientHandler
         {
             AllowAutoRedirect = false,

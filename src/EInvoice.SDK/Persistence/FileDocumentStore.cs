@@ -1,3 +1,5 @@
+// Stores and retrieves invoice documents on the filesystem.
+
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -24,7 +26,8 @@ public sealed class FileDocumentStore
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(content);
-        if (content.Length > MaxDocumentBytes) throw new ArgumentOutOfRangeException(nameof(content), "Document exceeds the 40 MB limit.");
+        if (content.Length > MaxDocumentBytes)
+            throw new ArgumentOutOfRangeException(nameof(content), "Document exceeds the 40 MB limit.");
         var directory = TenantDirectory(tenantId);
         var name = Key(documentId);
         await gate.WaitAsync(cancellationToken);
@@ -56,8 +59,10 @@ public sealed class FileDocumentStore
         await gate.WaitAsync(cancellationToken);
         try
         {
-            if (!File.Exists(path)) return null;
-            if (new FileInfo(path).Length > MaxRecordBytes) throw new InvalidDataException("Stored document record exceeds the size limit.");
+            if (!File.Exists(path))
+                return null;
+            if (new FileInfo(path).Length > MaxRecordBytes)
+                throw new InvalidDataException("Stored document record exceeds the size limit.");
             await using var stream = File.OpenRead(path);
             var record = await JsonSerializer.DeserializeAsync<StoredDocument>(stream, cancellationToken: cancellationToken)
                 ?? throw new InvalidDataException("Empty document record.");
@@ -73,7 +78,8 @@ public sealed class FileDocumentStore
         await gate.WaitAsync(cancellationToken);
         try
         {
-            if (!File.Exists(path)) return false;
+            if (!File.Exists(path))
+                return false;
             File.Delete(path);
             return true;
         }
@@ -87,18 +93,21 @@ public sealed class FileDocumentStore
         await gate.WaitAsync(cancellationToken);
         try
         {
-            if (!Directory.Exists(directory)) return 0;
+            if (!Directory.Exists(directory))
+                return 0;
             var deleted = 0;
             foreach (var path in Directory.EnumerateFiles(directory, "*.json"))
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (new FileInfo(path).Length > MaxRecordBytes) throw new InvalidDataException("Stored document record exceeds the size limit.");
+                if (new FileInfo(path).Length > MaxRecordBytes)
+                    throw new InvalidDataException("Stored document record exceeds the size limit.");
                 StoredDocument record;
                 await using (var stream = File.OpenRead(path))
                     record = await JsonSerializer.DeserializeAsync<StoredDocument>(stream, cancellationToken: cancellationToken)
                         ?? throw new InvalidDataException("Empty document record.");
                 ValidateRecord(record);
-                if (record.ExpiresAt > now) continue;
+                if (record.ExpiresAt > now)
+                    continue;
                 File.Delete(path);
                 deleted++;
             }
@@ -110,8 +119,10 @@ public sealed class FileDocumentStore
     private string TenantDirectory(string tenantId) => Path.Combine(root, Key(tenantId));
     private static void ValidateRecord(StoredDocument record)
     {
-        if (record.Version != SchemaVersion) throw new InvalidDataException("Unsupported document record version.");
-        if (record.Content is null || record.Content.Length > MaxDocumentBytes) throw new InvalidDataException("Invalid document record content.");
+        if (record.Version != SchemaVersion)
+            throw new InvalidDataException("Unsupported document record version.");
+        if (record.Content is null || record.Content.Length > MaxDocumentBytes)
+            throw new InvalidDataException("Invalid document record content.");
     }
     private static string Key(string value)
     {
@@ -128,8 +139,17 @@ public sealed class FileDocumentStore
             Content = content;
         }
 
-        public int Version { get; }
-        public DateTimeOffset ExpiresAt { get; }
-        public byte[] Content { get; }
+        public int Version
+        {
+            get;
+        }
+        public DateTimeOffset ExpiresAt
+        {
+            get;
+        }
+        public byte[] Content
+        {
+            get;
+        }
     }
 }

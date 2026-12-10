@@ -1,3 +1,5 @@
+// Manages certificates that can be rotated during operation.
+
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 
@@ -40,7 +42,10 @@ public sealed class RotatingCertificateProvider : IDisposable
             var now = DateTime.UtcNow;
             if (now < entry.Certificate.NotBefore.ToUniversalTime() || now >= entry.Certificate.NotAfter.ToUniversalTime())
                 throw new CryptographicException("Signing certificate is outside its validity interval.");
-            checked { entry.Leases++; }
+            checked
+            {
+                entry.Leases++;
+            }
             return new Lease(this, entry);
         }
     }
@@ -52,10 +57,12 @@ public sealed class RotatingCertificateProvider : IDisposable
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            if (!_owned.Add(replacement)) throw new ArgumentException("Replacement is already owned by this provider.", nameof(replacement));
+            if (!_owned.Add(replacement))
+                throw new ArgumentException("Replacement is already owned by this provider.", nameof(replacement));
             var previous = _current;
             _current = new Entry(replacement);
-            if (previous is not null) Retire(previous);
+            if (previous is not null)
+                Retire(previous);
         }
     }
 
@@ -67,37 +74,50 @@ public sealed class RotatingCertificateProvider : IDisposable
             ObjectDisposedException.ThrowIf(_disposed, this);
             var previous = _current;
             _current = null;
-            if (previous is not null) Retire(previous);
+            if (previous is not null)
+                Retire(previous);
         }
     }
 
     private void Validate(X509Certificate2 certificate)
     {
         ArgumentNullException.ThrowIfNull(certificate);
-        if (!certificate.HasPrivateKey) throw new CryptographicException("A private-key certificate is required.");
+        if (!certificate.HasPrivateKey)
+            throw new CryptographicException("A private-key certificate is required.");
         _validate(certificate);
     }
     private void Retire(Entry entry)
     {
         entry.Retired = true;
-        if (entry.Leases == 0) DisposeEntry(entry);
+        if (entry.Leases == 0)
+            DisposeEntry(entry);
     }
-    private void DisposeEntry(Entry entry) { _owned.Remove(entry.Certificate); entry.Certificate.Dispose(); }
+    private void DisposeEntry(Entry entry)
+    {
+        _owned.Remove(entry.Certificate);
+        entry.Certificate.Dispose();
+    }
     private void Release(Entry entry)
     {
         lock (_gate)
         {
             entry.Leases--;
-            if (entry.Retired && entry.Leases == 0) DisposeEntry(entry);
+            if (entry.Retired && entry.Leases == 0)
+                DisposeEntry(entry);
         }
     }
     public void Dispose()
     {
         lock (_gate)
         {
-            if (_disposed) return;
+            if (_disposed)
+                return;
             _disposed = true;
-            if (_current is not null) { Retire(_current); _current = null; }
+            if (_current is not null)
+            {
+                Retire(_current);
+                _current = null;
+            }
         }
     }
 
@@ -105,7 +125,11 @@ public sealed class RotatingCertificateProvider : IDisposable
     {
         private RotatingCertificateProvider? _owner;
         private readonly Entry _entry;
-        internal Lease(RotatingCertificateProvider owner, Entry entry) { _owner = owner; _entry = entry; }
+        internal Lease(RotatingCertificateProvider owner, Entry entry)
+        {
+            _owner = owner;
+            _entry = entry;
+        }
         public X509Certificate2 Certificate => _owner is not null ? _entry.Certificate : throw new ObjectDisposedException(nameof(Lease));
         public void Dispose()
         {

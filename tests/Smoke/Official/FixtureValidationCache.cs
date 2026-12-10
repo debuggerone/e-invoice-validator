@@ -1,3 +1,5 @@
+// Caches fixture validation results for official rule checks.
+
 using EInvoice.Validation;
 
 namespace SmokeCases.Official;
@@ -11,9 +13,11 @@ internal sealed class FixtureValidationCache(ProfileRuleRegistry registry, strin
 
     internal Result Validate(byte[] bytes, string sha256)
     {
-        if (results.TryGetValue(sha256, out var cached)) return cached;
+        if (results.TryGetValue(sha256, out var cached))
+            return cached;
         var result = registry.Validate(bytes, version, validator);
-        if (results.Count == Capacity) results.Remove(insertionOrder.Dequeue());
+        if (results.Count == Capacity)
+            results.Remove(insertionOrder.Dequeue());
         results.Add(sha256, result);
         insertionOrder.Enqueue(sha256);
         return result;

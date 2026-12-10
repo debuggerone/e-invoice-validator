@@ -1,3 +1,5 @@
+// Generates and validates keys used in SML participant migration.
+
 using System.Security.Cryptography;
 
 namespace Peppol.Discovery;
@@ -20,7 +22,8 @@ public static class SmlMigrationKey
             output[i++] = alphabet[RandomNumberGenerator.GetInt32(alphabet.Length)];
         }
         const string all = Lower + Upper + Digits + Special;
-        while (i < output.Length) output[i++] = all[RandomNumberGenerator.GetInt32(all.Length)];
+        while (i < output.Length)
+            output[i++] = all[RandomNumberGenerator.GetInt32(all.Length)];
         RandomNumberGenerator.Shuffle(output);
         return new string(output);
     }

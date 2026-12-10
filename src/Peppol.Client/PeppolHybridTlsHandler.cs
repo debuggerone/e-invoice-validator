@@ -1,3 +1,5 @@
+// Applies TLS handling for negotiated hybrid Peppol connections.
+
 using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Headers;
@@ -22,7 +24,8 @@ public sealed class PeppolHybridTlsHandler : HttpMessageHandler
     public PeppolHybridTlsHandler(string curlExecutable, Func<Uri, PeppolHybridTlsPeer?> resolveAuthenticatedPeer,
         TimeSpan? timeout = null, int maxRequestBytes = 32 * 1024 * 1024, int maxResponseBytes = 4 * 1024 * 1024)
     {
-        if (!Path.IsPathFullyQualified(curlExecutable)) throw new ArgumentException("Expected an absolute curl executable path.", nameof(curlExecutable));
+        if (!Path.IsPathFullyQualified(curlExecutable))
+            throw new ArgumentException("Expected an absolute curl executable path.", nameof(curlExecutable));
         _curl = curlExecutable;
         _select = resolveAuthenticatedPeer ?? throw new ArgumentNullException(nameof(resolveAuthenticatedPeer));
         _timeout = timeout ?? TimeSpan.FromSeconds(60);
@@ -54,7 +57,11 @@ public sealed class PeppolHybridTlsHandler : HttpMessageHandler
         var requestBytes = await ReadLimitedAsync(source, _maxRequest, ct).ConfigureAwait(false);
         var start = new ProcessStartInfo(_curl)
         {
-            UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true
+            UseShellExecute = false,
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true
         };
         foreach (var arg in new[]
         {
@@ -64,7 +71,8 @@ public sealed class PeppolHybridTlsHandler : HttpMessageHandler
             "--cacert", peer.TrustedCaPem, "--cert", peer.ClientCertificatePem, "--key", peer.ClientKeyPem,
             "--max-filesize", _maxResponse.ToString(System.Globalization.CultureInfo.InvariantCulture), "--include",
             "--header", "Expect:", "--header", "Content-Type: " + contentType, "--data-binary", "@-", "--url", address.AbsoluteUri
-        }) start.ArgumentList.Add(arg);
+        })
+            start.ArgumentList.Add(arg);
         // Keep TLS traffic secrets out of tooling logs, even if the parent enabled a key log.
         start.Environment.Remove("SSLKEYLOGFILE");
         using var process = Process.Start(start) ?? throw new HttpRequestException("Unable to start the hybrid TLS provider.");
@@ -73,18 +81,25 @@ public sealed class PeppolHybridTlsHandler : HttpMessageHandler
         {
             async Task<byte[]> ReadPipe(Stream stream, int max)
             {
-                try { return await ReadLimitedAsync(stream, max, ct).ConfigureAwait(false); }
+                try
+                {
+                    return await ReadLimitedAsync(stream, max, ct).ConfigureAwait(false);
+                }
                 catch { Kill(process); throw; }
             }
             async Task SendBody()
             {
-                try { await process.StandardInput.BaseStream.WriteAsync(requestBytes, ct).ConfigureAwait(false); }
+                try
+                {
+                    await process.StandardInput.BaseStream.WriteAsync(requestBytes, ct).ConfigureAwait(false);
+                }
                 finally { process.StandardInput.Close(); }
             }
             var output = ReadPipe(process.StandardOutput.BaseStream, _maxResponse + 65536);
             var errors = ReadPipe(process.StandardError.BaseStream, 16384);
             await Task.WhenAll(output, errors, SendBody(), process.WaitForExitAsync(ct)).ConfigureAwait(false);
-            if (process.ExitCode != 0) throw new HttpRequestException($"Hybrid TLS negotiation or HTTP exchange failed (curl {process.ExitCode}).");
+            if (process.ExitCode != 0)
+                throw new HttpRequestException($"Hybrid TLS negotiation or HTTP exchange failed (curl {process.ExitCode}).");
             return ParseResponse(await output.ConfigureAwait(false), request);
         }
         finally { Kill(process); }
@@ -92,7 +107,11 @@ public sealed class PeppolHybridTlsHandler : HttpMessageHandler
 
     private static void Kill(Process process)
     {
-        try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
+        try
+        {
+            if (!process.HasExited)
+                process.Kill(entireProcessTree: true);
+        }
         catch (InvalidOperationException) { }
     }
 
@@ -103,7 +122,8 @@ public sealed class PeppolHybridTlsHandler : HttpMessageHandler
         int count;
         while ((count = await input.ReadAsync(buffer, ct).ConfigureAwait(false)) != 0)
         {
-            if (count > limit - output.Length) throw new InvalidDataException("Hybrid HTTP message exceeds its size limit.");
+            if (count > limit - output.Length)
+                throw new InvalidDataException("Hybrid HTTP message exceeds its size limit.");
             output.Write(buffer, 0, count);
         }
         return output.ToArray();
@@ -115,22 +135,26 @@ public sealed class PeppolHybridTlsHandler : HttpMessageHandler
         while (offset < bytes.Length)
         {
             var end = bytes.AsSpan(offset).IndexOf("\r\n\r\n"u8);
-            if (end < 0 || offset + end + 4 > 65536) throw new InvalidDataException("Invalid hybrid HTTP response headers.");
+            if (end < 0 || offset + end + 4 > 65536)
+                throw new InvalidDataException("Invalid hybrid HTTP response headers.");
             var lines = Encoding.Latin1.GetString(bytes, offset, end).Split("\r\n", StringSplitOptions.None);
             offset += end + 4;
             var status = lines[0].Split(' ', 3);
             if (status.Length < 2 || status[0] != "HTTP/1.1" || status[1].Length != 3 ||
                 !int.TryParse(status[1], out var code) || code is < 100 or > 599 || code == 101)
                 throw new InvalidDataException("Invalid hybrid HTTP response status.");
-            if (code < 200) continue;
-            if (bytes.Length - offset > _maxResponse) throw new InvalidDataException("Hybrid response exceeds configured limit.");
+            if (code < 200)
+                continue;
+            if (bytes.Length - offset > _maxResponse)
+                throw new InvalidDataException("Hybrid response exceeds configured limit.");
             var types = lines.Skip(1).Where(l => l.StartsWith("Content-Type:", StringComparison.OrdinalIgnoreCase)).ToArray();
             if (types.Length != 1 || !MediaTypeHeaderValue.TryParse(types[0]["Content-Type:".Length..].Trim(), out var type) ||
                 lines.Any(l => l.StartsWith("Content-Encoding:", StringComparison.OrdinalIgnoreCase)))
                 throw new InvalidDataException("Invalid hybrid AS4 response media type or encoding.");
             var response = new HttpResponseMessage((HttpStatusCode)code)
             {
-                RequestMessage = request, Content = new ByteArrayContent(bytes, offset, bytes.Length - offset)
+                RequestMessage = request,
+                Content = new ByteArrayContent(bytes, offset, bytes.Length - offset)
             };
             response.Content.Headers.ContentType = type;
             return response;
