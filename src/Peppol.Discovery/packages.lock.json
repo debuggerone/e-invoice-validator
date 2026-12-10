@@ -5,6 +5,11 @@
       "peppol.core": {
         "type": "Project"
       }
+    },
+    "net11.0": {
+      "peppol.core": {
+        "type": "Project"
+      }
     }
   }
 }
