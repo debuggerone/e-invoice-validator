@@ -26,7 +26,8 @@ if grep -F -e "$canary" -e 'htons(31987)' "$GITHUB_WORKSPACE/var/fuzz/replay/acc
   exit 1
 fi
 # Separately prove that even a direct open from within the namespace fails.
-if bash "$sandbox" xml /usr/bin/strace -f -s 4096 -e trace=open,openat,openat2 -o /replay/boundary.trace /usr/bin/cat "$canary"; then
+if bash "$sandbox" xml /usr/bin/strace -f -s 4096 -e trace=open,openat,openat2 -o /replay/boundary.trace \
+  /usr/bin/python3 -c 'import os, sys; os.close(os.open(sys.argv[1], os.O_RDONLY))' "$canary"; then
   echo 'Outside sandbox file was readable' >&2
   exit 1
 fi

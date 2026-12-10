@@ -92,6 +92,22 @@ if(args.Length==1 && args[0]=="--appcontainer-only") {
   var absent=settings with { WindowsAppContainerLauncher=Path.Combine(scratch,"missing-launcher.exe") };
   Check(!(await new IsolatedValidator(absent).ValidateAsync([], ".", "v1")).Complete,"Missing AppContainer launcher fails closed");
   var result=await new IsolatedValidator(settings).ValidateAsync([], ".", "v1");
+  if(!result.Complete) {
+   // Synthetic-input-only diagnostic: exercise the supervisor separately to
+   // distinguish its startup failure from Job Object assignment failure.
+   var diagnostic=new System.Diagnostics.ProcessStartInfo(launcher) { UseShellExecute=false,RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true,CreateNoWindow=true };
+   foreach(var argument in new[]{sid,scratch,"--",Path.Combine(root,"dotnet.exe"),System.Reflection.Assembly.GetExecutingAssembly().Location,
+    "--windows-worker-test","appcontainer",canary,port}) diagnostic.ArgumentList.Add(argument);
+   diagnostic.Environment.Clear(); diagnostic.Environment["DOTNET_ROOT"]=root; diagnostic.Environment["TEMP"]=scratch; diagnostic.Environment["TMP"]=scratch;
+   using var probe=System.Diagnostics.Process.Start(diagnostic) ?? throw new Exception("AppContainer diagnostic did not start");
+   var stderr=probe.StandardError.ReadToEndAsync(); var stdout=probe.StandardOutput.ReadToEndAsync();
+   await probe.StandardInput.BaseStream.WriteAsync(new byte[]{0}); probe.StandardInput.Close();
+   try { await probe.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(15)); }
+   catch(TimeoutException) { probe.Kill(entireProcessTree:true); await probe.WaitForExitAsync(); }
+   var errors=await stderr; _=await stdout;
+   var errorType=System.Text.RegularExpressions.Regex.Match(errors,@"[A-Za-z0-9_.]+Exception(?: \([0-9]+\))?").Value;
+   Console.Error.WriteLine($"AppContainer synthetic diagnostic exit={probe.ExitCode}; exception={errorType}");
+  }
   Check(result.Complete && result.IsValid,"AppContainer token blocks host file and network access and excludes host secrets");
  } finally { Environment.SetEnvironmentVariable("EINVOICE_APPCONTAINER_TEST_SECRET",null); }
  return;
