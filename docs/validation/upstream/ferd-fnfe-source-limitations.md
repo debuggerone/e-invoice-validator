@@ -1,0 +1,11 @@
+# FeRD and FNFE same-version correction monitoring
+
+Checked 10 December 2026 against the official [FeRD ZUGFeRD 2.6 German release page](https://www.ferd-net.de/publikationen-produkte/publikationen/detailseite/zugferd-26-deutsch) and [FNFE Factur-X English page](https://fnfe-mpe.org/factur-x/factur-x_en/).
+
+FeRD's release page requests name and email and requires agreement to the disclaimer and terms before providing the package. FNFE's page presents a form that sends the download link to an email address. A filename shown in page markup does not establish a public, authorized, stable archive URL or an official checksum. Neither examined page publishes a digest for the current package. The monitor has no authorized machine download or official signed checksum endpoint for either package. It therefore does not submit forms, impersonate a recipient, guess archive URLs, reuse private download links, or download or publish manufacturer packages.
+
+The scheduled monitor compares the visible text and link fingerprint with the last review proposal, falling back to the merged `candidates.json`. It can flag page or link changes at the same version; a modified archive at the same URL with unchanged page content is **not detected**. A page change is a review signal, not proof that package bytes changed. Network failures fail the monitoring job rather than treating an unavailable source as unchanged.
+
+An operator who has obtained a package through the official channel may compute its SHA-256 locally, record the source, version and acquisition date, and compare it with a previously recorded digest. This detects a byte difference between those two received files but is not continuous monitoring and does not authenticate either file absent an independently trusted publisher digest. Keep archives, recipient details and any private download links in project-local private storage; share only appropriately reviewed provenance and digest metadata. Do not copy manufacturer archives into the repository or CI artifacts.
+
+Full automatic detection requires an explicit publisher-supported machine-access channel with appropriate authorization and stable content or an authenticated public digest feed. Until such a channel is documented and configured, issue #82's same-URL artifact-replacement criterion remains open.
