@@ -43,15 +43,11 @@ jobs:
           set -euo pipefail
           changed=$(python3 -c 'import json; d=json.load(open("var/ci/upstream-monitor/candidates.json")); print("true" if any(s["changed"] for s in d["sources"]) else "false")')
           if [ "$changed" != true ]; then exit 0; fi
-          branch=automation/upstream-rule-update
-          if gh pr list --head "$branch" --state open --json number --jq 'length' | rg -q '^1$'; then
+          if gh pr list --state open --json headRefName --jq '.[].headRefName' | rg -q '^automation/upstream-rule-update'; then
             echo "An update proposal is already open. The new comparison is available as a workflow artifact."
             exit 0
           fi
-          if git ls-remote --exit-code --heads "$REPO_URL" "$branch" > /dev/null; then
-            echo "The automation branch exists. Review or delete it before opening another proposal."
-            exit 0
-          fi
+          branch="automation/upstream-rule-update-$GITHUB_RUN_ID"
           git config user.name github-actions
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -c "$branch"

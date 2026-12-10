@@ -132,7 +132,7 @@ internal static class Cases {
    File.WriteAllText(dynamicSheet,$"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output><svrl:failed-assert><svrl:text><xsl:value-of select="{System.Security.SecurityElement.Escape(expression)}"/></svrl:text></svrl:failed-assert></svrl:schematron-output></xsl:template></xsl:stylesheet>""");
    var dynamicResult=new Validator(new SaxonSchematron()).Validate(xml,schemas,[dynamicSheet]);
    check(!dynamicResult.Complete && dynamicResult.Issues.All(i=>!i.Message.Contains("private-marker")),"Dynamic function lookup cannot read undeclared text");
-   var outputFile=Path.Combine(temp,"secondary-output.xml");
+   var outputFile=Path.GetFullPath(Path.Combine(temp,"secondary-output.xml"));
    var outputSheet=Path.Combine(temp,"secondary.xsl");
    var outputUri=System.Security.SecurityElement.Escape(new Uri(outputFile).AbsoluteUri);
    File.WriteAllText(outputSheet,$"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template match="/"><xsl:result-document href="{outputUri}"><leak/></xsl:result-document><out/></xsl:template></xsl:stylesheet>""");
@@ -145,7 +145,7 @@ internal static class Cases {
    File.WriteAllText(nestedSheet,$"""<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output><svrl:failed-assert><svrl:text><xsl:value-of select="{System.Security.SecurityElement.Escape(nestedExpression)}"/></svrl:text></svrl:failed-assert></svrl:schematron-output></xsl:template></xsl:stylesheet>""");
    var nestedResult=new Validator(new SaxonSchematron()).Validate(xml,schemas,[nestedSheet]);
    check(!nestedResult.Complete && nestedResult.Issues.All(i=>!i.Message.Contains("private-marker")),"Nested transform cannot read undeclared text");
-   var nestedOutputFile=Path.Combine(temp,"nested-output.xml");
+   var nestedOutputFile=Path.GetFullPath(Path.Combine(temp,"nested-output.xml"));
    var nestedOutputUri=new Uri(nestedOutputFile).AbsoluteUri;
    var innerOutput=$"<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:template match=\"/\"><xsl:result-document href=\"{nestedOutputUri}\"><leak/></xsl:result-document><out/></xsl:template></xsl:stylesheet>";
    var nestedOutputExpression=$"transform(map{{'stylesheet-text': '{innerOutput}', 'source-node': /, 'delivery-format': 'serialized'}})?output";
