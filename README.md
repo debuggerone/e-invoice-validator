@@ -11,6 +11,8 @@ A supplier sends an XRechnung. The XML opens, the totals look right, and the rec
 
 This C# SDK runs invoice validation locally. It reads the declared profile, selects the matching versioned rule package, validates the XML against its schema and runs the business rules with Saxon. The CLI, .NET SDK and HTTP API expose the validation result, including rule IDs and severity. [Architecture](docs/architecture.md)
 
+[Release v0.5.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v0.5.0) adds versioned PINT profiles, French invoice and lifecycle rule packages, and NativeAOT CLI frontends for Linux and Windows with a separate managed validation worker. Full AFNOR 1.5 coverage is planned separately in [#122](https://github.com/debuggerone/e-invoice-validator/issues/122). The [validation batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/48622253549) passed for the release commit.
+
 ## Try it with an XRechnung
 
 You need Git, Python 3, the .NET SDK version in [global.json](global.json) and the .NET 10 runtime for the default application target. Set `EInvoiceTargetFramework=net11.0` to build and run the applications and tests on .NET 11. These Bash commands fetch the pinned CEN and KoSIT packages, verify their hashes and prepare the XRechnung rules. The downloaded files live under `var/`.
