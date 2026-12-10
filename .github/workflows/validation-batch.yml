@@ -88,6 +88,7 @@ jobs:
           set -euo pipefail
           mkdir -p var/ci/corpus
           for standard in en16931 xrechnung zugferd peppol; do mv "var/ci/corpus-download/native-rule-witnesses-$standard" "var/ci/corpus/$standard"; done
+          python3 -m unittest discover -s tools/coverage -p 'test_conformance_matrix.py' -v
           python3 tools/coverage/conformance_matrix.py --root var/ci/corpus --repository "$GITHUB_REPOSITORY" --run-id "$GITHUB_RUN_ID" --commit "$GITHUB_SHA" --reference var/ci/references --json var/ci/conformance-matrix.json --markdown var/ci/conformance-matrix.md
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

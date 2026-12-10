@@ -31,6 +31,19 @@ def build(root, repository, run_id, commit, reference_root=None):
     native=None
     observed=replay_index.get((profile['profile'],rule['id']))
     if status=='unresolved' and observed and observed.get('matched') is True:
+     positive={f['sha256']:f for f in fixtures if f['expected']=='positive'}
+     negative={f['sha256']:f for f in fixtures if f['expected']=='negative'}
+     pos=next((x for x in observed.get('observations',[]) if x.get('field')=='positive' and x.get('sha256') in positive and x.get('Complete') is True and x.get('IsValid') is True and x.get('profile')==profile['document_identifier']),None)
+     neg=None
+     for x in observed.get('observations',[]):
+      fixture=negative.get(x.get('sha256'))
+      if x.get('field')!='negative' or not fixture or x.get('Complete') is not True: continue
+      match=next((diag for diag in x.get('diagnostics',[]) if diag.get('Stage')=='schematron' and diag.get('Rule')==rule['id'] and diag.get('Severity')==fixture.get('expected_severity')),None)
+      if match: neg=(x,match);break
+     if pos and neg:
+      status='verified'; positive[pos['sha256']]['verified']=True;negative[neg[0]['sha256']]['verified']=True
+      native={'scope':'native_replay_only','positive_sha256':pos['sha256'],'negative_sha256':neg[0]['sha256'],'severity':neg[1]['Severity'],'ci_run':run_id,'commit':commit}
+    if status=='unresolved' and observed and observed.get('matched') is True:
      positive_result = (observed.get('positiveWithoutDiagnostic') is True or
                         isinstance(observed.get('constrainedPositive'),dict) or
                         isinstance(observed.get('cvdPositive'),dict))
@@ -59,7 +72,14 @@ def build(root, repository, run_id, commit, reference_root=None):
      severity_matches=fixture and (negative_proof or {}).get('severity')==fixture['expected_severity']
      cvd=(negative_proof or {}).get('kind')=='cvd-separate-classification-locations'
      if positive_ok and fixture and ((rule_matches and severity_matches) or (cvd and observed.get('cvdNegative')==negative_proof)):
-      status='replay_matched'
+      complete_pair=(positive_proof.get('kind')=='complete-valid-positive' and
+                     negative_proof.get('kind')=='complete-rule-diagnostic' and
+                     negative_proof.get('profile')==profile['document_identifier'] and
+                     negative_proof.get('complete') is True)
+      status='verified' if complete_pair else 'replay_matched'
+      if complete_pair:
+       positive_fixtures[positive_proof['documentSha256']]['verified']=True
+       fixture['verified']=True
       native={'scope':'native_replay_report','ci_run':run_id,'commit':commit,
               'report':'corpus-replay.json','report_sha256':replay_hash,
               'positive_evidence':positive_proof,'negative_evidence':negative_proof}

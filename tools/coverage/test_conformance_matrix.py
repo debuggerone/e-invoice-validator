@@ -28,11 +28,25 @@ class MatrixEvidence(unittest.TestCase):
     data['results'][0]['negativeEvidence']={'kind':'complete-rule-diagnostic','documentSha256':'b'*64,'profile':'profile-id','rule':'BR-01','severity':'error','complete':True}
     replay.write_text(json.dumps(data))
     output=matrix.build(root,'owner/repo','123','abc')
-    self.assertEqual(output['status_counts']['verified'],3)
-    self.assertEqual(output['status_counts']['replay_matched'],1)
+    self.assertEqual(output['status_counts']['verified'],4)
+    self.assertEqual(output['status_counts']['replay_matched'],0)
     row=next(p for p in output['profiles'] if p['standard']=='peppol')['rules'][0]
     self.assertEqual(row['native_replay']['scope'],'native_replay_report')
     self.assertEqual(len(row['native_replay']['report_sha256']),64)
+    row=data['results'][0]
+    row['positiveEvidence']=None
+    row['reusedPositive']={'documentSha256':'c'*64,'stylesheetSha256':'d'*64,'activePattern':'ordinal:1','firedRuleContext':'/Invoice'}
+    row['negativeEvidence']={'kind':'direct-probe','documentSha256':'b'*64,'rule':'BR-01','severity':'error',
+                             'probe':{'kind':'original-rule-after-pipeline-stop','stylesheetSha256':'e'*64,'stoppedAt':'xsd','complete':False}}
+    replay.write_text(json.dumps(data))
+    output=matrix.build(root,'owner/repo','123','abc')
+    proof=next(p for p in output['profiles'] if p['standard']=='peppol')['rules'][0]['native_replay']
+    self.assertEqual(proof['positive_evidence']['documentSha256'],'c'*64)
+    self.assertEqual(proof['negative_evidence']['probe']['stoppedAt'],'xsd')
+    row['negativeEvidence']['documentSha256']='f'*64;replay.write_text(json.dumps(data))
+    output=matrix.build(root,'owner/repo','123','abc')
+    self.assertEqual(output['status_counts']['unresolved'],1)
+    row['negativeEvidence']['documentSha256']='b'*64
     data['results'][0]['negativeEvidence']['rule']='OTHER';replay.write_text(json.dumps(data))
     output=matrix.build(root,'owner/repo','123','abc')
     self.assertEqual(output['status_counts']['unresolved'],1)

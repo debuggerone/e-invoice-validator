@@ -124,17 +124,17 @@ internal static class ConformanceCorpusReplay
          detectedIdentity.SpecificationId==identity && item.TryGetProperty("expected_stage",out var runtimeStage) &&
          runtimeStage.GetString()=="upstream-schematron-error" && item.GetProperty("severity").GetString() is string runtimeSeverity &&
          actual.Issues.Any(i=>i.Stage=="schematron" && i.Rule is null && i.Severity=="error"))
-      if(schemaFirst.Matches(File.ReadAllBytes(Path.Combine(corpusRoot,"xml",parts[1])),identity!,id,runtimeSeverity,actual,expectedStage:"schematron"))
-      { negative=true;negativeEvidence=new {kind="original-rule-after-pipeline-stop",documentSha256=expectedHash,rule=id,severity=runtimeSeverity,stoppedAt="schematron",complete=false}; }
+      if(schemaFirst.MatchesWithEvidence(File.ReadAllBytes(Path.Combine(corpusRoot,"xml",parts[1])),identity!,id,runtimeSeverity,actual,out var runtimeEvidence,expectedStage:"schematron"))
+      { negative=true;negativeEvidence=new {kind="direct-probe",documentSha256=expectedHash,rule=id,severity=runtimeSeverity,probe=runtimeEvidence}; }
      if (field == "negative" && !actual.Complete && item.TryGetProperty("expected_stage", out var stage) &&
          stage.GetString() is "profile" or "xsd" or "rule-or-schema" && item.TryGetProperty("severity",out var expectedSeverity) &&
          expectedSeverity.GetString() is string directSeverity)
      {
       string expectedStage = stage.GetString()=="profile" ? "profile" : "xsd";
       if (expectedStage=="profile" || (detectedIdentity?.Syntax==expectedSyntax && detectedIdentity.SpecificationId==identity))
-       try { if(schemaFirst.Matches(File.ReadAllBytes(Path.Combine(corpusRoot, "xml", parts[1])),
-           identity!, id!, directSeverity, actual, expectedSyntax, expectedStage, detectedIdentity?.ProcessId))
-           { negative=true;negativeEvidence=new {kind="original-rule-after-pipeline-stop",documentSha256=expectedHash,rule=id,severity=directSeverity,stoppedAt=expectedStage,complete=false}; } }
+       try { if(schemaFirst.MatchesWithEvidence(File.ReadAllBytes(Path.Combine(corpusRoot, "xml", parts[1])),
+           identity!, id!, directSeverity, actual, out var directEvidence, expectedSyntax, expectedStage, detectedIdentity?.ProcessId))
+           { negative=true;negativeEvidence=new {kind="direct-probe",documentSha256=expectedHash,rule=id,severity=directSeverity,probe=directEvidence}; } }
        catch(Exception ex) when(ex is not (OutOfMemoryException or StackOverflowException))
        { observed.Add(new {field,sha256=expectedHash,probeErrorType=ex.GetType().FullName}); }
       continue;

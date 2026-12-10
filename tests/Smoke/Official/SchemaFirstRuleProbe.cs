@@ -76,6 +76,13 @@ internal sealed class SchemaFirstRuleProbe
     internal bool Matches(byte[] xml, string profileId, string rule, string severity, Result pipeline,
         InvoiceSyntax syntax = InvoiceSyntax.CrossIndustryInvoice, string expectedStage = "xsd", string? process = null)
     {
+        return MatchesWithEvidence(xml, profileId, rule, severity, pipeline, out _, syntax, expectedStage, process);
+    }
+
+    internal bool MatchesWithEvidence(byte[] xml, string profileId, string rule, string severity, Result pipeline,
+        out object? evidence, InvoiceSyntax syntax = InvoiceSyntax.CrossIndustryInvoice, string expectedStage = "xsd", string? process = null)
+    {
+        evidence = null;
         if (pipeline.Complete || !pipeline.Issues.Any(i => i.Stage == expectedStage && i.Severity == "error")) return false;
         if (!profiles.TryGetValue((syntax, profileId), out var entries)) return false;
         var selected = entries.SingleOrDefault(p => p.Process == process) ?? entries.SingleOrDefault(p => p.Process is null);
@@ -89,7 +96,10 @@ internal sealed class SchemaFirstRuleProbe
             {
                 // For the enumerated FeRD cases, an observed XPTY0004 in an
                 // earlier mode may hide the original, independently run syntax pattern.
-                return ferdPatterns.Matches(xml, step.Stylesheet, step.Assets, rule, severity, e);
+                if (!ferdPatterns.Matches(xml, step.Stylesheet, step.Assets, rule, severity, e)) return false;
+                evidence = new {kind="original-pattern-after-pipeline-stop", rule, severity,
+                    stylesheetSha256=step.Assets[new Uri(step.Stylesheet).AbsoluteUri], stoppedAt=expectedStage, complete=false};
+                return true;
             }
             if (report.Root?.Name != Svrl + "schematron-output") throw new InvalidDataException("Expected SVRL");
             foreach (var finding in report.Descendants().Where(n => n.Name==Svrl+"failed-assert" || n.Name==Svrl+"successful-report"))
@@ -97,7 +107,12 @@ internal sealed class SchemaFirstRuleProbe
                 if ((string?)finding.Attribute("id") != rule) continue;
                 var flag = selected.Overrides.GetValueOrDefault(rule) ?? (string?)finding.Attribute("flag") ?? (string?)finding.Attribute("role");
                 var actualSeverity = flag is "warning" or "information" ? flag : "error";
-                if (actualSeverity == severity) return true;
+                if (actualSeverity == severity)
+                {
+                    evidence = new {kind="original-rule-after-pipeline-stop", rule, severity,
+                        stylesheetSha256=step.Assets[new Uri(step.Stylesheet).AbsoluteUri], stoppedAt=expectedStage, complete=false};
+                    return true;
+                }
             }
         }
         return false;
