@@ -1,4 +1,4 @@
-import hashlib,json,os,socket,subprocess,tempfile,time,unittest,urllib.request,urllib.error
+import hashlib,json,os,shutil,socket,subprocess,tempfile,time,unittest,urllib.request,urllib.error
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -27,10 +27,20 @@ class ProductionRuleTrust(unittest.TestCase):
    run('openssl','genpkey','-algorithm','RSA','-pkeyopt','rsa_keygen_bits:2048','-out',str(private))
    run('openssl','pkey','-in',str(private),'-pubout','-out',str(public))
    run('openssl','dgst','-sha256','-sign',str(private),'-sigopt','rsa_padding_mode:pss','-sigopt','rsa_pss_saltlen:digest','-out',str(proof),str(manifest_path))
-   launcher=root/'worker';launcher.write_text('#!/bin/sh\nexec '+__import__('shlex').quote(dotnet)+' '+__import__('shlex').quote(str(worker))+'\n');launcher.chmod(0o700)
+   bubblewrap=shutil.which('bwrap')
+   if not bubblewrap: self.fail('Bubblewrap is required for the production trust integration test')
+   # Mount only a disposable worker/runtime tree; no checkout, trust key or API secrets.
+   worker_root=root/'worker-root';worker_root.mkdir()
+   runtime=Path(dotnet).resolve().parent
+   shutil.copy2(runtime/'dotnet',worker_root/'dotnet')
+   shutil.copytree(runtime/'host',worker_root/'host')
+   (worker_root/'shared').mkdir()
+   shutil.copytree(runtime/'shared'/'Microsoft.NETCore.App',worker_root/'shared'/'Microsoft.NETCore.App')
+   shutil.copytree(worker.parent,worker_root/'app')
+   launcher=worker_root/'worker'; launcher_text='#!/bin/sh\nexec '+__import__('shlex').quote(str(worker_root/'dotnet'))+' '+__import__('shlex').quote(str(worker_root/'app'/worker.name))+'\n'; launcher.write_text(launcher_text);launcher.chmod(0o700)
    with socket.socket() as sock:
     sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
-   env=os.environ.copy();env.update(ASPNETCORE_URLS=f'http://127.0.0.1:{port}',EINVOICE_API_KEY='synthetic-key',EINVOICE_RULE_PACKAGE_PATH=str(package),EINVOICE_RULE_VERSION='test',EINVOICE_TRUST_MODE='production',EINVOICE_RULE_PUBLIC_KEY_PATH=str(public),EINVOICE_RULE_SIGNATURE_PATH=str(proof),EINVOICE_VALIDATION_WORKER=str(launcher))
+   env=os.environ.copy();env.update(ASPNETCORE_URLS=f'http://127.0.0.1:{port}',EINVOICE_API_KEY='synthetic-key',EINVOICE_RULE_PACKAGE_PATH=str(package),EINVOICE_RULE_VERSION='test',EINVOICE_TRUST_MODE='production',EINVOICE_RULE_PUBLIC_KEY_PATH=str(public),EINVOICE_RULE_SIGNATURE_PATH=str(proof),EINVOICE_VALIDATION_WORKER=str(launcher),EINVOICE_VALIDATION_BWRAP=bubblewrap,EINVOICE_VALIDATION_WORKER_ROOT=str(worker_root))
    def start(config): return subprocess.Popen([dotnet,str(api)],cwd=ROOT,env=config,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
    def rejects(config):
     p=start(config)
@@ -40,6 +50,11 @@ class ProductionRuleTrust(unittest.TestCase):
    missing=env.copy();missing.pop('EINVOICE_RULE_PUBLIC_KEY_PATH');rejects(missing)
    missing=env.copy();missing.pop('EINVOICE_VALIDATION_WORKER');rejects(missing)
    missing=env.copy();missing.pop('EINVOICE_RULE_SIGNATURE_PATH');rejects(missing)
+   missing=env.copy();missing.pop('EINVOICE_VALIDATION_BWRAP');rejects(missing)
+   missing=env.copy();missing.pop('EINVOICE_VALIDATION_WORKER_ROOT');rejects(missing)
+   bad=env.copy();bad['EINVOICE_VALIDATION_BWRAP']=str(root/'missing-bwrap');rejects(bad)
+   bad=env.copy();bad['EINVOICE_VALIDATION_WORKER_ROOT']=str(root/'missing-worker-root');rejects(bad)
+   bad=env.copy();bad['EINVOICE_VALIDATION_WORKER_ROOT']=str(package);rejects(bad)
    in_package=package/'public.pem';in_package.write_bytes(public.read_bytes())
    bad=env.copy();bad['EINVOICE_RULE_PUBLIC_KEY_PATH']=str(in_package);rejects(bad)
    alias=root/'package-alias';alias.symlink_to(package,target_is_directory=True)
@@ -76,3 +91,19 @@ class ProductionRuleTrust(unittest.TestCase):
     unavailable=validate();self.assertFalse(unavailable['complete']);self.assertFalse(unavailable['isValid'])
    finally:
     if process.poll() is None: process.terminate();process.wait(timeout=15)
+   # A configured sandbox that cannot launch must never fall back to the worker directly.
+   launcher.write_text(launcher_text);launcher.chmod(0o700)
+   failed_env=env.copy();failed_env['EINVOICE_VALIDATION_BWRAP']=shutil.which('false')
+   failed_process=start(failed_env)
+   try:
+    for _ in range(150):
+     try:
+      with urllib.request.urlopen(url+'/readyz',timeout=1) as response:
+       if response.status==200: break
+     except (urllib.error.URLError,TimeoutError): pass
+     if failed_process.poll() is not None: self.fail('API failed to start with sandbox failure probe')
+     time.sleep(.1)
+    else: self.fail('API did not start for sandbox failure probe')
+    rejected=validate();self.assertFalse(rejected['complete']);self.assertFalse(rejected['isValid'])
+   finally:
+    if failed_process.poll() is None: failed_process.terminate();failed_process.wait(timeout=15)

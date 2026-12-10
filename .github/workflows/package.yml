@@ -35,6 +35,8 @@ jobs:
             echo 'Invalid package version' >&2
             exit 1
           fi
+      - name: Install bubblewrap for production trust integration
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap
       - name: Build and verify
         env:
           PACKAGE_VERSION: ${{ inputs.version }}

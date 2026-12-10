@@ -52,6 +52,18 @@ if (string.IsNullOrWhiteSpace(bubblewrap)) bubblewrap = null;
 if (string.IsNullOrWhiteSpace(workerRoot)) workerRoot = null;
 if ((bubblewrap is null) != (workerRoot is null))
     throw new InvalidOperationException("EINVOICE_VALIDATION_BWRAP and EINVOICE_VALIDATION_WORKER_ROOT must be configured together.");
+if (mode == "production")
+{
+    if (!OperatingSystem.IsLinux())
+        throw new PlatformNotSupportedException("Production API validation requires the Linux bubblewrap sandbox.");
+    if (bubblewrap is null || workerRoot is null || !Path.IsPathFullyQualified(bubblewrap) || !File.Exists(bubblewrap) ||
+        !Path.IsPathFullyQualified(workerRoot) || !Directory.Exists(workerRoot) ||
+        Path.TrimEndingDirectorySeparator(Path.GetFullPath(workerRoot)) == Path.GetPathRoot(Path.GetFullPath(workerRoot)))
+        throw new InvalidOperationException("Production requires an available absolute bubblewrap executable and non-root worker directory.");
+    var relativeWorker = Path.GetRelativePath(Path.GetFullPath(workerRoot), Path.GetFullPath(workerPath!));
+    if (Path.IsPathRooted(relativeWorker) || relativeWorker == ".." || relativeWorker.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+        throw new InvalidOperationException("Production worker must be inside the sandbox worker directory.");
+}
 IsolatedValidator? isolatedValidator = null;
 if (!string.IsNullOrWhiteSpace(workerPath))
 {
