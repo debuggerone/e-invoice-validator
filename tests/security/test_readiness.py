@@ -17,7 +17,9 @@ class Readiness(unittest.TestCase):
     sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
    queue=root/'queue';queue.mkdir()
    env=os.environ.copy();env.update(ASPNETCORE_URLS=f'http://127.0.0.1:{port}',EINVOICE_API_KEY='synthetic-key',EINVOICE_RULE_PACKAGE_PATH=str(root),EINVOICE_RULE_VERSION='test-version',EINVOICE_WEBHOOK_URL='https://example.invalid/webhook',EINVOICE_WEBHOOK_KEY_BASE64=base64.b64encode(b'a'*32).decode(),EINVOICE_WEBHOOK_OUTBOX_PATH=str(queue),EINVOICE_WEBHOOK_MAX_PENDING='1')
-   proc=subprocess.Popen([dotnet,os.environ.get('EINVOICE_API_BINARY',str(ROOT/'src/EInvoice.Api/bin/Debug/net10.0/EInvoice.Api.dll'))],cwd=ROOT,env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+   framework=os.environ.get('EINVOICE_TEST_FRAMEWORK','net10.0')
+   if framework not in ('net10.0','net11.0'): self.fail('Unsupported test target framework')
+   proc=subprocess.Popen([dotnet,os.environ.get('EINVOICE_API_BINARY',str(ROOT/'src/EInvoice.Api/bin/Debug'/framework/'EInvoice.Api.dll'))],cwd=ROOT,env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
    def request():
     try:
      with urllib.request.urlopen(f'http://127.0.0.1:{port}/readyz',timeout=5) as r:return r.status,r.read().decode()

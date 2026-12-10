@@ -10,11 +10,16 @@ using System.Xml;
 
 var target = Environment.GetEnvironmentVariable("EINVOICE_FUZZ_TARGET") ?? throw new InvalidOperationException("Missing fuzz target");
 var root = Environment.GetEnvironmentVariable("EINVOICE_FUZZ_ROOT") ?? throw new InvalidOperationException("Missing isolated rule root");
-using var key = RSA.Create(2048);
-var request = new CertificateRequest("CN=fuzz-root", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
-request.CertificateExtensions.Add(new X509BasicConstraintsExtension(true, false, 0, true));
-using var trustRoot = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
-var trust = new As4CertificateTrust(new byte[32], new X509Certificate2Collection(trustRoot), X509RevocationMode.NoCheck);
+// Instrumented methods must not run before libFuzzer has initialized its
+// shared coverage map. Create the trust policy only inside the input callback.
+var trust = new Lazy<(X509Certificate2 Root, As4CertificateTrust Policy)>(() => {
+ using var key = RSA.Create(2048);
+ var request = new CertificateRequest("CN=fuzz-root", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+ request.CertificateExtensions.Add(new X509BasicConstraintsExtension(true, false, 0, true));
+ var rootCertificate = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
+ try { return (rootCertificate, new As4CertificateTrust(new byte[32], new X509Certificate2Collection(rootCertificate), X509RevocationMode.NoCheck)); }
+ catch { rootCertificate.Dispose(); throw; }
+});
 void RunCase(byte[] input) {
  switch (target) {
   case "xml-canary":
@@ -66,17 +71,19 @@ void RunCase(byte[] input) {
   case "trust":
    try {
     using var certificate = X509CertificateLoader.LoadCertificate(input);
-    trust.Validate(certificate);
+    trust.Value.Policy.Validate(certificate);
     throw new Exception("Certificate accepted without matching pinned public key");
    } catch (CryptographicException) { }
    break;
   default: throw new InvalidOperationException("Unknown fuzz target");
  }
 }
-if (args.Length > 0 && args[0] == "--replay") {
- foreach (var path in args.Skip(1)) RunCase(File.ReadAllBytes(path));
- Console.WriteLine($"Replayed {args.Length - 1} {target} fixtures");
-} else Fuzzer.LibFuzzer.Run(input => RunCase(input.ToArray()));
+try {
+ if (args.Length > 0 && args[0] == "--replay") {
+  foreach (var path in args.Skip(1)) RunCase(File.ReadAllBytes(path));
+  Console.WriteLine($"Replayed {args.Length - 1} {target} fixtures");
+ } else Fuzzer.LibFuzzer.Run(input => RunCase(input.ToArray()));
+} finally { if (trust.IsValueCreated) trust.Value.Root.Dispose(); }
 
 sealed class RejectValidator : IPdfAValidator {
  public PdfAValidationResult Validate(byte[] pdf) => throw new InvalidDataException("Synthetic validator");

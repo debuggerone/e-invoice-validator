@@ -1,6 +1,6 @@
 # e-invoice-validator for .NET
 
-.NET libraries for electronic invoice validation, invoice models and Peppol integration. The packages target .NET 10.
+.NET libraries for electronic invoice validation, invoice models and Peppol integration. The packages target .NET 10 and .NET 11.
 
 Install the package that fits your application:
 

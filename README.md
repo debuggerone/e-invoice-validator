@@ -1,7 +1,7 @@
 # E-Invoice Validator for .NET
 
 [![Validation batch](https://github.com/debuggerone/e-invoice-validator/actions/workflows/validation-batch.yml/badge.svg?branch=main)](https://github.com/debuggerone/e-invoice-validator/actions/workflows/validation-batch.yml)
-[![.NET SDK 10.0.405](https://img.shields.io/badge/.NET_SDK-10.0.405-512BD4)](global.json)
+[![.NET SDK 11.0.101](https://img.shields.io/badge/.NET_SDK-11.0.101-512BD4)](global.json)
 [![License AGPL v3](https://img.shields.io/badge/license-AGPL_v3-blue)](LICENSE)
 [![Commercial licensing](https://img.shields.io/badge/commercial_licensing-available-356650)](COMMERCIAL-LICENSING.md)
 
@@ -11,7 +11,7 @@ This C# SDK runs invoice validation locally. It reads the declared profile, sele
 
 ## Try it with an XRechnung
 
-You need Git, Python 3 and the .NET SDK version in [global.json](global.json). These Bash commands fetch the pinned CEN and KoSIT packages, verify their hashes and prepare the XRechnung rules. The downloaded files live under `var/`.
+You need Git, Python 3, the .NET SDK version in [global.json](global.json) and the .NET 10 runtime for the default application target. Set `EInvoiceTargetFramework=net11.0` to build and run the applications and tests on .NET 11. These Bash commands fetch the pinned CEN and KoSIT packages, verify their hashes and prepare the XRechnung rules. The downloaded files live under `var/`.
 
 ```bash
 git clone --recurse-submodules https://github.com/debuggerone/e-invoice-validator.git
@@ -31,7 +31,7 @@ The second command is an intentional failure. Look for `BR-CL-04` in the JSON `I
 
 ## Install packages
 
-The five NuGet packages target .NET 10. To validate invoices in an existing application, install the standalone engine from NuGet.org.
+The five NuGet packages target .NET 10 and .NET 11. To validate invoices in an existing application, install the standalone engine from NuGet.org.
 
 ```bash
 dotnet add package EInvoice.Validation --version 0.1.0

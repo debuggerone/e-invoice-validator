@@ -1,0 +1,41 @@
+name: Generate framework dependency locks
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
+  DOTNET_CLI_HOME: ${{ github.workspace }}/var/ci/dotnet-home
+  DOTNET_INSTALL_DIR: ${{ github.workspace }}/var/ci/dotnet
+  RUNNER_TOOL_CACHE: ${{ github.workspace }}/var/ci/tool-cache
+  TMPDIR: ${{ github.workspace }}/var/ci/tmp
+jobs:
+  locks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: mkdir -p var/ci/{tmp,dotnet-home,tool-cache} var/framework-locks/source var/framework-locks/output
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - name: Restore both frameworks in an isolated copy
+        shell: bash
+        run: |
+          set -euo pipefail
+          tar --exclude='./var' --exclude='./.git' --exclude='./bluarg' -cf - . | tar -xf - -C var/framework-locks/source
+          cd var/framework-locks/source
+          for framework in net10.0 net11.0; do
+            export EInvoiceTargetFramework="$framework"
+            dotnet restore EInvoice.slnx --use-lock-file --force-evaluate
+            dotnet restore tests/Peppol.Client.Tests/Peppol.Client.Tests.csproj --use-lock-file --force-evaluate
+            dotnet restore tests/Fuzz/Fuzz.csproj --use-lock-file --force-evaluate
+          done
+          find src tests -name 'packages*.lock.json' -type f -print0 | xargs -0 cp --parents -t "$GITHUB_WORKSPACE/var/framework-locks/output"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: framework-nuget-locks
+          path: var/framework-locks/output
+          if-no-files-found: error
+          retention-days: 7

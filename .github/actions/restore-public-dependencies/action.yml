@@ -18,7 +18,7 @@ runs:
       uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
       with:
         path: var/nuget
-        key: nuget-verified-v2-${{ runner.os }}-${{ github.job }}-${{ hashFiles('global.json', 'Directory.Build.props', '**/*.props', '**/*.targets', '**/*.csproj', '**/packages.lock.json', '**/NuGet.Config', 'resources/dependency-licenses/index.json', '!var/**') }}
+        key: nuget-verified-v2-${{ runner.os }}-${{ github.job }}-${{ hashFiles('global.json', 'Directory.Build.props', '**/*.props', '**/*.targets', '**/*.csproj', '**/packages*.lock.json', '**/NuGet.Config', 'resources/dependency-licenses/index.json', '!var/**') }}
     - shell: bash
       env:
         NUGET_PACKAGES: ${{ github.workspace }}/var/nuget

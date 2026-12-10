@@ -1,4 +1,6 @@
 $ErrorActionPreference = 'Stop'
+$targetFramework = if ($env:EINVOICE_TEST_FRAMEWORK) { $env:EINVOICE_TEST_FRAMEWORK } else { 'net10.0' }
+if ($targetFramework -notin @('net10.0','net11.0')) { throw 'Unsupported test target framework' }
 Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
@@ -22,7 +24,7 @@ try {
     $canary=Join-Path $env:GITHUB_WORKSPACE 'var/ci/appcontainer-host-canary'
     New-Item -ItemType Directory -Force $scratch | Out-Null
     [IO.File]::WriteAllText($canary,'synthetic host secret')
-    $assemblyRoot=Join-Path $env:GITHUB_WORKSPACE 'tests/Smoke/bin/Debug/net10.0'
+    $assemblyRoot=Join-Path $env:GITHUB_WORKSPACE (Join-Path 'tests/Smoke/bin/Debug' $targetFramework)
     # The per-job SID receives read access to binaries and a separate writable scratch directory.
     foreach($path in @($env:DOTNET_ROOT,$assemblyRoot)) {
         & icacls $path /grant "*${sidText}:(OI)(CI)RX" /T /C | Out-Null
@@ -31,10 +33,10 @@ try {
     & icacls $scratch /grant "*${sidText}:(OI)(CI)M" /T /C | Out-Null
     if($LASTEXITCODE -ne 0) { throw 'Unable to grant scratch access' }
     $env:EINVOICE_TEST_APPCONTAINER_SID=$sidText
-    $env:EINVOICE_TEST_APPCONTAINER_LAUNCHER=Join-Path $env:GITHUB_WORKSPACE 'src/EInvoice.Validation.AppContainer/bin/Debug/net10.0/EInvoice.Validation.AppContainer.exe'
+    $env:EINVOICE_TEST_APPCONTAINER_LAUNCHER=Join-Path $env:GITHUB_WORKSPACE (Join-Path (Join-Path 'src/EInvoice.Validation.AppContainer/bin/Debug' $targetFramework) 'EInvoice.Validation.AppContainer.exe')
     $env:EINVOICE_TEST_APPCONTAINER_SCRATCH=$scratch
     $env:EINVOICE_TEST_APPCONTAINER_CANARY=$canary
-    dotnet run --project tests/Smoke --no-build -- --appcontainer-only
+    dotnet run --project tests/Smoke --framework $targetFramework --no-build -- --appcontainer-only
     if($LASTEXITCODE -ne 0) { throw "AppContainer integration failed ($LASTEXITCODE)" }
 } finally {
     if($text -ne [IntPtr]::Zero) { [void][AppContainerIntegration]::LocalFree($text) }

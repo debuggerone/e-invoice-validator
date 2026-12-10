@@ -17,6 +17,10 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+        framework: [net10.0, net11.0]
+    env:
+      EInvoiceTargetFramework: ${{ matrix.framework }}
+      EINVOICE_TEST_FRAMEWORK: ${{ matrix.framework }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -32,6 +36,7 @@ jobs:
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           global-json-file: global.json
+          dotnet-version: 10.0.405
       - run: dotnet restore EInvoice.slnx --locked-mode
       - run: dotnet restore tests/Peppol.Client.Tests/Peppol.Client.Tests.csproj --locked-mode
       - run: dotnet build EInvoice.slnx --no-restore
@@ -75,12 +80,14 @@ jobs:
               printf "+%s" "$controller" > "$scope/cgroup.subtree_control"
             done
             cd "$2"
+            export EInvoiceTargetFramework="$3"
+            export EINVOICE_TEST_FRAMEWORK="$3"
             export EINVOICE_TEST_CGROUP_ROOT="$scope"
             export DOTNET_CLI_HOME="$2/var/ci/dotnet-home"
             export NUGET_PACKAGES="$2/var/nuget"
             export TMPDIR="$2/var/ci/tmp"
             "$1" run --project tests/Smoke --no-build -- --sandbox-only
-          ' bash "$dotnet_path" "$GITHUB_WORKSPACE"
+          ' bash "$dotnet_path" "$GITHUB_WORKSPACE" "${{ matrix.framework }}"
       - run: dotnet test tests/Peppol.Client.Tests/Peppol.Client.Tests.csproj --no-restore
         if: ${{ always() }}
       - run: bash tests/Smoke/cli-syntax.sh
