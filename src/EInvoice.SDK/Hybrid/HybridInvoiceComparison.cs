@@ -24,8 +24,8 @@ public sealed record HybridFieldComparison(string Field, string Expected, string
 /// <summary>Field-level evidence; matching selected fields never proves visual or complete semantic equivalence.</summary>
 public sealed record HybridInvoiceComparisonResult(IReadOnlyList<HybridFieldComparison> Fields, string? Error)
 {
-    public bool HasDifferences => Fields.Any(field => field.Status == HybridFieldComparisonStatus.Mismatch);
-    public bool HasInconclusiveFields => Error is not null || Fields.Any(field => field.Status == HybridFieldComparisonStatus.Inconclusive);
+    public bool HasDifferences => Fields.Any(item => item.Status == HybridFieldComparisonStatus.Mismatch);
+    public bool HasInconclusiveFields => Error is not null || Fields.Any(item => item.Status == HybridFieldComparisonStatus.Inconclusive);
 }
 
 /// <summary>Compares a separately extracted visual invoice with a validated hybrid document.</summary>
