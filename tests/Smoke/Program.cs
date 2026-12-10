@@ -58,6 +58,8 @@ if (args.Length >= 2 && args[0] == "--windows-worker-test")
     {
         if (!AppContainerTestIdentity.IsAppContainer())
             throw new Exception("Worker token is not an AppContainer");
+        if (Environment.GetEnvironmentVariable("EINVOICE_PREWARM_RULES") != "true")
+            throw new Exception("AppContainer lost worker prewarming setting");
         if (Environment.GetEnvironmentVariable("EINVOICE_APPCONTAINER_TEST_SECRET") is not null)
             throw new Exception("AppContainer inherited a host secret");
         bool denied = false;
@@ -170,6 +172,7 @@ if (args.Length == 1 && args[0] == "--appcontainer-only")
     var settings = new ValidationWorkerOptions(Path.Combine(root, "dotnet.exe"), [System.Reflection.Assembly.GetExecutingAssembly().Location,
   "--windows-worker-test","appcontainer",canary,port], TimeSpan.FromSeconds(30), 512_000_000, 128_000_000, WindowsJobLimits: true)
     {
+        PrewarmRules = true,
         WindowsAppContainerLauncher = launcher,
         WindowsAppContainerSid = sid,
         WindowsAppContainerWorkingDirectory = scratch,
@@ -197,6 +200,7 @@ if (args.Length == 1 && args[0] == "--appcontainer-only")
             diagnostic.Environment["TEMP"] = scratch;
             diagnostic.Environment["TMP"] = scratch;
             diagnostic.Environment["EINVOICE_WORKER_SCRATCH"] = scratch;
+            diagnostic.Environment["EINVOICE_PREWARM_RULES"] = "true";
             diagnostic.Environment["LOCALAPPDATA"] = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             diagnostic.Environment["SystemRoot"] = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
             using var probe = System.Diagnostics.Process.Start(diagnostic) ?? throw new Exception("AppContainer diagnostic did not start");
@@ -313,6 +317,10 @@ Check(legacyExecutable == "worker" && legacyArguments.Count == 0 && legacyTimeou
  "Legacy validation worker constructor and deconstruction preserve values and defaults");
 if (OperatingSystem.IsLinux())
 {
+    var prewarmProbe = new IsolatedValidator(new ValidationWorkerOptions("/bin/sh", ["-c",
+      "test \"$EINVOICE_PREWARM_RULES\" = true || exit 1; /usr/bin/cat >/dev/null; printf '%s' '{\"Result\":{\"Issues\":[],\"Complete\":true},\"Error\":null}'"],
+      TimeSpan.FromSeconds(5), 128_000_000, 64_000_000) { PrewarmRules = true });
+    Check((await prewarmProbe.ValidateAsync([], ".", "v1")).Complete, "Worker prewarming opt-in survives environment isolation");
     var worker = new IsolatedValidator(new ValidationWorkerOptions("/bin/sh", ["-c", "exec /bin/sleep 10"],
      TimeSpan.FromMilliseconds(500), 128_000_000, 64_000_000, MaxConcurrency: 1, MaxQueued: 0));
     var pending = worker.ValidateAsync([], ".", "v1");
@@ -429,8 +437,8 @@ print('{"Result":{"Issues":[],"Complete":true},"Error":null}')
         try
         {
             var sandbox = new IsolatedValidator(new ValidationWorkerOptions("/bin/sh", ["-c",
-    "test -z \"$EINVOICE_WORKER_TEST_SECRET\" && test ! -e /etc/passwd && test \"$(/usr/bin/readlink /proc/self/ns/net)\" != \"$1\" && /usr/bin/cat >/dev/null && printf '%s' '{\"Result\":{\"Issues\":[],\"Complete\":true},\"Error\":null}'", "sandbox",hostNet],
-             TimeSpan.FromSeconds(10), 128_000_000, 64_000_000, LinuxBubblewrap: bwrap, LinuxWorkerRoot: "/usr"));
+    "test \"$EINVOICE_PREWARM_RULES\" = true && test -z \"$EINVOICE_WORKER_TEST_SECRET\" && test ! -e /etc/passwd && test \"$(/usr/bin/readlink /proc/self/ns/net)\" != \"$1\" && /usr/bin/cat >/dev/null && printf '%s' '{\"Result\":{\"Issues\":[],\"Complete\":true},\"Error\":null}'", "sandbox",hostNet],
+             TimeSpan.FromSeconds(10), 128_000_000, 64_000_000, LinuxBubblewrap: bwrap, LinuxWorkerRoot: "/usr") { PrewarmRules = true });
             var sandboxResult = await sandbox.ValidateAsync([], ".", "v1");
             Check(sandboxResult.Complete && sandboxResult.IsValid, "Bubblewrap separates network namespace, environment and host files");
             var privateTmp = new IsolatedValidator(new ValidationWorkerOptions("/bin/sh", ["-c",

@@ -52,6 +52,10 @@ The caller supplies the rule version explicitly. Missing, incomplete or unverifi
 
 `InvoiceXml.Read` rejects DTDs and external entities, applies byte, character and nesting limits, and parses the mapped fields. `InvoiceReadResult.UnsupportedPaths` lists source fields that the model does not preserve. `InvoiceConverter.Convert` refuses conversion when that list is nonempty unless the caller passes `allowLossy: true`; losses remain in the returned result.
 
+Numeric values use .NET `decimal`. When a parsed XML number must be rounded to fit its precision, `UnsupportedPaths` includes the affected element path. Cross-syntax conversion refuses this loss by default; `allowLossy: true` permits conversion and returns the loss in `InvoiceConversionResult.Losses`. Extra trailing zeroes that do not change the numeric value do not count as a loss. If parsing succeeds and the requested target is the source syntax, conversion returns a copy of the original bytes with no conversion losses, preserving the original numeric text.
+
+The implementation keeps the public model in `InvoiceDocument.cs` and conversion checks in `InvoiceConverter.cs`. `InvoiceXml` is a partial class: shared entry points and helpers sit alongside syntax-specific UBL and CII reader, writer and loss-checking files under `src/EInvoice.SDK/Invoices/`.
+
 The model currently covers core header identifiers, dates, currency, delivery dates, parties and postal addresses, payment means and account identifiers, document-level allowances and charges, invoice lines, tax subtotals and monetary totals. It is not a full UBL/CII object model. A successful parse is not a conformance result. Conversion also compares the modeled data against a read-back of its output and reports changes. This guard does not validate the target schema, profile or business rules; callers must run the official target rule package.
 
 ## Peppol identifiers

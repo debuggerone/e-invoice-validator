@@ -37,6 +37,45 @@ class Readiness(unittest.TestCase):
     self.assertEqual(denied.exception.code,401)
     with urllib.request.urlopen(urllib.request.Request(metrics_url,headers={'Authorization':'Bearer synthetic-key'}),timeout=5) as response:
      metrics=response.read().decode();self.assertIn('einvoice_webhook_delivery_attempts_total 0',metrics);self.assertIn('einvoice_rule_package_info{version="test-version"} 1',metrics);self.assertNotIn('synthetic-key',metrics);self.assertNotIn(str(root),metrics)
+    # Same-syntax downloads preserve original XML bytes and must not claim UTF-8.
+    source=('<?xml version="1.0" encoding="utf-16"?>'
+      '<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">'
+      '<cbc:ID>INV-1</cbc:ID><cbc:DocumentDescription>unmapped</cbc:DocumentDescription></Invoice>').encode('utf-16')
+    def convert(query):
+     req=urllib.request.Request(f'http://127.0.0.1:{port}/v1/invoices/convert?{query}',data=source,headers={'Authorization':'Bearer synthetic-key','Content-Type':'application/xml'},method='POST')
+     return urllib.request.urlopen(req,timeout=10)
+    with convert('target=UblInvoice') as response:
+     self.assertEqual(response.headers.get('Content-Type'),'application/xml')
+     self.assertEqual(response.read(),source)
+    with convert('target=UblInvoice&format=json') as response:
+     report=json.load(response);self.assertEqual(base64.b64decode(report['xml']),source);self.assertEqual(report['losses'],[])
+    with self.assertRaises(urllib.error.HTTPError) as rejected: convert('target=CrossIndustryInvoice')
+    self.assertEqual(rejected.exception.code,422)
+    self.assertTrue(json.load(rejected.exception)['losses'])
+    with convert('target=CrossIndustryInvoice&allowLossy=true&format=json') as response:
+     report=json.load(response);self.assertTrue(report['losses']);self.assertTrue(base64.b64decode(report['xml']))
+    with self.assertRaises(urllib.error.HTTPError) as invalid: convert('target=UblInvoice&format=other')
+    self.assertEqual(invalid.exception.code,400)
+    # An unused broken stylesheet proves the real worker prewarms only on opt-in.
+    # The ordinary request selects no profile and therefore never compiles it.
+    worker_root=root/'worker-prewarm-package';worker_root.mkdir()
+    (worker_root/'schema.xsd').write_bytes(xsd)
+    broken=b'<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0"><xsl:template match="/"><xsl:unknown/></xsl:template></xsl:stylesheet>'
+    (worker_root/'rules.xsl').write_bytes(broken)
+    worker_manifest=json.loads(json.dumps(manifest));worker_manifest['artifacts']['rules']['sha256']=hashlib.sha256(broken).hexdigest()
+    (worker_root/'manifest.json').write_text(json.dumps(worker_manifest))
+    worker_dll=ROOT/'src/EInvoice.Validation.Worker/bin/Debug'/framework/'EInvoice.Validation.Worker.dll'
+    if os.environ.get('EINVOICE_API_BINARY'):
+     worker_dll=ROOT/'src/EInvoice.Validation.Worker/bin/Release'/framework/'EInvoice.Validation.Worker.dll'
+    xml=b'<unknown/>'
+    metadata=json.dumps({'PackageRoot':str(worker_root),'Version':'test-version','XmlLength':len(xml)}).encode()
+    framed=len(metadata).to_bytes(4,'big')+metadata+xml
+    def run_worker(prewarm):
+     worker_env=os.environ.copy();worker_env.pop('EINVOICE_PREWARM_RULES',None)
+     if prewarm: worker_env['EINVOICE_PREWARM_RULES']='true'
+     return subprocess.run([dotnet,str(worker_dll)],input=framed,env=worker_env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=30)
+    self.assertEqual(run_worker(False).returncode,0)
+    self.assertNotEqual(run_worker(True).returncode,0)
     queued=queue/('0'*32+'.json');queued.write_text('{}')
     time.sleep(5.1)
     status,body=request();self.assertEqual(status,503);self.assertEqual(json.loads(body),{'status':'not_ready'})

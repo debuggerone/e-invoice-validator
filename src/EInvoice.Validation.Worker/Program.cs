@@ -49,7 +49,10 @@ try
             throw new InvalidDataException("Invalid trusted rule configuration");
         registry = PortableRulePackage.Load(request.PackageRoot);
     }
-    var result = registry.Validate(xml, request.Version, new Validator(new SaxonSchematron()));
+    var engine = new SaxonSchematron();
+    if (string.Equals(Environment.GetEnvironmentVariable("EINVOICE_PREWARM_RULES"), "true", StringComparison.OrdinalIgnoreCase))
+        registry.Prewarm(engine);
+    var result = registry.Validate(xml, request.Version, new Validator(engine));
     await JsonSerializer.SerializeAsync(output, new ValidationWorkerResponse(result, null));
     await output.FlushAsync();
     return 0;

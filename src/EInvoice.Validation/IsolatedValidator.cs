@@ -14,6 +14,9 @@ public sealed record ValidationWorkerOptions(string Executable, IReadOnlyList<st
  string? LinuxBubblewrap = null, string? LinuxWorkerRoot = null,
  bool WindowsJobLimits = false, int WindowsCpuSeconds = 30, int WindowsMaxProcesses = 32)
 {
+    /// <summary>Precompile verified rules in each worker before its validation.</summary>
+    public bool PrewarmRules { get; init; }
+
     /// <summary>Trusted AppContainer supervisor and pre-provisioned package SID. Both require Windows job limits.</summary>
     /// <summary>Externally trusted RSA SubjectPublicKeyInfo and detached signature, encoded as base64.</summary>
     public string? RuleTrustPublicKey
@@ -223,6 +226,8 @@ public sealed class IsolatedValidator
         // Avoid inheriting application credentials and runtime injection settings.
         // An absolute executable is recommended; the platform supplies executable lookup.
         start.Environment.Clear();
+        if (options.PrewarmRules)
+            start.Environment["EINVOICE_PREWARM_RULES"] = "true";
         if (options.RuleTrustPublicKey is not null)
         {
             start.Environment["EINVOICE_WORKER_RULE_TRUST_REQUIRED"] = "true";

@@ -22,6 +22,7 @@ internal static class WebhookCases
             throw new Exception("Stale webhook accepted");
         TestOutboxAsync(now).GetAwaiter().GetResult();
         TestLegacyOutboxAsync(now).GetAwaiter().GetResult();
+        TestQuarantineAndFairRetryAsync(now).GetAwaiter().GetResult();
         TestCrashRecoveryAsync().GetAwaiter().GetResult();
         TestConcurrentEnqueueProcessesAsync().GetAwaiter().GetResult();
     }
@@ -183,7 +184,8 @@ internal static class WebhookCases
         var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "var", "tests", "webhook-" + Guid.NewGuid().ToString("N")));
         try
         {
-            var outbox = new FileWebhookOutbox(root, 1);
+            var clock = new TestClock(now);
+            var outbox = new FileWebhookOutbox(root, 1, clock);
             var item = new WebhookEvent(Guid.NewGuid(), "invoice.validated", now, "resource-1");
             await outbox.EnqueueAsync(item);
             await outbox.EnqueueAsync(item);
@@ -199,6 +201,9 @@ internal static class WebhookCases
             var first = await outbox.DispatchAsync(new FakeSender(System.Net.HttpStatusCode.ServiceUnavailable), 10);
             if (first.Count != 1 || first[0].Status != System.Net.HttpStatusCode.ServiceUnavailable)
                 throw new Exception("Webhook retry was not retained");
+            if ((await new FileWebhookOutbox(root, 1, clock).DispatchAsync(new FakeSender(System.Net.HttpStatusCode.OK), 10)).Count != 0)
+                throw new Exception("Webhook retry schedule did not persist");
+            clock.Advance(TimeSpan.FromSeconds(30));
             var second = await outbox.DispatchAsync(new FakeSender(System.Net.HttpStatusCode.OK), 10);
             if (second.Count != 1 || second[0].Id != item.Id)
                 throw new Exception("Webhook retry was not delivered");
@@ -268,6 +273,100 @@ internal static class WebhookCases
                 throw new Exception("Legacy webhook event did not survive migration");
         }
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
+    private static async Task TestQuarantineAndFairRetryAsync(DateTimeOffset now)
+    {
+        var root = Path.Combine(AppContext.BaseDirectory, "var", "webhook-quarantine-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            var clock = new TestClock(now);
+            var outbox = new FileWebhookOutbox(root, 3, clock);
+            var brokenId = Guid.Parse("00000000-0000-0000-0000-000000000001");
+            var brokenPath = Path.Combine(root, brokenId.ToString("N") + ".json");
+            var broken = Encoding.UTF8.GetBytes("{invalid json");
+            await File.WriteAllBytesAsync(brokenPath, broken);
+            var first = new WebhookEvent(Guid.Parse("00000000-0000-0000-0000-000000000002"), "invoice.validated", now, "first");
+            var second = new WebhookEvent(Guid.Parse("00000000-0000-0000-0000-000000000003"), "invoice.validated", now, "second");
+            await outbox.EnqueueAsync(first);
+            await outbox.EnqueueAsync(second);
+            var failed = await outbox.DispatchAsync(new FakeSender(System.Net.HttpStatusCode.ServiceUnavailable), 1);
+            var quarantined = Path.Combine(root, "quarantine", Path.GetFileName(brokenPath));
+            if (failed.Count != 2 || !File.Exists(quarantined) || !(await File.ReadAllBytesAsync(quarantined)).AsSpan().SequenceEqual(broken) ||
+                failed.Count(x => x.Status == System.Net.HttpStatusCode.ServiceUnavailable) != 1 || (await outbox.GetCapacityAsync()).Pending != 2)
+                throw new Exception("Webhook quarantine did not isolate the corrupt record and continue delivery");
+            try
+            {
+                await outbox.EnqueueAsync(new WebhookEvent(brokenId, "invoice.validated", now, "conflict"));
+                throw new Exception("Quarantined event ID was reused");
+            }
+            catch (InvalidOperationException error) when (error.Message.Contains("quarantined", StringComparison.Ordinal)) { }
+            var reopened = new FileWebhookOutbox(root, 3, clock);
+            var next = await reopened.DispatchAsync(new FakeSender(System.Net.HttpStatusCode.OK), 1);
+            if (next.Count != 1 || next[0].Id == failed.Single(x => x.Status is not null).Id)
+                throw new Exception("Deferred event blocked a later event");
+            if ((await reopened.DispatchAsync(new FakeSender(System.Net.HttpStatusCode.OK), 1)).Count != 0)
+                throw new Exception("Deferred event was retried too early");
+            clock.Advance(TimeSpan.FromSeconds(30));
+            var failedAgain = await reopened.DispatchAsync(new FakeSender(System.Net.HttpStatusCode.ServiceUnavailable), 1);
+            if (failedAgain.Count != 1)
+                throw new Exception("First retry was not eligible");
+            clock.Advance(TimeSpan.FromSeconds(59));
+            if ((await new FileWebhookOutbox(root, 3, clock).DispatchAsync(new FakeSender(System.Net.HttpStatusCode.OK), 1)).Count != 0)
+                throw new Exception("Retry backoff did not increase");
+            clock.Advance(TimeSpan.FromSeconds(1));
+            var retried = await new FileWebhookOutbox(root, 3, clock).DispatchAsync(new FakeSender(System.Net.HttpStatusCode.OK), 1);
+            if (retried.Count != 1 || retried[0].Id != failed.Single(x => x.Status is not null).Id || (await reopened.GetCapacityAsync()).Pending != 0)
+                throw new Exception("Persisted retry did not become eligible");
+            var malformedRetry = new WebhookEvent(Guid.NewGuid(), "invoice.validated", now, "bad-retry");
+            var healthy = new WebhookEvent(Guid.NewGuid(), "invoice.validated", now, "healthy");
+            await reopened.EnqueueAsync(malformedRetry);
+            await reopened.EnqueueAsync(healthy);
+            var retryPath = Path.Combine(root, ".retry", malformedRetry.Id.ToString("N") + ".json");
+            Directory.CreateDirectory(Path.GetDirectoryName(retryPath)!);
+            await File.WriteAllTextAsync(retryPath, "{bad retry");
+            var afterBadRetry = await reopened.DispatchAsync(new FakeSender(System.Net.HttpStatusCode.OK), 1);
+            var quarantinedRetry = Path.Combine(root, "quarantine", malformedRetry.Id.ToString("N") + ".json.retry");
+            if (afterBadRetry.Count != 2 || !File.Exists(quarantinedRetry) || await File.ReadAllTextAsync(quarantinedRetry) != "{bad retry" ||
+                !afterBadRetry.Any(x => x.Id == healthy.Id && x.Status == System.Net.HttpStatusCode.OK))
+                throw new Exception("Invalid retry state prevented healthy event delivery");
+
+            var locked = new WebhookEvent(Guid.NewGuid(), "invoice.validated", now, "locked");
+            var following = new WebhookEvent(Guid.NewGuid(), "invoice.validated", now, "following");
+            await reopened.EnqueueAsync(locked);
+            await reopened.EnqueueAsync(following);
+            var lockedPath = Path.Combine(root, locked.Id.ToString("N") + ".json");
+            using (var held = new FileStream(lockedPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                var result = await reopened.DispatchAsync(new FakeSender(System.Net.HttpStatusCode.OK), 1);
+                if (!result.Any(x => x.Id == locked.Id && x.Error is not null) ||
+                    !result.Any(x => x.Id == following.Id && x.Status == System.Net.HttpStatusCode.OK))
+                    throw new Exception("Unreadable event prevented healthy event delivery");
+            }
+
+            // Simulate a crash after the event move and before the retry move,
+            // including an existing artifact at the intended retry destination.
+            var crashId = Guid.NewGuid();
+            var crashEvent = Path.Combine(root, "quarantine", crashId.ToString("N") + ".json");
+            var crashRetry = Path.Combine(root, ".retry", crashId.ToString("N") + ".json");
+            await File.WriteAllTextAsync(crashEvent, "event evidence");
+            await File.WriteAllTextAsync(crashEvent + ".retry", "previous evidence");
+            await File.WriteAllTextAsync(crashRetry, "retry evidence");
+            await reopened.DispatchAsync(new FakeSender(System.Net.HttpStatusCode.OK), 10);
+            var recovered = Directory.GetFiles(Path.Combine(root, "quarantine"), crashId.ToString("N") + ".json.retry.*");
+            if (File.Exists(crashRetry) || File.ReadAllText(crashEvent + ".retry") != "previous evidence" ||
+                recovered.Length != 1 || File.ReadAllText(recovered[0]) != "retry evidence")
+                throw new Exception("Quarantine crash recovery lost colliding evidence");
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
+    private sealed class TestClock(DateTimeOffset now) : TimeProvider
+    {
+        private DateTimeOffset current = now;
+        public override DateTimeOffset GetUtcNow() => current;
+        public void Advance(TimeSpan amount) => current = current.Add(amount);
     }
 
     private sealed class FakeSender(System.Net.HttpStatusCode status) : IWebhookSender

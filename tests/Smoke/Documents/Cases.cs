@@ -126,6 +126,23 @@ internal static class Cases
         check(conversion.Succeeded && InvoiceXml.Read(conversion.Xml!).Document?.Syntax == InvoiceSyntax.CrossIndustryInvoice,
             "Loss-aware UBL to CII conversion");
 
+        const string precisionLoss = "/Invoice/InvoiceLine/InvoicedQuantity (numeric value rounded to decimal precision)";
+        var preciseUbl = UblInvoice.Replace(">2</cbc:InvoicedQuantity>", ">2.00000000000000000000000000001</cbc:InvoicedQuantity>", StringComparison.Ordinal);
+        var preciseRead = InvoiceXml.Read(Bytes(preciseUbl));
+        check(preciseRead.Succeeded && preciseRead.UnsupportedPaths.Contains(precisionLoss),
+            "UBL reader reports the exact path of a decimal precision loss");
+        var preciseRefused = InvoiceConverter.Convert(Bytes(preciseUbl), InvoiceSyntax.CrossIndustryInvoice);
+        check(!preciseRefused.Succeeded && preciseRefused.Xml is null && preciseRefused.Losses.Contains(precisionLoss),
+            "Conversion refuses a rounded XML decimal by default");
+        var preciseAllowed = InvoiceConverter.Convert(Bytes(preciseUbl), InvoiceSyntax.CrossIndustryInvoice, allowLossy: true);
+        check(preciseAllowed.Succeeded && preciseAllowed.Losses.Contains(precisionLoss),
+            "Explicitly lossy conversion reports the rounded XML decimal");
+        var exactUbl = UblInvoice.Replace(">2</cbc:InvoicedQuantity>", ">2.0000000000000000000000000000000000000000</cbc:InvoicedQuantity>", StringComparison.Ordinal);
+        var exactRead = InvoiceXml.Read(Bytes(exactUbl));
+        check(exactRead.Succeeded && !exactRead.UnsupportedPaths.Any(x => x.Contains("numeric value rounded", StringComparison.Ordinal))
+            && InvoiceConverter.Convert(Bytes(exactUbl), InvoiceSyntax.CrossIndustryInvoice).Succeeded,
+            "Exactly representable long decimals do not produce a precision loss");
+
         var ambiguousRegistration = UblInvoice.Replace("<cac:PartyLegalEntity><cbc:RegistrationName>Seller</cbc:RegistrationName></cac:PartyLegalEntity>",
             "<cac:PartyTaxScheme><cbc:CompanyID>DE123456789</cbc:CompanyID></cac:PartyTaxScheme><cac:PartyLegalEntity><cbc:RegistrationName>Seller</cbc:RegistrationName></cac:PartyLegalEntity>", StringComparison.Ordinal);
         check(!InvoiceConverter.Convert(Bytes(ambiguousRegistration), InvoiceSyntax.CrossIndustryInvoice).Succeeded,
@@ -157,6 +174,15 @@ internal static class Cases
         var ciiRead = InvoiceXml.Read(Bytes(cii));
         check(ciiRead.Succeeded && ciiRead.Document is { Id: "CII-1", Lines: [{ NetAmount: 20m }] },
             "Invoice model reads CII amounts and lines");
+        var preciseCii = cii.Replace("<ram:RateApplicablePercent>19</ram:RateApplicablePercent>",
+            "<ram:RateApplicablePercent>19.00000000000000000000000000001</ram:RateApplicablePercent>", StringComparison.Ordinal);
+        var preciseCiiRead = InvoiceXml.Read(Bytes(preciseCii));
+        check(preciseCiiRead.Succeeded && preciseCiiRead.UnsupportedPaths.Any(x =>
+            x.Contains("/RateApplicablePercent (numeric value rounded to decimal precision)", StringComparison.Ordinal)),
+            "CII reader reports decimal precision loss at the affected element");
+        check(!InvoiceConverter.Convert(Bytes(preciseCii), InvoiceSyntax.UblInvoice).Succeeded,
+            "CII conversion refuses a rounded XML decimal by default");
+
         var ciiWithLineTaxAmounts = cii.Replace(
             "<ram:ApplicableTradeTax><ram:CategoryCode>S</ram:CategoryCode><ram:RateApplicablePercent>19</ram:RateApplicablePercent></ram:ApplicableTradeTax>",
             "<ram:ApplicableTradeTax><ram:CategoryCode>S</ram:CategoryCode><ram:RateApplicablePercent>19</ram:RateApplicablePercent><ram:BasisAmount>20.00</ram:BasisAmount><ram:CalculatedAmount>3.80</ram:CalculatedAmount></ram:ApplicableTradeTax>",

@@ -45,7 +45,6 @@ if (mode == "production")
 else if (publicKeyPath is not null || signaturePath is not null)
     throw new InvalidOperationException("Rule trust paths require production mode.");
 var sdk = ruleTrust is null ? EInvoiceSdk.FromRulePackage(packageRoot) : new EInvoiceSdk(ruleTrust.Load(packageRoot));
-if (string.Equals(Environment.GetEnvironmentVariable("EINVOICE_PREWARM_RULES"), "true", StringComparison.OrdinalIgnoreCase)) sdk.Prewarm();
 var cgroupRoot = Environment.GetEnvironmentVariable("EINVOICE_VALIDATION_CGROUP_ROOT");
 if (string.IsNullOrWhiteSpace(cgroupRoot)) cgroupRoot = null;
 var bubblewrap = Environment.GetEnvironmentVariable("EINVOICE_VALIDATION_BWRAP");
@@ -74,12 +73,14 @@ if (!string.IsNullOrWhiteSpace(workerPath))
     isolatedValidator = new IsolatedValidator(new ValidationWorkerOptions(workerPath, [], TimeSpan.FromSeconds(30), 1_000_000_000, 512_000_000, cgroupRoot,
         LinuxBubblewrap: bubblewrap, LinuxWorkerRoot: workerRoot)
     {
+        PrewarmRules = string.Equals(Environment.GetEnvironmentVariable("EINVOICE_PREWARM_RULES"), "true", StringComparison.OrdinalIgnoreCase),
         RuleTrustPublicKey = workerPublicKey,
         RuleTrustSignature = workerSignature
     });
 }
 else if (cgroupRoot is not null || bubblewrap is not null)
     throw new InvalidOperationException("Worker isolation configuration requires EINVOICE_VALIDATION_WORKER.");
+if (isolatedValidator is null && string.Equals(Environment.GetEnvironmentVariable("EINVOICE_PREWARM_RULES"), "true", StringComparison.OrdinalIgnoreCase)) sdk.Prewarm();
 var expectedKey = Encoding.UTF8.GetBytes(apiKey);
 var qpdfPath = Environment.GetEnvironmentVariable("EINVOICE_QPDF_PATH");
 var veraPdfPath = Environment.GetEnvironmentVariable("EINVOICE_VERAPDF_PATH");
@@ -238,7 +239,7 @@ invoices.MapPost("/hybrid/extract", async (HttpRequest request, string? level, s
             result.Issues,
             result.PdfA
         });
-    return Results.File(result.Xml!, "application/xml; charset=utf-8", "invoice.xml");
+    return Results.File(result.Xml!, "application/xml", "invoice.xml");
 });
 
 invoices.MapPost("/inspect", async (HttpRequest request, CancellationToken cancellationToken) =>
@@ -297,7 +298,7 @@ invoices.MapPost("/validate", async (HttpRequest request, CancellationToken canc
     });
 });
 
-invoices.MapPost("/convert", async (HttpRequest request, string target, bool? allowLossy, CancellationToken cancellationToken) =>
+invoices.MapPost("/convert", async (HttpRequest request, string target, bool? allowLossy, string? format, CancellationToken cancellationToken) =>
 {
     if (!HasXmlContentType(request))
         return Results.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, title: "Expected an XML content type.");
@@ -307,6 +308,8 @@ invoices.MapPost("/convert", async (HttpRequest request, string target, bool? al
     var input = await ReadBoundedAsync(request, cancellationToken);
     if (input.Error is not null)
         return ProblemFor(input.Error);
+    if (format is not null && !format.Equals("xml", StringComparison.OrdinalIgnoreCase) && !format.Equals("json", StringComparison.OrdinalIgnoreCase))
+        return Results.Problem(statusCode: StatusCodes.Status400BadRequest, title: "Unknown response format.", detail: "Use xml or json.");
     var result = InvoiceConverter.Convert(input.Bytes!, syntax, allowLossy ?? false);
     if (!result.Succeeded)
         return Results.UnprocessableEntity(new
@@ -314,7 +317,9 @@ invoices.MapPost("/convert", async (HttpRequest request, string target, bool? al
             result.Losses,
             result.Issues
         });
-    return Results.File(result.Xml!, "application/xml; charset=utf-8", "invoice.xml");
+    if (string.Equals(format, "json", StringComparison.OrdinalIgnoreCase))
+        return Results.Ok(new { xml = result.Xml!, result.Losses, result.Issues });
+    return Results.File(result.Xml!, "application/xml", "invoice.xml");
 });
 
 app.Run();

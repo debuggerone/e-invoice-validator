@@ -14,9 +14,11 @@ The service provides an unauthenticated `GET /healthz` endpoint and these bearer
 | --- | --- | --- |
 | `POST /v1/invoices/inspect` | XML body | Parsed model, unsupported paths and diagnostics |
 | `POST /v1/invoices/validate` | XML body | Validation completeness, verdict and diagnostics |
-| `POST /v1/invoices/convert?target=UblInvoice` | XML body; optional `allowLossy=true` | Converted XML, or loss diagnostics |
+| `POST /v1/invoices/convert?target=UblInvoice` | XML body; optional `allowLossy=true` and `format=json` | Converted XML, or JSON with XML and loss diagnostics |
 
 Send invoice bodies as `application/xml`, `text/xml` or an `application/*+xml` media type. Request bodies are limited to 40 MB. XML parsing rejects DTDs and external entities. A `422` response means the invoice could not be parsed or the requested conversion would lose data; a completed validation returns `200` with `isValid: false` when rules report errors.
+
+Successful conversions return the XML download by default. To retrieve loss diagnostics alongside a successful conversion, use `format=json`: the response contains `xml` (base64-encoded XML bytes), `losses`, and `issues`. Lossy output still requires `allowLossy=true`; rejected conversions return HTTP 422 with `losses` and `issues`. `format=xml` explicitly selects the default; other values return HTTP 400. XML downloads omit a charset parameter because same-syntax conversion and hybrid extraction can preserve the original XML encoding.
 
 This API uses one configured bearer key and does not provide user or tenant management, rate limiting, distributed key rotation, or persistent invoice storage. Optional validation webhooks and process-local metrics are described below. Deploy it behind a trusted network boundary; it is not a Peppol Access Point.
 

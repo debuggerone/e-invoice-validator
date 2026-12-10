@@ -38,6 +38,7 @@ internal static class Cases
                 throw new Exception("Official schema accepted empty " + name);
             Console.WriteLine("Official schema compiled and rejected empty " + name);
         }
+        UblWriterSchemaCases.Run(kosit, manifest);
         // Load the scenario-derived manifest through the production registry.
         var registry = PortableRulePackage.Load(kosit);
         const string xrId = "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0";
