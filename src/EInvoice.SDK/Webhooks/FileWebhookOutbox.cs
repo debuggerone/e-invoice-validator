@@ -4,17 +4,23 @@ using System.Text.Json;
 namespace EInvoice.SDK.Webhooks;
 
 public sealed record WebhookDelivery(Guid Id, HttpStatusCode? Status, string? Error);
+public sealed record WebhookQueueCapacity(int Pending, int Limit);
 
 /// <summary>Single-instance durable queue; receivers must deduplicate event IDs.</summary>
 public sealed class FileWebhookOutbox
 {
     private readonly string directory;
+    private readonly int maxPending;
     private readonly SemaphoreSlim gate = new(1, 1);
     private readonly SemaphoreSlim dispatchGate = new(1, 1);
     private const int MaxEventBytes = 64 * 1024;
 
-    public FileWebhookOutbox(string directory)
+    public FileWebhookOutbox(string directory) : this(directory, 10_000) { }
+
+    public FileWebhookOutbox(string directory, int maxPending)
     {
+        if (maxPending is < 1 or > 100_000) throw new ArgumentOutOfRangeException(nameof(maxPending));
+        this.maxPending = maxPending;
         ArgumentException.ThrowIfNullOrWhiteSpace(directory);
         this.directory = Path.GetFullPath(directory);
         Directory.CreateDirectory(this.directory);
@@ -38,6 +44,7 @@ public sealed class FileWebhookOutbox
                 if (!existing.AsSpan().SequenceEqual(payload)) throw new InvalidOperationException("Event ID already exists with different content.");
                 return;
             }
+            if (CountPending(cancellationToken) >= maxPending) throw new IOException("Webhook outbox is full.");
             var temporary = Path.Combine(directory, "." + Guid.NewGuid().ToString("N") + ".tmp");
             try
             {
@@ -51,6 +58,23 @@ public sealed class FileWebhookOutbox
             }
             finally { if (File.Exists(temporary)) File.Delete(temporary); }
         }
+        finally { gate.Release(); }
+    }
+
+    private int CountPending(CancellationToken cancellationToken)
+    {
+        var count=0;
+        foreach (var _ in Directory.EnumerateFiles(directory, "*.json")) {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (++count >= maxPending) break;
+        }
+        return count;
+    }
+
+    public async Task<WebhookQueueCapacity> GetCapacityAsync(CancellationToken cancellationToken = default)
+    {
+        await gate.WaitAsync(cancellationToken);
+        try { return new WebhookQueueCapacity(CountPending(cancellationToken), maxPending); }
         finally { gate.Release(); }
     }
 

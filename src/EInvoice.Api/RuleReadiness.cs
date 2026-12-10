@@ -1,16 +1,18 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using EInvoice.Validation;
+using EInvoice.SDK.Webhooks;
 
 // A single background integrity probe per instance; requests never wait indefinitely.
 internal sealed class RuleReadiness
 {
  private readonly string root, version;
+ private readonly FileWebhookOutbox? outbox;
  private readonly byte[] initialManifestHash;
  private readonly object gate=new();
  private Task<bool>? inFlight;
- public RuleReadiness(string root,string version) {
-  this.root=Path.GetFullPath(root);this.version=version;
+ public RuleReadiness(string root,string version,FileWebhookOutbox? outbox=null) {
+  this.root=Path.GetFullPath(root);this.version=version;this.outbox=outbox;
   initialManifestHash=ManifestHash();
  }
  private byte[] ManifestBytes() {
@@ -28,6 +30,10 @@ internal sealed class RuleReadiness
    using var json=JsonDocument.Parse(bytes);
    if(!json.RootElement.TryGetProperty("version",out var v) || v.GetString()!=version) return false;
    _=PortableRulePackage.Load(root);
+   if(outbox is not null) {
+    var capacity=outbox.GetCapacityAsync().GetAwaiter().GetResult();
+    if(capacity.Pending>=capacity.Limit) return false;
+   }
    return CryptographicOperations.FixedTimeEquals(initialManifestHash,ManifestHash());
   } catch(Exception e) when(e is not (OutOfMemoryException or StackOverflowException)) { return false; }
  }

@@ -1,4 +1,4 @@
-import hashlib,json,os,socket,subprocess,tempfile,time,unittest,urllib.request,urllib.error
+import base64,hashlib,json,os,socket,subprocess,tempfile,time,unittest,urllib.request,urllib.error
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 class Readiness(unittest.TestCase):
@@ -15,7 +15,8 @@ class Readiness(unittest.TestCase):
    (root/'manifest.json').write_text(json.dumps(manifest))
    with socket.socket() as sock:
     sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
-   env=os.environ.copy();env.update(ASPNETCORE_URLS=f'http://127.0.0.1:{port}',EINVOICE_API_KEY='synthetic-key',EINVOICE_RULE_PACKAGE_PATH=str(root),EINVOICE_RULE_VERSION='test-version')
+   queue=root/'queue';queue.mkdir()
+   env=os.environ.copy();env.update(ASPNETCORE_URLS=f'http://127.0.0.1:{port}',EINVOICE_API_KEY='synthetic-key',EINVOICE_RULE_PACKAGE_PATH=str(root),EINVOICE_RULE_VERSION='test-version',EINVOICE_WEBHOOK_URL='https://example.invalid/webhook',EINVOICE_WEBHOOK_KEY_BASE64=base64.b64encode(b'a'*32).decode(),EINVOICE_WEBHOOK_OUTBOX_PATH=str(queue),EINVOICE_WEBHOOK_MAX_PENDING='1')
    proc=subprocess.Popen([dotnet,os.environ.get('EINVOICE_API_BINARY',str(ROOT/'src/EInvoice.Api/bin/Debug/net10.0/EInvoice.Api.dll'))],cwd=ROOT,env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
    def request():
     try:
@@ -33,7 +34,13 @@ class Readiness(unittest.TestCase):
     with self.assertRaises(urllib.error.HTTPError) as denied: urllib.request.urlopen(metrics_url,timeout=5)
     self.assertEqual(denied.exception.code,401)
     with urllib.request.urlopen(urllib.request.Request(metrics_url,headers={'Authorization':'Bearer synthetic-key'}),timeout=5) as response:
-     metrics=response.read().decode();self.assertIn('einvoice_webhook_delivery_attempts_total 0',metrics);self.assertNotIn('synthetic-key',metrics);self.assertNotIn(str(root),metrics)
+     metrics=response.read().decode();self.assertIn('einvoice_webhook_delivery_attempts_total 0',metrics);self.assertIn('einvoice_rule_package_info{version="test-version"} 1',metrics);self.assertNotIn('synthetic-key',metrics);self.assertNotIn(str(root),metrics)
+    queued=queue/('0'*32+'.json');queued.write_text('{}')
+    status,body=request();self.assertEqual(status,503);self.assertEqual(json.loads(body),{'status':'not_ready'})
+    validation=urllib.request.Request(f'http://127.0.0.1:{port}/v1/invoices/validate',data=b'<invoice>1</invoice>',headers={'Authorization':'Bearer synthetic-key','Content-Type':'application/xml'},method='POST')
+    with self.assertRaises(urllib.error.HTTPError) as full: urllib.request.urlopen(validation,timeout=5)
+    self.assertEqual(full.exception.code,503);self.assertNotIn(str(root),full.exception.read().decode())
+    queued.unlink();self.assertEqual(request()[0],200)
     (root/'rules.xsl').write_text('tampered')
     status,body=request();self.assertEqual(status,503);self.assertEqual(json.loads(body),{'status':'not_ready'});self.assertNotIn(str(root),body)
    finally:

@@ -13,7 +13,6 @@ if (string.IsNullOrWhiteSpace(apiKey) || string.IsNullOrWhiteSpace(packageRoot) 
     throw new InvalidOperationException("EINVOICE_API_KEY, EINVOICE_RULE_PACKAGE_PATH, and EINVOICE_RULE_VERSION must be configured.");
 
 var sdk = EInvoiceSdk.FromRulePackage(packageRoot);
-var readiness = new RuleReadiness(packageRoot, ruleVersion);
 if (string.Equals(Environment.GetEnvironmentVariable("EINVOICE_PREWARM_RULES"), "true", StringComparison.OrdinalIgnoreCase)) sdk.Prewarm();
 var workerPath = Environment.GetEnvironmentVariable("EINVOICE_VALIDATION_WORKER");
 var cgroupRoot = Environment.GetEnvironmentVariable("EINVOICE_VALIDATION_CGROUP_ROOT");
@@ -36,12 +35,13 @@ if (qpdfPath is not null || veraPdfPath is not null || hybridWorkPath is not nul
         throw new InvalidOperationException("EINVOICE_QPDF_PATH, EINVOICE_VERAPDF_PATH and EINVOICE_HYBRID_WORK_PATH must all be absolute paths.");
 }
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddSingleton<ApiMetrics>();
+builder.Services.AddSingleton(new ApiMetrics(ruleVersion));
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = ApiLimits.MaxRequestBytes);
 FileWebhookOutbox? webhookOutbox = null;
 var webhookUrl = Environment.GetEnvironmentVariable("EINVOICE_WEBHOOK_URL");
 var webhookKey = Environment.GetEnvironmentVariable("EINVOICE_WEBHOOK_KEY_BASE64");
 var webhookDirectory = Environment.GetEnvironmentVariable("EINVOICE_WEBHOOK_OUTBOX_PATH");
+var maxPendingSetting = Environment.GetEnvironmentVariable("EINVOICE_WEBHOOK_MAX_PENDING");
 if (webhookUrl is not null || webhookKey is not null || webhookDirectory is not null)
 {
     if (string.IsNullOrWhiteSpace(webhookUrl) || string.IsNullOrWhiteSpace(webhookKey) || string.IsNullOrWhiteSpace(webhookDirectory) || !Path.IsPathFullyQualified(webhookDirectory))
@@ -50,11 +50,16 @@ if (webhookUrl is not null || webhookKey is not null || webhookDirectory is not 
     WebhookSender sender;
     try { sender = new WebhookSender(new Uri(webhookUrl), secret, TimeSpan.FromSeconds(15)); }
     finally { CryptographicOperations.ZeroMemory(secret); }
-    webhookOutbox = new FileWebhookOutbox(webhookDirectory);
+    var maxPending = 10_000;
+    if (maxPendingSetting is not null && (!int.TryParse(maxPendingSetting, out maxPending) || maxPending is < 1 or > 100_000))
+        throw new InvalidOperationException("EINVOICE_WEBHOOK_MAX_PENDING must be between 1 and 100000.");
+    webhookOutbox = new FileWebhookOutbox(webhookDirectory, maxPending);
     builder.Services.AddSingleton<IWebhookSender>(_ => sender);
     builder.Services.AddSingleton(webhookOutbox);
     builder.Services.AddHostedService<WebhookDeliveryWorker>();
 }
+else if (maxPendingSetting is not null) throw new InvalidOperationException("EINVOICE_WEBHOOK_MAX_PENDING requires a configured webhook outbox.");
+var readiness = new RuleReadiness(packageRoot, ruleVersion, webhookOutbox);
 var app = builder.Build();
 var metrics = app.Services.GetRequiredService<ApiMetrics>();
 app.Use(async (HttpContext context, RequestDelegate next) =>
@@ -139,7 +144,12 @@ invoices.MapPost("/validate", async (HttpRequest request, CancellationToken canc
     if (webhookOutbox is not null)
     {
         operationId = Guid.NewGuid();
-        await webhookOutbox.EnqueueAsync(new WebhookEvent(operationId.Value, result.Complete ? "invoice.validation.completed" : "invoice.validation.incomplete", DateTimeOffset.UtcNow, operationId.Value.ToString("D")), cancellationToken);
+        try {
+            await webhookOutbox.EnqueueAsync(new WebhookEvent(operationId.Value, result.Complete ? "invoice.validation.completed" : "invoice.validation.incomplete", DateTimeOffset.UtcNow, operationId.Value.ToString("D")), cancellationToken);
+        } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+            metrics.RecordWebhookError();
+            return Results.Problem(statusCode: StatusCodes.Status503ServiceUnavailable, title: "Webhook queue is unavailable or full.");
+        }
     }
     return Results.Ok(new { result.Complete, result.IsValid, result.Issues, operationId });
 });
