@@ -151,7 +151,7 @@ jobs:
             echo
             echo "All five NuGet packages target .NET 10 and .NET 11. Symbol packages and SHA-256 checksums are included."
             echo
-            echo "This release improves CreditNote schema ordering, loss-aware conversion and webhook recovery, and offers a signed, isolated production validation mode."
+            echo "This release adds invoice calculation, selectable hybrid-PDF designs, rule-update comparison, historical rule selection and actionable validation outcomes. The CLI archive includes a verified rule setup and examples. The validation batch also exercises an independent local AS4 peer."
             echo
             if [[ "$RELEASE_MODE" == github-attestation ]]; then
               echo 'Verify a package with `gh attestation verify PACKAGE.nupkg --repo debuggerone/e-invoice-validator`.'

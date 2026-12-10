@@ -108,7 +108,7 @@ jobs:
           cp scripts/fetch-rule-packages.py scripts/extract-rule-packages.py scripts/prepare-xrechnung-package.py "$cli/scripts/"
           cp resources/rule-packages.lock.json "$cli/resources/"
           cp tests/Conformance/generated/xrechnung-ubl-invoice/positive-complete.xml "$cli/examples/valid-xrechnung.xml"
-          cp tests/Conformance/generated/xrechnung-ubl-invoice/invalid-currency-with-contact.xml "$cli/examples/invalid-currency.xml"
+          cp tests/Examples/invalid-currency.xml "$cli/examples/invalid-currency.xml"
           cp tests/Conformance/licenses/LICENSE-EUPL-1.2.txt "$cli/licenses/"
           cp LICENSE NOTICE COMMERCIAL-LICENSING.md "$cli/"
           cp docs/cli-release.md "$cli/README.md"

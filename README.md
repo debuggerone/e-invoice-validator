@@ -26,10 +26,10 @@ python3 scripts/prepare-xrechnung-package.py "$rules"
 
 samples=tests/Conformance/generated/xrechnung-ubl-invoice
 dotnet run --project src/EInvoice.Cli -- validate "$rules" 2026-08-31 "$samples/positive-complete.xml"
-dotnet run --project src/EInvoice.Cli -- validate "$rules" 2026-08-31 "$samples/invalid-currency-with-contact.xml"
+dotnet run --project src/EInvoice.Cli -- validate "$rules" 2026-08-31 tests/Examples/invalid-currency.xml
 ```
 
-The second command is an intentional failure. Look for `BR-CL-04` in the JSON `Issues` array. The CLI exits with `0` for a valid invoice, `2` for a rejected invoice and `3` for an incomplete or operational failure. The JSON `outcome` reports the same distinction; `Complete` remains false when schema rejection stops later business rules. [Example invoice](tests/Conformance/generated/xrechnung-ubl-invoice/invalid-currency-with-contact.xml) · [Rule package setup](docs/rule-package-updates.md)
+The second command is an intentional failure. Look for `BR-CL-04` in the JSON `Issues` array. The CLI exits with `0` for a valid invoice, `2` for a rejected invoice and `3` for an incomplete or operational failure. The JSON `outcome` reports the same distinction; `Complete` remains false when schema rejection stops later business rules. [Example invoice](tests/Examples/invalid-currency.xml) · [Rule package setup](docs/rule-package-updates.md)
 
 ## CLI from a release
 
