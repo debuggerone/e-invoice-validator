@@ -77,7 +77,9 @@ public final class Peer {
           headers.addHeader("Content-Type", exchange.getRequestHeaders().getFirst("Content-Type"));
           byte[] request = exchange.getRequestBody().readNBytes(32 * 1024 * 1024 + 1);
           if (request.length > 32 * 1024 * 1024) throw new IllegalArgumentException("Request too large");
+          Files.write(Path.of(args[4], "phase4-received.mime"), request);
           handler.handleRequest(new ByteArrayInputStream(request), headers, response);
+          Files.write(Path.of(args[4], "phase4-signal.xml"), response.bytes);
           exchange.getResponseHeaders().set("Content-Type", response.mime);
           exchange.sendResponseHeaders(response.status, response.bytes.length);
           exchange.getResponseBody().write(response.bytes);

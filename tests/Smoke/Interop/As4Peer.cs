@@ -37,10 +37,13 @@ internal static class As4Peer
         var message = new Message(Guid.NewGuid().ToString("N") + "@interop.test", Sender, Receiver, Billing, File.ReadAllBytes(invoicePath)) { SenderCountry = "AT" };
         var endpoint = new Endpoint(new Uri(address), VerifiedSmpMetadata.As4Profile, peer.RawData);
         using var content = await factory.CreateAsync(message, endpoint, CancellationToken.None);
+        File.WriteAllBytes(Path.Combine(work, "dotnet-request.mime"), await content.ReadAsByteArrayAsync());
+        File.WriteAllText(Path.Combine(work, "dotnet-content-type.txt"), content.Headers.ContentType?.ToString() ?? "");
         // Localhost HTTP is confined to this interop harness; production transport requires HTTPS.
         using var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(60) };
         using var response = await client.PostAsync(endpoint.Address, content);
         var bytes = await As4HttpResponseReader.ReadAsync(response);
+        File.WriteAllBytes(Path.Combine(work, "phase4-response.xml"), bytes);
         var verifier = new As4SignedReceiptVerifier(peer, cert => CheckPeer(cert, peer), new As4ReceiptEvidenceValidator(evidence.Read(message.Id)));
         await As4ReceiptValidation.ValidateAsync(verifier, bytes, message.Id);
         Console.WriteLine("Independent peer accepted signed and encrypted AS4 and returned a verified receipt.");
@@ -48,10 +51,12 @@ internal static class As4Peer
 
     // The test inputs and certificates are synthetic; retain the exact verifier
     // exception so an interop failure is diagnosable without weakening the host.
-    private sealed class DiagnosticVerifier(IInboundMessageVerifierWithDiagnostics inner) : IInboundMessageVerifierWithDiagnostics
+    private sealed class DiagnosticVerifier(IInboundMessageVerifierWithDiagnostics inner, string work) : IInboundMessageVerifierWithDiagnostics
     {
         public async Task<VerifiedInboundMessage> VerifyWithDiagnosticsAsync(ReadOnlyMemory<byte> package, string contentType, CancellationToken cancellationToken)
         {
+            File.WriteAllBytes(Path.Combine(work, "phase4-request.mime"), package.ToArray());
+            File.WriteAllText(Path.Combine(work, "phase4-content-type.txt"), contentType);
             try { return await inner.VerifyWithDiagnosticsAsync(package, contentType, cancellationToken); }
             catch (Exception ex) { Console.Error.WriteLine(ex); throw; }
         }
@@ -72,7 +77,7 @@ internal static class As4Peer
         var routing = new FileInboundRoutingPolicy(Path.Combine(work, "routing"));
         routing.Grant(Receiver, Billing);
         var inbox = new FileInbox(Path.Combine(work, "inbox"));
-        var receive = new IncomingMessageReceiver(new DiagnosticVerifier(verifier), inbox, routing);
+        var receive = new IncomingMessageReceiver(new DiagnosticVerifier(verifier, work), inbox, routing);
         var receipts = new PeppolReceiptFactory(key, key, signature);
         var ingress = new AccessPointIngress(receive, receipts, receiptEvidence: new InboundReceiptEvidenceStore(Path.Combine(work, "received-evidence")));
         var handler = new AccessPointHttpHandler(ingress, new PeppolSignedErrorFactory(key));

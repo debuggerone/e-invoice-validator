@@ -68,7 +68,7 @@ jobs:
             openssl pkcs12 -export -name ap -inkey "$work/$name.key" -in "$work/$name.pem" -out "$work/$name.p12" -passout pass:interop-only
           done
           java_cp="$GITHUB_WORKSPACE/tests/Interop/Phase4/target/classes:$GITHUB_WORKSPACE/tests/Interop/Phase4/target/dependency/*"
-          java -cp "$java_cp" org.einvoice.interop.Peer receive "$work/two.p12" "$work/one.cer" 18761 > "$work/phase4-server.log" 2>&1 &
+          java -Dorg.slf4j.simpleLogger.log.org.apache.wss4j=debug -Dorg.slf4j.simpleLogger.log.org.apache.xml.security.signature=debug -cp "$java_cp" org.einvoice.interop.Peer receive "$work/two.p12" "$work/one.cer" 18761 "$work" > "$work/phase4-server.log" 2>&1 &
           peer_pid=$!
           trap 'kill "$peer_pid" "${dotnet_pid:-}" 2>/dev/null || true' EXIT
           for i in $(seq 1 90); do grep -q '^READY' "$work/phase4-server.log" && break; kill -0 "$peer_pid"; sleep 1; done
@@ -96,5 +96,9 @@ jobs:
           path: |
             var/ci/interop/phase4-server.log
             var/ci/interop/dotnet-server.log
+            var/ci/interop/*.mime
+            var/ci/interop/*-content-type.txt
+            var/ci/interop/*-signal.xml
+            var/ci/interop/*-response.xml
           if-no-files-found: warn
           retention-days: 14
