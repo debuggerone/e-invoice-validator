@@ -6,8 +6,8 @@ namespace Peppol.Client;
 public sealed record OutboxAttempt(string MessageId, As4DurableDeliveryState.Status? State, Exception? Error);
 
 /// <summary>
-/// Runs a bounded pass over pending outbox messages. Only unreserved and Reserved
-/// messages are eligible. Attempts in Sending, AwaitingReceipt or Uncertain are
+/// Runs a bounded pass over pending outbox messages. Only Reserved
+/// messages are eligible; missing states require manual reconciliation. Attempts in Sending, AwaitingReceipt or Uncertain are
 /// never automatically repeated. The configured transport and receipt trust policy
 /// remain responsible for their AS4 and certificate security guarantees.
 /// </summary>
@@ -49,9 +49,12 @@ public sealed class OutboxWorker
             if (attempts.Count == maxAttempts) break;
             try
             {
-                // A crash before state reservation can leave a published payload.
-                var reserved = item.State ?? await _outbox.EnqueueAsync(item.Message, ct).ConfigureAwait(false);
-                if (reserved.State != As4DurableDeliveryState.Status.Reserved) continue;
+                if (item.State is null)
+                {
+                    attempts.Add(new OutboxAttempt(item.Message.Id, null,
+                        new InvalidOperationException("Outbox payload has no delivery state; reconcile before reserving it.")));
+                    continue;
+                }
                 if (_as4Client is not null)
                     await _as4Client.SendAsync(item.Message.Id, ct).ConfigureAwait(false);
                 else

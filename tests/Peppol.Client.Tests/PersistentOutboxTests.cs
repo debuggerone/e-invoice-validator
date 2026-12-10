@@ -203,4 +203,53 @@ public sealed class PersistentOutboxTests
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }
 
+    [Fact]
+    public async Task ConcurrentEnqueueWaitsForPublicationAndReturnsExistingReservation()
+    {
+        var root = Path.Combine(AppContext.BaseDirectory, "var", "enqueue-overlap-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var first = new PersistentOutbox(root);
+            var second = new PersistentOutbox(root);
+            var message = new Message("overlap-id", new Participant("scheme", "sender"),
+                new Participant("scheme", "receiver"), new Capability("invoice", "billing"), new byte[] { 1, 2 });
+            // Hold the real message lease while reproducing the exact publication
+            // window: payload committed, state not yet reserved.
+            Task<As4DurableDeliveryState.Snapshot> concurrent;
+            using (first.States.AcquireLease(message.Id))
+            {
+                await new FileInbox(Path.Combine(root, "payloads")).StoreAsync(message, CancellationToken.None);
+                concurrent = second.EnqueueAsync(message);
+                await Task.Delay(150);
+                Assert.False(concurrent.IsCompleted);
+                first.States.Transition(message.Id, As4DurableDeliveryState.Status.Reserved, DateTimeOffset.UtcNow);
+            }
+            Assert.Equal(As4DurableDeliveryState.Status.Reserved, (await concurrent.WaitAsync(TimeSpan.FromSeconds(10))).State);
+            var attempts = Enumerable.Range(0, 16).Select(_ => Task.Run(() => second.EnqueueAsync(message))).ToArray();
+            var results = await Task.WhenAll(attempts).WaitAsync(TimeSpan.FromSeconds(15));
+            Assert.All(results, state => Assert.Equal(As4DurableDeliveryState.Status.Reserved, state.State));
+            await Assert.ThrowsAsync<InvalidDataException>(() => second.EnqueueAsync(message with { Payload = new byte[] { 9 } }));
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
+    [Fact]
+    public async Task EnqueueAndOrphanReservationHonorCancellationWhileLeaseIsHeld()
+    {
+        var root = Path.Combine(AppContext.BaseDirectory, "var", "enqueue-lease-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store = new PersistentOutbox(root);
+            var message = new Message("lease-id", new Participant("scheme", "sender"),
+                new Participant("scheme", "receiver"), new Capability("invoice", "billing"), new byte[] { 3 });
+            using var held = store.States.AcquireLease(message.Id);
+            using var cancel = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => store.EnqueueAsync(message, cancel.Token));
+            using var cancelOrphan = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => store.ReserveReconciledOrphanAsync(message.Id, cancelOrphan.Token));
+            Assert.Null(store.States.Read(message.Id));
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
 }

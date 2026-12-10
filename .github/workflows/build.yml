@@ -54,7 +54,7 @@ jobs:
         shell: bash
         run: |
           dotnet_path="$(command -v dotnet)"
-          sudo systemd-run --scope --property="Delegate=cpu memory pids" /bin/bash -eu -c '
+          sudo systemd-run --scope --expand-environment=no --property="Delegate=cpu memory pids" /bin/bash -eu -c '
             scope="/sys/fs/cgroup$(cut -d: -f3 "/proc/$$/cgroup")"
             mkdir "$scope/host"
             printf "Delegated cgroup: %s\nAvailable controllers: " "$scope"
@@ -92,6 +92,10 @@ jobs:
         if: ${{ always() && runner.os == 'Windows' }}
         shell: pwsh
         run: ./tests/Smoke/windows-appcontainer-probe.ps1
+      - name: Verify Windows AppContainer isolation
+        if: ${{ runner.os == 'Windows' }}
+        shell: pwsh
+        run: ./tests/Smoke/windows-appcontainer-integration.ps1
       - name: Check CLI syntax on Windows
         if: ${{ always() && runner.os == 'Windows' }}
         shell: pwsh

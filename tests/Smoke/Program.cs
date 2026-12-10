@@ -30,6 +30,16 @@ if(args.Length>=2 && args[0]=="--windows-worker-test") {
   File.WriteAllText(args[2],"started");
   while(true) { System.Threading.Thread.SpinWait(100_000); }
  }
+ if(args[1]=="appcontainer") {
+  if(!AppContainerTestIdentity.IsAppContainer()) throw new Exception("Worker token is not an AppContainer");
+  bool denied=false;
+  try { _=File.ReadAllText(args[2]); } catch(UnauthorizedAccessException) { denied=true; }
+  if(!denied) throw new Exception("AppContainer read a host-only canary");
+  bool networkDenied=false;
+  try { using var socket=new System.Net.Sockets.TcpClient(); socket.Connect("127.0.0.1",int.Parse(args[3],System.Globalization.CultureInfo.InvariantCulture)); }
+  catch(System.Net.Sockets.SocketException) { networkDenied=true; }
+  if(!networkDenied) throw new Exception("AppContainer reached the host network canary");
+ }
  if(args[1]=="memory") {
   var allocations=new List<IntPtr>();
   try {
@@ -58,6 +68,23 @@ if(args.Length>=2 && args[0]=="--windows-worker-test") {
   if(!limited || children.Count==0) throw new Exception("Job process limit did not prevent a child from starting");
  }
  Console.Write("{\"Result\":{\"Issues\":[],\"Complete\":true},\"Error\":null}");
+ return;
+}
+if(args.Length==1 && args[0]=="--appcontainer-only") {
+ var root=Environment.GetEnvironmentVariable("DOTNET_ROOT") ?? throw new Exception("DOTNET_ROOT missing");
+ var sid=Environment.GetEnvironmentVariable("EINVOICE_TEST_APPCONTAINER_SID") ?? throw new Exception("AppContainer SID missing");
+ var launcher=Environment.GetEnvironmentVariable("EINVOICE_TEST_APPCONTAINER_LAUNCHER") ?? throw new Exception("AppContainer launcher missing");
+ var scratch=Environment.GetEnvironmentVariable("EINVOICE_TEST_APPCONTAINER_SCRATCH") ?? throw new Exception("AppContainer scratch missing");
+ var canary=Environment.GetEnvironmentVariable("EINVOICE_TEST_APPCONTAINER_CANARY") ?? throw new Exception("AppContainer canary missing");
+ using var listener=new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback,0);
+ listener.Start();
+ var port=((System.Net.IPEndPoint)listener.LocalEndpoint).Port.ToString(System.Globalization.CultureInfo.InvariantCulture);
+ var settings=new ValidationWorkerOptions(Path.Combine(root,"dotnet.exe"),[System.Reflection.Assembly.GetExecutingAssembly().Location,
+  "--windows-worker-test","appcontainer",canary,port],TimeSpan.FromSeconds(30),512_000_000,128_000_000,WindowsJobLimits:true) {
+  WindowsAppContainerLauncher=launcher,WindowsAppContainerSid=sid,WindowsAppContainerWorkingDirectory=scratch,WindowsAppContainerDotnetRoot=root
+ };
+ var result=await new IsolatedValidator(settings).ValidateAsync([], ".", "v1");
+ Check(result.Complete && result.IsValid,"AppContainer token blocks host file and network access");
  return;
 }
 if(args.Length==7 && args[0]=="--hybrid-integration-from-icc") { SmokeCases.Hybrid.Integration.Run(args[1],args[2],args[3],args[4],args[5],args[6],true); return; }

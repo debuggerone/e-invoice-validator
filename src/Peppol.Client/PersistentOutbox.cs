@@ -75,15 +75,42 @@ public sealed class PersistentOutbox
         }
     }
 
+    // The same lease covers publication/reservation, sending, pruning and
+    // reconciliation, so another process cannot mistake an in-progress enqueue
+    // for an orphan. Keep lease files in place after releasing the handle.
+    private async Task<IDisposable> AcquireMessageLeaseAsync(string messageId, CancellationToken ct)
+    {
+        var start = System.Diagnostics.Stopwatch.GetTimestamp();
+        while (true)
+        {
+            ct.ThrowIfCancellationRequested();
+            try { return _states.AcquireLease(messageId); }
+            catch (DirectoryNotFoundException) { throw; }
+            catch (IOException error)
+            {
+                var remaining = TimeSpan.FromSeconds(30) - System.Diagnostics.Stopwatch.GetElapsedTime(start);
+                if (remaining <= TimeSpan.Zero) throw new IOException("Outbox message lease timed out.", error);
+                await Task.Delay(remaining < TimeSpan.FromMilliseconds(25) ? remaining : TimeSpan.FromMilliseconds(25), ct).ConfigureAwait(false);
+            }
+        }
+    }
+
     /// <summary>Exposes the state store for the durable sending coordinator.</summary>
     public As4DurableDeliveryState States => _states;
 
     public async Task<As4DurableDeliveryState.Snapshot> EnqueueAsync(Message message, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(message);
+        using var lease = await AcquireMessageLeaseAsync(message.Id, ct).ConfigureAwait(false);
+        // An existing payload without a state may be a publication interrupted
+        // before reservation, but it may also have lost its delivery record.
+        // Never silently turn it into a new send.
+        var previousPayload = await _payloads.ReadAsync(message.Id, ct).ConfigureAwait(false);
         await _payloads.StoreAsync(message, ct).ConfigureAwait(false);
         var existing = _states.Read(message.Id);
         if (existing is not null) return existing;
+        if (previousPayload is not null)
+            throw new InvalidOperationException("Outbox payload has no delivery state; reconcile before reserving it.");
         try { return _states.Transition(message.Id, As4DurableDeliveryState.Status.Reserved, DateTimeOffset.UtcNow); }
         catch (InvalidOperationException)
         {
@@ -92,6 +119,21 @@ public sealed class PersistentOutbox
             if (concurrent is null) throw;
             return concurrent;
         }
+    }
+
+    /// <summary>
+    /// Reserves an existing payload with no state after the operator has verified
+    /// that no prior delivery occurred and restored any missing storage. A missing
+    /// record alone is not evidence that the payload was never sent.
+    /// </summary>
+    public async Task<As4DurableDeliveryState.Snapshot> ReserveReconciledOrphanAsync(string messageId, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+        using var lease = await AcquireMessageLeaseAsync(messageId, ct).ConfigureAwait(false);
+        _ = await _payloads.ReadAsync(messageId, ct).ConfigureAwait(false)
+            ?? throw new InvalidOperationException("Outbox payload is missing.");
+        ct.ThrowIfCancellationRequested();
+        return _states.Transition(messageId, As4DurableDeliveryState.Status.Reserved, DateTimeOffset.UtcNow);
     }
 
     public Task<Message?> ReadAsync(string messageId, CancellationToken ct = default) => _payloads.ReadAsync(messageId, ct);
@@ -176,8 +218,8 @@ public sealed class PersistentOutbox
 
     /// <summary>
     /// Enumerates non-final attempts and payloads orphaned before reservation.
-    /// Only unreserved/Reserved entries are eligible for initial sending; Sending,
-    /// AwaitingReceipt and Uncertain entries require reconciliation first.
+    /// Only Reserved entries are eligible for automatic initial sending. An unreserved
+    /// payload or an in-flight or uncertain state requires reconciliation first.
     /// </summary>
     public async IAsyncEnumerable<RecoveryItem> FindRecoveryAsync(
         [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)

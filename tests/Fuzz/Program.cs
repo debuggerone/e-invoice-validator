@@ -20,6 +20,12 @@ void RunCase(byte[] input) {
   case "xml-canary":
    if (InvoiceXml.Read(input).Succeeded) throw new Exception("External entity document accepted");
    break;
+  case "xml-differential":
+   if (input.Length < 2 || input[0] > 1) throw new InvalidDataException("Invalid differential fixture");
+   var expected = input[0] == 1;
+   var actual = InvoiceXml.Read(input[1..]).Succeeded;
+   if (actual != expected) throw new InvalidDataException("XML parser differential on generated synthetic input");
+   break;
   case "xml":
    var result = InvoiceXml.Read(input);
    if (result.Succeeded && result.Document is null) throw new InvalidDataException("Successful XML parse has no document");

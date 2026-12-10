@@ -50,4 +50,33 @@ public sealed class DurablePeppolSenderTests
         }
         finally { if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true); }
     }
+    [Fact]
+    public async Task MissingDeliveryRecordCannotBeAutomaticallyResent()
+    {
+        var root = Path.Combine(AppContext.BaseDirectory, "var", "orphan-recovery-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var outbox = new PersistentOutbox(root);
+            var message = new Message("orphan-id", new Participant("iso6523-actorid-upis", "0088:123"),
+                new Participant("iso6523-actorid-upis", "0088:456"), new Capability("invoice", "billing"), new byte[] { 1 });
+            await outbox.EnqueueAsync(message);
+            outbox.States.Transition(message.Id, As4DurableDeliveryState.Status.Sending, DateTimeOffset.UtcNow);
+            var stateFiles = Directory.GetFiles(Path.Combine(root, "states"), "*.json");
+            Assert.Single(stateFiles);
+            File.Delete(stateFiles[0]); // Simulates lost state, indistinguishable from an interrupted initial reservation.
+            var reopened = new PersistentOutbox(root);
+            await Assert.ThrowsAsync<InvalidOperationException>(() => reopened.EnqueueAsync(message));
+            var transport = new Transport();
+            var worker = new OutboxWorker(reopened, new Client(new Discovery(), transport), new Trust(false));
+            var attempts = await worker.RunOnceAsync(1);
+            Assert.Single(attempts);
+            Assert.NotNull(attempts[0].Error);
+            Assert.Null(attempts[0].State);
+            Assert.Equal(0, transport.Attempts);
+            Assert.Equal(As4DurableDeliveryState.Status.Reserved,
+                (await reopened.ReserveReconciledOrphanAsync(message.Id)).State);
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
 }

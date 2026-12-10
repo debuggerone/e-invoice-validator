@@ -12,6 +12,11 @@ public sealed record ValidationWorkerOptions(string Executable, IReadOnlyList<st
  string? LinuxBubblewrap = null, string? LinuxWorkerRoot = null,
  bool WindowsJobLimits = false, int WindowsCpuSeconds = 30, int WindowsMaxProcesses = 32)
 {
+ /// <summary>Trusted AppContainer supervisor and pre-provisioned package SID. Both require Windows job limits.</summary>
+ public string? WindowsAppContainerLauncher { get; init; }
+ public string? WindowsAppContainerSid { get; init; }
+ public string? WindowsAppContainerWorkingDirectory { get; init; }
+ public string? WindowsAppContainerDotnetRoot { get; init; }
  // Preserve the v0.1.1 metadata signatures for previously compiled callers.
  public ValidationWorkerOptions(string Executable, IReadOnlyList<string> Arguments,
   TimeSpan Timeout, long MaxWorkingSetBytes, long MaxManagedHeapBytes, string? LinuxCgroupRoot)
@@ -53,6 +58,12 @@ public sealed class IsolatedValidator
      options.LinuxMaxProcesses is <1 or >4096 || options.LinuxCpuQuotaPercent is <1 or >10000 ||
      options.WindowsCpuSeconds is <1 or >3600 || options.WindowsMaxProcesses is <1 or >4096 ||
      options.WindowsJobLimits && (!OperatingSystem.IsWindows() || !Path.IsPathFullyQualified(options.Executable)) ||
+     (options.WindowsAppContainerLauncher is null) != (options.WindowsAppContainerSid is null) ||
+     (options.WindowsAppContainerLauncher is null) != (options.WindowsAppContainerWorkingDirectory is null) ||
+     options.WindowsAppContainerLauncher is not null && (!OperatingSystem.IsWindows() || !options.WindowsJobLimits ||
+      !Path.IsPathFullyQualified(options.WindowsAppContainerLauncher) || !Path.IsPathFullyQualified(options.WindowsAppContainerWorkingDirectory!) ||
+      !options.WindowsAppContainerSid!.StartsWith("S-1-15-2-",StringComparison.Ordinal)) ||
+     options.WindowsAppContainerDotnetRoot is not null && (options.WindowsAppContainerLauncher is null || !Path.IsPathFullyQualified(options.WindowsAppContainerDotnetRoot)) ||
      (options.LinuxBubblewrap is null) != (options.LinuxWorkerRoot is null) ||
      options.LinuxBubblewrap is not null && (!OperatingSystem.IsLinux() || !Path.IsPathFullyQualified(options.LinuxBubblewrap) ||
        !Path.IsPathFullyQualified(options.LinuxWorkerRoot!) || Path.GetFullPath(options.LinuxWorkerRoot!) == Path.GetPathRoot(options.LinuxWorkerRoot!) ||
@@ -89,7 +100,13 @@ public sealed class IsolatedValidator
   var metadata=JsonSerializer.SerializeToUtf8Bytes(new ValidationWorkerRequest(Path.GetFullPath(packageRoot),version,xml.Length));
   if(metadata.Length>MaxMetadata) return Failure("Worker request metadata exceeds limit");
   var cgroup=options.LinuxCgroupRoot is null ? null : Path.Combine(options.LinuxCgroupRoot,"einvoice-"+Guid.NewGuid().ToString("N"));
-  var start=new ProcessStartInfo(cgroup is null ? options.LinuxBubblewrap ?? options.Executable : "/bin/sh") { UseShellExecute=false, RedirectStandardInput=true, RedirectStandardOutput=true, RedirectStandardError=true, CreateNoWindow=true };
+  var start=new ProcessStartInfo(cgroup is null ? options.WindowsAppContainerLauncher ?? options.LinuxBubblewrap ?? options.Executable : "/bin/sh") { UseShellExecute=false, RedirectStandardInput=true, RedirectStandardOutput=true, RedirectStandardError=true, CreateNoWindow=true };
+  if(options.WindowsAppContainerLauncher is not null) {
+   start.ArgumentList.Add(options.WindowsAppContainerSid!);
+   start.ArgumentList.Add(options.WindowsAppContainerWorkingDirectory!);
+   start.ArgumentList.Add("--");
+   start.ArgumentList.Add(options.Executable);
+  }
   if(cgroup is not null) {
    // The trusted shell joins before exec, so neither the runtime nor bubblewrap
    // can start outside the configured cgroup. The shell's own startup is outside.
@@ -108,6 +125,11 @@ public sealed class IsolatedValidator
   // Avoid inheriting application credentials and runtime injection settings.
   // An absolute executable is recommended; the platform supplies executable lookup.
   start.Environment.Clear();
+  if(options.WindowsAppContainerLauncher is not null) {
+   start.Environment["TEMP"]=options.WindowsAppContainerWorkingDirectory!;
+   start.Environment["TMP"]=options.WindowsAppContainerWorkingDirectory!;
+   if(options.WindowsAppContainerDotnetRoot is not null) start.Environment["DOTNET_ROOT"]=options.WindowsAppContainerDotnetRoot;
+  }
   // The CLR value is hexadecimal. Remove per-heap overrides so the aggregate cap applies.
   foreach(var suffix in new[]{"LOH","POH","SOH","LOHPercent","POHPercent","SOHPercent"}) {
    start.Environment.Remove("DOTNET_GCHeapHardLimit"+suffix);
