@@ -214,15 +214,40 @@ static FrenchCdar15ReasonEvidence ReadCdarReasonEvidence(string path)
                         throw new InvalidDataException("Invalid reason event " + name + ".");
                     return text;
                 }
+                IReadOnlyList<string>? OptionalCodes(string name)
+                {
+                    if (!fields.Remove(name, out var value)) return null;
+                    if (value.ValueKind != JsonValueKind.Array) throw new InvalidDataException("Invalid reason event " + name + ".");
+                    var values = new List<string>();
+                    var unique = new HashSet<string>(StringComparer.Ordinal);
+                    foreach (var codeElement in value.EnumerateArray())
+                    {
+                        if (values.Count >= 10000 || codeElement.ValueKind != JsonValueKind.String || codeElement.GetString() is not { Length: > 0 and <= 128 } code ||
+                            string.IsNullOrWhiteSpace(code) || !unique.Add(code)) throw new InvalidDataException("Invalid reason event " + name + ".");
+                        values.Add(code);
+                    }
+                    return values;
+                }
                 var reference = Required("referenceId");
-                var sequence = Required("sequence");
-                var reason = Required("reasonCode");
+                var sequence = OptionalString("sequence") ?? "";
+                var reason = OptionalString("reasonCode") ?? "";
+                if (sequence.Length == 0 && reason.Length > 0) throw new InvalidDataException("Reason evidence requires a detail sequence.");
                 var anomaly = OptionalString("anomalyKind") switch
                 {
                     null => (FrenchCdarAnomalyKind?)null,
                     "functional" => FrenchCdarAnomalyKind.Functional,
                     "application" => FrenchCdarAnomalyKind.Application,
                     _ => throw new InvalidDataException("Invalid reason event anomalyKind.")
+                };
+                var anomalySource = OptionalString("anomalySource") switch
+                {
+                    null => (FrenchCdarAnomalySource?)null,
+                    "flow1" => FrenchCdarAnomalySource.Flow1,
+                    "flow10" => FrenchCdarAnomalySource.Flow10,
+                    "invoice-lifecycle-flow6" => FrenchCdarAnomalySource.InvoiceLifecycleFlow6,
+                    "directory-flow13" => FrenchCdarAnomalySource.DirectoryFlow13,
+                    "other" => FrenchCdarAnomalySource.Other,
+                    _ => throw new InvalidDataException("Invalid reason event anomalySource.")
                 };
                 var entry = new FrenchCdar15ReasonEventEvidence(reference, sequence, reason,
                     Optional("orderProvidedBeforeInvoicing"), Optional("referenceIdentified"),
@@ -234,13 +259,17 @@ static FrenchCdar15ReasonEvidence ReadCdarReasonEvidence(string path)
                     AddressedToPublicPlatform = Optional("addressedToPublicPlatform"),
                     IsCurrentStatus = Optional("isCurrentStatus"),
                     AnomalyKind = anomaly,
+                    AnomalySource = anomalySource,
                     NoteSubjectCode = OptionalString("noteSubjectCode"),
                     LifecycleRefersToInvoice = Optional("lifecycleRefersToInvoice"),
                     ErrorMessageMatchesSubject = Optional("errorMessageMatchesSubject"),
                     DirectorySubjectIdentifiesIteration = Optional("directorySubjectIdentifiesIteration"),
                     DirectoryContentIdentifiesFieldAndRule = Optional("directoryContentIdentifiesFieldAndRule"),
                     DirectoryMessageIncludedWhenAvailable = Optional("directoryMessageIncludedWhenAvailable"),
-                    SubjectIdentifiesInvalidFiles = Optional("subjectIdentifiesInvalidFiles")
+                    SubjectIdentifiesInvalidFiles = Optional("subjectIdentifiesInvalidFiles"),
+                    SenderReasonPolicyId = OptionalString("senderReasonPolicyId"),
+                    SenderAllowedReasonCodes = OptionalCodes("senderAllowedReasonCodes"),
+                    SenderReasonListComplete = Optional("senderReasonListComplete")
                 };
                 if (fields.Count != 0 || !keys.Add((reference, sequence, reason))) throw new InvalidDataException("Unknown or duplicate reason event.");
                 entries.Add(entry);

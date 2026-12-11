@@ -37,6 +37,7 @@ public static class FrenchCdarPublicStatuses
             var references = acknowledgements[0].Elements(Ram + "ReferenceReferencedDocument").ToArray();
             if (references.Length == 0) return new(false, [new Issue("france-cdar-1.5", "information", "No referenced object is available for the status check.", "FR-PPF-G7-09")]);
             var boundEvents = FrenchCdar15ReasonContext.BindEvents(xml, root, eventEvidence);
+            var boundDetails = FrenchCdar15ReasonContext.BindDetails(xml, root, eventEvidence);
             var issues = new List<Issue>();
             var complete = true;
             var senders = root.Elements(Rsm + "ExchangedDocument").SelectMany(e => e.Elements(Ram + "SenderTradeParty")).Take(2).ToArray();
@@ -98,16 +99,25 @@ public static class FrenchCdarPublicStatuses
                     { complete = false; continue; }
                     var explicitStatus = detailStatuses.Length == 1;
                     var detailStatus = explicitStatus ? detailStatuses[0].Value : status;
+                    if (explicitStatus && !FrenchLifecycleStatusCatalog.TryResolve(subject, detailStatus, out _)) complete = false;
                     var detailList = ReasonList(detailStatus);
                     var reasons = detail.Elements(Ram + "ReasonCode").ToArray();
+                    boundDetails.TryGetValue(detail, out var detailFacts);
+                    if (explicitStatus && (detailStatus != status ||
+                        (detailFacts?.IsCurrentStatus != true && !reasons.Any(r => boundEvents.TryGetValue(r, out var eventFacts) && eventFacts.IsCurrentStatus == true))))
+                        complete = false; // The annex does not specify the non-invoice history status list.
                     foreach (var reason in reasons)
                     {
-                        if (reason.HasElements || string.IsNullOrWhiteSpace(reason.Value) || detailList is null) { complete = false; continue; }
+                        if (reason.HasElements || string.IsNullOrWhiteSpace(reason.Value)) { complete = false; continue; }
                         boundEvents.TryGetValue(reason, out var facts);
-                        if (explicitStatus && facts?.IsCurrentStatus == true && detailStatus != status) { complete = false; continue; }
-                        var current = !explicitStatus || facts?.IsCurrentStatus == true;
+                        if (facts?.IsCurrentStatus is not null && detailFacts?.IsCurrentStatus is not null && facts.IsCurrentStatus != detailFacts.IsCurrentStatus)
+                        { complete = false; continue; }
+                        var currentFact = facts?.IsCurrentStatus ?? detailFacts?.IsCurrentStatus;
+                        if (explicitStatus && currentFact == true && detailStatus != status) { complete = false; continue; }
+                        if (!explicitStatus && currentFact == false) { complete = false; continue; }
+                        var current = !explicitStatus || currentFact == true;
                         if (current) hasCurrentReason = true;
-                        else if (explicitStatus && detailStatus == status && facts?.IsCurrentStatus is null) complete = false;
+                        else if (explicitStatus && detailStatus == status && currentFact is null) complete = false;
                         bool? CombineContext(bool? messageValue, bool? eventValue)
                         {
                             if (!current) return eventValue;
@@ -115,8 +125,37 @@ public static class FrenchCdarPublicStatuses
                             { complete = false; return null; }
                             return eventValue ?? messageValue;
                         }
-                        var emitter = CombineContext(emittedByPublicPlatform, facts?.EmittedByPublicPlatform);
-                        var destination = CombineContext(addressedToPublicPlatform, facts?.AddressedToPublicPlatform);
+                        if (facts?.EmittedByPublicPlatform is not null && detailFacts?.EmittedByPublicPlatform is not null && facts.EmittedByPublicPlatform != detailFacts.EmittedByPublicPlatform)
+                        { complete = false; continue; }
+                        if (facts?.AddressedToPublicPlatform is not null && detailFacts?.AddressedToPublicPlatform is not null && facts.AddressedToPublicPlatform != detailFacts.AddressedToPublicPlatform)
+                        { complete = false; continue; }
+                        var emitter = CombineContext(emittedByPublicPlatform, facts?.EmittedByPublicPlatform ?? detailFacts?.EmittedByPublicPlatform);
+                        var destination = CombineContext(addressedToPublicPlatform, facts?.AddressedToPublicPlatform ?? detailFacts?.AddressedToPublicPlatform);
+                        if (current && senderFromXml is not null && emitter is not null && senderFromXml != emitter)
+                        { complete = false; emitter = null; }
+                        // G7.19 lists only public-platform emissions. A separately
+                        // authenticated sender policy may cover other emissions, but
+                        // it must never be reported as an AFNOR list violation.
+                        if (emitter == false && (subject != FrenchStatusSubject.TransportFlow || destination != true))
+                        {
+                            complete = false;
+                            var eventPolicy = facts?.SenderAllowedReasonCodes is not null || facts?.SenderReasonPolicyId is not null || facts?.SenderReasonListComplete is not null;
+                            var detailPolicy = detailFacts?.SenderAllowedReasonCodes is not null || detailFacts?.SenderReasonPolicyId is not null || detailFacts?.SenderReasonListComplete is not null;
+                            if (eventPolicy && detailPolicy) continue;
+                            var policy = eventPolicy ? facts : detailFacts;
+                            if (policy is null || policy.SenderReasonListComplete != true || string.IsNullOrWhiteSpace(policy.SenderReasonPolicyId) ||
+                                policy.SenderReasonPolicyId.Length > 256 || policy.SenderAllowedReasonCodes is null || policy.SenderAllowedReasonCodes.Count > 10000) continue;
+                            var allowed = policy.SenderAllowedReasonCodes.ToArray();
+                            if (allowed.Any(code => string.IsNullOrWhiteSpace(code) || code.Length > 128) ||
+                                allowed.Distinct(StringComparer.Ordinal).Count() != allowed.Length) continue;
+                            if (!allowed.Contains(reason.Value, StringComparer.Ordinal))
+                            {
+                                if (issues.Count >= 999) break;
+                                issues.Add(new Issue("cdar-sender-policy", "error", "The reason is not allowed by the caller-authenticated sender policy: " + policy.SenderReasonPolicyId, "CDAR-SENDER-REASON-POLICY"));
+                            }
+                            continue;
+                        }
+                        if (detailList is null) { complete = false; continue; }
                         var applicable = subject == FrenchStatusSubject.TransportFlow ? destination : emitter;
                         if (applicable != true) { complete = false; continue; }
                         if (detailList.Contains(reason.Value)) continue;
