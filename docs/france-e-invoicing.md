@@ -4,6 +4,8 @@
 
 French exchange-schema descriptors require an independently trusted SHA-256 and reject duplicate JSON object properties, including nested properties, before loading their verified schema assets.
 
+When a schema is loaded from an authenticated descriptor, composite and generated-report results expose its SHA-256 identity. A validator constructed directly from in-memory settings has no descriptor identity and reports it as null.
+
 SDK callers may use `French15CompositeValidator.CheckCdarWithSchema` to apply an explicitly selected trusted CDAR exchange schema to the same captured bytes as the lifecycle checks. `SelectedSchemaChecked` records a completed schema check; a schema rejection is retained even if another check is incomplete.
 
 For invoices, SDK callers can supply an explicitly selected trusted exchange-schema validator to the `French15CompositeValidator` constructor. The schema checks the same captured bytes as the invoice supplements, and a completed schema rejection is retained even when other checks are incomplete.
@@ -95,6 +97,8 @@ G1.24 checks present invoice allowance and charge VAT rates and required invoice
 G6.29 is also checked from the transaction side: aggregated transactions and aggregated payments cannot share a transmission.
 
 G6.08 checks the specified mandatory transaction-report invoice fields from 1 September 2026, including identifiers, process, seller country, tax total and tax breakdown. The transaction report builder applies this check using its control date.
+
+The transaction composite also applies G6.08 to the captured report and keeps established missing-field findings even when unrelated checks are incomplete.
 
 G6.30 delivery-address checks accept an explicit control date and authenticated context bound to the report SHA-256. From 1 September 2027, a differing goods delivery address requires street, city, postal code and country at the supplied header or line location; service-only transactions are exempt. Missing or ambiguous context remains incomplete, and placeholder `-` is not treated as an actual address.
 
@@ -399,6 +403,8 @@ For detail-only collected-payment status `212`, the supplement also applies the 
 For public-platform collected-payment status `212`, G7.36 requires a collection date and G7.45 requires allocation by VAT rate in the MEN details. The checks apply to reference-level and detail-only statuses.
 
 Duplicate or mixed-content reference statuses also leave status-dependent checks incomplete, so the first value cannot silently determine whether status-specific exceptions apply.
+
+Duplicate or mixed-content sender, issuer and recipient role fields similarly leave role-dependent lifecycle checks incomplete; independent findings remain available.
 
 Both importers write only to a new directory below ignored `var/`. Source archives and private AFNOR documents or examples are not part of this repository. A checksum identifies the pinned bytes but does not itself authenticate their publisher; operators must independently protect rule bundles or require a signed manifest.
 

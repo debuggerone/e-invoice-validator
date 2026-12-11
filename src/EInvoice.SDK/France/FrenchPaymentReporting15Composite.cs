@@ -12,6 +12,8 @@ public sealed record FrenchPaymentReporting15CompositeResult(string Outcome, str
     public bool FullCoverageEstablished => false;
     /// <summary>Whether the exact captured input was completely checked against the selected schema.</summary>
     public bool SelectedSchemaChecked { get; init; }
+    /// <summary>Identity of the authenticated schema descriptor, when available.</summary>
+    public string? SchemaDescriptorSha256 { get; init; }
 }
 
 /// <summary>Combines the available transmission, timing and payment rules without claiming full coverage.</summary>
@@ -52,7 +54,11 @@ public static class FrenchPaymentReporting15Composite
             limited.Add(new Issue("france-reporting-1.5", "information", "Combined diagnostics were truncated at 1000 entries."));
             issues = limited.ToArray();
         }
-        return new(decisive is null ? "incomplete" : "rejected", hash, Array.AsReadOnly(issues)) { SelectedSchemaChecked = schemaResult?.Complete == true };
+        return new(decisive is null ? "incomplete" : "rejected", hash, Array.AsReadOnly(issues))
+        {
+            SelectedSchemaChecked = schemaResult?.Complete == true,
+            SchemaDescriptorSha256 = schema?.DescriptorSha256
+        };
     }
 
     private static bool IsRuleError(Issue issue) => issue.Severity == "error" && issue.Rule is not null;

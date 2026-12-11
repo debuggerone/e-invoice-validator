@@ -14,6 +14,8 @@ public sealed record French15CompositeResult(string Outcome, string BaselineMani
     public string? InputSha256 { get; init; }
     /// <summary>Whether an explicitly selected exchange schema completed its check on the captured input.</summary>
     public bool SelectedSchemaChecked { get; init; }
+    /// <summary>Identity of the authenticated schema descriptor, when available.</summary>
+    public string? SchemaDescriptorSha256 { get; init; }
 }
 
 /// <summary>
@@ -189,7 +191,7 @@ public sealed class French15CompositeValidator
             CodeListDescriptorSha256 = codeLists?.DescriptorSha256,
             InputSha256 = inputSha256
         };
-        return invoiceSchema is null ? result : ApplySelectedSchema(result, invoiceSchema.Check(xml, inputLimits));
+        return invoiceSchema is null ? result : ApplySelectedSchema(result, invoiceSchema.Check(xml, inputLimits), invoiceSchema.DescriptorSha256);
     }
 
     /// <summary>Checks CDAR and an explicitly selected trusted exchange schema on the same captured bytes.</summary>
@@ -206,10 +208,10 @@ public sealed class French15CompositeValidator
         var snapshot = (byte[])xml.Clone();
         var result = CheckCdar(snapshot, addressedToPublicPlatform, originalFileName, sbdhInstanceId, invoiceSellerId,
             codeLists, rejectedAtEmission, invoiceDates, invoiceSellerIds, reportingPeriods, isB2g);
-        return ApplySelectedSchema(result, schema.Check(snapshot, inputLimits));
+        return ApplySelectedSchema(result, schema.Check(snapshot, inputLimits), schema.DescriptorSha256);
     }
 
-    private static French15CompositeResult ApplySelectedSchema(French15CompositeResult result, FrenchSchemaCheckResult schemaResult)
+    private static French15CompositeResult ApplySelectedSchema(French15CompositeResult result, FrenchSchemaCheckResult schemaResult, string? descriptorSha256)
     {
         var schemaError = schemaResult.Complete && !schemaResult.SchemaConformant
             ? schemaResult.Issues.FirstOrDefault(issue => issue.Severity == "error") ?? new Issue("xsd", "error", "The selected CDAR schema rejected the input.")
@@ -225,7 +227,7 @@ public sealed class French15CompositeValidator
             retained.Add(new Issue("france-1.5", "information", "Combined diagnostics were truncated at 1000 entries."));
             issues = retained.ToArray();
         }
-        return result with { Outcome = schemaError is null ? result.Outcome : "rejected", Issues = Array.AsReadOnly(issues), SelectedSchemaChecked = schemaResult.Complete };
+        return result with { Outcome = schemaError is null ? result.Outcome : "rejected", Issues = Array.AsReadOnly(issues), SelectedSchemaChecked = schemaResult.Complete, SchemaDescriptorSha256 = descriptorSha256 };
     }
 
     /// <summary>Preserves the original CDAR-check signature for existing compiled callers.</summary>

@@ -25,6 +25,8 @@ public sealed class FrenchExchangeSchemaValidator
     private readonly XmlSchemaSet schemas;
     private readonly string rootName;
     private readonly string rootNamespace;
+    /// <summary>SHA-256 of the authenticated descriptor, or null when constructed from explicit in-memory settings.</summary>
+    public string? DescriptorSha256 { get; private init; }
 
     /// <summary>Loads exact descriptor bytes after matching an independently trusted SHA-256 identity.</summary>
     public static FrenchExchangeSchemaValidator Load(string root, byte[] descriptor, string trustedSha256)
@@ -44,7 +46,10 @@ public sealed class FrenchExchangeSchemaValidator
             ?? throw new InvalidDataException("Missing French schema definition.");
         if (definition.Manifest is null || definition.PreloadedSchemas is null || definition.TrustedInternalDtdSchemas is null)
             throw new InvalidDataException("Incomplete French schema definition.");
-        return new(root, definition.Manifest, definition.Entry, definition.RootName, definition.RootNamespace, definition.PreloadedSchemas, definition.TrustedInternalDtdSchemas, definition.SchemaAliases);
+        return new(root, definition.Manifest, definition.Entry, definition.RootName, definition.RootNamespace, definition.PreloadedSchemas, definition.TrustedInternalDtdSchemas, definition.SchemaAliases)
+        {
+            DescriptorSha256 = Convert.ToHexString(SHA256.HashData(descriptor)).ToLowerInvariant()
+        };
     }
 
     private static void RejectDuplicateProperties(JsonElement element)

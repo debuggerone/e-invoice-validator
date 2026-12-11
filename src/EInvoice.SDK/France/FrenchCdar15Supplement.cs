@@ -345,51 +345,60 @@ public static class FrenchCdar15Supplement
                 Add("BR-FR-CDV-05", "A lifecycle message sender is required.", exchanged ?? root);
             var messageType = (string?)acknowledgement?.Element(Ram + "TypeCode");
             var sender = exchanged?.Element(Ram + "SenderTradeParty");
-            var senderRole = (string?)sender?.Element(Ram + "RoleCode");
-            if (addressedToPublicPlatform && senderRole != "WK")
+            string? PartyRole(XElement? party, out bool ambiguous)
+            {
+                var roles = party?.Elements(Ram + "RoleCode").Take(2).ToArray() ?? [];
+                ambiguous = roles.Length > 1 || roles.Any(r => r.HasElements);
+                if (ambiguous) complete = false;
+                return ambiguous ? null : roles.SingleOrDefault()?.Value;
+            }
+            var senderRole = PartyRole(sender, out var senderRoleAmbiguous);
+            if (addressedToPublicPlatform && !senderRoleAmbiguous && senderRole != "WK")
                 Add("FR-PPF-G7-51", "A message sent to the public platform requires a platform sender role.", sender ?? root);
             if (addressedToPublicPlatform && !(sender?.Elements(Ram + "GlobalID") ?? []).Any(id =>
                 (string?)id.Attribute("schemeID") == "0238" && id.Value.Length == 4 && id.Value.All(c => c is >= '0' and <= '9')))
                 Add("FR-PPF-G7-54", "A message sent to the public platform requires a four-digit platform sender identifier under scheme 0238.", sender ?? root);
             var platformSender = senderRole == "DFH" && (sender?.Elements(Ram + "GlobalID") ?? [])
                 .Any(id => (string?)id.Attribute("schemeID") == "0238" && id.Value == "0000");
-            if (string.IsNullOrWhiteSpace(senderRole))
+            if (!senderRoleAmbiguous && string.IsNullOrWhiteSpace(senderRole))
                 Add("BR-FR-CDV-06", "The lifecycle message requires a sender role.", root);
             if (messageType is not ("23" or "305"))
                 Add("BR-FR-CDV-09", "The lifecycle message type must be 23 or 305.", acknowledgement ?? root);
             else if (!string.IsNullOrWhiteSpace(senderRole) && !platformSender && (messageType == "305" ? senderRole != "WK" : !SenderRoles.Contains(senderRole)))
                 Add("BR-FR-CDV-CL-02", "The sender role is not permitted for this lifecycle message type.", root);
             var issuer = exchanged?.Element(Ram + "IssuerTradeParty");
-            var issuerRole = (string?)issuer?.Element(Ram + "RoleCode");
+            var issuerRole = PartyRole(issuer, out var issuerRoleAmbiguous);
             var issuerIds = issuer?.Elements(Ram + "GlobalID").ToArray() ?? [];
             var recipient = exchanged?.Element(Ram + "RecipientTradeParty");
-            var recipientRole = (string?)recipient?.Element(Ram + "RoleCode");
+            var recipientRole = PartyRole(recipient, out var recipientRoleAmbiguous);
             if (addressedToPublicPlatform)
             {
                 foreach (var party in (exchanged?.Elements() ?? []).Where(p => p.Name == Ram + "SenderTradeParty" || p.Name == Ram + "IssuerTradeParty" || p.Name == Ram + "RecipientTradeParty"))
                 {
-                    var role = (string?)party.Element(Ram + "RoleCode");
+                    var role = PartyRole(party, out var roleAmbiguous);
+                    if (roleAmbiguous) continue;
                     if (!string.IsNullOrWhiteSpace(role) && role is not ("WK" or "DFH") &&
                         string.IsNullOrWhiteSpace((string?)party.Element(Ram + "Name")))
                         Add("FR-PPF-G7-46", "A non-platform party requires a name in a public-platform message.", party);
                 }
             }
-            if ((messageType == "305" && issuerRole != "WK") ||
-                (messageType == "23" && (issuerRole is null || !IssuerProcessingRoles.Contains(issuerRole))))
+            if (!issuerRoleAmbiguous && ((messageType == "305" && issuerRole != "WK") ||
+                (messageType == "23" && (issuerRole is null || !IssuerProcessingRoles.Contains(issuerRole)))))
                 Add("BR-FR-CDV-CL-03", "The issuer role is not permitted for this lifecycle message type.", issuer ?? exchanged ?? root);
             // DFH is explicitly required for the public platform by G7.55 even though
             // the CL-04 list omits it; report the other listed recipient roles normally.
-            if (recipientRole is not null && recipientRole != "DFH" && !SenderRoles.Contains(recipientRole))
+            if (!recipientRoleAmbiguous && recipientRole is not null && recipientRole != "DFH" && !SenderRoles.Contains(recipientRole))
                 Add("BR-FR-CDV-CL-04", "The lifecycle recipient role is not permitted.", recipient ?? root);
             foreach (var party in (exchanged?.Elements() ?? []).Where(p => p.Name == Ram + "SenderTradeParty" || p.Name == Ram + "RecipientTradeParty"))
             {
-                var role = (string?)party.Element(Ram + "RoleCode");
+                var role = PartyRole(party, out var roleAmbiguous);
+                if (roleAmbiguous) continue;
                 var isPlatformId = party.Elements(Ram + "GlobalID").Any(id => (string?)id.Attribute("schemeID") == "0238" && id.Value == "0000");
                 if ((role == "DFH") != isPlatformId)
                     Add("FR-PPF-G7-55", "The public platform must use role DFH and identifier 0000 under scheme 0238.", party);
             }
             if ((messageType == "23" && !issuerIds.Any(id => !string.IsNullOrWhiteSpace(id.Value))) ||
-                (messageType == "305" && recipientRole != "DFH" && issuerIds.Length > 0))
+                (messageType == "305" && !recipientRoleAmbiguous && recipientRole != "DFH" && issuerIds.Length > 0))
                 Add("BR-FR-CDV-07", "The issuer identifiers do not match the message type and recipient context.", exchanged ?? root);
             if (!string.IsNullOrWhiteSpace(recipientRole) && recipientRole is not ("WK" or "DFH") &&
                 string.IsNullOrWhiteSpace((string?)recipient?.Element(Ram + "URIUniversalCommunication")?.Element(Ram + "URIID")))
@@ -406,10 +415,10 @@ public static class FrenchCdar15Supplement
             if (addressedToPublicPlatform && references.Any(r =>
                 (string?)r.Element(Ram + "ProcessConditionCode") is { Length: > 0 } status && status != "501"))
             {
-                if (recipient is null || string.IsNullOrWhiteSpace(recipientRole) ||
+                if (recipient is null || (!recipientRoleAmbiguous && string.IsNullOrWhiteSpace(recipientRole)) ||
                     !(recipient.Elements(Ram + "GlobalID")).Any(id => !string.IsNullOrWhiteSpace(id.Value) && !string.IsNullOrWhiteSpace((string?)id.Attribute("schemeID"))))
                     Add("FR-PPF-G7-32", "An invoice lifecycle message requires an identified recipient and role.", recipient ?? root);
-                if (recipientRole != "DFH" || !(recipient?.Elements(Ram + "GlobalID") ?? []).Any(id =>
+                if ((!recipientRoleAmbiguous && recipientRole != "DFH") || !(recipient?.Elements(Ram + "GlobalID") ?? []).Any(id =>
                     (string?)id.Attribute("schemeID") == "0238" && id.Value == "0000"))
                     Add("FR-PPF-G7-55", "The public-platform recipient requires role DFH and identifier 0000 under scheme 0238.", recipient ?? root);
             }

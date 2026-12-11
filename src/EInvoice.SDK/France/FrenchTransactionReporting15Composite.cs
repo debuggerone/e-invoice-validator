@@ -13,6 +13,8 @@ public sealed record FrenchTransactionReporting15CompositeResult(string Outcome,
     public string? CodeListDescriptorSha256 { get; init; }
     /// <summary>Whether the exact captured input was completely checked against the selected schema.</summary>
     public bool SelectedSchemaChecked { get; init; }
+    /// <summary>Identity of the authenticated schema descriptor, when available.</summary>
+    public string? SchemaDescriptorSha256 { get; init; }
 }
 
 /// <summary>Applies available transaction checks to one immutable input snapshot.</summary>
@@ -83,6 +85,7 @@ public static class FrenchTransactionReporting15Composite
         var delivery = FrenchTransactionReporting15Validator.CheckDelivery(snapshot, controlDate, deliveryEvidence);
         var deliveryDate = FrenchTransactionReporting15Validator.CheckDeliveryDate(snapshot, deliveryEvidence);
         var sourceProfiles = FrenchTransactionReporting15Validator.CheckSourceProfiles(snapshot, profileEvidence);
+        var mandatory = FrenchTransactionReporting15Validator.CheckMandatoryFields(snapshot, controlDate);
         var schemaResult = schema?.Check(snapshot, limits);
         // A processing failure or missing context is not itself a rule rejection.
         var decisive = transmission.Complete ? transmission.Issues.FirstOrDefault(IsRuleError) : null;
@@ -99,11 +102,12 @@ public static class FrenchTransactionReporting15Composite
         decisive ??= delivery.Issues.FirstOrDefault(IsRuleError);
         decisive ??= deliveryDate.Issues.FirstOrDefault(IsRuleError);
         decisive ??= sourceProfiles.Issues.FirstOrDefault(IsRuleError);
+        decisive ??= mandatory.Issues.FirstOrDefault(IsRuleError);
         if (schemaResult is { Complete: true, SchemaConformant: false })
             decisive ??= schemaResult.Issues.FirstOrDefault(i => i.Severity == "error") ?? new Issue("xsd", "error", "The selected reporting schema rejected the input.");
         var issues = transmission.Issues.Concat(timing.Issues).Concat(transaction.Issues).Concat(dates.Issues)
             .Concat(numbers.Issues).Concat(references.Issues).Concat(duplicates.Issues).Concat(currencies.Issues).Concat(taxCurrency.Issues)
-            .Concat(noteSubjects.Issues).Concat(vatOption.Issues).Concat(delivery.Issues).Concat(deliveryDate.Issues).Concat(sourceProfiles.Issues).Concat(schemaResult?.Issues ?? []).Take(1001).ToArray();
+            .Concat(noteSubjects.Issues).Concat(vatOption.Issues).Concat(delivery.Issues).Concat(deliveryDate.Issues).Concat(sourceProfiles.Issues).Concat(mandatory.Issues).Concat(schemaResult?.Issues ?? []).Take(1001).ToArray();
         if (decisive is not null && issues.Length < 1000 && !issues.Contains(decisive)) issues = [.. issues, decisive];
         if (issues.Length > 1000)
         {
@@ -115,7 +119,8 @@ public static class FrenchTransactionReporting15Composite
         return new(decisive is null ? "incomplete" : "rejected", hash, Array.AsReadOnly(issues))
         {
             CodeListDescriptorSha256 = codeLists?.DescriptorSha256,
-            SelectedSchemaChecked = schemaResult?.Complete == true
+            SelectedSchemaChecked = schemaResult?.Complete == true,
+            SchemaDescriptorSha256 = schema?.DescriptorSha256
         };
     }
 

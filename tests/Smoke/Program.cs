@@ -776,6 +776,9 @@ try
         CheckFrench(invoiceWrongSchema.SelectedSchemaChecked && invoiceWrongSchema.Outcome == "rejected" && invoiceWrongSchema.InputSha256?.Length == 64,
               "French invoice composite applies the selected schema to its captured input");
         bool HasRule(string input, string id, bool ppf = true) => Supplement(input, ppf).Issues.Any(i => i.Rule == id);
+        var ambiguousSenderRole = Supplement(cdar.Replace("<a:RoleCode>WK</a:RoleCode></a:SenderTradeParty>", "<a:RoleCode>WK</a:RoleCode><a:RoleCode>BY</a:RoleCode></a:SenderTradeParty>"));
+        CheckFrench(!ambiguousSenderRole.Complete && !ambiguousSenderRole.Issues.Any(i => i.Rule is "FR-PPF-G7-51" or "BR-FR-CDV-06"),
+              "French CDAR leaves ambiguous sender roles incomplete instead of selecting the first");
         var nestedRefusal = cdar.Replace("<a:ProcessConditionCode>212</a:ProcessConditionCode>", "").Replace("<a:SpecifiedDocumentStatus>", "<a:SpecifiedDocumentStatus><a:ProcessConditionCode>210</a:ProcessConditionCode>");
         var conflictingRefusal = cdar.Replace("<a:SpecifiedDocumentStatus>", "<a:SpecifiedDocumentStatus><a:ProcessConditionCode>210</a:ProcessConditionCode>");
         var nestedCollected = cdar.Replace("<a:ProcessConditionCode>212</a:ProcessConditionCode>", "").Replace("<a:SpecifiedDocumentStatus>", "<a:SpecifiedDocumentStatus><a:ProcessConditionCode>212</a:ProcessConditionCode>");
@@ -1611,6 +1614,12 @@ try
         File.WriteAllBytes(Path.Combine(root, "report.xsd"), reportSchemaBytes);
         var reportManifest = new RuleAssetManifest("fixture", "https://example.org", "fixture", [new RuleAsset("report.xsd", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(reportSchemaBytes)))]);
         var reportSchema = new EInvoice.SDK.France.FrenchExchangeSchemaValidator(root, reportManifest, "report.xsd", "Report", "");
+        var reportDefinition = new EInvoice.SDK.France.FrenchSchemaPackageDefinition(reportManifest, "report.xsd", "Report", "", [], []);
+        var reportDescriptorBytes = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(reportDefinition);
+        var reportDescriptorHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(reportDescriptorBytes)).ToLowerInvariant();
+        var identifiedReportSchema = EInvoice.SDK.France.FrenchExchangeSchemaValidator.Load(root, reportDescriptorBytes, reportDescriptorHash);
+        CheckFrench(identifiedReportSchema.DescriptorSha256 == reportDescriptorHash && reportSchema.DescriptorSha256 is null,
+              "French schema validation retains the authenticated descriptor identity");
         var duplicateSchemaDescriptor = Encoding.UTF8.GetBytes("""{"Entry":"a.xsd","Entry":"b.xsd"}""");
         var duplicateSchemaRejected = false;
         try { EInvoice.SDK.France.FrenchExchangeSchemaValidator.Load(root, duplicateSchemaDescriptor, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(duplicateSchemaDescriptor))); }
@@ -1637,6 +1646,9 @@ try
         CheckFrench(duplicateReportingIdentityRejected && otherYearReport.Xml.Length > 0,
               "French reporting distinguishes invoice identities by seller, mapped identifier and issue year");
         var schemaCheckedTransaction = EInvoice.SDK.France.FrenchReporting15DocumentBuilder.Create(reportingEnvelope, [fragmentView], new XmlInputLimits(), reportSchema);
+        var identifiedTransaction = EInvoice.SDK.France.FrenchReporting15DocumentBuilder.Create(reportingEnvelope, [fragmentView], new XmlInputLimits(), identifiedReportSchema);
+        CheckFrench(identifiedTransaction.SelectedSchemaChecked && identifiedTransaction.SchemaDescriptorSha256 == reportDescriptorHash,
+              "French reporting retains the selected schema descriptor identity");
         var wrongTransactionSchemaRejected = false;
         try { EInvoice.SDK.France.FrenchReporting15DocumentBuilder.Create(reportingEnvelope, [fragmentView], new XmlInputLimits(), validator); }
         catch (InvalidDataException) { wrongTransactionSchemaRejected = true; }
@@ -1913,8 +1925,9 @@ try
         const string transactionTotalsXml = """<Report><TransactionsReport><Invoice><ID>INV-1</ID><TypeCode>380</TypeCode><CurrencyCode>EUR</CurrencyCode><BusinessProcess><ID>B1</ID></BusinessProcess><Seller><CompanyId schemeId="0002">987654321</CompanyId><TaxRegistrationId qualifyingId="VAT">FR987</TaxRegistrationId></Seller><Buyer><CompanyId schemeId="0002">123456789</CompanyId><TaxRegistrationId qualifyingId="VAT">FR123</TaxRegistrationId></Buyer><MonetaryTotal><TaxExclusiveAmount>20</TaxExclusiveAmount><TaxAmount>4</TaxAmount></MonetaryTotal><TaxSubTotal><TaxableAmount>20.01</TaxableAmount><TaxAmount>4.01</TaxAmount><TaxCategory><Code>S</Code><Percent>20</Percent></TaxCategory></TaxSubTotal></Invoice><Transactions><TransactionsCurrency>USD</TransactionsCurrency><CategoryCode>TLB1</CategoryCode><TaxExclusiveAmount>10</TaxExclusiveAmount><TaxTotal>9</TaxTotal><TaxSubtotal><TaxableAmount>10</TaxableAmount><TaxTotal>2</TaxTotal><TaxPercent>20</TaxPercent></TaxSubtotal></Transactions></TransactionsReport></Report>""";
         var transactionTotals = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(transactionTotalsXml));
         var mandatoryAfterStart = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckMandatoryFields(Encoding.UTF8.GetBytes(transactionTotalsXml), new DateOnly(2026, 9, 1));
+        var mandatoryComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(Encoding.UTF8.GetBytes(transactionTotalsXml), new DateOnly(2026, 9, 1), true, []);
         var mandatoryBeforeStart = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckMandatoryFields(Encoding.UTF8.GetBytes(transactionTotalsXml), new DateOnly(2026, 8, 31));
-        CheckFrench(mandatoryAfterStart.Issues.Any(i => i.Rule == "FR-PPF-G6-08") && mandatoryBeforeStart.Complete && mandatoryBeforeStart.Issues.Count == 0,
+        CheckFrench(mandatoryAfterStart.Issues.Any(i => i.Rule == "FR-PPF-G6-08") && mandatoryComposite.Issues.Any(i => i.Rule == "FR-PPF-G6-08") && mandatoryBeforeStart.Complete && mandatoryBeforeStart.Issues.Count == 0,
               "French reporting applies mandatory invoice fields from the specified start date");
         var profileReportBytes = Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("<BusinessProcess><ID>B1</ID>", "<BusinessProcess><ID>B1</ID><TypeID>urn.cpro.gouv.fr:1p0:ereporting</TypeID>"));
         var profileEvidence = new EInvoice.SDK.France.FrenchReportingProfileEvidence(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(profileReportBytes)), new Dictionary<int, EInvoice.SDK.France.FrenchReportingSourceProfile> { [0] = new(null) });
@@ -1974,7 +1987,9 @@ try
         var duplicateHistory = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDuplicates(Encoding.UTF8.GetBytes(duplicateEvidenceXml), true, [priorInvoice]);
         var differentYearHistory = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDuplicates(Encoding.UTF8.GetBytes(duplicateEvidenceXml), true, [priorInvoice with { InvoiceYear = 2025 }]);
         var absentHistory = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDuplicates(Encoding.UTF8.GetBytes(duplicateEvidenceXml), true, null);
-        var transactionCompositeXml = duplicateEvidenceXml.Replace("<Transactions><TransactionsCurrency>", "<Transactions><Date>20261209</Date><TransactionsCurrency>");
+        var transactionCompositeXml = duplicateEvidenceXml.Replace("<Transactions><TransactionsCurrency>", "<Transactions><Date>20261209</Date><TransactionsCurrency>")
+            .Replace("<BusinessProcess><ID>B1</ID>", "<BusinessProcess><ID>B1</ID><TypeID>urn.cpro.gouv.fr:1p0:ereporting</TypeID>")
+            .Replace("<Seller><CompanyId", "<Seller><PostalAddress><CountryId>FR</CountryId></PostalAddress><CompanyId");
         var transactionComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(Encoding.UTF8.GetBytes(transactionCompositeXml), new DateOnly(2026, 12, 11), true, []);
         var invalidTransactionComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(Encoding.UTF8.GetBytes(transactionCompositeXml.Replace("<TaxPercent>20</TaxPercent>", "<TaxPercent>19</TaxPercent>")), new DateOnly(2026, 12, 11), true, []);
         var compositeBytes = Encoding.UTF8.GetBytes(transactionCompositeXml);

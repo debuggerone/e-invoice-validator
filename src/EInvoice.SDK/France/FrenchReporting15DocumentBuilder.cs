@@ -23,6 +23,8 @@ public sealed record FrenchReporting15Document(byte[] Xml)
     public string OutputSha256 { get; } = Convert.ToHexString(SHA256.HashData(Xml)).ToLowerInvariant();
     /// <summary>Whether the exact output was checked against the caller-selected trusted schema.</summary>
     public bool SelectedSchemaChecked { get; init; }
+    /// <summary>Identity of the authenticated schema descriptor, when available.</summary>
+    public string? SchemaDescriptorSha256 { get; init; }
 }
 
 /// <summary>Combines mapped invoice fragments with caller-supplied flow 10.1 envelope fields.</summary>
@@ -115,7 +117,7 @@ public static class FrenchReporting15DocumentBuilder
             if (!result.Complete || !result.SchemaConformant)
                 throw new InvalidDataException("The reporting document did not pass the selected schema.");
         }
-        return new(bytes) { SelectedSchemaChecked = schema is not null };
+        return new(bytes) { SelectedSchemaChecked = schema is not null, SchemaDescriptorSha256 = schema?.DescriptorSha256 };
     }
 
     private static string Date(DateOnly value) => value.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
