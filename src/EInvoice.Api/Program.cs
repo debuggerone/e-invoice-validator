@@ -35,7 +35,7 @@ var validationInputLimits = validationInputBytes > ApiLimits.MaxRequestBytes
     ? new XmlInputLimits(validationInputBytes, validationInputBytes)
     : new XmlInputLimits(validationInputBytes, Math.Min(validationInputBytes, 20_000_000));
 var hybridSizeSetting = Environment.GetEnvironmentVariable("EINVOICE_MAX_HYBRID_BYTES");
-var hybridInputBytes = XmlInputLimits.HardMaxBytes;
+var hybridInputBytes = string.IsNullOrWhiteSpace(workerPath) ? ApiLimits.MaxRequestBytes : XmlInputLimits.HardMaxBytes;
 if (hybridSizeSetting is not null && (!int.TryParse(hybridSizeSetting, out hybridInputBytes) || hybridInputBytes is < 1 or > XmlInputLimits.HardMaxBytes))
     throw new InvalidOperationException("EINVOICE_MAX_HYBRID_BYTES must be between 1 and 100000000.");
 var publicKeyPath = Environment.GetEnvironmentVariable("EINVOICE_RULE_PUBLIC_KEY_PATH");
