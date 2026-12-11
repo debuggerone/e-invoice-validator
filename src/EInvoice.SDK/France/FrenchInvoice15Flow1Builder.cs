@@ -49,6 +49,7 @@ public static class FrenchInvoice15Flow1Builder
         var sourceLines = French15ExtendedReader.Read(snapshot).Lines;
         if (sourceLines.Any(line => line.LineSubtype is not (null or "DETAIL" or "INFORMATION")))
             throw new InvalidDataException("Grouped or unrecognized source lines need separate flow allocation.");
+        var rebate = FrenchInvoiceContext15.ReadDocumentType(snapshot) == "262" ? FrenchGlobalRebate15Mapping.ReadForFlow(snapshot) : null;
         var root = FrenchInvoice15AddressMapping.Map(snapshot);
         var lines = cii
             ? root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "IncludedSupplyChainTradeLineItem").ToArray()
@@ -95,7 +96,9 @@ public static class FrenchInvoice15Flow1Builder
                 if (code.Value == "35") code.Value = "3";
             }
         }
+        if (rebate is not null) MapGlobalRebate(root, cii, rebate);
         if (cii) MapCiiGrossPriceFallback(root);
+        else MapUblGrossPriceFallback(root);
         MapOutOfScopeVatRates(root, cii);
         var output = FrenchReporting15DocumentBuilder.SerializeBounded(root, limits);
         if (schema is not null)
@@ -106,6 +109,46 @@ public static class FrenchInvoice15Flow1Builder
         return new(output, Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant())
             { SelectedSchemaChecked = schema is not null, SchemaDescriptorSha256 = schema?.DescriptorSha256 };
     }
+    // MAP-02: the source contract and period start become a dated prior reference.
+    private static void MapGlobalRebate(XElement root, bool cii, FrenchGlobalRebate15Fields rebate)
+    {
+        XNamespace qdt = "urn:un:unece:uncefact:data:standard:QualifiedDataType:100";
+        var types = cii ? root.Elements(Cii + "ExchangedDocument").Elements(Ram + "TypeCode").Take(2).ToArray() :
+            root.Elements(root.Name.LocalName == "Invoice" ? Cbc + "InvoiceTypeCode" : Cbc + "CreditNoteTypeCode").Take(2).ToArray();
+        if (types.Length != 1 || types[0].HasElements || types[0].Value != "262") throw new InvalidDataException("The global rebate type is ambiguous.");
+        types[0].Value = rebate.InvoiceType;
+        if (cii)
+        {
+            var settlements = root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "ApplicableHeaderTradeSettlement").Take(2).ToArray();
+            if (settlements.Length != 1) throw new InvalidDataException("The global rebate settlement is ambiguous.");
+            var settlement = settlements[0];
+            var references = settlement.Elements(Ram + "InvoiceReferencedDocument").Take(2).ToArray();
+            if (references.Length > 1) throw new InvalidDataException("Multiple source references cannot be projected as one.");
+            if (references.Length == 0)
+            {
+                var reference = new XElement(Ram + "InvoiceReferencedDocument", new XElement(Ram + "IssuerAssignedID", rebate.PreviousInvoiceId),
+                    new XElement(Ram + "FormattedIssueDateTime", new XElement(qdt + "DateTimeString", new XAttribute("format", "102"), rebate.PreviousInvoiceDate.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture))));
+                var following = new HashSet<string>(StringComparer.Ordinal) { "ProFormaInvoiceReferencedDocument", "LetterOfCreditReferencedDocument", "FactoringAgreementReferencedDocument", "FactoringListReferencedDocument", "PayableSpecifiedTradeAccountingAccount", "ReceivableSpecifiedTradeAccountingAccount", "PurchaseSpecifiedTradeAccountingAccount", "SalesSpecifiedTradeAccountingAccount", "SpecifiedTradeSettlementFinancialCard", "SpecifiedAdvancePayment", "UltimatePayeeTradeParty" };
+                var next = settlement.Elements().FirstOrDefault(e => e.Name.Namespace == Ram && following.Contains(e.Name.LocalName));
+                if (next is null) settlement.Add(reference); else next.AddBeforeSelf(reference);
+            }
+        }
+        else
+        {
+            var references = root.Elements(Cac + "BillingReference").Take(2).ToArray();
+            if (references.Length > 1) throw new InvalidDataException("Multiple source references cannot be projected as one.");
+            if (references.Length == 0)
+            {
+                var reference = new XElement(Cac + "BillingReference", new XElement(Cac + "InvoiceDocumentReference",
+                    new XElement(Cbc + "ID", rebate.PreviousInvoiceId), new XElement(Cbc + "IssueDate", rebate.PreviousInvoiceDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))));
+                var following = new HashSet<string>(StringComparer.Ordinal) { "DespatchDocumentReference", "ReceiptDocumentReference", "OriginatorDocumentReference", "ContractDocumentReference", "AdditionalDocumentReference", "ProjectReference", "Signature", "AccountingSupplierParty", "AccountingCustomerParty", "PayeeParty", "TaxRepresentativeParty", "Delivery", "PaymentMeans", "TaxTotal", "LegalMonetaryTotal", "InvoiceLine", "CreditNoteLine" };
+                var next = root.Elements().FirstOrDefault(e => e.Name.Namespace == Cac && following.Contains(e.Name.LocalName));
+                if (next is null) throw new InvalidDataException("The source has no insertion point for a prior reference.");
+                next.AddBeforeSelf(reference);
+            }
+        }
+    }
+
     // MAP-21: CII flow 1 uses the net unit price when gross unit price is absent.
     private static void MapCiiGrossPriceFallback(XElement root)
     {
@@ -127,6 +170,50 @@ public static class FrenchInvoice15Flow1Builder
             var mapped = new XElement(Ram + "GrossPriceProductTradePrice", new XElement(charges[0]));
             if (bases.Length == 1) mapped.Add(new XElement(bases[0]));
             net[0].AddBeforeSelf(mapped);
+        }
+    }
+
+    // UBL represents the gross price as the price allowance's BaseAmount.
+    private static void MapUblGrossPriceFallback(XElement root)
+    {
+        var lineName = root.Name.LocalName == "Invoice" ? Cac + "InvoiceLine" : Cac + "CreditNoteLine";
+        foreach (var line in root.Elements(lineName))
+        {
+            var prices = line.Elements(Cac + "Price").Take(2).ToArray();
+            if (prices.Length > 1) throw new InvalidDataException("A UBL line price is ambiguous.");
+            if (prices.Length == 0) continue;
+            var price = prices[0];
+            var net = price.Elements(Cbc + "PriceAmount").Take(2).ToArray();
+            var allowances = price.Elements(Cac + "AllowanceCharge").Take(2).ToArray();
+            if (net.Length > 1 || allowances.Length > 1) throw new InvalidDataException("A UBL gross price is ambiguous.");
+            if (net.Length == 0) continue;
+            if (net[0].HasElements || string.IsNullOrWhiteSpace(net[0].Value)) throw new InvalidDataException("A UBL net price is invalid.");
+            var allowance = allowances.SingleOrDefault();
+            if (allowance is not null)
+            {
+                var bases = allowance.Elements(Cbc + "BaseAmount").Take(2).ToArray();
+                if (bases.Length > 1 || bases.Any(x => x.HasElements)) throw new InvalidDataException("A UBL gross price is ambiguous.");
+                if (bases.Length == 1) continue;
+                var indicators = allowance.Elements(Cbc + "ChargeIndicator").Take(2).ToArray();
+                var adjustments = allowance.Elements(Cbc + "Amount").Take(2).ToArray();
+                if (indicators.Length != 1 || indicators[0].HasElements || indicators[0].Value.Trim() is not ("false" or "0") ||
+                    adjustments.Length != 1 || adjustments[0].HasElements ||
+                    !decimal.TryParse(adjustments[0].Value, System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
+                        System.Globalization.CultureInfo.InvariantCulture, out var adjustment) || adjustment != 0m)
+                    throw new InvalidDataException("A missing UBL gross price conflicts with an existing price adjustment.");
+            }
+            else
+            {
+                allowance = new XElement(Cac + "AllowanceCharge", new XElement(Cbc + "ChargeIndicator", "false"));
+                var amount = new XElement(Cbc + "Amount", "0");
+                if (net[0].Attribute("currencyID") is { } currency) amount.SetAttributeValue("currencyID", currency.Value);
+                allowance.Add(amount);
+                price.Add(allowance);
+            }
+            var gross = new XElement(Cbc + "BaseAmount", net[0].Value);
+            if (net[0].Attribute("currencyID") is { } declaredCurrency) gross.SetAttributeValue("currencyID", declaredCurrency.Value);
+            var next = allowance.Elements().FirstOrDefault(x => x.Name == Cbc + "AccountingCostCode" || x.Name == Cbc + "AccountingCost" || x.Name == Cac + "TaxCategory" || x.Name == Cac + "TaxTotal" || x.Name == Cac + "PaymentMeans");
+            if (next is null) allowance.Add(gross); else next.AddBeforeSelf(gross);
         }
     }
 
