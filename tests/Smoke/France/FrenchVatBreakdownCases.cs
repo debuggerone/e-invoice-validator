@@ -17,6 +17,13 @@ internal static class FrenchVatBreakdownCases
             new(Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(document))), facts.ToDictionary(x => x.Index, x => new FrenchInvoice15VatBreakdownFact(x.Applies, x.Method)));
         static FrenchInvoice15BusinessResult Check(string document, FrenchInvoice15VatBreakdownEvidence? evidence) =>
             FrenchInvoice15VatBreakdownSupplement.Check(Encoding.UTF8.GetBytes(document), evidence);
+        static string Ubl(string tax) => "<Invoice xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\" xmlns:cac=\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\" xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\"><cbc:CustomizationID>" + Ctc + "</cbc:CustomizationID><cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode><cac:TaxTotal><cbc:TaxAmount currencyID=\"EUR\">" + tax + "</cbc:TaxAmount><cac:TaxSubtotal><cbc:TaxableAmount>8.00</cbc:TaxableAmount><cbc:TaxAmount>" + tax + "</cbc:TaxAmount><cac:TaxCategory><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal></Invoice>";
+        var ubl = Ubl("2.00");
+        var ublFact = new FrenchInvoice15VatBreakdownFact(true, "tax-first") { UblInclusiveAmount = "10.00" };
+        var ublEvidence = new FrenchInvoice15VatBreakdownEvidence(Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(ubl))), new Dictionary<int, FrenchInvoice15VatBreakdownFact> { [0] = ublFact }) { CurrencyCode = "EUR" };
+        check(Check(ubl, ublEvidence) is { Complete: true, Issues.Count: 0 } && !Check(ubl, ublEvidence with { CurrencyCode = "USD" }).Complete && !Check(ubl, null).Complete, "UBL inclusive breakdown uses input- and currency-bound external amount");
+        var wrongUbl = ublEvidence with { Breakdowns = new Dictionary<int, FrenchInvoice15VatBreakdownFact> { [0] = ublFact with { UblInclusiveAmount = "10.01" } } };
+        check(Check(ubl, wrongUbl).Issues.Any(i => i.Rule == "BR-FREXT-22") && composite.CheckInvoice(Encoding.UTF8.GetBytes(ubl), false, null, context: new FrenchInvoiceContext15Evidence(null, null, null) { VatBreakdowns = wrongUbl }).Issues.Any(i => i.Rule == "BR-FREXT-22"), "UBL mismatch survives composite validation");
         foreach (var profile in new[] { Ctc, Fx })
         {
             var rule = profile == Ctc ? "BR-FREXT-22" : "BR-FXEXT-22";
