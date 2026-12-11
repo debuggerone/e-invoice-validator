@@ -79,6 +79,12 @@ internal static class FrenchVatInclusiveTotalCases
                 .Replace("<a:SpecifiedTradeAllowanceCharge>", "<a:ApplicableTradeTax>" + mappedTax + "</a:ApplicableTradeTax><a:SpecifiedTradeAllowanceCharge>")
                 .Replace("<a:TypeCode>VAT</a:TypeCode><a:GrandTotalAmount>12.00", mappedTax + "<a:GrandTotalAmount>12.00");
             check(FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(sourceAssigned), Evidence(sourceAssigned)) is { Complete: true, Issues.Count: 0 }, "Unique source category and rate assign each contributor without external assignment evidence");
+            var allocated = sourceAssigned.Replace("<a:ApplicableTradeTax>" + mappedTax + "</a:ApplicableTradeTax><a:SpecifiedTradeAllowanceCharge>", "<a:ApplicableTradeTax>" + mappedTax + "<a:GrandTotalAmount>108.00</a:GrandTotalAmount></a:ApplicableTradeTax><a:SpecifiedTradeAllowanceCharge>");
+            check(FrenchInvoice15VatAllocationSupplement.Check(Encoding.UTF8.GetBytes(allocated), Evidence(allocated)) is { Complete: true, Issues.Count: 0 }, "VAT-inclusive breakdown sums its assigned line and allowance");
+            var badAllocation = allocated.Replace("<a:GrandTotalAmount>108.00</a:GrandTotalAmount></a:ApplicableTradeTax>", "<a:GrandTotalAmount>107.99</a:GrandTotalAmount></a:ApplicableTradeTax>");
+            var allocationRule = profile == Ctc ? "BR-FREXT-21" : "BR-FXEXT-21";
+            check(FrenchInvoice15VatAllocationSupplement.Check(Encoding.UTF8.GetBytes(badAllocation), Evidence(badAllocation)).Issues.Any(i => i.Rule == allocationRule), "VAT-inclusive breakdown mismatch is reported");
+
             var duplicateBreakdown = sourceAssigned.Replace("</a:ApplicableHeaderTradeSettlement>", "<a:ApplicableTradeTax>" + mappedTax + "</a:ApplicableTradeTax></a:ApplicableHeaderTradeSettlement>");
             check(!FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(duplicateBreakdown), Evidence(duplicateBreakdown)).Complete, "Duplicate breakdown keys leave source assignment ambiguous");
             var mismatchedRate = sourceAssigned.Replace(mappedTax + "<a:GrandTotalAmount>12.00", mappedTax.Replace("20.00", "10.00") + "<a:GrandTotalAmount>12.00");
@@ -106,6 +112,9 @@ internal static class FrenchVatInclusiveTotalCases
         var exemptEvidence = Evidence(exemptUbl) with { UblLineAmounts = new Dictionary<string, string> { ["L1"] = "120.00" }, UblAdjustmentAmounts = new Dictionary<int, string> { [0] = "12.00" } };
         check(FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(exemptUbl), exemptEvidence) is { Complete: true, Issues.Count: 0 }, "UBL exemption categories use source reason and code for assignment");
         var assignedUblEvidence = Evidence(assignedUbl) with { UblLineAmounts = new Dictionary<string, string> { ["L1"] = "120.00" }, UblAdjustmentAmounts = new Dictionary<int, string> { [0] = "12.00" } };
+        var allocationEvidence = assignedUblEvidence with { UblBreakdownAmounts = new Dictionary<int, string> { [0] = "108.00" } };
+        check(FrenchInvoice15VatAllocationSupplement.Check(Encoding.UTF8.GetBytes(assignedUbl), allocationEvidence) is { Complete: true, Issues.Count: 0 } && !FrenchInvoice15VatAllocationSupplement.Check(Encoding.UTF8.GetBytes(assignedUbl), assignedUblEvidence).Complete, "UBL inclusive breakdown calculation requires a source-bound external amount");
+
         check(FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(assignedUbl), assignedUblEvidence) is { Complete: true, Issues.Count: 0 }, "UBL contributor assignment follows unique source category and rate");
         var taxableUbl = ubl.Replace("<cac:LegalMonetaryTotal>", "<cac:TaxTotal><cbc:TaxAmount currencyID=\"EUR\">20.00</cbc:TaxAmount><cac:TaxSubtotal><cbc:TaxableAmount>100.00</cbc:TaxableAmount><cbc:TaxAmount>20.00</cbc:TaxAmount><cac:TaxCategory><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal><cac:LegalMonetaryTotal><cbc:TaxExclusiveAmount>100.00</cbc:TaxExclusiveAmount>");
         var taxableUblEvidence = Evidence(taxableUbl) with { AllAmountsAssignedToVatBreakdowns = true };
