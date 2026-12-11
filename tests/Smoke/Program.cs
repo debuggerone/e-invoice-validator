@@ -1983,6 +1983,12 @@ try
         var noteXml = transactionTotalsXml.Replace("<CurrencyCode>EUR</CurrencyCode>", "<CurrencyCode>EUR</CurrencyCode><IncludedNote><Subject>AAB</Subject><Content>Payment note</Content></IncludedNote>");
         var trustedNote = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNoteSubjects(Encoding.UTF8.GetBytes(noteXml), reportingCurrencies);
         var invalidNote = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNoteSubjects(Encoding.UTF8.GetBytes(noteXml.Replace("<Subject>AAB</Subject>", "<Subject>ZZZ</Subject>")), reportingCurrencies);
+        var lineNoteXml = transactionTotalsXml.Replace("</Invoice>", "<Line><Note><Code>AAB</Code><Comment>Line note</Comment></Note></Line></Invoice>");
+        var validLineNote = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNoteSubjects(Encoding.UTF8.GetBytes(lineNoteXml), reportingCurrencies);
+        var invalidLineNote = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNoteSubjects(Encoding.UTF8.GetBytes(lineNoteXml.Replace("<Code>AAB</Code>", "<Code>ZZZ</Code>")), reportingCurrencies);
+        var unknownLineNote = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNoteSubjects(Encoding.UTF8.GetBytes(lineNoteXml), null);
+        CheckFrench(validLineNote.Complete && validLineNote.Issues.Count == 0 && invalidLineNote.Issues.Any(i => i.Rule == "FR-PPF-G1-52") && !unknownLineNote.Complete,
+              "French reporting checks line note subjects against a trusted list");
         var duplicateNoteSubject = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNoteSubjects(Encoding.UTF8.GetBytes(noteXml.Replace("<Subject>AAB</Subject>", "<Subject>AAB</Subject><Subject>AAB</Subject>")), reportingCurrencies);
         CheckFrench(duplicateNoteSubject.Issues.Any(i => i.Rule == "FR-PPF-G1-51"), "French reporting rejects multiple subject codes on one note");
         var unknownNote = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNoteSubjects(Encoding.UTF8.GetBytes(noteXml), null);

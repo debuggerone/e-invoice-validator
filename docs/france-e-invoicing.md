@@ -422,3 +422,5 @@ python3 scripts/prepare-france-15-composite-package.py var/facturx-1.10 /path/to
 ```
 
 Flow 10.1 reporting views retain individual CII and UBL detail-line notes and optional subject codes. The invoice fragment writes each note separately, truncating its text to 1,024 characters; trusted code-list validation and full reporting conformance remain separate.
+
+The reporting composite also checks line-note subject codes against the caller-trusted note-subject list (G1.52). Without that list, the subject check remains incomplete.

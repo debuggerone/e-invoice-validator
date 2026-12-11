@@ -7,7 +7,7 @@ namespace EInvoice.SDK.France;
 
 public static partial class FrenchTransactionReporting15Validator
 {
-    /// <summary>Checks present invoice reporting note subjects against a trusted subject-code list.</summary>
+    /// <summary>Checks invoice and line note subjects against a trusted subject-code list.</summary>
     public static FrenchReporting15Result CheckNoteSubjects(byte[] xml, French15CodeLists? codeLists)
     {
         ArgumentNullException.ThrowIfNull(xml);
@@ -19,24 +19,27 @@ public static partial class FrenchTransactionReporting15Validator
             if (root.Name != XName.Get("Report")) throw new InvalidDataException();
             var reports = root.Elements("TransactionsReport").Take(2).ToArray();
             if (reports.Length != 1) throw new InvalidDataException();
-            var notes = reports[0].Elements("Invoice").Elements("IncludedNote").Take(10001).ToArray();
+            var invoices = reports[0].Elements("Invoice");
+            var notes = invoices.Elements("IncludedNote").Select(note => (Note: note, SubjectName: "Subject"))
+                .Concat(invoices.Elements("Line").Elements("Note").Select(note => (Note: note, SubjectName: "Code")))
+                .Take(10001).ToArray();
             if (notes.Length > 10000) throw new InvalidDataException();
-            foreach (var note in notes)
+            foreach (var (note, subjectName) in notes)
             {
-                var subjects = note.Elements("Subject").Take(2).ToArray();
+                var subjects = note.Elements(subjectName).Take(2).ToArray();
                 if (subjects.Length > 1)
                 {
-                    issues.Add(new Issue("france-reporting-1.5", "error", "An invoice note cannot contain multiple subject codes.", "FR-PPF-G1-51"));
+                    issues.Add(new Issue("france-reporting-1.5", "error", "A reporting note cannot contain multiple subject codes.", "FR-PPF-G1-51"));
                     if (issues.Count >= 998) { complete = false; break; }
                     continue;
                 }
                 if (subjects.Any(s => s.HasElements)) { complete = false; continue; }
                 if (subjects.Length == 0) continue;
                 if (string.IsNullOrWhiteSpace(subjects[0].Value))
-                    issues.Add(new Issue("france-reporting-1.5", "error", "An invoice note subject must not be empty.", "FR-PPF-G1-52"));
+                    issues.Add(new Issue("france-reporting-1.5", "error", "A reporting note subject must not be empty.", "FR-PPF-G1-52"));
                 else if (codeLists?.HasList("noteSubject") != true) complete = false;
                 else if (!codeLists.Contains("noteSubject", subjects[0].Value))
-                    issues.Add(new Issue("france-reporting-1.5", "error", "The invoice note subject is not in the trusted code list.", "FR-PPF-G1-52"));
+                    issues.Add(new Issue("france-reporting-1.5", "error", "The reporting note subject is not in the trusted code list.", "FR-PPF-G1-52"));
                 if (issues.Count >= 998) { complete = false; break; }
             }
         }
