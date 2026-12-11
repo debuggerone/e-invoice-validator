@@ -1,15 +1,33 @@
 // Checks monetary totals and payment-date evidence for already-paid French invoices.
 
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Xml;
 using System.Xml.Linq;
 using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
 
+/// <summary>Independently authenticated payment date bound to exact invoice bytes.</summary>
+public sealed record FrenchPaidPayment15Evidence(string InputSha256, DateOnly? PaymentDate);
+
 /// <summary>Applies BR-FR-CO-09 to already-paid billing processes.</summary>
 public static class FrenchInvoice15PaidProcessSupplement
 {
+    /// <summary>Checks an already-paid invoice with source-bound, caller-authenticated payment evidence.</summary>
+    public static FrenchInvoice15BusinessResult CheckWithEvidence(byte[] xml, FrenchPaidPayment15Evidence evidence, DateOnly? legacyPaymentDate = null)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(evidence);
+        if (xml.Length > FrenchBoundedXml.Limits.MaxBytes) return Incomplete();
+        var snapshot = (byte[])xml.Clone();
+        var bound = string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(snapshot)), StringComparison.OrdinalIgnoreCase) &&
+            evidence.PaymentDate is not null && (legacyPaymentDate is null || legacyPaymentDate == evidence.PaymentDate);
+        var result = Check(snapshot, bound ? evidence.PaymentDate : null);
+        if (bound) return result;
+        return new(false, result.Issues.Concat([new Issue("france-invoice-1.5", "information", "Payment-date evidence is missing, mismatched or conflicts with legacy context.")]).ToArray());
+    }
+
     /// <param name="paymentDate">Independently established actual payment date, if available.</param>
     public static FrenchInvoice15BusinessResult Check(byte[] xml, DateOnly? paymentDate = null)
     {
@@ -25,14 +43,21 @@ public static class FrenchInvoice15PaidProcessSupplement
             IEnumerable<XElement> processes, totals, dates, currencies;
             XName gross, prepaid, payable;
             bool isCii;
+            var ambiguousDueContainer = false;
             if (root.Name == cii + "CrossIndustryInvoice")
             {
                 isCii = true;
-                processes = root.Elements(cii + "ExchangedDocumentContext").Elements(ram + "BusinessProcessSpecifiedDocumentContextParameter").Elements(ram + "ID");
-                var settlement = root.Elements(cii + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement");
+                var contexts = root.Elements(cii + "ExchangedDocumentContext").Take(2).ToArray();
+                var processGroups = contexts.Elements(ram + "BusinessProcessSpecifiedDocumentContextParameter").Take(2).ToArray();
+                var transactions = root.Elements(cii + "SupplyChainTradeTransaction").Take(2).ToArray();
+                var settlement = transactions.Elements(ram + "ApplicableHeaderTradeSettlement").Take(2).ToArray();
+                if (contexts.Length != 1 || processGroups.Length != 1 || transactions.Length != 1 || settlement.Length != 1) return Incomplete();
+                processes = processGroups.Elements(ram + "ID");
                 totals = settlement.Elements(ram + "SpecifiedTradeSettlementHeaderMonetarySummation");
                 currencies = settlement.Elements(ram + "InvoiceCurrencyCode");
-                dates = settlement.Elements(ram + "SpecifiedTradePaymentTerms").Elements(ram + "DueDateDateTime").Elements(udt + "DateTimeString");
+                var dateContainers = settlement.Elements(ram + "SpecifiedTradePaymentTerms").Elements(ram + "DueDateDateTime").Take(2).ToArray();
+                ambiguousDueContainer = dateContainers.Length > 1 || dateContainers.Any(container => container.Elements(udt + "DateTimeString").Take(2).Count() != 1);
+                dates = dateContainers.Elements(udt + "DateTimeString");
                 gross = ram + "GrandTotalAmount"; prepaid = ram + "TotalPrepaidAmount"; payable = ram + "DuePayableAmount";
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
@@ -74,7 +99,8 @@ public static class FrenchInvoice15PaidProcessSupplement
             if (payableAmount is not null && payableAmount != 0)
                 findings.Add(Error("The payable amount must be zero for an already-paid invoice."));
             var due = dates.Take(2).ToArray();
-            if (due.Length == 0)
+            if (ambiguousDueContainer) complete = false;
+            else if (due.Length == 0)
             {
                 if (isCii && root.Elements(cii + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement")
                     .Elements(ram + "SpecifiedTradePaymentTerms").Elements(ram + "DueDateDateTime").Any()) complete = false;

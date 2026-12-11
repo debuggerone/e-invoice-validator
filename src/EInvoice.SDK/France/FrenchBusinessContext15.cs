@@ -31,6 +31,8 @@ public sealed record FrenchBusinessContext15Evidence(
     public DateOnly? DepositPaymentDate { get; init; }
     /// <summary>Independently authenticated payment knowledge bound to the invoice bytes.</summary>
     public FrenchDepositPayment15Evidence? DepositPaymentEvidence { get; init; }
+    /// <summary>Source-bound, independently authenticated date of payment for an already-paid invoice.</summary>
+    public FrenchPaidPayment15Evidence? PaidPaymentEvidence { get; init; }
     /// <summary>Independently authenticated delivery facts, each bound to the exact source bytes.</summary>
     public IReadOnlyList<FrenchDeliveryAddress15Evidence>? DeliveryAddresses { get; init; }
     /// <summary>Source-bound, independently authenticated delivery and billing-period facts.</summary>
@@ -190,15 +192,16 @@ public static class FrenchBusinessContext15
         var deposit = evidence.DepositPaymentEvidence is null
             ? FrenchInvoice15DepositPaymentSupplement.Check(xml, evidence.DepositDateKnownAndDifferent, evidence.DepositPaymentDate)
             : FrenchInvoice15DepositPaymentSupplement.CheckWithEvidence(xml, evidence.DepositPaymentEvidence, evidence.DepositDateKnownAndDifferent, evidence.DepositPaymentDate);
+        var paid = evidence.PaidPaymentEvidence is null ? null : FrenchInvoice15PaidProcessSupplement.CheckWithEvidence(xml, evidence.PaidPaymentEvidence);
         try
         {
             var other = CheckWithoutDelivery(BindInvoiceWithoutDelivery(xml, evidence));
-            var combined = delivery.Issues.Concat(deliveryDates.Issues).Concat(deposit.Issues).Concat(other.Issues).ToArray();
-            return new(delivery.Complete && deliveryDates.Complete && deposit.Complete && other.Complete, Array.AsReadOnly(combined));
+            var combined = delivery.Issues.Concat(deliveryDates.Issues).Concat(deposit.Issues).Concat(paid?.Issues ?? []).Concat(other.Issues).ToArray();
+            return new(delivery.Complete && deliveryDates.Complete && deposit.Complete && (paid?.Complete ?? true) && other.Complete, Array.AsReadOnly(combined));
         }
         catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException)
         {
-            return new(false, delivery.Issues.Concat(deliveryDates.Issues).Concat(deposit.Issues).Concat([new Issue("france-business-context-1.5", "information", "Other business context could not be bound unambiguously.")]).ToArray());
+            return new(false, delivery.Issues.Concat(deliveryDates.Issues).Concat(deposit.Issues).Concat(paid?.Issues ?? []).Concat([new Issue("france-business-context-1.5", "information", "Other business context could not be bound unambiguously.")]).ToArray());
         }
     }
 
