@@ -556,7 +556,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             {
                 var existing = line.Attribute(attribute.Name);
                 if (existing is not null && existing.Value != attribute.Value) throw new InvalidDataException("A selected line attribute conflicts with the generated line.");
-                if (existing is null) line.Add(new XAttribute(attribute));
+                if (existing is null) line.SetAttributeValue(attribute.Name, attribute.Value);
             }
             RestorePriceAndAdjustments(original, line, cii, inverse);
             if (cii)
