@@ -33,7 +33,8 @@ public static class FrenchInvoice15VatContributorSupplement
             var profile = profiles[0].Value;
             if (profile == En || (isCii && profile == Basic)) return new(true, []);
             if (profile != Ctc && !(isCii && profile == Fx)) return Incomplete();
-            if (evidence is null || evidence.UsesVatInclusiveTotalMethod is null || !string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase)) return Incomplete();
+            if (evidence is null && isUbl) return Incomplete();
+            if (evidence is not null && !string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase)) return Incomplete();
             XElement[] currencies, lines, adjustments, logistics;
             if (isCii)
             {
@@ -52,7 +53,8 @@ public static class FrenchInvoice15VatContributorSupplement
                 adjustments = root.Elements(cac + "AllowanceCharge").Take(10001).ToArray();
                 logistics = [];
             }
-            if (currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value) || currencies[0].Value != evidence.CurrencyCode) return Incomplete();
+            if (currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value) || (evidence is not null && currencies[0].Value != evidence.CurrencyCode)) return Incomplete();
+            evidence ??= new FrenchInvoice15VatInclusiveTotalEvidence(string.Empty, currencies[0].Value, null);
             if (evidence.UsesVatInclusiveTotalMethod == false) return new(true, []);
             if (lines.Length > 10000 || adjustments.Length > 10000 || logistics.Length > 10000) return Incomplete();
             var issues = new List<Issue>();
@@ -60,6 +62,7 @@ public static class FrenchInvoice15VatContributorSupplement
             var rule = profile == Fx ? "BR-FXEXT-25" : "BR-FREXT-25";
             void Missing(string description)
             {
+                if (evidence.UsesVatInclusiveTotalMethod is null) { complete = false; return; }
                 if (issues.Count < 1000) issues.Add(new Issue("france-invoice-1.5", "information", description, rule));
                 else complete = false;
             }
