@@ -1,0 +1,144 @@
+using System.Xml;
+using System.Xml.Linq;
+using EInvoice.Validation;
+
+namespace EInvoice.SDK.France;
+
+/// <summary>Checks category-dependent seller and buyer identifier requirements.</summary>
+public static class FrenchInvoice15VatIdentifiersSupplement
+{
+    private const string En = "urn:cen.eu:en16931:2017";
+    private const string Basic = "urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic";
+    private const string BasicWl = "urn:factur-x.eu:1p0:basicwl";
+    private const string Ctc = "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr";
+    private const string Fx = "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended";
+
+    public static FrenchInvoice15BusinessResult Check(byte[] xml)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        if (xml.Length > FrenchBoundedXml.Limits.MaxBytes) return Incomplete();
+        try
+        {
+            var root = FrenchBoundedXml.Load(xml);
+            XNamespace cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+            XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+            XNamespace udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
+            XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+            XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+            var isCii = root.Name == cii + "CrossIndustryInvoice";
+            var isUbl = root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2");
+            if (!isCii && !isUbl) return Incomplete();
+            var profiles = isCii ? root.Elements(cii + "ExchangedDocumentContext").Elements(ram + "GuidelineSpecifiedDocumentContextParameter").Elements(ram + "ID").Take(2).ToArray() : root.Elements(cbc + "CustomizationID").Take(2).ToArray();
+            if (profiles.Length != 1 || profiles[0].HasElements) return Incomplete();
+            var profile = profiles[0].Value;
+            if (profile != En && profile != Ctc && !(isCii && profile is (BasicWl or Basic or Fx))) return Incomplete();
+            XElement[] lines, adjustments, seller, buyer, representative;
+            if (isCii)
+            {
+                var tx = root.Elements(cii + "SupplyChainTradeTransaction").Take(2).ToArray();
+                if (tx.Length != 1) return Incomplete();
+                var agreements = tx[0].Elements(ram + "ApplicableHeaderTradeAgreement").Take(2).ToArray();
+                var settlements = tx[0].Elements(ram + "ApplicableHeaderTradeSettlement").Take(2).ToArray();
+                if (agreements.Length > 1 || settlements.Length > 1) return Incomplete();
+                seller = agreements.Elements(ram + "SellerTradeParty").Take(2).ToArray();
+                buyer = agreements.Elements(ram + "BuyerTradeParty").Take(2).ToArray();
+                representative = agreements.Elements(ram + "SellerTaxRepresentativeTradeParty").Take(2).ToArray();
+                lines = tx[0].Elements(ram + "IncludedSupplyChainTradeLineItem").Take(10001).ToArray();
+                adjustments = settlements.Elements(ram + "SpecifiedTradeAllowanceCharge").Take(10001).ToArray();
+            }
+            else
+            {
+                var sellerContainers = root.Elements(cac + "AccountingSupplierParty").Take(2).ToArray();
+                var buyerContainers = root.Elements(cac + "AccountingCustomerParty").Take(2).ToArray();
+                if (sellerContainers.Length > 1 || buyerContainers.Length > 1) return Incomplete();
+                seller = sellerContainers.Elements(cac + "Party").Take(2).ToArray();
+                buyer = buyerContainers.Elements(cac + "Party").Take(2).ToArray();
+                representative = root.Elements(cac + "TaxRepresentativeParty").Take(2).ToArray();
+                lines = root.Elements(cac + (root.Name.LocalName == "Invoice" ? "InvoiceLine" : "CreditNoteLine")).Take(10001).ToArray();
+                adjustments = root.Elements(cac + "AllowanceCharge").Take(10001).ToArray();
+            }
+            if (lines.Length > 10000 || adjustments.Length > 10000 || seller.Length > 1 || buyer.Length > 1 || representative.Length > 1) return Incomplete();
+            // Null means the mapped identification cannot be classified unambiguously.
+            bool? TaxId(XElement? party, string scheme)
+            {
+                if (party is null) return false;
+                var groups = party.Elements(isCii ? ram + "SpecifiedTaxRegistration" : cac + "PartyTaxScheme").Take(10001).ToArray();
+                if (groups.Length > 10000) return null;
+                var unknown = false;
+                foreach (var group in groups)
+                {
+                    var schemes = isCii ? [] : group.Elements(cac + "TaxScheme").Take(2).ToArray();
+                    var schemeIds = isCii ? [] : schemes.Length == 1 ? schemes[0].Elements(cbc + "ID").Take(2).ToArray() : [];
+                    var ids = group.Elements(isCii ? ram + "ID" : cbc + "CompanyID").Take(2).ToArray();
+                    if (ids.Length > 1 || ids.Any(id => id.HasElements)) { unknown = true; continue; }
+                    if (ids.Length == 0 || string.IsNullOrWhiteSpace(ids[0].Value)) continue;
+                    var code = isCii ? (string?)ids[0].Attribute("schemeID") : schemeIds.Length == 1 && !schemeIds[0].HasElements ? schemeIds[0].Value : null;
+                    if (string.IsNullOrWhiteSpace(code)) { unknown = true; continue; }
+                    if (code == (isCii && scheme == "VAT" ? "VA" : scheme)) return true;
+                }
+                return unknown ? null : false;
+            }
+            bool? LegalId(XElement? party)
+            {
+                if (party is null) return false;
+                var groups = party.Elements(isCii ? ram + "SpecifiedLegalOrganization" : cac + "PartyLegalEntity").Take(2).ToArray();
+                if (groups.Length > 1) return null;
+                var ids = groups.Elements(isCii ? ram + "ID" : cbc + "CompanyID").Take(2).ToArray();
+                if (ids.Length > 1 || ids.Any(id => id.HasElements)) return null;
+                return ids.Length == 1 && !string.IsNullOrWhiteSpace(ids[0].Value);
+            }
+            static bool? Or(params bool?[] facts) => facts.Any(f => f == true) ? true : facts.Any(f => f is null) ? null : false;
+            var sellerVat = TaxId(seller.SingleOrDefault(), "VAT");
+            var sellerFiscal = TaxId(seller.SingleOrDefault(), "FC");
+            var repVat = TaxId(representative.SingleOrDefault(), "VAT");
+            var buyerVat = TaxId(buyer.SingleOrDefault(), "VAT");
+            var buyerLegal = LegalId(buyer.SingleOrDefault());
+            var triggers = new HashSet<(string Category, int Position)>();
+            var complete = true;
+            void Read(IEnumerable<XElement> candidates, int position)
+            {
+                var taxes = candidates.Take(10001).ToArray();
+                if (taxes.Length > 10000) { complete = false; return; }
+                foreach (var tax in taxes)
+                {
+                    if (!FrenchInvoice15VatAssignment.TryIsVatTax(tax, isCii, out var isVat)) { complete = false; continue; }
+                    if (!isVat) continue;
+                    var categories = tax.Elements(isCii ? ram + "CategoryCode" : cbc + "ID").Take(2).ToArray();
+                    if (categories.Length != 1 || categories[0].HasElements || string.IsNullOrWhiteSpace(categories[0].Value)) { complete = false; continue; }
+                    if (categories[0].Value is "S" or "Z" or "E" or "AE" or "K" or "G") triggers.Add((categories[0].Value, position));
+                }
+            }
+            if (profile != BasicWl)
+            foreach (var line in lines)
+            {
+                var parents = line.Elements(isCii ? ram + "SpecifiedLineTradeSettlement" : cac + "Item").Take(2).ToArray();
+                if (parents.Length > 1) { complete = false; continue; }
+                if (parents.Length == 1) Read(parents[0].Elements(isCii ? ram + "ApplicableTradeTax" : cac + "ClassifiedTaxCategory"), 2);
+            }
+            foreach (var adjustment in adjustments)
+            {
+                var containers = isCii ? adjustment.Elements(ram + "ChargeIndicator").Take(2).ToArray() : [];
+                var flags = isCii ? containers.Length == 1 ? containers[0].Elements(udt + "Indicator").Take(2).ToArray() : [] : adjustment.Elements(cbc + "ChargeIndicator").Take(2).ToArray();
+                if (flags.Length != 1 || flags[0].HasElements || flags[0].Value.Trim() is not ("true" or "false" or "1" or "0")) { complete = false; continue; }
+                Read(adjustment.Elements(isCii ? ram + "CategoryTradeTax" : cac + "TaxCategory"), flags[0].Value.Trim() is "true" or "1" ? 4 : 3);
+            }
+            var issues = new List<Issue>();
+            foreach (var (category, position) in triggers)
+            {
+                var sellerRequired = category is "K" or "G" ? Or(sellerVat, repVat) : Or(sellerVat, sellerFiscal, repVat);
+                var buyerRequired = category switch { "AE" => Or(buyerVat, buyerLegal), "K" => buyerVat, _ => true };
+                if (sellerRequired == false || buyerRequired == false)
+                {
+                    var suffix = category == "K" ? "IC" : category;
+                    issues.Add(new Issue("france-invoice-1.5", "error", "This VAT category requires mapped seller and/or buyer tax identifiers.", "BR-" + suffix + "-0" + position));
+                }
+                else if (sellerRequired is null || buyerRequired is null) complete = false;
+            }
+            if (!complete) issues.Add(new Issue("france-invoice-1.5", "information", "Some VAT categories or party identifiers could not be established unambiguously."));
+            return new(complete, issues.AsReadOnly());
+        }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException or OverflowException or InvalidOperationException) { return Incomplete(); }
+    }
+
+    private static FrenchInvoice15BusinessResult Incomplete() => new(false, [new Issue("france-invoice-1.5", "information", "VAT category identifier requirements could not be assessed.")]);
+}
