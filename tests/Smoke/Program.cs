@@ -1925,6 +1925,14 @@ try
         var ciiCoreResult = EInvoice.SDK.France.FrenchVatCategory15Supplement.Check(Encoding.UTF8.GetBytes(ciiCoreMissingTax));
         CheckFrench(!ciiCoreResult.Complete && ciiCoreResult.Issues.Any(i => i.Rule == "BR-FR-15" && i.Severity == "error"),
               "French Factur-X BASIC mapped VAT category remains decidable when its type is missing");
+        var coreOtherScheme = coreUnknownTax.Replace("</cac:TaxCategory>", "<cac:TaxScheme><cbc:ID>OTHER</cbc:ID></cac:TaxScheme></cac:TaxCategory>");
+        var coreOtherResult = EInvoice.SDK.France.FrenchVatCategory15Supplement.Check(Encoding.UTF8.GetBytes(coreOtherScheme));
+        var extendedOtherResult = EInvoice.SDK.France.FrenchVatCategory15Supplement.Check(Encoding.UTF8.GetBytes(coreOtherScheme.Replace("urn:cen.eu:en16931:2017", "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr")));
+        var ciiCoreOther = EInvoice.SDK.France.FrenchVatCategory15Supplement.Check(Encoding.UTF8.GetBytes(ciiCoreMissingTax.Replace("<a:CategoryCode>", "<a:TypeCode>OTHER</a:TypeCode><a:CategoryCode>")));
+        CheckFrench(coreOtherResult.Issues.Any(i => i.Rule == "BR-FR-15" && i.Severity == "error") &&
+              ciiCoreOther.Issues.Any(i => i.Rule == "BR-FR-15" && i.Severity == "error") &&
+              extendedOtherResult.Complete && !extendedOtherResult.Issues.Any(i => i.Rule == "BR-FR-15"),
+              "French core VAT business-term categories are checked independently of an invalid non-VAT scheme");
         var lineAdjustmentTax = routingAndNote.Replace("</Invoice>", "<cac:InvoiceLine><cac:AllowanceCharge><cac:TaxCategory><cbc:ID>L</cbc:ID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:AllowanceCharge></cac:InvoiceLine></Invoice>");
         CheckFrench(EInvoice.SDK.France.FrenchVatCategory15Supplement.Check(Encoding.UTF8.GetBytes(lineAdjustmentTax)).Issues.Any(i => i.Rule == "BR-FR-15"),
               "French VAT category checks include line-level adjustment taxes");
