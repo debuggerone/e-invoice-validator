@@ -188,7 +188,7 @@ public static class FrenchTransactionReporting15Composite
         var taxDetails = FrenchTransactionReporting15Validator.CheckTaxDetails(snapshot);
         var registration = FrenchTransactionReporting15Validator.CheckRegistration(snapshot, registrationEvidence);
         var structure = FrenchTransactionReporting15Validator.CheckInvoiceStructure(snapshot);
-        var schemaResult = schema?.Check(snapshot, limits);
+        var schemaResult = schema?.CheckReporting(snapshot, limits);
         // A processing failure or missing context is not itself a rule rejection.
         var decisive = transmission.Complete ? transmission.Issues.FirstOrDefault(IsRuleError) : null;
         decisive ??= transmissionIds.Issues.FirstOrDefault(IsRuleError);

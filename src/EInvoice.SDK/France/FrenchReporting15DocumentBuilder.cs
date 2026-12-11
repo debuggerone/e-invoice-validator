@@ -113,7 +113,7 @@ public static class FrenchReporting15DocumentBuilder
     {
         if (schema is not null)
         {
-            var result = schema.Check(bytes, limits);
+            var result = schema.CheckReporting(bytes, limits);
             if (!result.Complete || !result.SchemaConformant)
                 throw new InvalidDataException("The reporting document did not pass the selected schema.");
         }

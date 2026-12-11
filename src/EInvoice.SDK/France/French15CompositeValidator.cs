@@ -224,7 +224,7 @@ public sealed class French15CompositeValidator
             AttachmentClassification = attachmentClassification,
             InputSha256 = inputSha256
         };
-        return invoiceSchema is null ? result : ApplySelectedSchema(result, invoiceSchema.Check(xml, inputLimits), invoiceSchema.DescriptorSha256);
+        return invoiceSchema is null ? result : ApplySelectedSchema(result, invoiceSchema.CheckInvoice(xml, inputLimits), invoiceSchema.DescriptorSha256);
     }
 
     /// <summary>Checks an invoice and document-bound negative-correction evidence on the same captured bytes.</summary>
@@ -288,7 +288,7 @@ public sealed class French15CompositeValidator
         var snapshot = (byte[])xml.Clone();
         var result = CheckCdarWithTimestampEvidence(snapshot, addressedToPublicPlatform, timestampIsCet, originalFileName, sbdhInstanceId, invoiceSellerId,
             codeLists, rejectedAtEmission, invoiceDates, invoiceSellerIds, reportingPeriods, isB2g, transportEvidence, invoiceEvidence, parisTimestampEvidence);
-        return ApplySelectedSchema(result, schema.Check(snapshot, inputLimits), schema.DescriptorSha256);
+        return ApplySelectedSchema(result, schema.CheckCdar(snapshot, inputLimits), schema.DescriptorSha256);
     }
 
     /// <summary>Checks the same captured message with a selected schema and caller-authenticated reason and time evidence.</summary>
@@ -306,7 +306,7 @@ public sealed class French15CompositeValidator
         var snapshot = (byte[])xml.Clone();
         var result = CheckCdarWithEvidence(snapshot, addressedToPublicPlatform, reasonEvidence, timestampIsCet, originalFileName, sbdhInstanceId,
             invoiceSellerId, codeLists, rejectedAtEmission, invoiceDates, invoiceSellerIds, reportingPeriods, isB2g, statusSubject, emittedByPublicPlatform);
-        return ApplySelectedSchema(result, schema.Check(snapshot, inputLimits), schema.DescriptorSha256);
+        return ApplySelectedSchema(result, schema.CheckCdar(snapshot, inputLimits), schema.DescriptorSha256);
     }
 
     /// <summary>Checks CDAR and a selected schema with all supplied authenticated evidence.</summary>
@@ -324,7 +324,7 @@ public sealed class French15CompositeValidator
         var snapshot = (byte[])xml.Clone();
         var result = CheckCdarWithAllEvidence(snapshot, addressedToPublicPlatform, reasonEvidence, timestampIsCet, originalFileName, sbdhInstanceId, invoiceSellerId,
             codeLists, rejectedAtEmission, invoiceDates, invoiceSellerIds, reportingPeriods, isB2g, statusSubject, emittedByPublicPlatform, transportEvidence, invoiceEvidence, parisTimestampEvidence);
-        return ApplySelectedSchema(result, schema.Check(snapshot, inputLimits), schema.DescriptorSha256);
+        return ApplySelectedSchema(result, schema.CheckCdar(snapshot, inputLimits), schema.DescriptorSha256);
     }
 
     private static French15CompositeResult ApplySelectedSchema(French15CompositeResult result, FrenchSchemaCheckResult schemaResult, string? descriptorSha256)

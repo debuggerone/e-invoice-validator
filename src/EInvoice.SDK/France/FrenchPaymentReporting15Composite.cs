@@ -61,7 +61,7 @@ public static class FrenchPaymentReporting15Composite
         var timing = FrenchReporting15Supplement.CheckXmlTiming(snapshot, controlDate);
         var payment = FrenchPaymentReporting15Validator.Check(snapshot, controlDate, currencyEvidence);
         var currencies = FrenchPaymentReporting15Validator.CheckCurrencies(snapshot, codeLists);
-        var schemaResult = schema?.Check(snapshot, limits);
+        var schemaResult = schema?.CheckReporting(snapshot, limits);
         // Payment checks preserve individually established rule violations when another field is incomplete.
         var decisive = transmission.Complete ? transmission.Issues.FirstOrDefault(IsRuleError) : null;
         decisive ??= transmissionIds.Issues.FirstOrDefault(IsRuleError);

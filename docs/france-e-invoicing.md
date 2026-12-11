@@ -8,7 +8,7 @@ When a schema is loaded from an authenticated descriptor, composite and generate
 
 SDK callers may use `French15CompositeValidator.CheckCdarWithSchema` to apply an explicitly selected trusted CDAR exchange schema to the same captured bytes as the lifecycle checks. `SelectedSchemaChecked` records a completed schema check; a schema rejection is retained even if another check is incomplete.
 
-For invoices, SDK callers can supply an explicitly selected trusted exchange-schema validator to the `French15CompositeValidator` constructor. The schema checks the same captured bytes as the invoice supplements, and a completed schema rejection is retained even when other checks are incomplete.
+For invoices, SDK callers can supply an explicitly selected trusted exchange-schema validator to the `French15CompositeValidator` constructor. The descriptor must bind the invoice's exact profile identifier as described below. A matching schema checks the same captured bytes as the invoice supplements, and a completed schema rejection is retained even when other checks are incomplete.
 
 The `france-1.5-invoice` CLI accepts the same paired `--schema=DIR --schema-sha256=SHA256` options for an explicitly selected local invoice schema package.
 
@@ -548,3 +548,7 @@ The partial Factur-X 1.10/French 1.5 composite is bound to the exact manifest pr
 The French invoice composite returns supporting-document purpose classifications alongside its diagnostics (BR-FR-17). Ambiguous source references are reported as an incomplete classification; unknown descriptions remain unclassified and are preserved.
 
 For G2.19, EU party identifiers using scheme 0223 must match the corresponding VAT registration identifier in the report.
+
+Invoice and CDAR composite schema checks require an authenticated descriptor with a `DocumentIdentifiers` array containing the exact declared profile identifier, and the descriptor root must match the detected document syntax. Create the descriptor from the verified schema assets, add only identifiers whose applicability to that exact schema edition you have independently established, then authenticate the final descriptor bytes and pass their SHA-256 to `FrenchExchangeSchemaValidator.Load` or `--schema-sha256`. For example, an approved descriptor may include `"DocumentIdentifiers": ["urn:cen.eu:en16931:2017"]`. This example illustrates the field; it does not assert that every schema applies to that profile. A missing or mismatched binding produces an incomplete schema check rather than a document rejection. Direct in-memory schema construction remains available for `Check`, but it does not authenticate profile bindings for composite invoice or CDAR checks. Reporting composites require the selected schema and input to use the unnamespaced `Report` root. The generic `Check` and `france-schema-check` still check exactly the schema selected by the caller without making a profile-applicability claim.
+
+The schema preparer does not infer a list of profile identifiers for DGFiP BASE or FULL schemas. Operators must establish the profile and schema-edition mapping before adding that list. A digest identifies the descriptor and asset hashes; it does not establish legal applicability, effective dates, complete rules, or semantic conformance. The report root alone does not distinguish every reporting subtype or validate its business rules.

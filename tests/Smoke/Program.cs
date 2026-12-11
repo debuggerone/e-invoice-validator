@@ -751,6 +751,25 @@ try
         CheckFrench(accepted.Complete && accepted.SchemaConformant, "French schema accepts the expected root and type");
         CheckFrench(rejected.Complete && !rejected.SchemaConformant, "French schema reports invalid content");
         CheckFrench(wrongRoot.Complete && !wrongRoot.SchemaConformant, "French schema rejects an undeclared document root");
+        const string ciiNs = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+        var boundSchemaBytes = Encoding.UTF8.GetBytes($"<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"{ciiNs}\"><xs:element name=\"CrossIndustryInvoice\" type=\"xs:anyType\"/></xs:schema>");
+        File.WriteAllBytes(Path.Combine(root, "bound.xsd"), boundSchemaBytes);
+        var boundManifest = new RuleAssetManifest("fixture-version", "https://example.org", "fixture", [new RuleAsset("bound.xsd", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(boundSchemaBytes)))]);
+        var boundDefinition = new EInvoice.SDK.France.FrenchSchemaPackageDefinition(boundManifest, "bound.xsd", "CrossIndustryInvoice", ciiNs, [], []) { DocumentIdentifiers = ["urn:cen.eu:en16931:2017"] };
+        var boundDescriptor = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(boundDefinition);
+        var boundValidator = EInvoice.SDK.France.FrenchExchangeSchemaValidator.Load(root, boundDescriptor, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(boundDescriptor)));
+        var ciiProfile = Encoding.UTF8.GetBytes("""<r:CrossIndustryInvoice xmlns:r="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"><r:ExchangedDocumentContext><a:GuidelineSpecifiedDocumentContextParameter><a:ID>urn:cen.eu:en16931:2017</a:ID></a:GuidelineSpecifiedDocumentContextParameter></r:ExchangedDocumentContext></r:CrossIndustryInvoice>""");
+        var wrongProfile = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(ciiProfile).Replace("urn:cen.eu:en16931:2017", "urn:other"));
+        CheckFrench(boundValidator.CheckInvoice(ciiProfile, new XmlInputLimits()).Complete &&
+              !boundValidator.CheckInvoice(wrongProfile, new XmlInputLimits()).Complete &&
+              !boundValidator.CheckCdar(ciiProfile, new XmlInputLimits()).Complete &&
+              !boundValidator.CheckReporting(ciiProfile, new XmlInputLimits()).Complete,
+              "French selected schemas bind exact profile and document syntax");
+        var noBinding = EInvoice.SDK.France.FrenchExchangeSchemaValidator.Load(root,
+            System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(boundDefinition with { DocumentIdentifiers = null }),
+            Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(boundDefinition with { DocumentIdentifiers = null }))));
+        CheckFrench(!noBinding.CheckInvoice(ciiProfile, new XmlInputLimits()).Complete,
+              "French invoice schema without a profile binding remains incomplete");
         const string cdar = """
             <r:CrossDomainAcknowledgementAndResponse xmlns:r="urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100" xmlns:u="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100">
               <r:ExchangedDocumentContext><a:GuidelineSpecifiedDocumentContextParameter><a:ID>urn.cpro.gouv.fr:1p0:CDV:einvoicingF2</a:ID></a:GuidelineSpecifiedDocumentContextParameter></r:ExchangedDocumentContext>
@@ -764,13 +783,28 @@ try
                 </a:ReferenceReferencedDocument></r:AcknowledgementDocument>
             </r:CrossDomainAcknowledgementAndResponse>
             """;
+        const string cdarNs = "urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100";
+        var cdarSchemaBytes = Encoding.UTF8.GetBytes($"<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"{cdarNs}\"><xs:element name=\"CrossDomainAcknowledgementAndResponse\" type=\"xs:anyType\"/></xs:schema>");
+        File.WriteAllBytes(Path.Combine(root, "cdar.xsd"), cdarSchemaBytes);
+        var cdarManifest = new RuleAssetManifest("fixture-cdar", "https://example.org", "fixture", [new RuleAsset("cdar.xsd", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(cdarSchemaBytes)))]);
+        var cdarDefinition = new EInvoice.SDK.France.FrenchSchemaPackageDefinition(cdarManifest, "cdar.xsd", "CrossDomainAcknowledgementAndResponse", cdarNs, [], []) { DocumentIdentifiers = ["urn.cpro.gouv.fr:1p0:CDV:einvoicingF2"] };
+        var cdarDescriptor = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(cdarDefinition);
+        var cdarSchema = EInvoice.SDK.France.FrenchExchangeSchemaValidator.Load(root, cdarDescriptor, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(cdarDescriptor)));
+        CheckFrench(cdarSchema.CheckCdar(Encoding.UTF8.GetBytes(cdar), new XmlInputLimits()).Complete &&
+              !cdarSchema.CheckCdar(Encoding.UTF8.GetBytes(cdar.Replace("urn.cpro.gouv.fr:1p0:CDV:einvoicingF2", "urn:other")), new XmlInputLimits()).Complete,
+              "French CDAR schema binds the exact declared message profile");
+        var duplicateBinding = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(cdarDefinition with { DocumentIdentifiers = ["same", "same"] });
+        var duplicateBindingRejected = false;
+        try { _ = EInvoice.SDK.France.FrenchExchangeSchemaValidator.Load(root, duplicateBinding, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(duplicateBinding))); }
+        catch (InvalidDataException) { duplicateBindingRejected = true; }
+        CheckFrench(duplicateBindingRejected, "French schema descriptors reject duplicate profile bindings");
         EInvoice.SDK.France.FrenchCdar15SupplementResult Supplement(string input, bool ppf = true) =>
             EInvoice.SDK.France.FrenchCdar15Supplement.Check(Encoding.UTF8.GetBytes(input), ppf);
         var emptyCdarPackage = SmokeCases.France.FrenchTestPackage.Create(cdar: true, check: CheckFrench);
         var cdarComposite = new EInvoice.SDK.France.French15CompositeValidator(emptyCdarPackage);
         var cdarWrongSchema = cdarComposite.CheckCdarWithSchema(Encoding.UTF8.GetBytes(cdar), true, validator);
-        CheckFrench(cdarWrongSchema.SelectedSchemaChecked && cdarWrongSchema.Outcome == "rejected" && cdarWrongSchema.InputSha256?.Length == 64,
-              "French CDAR composite applies the selected schema to its captured input");
+        CheckFrench(!cdarWrongSchema.SelectedSchemaChecked && cdarWrongSchema.Issues.Any(i => i.Stage == "schema-selection") && cdarWrongSchema.InputSha256?.Length == 64,
+              "French CDAR composite leaves a wrong schema selection incomplete");
         var forgedPartial = new LoadedRulePackage(new ProfileRuleRegistry([]), "france-invoice", "1.5-partial-facturx-1.10.0",
             "f52ade3468797e2d0fc7a75ae25850e5bb8fc2a46037d4133ce0e55ece8c450e");
         var forgedPartialRejected = false;
@@ -784,8 +818,8 @@ try
         var emptyInvoicePackage = SmokeCases.France.FrenchTestPackage.Create();
         var invoiceSchemaComposite = new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage, null, new XmlInputLimits(), validator);
         var invoiceWrongSchema = invoiceSchemaComposite.CheckInvoice(Encoding.UTF8.GetBytes(cdar), false, null);
-        CheckFrench(invoiceWrongSchema.SelectedSchemaChecked && invoiceWrongSchema.Outcome == "rejected" && invoiceWrongSchema.InputSha256?.Length == 64,
-              "French invoice composite applies the selected schema to its captured input");
+        CheckFrench(!invoiceWrongSchema.SelectedSchemaChecked && invoiceWrongSchema.Issues.Any(i => i.Stage == "schema-selection") && invoiceWrongSchema.InputSha256?.Length == 64,
+              "French invoice composite leaves a wrong schema selection incomplete");
         bool HasRule(string input, string id, bool ppf = true) => Supplement(input, ppf).Issues.Any(i => i.Rule == id && i.Severity == "error");
         var ambiguousSenderRole = Supplement(cdar.Replace("<a:RoleCode>WK</a:RoleCode></a:SenderTradeParty>", "<a:RoleCode>WK</a:RoleCode><a:RoleCode>BY</a:RoleCode></a:SenderTradeParty>"));
         CheckFrench(!ambiguousSenderRole.Complete && !ambiguousSenderRole.Issues.Any(i => i.Rule is "FR-PPF-G7-51" or "BR-FR-CDV-06"),
@@ -2672,7 +2706,7 @@ try
         var schemaCheckedPaymentComposite = EInvoice.SDK.France.FrenchPaymentReporting15Composite.Check(noPaymentCurrency, new DateOnly(2026, 12, 11), null, wrongPaymentCurrency, reportSchema);
         var schemaRejectedPaymentComposite = EInvoice.SDK.France.FrenchPaymentReporting15Composite.Check(noPaymentCurrency, new DateOnly(2026, 12, 11), null, null, validator);
         CheckFrench(schemaCheckedPaymentComposite.SelectedSchemaChecked && schemaCheckedPaymentComposite.Outcome == "rejected" && schemaCheckedPaymentComposite.Issues.Any(i => i.Rule == "FR-PPF-G6-27") &&
-              schemaRejectedPaymentComposite.SelectedSchemaChecked && schemaRejectedPaymentComposite.Outcome == "rejected", "French payment reporting combines report-bound currency and selected-schema checks");
+              !schemaRejectedPaymentComposite.SelectedSchemaChecked && schemaRejectedPaymentComposite.Issues.Any(i => i.Stage == "schema-selection"), "French payment reporting combines report-bound currency and selected-schema checks");
         const string transactionTotalsXml = """<Report><TransactionsReport><Invoice><ID>INV-1</ID><TypeCode>380</TypeCode><CurrencyCode>EUR</CurrencyCode><BusinessProcess><ID>B1</ID></BusinessProcess><Seller><CompanyId schemeId="0002">987654321</CompanyId><TaxRegistrationId qualifyingId="VAT">FR987</TaxRegistrationId></Seller><Buyer><CompanyId schemeId="0002">123456789</CompanyId><TaxRegistrationId qualifyingId="VAT">FR123</TaxRegistrationId></Buyer><MonetaryTotal><TaxExclusiveAmount>20</TaxExclusiveAmount><TaxAmount>4</TaxAmount></MonetaryTotal><TaxSubTotal><TaxableAmount>20.01</TaxableAmount><TaxAmount>4.01</TaxAmount><TaxCategory><Code>S</Code><Percent>20</Percent></TaxCategory></TaxSubTotal></Invoice><Transactions><TransactionsCurrency>USD</TransactionsCurrency><CategoryCode>TLB1</CategoryCode><TaxExclusiveAmount>10</TaxExclusiveAmount><TaxTotal>9</TaxTotal><TaxSubtotal><TaxableAmount>10</TaxableAmount><TaxTotal>2</TaxTotal><TaxPercent>20</TaxPercent></TaxSubtotal></Transactions></TransactionsReport></Report>""";
         var transactionTotals = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(transactionTotalsXml));
         var mandatoryAfterStart = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckMandatoryFields(Encoding.UTF8.GetBytes(transactionTotalsXml), new DateOnly(2026, 9, 1));
@@ -2782,7 +2816,7 @@ try
         var taxCurrencyComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(compositeBytes, new DateOnly(2026, 12, 11), true, [], null, null, compositeTaxEvidence);
         var schemaCheckedComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(compositeBytes, new DateOnly(2026, 12, 11), true, [], null, null, null, reportSchema);
         var schemaRejectedComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(compositeBytes, new DateOnly(2026, 12, 11), true, [], null, null, null, validator);
-        CheckFrench(schemaCheckedComposite.SelectedSchemaChecked && schemaCheckedComposite.Outcome == "incomplete" && schemaRejectedComposite.SelectedSchemaChecked && schemaRejectedComposite.Outcome == "rejected",
+        CheckFrench(schemaCheckedComposite.SelectedSchemaChecked && schemaCheckedComposite.Outcome == "incomplete" && !schemaRejectedComposite.SelectedSchemaChecked && schemaRejectedComposite.Issues.Any(i => i.Stage == "schema-selection"),
               "French transaction reporting applies the selected schema to the captured input");
         CheckFrench(taxCurrencyComposite.Outcome == "rejected" && taxCurrencyComposite.Issues.Any(i => i.Rule == "FR-PPF-G6-23"),
               "French transaction reporting composite applies report-bound tax currency evidence");
