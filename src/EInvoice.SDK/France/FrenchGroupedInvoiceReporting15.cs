@@ -10,6 +10,9 @@ namespace EInvoice.SDK.France;
 public sealed record FrenchGroupedInvoiceAllocation15(bool HeaderAllocationComplete,
     IReadOnlyList<FrenchReportingAdjustment15> DocumentAdjustments, FrenchReportingTaxRepresentative15? SellerTaxRepresentative = null);
 
+/// <summary>Caller-authenticated reporting identifier schemes for one group.</summary>
+public sealed record FrenchGroupedReportingPartySchemes15(string? SellerIdScheme = null, string? BuyerIdScheme = null);
+
 /// <summary>Reporting envelopes and source-bound facts for the exact grouped invoice bytes.</summary>
 public sealed record FrenchGroupedInvoiceReporting15Context(string SourceSha256,
     IReadOnlyDictionary<string, FrenchReporting15Envelope> EnvelopesByInvoice,
@@ -17,6 +20,8 @@ public sealed record FrenchGroupedInvoiceReporting15Context(string SourceSha256,
     IReadOnlyDictionary<string, FrenchGroupedInvoiceAllocation15>? AllocationsByInvoice = null,
     IReadOnlyDictionary<string, string>? VatExemptionDescriptions = null)
 {
+    /// <summary>Optional source-bound reporting schemes keyed by group invoice identifier.</summary>
+    public IReadOnlyDictionary<string, FrenchGroupedReportingPartySchemes15>? PartySchemesByInvoice { get; init; }
     /// <summary>Caller-supplied assessment dates for source and target schema applicability.</summary>
     public DateOnly? SourceSchemaAssessmentDate { get; init; }
     public DateOnly? TargetSchemaAssessmentDate { get; init; }
@@ -138,6 +143,9 @@ public static class FrenchGroupedInvoiceReporting15
             return Incomplete("Every invoice group must be uniquely bound to the exact source and its own envelope.");
         if (context.AllocationsByInvoice is not null && context.AllocationsByInvoice.Keys.Any(key => !views.Any(v => v.InvoiceId == key)))
             return Incomplete("An allocation refers to an unknown invoice group.");
+        if (context.PartySchemesByInvoice is not null && (context.PartySchemesByInvoice.Count > 10000 ||
+            context.PartySchemesByInvoice.Any(item => item.Value is null || !views.Any(v => v.InvoiceId == item.Key))))
+            return Incomplete("A party scheme refers to an unknown invoice group.");
         var documents = new List<FrenchGroupedInvoiceFlow10Document>();
         var transmissionIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var view in views)
@@ -153,8 +161,12 @@ public static class FrenchGroupedInvoiceReporting15
             if (!view.HasUnallocatedSourceHeaderData && allocation is not null &&
                 (allocation.DocumentAdjustments.Count != 0 || allocation.SellerTaxRepresentative is not null))
                 return Incomplete("An allocation was supplied without corresponding unallocated source header data.");
+            FrenchGroupedReportingPartySchemes15? schemes = null;
+            context.PartySchemesByInvoice?.TryGetValue(view.InvoiceId, out schemes);
             var selected = view with
             {
+                Seller = SelectReportingParty(view.Seller, schemes?.SellerIdScheme),
+                Buyer = SelectReportingParty(view.Buyer, schemes?.BuyerIdScheme),
                 ProfileId = "urn.cpro.gouv.fr:1p0:ereporting", HasUnallocatedSourceHeaderData = false,
                 DocumentAdjustments = allocation?.DocumentAdjustments ?? view.DocumentAdjustments,
                 SellerTaxRepresentative = allocation?.SellerTaxRepresentative ?? view.SellerTaxRepresentative,
@@ -172,6 +184,15 @@ public static class FrenchGroupedInvoiceReporting15
         }
         return new(true, documents.AsReadOnly(), [new Issue("france-invoice-reporting-1.5", "information", "Selected grouped source fields were mapped; full source and reporting coverage is not established.")])
         { SourceSchemaChecked = sourceSchema is not null, SourceSchemaDescriptorSha256 = sourceSchema?.DescriptorSha256 };
+    }
+
+    private static FrenchReportingParty15 SelectReportingParty(FrenchReportingParty15 party, string? suppliedScheme)
+    {
+        if (party.IdScheme is not null && suppliedScheme is ("0002" or "0228" or "0229") && party.IdScheme != suppliedScheme)
+            throw new InvalidDataException("A supplied party scheme conflicts with the source legal identifier.");
+        var scheme = suppliedScheme ?? party.IdScheme;
+        var id = FrenchReporting15Mapping.MapReportingPartyIdentifier(scheme, party.Id, party.VatId, party.Country, party.PostCode, party.Name);
+        return party with { Id = id, IdScheme = scheme };
     }
 
     private static FrenchGroupedInvoiceReporting15Result Incomplete(string message) =>
