@@ -1,6 +1,7 @@
 // Regression cases for the extended EUR line calculation recommendation.
 
 using System.Text;
+using System.Security.Cryptography;
 using EInvoice.SDK.France;
 
 namespace SmokeCases.France;
@@ -34,12 +35,59 @@ internal static class FrenchLineCalculationCases
             check(!zeroBase.Complete && zeroBase.Issues.All(i => i.Severity != "warning"), "A zero price basis is incomplete");
             var foreign = Check(good.Replace(">EUR<", ">JPY<"));
             check(!foreign.Complete, "Currency precision is not inferred for other currencies");
+            string WithCurrency(string xml, string currency) => xml.Replace(">EUR<", ">" + currency + "<").Replace("currencyID=\"EUR\"", "currencyID=\"" + currency + "\"");
+            var yenPrecision = new FrenchInvoice15CurrencyPrecision("JPY", 0);
+            var usdPrecision = new FrenchInvoice15CurrencyPrecision("USD", 2);
+            var yenBoundary = FrenchInvoice15LineCalculationSupplement.Check(Encoding.UTF8.GetBytes(WithCurrency(Document(syntax, profile, "12.00"), "JPY")), yenPrecision);
+            var yenBeyond = FrenchInvoice15LineCalculationSupplement.Check(Encoding.UTF8.GetBytes(WithCurrency(Document(syntax, profile, "12.01"), "JPY")), yenPrecision);
+            var usdBeyond = FrenchInvoice15LineCalculationSupplement.Check(Encoding.UTF8.GetBytes(WithCurrency(Document(syntax, profile, "10.03"), "USD")), usdPrecision);
+            check(yenBoundary.Complete && yenBoundary.Issues.Count == 0 && yenBeyond.Issues.Any(i => i.Severity == "warning") &&
+                usdBeyond.Issues.Any(i => i.Severity == "warning"), "Currency-specific tolerance uses the bound minor-unit evidence");
+            check(!FrenchInvoice15LineCalculationSupplement.Check(Encoding.UTF8.GetBytes(WithCurrency(good, "JPY")), usdPrecision).Complete &&
+                !FrenchInvoice15LineCalculationSupplement.Check(Encoding.UTF8.GetBytes(good), new("EUR", 0)).Complete &&
+                !FrenchInvoice15LineCalculationSupplement.Check(Encoding.UTF8.GetBytes(WithCurrency(good, "JPY")), new("JPY", -1)).Complete,
+                "Conflicting or invalid precision evidence is incomplete");
+            var conflictingAmount = WithCurrency(good, "JPY").Replace("currencyID=\"JPY\"", "currencyID=\"USD\"");
+            if (syntax != "cii") check(!FrenchInvoice15LineCalculationSupplement.Check(Encoding.UTF8.GetBytes(conflictingAmount), yenPrecision).Complete,
+                "Amount currency must match the invoice currency");
             var mixedUnit = Check(good.Replace("unitCode=\"C62\">2", "unitCode=\"KGM\">2"));
             check(!mixedUnit.Complete, "Mismatched quantity units are incomplete");
         }
         var warning = Document("invoice", Ctc, "10.03");
         var combined = composite.CheckInvoice(Encoding.UTF8.GetBytes(warning), false, null);
         check(combined.Issues.Any(i => i.Rule == "BR-FREXT-CO-32" && i.Severity == "warning"), "The composite retains the line calculation warning");
+        var jpyWarning = Document("invoice", Ctc, "12.01").Replace(">EUR<", ">JPY<").Replace("currencyID=\"EUR\"", "currencyID=\"JPY\"");
+        var jpyContext = new FrenchInvoiceContext15Evidence(null, null, null) { CurrencyPrecision = new("JPY", 0) };
+        var jpyCombined = composite.CheckInvoice(Encoding.UTF8.GetBytes(jpyWarning), false, null, context: jpyContext);
+        check(jpyCombined.Issues.Any(i => i.Rule == "BR-FREXT-CO-32" && i.Severity == "warning"), "The composite passes precision evidence to line calculations");
+        const string sourceHash = "0000000000000000000000000000000000000000000000000000000000000000";
+        var descriptor = Encoding.UTF8.GetBytes("{\"schemaVersion\":1,\"standard\":\"afnor-xp-z12-012-currency-precision\",\"version\":\"1.5\",\"sourceArchiveSha256\":\"" + sourceHash + "\",\"minorUnits\":{\"JPY\":0,\"USD\":2}} ");
+        var table = FrenchInvoice15CurrencyPrecisionTable.Load(descriptor, Convert.ToHexString(SHA256.HashData(descriptor)));
+        var tableResult = FrenchInvoice15LineCalculationSupplement.Check(Encoding.UTF8.GetBytes(jpyWarning), null, table);
+        check(tableResult.Complete && tableResult.Issues.Any(i => i.Rule == "BR-FREXT-CO-32"), "Authenticated precision data supplies non-EUR tolerance");
+        check(!FrenchInvoice15LineCalculationSupplement.Check(Encoding.UTF8.GetBytes(jpyWarning), new("JPY", 2), table).Complete,
+            "Conflicting explicit precision and authenticated data are incomplete");
+        var tableContext = new FrenchInvoiceContext15Evidence(null, null, null) { CurrencyPrecisionTable = table };
+        var tableCombined = composite.CheckInvoice(Encoding.UTF8.GetBytes(jpyWarning), false, null, context: tableContext);
+        check(tableCombined.CurrencyPrecisionDescriptorSha256 == table.DescriptorSha256 && tableCombined.Issues.Any(i => i.Rule == "BR-FREXT-CO-32"),
+            "The composite reports its currency precision descriptor identity");
+        var unrelatedLists = Encoding.UTF8.GetBytes("{\"schemaVersion\":1,\"standard\":\"afnor-xp-z12-012\",\"version\":\"1.5\",\"sourceArchiveSha256\":\"" + new string('1', 64) + "\",\"lists\":{\"currency\":[\"JPY\"]}}");
+        var lists = French15CodeLists.Load(unrelatedLists, Convert.ToHexString(SHA256.HashData(unrelatedLists)));
+        var mismatchedSource = composite.CheckInvoice(Encoding.UTF8.GetBytes(jpyWarning), false, null, codeLists: lists, context: tableContext);
+        check(!mismatchedSource.Issues.Any(i => i.Rule == "BR-FREXT-CO-32") &&
+            mismatchedSource.Issues.Any(i => i.Message.Contains("source identities do not match", StringComparison.Ordinal)),
+            "The composite does not mix currency precision and code lists from different source archives");
+        var unknownCurrency = jpyWarning.Replace(">JPY<", ">XXX<").Replace("currencyID=\"JPY\"", "currencyID=\"XXX\"");
+        check(!FrenchInvoice15LineCalculationSupplement.Check(Encoding.UTF8.GetBytes(unknownCurrency), null, table).Complete,
+            "Currencies absent from the precision table remain incomplete");
+        var duplicateDescriptor = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(descriptor).Replace("\"JPY\":0", "\"JPY\":0,\"JPY\":2"));
+        var rejectedDuplicate = false;
+        try { FrenchInvoice15CurrencyPrecisionTable.Load(duplicateDescriptor, Convert.ToHexString(SHA256.HashData(duplicateDescriptor))); }
+        catch (InvalidDataException) { rejectedDuplicate = true; }
+        var rejectedHash = false;
+        try { FrenchInvoice15CurrencyPrecisionTable.Load(descriptor, new string('0', 64)); }
+        catch (InvalidDataException) { rejectedHash = true; }
+        check(rejectedDuplicate && rejectedHash, "Duplicate precision entries and untrusted descriptor hashes are rejected");
         var withTyped = Document("cii", Fx, "10.00").Replace("<ram:NetPriceProductTradePrice>", "<ram:NetPriceProductTradePrice><ram:TypeCode>AAK</ram:TypeCode><ram:ChargeAmount>20</ram:ChargeAmount></ram:NetPriceProductTradePrice><ram:NetPriceProductTradePrice>");
         check(Check(withTyped).Complete && Check(withTyped).Issues.Count == 0, "Typed net prices do not replace the applied price");
         var groupWithoutAmounts = Document("cii", Fx, "10.00").Replace("<ram:SpecifiedLineTradeAgreement>", "<ram:AssociatedDocumentLineDocument><ram:LineStatusReasonCode>GROUP</ram:LineStatusReasonCode></ram:AssociatedDocumentLineDocument><ram:SpecifiedLineTradeAgreement>");

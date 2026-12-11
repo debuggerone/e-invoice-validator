@@ -36,4 +36,34 @@ if len(descriptor['lists']) != len(columns) + 2 + 11 or any(values != ['TEST'] f
 bad = subprocess.run([sys.executable, str(importer), str(archive), '0' * 64, str(work / 'bad.json')], capture_output=True, timeout=30)
 if bad.returncode == 0 or (work / 'bad.json').exists():
     raise RuntimeError('The importer accepted an untrusted source archive')
+
+# The optional precision descriptor is kept separate so existing list hashes stay stable.
+precision_strings = strings.replace('</sst>', '<si><t>JPY</t></si><si><t>USD</t></si><si><t>XXX</t></si><si><t>N.A.</t></si></sst>')
+precision_sheet = sheet.replace('<c r="AF6" t="s"><v>0</v></c>', '<c r="AF6" t="s"><v>2</v></c><c r="AH6"><v>0</v></c>')
+precision_sheet = precision_sheet.replace('</sheetData>', '<row r="7"><c r="AF7" t="s"><v>3</v></c><c r="AH7"><v>2</v></c></row><row r="8"><c r="AF8" t="s"><v>4</v></c><c r="AH8" t="s"><v>5</v></c></row></sheetData>')
+
+def precision_archive(path, worksheet):
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, 'w') as book:
+        book.writestr('xl/sharedStrings.xml', precision_strings)
+        book.writestr('xl/worksheets/sheet7.xml', worksheet)
+        book.writestr('xl/worksheets/sheet23.xml', reason_sheet)
+    with zipfile.ZipFile(path, 'w') as source:
+        source.writestr('XP_Z12-012_Annexe_A_2026_V1.5_VF.xlsx', buffer.getvalue())
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+precision_zip = work / 'precision-synthetic.zip'
+precision_digest = precision_archive(precision_zip, precision_sheet)
+precision_output = work / 'precision.json'
+subprocess.run([sys.executable, str(importer), str(precision_zip), precision_digest, str(work / 'precision-lists.json'),
+                '--currency-precision-output', str(precision_output)], check=True, timeout=30)
+precision = json.loads(precision_output.read_text(encoding='utf-8'))
+if precision['minorUnits'] != {'JPY': 0, 'USD': 2} or precision['sourceArchiveSha256'] != precision_digest:
+    raise RuntimeError('Currency precision extraction did not preserve the minor units or N.A. semantics')
+conflict_zip = work / 'precision-conflict.zip'
+conflict_digest = precision_archive(conflict_zip, precision_sheet.replace('</sheetData>', '<row r="9"><c r="AF9" t="s"><v>2</v></c><c r="AH9"><v>2</v></c></row></sheetData>'))
+conflict = subprocess.run([sys.executable, str(importer), str(conflict_zip), conflict_digest, str(work / 'conflict-lists.json'),
+                           '--currency-precision-output', str(work / 'conflict-precision.json')], capture_output=True, timeout=30)
+if conflict.returncode == 0 or (work / 'conflict-lists.json').exists() or (work / 'conflict-precision.json').exists():
+    raise RuntimeError('Conflicting minor units were not rejected')
 print('Private code-list importer exercised with synthetic data.')

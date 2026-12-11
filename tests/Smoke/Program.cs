@@ -2417,6 +2417,7 @@ try
         SmokeCases.France.FrenchLineAdjustmentCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         SmokeCases.France.FrenchLineDetailsCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         SmokeCases.France.FrenchLineCalculationCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
+        SmokeCases.France.FrenchVatInclusiveCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         var codeDescriptor = Encoding.UTF8.GetBytes("""{"schemaVersion":1,"standard":"afnor-xp-z12-012","version":"1.5","sourceArchiveSha256":"0000000000000000000000000000000000000000000000000000000000000000","lists":{"endpointScheme":["0002","0251"]}}""");
         var codeHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(codeDescriptor));
         var codes = EInvoice.SDK.France.French15CodeLists.Load(codeDescriptor, codeHash);

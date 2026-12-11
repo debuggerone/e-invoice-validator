@@ -78,6 +78,26 @@ if [ "$status" -ne 64 ]; then
     echo "Expected an invoice schema without a trusted hash to fail with exit 64, got $status" >&2
     exit 1
 fi
+for precision in 'JPY:-1' 'jpy:0' 'JPY:7' 'JPY:01'; do
+    status=0
+    dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice unused unused --other-processing "--currency-precision=$precision" >/dev/null 2>&1 || status=$?
+    if [ "$status" -ne 64 ]; then
+        echo "Expected invalid currency precision to return 64, got $status" >&2
+        exit 1
+    fi
+done
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice unused unused --other-processing --currency-precision=JPY:0 --currency-precision=USD:2 >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 64 ]; then
+    echo "Expected duplicate currency precision to return 64, got $status" >&2
+    exit 1
+fi
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice unused unused --other-processing --currency-precision-list=unused >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 64 ]; then
+    echo "Expected a precision list without a trusted hash to return 64, got $status" >&2
+    exit 1
+fi
 status=0
 dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-cdar unused unused --public-platform --schema=unused >/dev/null 2>&1 || status=$?
 if [ "$status" -ne 64 ]; then

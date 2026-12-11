@@ -45,6 +45,32 @@ with zipfile.ZipFile(archive) as source:
                 failures.append(f'{syntax}: partial 1.5 composite did not preserve its coverage status and package identity')
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             failures.append(f'{syntax} composite: {type(error).__name__}')
+        if syntax == 'cii':
+            try:
+                ram = '{urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100}'
+                doc = ET.fromstring(invoice.read_bytes())
+                ids = [line.find(ram + 'AssociatedDocumentLineDocument').findtext(ram + 'LineID')
+                       for line in doc.iter(ram + 'IncludedSupplyChainTradeLineItem')]
+                if not ids or any(not line_id for line_id in ids) or len(ids) != len(set(ids)):
+                    raise ValueError('Line IDs are missing or ambiguous')
+                evidence = work / 'ctc-cii-vat-inclusive-context.json'
+                evidence.write_text(json.dumps({line_id: {'usesVatInclusiveMethod': False} for line_id in ids}), encoding='utf-8')
+                precision = work / 'ctc-cii-currency-precision.json'
+                precision.write_text(json.dumps({'schemaVersion': 1, 'standard': 'afnor-xp-z12-012-currency-precision',
+                    'version': '1.5', 'sourceArchiveSha256': '0' * 64, 'minorUnits': {'EUR': 2}}), encoding='utf-8')
+                precision_hash = hashlib.sha256(precision.read_bytes()).hexdigest()
+                command = ['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-cii'), str(invoice), '--other-processing',
+                           '--vat-inclusive-lines=' + str(evidence), '--currency-precision-list=' + str(precision), '--currency-precision-sha256=' + precision_hash]
+                result = subprocess.run(command, capture_output=True, timeout=90)
+                payload = json.loads(result.stdout)
+                if payload.get('CurrencyPrecisionDescriptorSha256') != precision_hash or any('VAT-inclusive line calculations require bound method evidence' in (i.get('Message') or '') for i in payload.get('Issues', [])):
+                    failures.append('cii composite: precision descriptor or line method evidence was not applied')
+                evidence.write_text('{"L1":{"usesVatInclusiveMethod":true,"usesVatInclusiveMethod":false}}', encoding='utf-8')
+                duplicate = subprocess.run(command, capture_output=True, timeout=90)
+                if duplicate.returncode != 3:
+                    failures.append('cii composite: duplicate VAT-inclusive context field was not rejected')
+            except (OSError, ValueError, AttributeError, subprocess.SubprocessError) as error:
+                failures.append(f'cii line context: {type(error).__name__}')
         if syntax == 'ubl':
             try:
                 # The UBL group-gross check is incomplete without external evidence. A

@@ -10,7 +10,21 @@ namespace EInvoice.SDK.France;
 public sealed record FrenchInvoiceContext15Result(bool Complete, IReadOnlyList<Issue> Issues);
 
 /// <summary>Caller-supplied invoice and duplicate-check context.</summary>
-public sealed record FrenchInvoiceContext15Evidence(DateOnly? InvoiceDate, DateOnly? ValidationDate, bool? IsDuplicate);
+public sealed record FrenchInvoiceContext15Evidence(DateOnly? InvoiceDate, DateOnly? ValidationDate, bool? IsDuplicate)
+{
+    /// <summary>Caller-verified minor-unit precision for the invoice currency, bound to its currency code.</summary>
+    public FrenchInvoice15CurrencyPrecision? CurrencyPrecision { get; init; }
+    /// <summary>Optional caller-authenticated currency minor-unit table.</summary>
+    public FrenchInvoice15CurrencyPrecisionTable? CurrencyPrecisionTable { get; init; }
+    /// <summary>Caller-supplied calculation method and VAT treatment keyed by invoice line identifier.</summary>
+    public IReadOnlyDictionary<string, FrenchInvoice15VatInclusiveLine>? VatInclusiveLines { get; init; }
+}
+
+/// <summary>Currency precision supplied from a caller-trusted, applicable source.</summary>
+public sealed record FrenchInvoice15CurrencyPrecision(string CurrencyCode, int MinorUnitDigits);
+
+/// <summary>External evidence that a line uses VAT-inclusive pricing and whether VAT is charged.</summary>
+public sealed record FrenchInvoice15VatInclusiveLine(bool UsesVatInclusiveMethod, bool? VatCharged);
 
 /// <summary>Fields used by the caller to look up an existing French invoice.</summary>
 public sealed record FrenchInvoiceIdentity(string InvoiceNumber, int InvoiceYear, string SellerSiren);
