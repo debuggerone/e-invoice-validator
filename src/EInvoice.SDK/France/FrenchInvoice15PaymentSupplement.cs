@@ -22,15 +22,20 @@ public static class FrenchInvoice15PaymentSupplement
             XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
             XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
             XElement[] payments, payable, dates, terms, dateContainers;
+            var ambiguousPayableGroup = false;
             XName code, accountName, cardName, cardNumber;
             XName[] accountIds;
             if (root.Name == cii + "CrossIndustryInvoice")
             {
-                var settlements = root.Elements(cii + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement").Take(2).ToArray();
+                var transactions = root.Elements(cii + "SupplyChainTradeTransaction").Take(2).ToArray();
+                if (transactions.Length != 1) return Incomplete();
+                var settlements = transactions[0].Elements(ram + "ApplicableHeaderTradeSettlement").Take(2).ToArray();
                 if (settlements.Length != 1) return Incomplete();
                 var settlement = settlements[0];
                 payments = settlement.Elements(ram + "SpecifiedTradeSettlementPaymentMeans").Take(10001).ToArray();
-                payable = settlement.Elements(ram + "SpecifiedTradeSettlementHeaderMonetarySummation").Elements(ram + "DuePayableAmount").Take(2).ToArray();
+                var monetaryGroups = settlement.Elements(ram + "SpecifiedTradeSettlementHeaderMonetarySummation").Take(2).ToArray();
+                ambiguousPayableGroup = monetaryGroups.Length != 1;
+                payable = monetaryGroups.Elements(ram + "DuePayableAmount").Take(2).ToArray();
                 var paymentTerms = settlement.Elements(ram + "SpecifiedTradePaymentTerms").Take(10001).ToArray();
                 if (paymentTerms.Length > 10000) return Incomplete();
                 dateContainers = paymentTerms.Elements(ram + "DueDateDateTime").Take(2).ToArray();
@@ -45,7 +50,9 @@ public static class FrenchInvoice15PaymentSupplement
                      root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
             {
                 payments = root.Elements(cac + "PaymentMeans").Take(10001).ToArray();
-                payable = root.Elements(cac + "LegalMonetaryTotal").Elements(cbc + "PayableAmount").Take(2).ToArray();
+                var monetaryGroups = root.Elements(cac + "LegalMonetaryTotal").Take(2).ToArray();
+                ambiguousPayableGroup = monetaryGroups.Length != 1;
+                payable = monetaryGroups.Elements(cbc + "PayableAmount").Take(2).ToArray();
                 dates = root.Elements(cbc + "DueDate").Concat(payments.Elements(cbc + "PaymentDueDate")).Take(2).ToArray();
                 dateContainers = [];
                 terms = root.Elements(cac + "PaymentTerms").Elements(cbc + "Note").Take(10001).ToArray();
@@ -70,6 +77,7 @@ public static class FrenchInvoice15PaymentSupplement
                     if (accounts.Length > 10000) { complete = false; break; }
                     var anyAccountId = false;
                     var ambiguousAccount = false;
+                    var accountsTruncated = false;
                     foreach (var account in accounts)
                     {
                         var identifiers = account.Elements().Where(e => accountIds.Contains(e.Name)).Take(3).ToArray();
@@ -77,23 +85,52 @@ public static class FrenchInvoice15PaymentSupplement
                         { ambiguousAccount = true; continue; }
                         if (identifiers.Any(id => !string.IsNullOrWhiteSpace(id.Value))) anyAccountId = true;
                         else issues.Add(new Issue("france-invoice-1.5", "error", "A credit-transfer account requires an identifier.", "BR-50"));
-                        if (issues.Count >= 1000) { complete = false; break; }
+                        if (issues.Count >= 1000) { complete = false; accountsTruncated = true; break; }
                     }
                     if (ambiguousAccount) complete = false;
-                    else if (!anyAccountId) issues.Add(new Issue("france-invoice-1.5", "error", "A credit transfer requires a payment account identifier.", "BR-61"));
+                    else if (!accountsTruncated && !anyAccountId) issues.Add(new Issue("france-invoice-1.5", "error", "A credit transfer requires a payment account identifier.", "BR-61"));
                 }
-                var cardNumbers = payment.Elements(cardName).Elements(cardNumber).Take(10001).ToArray();
-                if (cardNumbers.Length > 10000) complete = false;
-                foreach (var number in cardNumbers.Take(10000))
+                if (issues.Count >= 1000) { complete = false; break; }
+                var cards = payment.Elements(cardName).Take(10001).ToArray();
+                if (cards.Length > 10000) complete = false;
+                foreach (var card in cards.Take(10000))
                 {
-                    if (number.HasElements) { complete = false; continue; }
-                    if (number.Value.Count(c => c is >= '0' and <= '9') > 10)
-                        issues.Add(new Issue("france-invoice-1.5", "warning", "The card account number exposes more than ten digits.", "BR-51"));
+                    var numbers = card.Elements(cardNumber).Take(2).ToArray();
+                    // AFNOR also maps UBL NetworkID as a leading card digit;
+                    // its treatment conflicts with the suffix-only wording.
+                    if (root.Name != cii + "CrossIndustryInvoice" && card.Elements(cbc + "NetworkID").Any()) complete = false;
+                    if (numbers.Length == 0 || numbers.Length == 1 && !numbers[0].HasElements && string.IsNullOrWhiteSpace(numbers[0].Value))
+                        issues.Add(new Issue("france-invoice-1.5", "error", "Payment card information requires the card account number's last digits.", "BR-51"));
+                    else if (numbers.Length != 1 || numbers[0].HasElements) complete = false;
+                    else
+                    {
+                        var value = numbers[0].Value;
+                        var visibleDigits = value.Count(c => c is >= '0' and <= '9');
+                        var nonAsciiDigits = value.Any(c => char.IsDigit(c) && c is not (>= '0' and <= '9'));
+                        if (nonAsciiDigits) complete = false;
+                        else if (visibleDigits < 4)
+                            issues.Add(new Issue("france-invoice-1.5", "error", "Payment card information must show at least four card-number digits.", "BR-51"));
+                        else
+                        {
+                            var trailingDigits = 0;
+                            for (var index = value.Length - 1; index >= 0; index--)
+                            {
+                                var character = value[index];
+                                if (character is >= '0' and <= '9') trailingDigits++;
+                                else if (!char.IsWhiteSpace(character) && character != '-') break;
+                            }
+                            // The 1.5 text and historical syntax rules differ on
+                            // whether leading digits may also be disclosed.
+                            if (trailingDigits < 4 || visibleDigits > 6) complete = false;
+                        }
+                        if (visibleDigits > 10)
+                            issues.Add(new Issue("france-invoice-1.5", "warning", "The card account number exposes more than ten digits.", "BR-51"));
+                    }
                     if (issues.Count >= 1000) break;
                 }
                 if (issues.Count >= 1000) { complete = false; break; }
             }
-            if (payable.Length != 1 || payable[0].HasElements || !FrenchCdar15Supplement.ValidAmount(payable[0].Value) ||
+            if (ambiguousPayableGroup || payable.Length != 1 || payable[0].HasElements || !FrenchCdar15Supplement.ValidAmount(payable[0].Value) ||
                 !decimal.TryParse(payable[0].Value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var due)) complete = false;
             else if (due > 0)
             {

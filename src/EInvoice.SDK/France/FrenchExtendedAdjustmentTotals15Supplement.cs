@@ -29,8 +29,14 @@ public static class FrenchExtendedAdjustmentTotals15Supplement
             Func<XElement, XElement[]> indicators;
             if (root.Name == cii + "CrossIndustryInvoice")
             {
-                profiles = root.Elements(cii + "ExchangedDocumentContext").Elements(ram + "GuidelineSpecifiedDocumentContextParameter").Elements(ram + "ID").Take(2).ToArray();
-                var settlements = root.Elements(cii + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement").Take(2).ToArray();
+                var contexts = root.Elements(cii + "ExchangedDocumentContext").Take(2).ToArray();
+                if (contexts.Length != 1) return Incomplete();
+                var guidelines = contexts[0].Elements(ram + "GuidelineSpecifiedDocumentContextParameter").Take(2).ToArray();
+                if (guidelines.Length != 1) return Incomplete();
+                profiles = guidelines[0].Elements(ram + "ID").Take(2).ToArray();
+                var transactions = root.Elements(cii + "SupplyChainTradeTransaction").Take(2).ToArray();
+                if (transactions.Length != 1) return Incomplete();
+                var settlements = transactions[0].Elements(ram + "ApplicableHeaderTradeSettlement").Take(2).ToArray();
                 if (settlements.Length != 1) return Incomplete();
                 var settlement = settlements[0];
                 parents = settlement.Elements(ram + "SpecifiedTradeSettlementHeaderMonetarySummation").Take(2).ToArray();
@@ -38,7 +44,11 @@ public static class FrenchExtendedAdjustmentTotals15Supplement
                 adjustments = settlement.Elements(ram + "SpecifiedTradeAllowanceCharge").Take(10001).ToArray();
                 logistics = settlement.Elements(ram + "SpecifiedLogisticsServiceCharge").Take(10001).ToArray();
                 allowanceTotal = ram + "AllowanceTotalAmount"; chargeTotal = ram + "ChargeTotalAmount"; amountName = ram + "ActualAmount";
-                indicators = item => item.Elements(ram + "ChargeIndicator").Elements(udt + "Indicator").Take(2).ToArray();
+                indicators = item =>
+                {
+                    var wrappers = item.Elements(ram + "ChargeIndicator").Take(2).ToArray();
+                    return wrappers.Length == 1 ? wrappers[0].Elements(udt + "Indicator").Take(2).ToArray() : [];
+                };
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
                      root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
@@ -60,7 +70,8 @@ public static class FrenchExtendedAdjustmentTotals15Supplement
                 adjustments.Length > 10000 || logistics.Length > 10000) return Incomplete();
             var currency = currencies[0].Value;
             decimal? allowances = 0, charges = 0;
-            var allowanceCount = 0; var chargeCount = 0; var ordinaryChargeCount = 0;
+            var allowanceCount = 0; var chargeCount = 0;
+            var knownAllowances = 0; var knownCharges = 0; var knownOrdinaryCharges = 0;
             foreach (var adjustment in adjustments)
             {
                 var indicator = indicators(adjustment);
@@ -69,36 +80,38 @@ public static class FrenchExtendedAdjustmentTotals15Supplement
                 { allowances = charges = null; continue; }
                 decimal value = 0;
                 var valid = amounts.Length == 1 && Read(amounts[0], currency, out value);
-                if (indicator[0].Value is "true" or "1") { charges = valid ? checked(charges + value) : null; chargeCount++; ordinaryChargeCount++; }
-                else { allowances = valid ? checked(allowances + value) : null; allowanceCount++; }
+                if (indicator[0].Value is "true" or "1") { charges = valid ? checked(charges + value) : null; chargeCount++; if (valid) { knownCharges++; knownOrdinaryCharges++; } }
+                else { allowances = valid ? checked(allowances + value) : null; allowanceCount++; if (valid) knownAllowances++; }
             }
             foreach (var item in profiles[0].Value == FacturXProfile ? logistics : Array.Empty<XElement>())
             {
                 var amounts = item.Elements(ram + "AppliedAmount").Take(2).ToArray();
                 if (amounts.Length != 1 || !Read(amounts[0], currency, out var value)) charges = null;
-                else charges = checked(charges + value);
+                else { charges = checked(charges + value); knownCharges++; }
                 chargeCount++;
             }
             var issues = new List<Issue>();
             var complete = true;
-            void Compare(XName name, decimal? expected, int count, string rule)
+            void Compare(XName name, decimal? expected, int count, int knownCount, string rule)
             {
                 var totals = parents[0].Elements(name).Take(2).ToArray();
-                if (expected is null) { complete = false; return; }
-                if (totals.Length == 0 && count == 0) return;
                 if (totals.Length == 0 && count > 0)
                 {
+                    if (knownCount == 0) { complete = false; return; }
                     // The CII package exempts the logistics-only missing-total case.
-                    if (name == chargeTotal && logistics.Length > 0 && ordinaryChargeCount == 0) { complete = false; return; }
+                    if (name == chargeTotal && logistics.Length > 0 && knownOrdinaryCharges == 0) { complete = false; return; }
                     issues.Add(new Issue("france-invoice-1.5", "error", "Document adjustments require their corresponding total.", rule));
+                    if (expected is null) complete = false;
                     return;
                 }
+                if (expected is null) { complete = false; return; }
+                if (totals.Length == 0 && count == 0) return;
                 if (totals.Length != 1 || !Read(totals[0], currency, out var total)) { complete = false; return; }
                 if (Math.Abs(checked(total - expected.Value)) > count * 0.01m)
                     issues.Add(new Issue("france-invoice-1.5", "error", "The document adjustment total differs from its components beyond the allowed tolerance.", rule));
             }
-            Compare(allowanceTotal, allowances, allowanceCount, rulePrefix + "11");
-            Compare(chargeTotal, charges, chargeCount, rulePrefix + "12");
+            Compare(allowanceTotal, allowances, allowanceCount, knownAllowances, rulePrefix + "11");
+            Compare(chargeTotal, charges, chargeCount, knownCharges, rulePrefix + "12");
             if (!complete) issues.Add(new Issue("france-invoice-1.5", "information", "Document adjustment totals could not be reconciled unambiguously."));
             return new(complete, issues.AsReadOnly());
         }

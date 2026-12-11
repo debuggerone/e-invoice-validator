@@ -32,12 +32,17 @@ public static class FrenchExtendedLineTotals15Supplement
             string? profile;
             if (root.Name == cii + "CrossIndustryInvoice")
             {
-                var profileValues = root.Elements(cii + "ExchangedDocumentContext").Elements(ram + "GuidelineSpecifiedDocumentContextParameter").Elements(ram + "ID").Take(2).ToArray();
+                var contexts = root.Elements(cii + "ExchangedDocumentContext").Take(2).ToArray();
+                if (contexts.Length != 1) return Incomplete();
+                var guidelines = contexts[0].Elements(ram + "GuidelineSpecifiedDocumentContextParameter").Take(2).ToArray();
+                if (guidelines.Length != 1) return Incomplete();
+                var profileValues = guidelines[0].Elements(ram + "ID").Take(2).ToArray();
                 if (profileValues.Length != 1 || profileValues[0].HasElements) return Incomplete();
                 profile = profileValues[0].Value;
                 var transactions = root.Elements(cii + "SupplyChainTradeTransaction").Take(2).ToArray();
                 if (transactions.Length != 1 || transactions[0].Elements(ram + "ApplicableHeaderTradeSettlement").Take(2).Count() != 1) return Incomplete();
                 var transaction = transactions[0];
+                if (transaction.Elements(ram + "ApplicableHeaderTradeSettlement").Elements(ram + "SpecifiedTradeSettlementHeaderMonetarySummation").Take(2).Count() != 1) return Incomplete();
                 lines = (transaction?.Elements(ram + "IncludedSupplyChainTradeLineItem") ?? []).Take(10001).ToArray();
                 totals = (transaction?.Elements(ram + "ApplicableHeaderTradeSettlement") ?? [])
                     .Elements(ram + "SpecifiedTradeSettlementHeaderMonetarySummation").Elements(ram + "LineTotalAmount").Take(2).ToArray();
@@ -51,7 +56,11 @@ public static class FrenchExtendedLineTotals15Supplement
                 adjustments = (transaction?.Elements(ram + "ApplicableHeaderTradeSettlement") ?? []).Elements(ram + "SpecifiedTradeAllowanceCharge").Take(10001).ToArray();
                 logistics = (transaction?.Elements(ram + "ApplicableHeaderTradeSettlement") ?? []).Elements(ram + "SpecifiedLogisticsServiceCharge").Take(10001).ToArray();
                 XNamespace udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
-                adjustmentIndicators = item => item.Elements(ram + "ChargeIndicator").Elements(udt + "Indicator").Take(2).ToArray();
+                adjustmentIndicators = item =>
+                {
+                    var wrappers = item.Elements(ram + "ChargeIndicator").Take(2).ToArray();
+                    return wrappers.Length == 1 ? wrappers[0].Elements(udt + "Indicator").Take(2).ToArray() : [];
+                };
                 adjustmentAmounts = item => item.Elements(ram + "ActualAmount").Take(2).ToArray();
                 subtype = line =>
                 {
@@ -61,8 +70,13 @@ public static class FrenchExtendedLineTotals15Supplement
                     if (statuses.Length > 1 || statuses.Any(status => status.HasElements)) throw new InvalidDataException("Ambiguous line subtype.");
                     return statuses.SingleOrDefault()?.Value;
                 };
-                lineAmounts = line => line.Elements(ram + "SpecifiedLineTradeSettlement")
-                    .Elements(ram + "SpecifiedTradeSettlementLineMonetarySummation").Elements(ram + "LineTotalAmount").Take(2).ToArray();
+                lineAmounts = line =>
+                {
+                    var settlements = line.Elements(ram + "SpecifiedLineTradeSettlement").Take(2).ToArray();
+                    if (settlements.Length != 1) return [];
+                    var sums = settlements[0].Elements(ram + "SpecifiedTradeSettlementLineMonetarySummation").Take(2).ToArray();
+                    return sums.Length == 1 ? sums[0].Elements(ram + "LineTotalAmount").Take(2).ToArray() : [];
+                };
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
                      root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
@@ -70,6 +84,7 @@ public static class FrenchExtendedLineTotals15Supplement
                 var profileValues = root.Elements(cbc + "CustomizationID").Take(2).ToArray();
                 var documentIds = root.Elements(cbc + "ID").Take(2).ToArray();
                 if (profileValues.Length != 1 || profileValues[0].HasElements || documentIds.Length > 1 || documentIds.Any(id => id.HasElements)) return Incomplete();
+                if (root.Elements(cac + "LegalMonetaryTotal").Take(2).Count() != 1) return Incomplete();
                 profile = profileValues[0].Value;
                 var documentId = documentIds.SingleOrDefault()?.Value;
                 lines = root.Elements(cac + (root.Name.LocalName == "Invoice" ? "InvoiceLine" : "CreditNoteLine")).Take(10001).ToArray();
@@ -85,13 +100,35 @@ public static class FrenchExtendedLineTotals15Supplement
                 adjustmentAmounts = item => item.Elements(cbc + "Amount").Take(2).ToArray();
                 subtype = line =>
                 {
-                    if (string.IsNullOrWhiteSpace(documentId) && line.Elements(cac + "BillingReference").Elements(cac + "InvoiceDocumentReference").Elements(cbc + "DocumentStatusCode").Any())
-                        throw new InvalidDataException("Line subtype cannot be bound without the invoice identifier.");
-                    var statuses = line.Elements(cac + "BillingReference").Elements(cac + "InvoiceDocumentReference")
-                        .Where(reference => documentId is not null && (string?)reference.Element(cbc + "ID") == documentId)
-                        .Elements(cbc + "DocumentStatusCode").Take(2).ToArray();
-                    if (statuses.Length > 1 || statuses.Any(status => status.HasElements)) throw new InvalidDataException("Ambiguous line subtype.");
-                    return statuses.SingleOrDefault()?.Value;
+                    var references = line.Elements(cac + "BillingReference").Take(10001).ToArray();
+                    if (references.Length > 10000) throw new InvalidDataException("Too many line references.");
+                    string? result = null;
+                    var found = false;
+                    foreach (var reference in references)
+                    {
+                        var documents = reference.Elements(cac + "InvoiceDocumentReference").Take(2).ToArray();
+                        var parentGroups = reference.Elements(cac + "BillingReferenceLine").Take(2).ToArray();
+                        var parents = parentGroups.Elements(cbc + "ID").Take(2).ToArray();
+                        if (documents.Length > 1 || parentGroups.Length > 1 || parents.Length > 1 || parents.Any(parent => parent.HasElements))
+                            throw new InvalidDataException("Ambiguous line reference.");
+                        if (documents.Length == 0)
+                        {
+                            if (parents.Length != 0) throw new InvalidDataException("Unbound parent line reference.");
+                            continue;
+                        }
+                        var statuses = documents[0].Elements(cbc + "DocumentStatusCode").Take(2).ToArray();
+                        if (statuses.Length == 0 && parents.Length == 0) continue;
+                        var ids = documents[0].Elements(cbc + "ID").Take(2).ToArray();
+                        if (ids.Length != 1 || ids[0].HasElements || string.IsNullOrWhiteSpace(ids[0].Value) || string.IsNullOrWhiteSpace(documentId) ||
+                            statuses.Length > 1 || statuses.Any(status => status.HasElements))
+                            throw new InvalidDataException("Ambiguous line subtype.");
+                        if (ids[0].Value != documentId) continue;
+                        if (found || statuses.Length != 1 || string.IsNullOrWhiteSpace(statuses[0].Value))
+                            throw new InvalidDataException("Ambiguous line subtype.");
+                        found = true;
+                        result = statuses[0].Value;
+                    }
+                    return result;
                 };
                 lineAmounts = line => line.Elements(cbc + "LineExtensionAmount").Take(2).ToArray();
             }
@@ -102,27 +139,30 @@ public static class FrenchExtendedLineTotals15Supplement
             var rulePrefix = profile == FacturXExtendedProfile ? "BR-FXEXT-CO-" : "BR-FREXT-CO-";
             if (currencies.Length > 1 || currencies.Any(currency => currency.HasElements || string.IsNullOrWhiteSpace(currency.Value))) return Incomplete();
             var currency = currencies.SingleOrDefault()?.Value;
-            if (lines.Length is 0 or > 10000) return Incomplete();
+            if (lines.Length > 10000) return Incomplete();
             decimal total = 0;
             var lineTotalComplete = totals.Length == 1 && ReadAmount(totals[0], currency, out total);
             decimal sum = 0;
             var detailCount = 0;
+            var lineInputsComplete = lines.Length != 0;
             foreach (var line in lines)
             {
-                var type = subtype(line);
+                string? type;
+                try { type = subtype(line); }
+                catch (InvalidDataException) { lineInputsComplete = false; continue; }
                 if (type is "GROUP" or "INFORMATION") continue;
-                if (type is not (null or "DETAIL")) return Incomplete();
+                if (type is not (null or "DETAIL")) { lineInputsComplete = false; continue; }
                 var amounts = lineAmounts(line);
-                if (amounts.Length != 1 || !ReadAmount(amounts[0], currency, out var amount)) return Incomplete();
+                if (amounts.Length != 1 || !ReadAmount(amounts[0], currency, out var amount)) { lineInputsComplete = false; continue; }
                 sum = checked(sum + amount);
                 detailCount++;
             }
             // AFNOR 1.5 counts only DETAIL and untyped line amounts.
             var tolerance = detailCount * 0.01m;
             var issues = new List<Issue>();
-            if (lineTotalComplete && Math.Abs(total - sum) > tolerance)
+            if (lineTotalComplete && lineInputsComplete && Math.Abs(total - sum) > tolerance)
                 issues.Add(new Issue("france-invoice-1.5", "error", "The line net total differs from the sum of detail lines beyond the allowed tolerance.", rulePrefix + "10"));
-            var complete = taxableTotals.Length == 1 && adjustments.Length <= 10000 && logistics.Length <= 10000 &&
+            var complete = lineInputsComplete && taxableTotals.Length == 1 && adjustments.Length <= 10000 && logistics.Length <= 10000 &&
                 ReadAmount(taxableTotals[0], currency, out _);
             decimal expectedNet = sum;
             if (complete)
@@ -163,20 +203,38 @@ public static class FrenchExtendedLineTotals15Supplement
                         if (gross != taxableForGross)
                             issues.Add(new Issue("france-invoice-1.5", "error", "Without an invoice-currency VAT total, the gross and net totals must be equal.", rulePrefix + "15"));
                     }
-                    else if (ReadAmount(selectedVat, currency, out var vat))
+                    else if (lineInputsComplete && adjustments.Length <= 10000 && logistics.Length <= 10000 &&
+                             ReadAmount(selectedVat, currency, out var vat))
                     {
-                        grossComplete = true;
-                        var grossDifference = Math.Abs(gross - taxableForGross - vat);
+                        var countsKnown = true;
+                        foreach (var adjustment in adjustments)
+                        {
+                            var indicators = adjustmentIndicators(adjustment);
+                            var amounts = adjustmentAmounts(adjustment);
+                            if (indicators.Length != 1 || indicators[0].HasElements || indicators[0].Value is not ("true" or "1" or "false" or "0") ||
+                                amounts.Length != 1 || !ReadAmount(amounts[0], currency, out _)) { countsKnown = false; break; }
+                        }
                         var logisticsCount = profile == FacturXExtendedProfile ? logistics.Length : 0;
-                        if (grossDifference > (detailCount + adjustments.Length + logisticsCount) * 0.01m)
-                            issues.Add(new Issue("france-invoice-1.5", "error", "The gross total differs from the net total and VAT beyond the allowed tolerance.", rulePrefix + "15"));
+                        if (countsKnown && profile == FacturXExtendedProfile)
+                            foreach (var item in logistics)
+                            {
+                                var amounts = item.Elements(ram + "AppliedAmount").Take(2).ToArray();
+                                if (amounts.Length != 1 || !ReadAmount(amounts[0], currency, out _)) { countsKnown = false; break; }
+                            }
+                        if (countsKnown)
+                        {
+                            grossComplete = true;
+                            var grossDifference = Math.Abs(gross - taxableForGross - vat);
+                            if (grossDifference > (detailCount + adjustments.Length + logisticsCount) * 0.01m)
+                                issues.Add(new Issue("france-invoice-1.5", "error", "The gross total differs from the net total and VAT beyond the allowed tolerance.", rulePrefix + "15"));
+                        }
                     }
                 }
             }
             if (!complete) issues.Add(new Issue("france-invoice-1.5", "information", "Extended-profile invoice net total could not be calculated unambiguously."));
             if (!grossComplete) issues.Add(new Issue("france-invoice-1.5", "information", "Extended-profile gross total could not be calculated unambiguously."));
-            if (!lineTotalComplete) issues.Add(new Issue("france-invoice-1.5", "information", "Extended-profile line net total could not be calculated unambiguously."));
-            return new(complete && grossComplete && lineTotalComplete, issues.AsReadOnly());
+            if (!lineTotalComplete || !lineInputsComplete) issues.Add(new Issue("france-invoice-1.5", "information", "Extended-profile line net total could not be calculated unambiguously."));
+            return new(complete && grossComplete && lineTotalComplete && lineInputsComplete, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException or OverflowException) { return Incomplete(); }
     }
