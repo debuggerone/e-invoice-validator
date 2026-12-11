@@ -69,8 +69,15 @@ public static class FrenchCdarB2gRefusalReasons
                         continue;
                     }
                     var statuses = detailStatuses.Length == 1 ? detailStatuses : referenceStatuses;
-                    var exclusiveReason = B2gOnly.Contains(reason.Value);
-                    if (exclusiveReason)
+                    var reasonRequiresNote = B2gOnly.Contains(reason.Value);
+                    // A trusted table can also establish that a refusal reason
+                    // occurs only in the B2G column. Restrict that inference to
+                    // refusal: the same code may occur under another status.
+                    var exclusiveReason = reasonRequiresNote ||
+                        (statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "210" &&
+                         codeLists is not null && codeLists.HasList("cdarReason210B2G") && codeLists.HasList("cdarReason210B2B") &&
+                         codeLists.Contains("cdarReason210B2G", reason.Value) && !codeLists.Contains("cdarReason210B2B", reason.Value));
+                    if (reasonRequiresNote)
                     {
                         var notes = reason.Parent!.Elements(Ram + "IncludedNote").SelectMany(n => n.Elements(Ram + "Content")).ToArray();
                         if (!notes.Any(n => !n.HasElements && !string.IsNullOrWhiteSpace(n.Value)))

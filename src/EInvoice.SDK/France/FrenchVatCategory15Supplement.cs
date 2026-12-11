@@ -2,27 +2,37 @@
 
 using System.Xml;
 using System.Xml.Linq;
+using System.Security.Cryptography;
 using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
+
+/// <summary>Caller-authenticated VAT classification of mapped tax groups, indexed in checker order and bound to the invoice bytes.</summary>
+public sealed record FrenchVatCategory15Evidence(string InputSha256, IReadOnlyDictionary<int, bool> IsVatByTaxGroup);
 
 /// <summary>Checks BR-FR-15 for tax entries explicitly identified as VAT.</summary>
 public static class FrenchVatCategory15Supplement
 {
     private static readonly HashSet<string> Categories = new(StringComparer.Ordinal) { "S", "E", "AE", "K", "G", "O", "Z" };
 
-    public static FrenchInvoice15BusinessResult Check(byte[] xml)
+    public static FrenchInvoice15BusinessResult Check(byte[] xml) => CheckWithEvidence(xml, null);
+
+    /// <summary>Uses input-bound, independently authenticated VAT classifications when an extended profile's tax type is ambiguous.</summary>
+    public static FrenchInvoice15BusinessResult CheckWithEvidence(byte[] xml, FrenchVatCategory15Evidence? evidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
         try
         {
-            var root = FrenchBoundedXml.Load(xml);
+            if (xml.Length > FrenchBoundedXml.Limits.MaxBytes) throw new InvalidDataException();
+            var snapshot = (byte[])xml.Clone();
+            var root = FrenchBoundedXml.Load(snapshot);
             XNamespace cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
             XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
             XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
             XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
             IEnumerable<XElement> taxes;
             var coreVatFields = new HashSet<XElement>();
+            var structureAmbiguous = false;
             XName category;
             var isCii = root.Name == cii + "CrossIndustryInvoice";
             var profiles = isCii
@@ -31,10 +41,16 @@ public static class FrenchVatCategory15Supplement
             var coreOnlyProfile = profiles.Length == 1 && !profiles[0].HasElements &&
                 (profiles[0].Value == "urn:cen.eu:en16931:2017" ||
                  (isCii && profiles[0].Value is ("urn:factur-x.eu:1p0:basicwl" or "urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic")));
+            var extendedProfile = profiles.Length == 1 && !profiles[0].HasElements &&
+                (profiles[0].Value == "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr" ||
+                 (isCii && profiles[0].Value == "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended"));
             if (root.Name == cii + "CrossIndustryInvoice")
             {
-                var transaction = root.Element(cii + "SupplyChainTradeTransaction");
-                var settlement = transaction?.Element(ram + "ApplicableHeaderTradeSettlement");
+                var transactions = root.Elements(cii + "SupplyChainTradeTransaction").Take(2).ToArray();
+                var transaction = transactions.FirstOrDefault();
+                var settlements = (transaction?.Elements(ram + "ApplicableHeaderTradeSettlement") ?? []).Take(2).ToArray();
+                var settlement = settlements.FirstOrDefault();
+                structureAmbiguous = transactions.Length > 1 || settlements.Length > 1;
                 var header = (settlement?.Elements(ram + "ApplicableTradeTax") ?? [])
                     .Concat((settlement?.Elements(ram + "SpecifiedTradeAllowanceCharge") ?? []).SelectMany(a => a.Elements(ram + "CategoryTradeTax")));
                 var lineSettlements = (transaction?.Elements(ram + "IncludedSupplyChainTradeLineItem") ?? [])
@@ -60,16 +76,38 @@ public static class FrenchVatCategory15Supplement
             }
             else throw new InvalidDataException("Unsupported invoice syntax.");
             var issues = new List<Issue>();
-            var complete = true;
-            foreach (var tax in taxes)
+            var complete = !structureAmbiguous;
+            var taxGroups = taxes.Take(10001).ToArray();
+            if (taxGroups.Length > 10000) throw new InvalidDataException();
+            Dictionary<int, bool>? classifications = null;
+            if (evidence is not null)
             {
+                if (evidence.IsVatByTaxGroup is null || evidence.IsVatByTaxGroup.Count > 10000 ||
+                    !string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(snapshot)), StringComparison.OrdinalIgnoreCase))
+                    complete = false;
+                else
+                {
+                    classifications = new Dictionary<int, bool>(evidence.IsVatByTaxGroup);
+                    if (classifications.Keys.Any(i => i < 0 || i >= taxGroups.Length)) complete = false;
+                }
+            }
+            var used = new HashSet<int>();
+            for (var i = 0; i < taxGroups.Length; i++)
+            {
+                var tax = taxGroups[i];
                 var schemes = root.Name == cii + "CrossIndustryInvoice"
                     ? tax.Elements(ram + "TypeCode").Take(2).ToArray()
                     : tax.Elements(cac + "TaxScheme").SelectMany(s => s.Elements(cbc + "ID")).Take(2).ToArray();
                 var unknownScheme = (!isCii && tax.Elements(cac + "TaxScheme").Take(2).Count() != 1) ||
                     schemes.Length != 1 || schemes[0].HasElements || string.IsNullOrWhiteSpace(schemes[0].Value);
+                if (unknownScheme && extendedProfile && !structureAmbiguous && classifications is not null && classifications.TryGetValue(i, out var isVat))
+                {
+                    used.Add(i);
+                    if (!isVat) continue;
+                    unknownScheme = false;
+                }
                 if (unknownScheme) complete = false;
-                else if (schemes[0].Value != "VAT" && !(coreOnlyProfile && coreVatFields.Contains(tax))) continue;
+                else if (!used.Contains(i) && schemes[0].Value != "VAT" && !(coreOnlyProfile && coreVatFields.Contains(tax))) continue;
                 var values = tax.Elements(category).Take(2).ToArray();
                 // A missing tax type is still incomplete. In a core-only profile,
                 // a scalar category at the mapped VAT business-term path can
@@ -87,8 +125,9 @@ public static class FrenchVatCategory15Supplement
                     issues.Add(new Issue("france-invoice-1.5", "error", "VAT category is not permitted by the French profile.", "BR-FR-15"));
                 }
             }
+            if (classifications is not null && classifications.Keys.Any(i => !used.Contains(i))) complete = false;
             if (!complete && issues.Count < 1000)
-                issues.Add(new Issue("france-invoice-1.5", "information", "At least one tax scheme or VAT category is missing or ambiguous."));
+                issues.Add(new Issue("france-invoice-1.5", "information", "A tax scheme, VAT category or supplied classification is missing or ambiguous."));
             return new(complete, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException)
