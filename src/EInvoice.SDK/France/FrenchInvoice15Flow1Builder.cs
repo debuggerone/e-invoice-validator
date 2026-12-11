@@ -43,7 +43,19 @@ public static class FrenchInvoice15Flow1Builder
             : original.Elements(Cbc + "ProfileID").Take(2).ToArray();
         if (process.Length > 1 || process.Any(x => x.HasElements) || process.Any(x => x.Value is "S8" or "B8" or "M8" or "S9" or "B9" or "M9"))
             throw new InvalidDataException("Grouped or ambiguous invoice processes need separate flow allocation.");
+        var transactions = cii ? original.Elements(Cii + "SupplyChainTradeTransaction").Take(2).ToArray() : [];
+        if (cii && transactions.Length != 1) throw new InvalidDataException("The source transaction is ambiguous.");
+        FrenchCorrection15Supplement.ValidateGroupInputs(original, transactions.SingleOrDefault(), cii);
+        var sourceLines = French15ExtendedReader.Read(snapshot).Lines;
+        if (sourceLines.Any(line => line.LineSubtype is not (null or "DETAIL" or "INFORMATION")))
+            throw new InvalidDataException("Grouped or unrecognized source lines need separate flow allocation.");
         var root = FrenchInvoice15AddressMapping.Map(snapshot);
+        var lines = cii
+            ? root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "IncludedSupplyChainTradeLineItem").ToArray()
+            : root.Elements(root.Name.LocalName == "Invoice" ? Cac + "InvoiceLine" : Cac + "CreditNoteLine").ToArray();
+        if (lines.Length != sourceLines.Count) throw new InvalidDataException("Source invoice lines are ambiguous.");
+        for (var index = 0; index < lines.Length; index++)
+            if (sourceLines[index].LineSubtype == "INFORMATION") lines[index].Remove();
         var addressBytes = FrenchReporting15DocumentBuilder.SerializeBounded(root, limits);
         root = FrenchInvoice15VatExemptionMapping.MapFlow1(addressBytes, verifiedDescriptions);
         if (cii)
