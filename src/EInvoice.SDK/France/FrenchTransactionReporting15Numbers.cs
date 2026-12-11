@@ -53,8 +53,13 @@ public static partial class FrenchTransactionReporting15Validator
             foreach (var (element, scale, rule, nonNegative) in fields)
             {
                 if (element.HasElements) { complete = false; continue; }
-                if (!TryNumeric(element.Value, scale, out var value) || (nonNegative && (value < 0 || element.Value.StartsWith('-'))))
+                if (!TryNumeric(element.Value, scale, out var value))
                     issues.Add(new Issue("france-reporting-1.5", "error", "A reporting number has an invalid format or precision.", rule));
+                else if (nonNegative && (value < 0 || element.Value.StartsWith('-')))
+                    // The supplied rule text prohibits negative unit prices while
+                    // its correction column expressly allows them. Do not select
+                    // either interpretation without resolving that contradiction.
+                    complete = false;
                 if (issues.Count >= 998) { complete = false; break; }
             }
         }

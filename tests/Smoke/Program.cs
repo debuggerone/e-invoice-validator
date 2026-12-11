@@ -2961,6 +2961,9 @@ try
               "French reporting checks EU party identifiers against their VAT identifiers");
         CheckFrench(missingReportBuyer.Issues.Any(i => i.Rule == "FR-PPF-G6-28"), "French invoice reporting requires a buyer identifier");
         var pricedReport = transactionTotalsXml.Replace("</MonetaryTotal>", "</MonetaryTotal><Line><Price><PriceAmount>9.000000</PriceAmount><AllowanceChargeAmount>1</AllowanceChargeAmount><AllowanceChargeBaseAmount>10</AllowanceChargeBaseAmount></Price></Line>");
+        var negativeReportPrice = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNumbers(Encoding.UTF8.GetBytes(pricedReport.Replace("9.000000", "-9.000000")));
+        CheckFrench(!negativeReportPrice.Complete && !negativeReportPrice.Issues.Any(i => i.Rule == "FR-PPF-G1-16" && i.Severity == "error"),
+              "French reporting leaves contradictory negative-price guidance incomplete");
         var validReportPrice = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(pricedReport));
         var invalidReportPrice = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(pricedReport.Replace("9.000000", "8.98")));
         var missingExemption = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("<Code>S</Code>", "<Code>E</Code>")));
