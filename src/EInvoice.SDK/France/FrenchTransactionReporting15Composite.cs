@@ -123,7 +123,20 @@ public static class FrenchTransactionReporting15Composite
         FrenchReportingProfileEvidence? profileEvidence, FrenchReportingRegistrationEvidence? registrationEvidence,
         FrenchReportingInvoiceContextEvidence? invoiceContextEvidence, FrenchReportingForeignEvidence? foreignEvidence,
         FrenchReportingDeclarantEvidence? declarantEvidence, FrenchReportingEcoNoteEvidence? ecoNoteEvidence,
-        FrenchReportingNumberingEvidence? numberingEvidence)
+        FrenchReportingNumberingEvidence? numberingEvidence) =>
+        Check(xml, controlDate, sellerDeclaration, priorAccepted, inputLimits, codeLists, taxCurrencyEvidence, schema,
+            vatOptionEvidence, deliveryEvidence, profileEvidence, registrationEvidence, invoiceContextEvidence, foreignEvidence,
+            declarantEvidence, ecoNoteEvidence, numberingEvidence, null);
+
+    /// <summary>Also checks the report creation timestamp's authenticated time basis.</summary>
+    public static FrenchTransactionReporting15CompositeResult Check(byte[] xml, DateOnly controlDate, bool? sellerDeclaration,
+        IReadOnlyCollection<FrenchInvoiceIdentity>? priorAccepted, XmlInputLimits? inputLimits, French15CodeLists? codeLists,
+        FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence, FrenchExchangeSchemaValidator? schema,
+        FrenchReportingVatOptionEvidence? vatOptionEvidence, FrenchReportingDeliveryEvidence? deliveryEvidence,
+        FrenchReportingProfileEvidence? profileEvidence, FrenchReportingRegistrationEvidence? registrationEvidence,
+        FrenchReportingInvoiceContextEvidence? invoiceContextEvidence, FrenchReportingForeignEvidence? foreignEvidence,
+        FrenchReportingDeclarantEvidence? declarantEvidence, FrenchReportingEcoNoteEvidence? ecoNoteEvidence,
+        FrenchReportingNumberingEvidence? numberingEvidence, FrenchReportingTimestampEvidence? timestampEvidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
         var limits = inputLimits ?? new XmlInputLimits();
@@ -137,6 +150,7 @@ public static class FrenchTransactionReporting15Composite
         var transmission = FrenchReporting15Supplement.CheckXml(snapshot);
         var transmissionIds = FrenchReporting15Supplement.CheckTransmissionIdentifiers(snapshot);
         var declarant = FrenchReporting15Declarant.Check(snapshot, controlDate, declarantEvidence);
+        var timestamp = FrenchReporting15Timestamp.Check(snapshot, timestampEvidence);
         var timing = FrenchReporting15Supplement.CheckXmlTiming(snapshot, controlDate);
         var transaction = FrenchTransactionReporting15Validator.Check(snapshot);
         var dates = FrenchTransactionReporting15Validator.CheckDates(snapshot, controlDate);
@@ -164,6 +178,7 @@ public static class FrenchTransactionReporting15Composite
         var decisive = transmission.Complete ? transmission.Issues.FirstOrDefault(IsRuleError) : null;
         decisive ??= transmissionIds.Issues.FirstOrDefault(IsRuleError);
         decisive ??= declarant.Issues.FirstOrDefault(IsRuleError);
+        decisive ??= timestamp.Issues.FirstOrDefault(IsRuleError);
         decisive ??= timing.Issues.FirstOrDefault(IsRuleError);
         decisive ??= transaction.Issues.FirstOrDefault(IsRuleError);
         decisive ??= dates.Issues.FirstOrDefault(IsRuleError);
@@ -188,7 +203,7 @@ public static class FrenchTransactionReporting15Composite
         decisive ??= structure.Issues.FirstOrDefault(IsRuleError);
         if (schemaResult is { Complete: true, SchemaConformant: false })
             decisive ??= schemaResult.Issues.FirstOrDefault(i => i.Severity == "error") ?? new Issue("xsd", "error", "The selected reporting schema rejected the input.");
-        var issues = transmission.Issues.Concat(transmissionIds.Issues).Concat(declarant.Issues).Concat(timing.Issues).Concat(transaction.Issues).Concat(dates.Issues)
+        var issues = transmission.Issues.Concat(transmissionIds.Issues).Concat(declarant.Issues).Concat(timestamp.Issues).Concat(timing.Issues).Concat(transaction.Issues).Concat(dates.Issues)
             .Concat(numbers.Issues).Concat(references.Issues).Concat(duplicates.Issues).Concat(numbering.Issues).Concat(currencies.Issues).Concat(countries.Issues).Concat(foreignIdentifiers.Issues).Concat(taxCurrency.Issues)
             .Concat(noteSubjects.Issues).Concat(ecoNotes.Issues).Concat(vatOption.Issues).Concat(invoiceContext.Issues).Concat(delivery.Issues).Concat(deliveryDate.Issues).Concat(sourceProfiles.Issues).Concat(mandatory.Issues).Concat(taxDetails.Issues).Concat(registration.Issues).Concat(structure.Issues).Concat(schemaResult?.Issues ?? []).Take(1001).ToArray();
         if (decisive is not null && issues.Length < 1000 && !issues.Contains(decisive)) issues = [.. issues, decisive];

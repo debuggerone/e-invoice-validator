@@ -2376,6 +2376,12 @@ try
         const string paymentCompositeXml = """<Report><ReportDocument><Id>REPORT-1</Id><IssueDateTime><DateTimeString>20261210120000</DateTimeString></IssueDateTime><TypeCode>IN</TypeCode><Sender><Id schemeId="0002">123456789</Id><RoleCode>SE</RoleCode></Sender><Issuer><Id schemeId="0002">987654321</Id></Issuer></ReportDocument><PaymentsReport><ReportPeriod><StartDate>20261201</StartDate><EndDate>20261209</EndDate></ReportPeriod><Invoice><InvoiceID>INV-1</InvoiceID><IssueDate>20261201</IssueDate><Payment><Date>20261205</Date><SubTotals><TaxPercent>20</TaxPercent><CurrencyCode>EUR</CurrencyCode><Amount>10</Amount></SubTotals></Payment></Invoice></PaymentsReport></Report>""";
         var declarantXml = Encoding.UTF8.GetBytes(paymentCompositeXml);
         var declarantEvidence = new EInvoice.SDK.France.FrenchReportingDeclarantEvidence(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(declarantXml)), "987654321", true);
+        var timestampEvidence = new EInvoice.SDK.France.FrenchReportingTimestampEvidence(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(declarantXml)), "20261210120000", true);
+        var parisTime = EInvoice.SDK.France.FrenchReporting15Timestamp.Check(declarantXml, timestampEvidence);
+        var unknownTime = EInvoice.SDK.France.FrenchReporting15Timestamp.Check(declarantXml, null);
+        var wrongTime = EInvoice.SDK.France.FrenchReporting15Timestamp.Check(declarantXml, timestampEvidence with { UsesParisTime = false });
+        CheckFrench(parisTime.Complete && parisTime.Issues.Count == 0 && !unknownTime.Complete && wrongTime.Issues.Any(i => i.Rule == "FR-PPF-G7-53"),
+              "French reporting checks the creation timestamp against report-bound time evidence");
         var validDeclarant = EInvoice.SDK.France.FrenchReporting15Declarant.Check(declarantXml, new DateOnly(2026, 9, 1), declarantEvidence);
         var unknownDeclarant = EInvoice.SDK.France.FrenchReporting15Declarant.Check(declarantXml, new DateOnly(2026, 9, 1), null);
         var invalidDeclarant = EInvoice.SDK.France.FrenchReporting15Declarant.Check(declarantXml, new DateOnly(2026, 9, 1), declarantEvidence with { KnownToInsee = false });
