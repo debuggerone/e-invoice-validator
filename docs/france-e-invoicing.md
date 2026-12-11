@@ -272,7 +272,7 @@ The 1.5 annex refers to a `B2CINT` BAR note as an exemption from the VAT-rate ru
 
 Grouped 10.1 reporting accepts `vatOnDebitsByInvoice`, keyed by each derived invoice ID. Each entry contains independently authenticated `inputSha256`, `isServiceSupply` and `sellerOptedVatOnDebits`; the hash identifies the exact grouped source. When this dictionary is supplied, every group needs a bound, decidable entry, and a conflicting due-date code prevents all output. A false trigger makes the other fact unnecessary.
 
-AFNOR MAP-29 explicitly permits the delivery-date codes CII `29` and UBL `35` for VAT on debits and maps them to CII `5` and UBL `3` in reporting flows; MAP-03 must be read with that instruction.
+AFNOR MAP-29 explicitly permits the delivery-date codes CII `29` and UBL `35` for VAT on debits and maps them to CII `5` and UBL `3` in reporting flows; MAP-03 must be read with that instruction. CII VAT breakdowns using both `5` and `29` are consequently compatible; an unidentifiable tax type remains incomplete.
 
 The ordinary 10.1 reporting context accepts `vatOnDebits` with `inputSha256`, `isServiceSupply` and `sellerOptedVatOnDebits`. When both independently authenticated facts are true, it maps TT-24 to `3`; unbound facts, unknown applicability and conflicting source codes leave conversion incomplete. A known false trigger makes the other fact unnecessary. The caller must authenticate the facts.
 
