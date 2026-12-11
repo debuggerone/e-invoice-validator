@@ -61,7 +61,7 @@ public static class FrenchVatRate15Supplement
             {
                 var text = rate.Value;
                 if (Rates.Contains(text)) continue;
-                if (issues.Count >= 1000) return Incomplete();
+                if (issues.Count >= 1000) return new(false, issues.AsReadOnly());
                 var line = (IXmlLineInfo)rate;
                 issues.Add(new Issue("france-invoice-1.5", "error", "The VAT rate is not accepted for the declared French processing context.", "BR-FR-16")
                 {

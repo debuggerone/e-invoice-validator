@@ -119,10 +119,10 @@ public static class FrenchInvoice15NotesSupplement
             if (new[] { "PMT", "PMD", "AAB", "TXD" }.Any(subject => subjects.Count(value => value == subject) > 1))
                 issues.Add(new Issue("france-invoice-1.5", "error", "Invoice note subject codes PMT, PMD, AAB and TXD must not repeat.", "BR-FR-06"));
             if (contents.Any(content => FrenchBoundedXml.ExceedsCharacterLimit(content, 1024)))
-                issues.Add(new Issue("france-invoice-1.5", "error", "An invoice note exceeds the French profile limit of 1024 characters.", "AFNOR-1.5-LENGTH-BT-22"));
+                issues.Add(new Issue("france-invoice-1.5", "information", "An invoice note exceeds the reporting-flow limit and requires the specified mapping.", "AFNOR-1.5-LENGTH-BT-22"));
             if (lineContents.Any(content => FrenchBoundedXml.ExceedsCharacterLimit(content, 1024)))
-                issues.Add(new Issue("france-invoice-1.5", "error", "An invoice line note exceeds the French profile limit of 1024 characters.", "AFNOR-1.5-LENGTH-BT-127"));
-            return new(true, issues.AsReadOnly());
+                issues.Add(new Issue("france-invoice-1.5", "information", "An invoice line note exceeds the reporting-flow limit and requires the specified mapping.", "AFNOR-1.5-LENGTH-BT-127"));
+            return new(!issues.Any(issue => issue.Severity == "information"), issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException)
         {

@@ -77,7 +77,7 @@ public sealed class ProfileRuleRegistry
         ArgumentNullException.ThrowIfNull(validator);
         if (string.IsNullOrWhiteSpace(version))
             return new([new("configuration", "error", "Explicit rule version required")], false);
-        var detected = ProfileDetection.Detect(xml);
+        var detected = ProfileDetection.Detect(xml, validator.InputLimits);
         if (detected.Error is not null)
             return new Result([detected.Error], false)
             {

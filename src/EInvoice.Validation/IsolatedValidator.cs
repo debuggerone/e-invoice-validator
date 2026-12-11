@@ -14,6 +14,8 @@ public sealed record ValidationWorkerOptions(string Executable, IReadOnlyList<st
  string? LinuxBubblewrap = null, string? LinuxWorkerRoot = null,
  bool WindowsJobLimits = false, int WindowsCpuSeconds = 30, int WindowsMaxProcesses = 32)
 {
+    /// <summary>Maximum XML input size and character count for this worker.</summary>
+    public XmlInputLimits InputLimits { get; init; } = new();
     /// <summary>Precompile verified rules in each worker before its validation.</summary>
     public bool PrewarmRules { get; init; }
 
@@ -64,7 +66,11 @@ public sealed record ValidationWorkerOptions(string Executable, IReadOnlyList<st
 }
 
 /// <summary>Worker protocol metadata; the XML bytes follow as a separate framed payload.</summary>
-public sealed record ValidationWorkerRequest(string PackageRoot, string Version, int XmlLength);
+public sealed record ValidationWorkerRequest(string PackageRoot, string Version, int XmlLength)
+{
+    /// <summary>Optional worker input limits; omitted requests use the historical defaults.</summary>
+    public XmlInputLimits? InputLimits { get; init; }
+}
 public sealed record ValidationWorkerResponse(Result? Result, string? Error);
 
 /// <summary>One-time, host-provisioned AppContainer identity and private ACL root for a single job.</summary>
@@ -78,8 +84,10 @@ public sealed record WindowsAppContainerJob(string Sid, string ScratchRoot);
 /// </summary>
 public sealed class IsolatedValidator
 {
-    private const int MaxMetadata = 16_384, MaxXml = 40_000_000, MaxOutput = 8_000_000, MaxError = 1_000_000;
+    private const int MaxMetadata = 16_384, MaxOutput = 8_000_000, MaxError = 1_000_000;
     private readonly ValidationWorkerOptions options;
+    /// <summary>Input limits enforced by this isolated worker.</summary>
+    public XmlInputLimits InputLimits => options.InputLimits;
     private readonly SemaphoreSlim slots;
     private static readonly HashSet<string> claimedWindowsSids = new(StringComparer.OrdinalIgnoreCase);
     private static readonly HashSet<string> claimedWindowsRoots = new(StringComparer.OrdinalIgnoreCase);
@@ -88,6 +96,8 @@ public sealed class IsolatedValidator
     public IsolatedValidator(ValidationWorkerOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(options.InputLimits);
+        options.InputLimits.Validate();
         if (string.IsNullOrWhiteSpace(options.Executable) || options.Arguments is null || options.Arguments.Any(x => x is null) ||
            options.Timeout <= TimeSpan.Zero || options.Timeout > TimeSpan.FromHours(1) ||
            options.MaxWorkingSetBytes < 64_000_000 || options.MaxManagedHeapBytes < 32_000_000 || options.MaxManagedHeapBytes > options.MaxWorkingSetBytes ||
@@ -190,9 +200,9 @@ public sealed class IsolatedValidator
         ArgumentException.ThrowIfNullOrWhiteSpace(version);
         if (options.LinuxBubblewrap is not null && Path.GetFullPath(packageRoot) == Path.GetPathRoot(Path.GetFullPath(packageRoot)))
             return Failure("Validation package root cannot be the filesystem root");
-        if (xml.Length > MaxXml)
+        if (xml.Length > options.InputLimits.MaxBytes)
             return Failure("XML input exceeds byte limit");
-        var metadata = JsonSerializer.SerializeToUtf8Bytes(new ValidationWorkerRequest(Path.GetFullPath(packageRoot), version, xml.Length));
+        var metadata = JsonSerializer.SerializeToUtf8Bytes(new ValidationWorkerRequest(Path.GetFullPath(packageRoot), version, xml.Length) { InputLimits = options.InputLimits });
         if (metadata.Length > MaxMetadata)
             return Failure("Worker request metadata exceeds limit");
         var cgroup = options.LinuxCgroupRoot is null ? null : Path.Combine(options.LinuxCgroupRoot, "einvoice-" + Guid.NewGuid().ToString("N"));

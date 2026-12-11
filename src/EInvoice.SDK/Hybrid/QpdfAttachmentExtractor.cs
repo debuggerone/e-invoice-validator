@@ -90,7 +90,7 @@ public sealed class QpdfAttachmentExtractor
             if (key.Length > 1024 || key.Contains('\0'))
                 return Failed("Invalid attachment key.");
             var xml = Run(["--show-attachment=" + key, path], Math.Min(limits.MaxAttachmentBytes, limits.MaxTotalAttachmentBytes), HybridPdfProcess.Remaining(clock, timeout));
-            var parsed = InvoiceXml.Read(xml);
+            var parsed = InvoiceXml.Read(xml, limits.InvoiceXmlLimits);
             if (!parsed.Succeeded || parsed.Document?.Syntax != InvoiceSyntax.CrossIndustryInvoice)
                 return Failed("Attachment is not readable CII invoice XML.");
             return new(xml, Array.Empty<Issue>());

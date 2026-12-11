@@ -1,0 +1,74 @@
+// Combines selected French transaction-reporting checks on one captured document.
+using System.Security.Cryptography;
+using EInvoice.Validation;
+
+namespace EInvoice.SDK.France;
+
+/// <summary>Selected transaction-reporting findings and explicit overall coverage state.</summary>
+public sealed record FrenchTransactionReporting15CompositeResult(string Outcome, string InputSha256, IReadOnlyList<Issue> Issues)
+{
+    /// <summary>These selected checks do not establish complete reporting conformance.</summary>
+    public bool FullCoverageEstablished => false;
+    /// <summary>Identity of the trusted code-list descriptor used for this assessment, when supplied.</summary>
+    public string? CodeListDescriptorSha256 { get; init; }
+}
+
+/// <summary>Applies available transaction checks to one immutable input snapshot.</summary>
+public static class FrenchTransactionReporting15Composite
+{
+    public static FrenchTransactionReporting15CompositeResult Check(byte[] xml, DateOnly controlDate, bool? sellerDeclaration,
+        IReadOnlyCollection<FrenchInvoiceIdentity>? priorAccepted, XmlInputLimits? inputLimits = null) =>
+        Check(xml, controlDate, sellerDeclaration, priorAccepted, inputLimits, null);
+
+    /// <summary>Also checks currencies against an independently trusted code-list descriptor.</summary>
+    public static FrenchTransactionReporting15CompositeResult Check(byte[] xml, DateOnly controlDate, bool? sellerDeclaration,
+        IReadOnlyCollection<FrenchInvoiceIdentity>? priorAccepted, XmlInputLimits? inputLimits, French15CodeLists? codeLists) =>
+        Check(xml, controlDate, sellerDeclaration, priorAccepted, inputLimits, codeLists, null);
+
+    /// <summary>Also checks tax-total currency using authenticated evidence bound to the exact input.</summary>
+    public static FrenchTransactionReporting15CompositeResult Check(byte[] xml, DateOnly controlDate, bool? sellerDeclaration,
+        IReadOnlyCollection<FrenchInvoiceIdentity>? priorAccepted, XmlInputLimits? inputLimits, French15CodeLists? codeLists,
+        FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        var limits = inputLimits ?? new XmlInputLimits();
+        if (limits.MaxBytes is < 1 or > XmlInputLimits.HardMaxBytes || limits.MaxCharacters is < 1 or > XmlInputLimits.HardMaxBytes)
+            throw new ArgumentOutOfRangeException(nameof(inputLimits));
+        if (xml.Length > limits.MaxBytes)
+            return new("incomplete", "", [new Issue("france-reporting-1.5", "information", "The reporting document exceeds the configured byte limit.")]);
+        var snapshot = (byte[])xml.Clone();
+        var hash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
+        using var limitScope = FrenchBoundedXml.UseLimits(limits);
+        var transmission = FrenchReporting15Supplement.CheckXml(snapshot);
+        var timing = FrenchReporting15Supplement.CheckXmlTiming(snapshot, controlDate);
+        var transaction = FrenchTransactionReporting15Validator.Check(snapshot);
+        var dates = FrenchTransactionReporting15Validator.CheckDates(snapshot, controlDate);
+        var numbers = FrenchTransactionReporting15Validator.CheckNumbers(snapshot);
+        var references = FrenchTransactionReporting15Validator.CheckReferences(snapshot);
+        var duplicates = FrenchTransactionReporting15Validator.CheckDuplicates(snapshot, sellerDeclaration, priorAccepted);
+        var currencies = FrenchTransactionReporting15Validator.CheckCurrencies(snapshot, codeLists);
+        var taxCurrency = FrenchTransactionReporting15Validator.CheckTaxCurrency(snapshot, taxCurrencyEvidence);
+        // A processing failure or missing context is not itself a rule rejection.
+        var decisive = transmission.Complete ? transmission.Issues.FirstOrDefault(IsRuleError) : null;
+        decisive ??= timing.Issues.FirstOrDefault(IsRuleError);
+        decisive ??= transaction.Issues.FirstOrDefault(IsRuleError);
+        decisive ??= dates.Issues.FirstOrDefault(IsRuleError);
+        decisive ??= numbers.Issues.FirstOrDefault(IsRuleError);
+        decisive ??= references.Issues.FirstOrDefault(IsRuleError);
+        decisive ??= duplicates.Issues.FirstOrDefault(IsRuleError);
+        decisive ??= currencies.Issues.FirstOrDefault(IsRuleError);
+        decisive ??= taxCurrency.Issues.FirstOrDefault(IsRuleError);
+        var issues = transmission.Issues.Concat(timing.Issues).Concat(transaction.Issues).Concat(dates.Issues)
+            .Concat(numbers.Issues).Concat(references.Issues).Concat(duplicates.Issues).Concat(currencies.Issues).Concat(taxCurrency.Issues).Take(1001).ToArray();
+        if (issues.Length > 1000)
+        {
+            var limited = issues.Take(999).ToList();
+            if (decisive is not null && !limited.Contains(decisive)) limited[^1] = decisive;
+            limited.Add(new Issue("france-reporting-1.5", "information", "Combined diagnostics were truncated at 1000 entries."));
+            issues = limited.ToArray();
+        }
+        return new(decisive is null ? "incomplete" : "rejected", hash, Array.AsReadOnly(issues)) { CodeListDescriptorSha256 = codeLists?.DescriptorSha256 };
+    }
+
+    private static bool IsRuleError(Issue issue) => issue.Severity == "error" && issue.Rule is not null;
+}

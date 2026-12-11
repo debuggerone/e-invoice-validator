@@ -4,10 +4,13 @@ using EInvoice.Validation;
 
 namespace EInvoice.SDK.Invoices;
 
+/// <summary>Bounded input and embedded supporting-document limits for invoice model reading.</summary>
+public sealed record InvoiceReadLimits(int MaxBytes = 40_000_000, long MaxCharacters = 20_000_000,
+    int MaxSupportingDocumentBytes = 5_000_000, int MaxSupportingDocumentTotalBytes = 10_000_000);
+
 /// <summary>Reads and writes the invoice fields currently represented by the public SDK model.</summary>
 public static partial class InvoiceXml
 {
-    private const int MaxBytes = 40_000_000;
     private const long MaxCharacters = 20_000_000;
     private const int MaxSupportingDocumentBytes = 5_000_000;
     private const int MaxSupportingDocumentTotalBytes = 10_000_000;

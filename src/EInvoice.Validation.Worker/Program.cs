@@ -28,8 +28,10 @@ try
     var metadata = new byte[metadataLength];
     await input.ReadExactlyAsync(metadata);
     var request = JsonSerializer.Deserialize<ValidationWorkerRequest>(metadata) ?? throw new InvalidDataException("Missing request");
+    var inputLimits = request.InputLimits ?? new XmlInputLimits();
     if (string.IsNullOrWhiteSpace(request.PackageRoot) || !Path.IsPathFullyQualified(request.PackageRoot) ||
-       string.IsNullOrWhiteSpace(request.Version) || request.XmlLength is < 0 or > 40_000_000)
+       string.IsNullOrWhiteSpace(request.Version) || inputLimits.MaxBytes is < 1 or > XmlInputLimits.HardMaxBytes ||
+       inputLimits.MaxCharacters is < 1 or > XmlInputLimits.HardMaxBytes || request.XmlLength < 0 || request.XmlLength > inputLimits.MaxBytes)
         throw new InvalidDataException("Invalid request");
     var xml = new byte[request.XmlLength];
     await input.ReadExactlyAsync(xml);
@@ -49,10 +51,10 @@ try
             throw new InvalidDataException("Invalid trusted rule configuration");
         registry = PortableRulePackage.Load(request.PackageRoot);
     }
-    var engine = new SaxonSchematron();
+    var engine = new SaxonSchematron(40_000_000, inputLimits);
     if (string.Equals(Environment.GetEnvironmentVariable("EINVOICE_PREWARM_RULES"), "true", StringComparison.OrdinalIgnoreCase))
         registry.Prewarm(engine);
-    var result = registry.Validate(xml, request.Version, new Validator(engine));
+    var result = registry.Validate(xml, request.Version, new Validator(engine, null, inputLimits));
     await JsonSerializer.SerializeAsync(output, new ValidationWorkerResponse(result, null));
     await output.FlushAsync();
     return 0;

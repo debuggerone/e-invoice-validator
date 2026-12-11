@@ -31,3 +31,26 @@ if "${cli[@]}" rules-verify "$work/package" "$work/public.pem" "$work/signature"
 cp "$work/original-manifest" "$work/package/manifest.json"
 printf ' ' >> "$work/package/schema.xsd"
 if "${cli[@]}" rules-verify "$work/package" "$work/public.pem" "$work/signature"; then echo 'Changed asset accepted' >&2; exit 1; fi
+cp "$work/original-manifest" "$work/package/manifest.json"
+cat > "$work/package/schema.xsd" <<'XSD'
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="invoice" type="xs:string"/></xs:schema>
+XSD
+python3 - "$work/package/manifest.json" <<'PY'
+import json, sys
+path = sys.argv[1]
+with open(path, encoding='utf-8') as stream: manifest = json.load(stream)
+manifest['standard'] = 'france-invoice'
+manifest['version'] = '1.4.0.04'
+with open(path, 'w', encoding='utf-8') as stream: json.dump(manifest, stream)
+PY
+"${cli[@]}" rules-sign "$work/package" "$work/private.pem" "$work/france-signature"
+printf '<invoice/>' > "$work/invoice.xml"
+"${cli[@]}" france-1.5-invoice "$work/package" "$work/invoice.xml" --other-processing "--public-key=$work/public.pem" "--signature=$work/france-signature" > "$work/france-good.json" || true
+"${cli[@]}" france-1.5-invoice "$work/package" "$work/invoice.xml" --other-processing "--public-key=$work/other-public.pem" "--signature=$work/france-signature" > "$work/france-bad.json" || true
+python3 - "$work/france-good.json" "$work/france-bad.json" <<'PY'
+import json, sys
+with open(sys.argv[1], encoding='utf-8') as stream: good = json.load(stream)
+with open(sys.argv[2], encoding='utf-8') as stream: bad = json.load(stream)
+assert good.get('BaselineManifestSha256'), 'Signed French package did not reach validation'
+assert bad.get('outcome') == 'incomplete' and not bad.get('BaselineManifestSha256'), 'Wrong trust key accepted'
+PY

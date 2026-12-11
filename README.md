@@ -13,6 +13,17 @@ This C# SDK runs invoice validation locally. It reads the declared profile, sele
 
 [Release v0.5.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v0.5.0) adds versioned PINT profiles, French invoice and lifecycle rule packages, and NativeAOT CLI frontends for Linux and Windows with a separate managed validation worker. Full AFNOR 1.5 coverage is planned separately in [#122](https://github.com/debuggerone/e-invoice-validator/issues/122). The [validation batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/48622253549) passed for the release commit.
 
+## Project Roadmap
+
+| Milestone | Focus | Status |
+| --- | --- | --- |
+| [v0.5.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v0.5.0) | Validation, SDK, invoice issuance and interoperability foundations | Released |
+| [v0.6.0](https://github.com/debuggerone/e-invoice-validator/milestone/4) | French e-invoicing conformance, EDIFACT D96A/D22A, universal JSON integration, CLI/API generation and turnkey distribution | In development |
+| [v0.7.0](https://github.com/debuggerone/e-invoice-validator/milestone/3) | Commercial integration, connectivity, OEM distribution and ERP reference integrations | Planned |
+| [v1.0.0](https://github.com/debuggerone/e-invoice-validator/milestone/5) | Stable production release, independent security review and long-term compatibility | Planned |
+
+The project aims to provide a universal, embeddable e-invoicing engine for ERP vendors, accounting software developers, enterprise applications and electronic invoicing service providers. A shared implementation exposes invoice generation, validation, conversion and transport capabilities through native .NET APIs, a standalone CLI and HTTP interfaces. Local, offline and self-hosted deployment remain first-class use cases; hosted services and external transport providers are optional integration targets. Production readiness is established through reproducible conformance evidence, independent interoperability testing and external security review.
+
 ## Try it with an XRechnung
 
 You need Git, Python 3, the .NET SDK version in [global.json](global.json) and the .NET 10 runtime for the default application target. Set `EInvoiceTargetFramework=net11.0` to build and run the applications and tests on .NET 11. These Bash commands fetch the pinned CEN and KoSIT packages, verify their hashes and prepare the XRechnung rules. The downloaded files live under `var/`.

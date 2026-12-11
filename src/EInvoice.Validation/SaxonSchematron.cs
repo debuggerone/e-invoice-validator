@@ -68,6 +68,7 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron
         new(System.Collections.Generic.ReferenceEqualityComparer.Instance);
     private readonly object batchGate = new();
     private readonly int maxSvrlBytes = 40_000_000;
+    private readonly XmlInputLimits inputLimits = new();
     public SaxonSchematron()
     {
     }
@@ -77,6 +78,14 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron
         if (maxSvrlBytes < 1 || maxSvrlBytes > 40_000_000)
             throw new ArgumentOutOfRangeException(nameof(maxSvrlBytes));
         this.maxSvrlBytes = maxSvrlBytes;
+    }
+
+    /// <summary>Sets bounded output and XML input limits for this Schematron executor.</summary>
+    public SaxonSchematron(int maxSvrlBytes, XmlInputLimits inputLimits) : this(maxSvrlBytes)
+    {
+        ArgumentNullException.ThrowIfNull(inputLimits);
+        inputLimits.Validate();
+        this.inputLimits = inputLimits;
     }
     private SaxonSchematron(bool batch)
     {
@@ -427,10 +436,13 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron
         IReadOnlyDictionary<string, string>? verifiedAssets, int? findingLimit = null, Prepared? snapshot = null)
     {
         ArgumentNullException.ThrowIfNull(xml);
+        if (xml.Length > inputLimits.MaxBytes) throw new InvalidDataException("XML input exceeds byte limit.");
         var prepared = snapshot ?? Prepare(trustedStylesheet, verifiedAssets);
         var processor = prepared.Processor;
         using var source = new MemoryStream(xml, writable: false);
-        using var inputReader = XmlReader.Create(source, ReaderSettings());
+        var inputSettings = ReaderSettings();
+        inputSettings.MaxCharactersInDocument = inputLimits.MaxCharacters;
+        using var inputReader = XmlReader.Create(source, inputSettings);
         var input = processor.NewDocumentBuilder().Build(inputReader);
         var transformer = prepared.Stylesheet.Load30();
         // SaxonCS 13 reported FOUT1170 for a declared XML-named asset through

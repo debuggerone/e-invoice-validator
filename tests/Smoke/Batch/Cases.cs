@@ -61,6 +61,8 @@ internal static class Cases
 
         var bounded = new InvoiceBatchValidator(_ => new Result(Array.Empty<Issue>(), true),
             new BatchValidationOptions { MaximumDocumentBytes = 2, MaximumQueuedBytes = 2 });
+        _ = new InvoiceBatchValidator(_ => new Result(Array.Empty<Issue>(), true),
+            new BatchValidationOptions { MaximumDocumentBytes = 100_000_000, MaximumQueuedBytes = 100_000_000 });
         var rejected = new List<BatchValidationResult>();
         await foreach (var result in bounded.ValidateAsync(One()))
             rejected.Add(result);

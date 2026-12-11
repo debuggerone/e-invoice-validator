@@ -31,7 +31,7 @@ permissions:
 jobs:
   hybrid-pdf:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     env:
       NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
       DOTNET_CLI_HOME: ${{ github.workspace }}/var/dotnet-home
@@ -130,6 +130,20 @@ jobs:
             "$template_path" \
             "$GITHUB_WORKSPACE/tests/Conformance/generated/zugferd-minimum/positive.xml" \
             "$GITHUB_WORKSPACE/var/runtime/hybrid" MINIMUM
+      - name: Validate large synthetic hybrid PDF and embedded invoice
+        if: ${{ !inputs.bundle_url }}
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$GITHUB_WORKSPACE/var/dependencies/hybrid/jre"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          dotnet run --project tests/Smoke --no-build -- --hybrid-large-integration \
+            "$GITHUB_WORKSPACE/var/dependencies/hybrid/qpdf/bin/qpdf" \
+            "$GITHUB_WORKSPACE/var/dependencies/hybrid/verapdf/verapdf" \
+            "$GITHUB_WORKSPACE/var/dependencies/hybrid/downloads/srgb.icc" \
+            "$GITHUB_WORKSPACE/tests/Conformance/generated/zugferd-minimum/positive.xml" \
+            "$GITHUB_WORKSPACE/var/runtime/hybrid"
       - name: Calculate, validate and issue synthetic invoices and credit notes
         if: ${{ !inputs.bundle_url }}
         shell: bash

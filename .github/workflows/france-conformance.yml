@@ -31,6 +31,7 @@ jobs:
           done
           for syntax in cii ubl; do
             python3 scripts/prepare-france-extended-ctc-package.py "$syntax" var/ci/france/fnfe.zip "var/ci/france/ctc-$syntax"
+            python3 scripts/prepare-france-extended-ctc-package.py "$syntax" var/ci/france/fnfe.zip "var/ci/france/base-$syntax" --profile en16931
           done
       - name: Build CLI
         run: dotnet build src/EInvoice.Cli/EInvoice.Cli.csproj
@@ -50,6 +51,16 @@ jobs:
         id: extended
         continue-on-error: true
         run: python3 tests/Conformance/france/extended_ctc.py src/EInvoice.Cli/bin/Debug/net10.0/EInvoice.Cli.dll var/ci/france var/ci/france/fnfe.zip
+      - name: Replay French EN 16931 CII and UBL profiles
+        id: base
+        continue-on-error: true
+        run: python3 tests/Conformance/france/base_profiles.py src/EInvoice.Cli/bin/Debug/net10.0/EInvoice.Cli.dll var/ci/france var/ci/france/fnfe.zip
+      - name: Validate a large French XML invoice
+        id: large
+        if: steps.base.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 15
+        run: python3 tests/Conformance/france/large_input.py src/EInvoice.Cli/bin/Debug/net10.0/EInvoice.Cli.dll var/ci/france
       - name: Check public-platform exchange schemas
         id: exchange
         continue-on-error: true
@@ -73,8 +84,10 @@ jobs:
           CDAR: ${{ steps.cdar.outcome }}
           FACTURX: ${{ steps.facturx.outcome }}
           EXTENDED: ${{ steps.extended.outcome }}
+          BASE: ${{ steps.base.outcome }}
+          LARGE: ${{ steps.large.outcome }}
           EXCHANGE: ${{ steps.exchange.outcome }}
         run: |
-          for result in "$LISTS" "$CDAR" "$FACTURX" "$EXTENDED" "$EXCHANGE"; do
+          for result in "$LISTS" "$CDAR" "$FACTURX" "$EXTENDED" "$BASE" "$LARGE" "$EXCHANGE"; do
             if [ "$result" != success ]; then exit 1; fi
           done

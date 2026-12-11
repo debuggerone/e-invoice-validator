@@ -62,9 +62,9 @@ public static class FrenchMultiSeller15Supplement
                         (string?)l.Element(Ram + "SpecifiedLineTradeSettlement")?.Element(Ram + "SpecifiedTradeSettlementLineMonetarySummation")?.Element(Ram + "GrandTotalAmount"),
                         (string?)l.Element(Ram + "SpecifiedLineTradeSettlement")?.Element(Ram + "SpecifiedTradeSettlementLineMonetarySummation")?.Element(Ram + "GrandTotalAmount")?.Attribute("currencyID"),
                         (l.Element(Ram + "SpecifiedLineTradeSettlement")?.Elements(Ram + "AdditionalReferencedDocument") ?? [])
-                            .Where(d => (string?)d.Element(Ram + "ReferenceTypeCode") == "AFL").SelectMany(d => d.Elements(Ram + "IssuerAssignedID")).Select(e => e.Value).ToArray(),
+                            .Where(d => (string?)d.Element(Ram + "TypeCode") == "130" && (string?)d.Element(Ram + "ReferenceTypeCode") == "AFL").SelectMany(d => d.Elements(Ram + "IssuerAssignedID")).Select(e => e.Value).ToArray(),
                         (l.Element(Ram + "SpecifiedLineTradeSettlement")?.Elements(Ram + "AdditionalReferencedDocument") ?? [])
-                            .Where(d => (string?)d.Element(Ram + "ReferenceTypeCode") == "AVV").SelectMany(d => d.Elements(Ram + "IssuerAssignedID")).Select(e => e.Value).ToArray(),
+                            .Where(d => (string?)d.Element(Ram + "TypeCode") == "130" && (string?)d.Element(Ram + "ReferenceTypeCode") == "AVV").SelectMany(d => d.Elements(Ram + "IssuerAssignedID")).Select(e => e.Value).ToArray(),
                         (l.Element(Ram + "SpecifiedLineTradeSettlement")?.Elements(Ram + "ApplicableTradeTax") ?? [])
                             .SelectMany(t => t.Elements(Ram + "ExemptionReason")).Select(e => e.Value).ToArray(),
                         (l.Element(Ram + "SpecifiedLineTradeSettlement")?.Elements(Ram + "InvoiceReferencedDocument") ?? [])
@@ -101,9 +101,9 @@ public static class FrenchMultiSeller15Supplement
                         (string?)line.Element(Cac + "Item")?.Element(Cac + "ManufacturerParty")?.Element(Cac + "PostalAddress")?.Element(Cac + "Country")?.Element(Cbc + "IdentificationCode"),
                         (string?)subtypes.SingleOrDefault(), (string?)line.Element(Cbc + "LineExtensionAmount"),
                         line.Elements(Cac + "TaxTotal").SelectMany(t => t.Elements(Cbc + "TaxAmount")).ToArray(), null, null,
-                        line.Elements(Cac + "DocumentReference").SelectMany(d => d.Elements(Cbc + "ID"))
+                        line.Elements(Cac + "DocumentReference").Where(d => (string?)d.Element(Cbc + "DocumentTypeCode") == "130").SelectMany(d => d.Elements(Cbc + "ID"))
                             .Where(id => (string?)id.Attribute("schemeID") == "AFL").Select(id => id.Value).ToArray(),
-                        line.Elements(Cac + "DocumentReference").SelectMany(d => d.Elements(Cbc + "ID"))
+                        line.Elements(Cac + "DocumentReference").Where(d => (string?)d.Element(Cbc + "DocumentTypeCode") == "130").SelectMany(d => d.Elements(Cbc + "ID"))
                             .Where(id => (string?)id.Attribute("schemeID") == "AVV").Select(id => id.Value).ToArray(),
                         (line.Element(Cac + "Item")?.Elements(Cac + "ClassifiedTaxCategory") ?? [])
                             .SelectMany(t => t.Elements(Cbc + "TaxExemptionReason")).Select(e => e.Value).ToArray(),

@@ -40,6 +40,8 @@ public sealed class French15CodeLists
         var digest = SHA256.HashData(snapshot);
         if (!CryptographicOperations.FixedTimeEquals(digest, Convert.FromHexString(trustedSha256)))
             throw new InvalidDataException("Code-list descriptor identity mismatch.");
+        using (var json = JsonDocument.Parse(snapshot, new JsonDocumentOptions { MaxDepth = 8 }))
+            RejectDuplicateProperties(json.RootElement);
         var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
         var descriptor = JsonSerializer.Deserialize<Descriptor>(snapshot, options) ?? throw new InvalidDataException("Missing code-list descriptor.");
         if (descriptor.SchemaVersion != 1 || descriptor.Standard != "afnor-xp-z12-012" || descriptor.Version != "1.5" ||
@@ -53,6 +55,21 @@ public sealed class French15CodeLists
                 throw new InvalidDataException("Invalid French code-list values.");
         }
         return new(descriptor, Convert.ToHexString(digest).ToLowerInvariant());
+    }
+
+    private static void RejectDuplicateProperties(JsonElement element)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var property in element.EnumerateObject())
+            {
+                if (!names.Add(property.Name)) throw new InvalidDataException("Duplicate code-list descriptor property.");
+                RejectDuplicateProperties(property.Value);
+            }
+        }
+        else if (element.ValueKind == JsonValueKind.Array)
+            foreach (var item in element.EnumerateArray()) RejectDuplicateProperties(item);
     }
 
     /// <summary>Returns false for an unknown list or code; callers should identify the intended list explicitly.</summary>

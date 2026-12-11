@@ -1,0 +1,108 @@
+using System.Xml;
+using System.Xml.Linq;
+using EInvoice.Validation;
+
+namespace EInvoice.SDK.France;
+
+/// <summary>Checks the five reasons listed exclusively for B2G refusal in annex A 1.5.</summary>
+/// <remarks>
+/// This is a partial reason-code check, not a complete CDAR validator. The caller must establish
+/// independently whether the referenced invoice is B2G. Other reason codes are left unassessed.
+/// Run schema and other business-rule validation separately.
+/// </remarks>
+public static class FrenchCdarB2gRefusalReasons
+{
+    private static readonly XNamespace Rsm = "urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100";
+    private static readonly XNamespace Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+    private static readonly HashSet<string> B2gOnly = new(StringComparer.Ordinal)
+    {
+        "RETRAIT_MAN_SERV", "ST_CT_NON_DECLAR", "SUPPR_COMP_AVOIR", "TRANSF_PMNT_REGIE", "CONTACT_ACHTR"
+    };
+
+    /// <param name="xml">The CDAR XML snapshot.</param>
+    /// <param name="isB2g">Whether the referenced invoice is B2G, or null if unknown. All references must share this context.</param>
+    public static FrenchCdar15SupplementResult Check(byte[] xml, bool? isB2g) => Check(xml, isB2g, null);
+
+    /// <summary>Also checks shared refusal codes against an independently trusted B2G reason list.</summary>
+    public static FrenchCdar15SupplementResult Check(byte[] xml, bool? isB2g, French15CodeLists? codeLists)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        var issues = new List<Issue>();
+        var complete = true;
+        void Incomplete()
+        {
+            complete = false;
+        }
+        try
+        {
+            var root = FrenchBoundedXml.Load(xml);
+            if (root.Name != Rsm + "CrossDomainAcknowledgementAndResponse") throw new InvalidDataException();
+            var acknowledgements = root.Elements(Rsm + "AcknowledgementDocument").Take(2).ToArray();
+            if (acknowledgements.Length != 1) throw new InvalidDataException();
+            var references = acknowledgements[0].Elements(Ram + "ReferenceReferencedDocument").Take(10001).ToArray();
+            if (references.Length is 0 or > 10000) throw new InvalidDataException();
+            var exchanged = root.Elements(Rsm + "ExchangedDocument").Take(2).ToArray();
+            var sender = exchanged.Length == 1 ? exchanged[0].Elements(Ram + "SenderTradeParty").Take(2).ToArray() : [];
+            var examinedReasons = 0;
+            foreach (var reference in references)
+            {
+                var statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                foreach (var reason in reference.Elements(Ram + "SpecifiedDocumentStatus").SelectMany(d => d.Elements(Ram + "ReasonCode")))
+                {
+                    if (++examinedReasons > 10000) { Incomplete(); break; }
+                    if (reason.HasElements || string.IsNullOrWhiteSpace(reason.Value))
+                    {
+                        Incomplete();
+                        continue;
+                    }
+                    var exclusiveReason = B2gOnly.Contains(reason.Value);
+                    if (!exclusiveReason)
+                    {
+                        var ids = sender.Length == 1 ? sender[0].Elements(Ram + "GlobalID").Take(2).ToArray() : [];
+                        var confirmedB2gSender = ids.Length == 1 && !ids[0].HasElements &&
+                            (string?)ids[0].Attribute("schemeID") == "0238" && ids[0].Value == "9999";
+                        if (statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "210" && confirmedB2gSender &&
+                            codeLists is not null && codeLists.HasList("cdarReason210B2G") && codeLists.Contains("cdarReason210B2G", reason.Value))
+                        {
+                            if (isB2g is null) Incomplete();
+                            else if (isB2g == false)
+                                issues.Add(new Issue("france-cdar-1.5", "error", "This B2G refusal requires a B2G invoice.", "BR-FR-CDV-CL-09"));
+                        }
+                        else Incomplete();
+                        if (issues.Count >= 999) { Incomplete(); break; }
+                        continue;
+                    }
+                    if (statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value))
+                        Incomplete();
+                    else if (statuses[0].Value != "210")
+                        issues.Add(new Issue("france-cdar-1.5", "error", "This reason is listed only for B2G refusal.", "BR-FR-CDV-CL-09"));
+                    else
+                    {
+                        if (isB2g is null) Incomplete();
+                        else if (!isB2g.Value)
+                            issues.Add(new Issue("france-cdar-1.5", "error", "This refusal reason requires a B2G invoice.", "BR-FR-CDV-CL-09"));
+                        if (sender.Length != 1) Incomplete();
+                        else
+                        {
+                            var ids = sender[0].Elements(Ram + "GlobalID").Take(2).ToArray();
+                            if (ids.Length > 1 || ids.Any(id => id.HasElements)) Incomplete();
+                            else if (ids.Length == 0 || (string?)ids[0].Attribute("schemeID") != "0238" || ids[0].Value != "9999")
+                                issues.Add(new Issue("france-cdar-1.5", "error", "This refusal reason requires the specified sender identifier.", "BR-FR-CDV-CL-09"));
+                        }
+                        if (!(reason.Parent?.Elements(Ram + "IncludedNote").SelectMany(n => n.Elements(Ram + "Content")) ?? [])
+                            .Any(n => !n.HasElements && !string.IsNullOrWhiteSpace(n.Value)))
+                            issues.Add(new Issue("france-cdar-1.5", "error", "This refusal reason requires an explanatory status note.", "BR-FR-CDV-CL-09"));
+                    }
+                    if (issues.Count >= 999) { Incomplete(); break; }
+                }
+                if (issues.Count >= 999 || examinedReasons > 10000) break;
+            }
+            if (!complete) issues.Add(new Issue("france-cdar-1.5", "information", "Some reason checks could not be completed with the supplied data and supported codes.", "BR-FR-CDV-CL-09"));
+            return new(complete, issues.AsReadOnly());
+        }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException)
+        {
+            return new(false, [new Issue("france-cdar-1.5", "information", "The CDAR reason checks could not be completed.", "BR-FR-CDV-CL-09")]);
+        }
+    }
+}

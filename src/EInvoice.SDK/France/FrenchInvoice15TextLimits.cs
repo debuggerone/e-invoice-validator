@@ -119,7 +119,23 @@ public static class FrenchInvoice15TextLimits
                     .Any(value => FrenchBoundedXml.ExceedsCharacterLimit(value.Value, 255)) && !issues.Any(i => i.Rule == "AFNOR-1.5-LENGTH-EXT-FR-FE-153"))
                     issues.Add(new Issue("france-invoice-1.5", "error", "A line delivery-address field exceeds its French profile length limit.", "AFNOR-1.5-LENGTH-EXT-FR-FE-153"));
             }
-            return new(true, issues.AsReadOnly());
+            var mappedFields = new HashSet<string>(StringComparer.Ordinal)
+            {
+                "AFNOR-1.5-LENGTH-BT-153", "AFNOR-1.5-LENGTH-BT-120",
+                "AFNOR-1.5-LENGTH-BT-75", "AFNOR-1.5-LENGTH-BT-76", "AFNOR-1.5-LENGTH-BT-165",
+                "AFNOR-1.5-LENGTH-BT-77", "AFNOR-1.5-LENGTH-BT-78", "AFNOR-1.5-LENGTH-BT-79",
+                "AFNOR-1.5-LENGTH-EXT-FR-FE-149", "AFNOR-1.5-LENGTH-EXT-FR-FE-151",
+                "AFNOR-1.5-LENGTH-EXT-FR-FE-152", "AFNOR-1.5-LENGTH-EXT-FR-FE-153",
+                "AFNOR-1.5-LENGTH-EXT-FR-FE-154", "AFNOR-1.5-LENGTH-EXT-FR-FE-155", "AFNOR-1.5-LENGTH-EXT-FR-FE-156"
+            };
+            var mappedLimitFound = false;
+            for (var index = 0; index < issues.Count; index++)
+            {
+                if (issues[index].Rule is not string rule || !mappedFields.Contains(rule)) continue;
+                mappedLimitFound = true;
+                issues[index] = issues[index] with { Severity = "information", Message = "The field exceeds a reporting-flow limit and requires the specified mapping." };
+            }
+            return new(!mappedLimitFound, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException)
         {

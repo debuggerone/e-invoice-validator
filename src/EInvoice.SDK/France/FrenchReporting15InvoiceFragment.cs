@@ -16,13 +16,39 @@ public static class FrenchReporting15InvoiceFragment
             string.IsNullOrWhiteSpace(view.Framework) || view.Details.Count == 0 || view.TaxBreakdowns.Count == 0 ||
             view.Details.Count > 10_000 || view.TaxBreakdowns.Count > 10_000)
             throw new InvalidDataException("Required reporting invoice fields are missing.");
+        if (!FrenchPaymentReporting15Validator.ValidInvoiceId(view.InvoiceId))
+            throw new InvalidDataException("The reporting invoice identifier is invalid (G1.05).");
+        if (!FrenchTransactionReporting15Validator.IsSupportedReportingFramework(view.Framework))
+            throw new InvalidDataException("The reporting invoice framework is not permitted (G1.02).");
         var vat = FrenchReporting15Mapping.SelectReportingVatAmount(view.InvoiceCurrency, view.VatAmount, view.AccountingCurrency, view.AccountingCurrencyVatAmount);
+        decimal taxableTotal = 0m;
+        decimal taxTotal = 0m;
+        foreach (var tax in view.TaxBreakdowns)
+        {
+            if (tax is null) throw new InvalidDataException("A reporting tax breakdown is missing.");
+            taxableTotal = checked(taxableTotal + tax.TaxableAmount);
+            taxTotal = checked(taxTotal + tax.TaxAmount);
+        }
+        if (Math.Abs(checked(view.NetAmount - taxableTotal)) > 0.01m ||
+            (view.InvoiceCurrency == "EUR" && Math.Abs(checked(vat - taxTotal)) > 0.01m))
+            throw new InvalidDataException("The reporting tax breakdown totals do not match the invoice totals (G1.53).");
+        var globalRebate = view.InvoiceType == "262";
+        if (!FrenchTransactionReporting15Validator.IsSupportedInvoiceType(globalRebate ? "381" : view.InvoiceType))
+            throw new InvalidDataException("The invoice type is not permitted in reporting (G1.01).");
+        if (view.Framework is "B4" or "S4" or "M4" && view.InvoiceType is "386" or "500" or "503")
+            throw new InvalidDataException("A final invoice framework cannot use an advance invoice type (G1.60).");
+        if (globalRebate && (string.IsNullOrWhiteSpace(view.ContractReference) || view.BillingPeriodStart is null ||
+            (view.PreviousInvoiceId is not null && view.PreviousInvoiceId != view.ContractReference) ||
+            (view.PreviousInvoiceDate is not null && view.PreviousInvoiceDate != view.BillingPeriodStart)))
+            throw new InvalidDataException("A global-rebate credit note requires an unambiguous contract reference and billing-period start.");
+        var referenceId = globalRebate ? view.ContractReference : view.PreviousInvoiceId;
+        var referenceDate = globalRebate ? view.BillingPeriodStart : view.PreviousInvoiceDate;
         var invoice = new XElement("Invoice",
-            new XElement("ID", view.InvoiceId), new XElement("IssueDate", Date(view.IssueDate.Value)),
-            new XElement("TypeCode", view.InvoiceType), new XElement("CurrencyCode", view.InvoiceCurrency));
+            new XElement("ID", FrenchReporting15Mapping.MapInvoiceId(view.InvoiceId)), new XElement("IssueDate", Date(view.IssueDate.Value)),
+            new XElement("TypeCode", globalRebate ? "381" : view.InvoiceType), new XElement("CurrencyCode", view.InvoiceCurrency));
         if (view.DueDate is DateOnly due) invoice.Add(new XElement("DueDate", Date(due)));
-        if (view.VatDueDateCode is not null) invoice.Add(new XElement("TaxDueDateTypeCode", view.VatDueDateCode));
-        foreach (var note in view.Notes)
+        if (view.VatDueDateCode is not null) invoice.Add(new XElement("TaxDueDateTypeCode", FrenchReporting15Mapping.MapVatDueDateCode(view.VatDueDateCode, view.SourceSyntax)));
+        foreach (var note in FrenchReporting15Mapping.MapNotes(view.Notes, includeOtherNotes: true))
         {
             var element = new XElement("IncludedNote");
             if (note.SubjectCode is not null) element.Add(new XElement("Subject", note.SubjectCode));
@@ -31,53 +57,123 @@ public static class FrenchReporting15InvoiceFragment
         }
         invoice.Add(new XElement("BusinessProcess", new XElement("ID", view.Framework),
             new XElement("TypeID", string.IsNullOrWhiteSpace(view.ProfileId) ? "urn.cpro.gouv.fr:1p0:ereporting" : view.ProfileId)));
-        if (view.PreviousInvoiceId is not null)
+        if (referenceId is not null)
         {
-            var reference = new XElement("ReferencedDocument", new XElement("ID", view.PreviousInvoiceId));
-            if (view.PreviousInvoiceDate is DateOnly date) reference.Add(new XElement("IssueDate", Date(date)));
+            if (!FrenchPaymentReporting15Validator.ValidInvoiceId(referenceId))
+                throw new InvalidDataException("The reporting reference identifier is invalid (G1.05).");
+            var reference = new XElement("ReferencedDocument", new XElement("ID", globalRebate ? referenceId : FrenchReporting15Mapping.MapInvoiceId(referenceId)));
+            if (referenceDate is DateOnly date) reference.Add(new XElement("IssueDate", Date(date)));
             invoice.Add(reference);
         }
         invoice.Add(Party("Seller", view.Seller), Party("Buyer", view.Buyer));
         if (view.Delivery is FrenchReportingDelivery15 delivery)
         {
+            if (!string.IsNullOrWhiteSpace(delivery.Name) || !string.IsNullOrWhiteSpace(delivery.LocationId) || !string.IsNullOrWhiteSpace(delivery.LocationScheme))
+                throw new InvalidDataException("The reporting invoice delivery cannot represent the supplied name or location identifier.");
             var element = new XElement("Delivery");
             if (delivery.ActualDate is DateOnly actualDate) element.Add(new XElement("Date", Date(actualDate)));
-            if (delivery.Street is not null || delivery.AdditionalStreet is not null || delivery.City is not null || delivery.PostCode is not null || delivery.Country is not null)
+            if (delivery.Street is not null || delivery.AdditionalStreet is not null || delivery.City is not null || delivery.PostCode is not null || delivery.CountrySubdivision is not null || delivery.Country is not null)
             {
                 var location = new XElement("Location");
-                if (delivery.Street is not null) location.Add(new XElement("LineOne", delivery.Street));
-                if (delivery.AdditionalStreet is not null) location.Add(new XElement("LineTwo", delivery.AdditionalStreet));
-                if (delivery.City is not null) location.Add(new XElement("CityName", delivery.City));
-                if (delivery.PostCode is not null) location.Add(new XElement("PostalZone", delivery.PostCode));
-                if (delivery.Country is not null) location.Add(new XElement("CountryId", delivery.Country));
+                if (delivery.Street is not null || delivery.Country is not null) location.Add(new XElement("LineOne", LimitOrPlaceholder(delivery.Street, 255)));
+                if (delivery.AdditionalStreet is not null) location.Add(new XElement("LineTwo", FrenchReporting15Mapping.TruncateReportingText(delivery.AdditionalStreet, 255)));
+                if (delivery.City is not null || delivery.Country is not null) location.Add(new XElement("CityName", LimitOrPlaceholder(delivery.City, 255)));
+                if (delivery.PostCode is not null || delivery.Country is not null) location.Add(new XElement("PostalZone", LimitOrPlaceholder(delivery.PostCode, 10)));
+                if (delivery.CountrySubdivision is not null) location.Add(new XElement("CountrySubentity", FrenchReporting15Mapping.TruncateReportingText(delivery.CountrySubdivision, 255)));
+                if (delivery.Country is not null) location.Add(new XElement("CountryId", FrenchReporting15Mapping.MapCountry(delivery.Country, delivery.PostCode)));
                 element.Add(location);
             }
             if (element.HasElements) invoice.Add(element);
+        }
+        if (view.BillingPeriodStart is DateOnly start && view.BillingPeriodEnd is DateOnly end && start > end)
+            throw new InvalidDataException("The reporting invoice period is inverted.");
+        if (view.BillingPeriodStart is not null || view.BillingPeriodEnd is not null)
+        {
+            var period = new XElement("InvoicePeriod");
+            if (view.BillingPeriodStart is DateOnly periodStart) period.Add(new XElement("StartDate", Date(periodStart)));
+            if (view.BillingPeriodEnd is DateOnly periodEnd) period.Add(new XElement("EndDate", Date(periodEnd)));
+            invoice.Add(period);
         }
         invoice.Add(new XElement("MonetaryTotal", new XElement("TaxExclusiveAmount", Amount(view.NetAmount)),
             new XElement("TaxAmount", new XAttribute("CurrencyCode", "EUR"), Amount(vat))));
         foreach (var tax in view.TaxBreakdowns)
         {
             if (string.IsNullOrWhiteSpace(tax.CategoryCode)) throw new InvalidDataException("A reporting VAT category is required.");
-            var rate = FrenchReporting15Mapping.MapReportingVatRate(tax.CategoryCode, tax.Rate);
-            var category = new XElement("TaxCategory", new XElement("Code", tax.CategoryCode), new XElement("Percent", Number(rate)));
-            if (!string.IsNullOrEmpty(tax.ExemptionReason)) category.Add(new XElement("TaxExemptionReason", tax.ExemptionReason));
-            if (!string.IsNullOrEmpty(tax.ExemptionCode)) category.Add(new XElement("TaxExemptionReasonCode", tax.ExemptionCode));
+            var exemption = FrenchReporting15Mapping.MapVatExemption(tax.CategoryCode, tax.ExemptionCode, tax.ExemptionReason, view.VatExemptionDescriptions);
+            if (exemption.Category == "E" && (string.IsNullOrWhiteSpace(exemption.Code) || string.IsNullOrWhiteSpace(exemption.Reason)))
+                throw new InvalidDataException("An exempt reporting tax category requires an exemption code and reason (G1.40).");
+            var rate = FrenchReporting15Mapping.MapReportingVatRate(exemption.Category, tax.Rate);
+            // All permitted rates have at most two significant fractional digits. Normalize
+            // decimal scale so 20.000000 is not emitted with more than five positions.
+            var category = new XElement("TaxCategory", new XElement("Code", exemption.Category), new XElement("Percent", rate.ToString("0.##", CultureInfo.InvariantCulture)));
+            if (!string.IsNullOrEmpty(exemption.Reason)) category.Add(new XElement("TaxExemptionReason", exemption.Reason));
+            if (!string.IsNullOrEmpty(exemption.Code)) category.Add(new XElement("TaxExemptionReasonCode", exemption.Code));
             invoice.Add(new XElement("TaxSubTotal", new XElement("TaxableAmount", Amount(tax.TaxableAmount)),
                 new XElement("TaxAmount", Amount(tax.TaxAmount)), category));
         }
         foreach (var detail in view.Details)
         {
             if (detail.Quantity is null || string.IsNullOrWhiteSpace(detail.QuantityUnit) || string.IsNullOrWhiteSpace(detail.Description) ||
-                detail.GrossUnitPrice is null || detail.PriceBaseQuantity is not (null or 1m) ||
-                detail.LineCharges.Count != 0 || detail.LineAllowances.Count != 0)
+                detail.PriceBaseQuantity is <= 0m ||
+                (detail.PriceBaseUnit is not null && detail.PriceBaseUnit != detail.QuantityUnit))
                 throw new InvalidDataException("A reporting line has missing or unsupported fields.");
+            if (!FitsNumber(detail.Quantity.Value, 4)) throw new InvalidDataException("The reporting line quantity exceeds its precision or length (G1.15).");
+            var priceBase = detail.PriceBaseQuantity ?? 1m;
             var line = new XElement("Line", new XElement("BilledQuantity", new XAttribute("UnitCode", detail.QuantityUnit), Number(detail.Quantity.Value)));
-            var price = new XElement("Price", new XElement("PriceAmount", Number(detail.UnitPrice)));
+            if (detail.Delivery is FrenchReportingDelivery15 lineDelivery)
+            {
+                // The reporting line-delivery location has no second address line.
+                // Do not silently drop a value supplied by the source invoice.
+                // MAP-11 explicitly excludes the global location identifier.
+                if (!string.IsNullOrWhiteSpace(lineDelivery.AdditionalStreet) || lineDelivery.ActualDate is not null)
+                    throw new InvalidDataException("The reporting line delivery cannot represent the supplied second address line or date.");
+                var deliveryElement = new XElement("Delivery");
+                if (!string.IsNullOrWhiteSpace(lineDelivery.Name))
+                    deliveryElement.Add(new XElement("Name", FrenchReporting15Mapping.TruncateReportingText(lineDelivery.Name, 100)));
+                if (lineDelivery.Street is not null || lineDelivery.AdditionalStreet is not null || lineDelivery.City is not null ||
+                    lineDelivery.PostCode is not null || lineDelivery.CountrySubdivision is not null || lineDelivery.Country is not null)
+                {
+                    if (string.IsNullOrWhiteSpace(lineDelivery.Country))
+                        throw new InvalidDataException("A reporting line delivery address requires a country.");
+                    var location = new XElement("Location",
+                        new XElement("LineOne", LimitOrPlaceholder(lineDelivery.Street, 255)),
+                        new XElement("CityName", LimitOrPlaceholder(lineDelivery.City, 255)),
+                        new XElement("PostalZone", LimitOrPlaceholder(lineDelivery.PostCode, 10)));
+                    if (lineDelivery.CountrySubdivision is not null)
+                        location.Add(new XElement("CountrySubentity", FrenchReporting15Mapping.TruncateReportingText(lineDelivery.CountrySubdivision, 255)));
+                    location.Add(new XElement("CountryId", FrenchReporting15Mapping.MapCountry(lineDelivery.Country, lineDelivery.PostCode)));
+                    deliveryElement.Add(location);
+                }
+                if (deliveryElement.HasElements) line.Add(deliveryElement);
+            }
+            if (detail.BillingPeriodStart is DateOnly lineStart && detail.BillingPeriodEnd is DateOnly lineEnd && lineStart > lineEnd)
+                throw new InvalidDataException("The reporting line period is inverted.");
+            if (detail.BillingPeriodStart is not null || detail.BillingPeriodEnd is not null)
+            {
+                var period = new XElement("InvoicePeriod");
+                if (detail.BillingPeriodStart is DateOnly periodStart) period.Add(new XElement("StartDate", Date(periodStart)));
+                if (detail.BillingPeriodEnd is DateOnly periodEnd) period.Add(new XElement("EndDate", Date(periodEnd)));
+                line.Add(period);
+            }
+            foreach (var allowance in detail.LineAllowances)
+                line.Add(new XElement("AllowanceCharge", new XAttribute("ChargeIndicator", "false"), new XElement("Amount", Amount(allowance))));
+            foreach (var charge in detail.LineCharges)
+                line.Add(new XElement("AllowanceCharge", new XAttribute("ChargeIndicator", "true"), new XElement("Amount", Amount(charge))));
+            var price = new XElement("Price", new XElement("PriceAmount", Number(PerUnit(detail.UnitPrice, priceBase))));
+            var grossPrice = PerUnit(detail.GrossUnitPrice ?? detail.UnitPrice, priceBase);
+            if (grossPrice < 0 || detail.UnitPrice < 0 || !FitsNumber(grossPrice, 6) || !FitsNumber(PerUnit(detail.UnitPrice, priceBase), 6))
+                throw new InvalidDataException("The reporting unit price exceeds its permitted format (G1.16).");
             if (detail.Charges.Count != 0 || detail.Allowances.Count != 0)
-                price.Add(new XElement("AllowanceChargeAmount", Number(FrenchReporting15Mapping.MapItemPriceAdjustment(detail.Allowances, detail.Charges))));
-            price.Add(new XElement("AllowanceChargeBaseAmount", Number(detail.GrossUnitPrice.Value)));
-            line.Add(price, new XElement("Product", new XElement("Name", detail.Description)));
+            {
+                var adjustment = PerUnit(FrenchReporting15Mapping.MapItemPriceAdjustment(detail.Allowances, detail.Charges), priceBase);
+                if (!FitsNumber(adjustment, 6)) throw new InvalidDataException("The reporting unit-price adjustment exceeds its permitted format (G1.16).");
+                var netPrice = PerUnit(detail.UnitPrice, priceBase);
+                if (Math.Abs(checked(grossPrice - adjustment - netPrice)) > 0.01m)
+                    throw new InvalidDataException("The reporting price adjustment is inconsistent with gross and net unit prices (G1.55).");
+                price.Add(new XElement("AllowanceChargeAmount", Number(adjustment)));
+            }
+            price.Add(new XElement("AllowanceChargeBaseAmount", Number(grossPrice)));
+            line.Add(price, new XElement("Product", new XElement("Name", FrenchReporting15Mapping.TruncateReportingText(detail.Description, 255))));
             invoice.Add(line);
         }
         return invoice;
@@ -85,15 +181,31 @@ public static class FrenchReporting15InvoiceFragment
 
     private static XElement Party(string name, FrenchReportingParty15 party)
     {
-        if (string.IsNullOrWhiteSpace(party.Id) || string.IsNullOrWhiteSpace(party.IdScheme))
-            throw new InvalidDataException("A reporting party identifier and scheme are required.");
+        if (!FrenchReporting15Mapping.IsValidReportingPartyIdentifier(party.IdScheme, party.Id))
+            throw new InvalidDataException("A reporting party identifier must match an allowed scheme and length.");
+        if (party.IdScheme is "0002" or "0223" && string.IsNullOrWhiteSpace(party.VatId))
+            throw new InvalidDataException("A reporting party with this identifier scheme requires a VAT identifier (G2.33).");
         var result = new XElement(name, new XElement("CompanyId", new XAttribute("schemeId", party.IdScheme), party.Id));
         if (!string.IsNullOrWhiteSpace(party.VatId)) result.Add(new XElement("TaxRegistrationId", new XAttribute("qualifyingId", "VAT"), party.VatId));
-        if (!string.IsNullOrWhiteSpace(party.Country)) result.Add(new XElement("PostalAddress", new XElement("CountryId", party.Country)));
+        if (!string.IsNullOrWhiteSpace(party.Country)) result.Add(new XElement("PostalAddress", new XElement("CountryId", FrenchReporting15Mapping.MapCountry(party.Country, party.PostCode))));
         return result;
     }
 
     private static string Date(DateOnly value) => value.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
-    private static string Number(decimal value) => value.ToString(CultureInfo.InvariantCulture);
-    private static string Amount(decimal value) => decimal.Round(value, 2) == value ? Number(value) : throw new InvalidDataException("Reporting amounts may have at most two decimals.");
+    private static string LimitOrPlaceholder(string? value, int maximum) => string.IsNullOrWhiteSpace(value)
+        ? "-" : FrenchReporting15Mapping.TruncateReportingText(value, maximum);
+    private static string Number(decimal value) => value.ToString("0.############################", CultureInfo.InvariantCulture);
+    private static decimal PerUnit(decimal amount, decimal quantity)
+    {
+        var result = amount / quantity;
+        if (checked(result * quantity) != amount) throw new InvalidDataException("The price base cannot be converted without precision loss.");
+        return result;
+    }
+    private static bool FitsNumber(decimal value, int fractionalDigits)
+    {
+        var text = value.ToString("0.############################", CultureInfo.InvariantCulture);
+        var dot = text.IndexOf('.');
+        return text.Length - (dot >= 0 ? 1 : 0) <= 19 && (dot < 0 || text.Length - dot - 1 <= fractionalDigits);
+    }
+    private static string Amount(decimal value) => FitsNumber(value, 2) ? value.ToString("0.############################", CultureInfo.InvariantCulture) : throw new InvalidDataException("Reporting amounts exceed their permitted precision or length (G1.14).");
 }

@@ -174,12 +174,6 @@ public static class FrenchCdar15Supplement
                     if (issues.Count >= 1000) return Truncated(issues, "The reporting period diagnostic limit was exceeded.");
                     issues.Add(new Issue("france-cdar-1.5", "error", "A reporting transmission identifier cannot exceed 50 characters.", "FR-PPF-G7-34"));
                 }
-                if (!periods.TryGetValue(ids[0].Value, out var expected) || expected is null)
-                {
-                    complete = false;
-                    continue;
-                }
-                if (expected.End < expected.Start) { complete = false; continue; }
                 var groups = reference.Elements(Ram + "ValiditySpecifiedPeriod").Take(2).ToArray();
                 if (groups.Length > 1) { complete = false; continue; }
                 var group = groups.SingleOrDefault();
@@ -187,10 +181,19 @@ public static class FrenchCdar15Supplement
                 var ends = group?.Elements(Ram + "EndDateTime").SelectMany(e => e.Elements(Udt + "DateTimeString")).Take(2).ToArray() ?? [];
                 if (starts.Length > 1 || ends.Length > 1 || starts.Any(x => x.HasElements) || ends.Any(x => x.HasElements))
                 { complete = false; continue; }
-                if (starts.Length != 1 || ends.Length != 1 ||
-                    !DateOnly.TryParseExact(starts[0].Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var start) ||
-                    !DateOnly.TryParseExact(ends[0].Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var end) ||
-                    start != expected.Start || end != expected.End)
+                DateOnly start = default, end = default;
+                var invalidDates = starts.Length != 1 || ends.Length != 1 ||
+                    !DateOnly.TryParseExact(starts[0].Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out start) ||
+                    !DateOnly.TryParseExact(ends[0].Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out end) ||
+                    starts[0].Attribute("format") is { Value: not "102" } || ends[0].Attribute("format") is { Value: not "102" } || end < start;
+                if (invalidDates)
+                {
+                    if (issues.Count >= 1000) return Truncated(issues, "The reporting period diagnostic limit was exceeded.");
+                    issues.Add(new Issue("france-cdar-1.5", "error", "The CDAR reporting period must contain valid ordered dates in the required format.", "FR-PPF-G7-35"));
+                }
+                if (!periods.TryGetValue(ids[0].Value, out var expected) || expected is null || expected.End < expected.Start)
+                { complete = false; continue; }
+                if (!invalidDates && (start != expected.Start || end != expected.End))
                 {
                     if (issues.Count >= 1000) return Truncated(issues, "The reporting period diagnostic limit was exceeded.");
                     issues.Add(new Issue("france-cdar-1.5", "error", "The CDAR reporting period does not match the supplied transmission period.", "FR-PPF-G7-35"));
@@ -283,7 +286,7 @@ public static class FrenchCdar15Supplement
     public static FrenchCdar15SupplementResult Check(byte[] xml, bool addressedToPublicPlatform)
     {
         ArgumentNullException.ThrowIfNull(xml);
-        if (xml.Length > 40_000_000)
+        if (xml.Length > FrenchBoundedXml.Limits.MaxBytes)
             return Incomplete("The document exceeds the input limit.");
         try
         {
@@ -492,8 +495,9 @@ public static class FrenchCdar15Supplement
                          !FrenchReporting15Mapping.IsAllowedReportingVatRate(rate)))
                         Add("FR-PPF-G1-24", "The reported VAT rate is not accepted by the public platform.", characteristic);
                     if ((string?)characteristic.Element(Ram + "TypeCode") != "MEN") continue;
-                    var date = characteristic.Element(Ram + "ValueDateTime")?.Element(Udt + "DateTimeString")?.Value;
-                    if (!ValidDate(date, "yyyyMMdd") || amount is null || string.IsNullOrWhiteSpace(amount.Value) ||
+                    var dateElement = characteristic.Element(Ram + "ValueDateTime")?.Element(Udt + "DateTimeString");
+                    var date = dateElement?.Value;
+                    if (!ValidDate(date, "yyyyMMdd") || dateElement?.Attribute("format") is { Value: not "102" } || amount is null || string.IsNullOrWhiteSpace(amount.Value) ||
                         string.IsNullOrWhiteSpace((string?)amount.Attribute("currencyID")) || string.IsNullOrWhiteSpace(percent))
                         Add("BR-FR-CDV-20", "MEN details require a valid collection date, amount, currency and VAT rate.", characteristic);
                 }

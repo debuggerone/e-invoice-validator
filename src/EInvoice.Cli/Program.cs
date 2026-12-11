@@ -15,12 +15,16 @@ static int Usage(int exitCode = 64)
     output.WriteLine("Usage:");
     output.WriteLine("  einvoice inspect <invoice.xml>");
     output.WriteLine("  einvoice convert <UblInvoice|UblCreditNote|CrossIndustryInvoice> <source.xml> <output.xml> [--allow-lossy]");
-    output.WriteLine("  einvoice validate <rule-package-root> <rule-version> <invoice.xml>");
+    output.WriteLine("  einvoice validate <rule-package-root> <rule-version> <invoice.xml> [--large-input]");
     output.WriteLine("  einvoice compare-rules <old-package-root> <new-package-root> [--human] <invoice.xml> [more invoices...]");
     output.WriteLine("  einvoice validate-signed <rule-package-root> <rule-version> <invoice.xml> <public-key.pem> <signature-file>");
     output.WriteLine("  einvoice france-cdar-1.5-check <message.xml> <--public-platform|--other-recipient>");
     output.WriteLine("  einvoice france-cdar-reporting-periods <message.xml> <periods.json>");
     output.WriteLine("  einvoice france-reporting-1.5-check <report.xml> [--control-date=YYYY-MM-DD]");
+    output.WriteLine("  einvoice france-transaction-reporting-1.5-check <report.xml> [--control-date=YYYY-MM-DD]");
+    output.WriteLine("  einvoice france-transaction-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD <--seller-declaration|--other-declaration> [--prior-identities=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--tax-currencies=PATH]");
+    output.WriteLine("  einvoice france-payment-reporting-1.5-check <report.xml> --control-date=YYYY-MM-DD");
+    output.WriteLine("  einvoice france-payment-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD");
     output.WriteLine("  einvoice france-invoice-1.5-amounts <invoice.xml>");
     output.WriteLine("  einvoice france-invoice-1.5-identity <invoice.xml>");
     output.WriteLine("  einvoice france-invoice-1.5-identity-key <invoice.xml>");
@@ -28,15 +32,20 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice france-invoice-1.5-dates <invoice.xml>");
     output.WriteLine("  einvoice france-invoice-1.5-notes <invoice.xml>");
     output.WriteLine("  einvoice france-invoice-1.5-text-limits <invoice.xml>");
+    output.WriteLine("  einvoice france-invoice-1.5-cardinality <invoice.xml>");
+    output.WriteLine("  einvoice france-invoice-1.5-payable <invoice.xml>");
+    output.WriteLine("  France directory evidence may include --seller-legal-siren=SIREN and --buyer-legal-siren=SIREN.");
+    output.WriteLine("  einvoice france-invoice-1.5-extended-totals <invoice.xml>");
     output.WriteLine("  einvoice france-invoice-1.5-credit-reference <invoice.xml>");
     output.WriteLine("  einvoice france-invoice-1.5-group-structure <invoice.xml>");
-    output.WriteLine("  einvoice france-bidirectional-1.5-view <invoice.xml> [--group-gross=PATH]");
+    output.WriteLine("  einvoice france-bidirectional-1.5-view <invoice.xml> [--group-gross=PATH] [--large-input]");
     output.WriteLine("  einvoice france-invoice-1.5-check <invoice.xml> <--b2c-international|--other-processing> [--seller-listed|--seller-not-listed]");
     output.WriteLine("  einvoice france-multiseller-1.5-check <invoice.xml> [--group-gross=PATH]");
     output.WriteLine("  einvoice france-chorus-pro-1.5-check <invoice.xml> <--directory-listed|--directory-not-listed|--directory-unknown>");
-    output.WriteLine("  einvoice france-1.5-invoice <package> <invoice.xml> <--b2c-international|--other-processing> [--b2b|--not-b2b] [--expect-statuses|--no-statuses] [--seller-siren-active|--seller-siren-inactive] [--buyer-siren-active|--buyer-siren-inactive] [--seller-listed|--seller-not-listed] [--seller-franchise|--seller-not-franchise] [--chorus-pro [--buyer-listed|--buyer-not-listed] [--chorus-buyer-siren=SIREN]] [--codelists=PATH --codelists-sha256=SHA256] [--group-gross=PATH] [--note-meanings=PATH] [--required-note-content=PATH] [--business-context=PATH] [--delivery-sirens=PATH] [--invoice-date=YYYY-MM-DD] [--validation-date=YYYY-MM-DD] [--duplicate|--not-duplicate]");
-    output.WriteLine("  einvoice france-1.5-cdar <historical-package> <message.xml> <--public-platform|--other-recipient> [--file=NAME] [--sbdh=ID] [--seller-id=ID|--seller-ids=PATH] [--invoice-dates=PATH] [--reporting-periods=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--rejected-emission|--rejected-reception]");
-    output.WriteLine("  einvoice france-schema-check <schema-package> <descriptor-sha256> <document.xml>");
+    output.WriteLine("  einvoice france-multiseller-1.5-view <invoice.xml> [--group-gross=PATH] [--large-input]");
+    output.WriteLine("  einvoice france-1.5-invoice <package> <invoice.xml> <--b2c-international|--other-processing> [--large-input] [--b2b|--not-b2b] [--expect-statuses|--no-statuses] [--seller-siren-active|--seller-siren-inactive] [--buyer-siren-active|--buyer-siren-inactive] [--seller-listed|--seller-not-listed] [--seller-franchise|--seller-not-franchise] [--chorus-pro [--buyer-listed|--buyer-not-listed] [--chorus-buyer-siren=SIREN] [--chorus-directory=PATH]] [--codelists=PATH --codelists-sha256=SHA256] [--group-gross=PATH] [--note-meanings=PATH] [--required-note-content=PATH] [--business-context=PATH] [--delivery-sirens=PATH] [--invoice-date=YYYY-MM-DD] [--validation-date=YYYY-MM-DD] [--actual-payment-date=YYYY-MM-DD] [--duplicate|--not-duplicate] [--public-key=PEM --signature=FILE]");
+    output.WriteLine("  einvoice france-1.5-cdar <historical-package> <message.xml> <--public-platform|--other-recipient> [--large-input] [--file=NAME] [--sbdh=ID] [--seller-id=ID|--seller-ids=PATH] [--invoice-dates=PATH] [--reporting-periods=PATH] [--b2g|--not-b2g] [--codelists=PATH --codelists-sha256=SHA256] [--rejected-emission|--rejected-reception] [--public-key=PEM --signature=FILE]");
+    output.WriteLine("  einvoice france-schema-check <schema-package> <descriptor-sha256> <document.xml> [--large-input]");
     output.WriteLine("  einvoice france-codelist-check <descriptor.json> <descriptor-sha256> <document.xml> [--rejected-emission|--rejected-reception]");
     output.WriteLine("  einvoice rules-sign <rule-package-root> <private-key.pem> <signature-file>");
     output.WriteLine("  einvoice rules-verify <rule-package-root> <public-key.pem> <signature-file>");
@@ -44,12 +53,12 @@ static int Usage(int exitCode = 64)
     return exitCode;
 }
 
-static byte[] ReadInput(string path)
+static byte[] ReadInput(string path, int limit = 40_000_000)
 {
-    const int limit = 40_000_000;
+    if (limit is < 1 or > XmlInputLimits.HardMaxBytes) throw new ArgumentOutOfRangeException(nameof(limit));
     using var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
     if (input.Length > limit)
-        throw new InvalidDataException("Invoice input exceeds the 40 MB limit.");
+        throw new InvalidDataException($"Input exceeds the {limit}-byte limit.");
     var bytes = new byte[checked((int)input.Length)];
     int filled = 0, read;
     while (filled < bytes.Length && (read = input.Read(bytes, filled, bytes.Length - filled)) != 0)
@@ -63,7 +72,7 @@ static byte[] ReadInput(string path)
     if (next < 0)
         return bytes;
     if (bytes.Length == limit)
-        throw new InvalidDataException("Invoice input exceeds the 40 MB limit.");
+        throw new InvalidDataException($"Input exceeds the {limit}-byte limit.");
     using var output = new MemoryStream();
     output.Write(bytes);
     output.WriteByte((byte)next);
@@ -71,10 +80,21 @@ static byte[] ReadInput(string path)
     while ((read = input.Read(buffer, 0, buffer.Length)) != 0)
     {
         if (output.Length + read > limit)
-            throw new InvalidDataException("Invoice input exceeds the 40 MB limit.");
+            throw new InvalidDataException($"Input exceeds the {limit}-byte limit.");
         output.Write(buffer, 0, read);
     }
     return output.ToArray();
+}
+
+static LoadedRulePackage LoadFrenchPackage(string packagePath, string? publicKeyPath, string? signaturePath)
+{
+    if (publicKeyPath is null && signaturePath is null) return PortableRulePackage.LoadWithIdentity(packagePath);
+    if (publicKeyPath is null || signaturePath is null) throw new InvalidDataException("Both a public key and signature are required.");
+    var pem = System.Text.Encoding.UTF8.GetString(ReadInput(publicKeyPath, 64_000));
+    if (pem.Contains("PRIVATE KEY", StringComparison.Ordinal)) throw new InvalidDataException("Expected a public key PEM.");
+    using var key = RSA.Create();
+    key.ImportFromPem(pem);
+    return PortableRulePackage.LoadSignedWithIdentity(packagePath, key, ReadInput(signaturePath, 64_000));
 }
 
 static IReadOnlyDictionary<string, string> ReadGroupGross(string path, string description = "Group gross")
@@ -91,6 +111,62 @@ static IReadOnlyDictionary<string, string> ReadGroupGross(string path, string de
             throw new InvalidDataException("Invalid or duplicate " + description + " context entry.");
     }
     return values;
+}
+
+static IReadOnlyCollection<FrenchInvoiceIdentity> ReadPriorInvoiceIdentities(string path)
+{
+    var bytes = ReadInput(path, 8_000_000);
+    using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 4 });
+    if (document.RootElement.ValueKind != JsonValueKind.Array) throw new InvalidDataException("Prior identities must be a JSON array.");
+    var identities = new HashSet<FrenchInvoiceIdentity>();
+    foreach (var item in document.RootElement.EnumerateArray())
+    {
+        if (identities.Count >= 100_000 || item.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Invalid prior invoice identity.");
+        string? invoiceNumber = null, sellerSiren = null;
+        int? invoiceYear = null;
+        foreach (var field in item.EnumerateObject())
+        {
+            if (field.NameEquals("invoiceNumber") && invoiceNumber is null && field.Value.ValueKind == JsonValueKind.String) invoiceNumber = field.Value.GetString();
+            else if (field.NameEquals("invoiceYear") && invoiceYear is null && field.Value.ValueKind == JsonValueKind.Number && field.Value.TryGetInt32(out var year)) invoiceYear = year;
+            else if (field.NameEquals("sellerSiren") && sellerSiren is null && field.Value.ValueKind == JsonValueKind.String) sellerSiren = field.Value.GetString();
+            else throw new InvalidDataException("Unknown, invalid or duplicate prior identity field.");
+        }
+        if (string.IsNullOrWhiteSpace(invoiceNumber) || invoiceNumber.Length > 35 || invoiceNumber[0] == ' ' || invoiceNumber[^1] == ' ' ||
+            invoiceNumber.Contains("  ", StringComparison.Ordinal) || invoiceNumber.Any(c => c is not (>= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or ' ' or '-' or '+' or '_' or '/')) ||
+            invoiceYear is < 2000 or > 2099 or null ||
+            sellerSiren is null || sellerSiren.Length != 9 || sellerSiren.Any(c => c is < '0' or > '9') ||
+            !identities.Add(new FrenchInvoiceIdentity(invoiceNumber, invoiceYear.Value, sellerSiren)))
+            throw new InvalidDataException("Invalid or duplicate prior invoice identity.");
+    }
+    return identities;
+}
+
+static FrenchReportingTaxCurrencyEvidence ReadTaxCurrencies(string path)
+{
+    var bytes = ReadInput(path, 1_000_000);
+    using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 4 });
+    if (document.RootElement.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Tax currency evidence must be an object.");
+    string? hash = null;
+    Dictionary<int, string>? currencies = null;
+    foreach (var field in document.RootElement.EnumerateObject())
+    {
+        if (field.NameEquals("inputSha256") && hash is null && field.Value.ValueKind == JsonValueKind.String) hash = field.Value.GetString();
+        else if (field.NameEquals("currencyByGroup") && currencies is null && field.Value.ValueKind == JsonValueKind.Object)
+        {
+            currencies = new Dictionary<int, string>();
+            foreach (var entry in field.Value.EnumerateObject())
+            {
+                if (currencies.Count >= 10000 || !int.TryParse(entry.Name, NumberStyles.None, CultureInfo.InvariantCulture, out var index) || index < 0 ||
+                    entry.Value.ValueKind != JsonValueKind.String || entry.Value.GetString() is not string code ||
+                    code.Length != 3 || code.Any(c => c is < 'A' or > 'Z') || !currencies.TryAdd(index, code))
+                    throw new InvalidDataException("Invalid or duplicate tax currency entry.");
+            }
+        }
+        else throw new InvalidDataException("Unknown, invalid or duplicate tax currency field.");
+    }
+    if (hash is null || hash.Length != 64 || !hash.All(char.IsAsciiHexDigit) || currencies is null)
+        throw new InvalidDataException("Tax currency evidence is incomplete.");
+    return new FrenchReportingTaxCurrencyEvidence(hash, currencies);
 }
 
 static IReadOnlyDictionary<string, FrenchReportingPeriod15> ReadReportingPeriods(string path)
@@ -151,6 +227,82 @@ static IReadOnlyDictionary<int, FrenchNoteMeaning> ReadNoteMeanings(string path)
     return values;
 }
 
+static FrenchChorusDirectoryEvidence ReadChorusDirectoryEvidence(string path)
+{
+    var bytes = ReadInput(path);
+    if (bytes.Length > 100_000) throw new InvalidDataException("Chorus directory evidence exceeds its size limit.");
+    using var document = JsonDocument.Parse(bytes);
+    if (document.RootElement.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Invalid Chorus directory evidence.");
+    var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+    foreach (var field in document.RootElement.EnumerateObject())
+        if (!new[] { "buyerSiret", "requiresServiceCode", "requiresPurchaseOrder", "requiresEither", "allowedServiceCodes", "buyerIsPublic", "agentSiretActivity", "sellerSiretPrivacy", "accountIsIban", "sellerIdentifierRegistryMatches" }.Contains(field.Name, StringComparer.Ordinal) || !fields.TryAdd(field.Name, field.Value))
+            throw new InvalidDataException("Invalid or duplicate Chorus directory field.");
+    if (!new[] { "buyerSiret", "requiresServiceCode", "requiresPurchaseOrder", "requiresEither", "allowedServiceCodes" }.All(fields.ContainsKey) || fields["buyerSiret"].ValueKind != JsonValueKind.String ||
+        fields["requiresServiceCode"].ValueKind is not (JsonValueKind.True or JsonValueKind.False) ||
+        fields["requiresPurchaseOrder"].ValueKind is not (JsonValueKind.True or JsonValueKind.False) ||
+        fields["requiresEither"].ValueKind is not (JsonValueKind.True or JsonValueKind.False) ||
+        fields["allowedServiceCodes"].ValueKind != JsonValueKind.Array)
+        throw new InvalidDataException("Invalid Chorus directory evidence fields.");
+    var siret = fields["buyerSiret"].GetString()!;
+    if (siret.Length != 14 || siret.Any(c => c is < '0' or > '9')) throw new InvalidDataException("Invalid buyer SIRET.");
+    var codes = new HashSet<string>(StringComparer.Ordinal);
+    foreach (var value in fields["allowedServiceCodes"].EnumerateArray())
+    {
+        if (value.ValueKind != JsonValueKind.String) throw new InvalidDataException("Invalid Chorus service code.");
+        var code = value.GetString();
+        if (code is null || code.Length is 0 or > 100 || codes.Count >= 10000 || !codes.Add(code))
+            throw new InvalidDataException("Invalid or duplicate Chorus service code.");
+    }
+    bool? buyerIsPublic = null;
+    if (fields.TryGetValue("buyerIsPublic", out var publicValue))
+    {
+        if (publicValue.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) throw new InvalidDataException("Invalid buyer public-status evidence.");
+        buyerIsPublic = publicValue.GetBoolean();
+    }
+    Dictionary<string, bool>? ReadSiretFlags(string name)
+    {
+        if (!fields.TryGetValue(name, out var value)) return null;
+        if (value.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Invalid SIRET evidence.");
+        var result = new Dictionary<string, bool>(StringComparer.Ordinal);
+        foreach (var item in value.EnumerateObject())
+        {
+            if (item.Name.Length != 14 || item.Name.Any(c => c is < '0' or > '9') || item.Value.ValueKind is not (JsonValueKind.True or JsonValueKind.False) ||
+                result.Count >= 10000 || !result.TryAdd(item.Name, item.Value.GetBoolean()))
+                throw new InvalidDataException("Invalid or duplicate SIRET evidence.");
+        }
+        return result;
+    }
+    Dictionary<string, bool>? accountIsIban = null;
+    if (fields.TryGetValue("accountIsIban", out var accounts))
+    {
+        if (accounts.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Invalid payment account evidence.");
+        accountIsIban = new(StringComparer.Ordinal);
+        foreach (var account in accounts.EnumerateObject())
+            if (string.IsNullOrWhiteSpace(account.Name) || account.Name.Length > 255 || account.Value.ValueKind is not (JsonValueKind.True or JsonValueKind.False) ||
+                accountIsIban.Count >= 10000 || !accountIsIban.TryAdd(account.Name, account.Value.GetBoolean()))
+                throw new InvalidDataException("Invalid or duplicate payment account evidence.");
+    }
+    Dictionary<string, bool>? sellerIdentifierMatches = null;
+    if (fields.TryGetValue("sellerIdentifierRegistryMatches", out var identifierMatches))
+    {
+        if (identifierMatches.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Invalid seller identifier evidence.");
+        sellerIdentifierMatches = new(StringComparer.Ordinal);
+        foreach (var item in identifierMatches.EnumerateObject())
+            if (item.Name.Length is < 6 or > 100 || item.Name[4] != ':' || item.Name[..4] is not ("0227" or "0228" or "0229") ||
+                item.Value.ValueKind is not (JsonValueKind.True or JsonValueKind.False) || sellerIdentifierMatches.Count >= 10000 ||
+                !sellerIdentifierMatches.TryAdd(item.Name, item.Value.GetBoolean()))
+                throw new InvalidDataException("Invalid or duplicate seller identifier evidence.");
+    }
+    return new FrenchChorusDirectoryEvidence(siret, fields["requiresServiceCode"].GetBoolean(), fields["requiresPurchaseOrder"].GetBoolean(), fields["requiresEither"].GetBoolean(), codes)
+    {
+        BuyerIsPublic = buyerIsPublic,
+        AgentSiretActivity = ReadSiretFlags("agentSiretActivity"),
+        SellerSiretPrivacy = ReadSiretFlags("sellerSiretPrivacy"),
+        AccountIsIban = accountIsIban,
+        SellerIdentifierRegistryMatches = sellerIdentifierMatches
+    };
+}
+
 static IReadOnlyDictionary<string, bool> ReadRequiredNoteContent(string path)
 {
     var bytes = ReadInput(path);
@@ -196,7 +348,7 @@ static FrenchBusinessContext15Evidence ReadFrenchBusinessContext(string path, by
         OptionalBool(fields, name) ?? throw new InvalidDataException("A required business context flag is missing.");
     var fields = Fields(document.RootElement, "validationDate", "invoiceType", "isGoodsSupply", "deliveryAddressDiffers",
         "deliveryAddressLine1", "deliveryCity", "deliveryPostalCode", "deliveryCountry", "depositDateKnownAndDifferent",
-        "hasPaymentDueDate", "deliveryDateKnownAndDifferent", "hasDeliveryDateOrPeriod", "lineSellers");
+        "hasPaymentDueDate", "deliveryDateKnownAndDifferent", "hasDeliveryDateOrPeriod", "lineSellers", "isServiceSupply", "sellerOptedVatOnDebits", "deliveryLineId");
     if (!DateOnly.TryParseExact(OptionalString(fields, "validationDate"), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
         throw new InvalidDataException("Invalid business context date.");
     var lines = new List<FrenchBusinessLineSeller15>();
@@ -220,7 +372,12 @@ static FrenchBusinessContext15Evidence ReadFrenchBusinessContext(string path, by
     return new(date, OptionalString(fields, "invoiceType"), OptionalBool(fields, "isGoodsSupply"), OptionalBool(fields, "deliveryAddressDiffers"),
         OptionalString(fields, "deliveryAddressLine1"), OptionalString(fields, "deliveryCity"), OptionalString(fields, "deliveryPostalCode"),
         OptionalString(fields, "deliveryCountry"), OptionalBool(fields, "depositDateKnownAndDifferent"), hasPaymentDate,
-        OptionalBool(fields, "deliveryDateKnownAndDifferent"), hasDeliveryDate, lines);
+        OptionalBool(fields, "deliveryDateKnownAndDifferent"), hasDeliveryDate, lines)
+    {
+        IsServiceSupply = OptionalBool(fields, "isServiceSupply"),
+        SellerOptedVatOnDebits = OptionalBool(fields, "sellerOptedVatOnDebits"),
+        DeliveryLineId = OptionalString(fields, "deliveryLineId")
+    };
 }
 
 static async Task WriteOutputAsync(string path, byte[] content)
@@ -267,6 +424,67 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "reporting-period-context-only", result.Complete, result.Issues }));
         return !result.Complete ? 3 : result.Issues.Count > 0 ? 2 : 0;
     }
+    if (args.Length == 3 && args[0] == "france-payment-reporting-1.5-composite")
+    {
+        if (!args[2].StartsWith("--control-date=", StringComparison.Ordinal) ||
+            !DateOnly.TryParseExact(args[2][15..], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var controlDate)) return Usage();
+        var result = FrenchPaymentReporting15Composite.Check(ReadInput(args[1]), controlDate);
+        Console.WriteLine(JsonSerializer.Serialize(result));
+        return result.Outcome == "rejected" ? 2 : 3;
+    }
+    if (args.Length == 3 && args[0] == "france-payment-reporting-1.5-check")
+    {
+        if (!args[2].StartsWith("--control-date=", StringComparison.Ordinal) ||
+            !DateOnly.TryParseExact(args[2][15..], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var controlDate)) return Usage();
+        var result = FrenchPaymentReporting15Validator.Check(ReadInput(args[1]), controlDate);
+        Console.WriteLine(JsonSerializer.Serialize(new { scope = "selected-payment-reporting-fields-only", result.Complete, result.Issues }));
+        return result.Issues.Any(i => i.Severity == "error" && i.Rule is not null) ? 2 : result.Complete ? 0 : 3;
+    }
+    if (args.Length is >= 4 and <= 8 && args[0] == "france-transaction-reporting-1.5-composite")
+    {
+        DateOnly? controlDate = null;
+        bool? sellerDeclaration = null;
+        string? priorPath = null;
+        string? codeListPath = null, codeListHash = null, taxCurrencyPath = null;
+        foreach (var option in args.Skip(2))
+        {
+            if (option.StartsWith("--control-date=", StringComparison.Ordinal) && controlDate is null &&
+                DateOnly.TryParseExact(option[15..], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)) controlDate = date;
+            else if (option == "--seller-declaration" && sellerDeclaration is null) sellerDeclaration = true;
+            else if (option == "--other-declaration" && sellerDeclaration is null) sellerDeclaration = false;
+            else if (option.StartsWith("--prior-identities=", StringComparison.Ordinal) && priorPath is null && option.Length > 19) priorPath = option[19..];
+            else if (option.StartsWith("--codelists=", StringComparison.Ordinal) && codeListPath is null && option.Length > 12) codeListPath = option[12..];
+            else if (option.StartsWith("--codelists-sha256=", StringComparison.Ordinal) && codeListHash is null && option.Length > 19) codeListHash = option[19..];
+            else if (option.StartsWith("--tax-currencies=", StringComparison.Ordinal) && taxCurrencyPath is null && option.Length > 17) taxCurrencyPath = option[17..];
+            else return Usage();
+        }
+        if (controlDate is null || sellerDeclaration is null || (codeListPath is null) != (codeListHash is null)) return Usage();
+        var prior = priorPath is null ? null : ReadPriorInvoiceIdentities(priorPath);
+        var codeLists = codeListPath is null ? null : French15CodeLists.Load(ReadInput(codeListPath), codeListHash!);
+        var taxCurrency = taxCurrencyPath is null ? null : ReadTaxCurrencies(taxCurrencyPath);
+        var result = FrenchTransactionReporting15Composite.Check(ReadInput(args[1]), controlDate.Value, sellerDeclaration, prior, null, codeLists, taxCurrency);
+        Console.WriteLine(JsonSerializer.Serialize(result));
+        return result.Outcome == "rejected" ? 2 : 3;
+    }
+    if ((args.Length is 2 or 3) && args[0] == "france-transaction-reporting-1.5-check")
+    {
+        DateOnly? controlDate = null;
+        if (args.Length == 3)
+        {
+            if (!args[2].StartsWith("--control-date=", StringComparison.Ordinal) ||
+                !DateOnly.TryParseExact(args[2][15..], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedDate)) return Usage();
+            controlDate = parsedDate;
+        }
+        var xml = ReadInput(args[1]);
+        var result = FrenchTransactionReporting15Validator.Check(xml);
+        var references = FrenchTransactionReporting15Validator.CheckReferences(xml);
+        var numbers = FrenchTransactionReporting15Validator.CheckNumbers(xml);
+        var dates = controlDate is null ? null : FrenchTransactionReporting15Validator.CheckDates(xml, controlDate.Value);
+        var issues = result.Issues.Concat(references.Issues).Concat(numbers.Issues).Concat(dates?.Issues ?? []).ToArray();
+        var complete = result.Complete && references.Complete && numbers.Complete && (dates?.Complete ?? true);
+        Console.WriteLine(JsonSerializer.Serialize(new { scope = "selected-transaction-reporting-fields-only", Complete = complete, Issues = issues }));
+        return issues.Any(i => i.Severity == "error" && i.Rule is not null) ? 2 : complete ? 0 : 3;
+    }
     if ((args.Length is 2 or 3) && args[0] == "france-reporting-1.5-check")
     {
         DateOnly? controlDate = null;
@@ -284,11 +502,12 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = controlDate is null ? "selected-reporting-fields-only" : "selected-reporting-fields-and-timing", Complete = complete, Issues = issues }));
         return !complete ? 3 : issues.Length > 0 ? 2 : 0;
     }
-    if (args.Length == 4 && args[0] == "france-schema-check")
+    if ((args.Length == 4 || args.Length == 5 && args[4] == "--large-input") && args[0] == "france-schema-check")
     {
         var definition = ReadInput(Path.Combine(args[1], "schema-definition.json"));
         var validator = FrenchExchangeSchemaValidator.Load(args[1], definition, args[2]);
-        var result = validator.Check(ReadInput(args[3]));
+        var limits = args.Length == 5 ? new XmlInputLimits(100_000_000, 100_000_000) : new XmlInputLimits();
+        var result = validator.Check(ReadInput(args[3], limits.MaxBytes), limits);
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "schema-only", result.Complete, result.SchemaConformant, result.Issues }));
         return !result.Complete ? 3 : result.SchemaConformant ? 0 : 2;
     }
@@ -301,7 +520,7 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "selected-codelists-only", result.Complete, result.DescriptorSha256, result.Issues }));
         return !result.Complete ? 3 : result.Issues.Count > 0 ? 2 : 0;
     }
-    if ((args.Length is >= 4 and <= 23) && args[0] == "france-1.5-invoice" &&
+    if ((args.Length is >= 4 and <= 30) && args[0] == "france-1.5-invoice" &&
         (args[3] is "--b2c-international" or "--other-processing"))
     {
         bool? listed = null;
@@ -311,9 +530,10 @@ try
         bool? expectsStatuses = null;
         bool? sellerSirenActive = null, buyerSirenActive = null;
         bool? duplicate = null;
-        DateOnly? invoiceDate = null, validationDate = null;
+        DateOnly? invoiceDate = null, validationDate = null, actualPaymentDate = null;
         var chorus = false;
-        string? codeListPath = null, codeListHash = null, groupGrossPath = null, noteMeaningsPath = null, businessContextPath = null, deliverySirensPath = null, noteContentPath = null, chorusBuyerSiren = null;
+        var largeInput = false;
+        string? codeListPath = null, codeListHash = null, groupGrossPath = null, noteMeaningsPath = null, businessContextPath = null, deliverySirensPath = null, noteContentPath = null, chorusBuyerSiren = null, chorusDirectoryPath = null, sellerLegalSiren = null, buyerLegalSiren = null, publicKeyPath = null, signaturePath = null;
         foreach (var option in args.Skip(4))
         {
             if (option is "--seller-listed" or "--seller-not-listed")
@@ -322,6 +542,7 @@ try
                 listed = option == "--seller-listed";
             }
             else if (option == "--chorus-pro" && !chorus) chorus = true;
+            else if (option == "--large-input" && !largeInput) largeInput = true;
             else if (option is "--b2b" or "--not-b2b")
             {
                 if (b2b is not null) return Usage();
@@ -354,16 +575,23 @@ try
             }
             else if (option.StartsWith("--codelists=", StringComparison.Ordinal) && codeListPath is null) codeListPath = option[12..];
             else if (option.StartsWith("--codelists-sha256=", StringComparison.Ordinal) && codeListHash is null) codeListHash = option[19..];
+            else if (option.StartsWith("--public-key=", StringComparison.Ordinal) && publicKeyPath is null) publicKeyPath = option["--public-key=".Length..];
+            else if (option.StartsWith("--signature=", StringComparison.Ordinal) && signaturePath is null) signaturePath = option["--signature=".Length..];
             else if (option.StartsWith("--group-gross=", StringComparison.Ordinal) && groupGrossPath is null) groupGrossPath = option[14..];
             else if (option.StartsWith("--note-meanings=", StringComparison.Ordinal) && noteMeaningsPath is null) noteMeaningsPath = option[16..];
             else if (option.StartsWith("--required-note-content=", StringComparison.Ordinal) && noteContentPath is null) noteContentPath = option[24..];
             else if (option.StartsWith("--chorus-buyer-siren=", StringComparison.Ordinal) && chorusBuyerSiren is null) chorusBuyerSiren = option["--chorus-buyer-siren=".Length..];
+            else if (option.StartsWith("--seller-legal-siren=", StringComparison.Ordinal) && sellerLegalSiren is null) sellerLegalSiren = option["--seller-legal-siren=".Length..];
+            else if (option.StartsWith("--buyer-legal-siren=", StringComparison.Ordinal) && buyerLegalSiren is null) buyerLegalSiren = option["--buyer-legal-siren=".Length..];
+            else if (option.StartsWith("--chorus-directory=", StringComparison.Ordinal) && chorusDirectoryPath is null) chorusDirectoryPath = option["--chorus-directory=".Length..];
             else if (option.StartsWith("--business-context=", StringComparison.Ordinal) && businessContextPath is null) businessContextPath = option[19..];
             else if (option.StartsWith("--delivery-sirens=", StringComparison.Ordinal) && deliverySirensPath is null) deliverySirensPath = option[18..];
             else if (option.StartsWith("--invoice-date=", StringComparison.Ordinal) && invoiceDate is null &&
                      DateOnly.TryParseExact(option[15..], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedInvoiceDate)) invoiceDate = parsedInvoiceDate;
             else if (option.StartsWith("--validation-date=", StringComparison.Ordinal) && validationDate is null &&
                      DateOnly.TryParseExact(option[18..], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedValidationDate)) validationDate = parsedValidationDate;
+            else if (option.StartsWith("--actual-payment-date=", StringComparison.Ordinal) && actualPaymentDate is null &&
+                     DateOnly.TryParseExact(option["--actual-payment-date=".Length..], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedPaymentDate)) actualPaymentDate = parsedPaymentDate;
             else if (option is "--duplicate" or "--not-duplicate")
             {
                 if (duplicate is not null) return Usage();
@@ -371,29 +599,34 @@ try
             }
             else return Usage();
         }
-        if ((codeListPath is null) != (codeListHash is null) || ((buyerListed is not null || chorusBuyerSiren is not null) && !chorus) || (b2b == true && args[3] == "--b2c-international")) return Usage();
+        if ((codeListPath is null) != (codeListHash is null) || (publicKeyPath is null) != (signaturePath is null) || ((buyerListed is not null || chorusBuyerSiren is not null || chorusDirectoryPath is not null) && !chorus) || (b2b == true && args[3] == "--b2c-international")) return Usage();
         var codeLists = codeListPath is null ? null : French15CodeLists.Load(ReadInput(codeListPath), codeListHash!);
-        var validator = new French15CompositeValidator(PortableRulePackage.LoadWithIdentity(args[1]));
+        var inputLimits = largeInput ? new XmlInputLimits(100_000_000, 100_000_000) : new XmlInputLimits();
+        var validator = new French15CompositeValidator(LoadFrenchPackage(args[1], publicKeyPath, signaturePath), null, inputLimits);
         var invoiceContext = invoiceDate is null && validationDate is null && duplicate is null ? null : new FrenchInvoiceContext15Evidence(invoiceDate, validationDate, duplicate);
-        var invoiceBytes = ReadInput(args[2]);
-        var result = validator.CheckInvoice(invoiceBytes, args[3] == "--b2c-international", listed, codeLists, chorus, buyerListed,
+        var invoiceBytes = ReadInput(args[2], inputLimits.MaxBytes);
+        var result = validator.CheckInvoiceWithChorusDirectory(invoiceBytes, args[3] == "--b2c-international", listed, codeLists, chorus, buyerListed,
             context: invoiceContext, sellerInFranchise: franchise, businessContext: businessContextPath is null ? null : ReadFrenchBusinessContext(businessContextPath, invoiceBytes),
             groupGrossAmounts: groupGrossPath is null ? null : ReadGroupGross(groupGrossPath),
             noteMeanings: noteMeaningsPath is null ? null : ReadNoteMeanings(noteMeaningsPath), processedAsB2B: b2b,
             expectsLifecycleStatuses: expectsStatuses, sellerDirectoryActive: sellerSirenActive, buyerDirectoryActive: buyerSirenActive,
             deliverySirens: deliverySirensPath is null ? null : ReadGroupGross(deliverySirensPath, "Delivery SIREN"),
-            requiredNoteContent: noteContentPath is null ? null : ReadRequiredNoteContent(noteContentPath), chorusBuyerSiren: chorusBuyerSiren);
+            requiredNoteContent: noteContentPath is null ? null : ReadRequiredNoteContent(noteContentPath), chorusBuyerSiren: chorusBuyerSiren,
+            chorusDirectoryEvidence: chorusDirectoryPath is null ? null : ReadChorusDirectoryEvidence(chorusDirectoryPath),
+            sellerLegalSiren: sellerLegalSiren, buyerLegalSiren: buyerLegalSiren, actualPaymentDate: actualPaymentDate);
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Outcome == "rejected" ? 2 : 3;
     }
-    if ((args.Length is >= 4 and <= 13) && args[0] == "france-1.5-cdar" &&
+    if ((args.Length is >= 4 and <= 17) && args[0] == "france-1.5-cdar" &&
         (args[3] is "--public-platform" or "--other-recipient"))
     {
-        string? file = null, sbdh = null, sellerId = null, sellerIdsPath = null, invoiceDatesPath = null, codeListPath = null, codeListHash = null, periodsPath = null;
-        bool? rejectedAtEmission = null;
+        string? file = null, sbdh = null, sellerId = null, sellerIdsPath = null, invoiceDatesPath = null, codeListPath = null, codeListHash = null, periodsPath = null, publicKeyPath = null, signaturePath = null;
+        bool? rejectedAtEmission = null, isB2g = null;
+        var largeInput = false;
         foreach (var option in args.Skip(4))
         {
             if (option.StartsWith("--file=", StringComparison.Ordinal) && file is null) file = option[7..];
+            else if (option == "--large-input" && !largeInput) largeInput = true;
             else if (option.StartsWith("--sbdh=", StringComparison.Ordinal) && sbdh is null) sbdh = option[7..];
             else if (option.StartsWith("--seller-id=", StringComparison.Ordinal) && sellerId is null) sellerId = option[12..];
             else if (option.StartsWith("--seller-ids=", StringComparison.Ordinal) && sellerIdsPath is null) sellerIdsPath = option[13..];
@@ -401,6 +634,13 @@ try
             else if (option.StartsWith("--reporting-periods=", StringComparison.Ordinal) && periodsPath is null) periodsPath = option[20..];
             else if (option.StartsWith("--codelists=", StringComparison.Ordinal) && codeListPath is null) codeListPath = option[12..];
             else if (option.StartsWith("--codelists-sha256=", StringComparison.Ordinal) && codeListHash is null) codeListHash = option[19..];
+            else if (option.StartsWith("--public-key=", StringComparison.Ordinal) && publicKeyPath is null) publicKeyPath = option["--public-key=".Length..];
+            else if (option.StartsWith("--signature=", StringComparison.Ordinal) && signaturePath is null) signaturePath = option["--signature=".Length..];
+            else if (option is "--b2g" or "--not-b2g")
+            {
+                if (isB2g is not null) return Usage();
+                isB2g = option == "--b2g";
+            }
             else if (option is "--rejected-emission" or "--rejected-reception")
             {
                 if (rejectedAtEmission is not null) return Usage();
@@ -408,13 +648,14 @@ try
             }
             else return Usage();
         }
-        if ((codeListPath is null) != (codeListHash is null) || (rejectedAtEmission is not null && codeListPath is null) || (sellerId is not null && sellerIdsPath is not null)) return Usage();
+        if ((codeListPath is null) != (codeListHash is null) || (publicKeyPath is null) != (signaturePath is null) || (rejectedAtEmission is not null && codeListPath is null) || (sellerId is not null && sellerIdsPath is not null)) return Usage();
         var codeLists = codeListPath is null ? null : French15CodeLists.Load(ReadInput(codeListPath), codeListHash!);
-        var validator = new French15CompositeValidator(PortableRulePackage.LoadWithIdentity(args[1]));
+        var limits = largeInput ? new XmlInputLimits(100_000_000, 100_000_000) : new XmlInputLimits();
+        var validator = new French15CompositeValidator(LoadFrenchPackage(args[1], publicKeyPath, signaturePath), null, limits);
         var periods = periodsPath is null ? null : ReadReportingPeriods(periodsPath);
-        var result = validator.CheckCdar(ReadInput(args[2]), args[3] == "--public-platform", file, sbdh, sellerId, codeLists, rejectedAtEmission,
+        var result = validator.CheckCdar(ReadInput(args[2], limits.MaxBytes), args[3] == "--public-platform", file, sbdh, sellerId, codeLists, rejectedAtEmission,
             invoiceDates: invoiceDatesPath is null ? null : ReadInvoiceDates(invoiceDatesPath),
-            invoiceSellerIds: sellerIdsPath is null ? null : ReadGroupGross(sellerIdsPath, "Invoice seller"), reportingPeriods: periods);
+            invoiceSellerIds: sellerIdsPath is null ? null : ReadGroupGross(sellerIdsPath, "Invoice seller"), reportingPeriods: periods, isB2g: isB2g);
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Outcome == "rejected" ? 2 : 3;
     }
@@ -430,16 +671,43 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "mapped-en16931-amounts-only", result.Complete, result.Issues }));
         return !result.Complete ? 3 : result.Issues.Count > 0 ? 2 : 0;
     }
-    if ((args.Length is 2 or 3) && args[0] == "france-bidirectional-1.5-view")
+    if ((args.Length is >= 2 and <= 4) && args[0] == "france-bidirectional-1.5-view")
     {
-        if (args.Length == 3 && !args[2].StartsWith("--group-gross=", StringComparison.Ordinal)) return Usage();
-        var (selfBilled, inverse) = args.Length == 2
-            ? FrenchBidirectional15CiiReader.Read(ReadInput(args[1]))
-            : FrenchBidirectional15UblReader.Read(ReadInput(args[1]), ReadGroupGross(args[2][14..]));
+        string? grossPath = null;
+        var large = false;
+        foreach (var option in args.Skip(2))
+        {
+            if (option.StartsWith("--group-gross=", StringComparison.Ordinal) && grossPath is null) grossPath = option[14..];
+            else if (option == "--large-input" && !large) large = true;
+            else return Usage();
+        }
+        var limits = large ? new XmlInputLimits(100_000_000, 100_000_000) : new XmlInputLimits();
+        var xml = ReadInput(args[1], limits.MaxBytes);
+        var (selfBilled, inverse) = grossPath is null
+            ? FrenchBidirectional15CiiReader.Read(xml, limits)
+            : FrenchBidirectional15UblReader.Read(xml, ReadGroupGross(grossPath), limits);
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "structured-intermediate-views", SelfBilled = selfBilled, Inverse = inverse }));
         return 0;
     }
-    if (args.Length == 2 && (args[0] is "france-invoice-1.5-identity" or "france-invoice-1.5-dates" or "france-invoice-1.5-notes" or "france-invoice-1.5-text-limits" or "france-invoice-1.5-credit-reference" or "france-invoice-1.5-group-structure"))
+    if ((args.Length is >= 2 and <= 4) && args[0] == "france-multiseller-1.5-view")
+    {
+        string? grossPath = null;
+        var large = false;
+        foreach (var option in args.Skip(2))
+        {
+            if (option.StartsWith("--group-gross=", StringComparison.Ordinal) && grossPath is null) grossPath = option[14..];
+            else if (option == "--large-input" && !large) large = true;
+            else return Usage();
+        }
+        var limits = large ? new XmlInputLimits(100_000_000, 100_000_000) : new XmlInputLimits();
+        var xml = ReadInput(args[1], limits.MaxBytes);
+        var views = grossPath is null
+            ? FrenchBidirectional15CiiReader.ReadMultiSeller(xml, limits)
+            : FrenchBidirectional15UblReader.ReadMultiSeller(xml, ReadGroupGross(grossPath), limits);
+        Console.WriteLine(JsonSerializer.Serialize(new { scope = "structured-intermediate-views", Views = views }));
+        return 0;
+    }
+    if (args.Length == 2 && (args[0] is "france-invoice-1.5-identity" or "france-invoice-1.5-dates" or "france-invoice-1.5-notes" or "france-invoice-1.5-text-limits" or "france-invoice-1.5-cardinality" or "france-invoice-1.5-payable" or "france-invoice-1.5-extended-totals" or "france-invoice-1.5-credit-reference" or "france-invoice-1.5-group-structure"))
     {
         var xml = ReadInput(args[1]);
         var result = args[0] switch
@@ -447,6 +715,9 @@ try
             "france-invoice-1.5-identity" => FrenchInvoice15IdentitySupplement.Check(xml),
             "france-invoice-1.5-dates" => FrenchInvoice15DateSupplement.Check(xml),
             "france-invoice-1.5-text-limits" => FrenchInvoice15TextLimits.Check(xml),
+            "france-invoice-1.5-cardinality" => FrenchInvoice15CardinalitySupplement.Check(xml),
+            "france-invoice-1.5-payable" => FrenchInvoice15PayableSupplement.Check(xml),
+            "france-invoice-1.5-extended-totals" => FrenchExtendedLineTotals15Supplement.Check(xml),
             "france-invoice-1.5-credit-reference" => FrenchInvoice15CreditReference.Check(xml),
             "france-invoice-1.5-group-structure" => FrenchMultiSeller15Structure.Check(xml),
             _ => FrenchInvoice15NotesSupplement.Check(xml)
@@ -636,10 +907,11 @@ try
         return ValidationExit(result);
     }
 
-    if (args.Length == 4 && args[0] == "validate")
+    if ((args.Length == 4 || args.Length == 5 && args[4] == "--large-input") && args[0] == "validate")
     {
-        var sdk = EInvoiceSdk.FromRulePackage(args[1]);
-        var invoice = ReadInput(args[3]);
+        var limits = args.Length == 5 ? new XmlInputLimits(100_000_000, 100_000_000) : new XmlInputLimits();
+        var sdk = new EInvoiceSdk(PortableRulePackage.Load(args[1]), new Validator(new SaxonSchematron(40_000_000, limits), null, limits));
+        var invoice = ReadInput(args[3], limits.MaxBytes);
         var result = sdk.Validate(invoice, args[2]);
         Console.WriteLine(JsonSerializer.Serialize(new
         {
@@ -656,7 +928,7 @@ try
 }
 catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is CryptographicException || ex is JsonException || ex is System.Xml.XmlException || ex is System.Xml.Schema.XmlSchemaException)
 {
-    if (args.Length > 0 && (args[0] is "validate" or "validate-signed" or "compare-rules" or "france-cdar-1.5-check" or "france-cdar-reporting-periods" or "france-reporting-1.5-check" or "france-bidirectional-1.5-view" or "france-invoice-1.5-amounts" or "france-invoice-1.5-identity" or "france-invoice-1.5-identity-key" or "france-invoice-1.5-extensions" or "france-invoice-1.5-dates" or "france-invoice-1.5-notes" or "france-invoice-1.5-text-limits" or "france-invoice-1.5-credit-reference" or "france-invoice-1.5-group-structure" or "france-invoice-1.5-check" or "france-multiseller-1.5-check" or "france-chorus-pro-1.5-check" or "france-1.5-invoice" or "france-1.5-cdar" or "france-schema-check" or "france-codelist-check"))
+    if (args.Length > 0 && (args[0] is "validate" or "validate-signed" or "compare-rules" or "france-cdar-1.5-check" or "france-cdar-reporting-periods" or "france-reporting-1.5-check" or "france-transaction-reporting-1.5-check" or "france-transaction-reporting-1.5-composite" or "france-payment-reporting-1.5-check" or "france-payment-reporting-1.5-composite" or "france-bidirectional-1.5-view" or "france-multiseller-1.5-view" or "france-invoice-1.5-amounts" or "france-invoice-1.5-identity" or "france-invoice-1.5-identity-key" or "france-invoice-1.5-extensions" or "france-invoice-1.5-dates" or "france-invoice-1.5-notes" or "france-invoice-1.5-text-limits" or "france-invoice-1.5-cardinality" or "france-invoice-1.5-payable" or "france-invoice-1.5-extended-totals" or "france-invoice-1.5-credit-reference" or "france-invoice-1.5-group-structure" or "france-invoice-1.5-check" or "france-multiseller-1.5-check" or "france-chorus-pro-1.5-check" or "france-1.5-invoice" or "france-1.5-cdar" or "france-schema-check" or "france-codelist-check"))
     {
         Console.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = ex.GetType().Name }));
         Console.Error.WriteLine(ex.Message);

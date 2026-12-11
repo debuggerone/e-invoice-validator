@@ -78,7 +78,8 @@ public static class French15ExtendedReader
             {
                 LineSubtype = (string?)line.Element(Ram + "AssociatedDocumentLineDocument")?.Element(Ram + "LineStatusReasonCode"),
                 ParentLineId = (string?)line.Element(Ram + "AssociatedDocumentLineDocument")?.Element(Ram + "ParentLineID"),
-                AflReferenceIds = Array.AsReadOnly((lineSettlement?.Elements(Ram + "AdditionalReferencedDocument") ?? []).Where(d => (string?)d.Element(Ram + "ReferenceTypeCode") == "AFL")
+                AflReferenceIds = Array.AsReadOnly((lineSettlement?.Elements(Ram + "AdditionalReferencedDocument") ?? [])
+                    .Where(d => (string?)d.Element(Ram + "TypeCode") == "130" && (string?)d.Element(Ram + "ReferenceTypeCode") == "AFL")
                     .Elements(Ram + "IssuerAssignedID").Select(e => e.Value).ToArray()),
                 SellerVatIds = Array.AsReadOnly((agreement?.Elements(Ram + "ItemSellerTradeParty") ?? []).Elements(Ram + "SpecifiedTaxRegistration").Elements(Ram + "ID")
                     .Where(e => (string?)e.Attribute("schemeID") == "VA").Select(e => e.Value).ToArray()),
@@ -126,7 +127,7 @@ public static class French15ExtendedReader
             {
                 LineSubtype = (string?)reference?.Element(Cac + "InvoiceDocumentReference")?.Element(Cbc + "DocumentStatusCode"),
                 ParentLineId = (string?)reference?.Element(Cac + "BillingReferenceLine")?.Element(Cbc + "ID"),
-                AflReferenceIds = Array.AsReadOnly(line.Elements(Cac + "DocumentReference").Elements(Cbc + "ID")
+                AflReferenceIds = Array.AsReadOnly(line.Elements(Cac + "DocumentReference").Where(reference => (string?)reference.Element(Cbc + "DocumentTypeCode") == "130").Elements(Cbc + "ID")
                     .Where(e => (string?)e.Attribute("schemeID") == "AFL").Select(e => e.Value).ToArray()),
                 SellerVatIds = Array.AsReadOnly(line.Elements(Cac + "Item").Elements(Cac + "ManufacturerParty").Elements(Cac + "PartyTaxScheme")
                     .Where(e => (string?)e.Element(Cac + "TaxScheme")?.Element(Cbc + "ID") == "VAT")

@@ -3,11 +3,35 @@
 using System.Xml;
 using System.Xml.Linq;
 using System.Text;
+using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
 
 internal static class FrenchBoundedXml
 {
+    private static readonly AsyncLocal<XmlInputLimits?> CurrentLimits = new();
+    internal static XmlInputLimits Limits => CurrentLimits.Value ?? new XmlInputLimits();
+
+    internal static IDisposable UseLimits(XmlInputLimits limits)
+    {
+        ArgumentNullException.ThrowIfNull(limits);
+        if (limits.MaxBytes is < 1 or > XmlInputLimits.HardMaxBytes || limits.MaxCharacters is < 1 or > XmlInputLimits.HardMaxBytes)
+            throw new ArgumentOutOfRangeException(nameof(limits));
+        var previous = CurrentLimits.Value;
+        CurrentLimits.Value = limits;
+        return new Scope(previous);
+    }
+
+    private sealed class Scope(XmlInputLimits? previous) : IDisposable
+    {
+        private bool disposed;
+        public void Dispose()
+        {
+            if (disposed) return;
+            CurrentLimits.Value = previous;
+            disposed = true;
+        }
+    }
     internal static bool ExceedsCharacterLimit(string value, int limit)
     {
         var count = 0;
@@ -18,9 +42,9 @@ internal static class FrenchBoundedXml
 
     internal static XElement Load(byte[] xml)
     {
-        if (xml.Length > 40_000_000) throw new InvalidDataException("XML input exceeds the byte limit.");
+        if (xml.Length > Limits.MaxBytes) throw new InvalidDataException("XML input exceeds the byte limit.");
         var snapshot = (byte[])xml.Clone();
-        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 20_000_000 };
+        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = Limits.MaxCharacters };
         using (var stream = new MemoryStream(snapshot, writable: false))
         using (var reader = XmlReader.Create(stream, settings))
         {

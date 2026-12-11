@@ -10,6 +10,38 @@ namespace SmokeCases.Hybrid;
 
 internal static class Integration
 {
+    public static void RunLarge(string qpdf, string veraPdf, string iccPath, string invoicePath, string privateRoot)
+    {
+        var template = PdfA3TemplateGenerator.Create(File.ReadAllBytes(iccPath), "MINIMUM");
+        var original = File.ReadAllBytes(invoicePath);
+        var declarationEnd = System.Text.Encoding.UTF8.GetString(original.AsSpan(0, Math.Min(original.Length, 200))).IndexOf("?>", StringComparison.Ordinal);
+        if (declarationEnd < 0) throw new InvalidDataException("Synthetic invoice XML declaration is missing.");
+        var random = new byte[55_000_000];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(random);
+        var padding = Convert.ToBase64String(random);
+        var split = declarationEnd + 2;
+        var invoice = new byte[original.Length + padding.Length + 7];
+        original.AsSpan(0, split).CopyTo(invoice);
+        System.Text.Encoding.ASCII.GetBytes("<!--", invoice.AsSpan(split));
+        System.Text.Encoding.ASCII.GetBytes(padding, invoice.AsSpan(split + 4));
+        System.Text.Encoding.ASCII.GetBytes("-->", invoice.AsSpan(split + 4 + padding.Length));
+        original.AsSpan(split).CopyTo(invoice.AsSpan(split + padding.Length + 7));
+        var limits = new HybridPdfLimits(100_000_000, 32, 100_000_000, 100_000_000)
+        {
+            InvoiceXmlLimits = new InvoiceReadLimits(100_000_000, 100_000_000, 100_000_000, 100_000_000)
+        };
+        var timeout = TimeSpan.FromMinutes(8);
+        var qpdfWork = Path.Combine(privateRoot, "large-qpdf");
+        var pdf = new QpdfHybridWriter(qpdf, qpdfWork, timeout).Embed(template, invoice, "MINIMUM", limits);
+        if (pdf.Length <= 50_000_000 || pdf.Length > limits.MaxPdfBytes)
+            throw new InvalidDataException("Synthetic hybrid PDF did not cross the previous size limit.");
+        var reader = new HybridInvoiceReader(new QpdfHybridBackend(qpdf, qpdfWork, timeout),
+            new VeraPdfValidator(veraPdf, Path.Combine(privateRoot, "large-verapdf"), timeout, PdfA3Level.B, limits.MaxPdfBytes), limits);
+        var result = reader.Read(pdf);
+        if (!result.Succeeded || result.Xml is null || !invoice.AsSpan().SequenceEqual(result.Xml))
+            throw new InvalidDataException("Large hybrid invoice extraction or PDF/A validation failed.");
+    }
+
     public static void IssueFromBusinessData(string qpdf, string veraPdf, string iccPath, string fontPath, string rules, string invoicePath, string privateRoot)
     {
         var sdk = EInvoiceSdk.FromRulePackage(rules);

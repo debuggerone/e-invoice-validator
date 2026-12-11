@@ -45,17 +45,24 @@ public static class FrenchVatCategory15Supplement
             }
             else throw new InvalidDataException("Unsupported invoice syntax.");
             var issues = new List<Issue>();
+            var complete = true;
             foreach (var tax in taxes)
             {
                 var values = tax.Elements(category).Take(2).ToArray();
-                if (values.Length > 1 || values.Any(value => value.HasElements)) throw new InvalidDataException("Ambiguous VAT category.");
+                if (values.Length > 1 || values.Any(value => value.HasElements))
+                {
+                    complete = false;
+                    continue;
+                }
                 if (values.Length != 1 || !Categories.Contains(values[0].Value))
                 {
-                    if (issues.Count >= 1000) throw new InvalidDataException("Too many VAT category findings.");
+                    if (issues.Count >= 1000) return new(false, issues.AsReadOnly());
                     issues.Add(new Issue("france-invoice-1.5", "error", "VAT category is not permitted by the French profile.", "BR-FR-15"));
                 }
             }
-            return new(true, issues.AsReadOnly());
+            if (!complete && issues.Count < 1000)
+                issues.Add(new Issue("france-invoice-1.5", "information", "At least one VAT category is ambiguous."));
+            return new(complete, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException)
         {

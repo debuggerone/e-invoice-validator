@@ -36,10 +36,11 @@ public sealed record ActiveRuleSnapshot(RuleActivationAuthorization Authorizatio
     public Result Validate(byte[] invoice, Validator validator)
     {
         ArgumentNullException.ThrowIfNull(invoice);
-        if (invoice.Length > 40_000_000)
+        ArgumentNullException.ThrowIfNull(validator);
+        if (invoice.Length > validator.InputLimits.MaxBytes)
             return new Result([new Issue("xml", "error", "Invoice exceeds the input byte limit.")], false);
         var snapshot = (byte[])invoice.Clone();
-        var detected = ProfileDetection.Detect(snapshot);
+        var detected = ProfileDetection.Detect(snapshot, validator.InputLimits);
         if (detected.Identity != Authorization.Profile)
             return new Result([new Issue("profile", "error", "Invoice does not match the authorized profile.")], false);
         return Package.Registry.Validate(snapshot, Authorization.Version, validator);
@@ -72,10 +73,10 @@ public sealed class IsolatedActiveRuleSnapshot
     public Task<Result> ValidateAsync(byte[] invoice, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(invoice);
-        if (invoice.Length > 40_000_000)
+        if (invoice.Length > worker.InputLimits.MaxBytes)
             return Task.FromResult(new Result([new Issue("xml", "error", "Invoice exceeds the input byte limit.")], false));
         var bytes = (byte[])invoice.Clone();
-        if (ProfileDetection.Detect(bytes).Identity != snapshot.Authorization.Profile)
+        if (ProfileDetection.Detect(bytes, worker.InputLimits).Identity != snapshot.Authorization.Profile)
             return Task.FromResult(new Result([new Issue("profile", "error", "Invoice does not match the authorized profile.")], false));
         return worker.ValidateAsync(bytes, snapshot.PackageRoot, snapshot.Authorization.Version, cancellationToken);
     }

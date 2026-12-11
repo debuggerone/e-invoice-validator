@@ -59,7 +59,7 @@ public sealed class InvoiceBatchValidator
             o.MaximumCpuWorkers < 1 || o.EstimatedBytesPerWorker < 1 || o.WorkerMemoryBudgetBytes < o.EstimatedBytesPerWorker ||
             o.QueueCapacity < 1 || o.QueueCapacity > 10_000 || o.MaximumQueuedBytes < 1 || o.ResultCapacity < 1 || o.ResultCapacity > 10_000 ||
             o.MaximumQueuedPerTenant < 1 || o.MaximumWorkersPerTenant < 1 || o.MaximumTenants < 1 || o.MaximumTenants > 10_000 ||
-            o.MaximumDocumentBytes < 1 || o.MaximumDocumentBytes > 40_000_000 || o.DocumentTimeout is { } timeout && timeout <= TimeSpan.Zero)
+            o.MaximumDocumentBytes < 1 || o.MaximumDocumentBytes > EInvoice.Validation.XmlInputLimits.HardMaxBytes || o.DocumentTimeout is { } timeout && timeout <= TimeSpan.Zero)
             throw new ArgumentOutOfRangeException(nameof(options), "Invalid batch limits.");
         var memoryWorkers = (int)Math.Min(int.MaxValue, o.WorkerMemoryBudgetBytes / o.EstimatedBytesPerWorker);
         workerLimit = Math.Min(o.MaximumWorkers, Math.Min(o.MaximumCpuWorkers, memoryWorkers));

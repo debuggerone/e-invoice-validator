@@ -59,12 +59,12 @@ public static class FrenchInvoice15DateSupplement
                     continue;
                 }
                 if (date.Year is >= 2000 and <= 2099) continue;
-                if (issues.Count >= 1000) throw new InvalidDataException("Too many invoice-date findings.");
+                if (issues.Count >= 1000) return new(false, issues.AsReadOnly());
                 issues.Add(new Issue("france-invoice-1.5", "error", "Invoice date year must be between 2000 and 2099.", "BR-FR-03"));
             }
             if (!complete)
             {
-                if (issues.Count >= 1000) throw new InvalidDataException("Too many invoice-date findings.");
+                if (issues.Count >= 1000) return new(false, issues.AsReadOnly());
                 issues.Add(new Issue("france-invoice-1.5", "information", "At least one mapped invoice date could not be checked."));
             }
             return new(complete, issues.AsReadOnly());

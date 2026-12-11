@@ -18,6 +18,19 @@ if (string.IsNullOrWhiteSpace(apiKey) || string.IsNullOrWhiteSpace(packageRoot) 
 var mode = Environment.GetEnvironmentVariable("EINVOICE_TRUST_MODE") ?? "development";
 if (mode is not ("production" or "development")) throw new InvalidOperationException("EINVOICE_TRUST_MODE must be production or development.");
 var workerPath = Environment.GetEnvironmentVariable("EINVOICE_VALIDATION_WORKER");
+var validationSizeSetting = Environment.GetEnvironmentVariable("EINVOICE_MAX_VALIDATION_BYTES");
+var validationInputBytes = ApiLimits.MaxRequestBytes;
+if (validationSizeSetting is not null && (!int.TryParse(validationSizeSetting, out validationInputBytes) || validationInputBytes is < 1 or > XmlInputLimits.HardMaxBytes))
+    throw new InvalidOperationException("EINVOICE_MAX_VALIDATION_BYTES must be between 1 and 100000000.");
+if (validationInputBytes > ApiLimits.MaxRequestBytes && string.IsNullOrWhiteSpace(workerPath))
+    throw new InvalidOperationException("Large validation requests require an isolated validation worker.");
+var validationInputLimits = validationInputBytes > ApiLimits.MaxRequestBytes
+    ? new XmlInputLimits(validationInputBytes, validationInputBytes)
+    : new XmlInputLimits(validationInputBytes, Math.Min(validationInputBytes, 20_000_000));
+var hybridSizeSetting = Environment.GetEnvironmentVariable("EINVOICE_MAX_HYBRID_BYTES");
+var hybridInputBytes = ApiLimits.MaxRequestBytes;
+if (hybridSizeSetting is not null && (!int.TryParse(hybridSizeSetting, out hybridInputBytes) || hybridInputBytes is < 1 or > XmlInputLimits.HardMaxBytes))
+    throw new InvalidOperationException("EINVOICE_MAX_HYBRID_BYTES must be between 1 and 100000000.");
 var publicKeyPath = Environment.GetEnvironmentVariable("EINVOICE_RULE_PUBLIC_KEY_PATH");
 var signaturePath = Environment.GetEnvironmentVariable("EINVOICE_RULE_SIGNATURE_PATH");
 SignedRuleTrust? ruleTrust = null;
@@ -72,10 +85,14 @@ if (!string.IsNullOrWhiteSpace(workerPath))
 {
     if (!Path.IsPathFullyQualified(workerPath))
         throw new InvalidOperationException("EINVOICE_VALIDATION_WORKER must be an absolute path.");
-    isolatedOptions = new ValidationWorkerOptions(workerPath, [], TimeSpan.FromSeconds(30), 1_000_000_000, 512_000_000, cgroupRoot,
+    var workerTimeout = ReadWorkerLimit("EINVOICE_VALIDATION_TIMEOUT_SECONDS", 30, 1, 3600);
+    var workerMemory = ReadWorkerLimit("EINVOICE_VALIDATION_WORKING_SET_BYTES", 1_000_000_000, 64_000_000, 16_000_000_000);
+    var workerHeap = ReadWorkerLimit("EINVOICE_VALIDATION_MANAGED_HEAP_BYTES", 512_000_000, 32_000_000, workerMemory);
+    isolatedOptions = new ValidationWorkerOptions(workerPath, [], TimeSpan.FromSeconds(workerTimeout), workerMemory, workerHeap, cgroupRoot,
         LinuxBubblewrap: bubblewrap, LinuxWorkerRoot: workerRoot)
     {
         PrewarmRules = string.Equals(Environment.GetEnvironmentVariable("EINVOICE_PREWARM_RULES"), "true", StringComparison.OrdinalIgnoreCase),
+        InputLimits = validationInputLimits,
         RuleTrustPublicKey = workerPublicKey,
         RuleTrustSignature = workerSignature
     };
@@ -158,7 +175,7 @@ if (updatePath is not null || updateRoot is not null)
 builder.Services.AddSingleton(new ApiMetrics(ruleVersion, activationManager is null ? null : () => activationManager!.Capture().Authorization.Version));
 builder.Services.AddSingleton(RequestAdmission.FromSetting(Environment.GetEnvironmentVariable("EINVOICE_API_MAX_CONCURRENT_REQUESTS")));
 builder.Services.AddHostedService<RequestDrainService>();
-builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = ApiLimits.MaxRequestBytes);
+builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = Math.Max(ApiLimits.MaxRequestBytes, Math.Max(validationInputBytes, hybridInputBytes)));
 FileWebhookOutbox? webhookOutbox = null;
 var webhookUrl = Environment.GetEnvironmentVariable("EINVOICE_WEBHOOK_URL");
 var webhookKey = Environment.GetEnvironmentVariable("EINVOICE_WEBHOOK_KEY_BASE64");
@@ -293,13 +310,19 @@ invoices.MapPost("/hybrid/extract", async (HttpRequest request, string? level, s
     };
     if (selectedLevel is null || selectedJurisdiction is null)
         return Results.Problem(statusCode: StatusCodes.Status400BadRequest, title: "Unknown PDF/A level or jurisdiction.");
-    var input = await ReadBoundedAsync(request, cancellationToken);
+    var input = await ReadBoundedAsync(request, cancellationToken, hybridInputBytes);
     if (input.Error is not null)
         return ProblemFor(input.Error);
     var work = Path.Combine(hybridWorkPath, "qpdf");
     var validatorWork = Path.Combine(hybridWorkPath, "verapdf");
+    var hybridLimits = hybridInputBytes > ApiLimits.MaxRequestBytes
+        ? new HybridPdfLimits(hybridInputBytes, 32, hybridInputBytes, hybridInputBytes)
+        {
+            InvoiceXmlLimits = new InvoiceReadLimits(hybridInputBytes, hybridInputBytes, hybridInputBytes, hybridInputBytes)
+        }
+        : new HybridPdfLimits();
     var hybrid = new HybridInvoiceReader(new QpdfHybridBackend(qpdfPath, work),
-        new VeraPdfValidator(veraPdfPath, validatorWork, level: selectedLevel.Value), null, selectedJurisdiction.Value);
+        new VeraPdfValidator(veraPdfPath, validatorWork, null, selectedLevel.Value, Math.Max(50_000_000, hybridInputBytes)), hybridLimits, selectedJurisdiction.Value);
     var result = hybrid.Read(input.Bytes!);
     if (!result.Succeeded)
         return Results.UnprocessableEntity(new
@@ -336,7 +359,7 @@ invoices.MapPost("/validate", async (HttpRequest request, CancellationToken canc
 {
     if (!HasXmlContentType(request))
         return Results.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, title: "Expected an XML content type.");
-    var input = await ReadBoundedAsync(request, cancellationToken);
+    var input = await ReadBoundedAsync(request, cancellationToken, validationInputBytes);
     if (input.Error is not null)
         return ProblemFor(input.Error);
     Result result;
@@ -413,6 +436,20 @@ invoices.MapPost("/convert", async (HttpRequest request, string target, bool? al
 
 app.Run();
 
+static long ReadWorkerLimit(string variable, long defaultValue, long minimum, long maximum)
+{
+    var setting = Environment.GetEnvironmentVariable(variable);
+    if (setting is null)
+    {
+        if (defaultValue < minimum || defaultValue > maximum)
+            throw new InvalidOperationException($"The default {variable} exceeds the configured worker limit.");
+        return defaultValue;
+    }
+    if (!long.TryParse(setting, out var value) || value < minimum || value > maximum)
+        throw new InvalidOperationException($"{variable} must be between {minimum} and {maximum}.");
+    return value;
+}
+
 static bool HasXmlContentType(HttpRequest request)
 {
     var value = request.ContentType;
@@ -425,10 +462,10 @@ static bool HasXmlContentType(HttpRequest request)
             && mediaType.EndsWith("+xml", StringComparison.OrdinalIgnoreCase);
 }
 
-static async Task<(byte[]? Bytes, string? Error)> ReadBoundedAsync(HttpRequest request, CancellationToken cancellationToken)
+static async Task<(byte[]? Bytes, string? Error)> ReadBoundedAsync(HttpRequest request, CancellationToken cancellationToken, int limit = ApiLimits.MaxRequestBytes)
 {
-    if (request.ContentLength is > ApiLimits.MaxRequestBytes)
-        return (null, "Request body exceeds the 40 MB limit.");
+    if (request.ContentLength > limit)
+        return (null, $"Request body exceeds the {limit}-byte limit.");
     await using var output = new MemoryStream();
     var buffer = new byte[64 * 1024];
     while (true)
@@ -436,8 +473,8 @@ static async Task<(byte[]? Bytes, string? Error)> ReadBoundedAsync(HttpRequest r
         var read = await request.Body.ReadAsync(buffer, cancellationToken);
         if (read == 0)
             break;
-        if (output.Length + read > ApiLimits.MaxRequestBytes)
-            return (null, "Request body exceeds the 40 MB limit.");
+        if (output.Length + read > limit)
+            return (null, $"Request body exceeds the {limit}-byte limit.");
         await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
     }
     return (output.ToArray(), null);

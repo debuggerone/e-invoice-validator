@@ -22,16 +22,37 @@ public sealed class French15CompositeValidator
 {
     private readonly LoadedRulePackage package;
     private readonly Validator validator;
+    private readonly XmlInputLimits inputLimits;
 
-    public French15CompositeValidator(LoadedRulePackage package, Validator? validator = null)
+    public French15CompositeValidator(LoadedRulePackage package, Validator? validator = null) : this(package, validator, validator?.InputLimits ?? new XmlInputLimits()) { }
+
+    /// <summary>Creates a French validator with explicit bounded XML input limits.</summary>
+    public French15CompositeValidator(LoadedRulePackage package, Validator? validator, XmlInputLimits inputLimits)
     {
         ArgumentNullException.ThrowIfNull(package);
+        ArgumentNullException.ThrowIfNull(inputLimits);
+        if (inputLimits.MaxBytes is < 1 or > XmlInputLimits.HardMaxBytes || inputLimits.MaxCharacters is < 1 or > XmlInputLimits.HardMaxBytes)
+            throw new ArgumentOutOfRangeException(nameof(inputLimits));
+        if (validator is not null && validator.InputLimits != inputLimits)
+            throw new ArgumentException("The core validator and French supplement input limits must match.", nameof(inputLimits));
         if (package.Standard is not ("france-invoice" or "france-cdar") ||
             (package.Version != "1.4.0.04" && !(package.Standard == "france-invoice" && package.Version == "1.5-partial-facturx-1.10.0")))
             throw new ArgumentException("A supported verified French package is required.", nameof(package));
         this.package = package;
-        this.validator = validator ?? new Validator(new SaxonSchematron());
+        this.inputLimits = inputLimits;
+        this.validator = validator ?? new Validator(new SaxonSchematron(40_000_000, inputLimits), null, inputLimits);
     }
+
+    /// <summary>Preserves the original invoice-check signature for existing compiled callers.</summary>
+    public French15CompositeResult CheckInvoice(byte[] xml, bool processedAsB2CInternational, bool? sellerSirenListedInDirectory,
+        French15CodeLists? codeLists, bool addressedToChorusPro, bool? buyerEndpointListedInDirectory,
+        FrenchInvoiceContext15Evidence? context, bool? sellerInFranchise, FrenchBusinessContext15Evidence? businessContext,
+        IReadOnlyDictionary<string, string>? groupGrossAmounts, IReadOnlyDictionary<int, FrenchNoteMeaning>? noteMeanings, bool? processedAsB2B,
+        bool? expectsLifecycleStatuses, bool? sellerDirectoryActive, bool? buyerDirectoryActive,
+        IReadOnlyDictionary<string, string>? deliverySirens, IReadOnlyDictionary<string, bool>? requiredNoteContent, string? chorusBuyerSiren) =>
+        CheckInvoiceWithChorusDirectory(xml, processedAsB2CInternational, sellerSirenListedInDirectory, codeLists, addressedToChorusPro,
+            buyerEndpointListedInDirectory, context, sellerInFranchise, businessContext, groupGrossAmounts, noteMeanings, processedAsB2B,
+            expectsLifecycleStatuses, sellerDirectoryActive, buyerDirectoryActive, deliverySirens, requiredNoteContent, chorusBuyerSiren);
 
     /// <summary>Checks an invoice with explicitly supplied processing and directory context.</summary>
     public French15CompositeResult CheckInvoice(byte[] xml, bool processedAsB2CInternational, bool? sellerSirenListedInDirectory,
@@ -39,12 +60,27 @@ public sealed class French15CompositeValidator
         FrenchInvoiceContext15Evidence? context = null, bool? sellerInFranchise = null, FrenchBusinessContext15Evidence? businessContext = null,
         IReadOnlyDictionary<string, string>? groupGrossAmounts = null, IReadOnlyDictionary<int, FrenchNoteMeaning>? noteMeanings = null, bool? processedAsB2B = null,
         bool? expectsLifecycleStatuses = null, bool? sellerDirectoryActive = null, bool? buyerDirectoryActive = null,
-        IReadOnlyDictionary<string, string>? deliverySirens = null, IReadOnlyDictionary<string, bool>? requiredNoteContent = null, string? chorusBuyerSiren = null)
+        IReadOnlyDictionary<string, string>? deliverySirens = null, IReadOnlyDictionary<string, bool>? requiredNoteContent = null, string? chorusBuyerSiren = null, DateOnly? actualPaymentDate = null,
+        string? sellerLegalSiren = null, string? buyerLegalSiren = null) =>
+        CheckInvoiceWithChorusDirectory(xml, processedAsB2CInternational, sellerSirenListedInDirectory, codeLists, addressedToChorusPro,
+            buyerEndpointListedInDirectory, context, sellerInFranchise, businessContext, groupGrossAmounts, noteMeanings, processedAsB2B,
+            expectsLifecycleStatuses, sellerDirectoryActive, buyerDirectoryActive, deliverySirens, requiredNoteContent, chorusBuyerSiren,
+            sellerLegalSiren: sellerLegalSiren, buyerLegalSiren: buyerLegalSiren, actualPaymentDate: actualPaymentDate);
+
+    /// <summary>Checks an invoice with additional authenticated Chorus Pro directory requirements.</summary>
+    public French15CompositeResult CheckInvoiceWithChorusDirectory(byte[] xml, bool processedAsB2CInternational, bool? sellerSirenListedInDirectory,
+        French15CodeLists? codeLists = null, bool addressedToChorusPro = false, bool? buyerEndpointListedInDirectory = null,
+        FrenchInvoiceContext15Evidence? context = null, bool? sellerInFranchise = null, FrenchBusinessContext15Evidence? businessContext = null,
+        IReadOnlyDictionary<string, string>? groupGrossAmounts = null, IReadOnlyDictionary<int, FrenchNoteMeaning>? noteMeanings = null, bool? processedAsB2B = null,
+        bool? expectsLifecycleStatuses = null, bool? sellerDirectoryActive = null, bool? buyerDirectoryActive = null,
+        IReadOnlyDictionary<string, string>? deliverySirens = null, IReadOnlyDictionary<string, bool>? requiredNoteContent = null, string? chorusBuyerSiren = null,
+        FrenchChorusDirectoryEvidence? chorusDirectoryEvidence = null, string? sellerLegalSiren = null, string? buyerLegalSiren = null, DateOnly? actualPaymentDate = null)
     {
         if (package.Standard != "france-invoice") throw new InvalidOperationException("An invoice rule package is required.");
         ArgumentNullException.ThrowIfNull(xml);
-        if (xml.Length > 40_000_000)
+        if (xml.Length > inputLimits.MaxBytes)
             return new("incomplete", package.ManifestSha256, [new Issue("france-1.5", "error", "Invoice exceeds the input byte limit.")]) { CodeListDescriptorSha256 = codeLists?.DescriptorSha256 };
+        using var limitScope = FrenchBoundedXml.UseLimits(inputLimits);
         // All baseline and supplemental checks must assess the same captured bytes,
         // even if the caller changes its original buffer while validation runs.
         xml = (byte[])xml.Clone();
@@ -59,25 +95,40 @@ public sealed class French15CompositeValidator
         // An older schema or a technical baseline failure cannot establish the 1.5
         // outcome. Independent current-edition checks can still establish a rejection.
         var amount = FrenchInvoice15AmountSupplement.Check(xml);
-        var business = FrenchInvoice15BusinessSupplement.Check(xml, sellerInFranchise, deliverySirens, requireFranchiseContext: true);
+        var business = FrenchInvoice15BusinessSupplement.Check(xml, sellerInFranchise, deliverySirens, requireFranchiseContext: true,
+            sellerLegalSiren: sellerLegalSiren, buyerLegalSiren: buyerLegalSiren);
         var requiredNotes = FrenchInvoice15NotesSupplement.Check(xml);
+        var cardinality = FrenchInvoice15CardinalitySupplement.Check(xml);
+        var processingDate = context?.ValidationDate ?? businessContext?.ValidationDate;
+        var profilePeriod = context?.ValidationDate is DateOnly suppliedDate && businessContext is not null && suppliedDate != businessContext.ValidationDate
+            ? new FrenchInvoice15BusinessResult(false, [new Issue("france-invoice-1.5", "information", "The supplied processing dates conflict.")])
+            : FrenchInvoice15ProfilePeriod.Check(xml, processingDate);
+        var payable = FrenchInvoice15PayableSupplement.Check(xml);
+        var processType = FrenchInvoice15ProcessTypeSupplement.Check(xml);
+        var dueDate = FrenchInvoice15DueDateSupplement.Check(xml);
+        var accountingCurrency = FrenchInvoice15AccountingCurrencySupplement.Check(xml);
+        var paidProcess = FrenchInvoice15PaidProcessSupplement.Check(xml, actualPaymentDate);
+        var lineTotals = FrenchExtendedLineTotals15Supplement.Check(xml);
         var textLimits = FrenchInvoice15TextLimits.Check(xml);
         var requiredNoteReview = requiredNoteContent is null ? null : FrenchInvoice15NotesSupplement.CheckRequiredContent(xml, requiredNoteContent);
         var identity = FrenchInvoice15IdentitySupplement.Check(xml);
         var parties = FrenchInvoice15PartyRequirements.Check(xml);
         var dates = FrenchInvoice15DateSupplement.Check(xml, includeIssueDate: false);
-        var routing = FrenchInvoice15RoutingSupplement.Check(xml, processedAsB2B);
+        var routing = FrenchInvoice15RoutingSupplement.CheckWithSirenClassification(xml, processedAsB2B, sellerLegalSiren, buyerLegalSiren);
         var lifecycleAddresses = FrenchInvoice15RoutingSupplement.CheckLifecycleAddresses(xml, expectsLifecycleStatuses);
-        var sellerDirectory = FrenchInvoice15DirectorySupplement.Check(xml, sellerDirectoryActive, buyerDirectoryActive, processedAsB2B, checkBuyer: false);
-        var buyerDirectory = FrenchInvoice15DirectorySupplement.Check(xml, sellerDirectoryActive, buyerDirectoryActive, processedAsB2B, checkSeller: false);
+        var sellerDirectory = FrenchInvoice15DirectorySupplement.CheckWithSirenClassification(xml, sellerDirectoryActive, buyerDirectoryActive, processedAsB2B,
+            checkBuyer: false, sellerSiren: sellerLegalSiren);
+        var buyerDirectory = FrenchInvoice15DirectorySupplement.CheckWithSirenClassification(xml, sellerDirectoryActive, buyerDirectoryActive, processedAsB2B,
+            checkSeller: false, buyerSiren: buyerLegalSiren);
         var multiSeller = FrenchMultiSeller15Supplement.Check(xml, groupGrossAmounts);
         var multiStructure = FrenchMultiSeller15Structure.Check(xml);
         var creditReference = FrenchInvoice15CreditReference.Check(xml);
         var vat = FrenchVatRate15Supplement.Check(xml, processedAsB2CInternational);
+        var vatDebits = FrenchVatDebitOption15Supplement.Check(xml, businessContext?.IsServiceSupply, businessContext?.SellerOptedVatOnDebits);
         var vatCategory = FrenchVatCategory15Supplement.Check(xml);
         var entity = FrenchSingleTaxableEntity15Supplement.Check(xml, sellerSirenListedInDirectory);
         var codes = codeLists is null ? null : French15CodeListChecks.Check(xml, codeLists);
-        var chorus = addressedToChorusPro ? FrenchChorusPro15Supplement.Check(xml, buyerEndpointListedInDirectory, chorusBuyerSiren) : null;
+        var chorus = addressedToChorusPro ? FrenchChorusPro15Supplement.Check(xml, buyerEndpointListedInDirectory, chorusBuyerSiren, chorusDirectoryEvidence) : null;
         FrenchInvoiceContext15Result? contextResult = null;
         if (context is not null)
         {
@@ -85,12 +136,12 @@ public sealed class French15CompositeValidator
             {
                 var actualDate = FrenchInvoiceContext15.ReadIssueDate(xml);
                 if (context.InvoiceDate is not null && context.InvoiceDate != actualDate)
-                    throw new ArgumentException("The supplied invoice date does not match the invoice.", nameof(context));
+                    throw new InvalidDataException("The supplied invoice date does not match the invoice.");
                 contextResult = FrenchInvoiceContext15.Check(actualDate, context.ValidationDate, context.IsDuplicate);
             }
             catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException)
             {
-                contextResult = new(false, [new Issue("france-invoice-context-1.5", "information", "The invoice date could not be read unambiguously.")]);
+                contextResult = new(false, [new Issue("france-invoice-context-1.5", "information", "The invoice date context could not be bound unambiguously to the document.")]);
             }
         }
         FrenchBusinessContext15Result? businessContextResult = null;
@@ -102,17 +153,17 @@ public sealed class French15CompositeValidator
                 var actualPaymentDueDate = FrenchInvoiceContext15.HasPaymentDueDate(xml);
                 var actualDeliveryDateOrPeriod = FrenchInvoiceContext15.HasDeliveryDateOrPeriod(xml);
                 if (businessContext.InvoiceType is not null && businessContext.InvoiceType != actualType)
-                    throw new ArgumentException("The supplied document type does not match the invoice.", nameof(businessContext));
+                    throw new InvalidDataException("The supplied document type does not match the invoice.");
                 if (actualPaymentDueDate is null || businessContext.HasPaymentDueDate != actualPaymentDueDate)
-                    throw new ArgumentException("The supplied payment due date presence does not match the invoice.", nameof(businessContext));
+                    throw new InvalidDataException("The supplied payment due date presence does not match the invoice.");
                 if (actualDeliveryDateOrPeriod is null || businessContext.HasDeliveryDateOrPeriod != actualDeliveryDateOrPeriod)
-                    throw new ArgumentException("The supplied delivery date or period presence does not match the invoice.", nameof(businessContext));
+                    throw new InvalidDataException("The supplied delivery date or period presence does not match the invoice.");
                 var boundContext = FrenchBusinessContext15.BindInvoice(xml, businessContext with { InvoiceType = actualType, HasPaymentDueDate = actualPaymentDueDate.Value, HasDeliveryDateOrPeriod = actualDeliveryDateOrPeriod.Value });
                 businessContextResult = FrenchBusinessContext15.Check(boundContext);
             }
             catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException)
             {
-                businessContextResult = new(false, [new Issue("france-business-context-1.5", "information", "The invoice document type could not be read unambiguously.")]);
+                businessContextResult = new(false, [new Issue("france-business-context-1.5", "information", "The business context could not be bound unambiguously to the invoice.")]);
             }
         }
         var noteResult = noteMeanings is null ? null : FrenchNoteMeaning15.CheckInvoiceXml(xml, noteMeanings);
@@ -120,8 +171,8 @@ public sealed class French15CompositeValidator
         // current supplemental implementations, including explicit directory context.
         var historical = baseline.Issues.Where(i => !IsReplacedInvoiceRule(i.Rule) &&
             !(addressedToChorusPro && MatchesRule(i.Rule, "BR-FR-CPRO-19")));
-        return Combine(historical, [(amount.Issues, amount.Complete), (business.Issues, business.Complete), (requiredNotes.Issues, requiredNotes.Complete), (textLimits.Issues, textLimits.Complete), (requiredNoteReview?.Issues ?? [], requiredNoteReview?.Complete ?? false), (identity.Issues, identity.Complete), (parties.Issues, parties.Complete), (dates.Issues, dates.Complete), (routing.Issues, routing.Complete), (lifecycleAddresses.Issues, lifecycleAddresses.Complete), (sellerDirectory.Issues, sellerDirectory.Complete), (buyerDirectory.Issues, buyerDirectory.Complete),
-            (multiSeller.Issues, multiSeller.Complete), (multiStructure.Issues, multiStructure.Complete), (creditReference.Issues, creditReference.Complete), (vat.Issues, vat.Complete), (vatCategory.Issues, vatCategory.Complete), (entity.Issues, entity.Complete),
+        return Combine(historical, [(amount.Issues, amount.Complete), (business.Issues, business.Complete), (requiredNotes.Issues, requiredNotes.Complete), (cardinality.Issues, cardinality.Complete), (profilePeriod.Issues, profilePeriod.Complete), (payable.Issues, payable.Complete), (processType.Issues, processType.Complete), (dueDate.Issues, dueDate.Complete), (accountingCurrency.Issues, accountingCurrency.Complete), (paidProcess.Issues, paidProcess.Complete), (lineTotals.Issues, lineTotals.Complete), (textLimits.Issues, textLimits.Complete), (requiredNoteReview?.Issues ?? [], requiredNoteReview?.Complete ?? false), (identity.Issues, identity.Complete), (parties.Issues, parties.Complete), (dates.Issues, dates.Complete), (routing.Issues, routing.Complete), (lifecycleAddresses.Issues, lifecycleAddresses.Complete), (sellerDirectory.Issues, sellerDirectory.Complete), (buyerDirectory.Issues, buyerDirectory.Complete),
+            (multiSeller.Issues, multiSeller.Complete), (multiStructure.Issues, multiStructure.Complete), (creditReference.Issues, creditReference.Complete), (vat.Issues, vat.Complete), (vatDebits.Issues, vatDebits.Complete), (vatCategory.Issues, vatCategory.Complete), (entity.Issues, entity.Complete),
             (codes?.Issues ?? [], codes?.Complete ?? false), (chorus?.Issues ?? [], chorus?.Complete ?? false),
             (contextResult?.Issues ?? [], contextResult?.Complete ?? false), (businessContextResult?.Issues ?? [], businessContextResult?.Complete ?? false),
             (noteResult?.Issues ?? [], noteResult?.Complete ?? false)]) with
@@ -131,16 +182,25 @@ public sealed class French15CompositeValidator
         };
     }
 
+    /// <summary>Preserves the original CDAR-check signature for existing compiled callers.</summary>
+    public French15CompositeResult CheckCdar(byte[] xml, bool addressedToPublicPlatform, string? originalFileName, string? sbdhInstanceId,
+        string? invoiceSellerId, French15CodeLists? codeLists, bool? rejectedAtEmission,
+        IReadOnlyDictionary<string, DateOnly>? invoiceDates, IReadOnlyDictionary<string, string>? invoiceSellerIds,
+        IReadOnlyDictionary<string, FrenchReportingPeriod15>? reportingPeriods) =>
+        CheckCdar(xml, addressedToPublicPlatform, originalFileName, sbdhInstanceId, invoiceSellerId, codeLists, rejectedAtEmission,
+            invoiceDates, invoiceSellerIds, reportingPeriods, isB2g: null);
+
     /// <summary>Checks CDAR with the recipient and, where needed, original transport context.</summary>
     public French15CompositeResult CheckCdar(byte[] xml, bool addressedToPublicPlatform, string? originalFileName = null, string? sbdhInstanceId = null,
         string? invoiceSellerId = null, French15CodeLists? codeLists = null, bool? rejectedAtEmission = null,
         IReadOnlyDictionary<string, DateOnly>? invoiceDates = null, IReadOnlyDictionary<string, string>? invoiceSellerIds = null,
-        IReadOnlyDictionary<string, FrenchReportingPeriod15>? reportingPeriods = null)
+        IReadOnlyDictionary<string, FrenchReportingPeriod15>? reportingPeriods = null, bool? isB2g = null)
     {
         if (package.Standard != "france-cdar") throw new InvalidOperationException("A CDAR rule package is required.");
         ArgumentNullException.ThrowIfNull(xml);
-        if (xml.Length > 40_000_000)
+        if (xml.Length > inputLimits.MaxBytes)
             return new("incomplete", package.ManifestSha256, [new Issue("france-1.5", "error", "CDAR message exceeds the input byte limit.")]) { CodeListDescriptorSha256 = codeLists?.DescriptorSha256 };
+        using var limitScope = FrenchBoundedXml.UseLimits(inputLimits);
         xml = (byte[])xml.Clone();
         var inputSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(xml)).ToLowerInvariant();
         if (invoiceSellerId is not null && invoiceSellerIds is not null) throw new ArgumentException("Supply one seller context form.");
@@ -153,6 +213,7 @@ public sealed class French15CompositeValidator
             invoiceSellerId is null ? null : FrenchCdar15Supplement.CheckSellerReference(xml, invoiceSellerId);
         var dates = invoiceDates is null ? null : FrenchCdar15Supplement.CheckInvoiceDates(xml, invoiceDates);
         var periods = reportingPeriods is null ? null : FrenchCdar15Supplement.CheckReportingPeriods(xml, reportingPeriods);
+        var b2gReasons = FrenchCdarB2gRefusalReasons.Check(xml, isB2g, codeLists);
         var codes = codeLists is null ? null : French15CodeListChecks.Check(xml, codeLists, rejectedAtEmission);
         var historical = baseline.Issues.Where(i => !MatchesRule(i.Rule, "BR-FR-CDV-02") && !MatchesRule(i.Rule, "BR-FR-CDV-10") && !MatchesRule(i.Rule, "BR-FR-CDV-14") &&
             !MatchesRule(i.Rule, "BR-FR-CDV-CL-01") && !MatchesRule(i.Rule, "BR-FR-CDV-CL-02") &&
@@ -161,7 +222,7 @@ public sealed class French15CompositeValidator
             !(codes?.Complete == true && MatchesRule(i.Rule, "BR-FR-CDV-CL-09")));
         return Combine(historical, [(additional.Issues, additional.Complete), (reference.Issues, reference.Complete),
             (seller?.Issues ?? [], seller?.Complete ?? false), (codes?.Issues ?? [], codes?.Complete ?? false),
-            (dates?.Issues ?? [], dates?.Complete ?? false), (periods?.Issues ?? [], periods?.Complete ?? false)]) with
+            (dates?.Issues ?? [], dates?.Complete ?? false), (periods?.Issues ?? [], periods?.Complete ?? false), (b2gReasons.Issues, b2gReasons.Complete)]) with
         {
             CodeListDescriptorSha256 = codeLists?.DescriptorSha256,
             InputSha256 = inputSha256
@@ -192,15 +253,17 @@ public sealed class French15CompositeValidator
     // field or reference cannot be assessed. Unclassified technical failures must
     // never turn an incomplete validation into a rejection.
     private static bool IsIndependentlyEstablishedRule(string? rule) =>
-        rule is "BR-01" or "BR-02" or "BR-03" or "BR-05" or "BR-06" or "BR-07" or "BR-09" or "BR-11" or "BR-FR-01" or "BR-FR-02" or "BR-FR-03" or "BR-FR-04" or "BR-FR-05" or "BR-FR-07" or "BR-FR-08" or "BR-FR-09" or "BR-FR-12" or "BR-FR-13" or "BR-FR-14" or "BR-FR-18" or "BR-FR-20" or
+        rule is "BR-01" or "BR-02" or "BR-03" or "BR-05" or "BR-06" or "BR-07" or "BR-09" or "BR-11" or "BR-FR-01" or "BR-FR-02" or "BR-FR-03" or "BR-FR-04" or "BR-FR-05" or "BR-FR-06" or "BR-FR-07" or "BR-FR-08" or "BR-FR-09" or "BR-FR-12" or "BR-FR-13" or "BR-FR-14" or "BR-FR-15" or "BR-FR-16" or "BR-FR-18" or "BR-FR-20" or
             "BR-FR-23" or "BR-FR-24" or "BR-FR-25" or "BR-FR-26" or "BR-FR-27" or "BR-FR-28" or "BR-FR-29" or "BR-FR-30" or "BR-FR-31" or "BR-FR-32" or
-            "BR-FR-CO-01" or "BR-FR-CO-02" or "BR-FR-CO-06" or "BR-FR-CO-10" or "BR-FR-CO-11" or "BR-FR-CO-13" or "BR-FR-CO-14" or "BR-FR-CO-15" or "BR-FR-CO-16" or "BR-FR-CO-17" or "BR-FR-CO-18" or "BR-FR-BD-13" or
+            "BR-FR-CO-01" or "BR-FR-CO-02" or "BR-FR-CO-06" or "BR-FR-CO-09" or "BR-FR-CO-10" or "BR-FR-CO-11" or "BR-FR-CO-12" or "BR-FR-CO-13" or "BR-FR-CO-14" or "BR-FR-CO-15" or "BR-FR-CO-16" or "BR-FR-CO-17" or "BR-FR-CO-18" or "BR-FR-BD-13" or
+            "BR-FR-DEC-01" or "BR-FR-DEC-02" or "BR-FR-DEC-03" or "BR-FR-DEC-04" or "BR-FREXT-CO-10" or "BR-FREXT-CO-13" or "BR-FREXT-CO-15" or
             "BR-FR-MV-01" or "BR-FR-MV-02" or "BR-FR-MV-03" or "BR-FR-MV-04" or "BR-FR-MV-05" or "BR-FR-MV-06" or
             "BR-FR-MV-07" or "BR-FR-MV-08" or "BR-FR-MV-09" or "BR-FR-MV-10" or "BR-FR-MV-11" or "BR-FR-MV-12" or
             "BR-FR-MV-13" or "BR-FR-MV-14" or "BR-FR-BD-02" or "BR-FR-BD-14" or
-            "BR-FR-CPRO-19" or "BR-FR-CPRO-51" or "BR-FR-CPRO-52" or "BR-FR-CPRO-53" or "BR-FR-CPRO-54" or "BR-FR-CPRO-55" or "BR-FR-CPRO-56" or "BR-FR-CPRO-57" or
+            "BR-FR-CPRO-01" or "BR-FR-CPRO-02" or "BR-FR-CPRO-03" or "BR-FR-CPRO-04" or "BR-FR-CPRO-05" or "BR-FR-CPRO-06" or "BR-FR-CPRO-07" or "BR-FR-CPRO-08" or "BR-FR-CPRO-09" or "BR-FR-CPRO-10" or "BR-FR-CPRO-11" or "BR-FR-CPRO-12" or "BR-FR-CPRO-13" or "BR-FR-CPRO-14" or "BR-FR-CPRO-15" or "BR-FR-CPRO-17" or "BR-FR-CPRO-18" or "BR-FR-CPRO-19" or "BR-FR-CPRO-20" or "BR-FR-CPRO-21" or "BR-FR-CPRO-22" or "BR-FR-CPRO-23" or "BR-FR-CPRO-24" or "BR-FR-CPRO-25" or "BR-FR-CPRO-26" or "BR-FR-CPRO-27" or "BR-FR-CPRO-28" or "BR-FR-CPRO-29" or "BR-FR-CPRO-30" or "BR-FR-CPRO-31" or "BR-FR-CPRO-32" or "BR-FR-CPRO-33" or "BR-FR-CPRO-34" or "BR-FR-CPRO-35" or "BR-FR-CPRO-36" or "BR-FR-CPRO-37" or "BR-FR-CPRO-38" or "BR-FR-CPRO-39" or "BR-FR-CPRO-40" or "BR-FR-CPRO-41" or "BR-FR-CPRO-42" or "BR-FR-CPRO-43" or "BR-FR-CPRO-44" or "BR-FR-CPRO-45" or "BR-FR-CPRO-46" or "BR-FR-CPRO-47" or "BR-FR-CPRO-48" or "BR-FR-CPRO-49" or "BR-FR-CPRO-50" or "BR-FR-CPRO-51" or "BR-FR-CPRO-52" or "BR-FR-CPRO-53" or "BR-FR-CPRO-54" or "BR-FR-CPRO-55" or "BR-FR-CPRO-56" or "BR-FR-CPRO-57" or
             "FR-PPF-G7-31" or "FR-PPF-G7-35" or "BR-FR-CDV-13" ||
-        (rule is not null && rule.StartsWith("AFNOR-1.5-CODE-", StringComparison.Ordinal));
+        (rule is not null && (rule.StartsWith("AFNOR-1.5-CODE-", StringComparison.Ordinal) || rule.StartsWith("AFNOR-1.5-LENGTH-", StringComparison.Ordinal) ||
+                              rule.StartsWith("AFNOR-CARDINALITY-", StringComparison.Ordinal)));
 
     private static bool IsReplacedInvoiceRule(string? id) =>
         MatchesRule(id, "BR-FR-16") || MatchesRule(id, "BR-FR-20") || MatchesRule(id, "BR-FR-24") ||

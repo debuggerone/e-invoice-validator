@@ -3,6 +3,7 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Xml.Linq;
+using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
 
@@ -18,16 +19,46 @@ public static class FrenchBidirectional15CiiReader
     public static (FrenchReportingView15 SelfBilled, FrenchReportingView15 Inverse) Read(byte[] xml)
     {
         ArgumentNullException.ThrowIfNull(xml);
-        if (xml.Length > 40_000_000) throw new InvalidDataException("XML input exceeds the byte limit.");
+        if (xml.Length > FrenchBoundedXml.Limits.MaxBytes) throw new InvalidDataException("XML input exceeds the byte limit.");
         var snapshot = (byte[])xml.Clone();
-        try { return ReadCore(snapshot); }
+        try
+        {
+            var views = ReadCore(snapshot, false);
+            return (views[0], views[1]);
+        }
         catch (Exception ex) when (ex is InvalidOperationException or OverflowException)
         {
             throw new InvalidDataException("Bidirectional CII data is incomplete or ambiguous.", ex);
         }
     }
 
-    private static (FrenchReportingView15 SelfBilled, FrenchReportingView15 Inverse) ReadCore(byte[] xml)
+    /// <summary>Reads bidirectional CII views with explicit XML input limits.</summary>
+    public static (FrenchReportingView15 SelfBilled, FrenchReportingView15 Inverse) Read(byte[] xml, XmlInputLimits inputLimits)
+    {
+        using var limitScope = FrenchBoundedXml.UseLimits(inputLimits);
+        return Read(xml);
+    }
+
+    /// <summary>Extracts intermediate views for an S8/B8/M8 multi-seller CII invoice.</summary>
+    public static IReadOnlyList<FrenchReportingView15> ReadMultiSeller(byte[] xml)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        if (xml.Length > FrenchBoundedXml.Limits.MaxBytes) throw new InvalidDataException("XML input exceeds the byte limit.");
+        try { return ReadCore((byte[])xml.Clone(), true); }
+        catch (Exception ex) when (ex is InvalidOperationException or OverflowException)
+        {
+            throw new InvalidDataException("Multi-seller CII data is incomplete or ambiguous.", ex);
+        }
+    }
+
+    /// <summary>Reads multi-seller CII views with explicit XML input limits.</summary>
+    public static IReadOnlyList<FrenchReportingView15> ReadMultiSeller(byte[] xml, XmlInputLimits inputLimits)
+    {
+        using var limitScope = FrenchBoundedXml.UseLimits(inputLimits);
+        return ReadMultiSeller(xml);
+    }
+
+    private static IReadOnlyList<FrenchReportingView15> ReadCore(byte[] xml, bool multiSeller)
     {
         var root = FrenchBoundedXml.Load(xml);
         if (root.Name != Cii + "CrossIndustryInvoice") throw new InvalidDataException("A CII invoice is required.");
@@ -49,6 +80,23 @@ public static class FrenchBidirectional15CiiReader
         var profile = context.Elements(Ram + "GuidelineSpecifiedDocumentContextParameter").SelectMany(x => x.Elements(Ram + "ID")).Select(x => x.Value).SingleOrDefault();
         var invoiceCurrency = Text(settlement, Ram + "InvoiceCurrencyCode");
         var accountingCurrency = Optional(settlement, Ram + "TaxCurrencyCode");
+        var contractReferences = agreement.Elements(Ram + "ContractReferencedDocument")
+            .SelectMany(reference => reference.Elements(Ram + "IssuerAssignedID")).Take(2).ToArray();
+        if (contractReferences.Length > 1 || contractReferences.Any(id => id.HasElements))
+            throw new InvalidDataException("Ambiguous CII contract reference.");
+        var contractReference = contractReferences.SingleOrDefault()?.Value;
+        DateOnly? PeriodDate(XElement parent, XName name)
+        {
+            var fields = parent.Elements(Ram + "BillingSpecifiedPeriod").Elements(name).Elements(Udt + "DateTimeString").ToArray();
+            if (fields.Length > 1) throw new InvalidDataException("Ambiguous CII billing period date.");
+            if (fields.Length == 0) return null;
+            if (fields[0].HasElements || (string?)fields[0].Attribute("format") != "102" ||
+                !DateOnly.TryParseExact(fields[0].Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+                throw new InvalidDataException("Invalid CII billing period date.");
+            return date;
+        }
+        var billingPeriodStart = PeriodDate(settlement, Ram + "StartDateTime");
+        var billingPeriodEnd = PeriodDate(settlement, Ram + "EndDateTime");
         var deliveryNode = transaction.Elements(Ram + "ApplicableHeaderTradeDelivery").SingleOrDefault();
         FrenchReportingDelivery15? delivery = null;
         if (deliveryNode is not null)
@@ -66,7 +114,8 @@ public static class FrenchBidirectional15CiiReader
             }
             delivery = new(shipTo is null ? null : Optional(shipTo, Ram + "Name"), location?.Value, (string?)location?.Attribute("schemeID"), actualDate,
                 address is null ? null : Optional(address, Ram + "LineOne"), address is null ? null : Optional(address, Ram + "LineTwo"),
-                address is null ? null : Optional(address, Ram + "CityName"), address is null ? null : Optional(address, Ram + "PostcodeCode"), address is null ? null : Optional(address, Ram + "CountryID"));
+                address is null ? null : Optional(address, Ram + "CityName"), address is null ? null : Optional(address, Ram + "PostcodeCode"), address is null ? null : Optional(address, Ram + "CountryID"))
+                { CountrySubdivision = address is null ? null : Optional(address, Ram + "CountrySubDivisionName") };
             if (delivery.IsEmpty) delivery = null;
         }
         var dueDateField = settlement.Elements(Ram + "SpecifiedTradePaymentTerms").Elements(Ram + "DueDateDateTime").Elements(Udt + "DateTimeString").SingleOrDefault();
@@ -79,21 +128,35 @@ public static class FrenchBidirectional15CiiReader
         }
         var groups = new List<FrenchReportingGroup15>();
         var details = new List<FrenchReportingDetail15>();
+        var groupSellers = new Dictionary<string, FrenchReportingParty15>(StringComparer.Ordinal);
         foreach (var line in transaction.Elements(Ram + "IncludedSupplyChainTradeLineItem"))
         {
             var lineDocument = One(line, Ram + "AssociatedDocumentLineDocument");
-            var subtype = Text(lineDocument, Ram + "LineStatusReasonCode");
-            if (subtype is not ("GROUP" or "DETAIL")) continue;
+            var subtype = Optional(lineDocument, Ram + "LineStatusReasonCode") ?? "DETAIL";
+            if (subtype == "INFORMATION") continue;
+            if (subtype is not ("GROUP" or "DETAIL")) throw new InvalidDataException("Unsupported invoice line subtype.");
             var lineAgreement = One(line, Ram + "SpecifiedLineTradeAgreement");
             var lineSettlement = One(line, Ram + "SpecifiedLineTradeSettlement");
             var lineSeller = Text(One(One(lineAgreement, Ram + "ItemSellerTradeParty"), Ram + "SpecifiedLegalOrganization"), Ram + "ID");
             var refs = lineSettlement.Elements(Ram + "AdditionalReferencedDocument").ToArray();
-            string Reference(string code) => Text(refs.Where(r => Optional(r, Ram + "ReferenceTypeCode") == code).Single(), Ram + "IssuerAssignedID");
+            string Reference(string code)
+            {
+                var matching = refs.Where(r => Optional(r, Ram + "TypeCode") == "130" && Optional(r, Ram + "ReferenceTypeCode") == code).Take(2).ToArray();
+                if (matching.Length != 1) throw new InvalidDataException("Missing or ambiguous CII invoiced-object reference.");
+                return Text(matching[0], Ram + "IssuerAssignedID");
+            }
             var lineInvoiceId = Reference("AFL");
             var monetary = One(lineSettlement, Ram + "SpecifiedTradeSettlementLineMonetarySummation");
             var net = Number(Text(monetary, Ram + "LineTotalAmount"));
             if (subtype == "GROUP")
             {
+                if (multiSeller)
+                {
+                    var groupSeller = Party(One(lineAgreement, Ram + "ItemSellerTradeParty"));
+                    if (groupSellers.TryGetValue(lineSeller, out var existingSeller) && existingSeller != groupSeller)
+                        throw new InvalidDataException("Conflicting seller details across invoice groups.");
+                    groupSellers[lineSeller] = groupSeller;
+                }
                 if (lineDocument.Element(Ram + "ParentLineID") is not null) throw new InvalidDataException("GROUP line cannot have a parent.");
                 var totals = monetary.Elements(Ram + "TaxTotalAmount").ToArray();
                 var vat = Number(totals.Where(x => (string?)x.Attribute("currencyID") == invoiceCurrency).Single().Value);
@@ -132,6 +195,13 @@ public static class FrenchBidirectional15CiiReader
                 var standardItem = product.Elements(Ram + "GlobalID").SingleOrDefault();
                 var lineCharges = new List<decimal>();
                 var lineAllowances = new List<decimal>();
+                var shipTo = line.Element(Ram + "SpecifiedLineTradeDelivery")?.Elements(Ram + "ShipToTradeParty").SingleOrDefault();
+                var lineAddress = shipTo?.Elements(Ram + "PostalTradeAddress").SingleOrDefault();
+                var lineDelivery = shipTo is null ? null : new FrenchReportingDelivery15(Optional(shipTo, Ram + "Name"), null, null, null,
+                    lineAddress is null ? null : Optional(lineAddress, Ram + "LineOne"), lineAddress is null ? null : Optional(lineAddress, Ram + "LineTwo"),
+                    lineAddress is null ? null : Optional(lineAddress, Ram + "CityName"), lineAddress is null ? null : Optional(lineAddress, Ram + "PostcodeCode"),
+                    lineAddress is null ? null : Optional(lineAddress, Ram + "CountryID"))
+                    { CountrySubdivision = lineAddress is null ? null : Optional(lineAddress, Ram + "CountrySubDivisionName") };
                 foreach (var adjustment in lineSettlement.Elements(Ram + "SpecifiedTradeAllowanceCharge"))
                 {
                     var indicator = Text(One(adjustment, Ram + "ChargeIndicator"), Udt + "Indicator");
@@ -152,6 +222,9 @@ public static class FrenchBidirectional15CiiReader
                     VatCategory = lineTax is null ? null : Optional(lineTax, Ram + "CategoryCode"),
                     VatRate = lineRate is null ? null : Number(lineRate),
                     VatExemptionCode = lineTax is null ? null : Optional(lineTax, Ram + "ExemptionReasonCode"),
+                    BillingPeriodStart = PeriodDate(lineSettlement, Ram + "StartDateTime"),
+                    BillingPeriodEnd = PeriodDate(lineSettlement, Ram + "EndDateTime"),
+                    Delivery = lineDelivery is { IsEmpty: false } ? lineDelivery : null,
                     LineCharges = lineCharges.AsReadOnly(), LineAllowances = lineAllowances.AsReadOnly()
                 });
             }
@@ -163,10 +236,15 @@ public static class FrenchBidirectional15CiiReader
             Rate = Optional(t, Ram + "RateApplicablePercent") is string rate ? Number(rate) : null,
             ExemptionCode = Optional(t, Ram + "ExemptionReasonCode")
         }).ToArray();
-        var (self, inverse) = FrenchBidirectional15Mapping.Split(invoiceId, type, process, seller, buyer, groups, details, taxes);
+        IReadOnlyList<FrenchReportingView15> views;
+        if (multiSeller) views = FrenchMultiSeller15Mapping.Split(process, type, buyer, groupSellers, groups, details, taxes);
+        else
+        {
+            var (self, inverse) = FrenchBidirectional15Mapping.Split(invoiceId, type, process, seller, buyer, groups, details, taxes);
+            views = [self, inverse];
+        }
         var sourceHash = Convert.ToHexString(SHA256.HashData(xml)).ToLowerInvariant();
-        return (self with { IssueDate = issueDate, DueDate = dueDate, InvoiceCurrency = invoiceCurrency, AccountingCurrency = accountingCurrency, ProfileId = profile, Notes = notes, Delivery = delivery, SourceSha256 = sourceHash, SourceSyntax = "CII" },
-                inverse with { IssueDate = issueDate, DueDate = dueDate, InvoiceCurrency = invoiceCurrency, AccountingCurrency = accountingCurrency, ProfileId = profile, Notes = notes, Delivery = delivery, SourceSha256 = sourceHash, SourceSyntax = "CII" });
+        return Array.AsReadOnly(views.Select(view => view with { IssueDate = issueDate, DueDate = dueDate, InvoiceCurrency = invoiceCurrency, AccountingCurrency = accountingCurrency, ProfileId = profile, Notes = notes, Delivery = delivery, ContractReference = contractReference, BillingPeriodStart = billingPeriodStart, BillingPeriodEnd = billingPeriodEnd, SourceSha256 = sourceHash, SourceSyntax = "CII" }).ToArray());
     }
 
     private static XElement One(XElement parent, XName name) => parent.Elements(name).Single();

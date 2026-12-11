@@ -48,7 +48,7 @@ public static class FrenchNoteMeaning15
             {
                 var documents = root.Elements(cii + "ExchangedDocument").Take(2).ToArray();
                 if (documents.Length != 1) throw new InvalidDataException("Ambiguous invoice document.");
-                subjects = documents[0].Elements(ram + "IncludedNote").Select(note =>
+                subjects = documents[0].Elements(ram + "IncludedNote").Take(10001).Select(note =>
                 {
                     var codes = note.Elements(ram + "SubjectCode").Take(2).ToArray();
                     if (codes.Length > 1 || codes.Any(code => code.HasElements)) throw new InvalidDataException("Ambiguous note subject.");
@@ -58,7 +58,7 @@ public static class FrenchNoteMeaning15
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
                      root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
             {
-                subjects = root.Elements(cbc + "Note").Select(note =>
+                subjects = root.Elements(cbc + "Note").Take(10001).Select(note =>
                 {
                     if (note.HasElements) throw new InvalidDataException("Mixed content in invoice note.");
                     var text = note.Value;
@@ -85,7 +85,8 @@ public static class FrenchNoteMeaning15
         var count = 0;
         foreach (var note in notes)
         {
-            if (++count > 10_000 || issues.Count >= 1000) throw new InvalidDataException("Too many classified notes or diagnostics.");
+            if (++count > 10_000 || issues.Count >= 1000)
+                return new(false, issues.AsReadOnly());
             ArgumentNullException.ThrowIfNull(note);
             if (note.Meaning == FrenchNoteMeaning.Other) continue;
             var expected = note.Meaning switch

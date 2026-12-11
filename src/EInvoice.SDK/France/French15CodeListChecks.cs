@@ -55,7 +55,8 @@ public static class French15CodeListChecks
                 Add("currency", (settlement?.Elements(Ram + "InvoiceCurrencyCode") ?? []).Concat(settlement?.Elements(Ram + "TaxCurrencyCode") ?? []));
                 Add("paymentMeans", (settlement?.Elements(Ram + "SpecifiedTradeSettlementPaymentMeans") ?? []).SelectMany(p => p.Elements(Ram + "TypeCode")));
                 var agreement = transaction?.Element(Ram + "ApplicableHeaderTradeAgreement");
-                Add("referenceType", (agreement?.Elements(Ram + "AdditionalReferencedDocument") ?? []).SelectMany(d => d.Elements(Ram + "ReferenceTypeCode")));
+                Add("referenceType", (agreement?.Elements(Ram + "AdditionalReferencedDocument") ?? [])
+                    .Where(d => (string?)d.Element(Ram + "TypeCode") == "130").SelectMany(d => d.Elements(Ram + "ReferenceTypeCode")));
                 var parties = (agreement?.Elements() ?? []).Where(p => p.Name == Ram + "SellerTradeParty" || p.Name == Ram + "BuyerTradeParty" ||
                     p.Name == Ram + "SellerTaxRepresentativeTradeParty" || p.Name == Ram + "BuyerAgentTradeParty" || p.Name == Ram + "SalesAgentTradeParty")
                     .Concat((settlement?.Elements() ?? []).Where(p => p.Name == Ram + "PayeeTradeParty" || p.Name == Ram + "PayerTradeParty" ||
@@ -101,7 +102,8 @@ public static class French15CodeListChecks
                 Add("taxDueDateTypeCii", lineSettlements.SelectMany(s => s.Elements(Ram + "ApplicableTradeTax"))
                     .Where(t => (string?)t.Element(Ram + "TypeCode") is null or "VAT").SelectMany(t => t.Elements(Ram + "DueDateTypeCode")));
                 Add("referenceType", lines.SelectMany(l => l.Elements(Ram + "SpecifiedLineTradeSettlement"))
-                    .SelectMany(s => s.Elements(Ram + "AdditionalReferencedDocument")).SelectMany(d => d.Elements(Ram + "ReferenceTypeCode")));
+                    .SelectMany(s => s.Elements(Ram + "AdditionalReferencedDocument"))
+                    .Where(d => (string?)d.Element(Ram + "TypeCode") == "130").SelectMany(d => d.Elements(Ram + "ReferenceTypeCode")));
                 AddAttributes("itemIdentifierScheme", lines.SelectMany(l => l.Elements(Ram + "SpecifiedTradeProduct"))
                     .SelectMany(p => p.Elements(Ram + "DesignatedProductClassification")).SelectMany(c => c.Elements(Ram + "ClassCode")).Attributes("listID"));
                 // BT-157-1 uses ISO 6523 (the same trusted ICD list as party
@@ -153,7 +155,8 @@ public static class French15CodeListChecks
                 Add("currency", root.Elements(Cbc + "DocumentCurrencyCode").Concat(root.Elements(Cbc + "TaxCurrencyCode")));
                 Add("paymentMeans", root.Elements(Cac + "PaymentMeans").SelectMany(p => p.Elements(Cbc + "PaymentMeansCode")));
                 Add("taxDueDateTypeUbl", root.Elements(Cac + "InvoicePeriod").SelectMany(p => p.Elements(Cbc + "DescriptionCode")));
-                AddAttributes("referenceType", root.Elements(Cac + "AdditionalDocumentReference").SelectMany(d => d.Elements(Cbc + "ID")).Attributes("schemeID"));
+                AddAttributes("referenceType", root.Elements(Cac + "AdditionalDocumentReference").Where(d => (string?)d.Element(Cbc + "DocumentTypeCode") == "130")
+                    .SelectMany(d => d.Elements(Cbc + "ID")).Attributes("schemeID"));
                 foreach (var note in root.Elements(Cbc + "Note"))
                     if (note.Value.Length >= 5 && note.Value[0] == '#' && note.Value[4] == '#' &&
                         note.Value.AsSpan(1, 3).ToString().All(c => c is >= 'A' and <= 'Z' or >= '0' and <= '9'))
@@ -187,14 +190,19 @@ public static class French15CodeListChecks
                     .SelectMany(i => i.Elements(Cac + "AdditionalItemProperty")).SelectMany(p => p.Elements(Cbc + "NameCode"))
                     .Where(code => (string?)code.Attribute("listID") == "6313"));
                 var lineReferences = lines.SelectMany(l => l.Elements(Cac + "BillingReference")).SelectMany(r => r.Elements(Cac + "InvoiceDocumentReference")).ToArray();
-                Add("invoiceType", lineReferences.SelectMany(d => d.Elements(Cbc + "DocumentTypeCode")));
                 Add("taxDueDateTypeUbl", lines.SelectMany(l => l.Elements(Cac + "InvoicePeriod")).SelectMany(p => p.Elements(Cbc + "DescriptionCode")));
                 var documentId = (string?)root.Element(Cbc + "ID");
-                if (string.IsNullOrWhiteSpace(documentId) && lineReferences.Any(r => r.Elements(Cbc + "DocumentStatusCode").Any()))
+                bool HasGroupMetadata(XElement reference) => reference.Element(Cbc + "DocumentStatusCode") is not null ||
+                    reference.Parent?.Element(Cac + "BillingReferenceLine")?.Element(Cbc + "ID") is not null;
+                if (string.IsNullOrWhiteSpace(documentId) && lineReferences.Any(HasGroupMetadata))
                     unavailableContexts.Add("invoice identifier for line status");
+                Add("invoiceType", lineReferences.Where(reference => !(HasGroupMetadata(reference) &&
+                        (string.IsNullOrWhiteSpace(documentId) || (string?)reference.Element(Cbc + "ID") == documentId)))
+                    .SelectMany(d => d.Elements(Cbc + "DocumentTypeCode")));
                 Add("lineReason", lineReferences.Where(r => !string.IsNullOrWhiteSpace(documentId) && (string?)r.Element(Cbc + "ID") == documentId)
                     .SelectMany(r => r.Elements(Cbc + "DocumentStatusCode")));
-                AddAttributes("referenceType", lines.SelectMany(l => l.Elements(Cac + "DocumentReference")).SelectMany(d => d.Elements(Cbc + "ID")).Attributes("schemeID"));
+                AddAttributes("referenceType", lines.SelectMany(l => l.Elements(Cac + "DocumentReference"))
+                    .Where(d => (string?)d.Element(Cbc + "DocumentTypeCode") == "130").SelectMany(d => d.Elements(Cbc + "ID")).Attributes("schemeID"));
                 AddAttributes("itemIdentifierScheme", lines.SelectMany(l => l.Elements(Cac + "Item"))
                     .SelectMany(i => i.Elements(Cac + "CommodityClassification")).SelectMany(c => c.Elements(Cbc + "ItemClassificationCode")).Attributes("listID"));
                 AddAttributes("partyIdentifierScheme", lines.SelectMany(l => l.Elements(Cac + "Item"))
@@ -285,8 +293,8 @@ public static class French15CodeListChecks
             {
                 complete = false;
                 if (!missingLists.Add(name)) return;
-                if (issues.Count >= 1000) throw new InvalidDataException("Code-list diagnostic limit exceeded.");
-                issues.Add(new Issue("france-codelist-1.5", "information", "A required trusted code list was not supplied: " + name));
+                if (issues.Count < 1000)
+                    issues.Add(new Issue("france-codelist-1.5", "information", "A required trusted code list was not supplied: " + name));
             }
             foreach (var (name, node, value) in items)
             {
@@ -298,7 +306,7 @@ public static class French15CodeListChecks
                 {
                     if (!lists.HasList("nonVatTaxType")) { Missing("nonVatTaxType"); continue; }
                     if (lists.Contains("nonVatTaxType", value)) continue;
-                    if (issues.Count >= 1000) return Incomplete(lists);
+                    if (issues.Count >= 1000) return new(false, lists.DescriptorSha256, issues.AsReadOnly());
                     var position = (IXmlLineInfo)node;
                     issues.Add(new Issue("france-codelist-1.5", "error", "The price-level non-VAT tax code is absent from the trusted list.", "AFNOR-1.5-CODE-nonVatTaxType")
                     {
@@ -317,7 +325,7 @@ public static class French15CodeListChecks
                     if (lists.Contains("nonVatTaxType", value))
                     {
                         if (!priceReason) continue;
-                        if (issues.Count >= 1000) return Incomplete(lists);
+                        if (issues.Count >= 1000) return new(false, lists.DescriptorSha256, issues.AsReadOnly());
                         var position = (IXmlLineInfo)node;
                         issues.Add(new Issue("france-codelist-1.5", "error", "A price-level non-VAT tax code requires list identifier 5153.", "AFNOR-1.5-CODE-nonVatTaxList")
                         {
@@ -327,7 +335,7 @@ public static class French15CodeListChecks
                         continue;
                     }
                 }
-                if (issues.Count >= 1000) return Incomplete(lists);
+                if (issues.Count >= 1000) return new(false, lists.DescriptorSha256, issues.AsReadOnly());
                 var line = (IXmlLineInfo)node;
                 issues.Add(new Issue("france-codelist-1.5", "error", "The value is absent from the trusted " + name + " list.", "AFNOR-1.5-CODE-" + name)
                 {

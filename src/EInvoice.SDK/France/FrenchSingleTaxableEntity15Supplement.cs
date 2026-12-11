@@ -27,6 +27,7 @@ public static class FrenchSingleTaxableEntity15Supplement
             IEnumerable<XElement> identifiers;
             XElement? representative;
             string? vat;
+            bool vatAmbiguous;
             if (root.Name == Cii + "CrossIndustryInvoice")
             {
                 note = (root.Element(Cii + "ExchangedDocument")?.Elements(Ram + "IncludedNote") ?? [])
@@ -34,15 +35,23 @@ public static class FrenchSingleTaxableEntity15Supplement
                 var agreement = root.Element(Cii + "SupplyChainTradeTransaction")?.Element(Ram + "ApplicableHeaderTradeAgreement");
                 identifiers = agreement?.Element(Ram + "SellerTradeParty")?.Elements(Ram + "GlobalID") ?? [];
                 representative = agreement?.Element(Ram + "SellerTaxRepresentativeTradeParty");
-                vat = representative?.Elements(Ram + "SpecifiedTaxRegistration").Select(t => t.Element(Ram + "ID"))
-                    .Where(i => (string?)i?.Attribute("schemeID") == "VA").Select(i => i?.Value).FirstOrDefault();
+                var registrations = (representative?.Elements(Ram + "SpecifiedTaxRegistration") ?? []).SelectMany(t => t.Elements(Ram + "ID")).ToArray();
+                var vatIds = registrations.Where(i => (string?)i.Attribute("schemeID") == "VA").Take(2).ToArray();
+                vatAmbiguous = vatIds.Length > 1 || vatIds.Any(id => id.HasElements) ||
+                    (vatIds.Length == 0 && registrations.Any(id => string.IsNullOrWhiteSpace((string?)id.Attribute("schemeID"))));
+                vat = vatIds.Length == 1 ? vatIds[0].Value : null;
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
             {
                 note = root.Elements(Cbc + "Note").Any(n => n.Value == "#TXD#MEMBRE_ASSUJETTI_UNIQUE");
                 identifiers = (root.Element(Cac + "AccountingSupplierParty")?.Element(Cac + "Party")?.Elements(Cac + "PartyIdentification") ?? []).SelectMany(p => p.Elements(Cbc + "ID"));
                 representative = root.Element(Cac + "TaxRepresentativeParty");
-                vat = (string?)representative?.Element(Cac + "PartyTaxScheme")?.Element(Cbc + "CompanyID");
+                var registrations = representative?.Elements(Cac + "PartyTaxScheme").ToArray() ?? [];
+                var vatIds = registrations.Where(registration => (string?)registration.Element(Cac + "TaxScheme")?.Element(Cbc + "ID") == "VAT")
+                    .SelectMany(registration => registration.Elements(Cbc + "CompanyID")).Take(2).ToArray();
+                vatAmbiguous = vatIds.Length > 1 || vatIds.Any(id => id.HasElements) ||
+                    (vatIds.Length == 0 && registrations.Any(registration => string.IsNullOrWhiteSpace((string?)registration.Element(Cac + "TaxScheme")?.Element(Cbc + "ID"))));
+                vat = vatIds.Length == 1 ? vatIds[0].Value : null;
             }
             else return Incomplete();
             var sirens = identifiers.Where(i => (string?)i.Attribute("schemeID") == "0231").Select(i => i.Value).ToArray();
@@ -54,19 +63,25 @@ public static class FrenchSingleTaxableEntity15Supplement
                 Add(note ? "BR-FR-CO-13" : "BR-FR-CO-14", "The single taxable entity identifier must be a nine-digit SIREN.");
             if (note && !hasSiren) Add("BR-FR-CO-13", "The single taxable entity note requires its seller SIREN with scheme 0231.");
             if (hasSiren && !note) Add("BR-FR-CO-14", "The single taxable entity seller SIREN requires the corresponding TXD note.");
-            if ((note || hasSiren) && (representative is null || string.IsNullOrWhiteSpace(vat)))
+            if ((note || hasSiren) && !vatAmbiguous && (representative is null || string.IsNullOrWhiteSpace(vat)))
                 Add("BR-FR-CO-15", "The single taxable entity requires a tax representative and VAT identifier.");
-            else if ((note || hasSiren) && vat is not null &&
+            else if ((note || hasSiren) && !vatAmbiguous && vat is not null &&
                      (vat.Length < 3 || vat[0] is < 'A' or > 'Z' || vat[1] is < 'A' or > 'Z'))
                 Add("BR-FR-CO-15", "The tax representative VAT identifier requires a country-code prefix and identifier.");
             if ((note || hasSiren) && hasSiren && sellerSirenListedInDirectory == false)
                 Add(note ? "BR-FR-CO-13" : "BR-FR-CO-14", "The supplied single taxable entity SIREN is not in the platform directory.");
+            var incomplete = false;
+            if ((note || hasSiren) && vatAmbiguous)
+            {
+                issues.Add(new Issue("france-invoice-1.5", "information", "The tax representative VAT identifier is ambiguous."));
+                incomplete = true;
+            }
             if ((note || hasSiren) && hasSiren && sellerSirenListedInDirectory is null)
             {
                 issues.Add(new Issue("france-invoice-1.5", "information", "Directory membership was not supplied; the single taxable entity directory check remains unchecked."));
-                return new(false, issues.AsReadOnly());
+                incomplete = true;
             }
-            return new(true, issues.AsReadOnly());
+            return new(!incomplete, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }
     }

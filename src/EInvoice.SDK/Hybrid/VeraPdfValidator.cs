@@ -16,7 +16,7 @@ public enum PdfA3Level
 /// <summary>Adapter for a separately installed, trusted veraPDF CLI. The caller manages its version and runtime.</summary>
 public sealed class VeraPdfValidator : IPdfAValidator
 {
-    private const int MaxPdfBytes = 50_000_000;
+    private readonly int maxPdfBytes;
     private const int MaxOutputCharacters = 2_000_000;
     private readonly string executable;
     private readonly string workingDirectory;
@@ -24,7 +24,13 @@ public sealed class VeraPdfValidator : IPdfAValidator
     private readonly string flavour;
 
     public VeraPdfValidator(string executable, string privateWorkingDirectory, TimeSpan? timeout = null, PdfA3Level level = PdfA3Level.B)
+        : this(executable, privateWorkingDirectory, timeout, level, 50_000_000) { }
+
+    /// <summary>Creates a validator with an explicit bounded PDF size limit.</summary>
+    public VeraPdfValidator(string executable, string privateWorkingDirectory, TimeSpan? timeout, PdfA3Level level, int maxPdfBytes)
     {
+        if (maxPdfBytes is < 1 or > 100_000_000) throw new ArgumentOutOfRangeException(nameof(maxPdfBytes));
+        this.maxPdfBytes = maxPdfBytes;
         if (!Path.IsPathFullyQualified(executable))
             throw new ArgumentException("An absolute trusted executable path is required.", nameof(executable));
         if (!Path.IsPathFullyQualified(privateWorkingDirectory))
@@ -46,7 +52,7 @@ public sealed class VeraPdfValidator : IPdfAValidator
     public PdfAValidationResult Validate(byte[] pdf)
     {
         ArgumentNullException.ThrowIfNull(pdf);
-        if (pdf.Length > MaxPdfBytes)
+        if (pdf.Length > maxPdfBytes)
             return Failed("PDF exceeds the validator byte limit.");
         string? path = null;
         try
@@ -68,7 +74,7 @@ public sealed class VeraPdfValidator : IPdfAValidator
                 options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
             using (var file = new FileStream(path, options))
                 file.Write(pdf);
-            var start = HybridPdfProcess.Command(executable, timeout, MaxPdfBytes, java: true);
+            var start = HybridPdfProcess.Command(executable, timeout, maxPdfBytes, java: true);
             foreach (var arg in new[] { "--format", "xml", "--flavour", flavour, "--maxfailuresdisplayed", "1", path })
                 start.ArgumentList.Add(arg);
             using var process = Process.Start(start) ?? throw new InvalidOperationException("Could not start validator.");

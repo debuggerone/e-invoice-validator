@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Xml.Linq;
+using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
 
@@ -18,17 +19,48 @@ public static class FrenchBidirectional15UblReader
     {
         ArgumentNullException.ThrowIfNull(xml);
         ArgumentNullException.ThrowIfNull(groupGrossAmounts);
-        if (xml.Length > 40_000_000 || groupGrossAmounts.Count > 10_000) throw new InvalidDataException("Input exceeds the configured limit.");
+        if (xml.Length > FrenchBoundedXml.Limits.MaxBytes || groupGrossAmounts.Count > 10_000) throw new InvalidDataException("Input exceeds the configured limit.");
         var snapshot = (byte[])xml.Clone();
         var grossSnapshot = new Dictionary<string, string>(groupGrossAmounts, StringComparer.Ordinal);
-        try { return ReadCore(snapshot, grossSnapshot); }
+        try
+        {
+            var views = ReadCore(snapshot, grossSnapshot, false);
+            return (views[0], views[1]);
+        }
         catch (Exception ex) when (ex is InvalidOperationException or OverflowException)
         {
             throw new InvalidDataException("Bidirectional UBL data is incomplete or ambiguous.", ex);
         }
     }
 
-    private static (FrenchReportingView15 SelfBilled, FrenchReportingView15 Inverse) ReadCore(byte[] xml, IReadOnlyDictionary<string, string> groupGrossAmounts)
+    /// <summary>Reads bidirectional UBL views with explicit XML input limits.</summary>
+    public static (FrenchReportingView15 SelfBilled, FrenchReportingView15 Inverse) Read(byte[] xml, IReadOnlyDictionary<string, string> groupGrossAmounts, XmlInputLimits inputLimits)
+    {
+        using var limitScope = FrenchBoundedXml.UseLimits(inputLimits);
+        return Read(xml, groupGrossAmounts);
+    }
+
+    /// <summary>Extracts intermediate views for an S8/B8/M8 multi-seller UBL document.</summary>
+    public static IReadOnlyList<FrenchReportingView15> ReadMultiSeller(byte[] xml, IReadOnlyDictionary<string, string> groupGrossAmounts)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(groupGrossAmounts);
+        if (xml.Length > FrenchBoundedXml.Limits.MaxBytes || groupGrossAmounts.Count > 10_000) throw new InvalidDataException("Input exceeds the configured limit.");
+        try { return ReadCore((byte[])xml.Clone(), new Dictionary<string, string>(groupGrossAmounts, StringComparer.Ordinal), true); }
+        catch (Exception ex) when (ex is InvalidOperationException or OverflowException)
+        {
+            throw new InvalidDataException("Multi-seller UBL data is incomplete or ambiguous.", ex);
+        }
+    }
+
+    /// <summary>Reads multi-seller UBL views with explicit XML input limits.</summary>
+    public static IReadOnlyList<FrenchReportingView15> ReadMultiSeller(byte[] xml, IReadOnlyDictionary<string, string> groupGrossAmounts, XmlInputLimits inputLimits)
+    {
+        using var limitScope = FrenchBoundedXml.UseLimits(inputLimits);
+        return ReadMultiSeller(xml, groupGrossAmounts);
+    }
+
+    private static IReadOnlyList<FrenchReportingView15> ReadCore(byte[] xml, IReadOnlyDictionary<string, string> groupGrossAmounts, bool multiSeller)
     {
         if (groupGrossAmounts.Count > 10_000) throw new InvalidDataException("Too many supplied group amounts.");
         var root = FrenchBoundedXml.Load(xml);
@@ -53,6 +85,22 @@ public static class FrenchBidirectional15UblReader
         var profile = Optional(root, Cbc + "CustomizationID");
         var currency = Text(root, Cbc + "DocumentCurrencyCode");
         var accountingCurrency = Optional(root, Cbc + "TaxCurrencyCode");
+        var contractReferences = root.Elements(Cac + "ContractDocumentReference")
+            .SelectMany(reference => reference.Elements(Cbc + "ID")).Take(2).ToArray();
+        if (contractReferences.Length > 1 || contractReferences.Any(id => id.HasElements))
+            throw new InvalidDataException("Ambiguous UBL contract reference.");
+        var contractReference = contractReferences.SingleOrDefault()?.Value;
+        DateOnly? PeriodDate(XElement parent, XName name)
+        {
+            var fields = parent.Elements(Cac + "InvoicePeriod").Elements(name).ToArray();
+            if (fields.Length > 1) throw new InvalidDataException("Ambiguous UBL billing period date.");
+            if (fields.Length == 0) return null;
+            if (fields[0].HasElements || !DateOnly.TryParseExact(fields[0].Value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+                throw new InvalidDataException("Invalid UBL billing period date.");
+            return date;
+        }
+        var billingPeriodStart = PeriodDate(root, Cbc + "StartDate");
+        var billingPeriodEnd = PeriodDate(root, Cbc + "EndDate");
         var deliveryNode = root.Elements(Cac + "Delivery").SingleOrDefault();
         FrenchReportingDelivery15? delivery = null;
         if (deliveryNode is not null)
@@ -73,7 +121,8 @@ public static class FrenchBidirectional15UblReader
                 locationId?.Value, (string?)locationId?.Attribute("schemeID"), actualDate,
                 address is null ? null : Optional(address, Cbc + "StreetName"), address is null ? null : Optional(address, Cbc + "AdditionalStreetName"),
                 address is null ? null : Optional(address, Cbc + "CityName"), address is null ? null : Optional(address, Cbc + "PostalZone"),
-                address?.Element(Cac + "Country") is XElement country ? Optional(country, Cbc + "IdentificationCode") : null);
+                address?.Element(Cac + "Country") is XElement country ? Optional(country, Cbc + "IdentificationCode") : null)
+                { CountrySubdivision = address is null ? null : Optional(address, Cbc + "CountrySubentity") };
             if (delivery.IsEmpty) delivery = null;
         }
         var dueValues = root.Elements(Cbc + "DueDate").Concat(root.Elements(Cac + "PaymentMeans").Elements(Cbc + "PaymentDueDate"))
@@ -88,6 +137,7 @@ public static class FrenchBidirectional15UblReader
         }
         var groups = new List<FrenchReportingGroup15>();
         var details = new List<FrenchReportingDetail15>();
+        var groupSellers = new Dictionary<string, FrenchReportingParty15>(StringComparer.Ordinal);
         var usedGross = new HashSet<string>(StringComparer.Ordinal);
         foreach (var line in root.Elements(Cac + (root.Name.LocalName == "Invoice" ? "InvoiceLine" : "CreditNoteLine")))
         {
@@ -104,15 +154,30 @@ public static class FrenchBidirectional15UblReader
             var groupReferences = references.Where(IsGroupReference).Take(2).ToArray();
             if (groupReferences.Length > 1) throw new InvalidDataException("Ambiguous UBL group reference.");
             var mainReference = groupReferences.SingleOrDefault();
-            var subtype = mainReference is null ? null : Optional(mainReference, Cbc + "DocumentStatusCode");
-            if (subtype is not ("GROUP" or "DETAIL")) continue;
+            var subtype = (mainReference is null ? null : Optional(mainReference, Cbc + "DocumentStatusCode")) ?? "DETAIL";
+            if (subtype == "INFORMATION") continue;
+            if (subtype is not ("GROUP" or "DETAIL")) throw new InvalidDataException("Unsupported invoice line subtype.");
             var lineSeller = Text(One(One(One(line, Cac + "Item"), Cac + "ManufacturerParty"), Cac + "PartyLegalEntity"), Cbc + "CompanyID");
-            var identifiers = line.Elements(Cac + "DocumentReference").SelectMany(x => x.Elements(Cbc + "ID")).ToArray();
-            string Reference(string scheme) => identifiers.Where(x => (string?)x.Attribute("schemeID") == scheme).Single().Value;
+            var identifiers = line.Elements(Cac + "DocumentReference").Where(reference => Optional(reference, Cbc + "DocumentTypeCode") == "130")
+                .SelectMany(x => x.Elements(Cbc + "ID")).ToArray();
+            string Reference(string scheme)
+            {
+                var matching = identifiers.Where(x => (string?)x.Attribute("schemeID") == scheme).Take(2).ToArray();
+                if (matching.Length != 1 || matching[0].HasElements || string.IsNullOrWhiteSpace(matching[0].Value))
+                    throw new InvalidDataException("Missing or ambiguous UBL invoiced-object reference.");
+                return matching[0].Value;
+            }
             var lineInvoiceId = Reference("AFL");
             var net = Number(Text(line, Cbc + "LineExtensionAmount"));
             if (subtype == "GROUP")
             {
+                if (multiSeller)
+                {
+                    var groupSeller = Party(One(One(line, Cac + "Item"), Cac + "ManufacturerParty"));
+                    if (groupSellers.TryGetValue(lineSeller, out var existingSeller) && existingSeller != groupSeller)
+                        throw new InvalidDataException("Conflicting seller details across invoice groups.");
+                    groupSellers[lineSeller] = groupSeller;
+                }
                 if (parentId is not null)
                     throw new InvalidDataException("GROUP line cannot have a parent.");
                 if (!groupGrossAmounts.TryGetValue(lineId, out var gross)) throw new InvalidDataException("Missing externally supplied group gross amount.");
@@ -154,6 +219,17 @@ public static class FrenchBidirectional15UblReader
                 var standardItem = product.Elements(Cac + "StandardItemIdentification").SelectMany(x => x.Elements(Cbc + "ID")).SingleOrDefault();
                 var lineCharges = new List<decimal>();
                 var lineAllowances = new List<decimal>();
+                var lineDeliveryNode = line.Elements(Cac + "Delivery").SingleOrDefault();
+                var lineParty = lineDeliveryNode?.Elements(Cac + "DeliveryParty").SingleOrDefault();
+                var lineAddress = lineDeliveryNode?.Element(Cac + "DeliveryLocation")?.Elements(Cac + "Address").SingleOrDefault();
+                var lineDelivery = lineDeliveryNode is null ? null : new FrenchReportingDelivery15(
+                    lineParty?.Element(Cac + "PartyName") is XElement linePartyName ? Optional(linePartyName, Cbc + "Name") : null,
+                    null, null, null, lineAddress is null ? null : Optional(lineAddress, Cbc + "StreetName"),
+                    lineAddress is null ? null : Optional(lineAddress, Cbc + "AdditionalStreetName"),
+                    lineAddress is null ? null : Optional(lineAddress, Cbc + "CityName"),
+                    lineAddress is null ? null : Optional(lineAddress, Cbc + "PostalZone"),
+                    lineAddress?.Element(Cac + "Country") is XElement lineCountry ? Optional(lineCountry, Cbc + "IdentificationCode") : null)
+                    { CountrySubdivision = lineAddress is null ? null : Optional(lineAddress, Cbc + "CountrySubentity") };
                 foreach (var adjustment in line.Elements(Cac + "AllowanceCharge"))
                 {
                     var indicator = Text(adjustment, Cbc + "ChargeIndicator");
@@ -175,6 +251,9 @@ public static class FrenchBidirectional15UblReader
                     VatCategory = lineTax is null ? null : Optional(lineTax, Cbc + "ID"),
                     VatRate = lineRate is null ? null : Number(lineRate),
                     VatExemptionCode = lineTax is null ? null : Optional(lineTax, Cbc + "TaxExemptionReasonCode"),
+                    BillingPeriodStart = PeriodDate(line, Cbc + "StartDate"),
+                    BillingPeriodEnd = PeriodDate(line, Cbc + "EndDate"),
+                    Delivery = lineDelivery is { IsEmpty: false } ? lineDelivery : null,
                     LineCharges = lineCharges.AsReadOnly(), LineAllowances = lineAllowances.AsReadOnly()
                 });
             }
@@ -187,12 +266,17 @@ public static class FrenchBidirectional15UblReader
             ExemptionCode = Optional(One(t, Cac + "TaxCategory"), Cbc + "TaxExemptionReasonCode")
         }).ToArray();
         if (groupGrossAmounts.Keys.Any(key => !usedGross.Contains(key))) throw new InvalidDataException("Unmatched externally supplied group gross amount.");
-        var (self, inverse) = FrenchBidirectional15Mapping.Split(invoiceId, type, process, seller, buyer, groups, details, taxes);
+        IReadOnlyList<FrenchReportingView15> views;
+        if (multiSeller) views = FrenchMultiSeller15Mapping.Split(process, type, buyer, groupSellers, groups, details, taxes);
+        else
+        {
+            var (self, inverse) = FrenchBidirectional15Mapping.Split(invoiceId, type, process, seller, buyer, groups, details, taxes);
+            views = [self, inverse];
+        }
         var sourceHash = Convert.ToHexString(SHA256.HashData(xml)).ToLowerInvariant();
         var orderedEvidence = groupGrossAmounts.OrderBy(item => item.Key, StringComparer.Ordinal).ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal);
         var evidenceHash = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(orderedEvidence))).ToLowerInvariant();
-        return (self with { IssueDate = issueDate, DueDate = dueDate, InvoiceCurrency = currency, AccountingCurrency = accountingCurrency, ProfileId = profile, Notes = notes, Delivery = delivery, SourceSha256 = sourceHash, SourceSyntax = "UBL", GroupGrossEvidenceSha256 = evidenceHash },
-                inverse with { IssueDate = issueDate, DueDate = dueDate, InvoiceCurrency = currency, AccountingCurrency = accountingCurrency, ProfileId = profile, Notes = notes, Delivery = delivery, SourceSha256 = sourceHash, SourceSyntax = "UBL", GroupGrossEvidenceSha256 = evidenceHash });
+        return Array.AsReadOnly(views.Select(view => view with { IssueDate = issueDate, DueDate = dueDate, InvoiceCurrency = currency, AccountingCurrency = accountingCurrency, ProfileId = profile, Notes = notes, Delivery = delivery, ContractReference = contractReference, BillingPeriodStart = billingPeriodStart, BillingPeriodEnd = billingPeriodEnd, SourceSha256 = sourceHash, SourceSyntax = "UBL", GroupGrossEvidenceSha256 = evidenceHash }).ToArray());
     }
 
     private static XElement One(XElement parent, XName name) => parent.Elements(name).Single();

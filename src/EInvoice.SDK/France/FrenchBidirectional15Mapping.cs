@@ -42,6 +42,9 @@ public sealed record FrenchReportingDetail15(string Id, string SellerId, string 
     public string? VatCategory { get; init; }
     public decimal? VatRate { get; init; }
     public string? VatExemptionCode { get; init; }
+    public DateOnly? BillingPeriodStart { get; init; }
+    public DateOnly? BillingPeriodEnd { get; init; }
+    public FrenchReportingDelivery15? Delivery { get; init; }
     public IReadOnlyList<decimal> LineCharges { get; init; } = Array.Empty<decimal>();
     public IReadOnlyList<decimal> LineAllowances { get; init; } = Array.Empty<decimal>();
 }
@@ -58,8 +61,9 @@ public sealed record FrenchReportingTax15(string ExemptionReason, decimal Taxabl
 public sealed record FrenchReportingDelivery15(string? Name, string? LocationId, string? LocationScheme,
     DateOnly? ActualDate, string? Street, string? AdditionalStreet, string? City, string? PostCode, string? Country)
 {
+    public string? CountrySubdivision { get; init; }
     internal bool IsEmpty => Name is null && LocationId is null && LocationScheme is null && ActualDate is null && Street is null &&
-        AdditionalStreet is null && City is null && PostCode is null && Country is null;
+        AdditionalStreet is null && City is null && PostCode is null && Country is null && CountrySubdivision is null;
 }
 
 /// <summary>One of the two structured reporting views. Serialization and complete flow validation are separate.</summary>
@@ -77,6 +81,14 @@ public sealed record FrenchReportingView15(string InvoiceId, string InvoiceType,
     public string? SourceSha256 { get; init; }
     public string? SourceSyntax { get; init; }
     public string? GroupGrossEvidenceSha256 { get; init; }
+    /// <summary>Contract reference used when mapping a global-rebate credit note.</summary>
+    public string? ContractReference { get; init; }
+    /// <summary>Billing-period start used when mapping a global-rebate credit note.</summary>
+    public DateOnly? BillingPeriodStart { get; init; }
+    /// <summary>End of the invoice-level billing period, when present.</summary>
+    public DateOnly? BillingPeriodEnd { get; init; }
+    /// <summary>Authenticated VATEX descriptions indexed by code, used when an exemption has no text.</summary>
+    public IReadOnlyDictionary<string, string>? VatExemptionDescriptions { get; init; }
     public FrenchReportingDelivery15? Delivery { get; init; }
     public IReadOnlyList<FrenchReportingNote> Notes { get; init; } = Array.Empty<FrenchReportingNote>();
 }

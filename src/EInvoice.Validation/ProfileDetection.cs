@@ -20,17 +20,22 @@ public static class ProfileDetection
     private const string CdarRsm = "urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100";
     private const string Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
 
-    public static ProfileDetectionResult Detect(byte[] xml)
+    public static ProfileDetectionResult Detect(byte[] xml) => Detect(xml, new XmlInputLimits());
+
+    /// <summary>Detects the profile while enforcing the specified XML resource limits.</summary>
+    public static ProfileDetectionResult Detect(byte[] xml, XmlInputLimits inputLimits)
     {
         ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(inputLimits);
+        inputLimits.Validate();
         static ProfileDetectionResult Fail(string message) => new(null, new Issue("profile", "error", message));
         static ProfileDetectionResult XmlFail(string message) => new(null, new Issue("xml", "error", message));
-        if (xml.Length > 40_000_000)
+        if (xml.Length > inputLimits.MaxBytes)
             return XmlFail("XML input exceeds byte limit");
         try
         {
             using var stream = new MemoryStream(xml, false);
-            using var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 20_000_000 });
+            using var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = inputLimits.MaxCharacters });
             InvoiceSyntax? syntax = null;
             string? contextNamespace = null;
             bool sawRoot = false, inContext = false, inGuideline = false, inProcess = false, mixed = false;

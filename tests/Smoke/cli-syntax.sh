@@ -45,6 +45,26 @@ if [ "$status" -ne 3 ]; then
 fi
 
 # Reporting-period context must not silently overwrite duplicate fields or IDs.
+printf '%s' '{"inputSha256":"0000000000000000000000000000000000000000000000000000000000000000","currencyByGroup":{"0":"EUR","0":"USD"}}' > var/ci/cli-context/tax-currencies.json
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-transaction-reporting-1.5-composite var/ci/cli-context/report.xml --control-date=2026-12-11 --seller-declaration --tax-currencies=var/ci/cli-context/tax-currencies.json >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 3 ]; then
+    echo "Expected duplicate tax-currency evidence to fail with exit 3, got $status" >&2
+    exit 1
+fi
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-transaction-reporting-1.5-composite var/ci/cli-context/report.xml --control-date=2026-12-11 --seller-declaration --codelists=var/ci/cli-context/lists.json >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 64 ]; then
+    echo "Expected a code-list descriptor without a trusted hash to fail with exit 64, got $status" >&2
+    exit 1
+fi
+printf '%s' '[{"invoiceNumber":"INV-1","invoiceNumber":"INV-2","invoiceYear":2026,"sellerSiren":"123456789"}]' > var/ci/cli-context/prior-identities.json
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-transaction-reporting-1.5-composite var/ci/cli-context/report.xml --control-date=2026-12-11 --seller-declaration --prior-identities=var/ci/cli-context/prior-identities.json >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 3 ]; then
+    echo "Expected duplicate historical identity fields to fail with exit 3, got $status" >&2
+    exit 1
+fi
 status=0
 dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice unused unused --other-processing --seller-siren-active --seller-siren-inactive >/dev/null 2>&1 || status=$?
 if [ "$status" -ne 64 ]; then

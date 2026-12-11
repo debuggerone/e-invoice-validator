@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare historical FNFE EXTENDED-CTC-FR CII or UBL rules under var/."""
+"""Prepare FNFE French CII or UBL invoice profiles under var/."""
 import argparse
 import hashlib
 import io
@@ -21,6 +21,7 @@ def main():
     parser.add_argument('syntax', choices=['cii', 'ubl'])
     parser.add_argument('archive', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--profile', choices=['extended-ctc-fr', 'en16931'], default='extended-ctc-fr')
     args = parser.parse_args()
     var = (ROOT / 'var').resolve()
     output = args.output.resolve()
@@ -33,8 +34,10 @@ def main():
         raise ValueError('FNFE archive identity mismatch')
     mode = args.syntax.upper()
     schema_prefix = PREFIX + ('CII/1xsd-CII_D22B_uncoupled/' if mode == 'CII' else 'UBL/1xsd_UBL2.1/')
-    rule_prefix = PREFIX + mode + '/EXTENDED-CTC-FR/2xslt/'
-    rule_names = ['EXTENDED-CTC-FR-' + mode + '.xslt', 'BR-FR-Flux2-Schematron-' + mode + '.xslt']
+    is_base = args.profile == 'en16931'
+    rule_prefix = PREFIX + mode + ('/EN16931/2xslt/' if is_base else '/EXTENDED-CTC-FR/2xslt/')
+    rule_names = [('EN16931-' + mode + '-validation.xslt') if is_base else ('EXTENDED-CTC-FR-' + mode + '.xslt'), 'BR-FR-Flux2-Schematron-' + mode + '.xslt']
+    identifier = 'urn:cen.eu:en16931:2017' if is_base else IDENTIFIER
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='.fr-ctc-', dir=output.parent) as temp, zipfile.ZipFile(io.BytesIO(snapshot)) as source:
         infos = source.infolist()
@@ -76,14 +79,14 @@ def main():
                 signature = paths['syntax/common/ubl-xmldsig-core-schema-2.1.xsd']
                 xsd['preloadedSchemas'] = [signature]
                 xsd['trustedInternalDtdSchemas'] = [signature]
-            profiles[name] = {'syntax': syntax, 'documentIdentifiers': [IDENTIFIER], 'steps': [xsd] + [
-                {'id': 'extended-ctc' if i == 0 else 'france-rules', 'type': 'xslt', 'artifact': transform,
+            profiles[name] = {'syntax': syntax, 'documentIdentifiers': [identifier], 'steps': [xsd] + [
+                {'id': ('en16931' if is_base else 'extended-ctc') if i == 0 else 'france-rules', 'type': 'xslt', 'artifact': transform,
                  'dependencies': [], 'resultFormat': 'svrl', 'onFailure': 'continue'}
                 for i, transform in enumerate(transforms)]}
         manifest = {'schemaVersion': 1, 'standard': 'france-invoice', 'version': '1.4.0.04', 'artifacts': assets, 'profiles': profiles}
         (bundle / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
         bundle.rename(output)
-    print('Prepared historical FNFE EXTENDED-CTC-FR', mode, 'under project-local var/')
+    print('Prepared FNFE', args.profile, mode, 'under project-local var/')
 
 
 if __name__ == '__main__':

@@ -7,7 +7,11 @@ namespace EInvoice.SDK.Hybrid;
 
 /// <summary>Limits that a PDF backend must enforce while reading and decompressing, not after allocation.</summary>
 public sealed record HybridPdfLimits(int MaxPdfBytes = 50_000_000, int MaxAttachments = 32,
-    int MaxAttachmentBytes = 20_000_000, int MaxTotalAttachmentBytes = 40_000_000);
+    int MaxAttachmentBytes = 20_000_000, int MaxTotalAttachmentBytes = 40_000_000)
+{
+    /// <summary>Limits for reading the extracted invoice XML and its supporting documents.</summary>
+    public InvoiceReadLimits InvoiceXmlLimits { get; init; } = new();
+}
 
 public sealed record PdfAttachment(string FileName, string? MediaType, string? Relationship, byte[] Content);
 public sealed record HybridPdfMetadata(string? FileName, string? ConformanceLevel, string? Version, string? DocumentType = null);
@@ -67,7 +71,7 @@ public sealed class HybridInvoiceReader
         this.backend = backend ?? throw new ArgumentNullException(nameof(backend));
         this.validator = validator ?? throw new ArgumentNullException(nameof(validator));
         this.limits = limits ?? new();
-        if (this.limits.MaxPdfBytes <= 0 || this.limits.MaxAttachments <= 0 || this.limits.MaxAttachmentBytes <= 0 || this.limits.MaxTotalAttachmentBytes <= 0)
+        if (this.limits.MaxPdfBytes <= 0 || this.limits.MaxAttachments <= 0 || this.limits.MaxAttachmentBytes <= 0 || this.limits.MaxTotalAttachmentBytes <= 0 || this.limits.InvoiceXmlLimits is null)
             throw new ArgumentOutOfRangeException(nameof(limits));
     }
 
@@ -97,7 +101,7 @@ public sealed class HybridInvoiceReader
                 return Failure("Invoice attachment has an unsupported media type.");
             if (attachment.Relationship is not ("Alternative" or "Source" or "Data"))
                 return Failure("Invoice attachment has an unsupported associated-file relationship.");
-            var invoice = InvoiceXml.Read(attachment.Content);
+            var invoice = InvoiceXml.Read(attachment.Content, limits.InvoiceXmlLimits);
             if (!invoice.Succeeded || invoice.Document?.Syntax != InvoiceSyntax.CrossIndustryInvoice)
                 return Failure("Invoice attachment is not a readable CII invoice.");
             var expectedGuideline = HybridProfiles.Guideline(contents.Metadata.ConformanceLevel);

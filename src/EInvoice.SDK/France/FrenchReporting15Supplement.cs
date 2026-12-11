@@ -27,6 +27,7 @@ public static class FrenchReporting15Supplement
     public static FrenchReporting15Result CheckXmlTiming(byte[] xml, DateOnly controlDate)
     {
         ArgumentNullException.ThrowIfNull(xml);
+        var issues = new List<Issue>();
         try
         {
             var root = FrenchBoundedXml.Load(xml);
@@ -35,7 +36,6 @@ public static class FrenchReporting15Supplement
             if (!DateTime.TryParseExact(creationText, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var creation))
                 throw new InvalidDataException("Missing or invalid reporting creation timestamp.");
             var ends = new List<DateOnly>();
-            var issues = new List<Issue>();
             foreach (var groupName in new[] { "TransactionsReport", "PaymentsReport" })
             {
                 var group = Child(root, groupName);
@@ -50,8 +50,8 @@ public static class FrenchReporting15Supplement
                     issues.Add(new Issue("france-reporting-1.5", "error", "Reporting period years must be between 2000 and 2099.", "FR-PPF-G1-36"));
                 if (start > controlDate)
                     issues.Add(new Issue("france-reporting-1.5", "error", "The reporting period starts after the control date.", "FR-PPF-G6-24"));
-                // The annex limits G6.25 to the transaction period TT-17/TT-18.
-                if (groupName == "TransactionsReport" && end <= start)
+                // G6.25 applies to both transaction and payment reporting periods.
+                if (end <= start)
                     issues.Add(new Issue("france-reporting-1.5", "error", "The reporting period end must be after its start.", "FR-PPF-G6-25"));
                 ends.Add(end);
             }
@@ -63,7 +63,8 @@ public static class FrenchReporting15Supplement
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException)
         {
-            return new(false, [new Issue("france-reporting-1.5", "error", "Reporting dates could not be read unambiguously.")]);
+            issues.Add(new Issue("france-reporting-1.5", "information", "Reporting dates could not be read unambiguously."));
+            return new(false, issues.AsReadOnly());
         }
     }
 

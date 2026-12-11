@@ -1,11 +1,15 @@
 // Maps selected 1.5 invoice values to French reporting fields without performing transmission.
 
 using System.Globalization;
+using System.Text;
 
 namespace EInvoice.SDK.France;
 
 /// <summary>One invoice note and its optional subject code.</summary>
 public sealed record FrenchReportingNote(string? SubjectCode, string Content);
+
+/// <summary>VAT category and exemption values for a reporting tax breakdown.</summary>
+public sealed record FrenchReportingVatExemption(string Category, string? Code, string? Reason);
 
 /// <summary>Selected deterministic mappings for French reporting flows 1 and 10.1.</summary>
 public static class FrenchReporting15Mapping
@@ -14,6 +18,72 @@ public static class FrenchReporting15Mapping
     private static readonly HashSet<decimal> ReportingVatRates = [0m, 10m, 13m, 20m, 8.5m, 19.6m, 2.1m, 5.5m, 7m, 20.6m, 1.05m, 0.9m, 1.75m, 9.2m, 9.6m];
 
     internal static bool IsAllowedReportingVatRate(decimal rate) => ReportingVatRates.Contains(rate);
+
+    /// <summary>Checks an explicitly selected seller or buyer identifier for a French reporting flow.</summary>
+    public static bool IsValidReportingPartyIdentifier(string? scheme, string? identifier)
+    {
+        if (string.IsNullOrWhiteSpace(identifier)) return false;
+        var characters = 0;
+        foreach (var _ in identifier.EnumerateRunes()) characters++;
+        return scheme switch
+        {
+            "0002" => identifier.Length == 9 && identifier.All(c => c is >= '0' and <= '9'),
+            "0223" or "0227" => characters <= 18,
+            "0228" => characters is 9 or 10,
+            "0229" => characters == 9,
+            _ => false
+        };
+    }
+
+    /// <summary>Maps franchise and VAT exemption fields for the French reporting flows.</summary>
+    public static FrenchReportingVatExemption MapVatExemption(string category, string? code, string? reason,
+        IReadOnlyDictionary<string, string>? verifiedDescriptions = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(category);
+        if (category == "E" && code == "VATEX-FR-FRANCHISE") return new("Z", null, null);
+        var hasCode = !string.IsNullOrWhiteSpace(code);
+        var hasReason = !string.IsNullOrWhiteSpace(reason);
+        if (hasCode && !hasReason)
+        {
+            if (verifiedDescriptions is null || !verifiedDescriptions.TryGetValue(code!, out var description) || string.IsNullOrWhiteSpace(description))
+                throw new InvalidDataException("A verified VATEX description is required for the exemption code.");
+            reason = description;
+        }
+        else if (!hasCode && hasReason) code = "NR";
+        return new(category, code, reason);
+    }
+
+    /// <summary>Maps an invoice identifier to the 20-character public reporting limit.</summary>
+    public static string MapInvoiceId(string identifier)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(identifier);
+        if (!FrenchBoundedXml.ExceedsCharacterLimit(identifier, 20)) return identifier;
+        var index = identifier.Length;
+        for (var count = 0; count < 19; count++)
+        {
+            index--;
+            if (index > 0 && char.IsLowSurrogate(identifier[index]) && char.IsHighSurrogate(identifier[index - 1])) index--;
+        }
+        return "T" + identifier[index..];
+    }
+
+    /// <summary>Maps the overseas territory country codes required by French reporting flows.</summary>
+    public static string? MapCountry(string? country, string? postcode) => country switch
+    {
+        "GP" or "MQ" or "RE" => "FR",
+        "FR" when postcode?.StartsWith("973", StringComparison.Ordinal) == true => "GF",
+        "FR" when postcode?.StartsWith("976", StringComparison.Ordinal) == true => "YT",
+        _ => country
+    };
+
+    /// <summary>Maps delivery-based tax due-date codes to the reporting flow's invoice-date code.</summary>
+    public static string? MapVatDueDateCode(string? code, string? sourceSyntax) => (code, sourceSyntax) switch
+    {
+        ("29", "CII") => "5",
+        ("35", "UBL") => "3",
+        ("29" or "35", null) => throw new InvalidDataException("The source syntax is required to map the VAT due-date code."),
+        _ => code
+    };
 
     /// <summary>Selects the invoice VAT amount expressed in EUR for reporting field TT-52.</summary>
     /// <remarks>No exchange rate is inferred; a non-EUR invoice requires an explicitly supplied EUR accounting-currency VAT amount.</remarks>
@@ -70,11 +140,16 @@ public static class FrenchReporting15Mapping
     /// <summary>Limits a mapped reporting text to the first 1024 Unicode characters (MAP-18).</summary>
     /// <remarks>Supplementary characters count once and are never split into separate surrogate halves.</remarks>
     public static string TruncateReportingText(string value)
+        => TruncateReportingText(value, 1024);
+
+    /// <summary>Limits mapped reporting text to the requested number of Unicode characters.</summary>
+    public static string TruncateReportingText(string value, int maximumCharacters)
     {
         ArgumentNullException.ThrowIfNull(value);
+        ArgumentOutOfRangeException.ThrowIfNegative(maximumCharacters);
         var index = 0;
         var characters = 0;
-        while (index < value.Length && characters < 1024)
+        while (index < value.Length && characters < maximumCharacters)
         {
             if (char.IsHighSurrogate(value[index]) && index + 1 < value.Length && char.IsLowSurrogate(value[index + 1]))
                 index += 2;

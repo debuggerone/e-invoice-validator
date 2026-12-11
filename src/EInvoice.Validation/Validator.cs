@@ -57,10 +57,17 @@ public sealed class Validator
 {
     private readonly ISchematron schematron;
     private readonly DiagnosticLimits diagnosticLimits;
+    /// <summary>The XML resource limits applied by this validator.</summary>
+    public XmlInputLimits InputLimits { get; }
     public Validator(ISchematron schematron) : this(schematron, null) { }
-    public Validator(ISchematron schematron, DiagnosticLimits? diagnosticLimits)
+    public Validator(ISchematron schematron, DiagnosticLimits? diagnosticLimits) : this(schematron, diagnosticLimits, new XmlInputLimits()) { }
+    /// <summary>Creates a validator with explicit bounded XML input limits.</summary>
+    public Validator(ISchematron schematron, DiagnosticLimits? diagnosticLimits, XmlInputLimits inputLimits)
     {
         ArgumentNullException.ThrowIfNull(schematron);
+        ArgumentNullException.ThrowIfNull(inputLimits);
+        inputLimits.Validate();
+        InputLimits = inputLimits;
         this.schematron = schematron;
         this.diagnosticLimits = diagnosticLimits ?? new();
         if (this.diagnosticLimits.MaxCount < 1 || this.diagnosticLimits.MaxCount > 1000 || this.diagnosticLimits.MaxFieldCharacters < 1 || this.diagnosticLimits.MaxFieldCharacters > 16384 || this.diagnosticLimits.MaxTotalCharacters < 1 || this.diagnosticLimits.MaxTotalCharacters > 1000000)
@@ -182,7 +189,7 @@ public sealed class Validator
             catch (DiagnosticLimitException) { return DiagnosticLimit(); }
             return new(issues, false);
         }
-        if (xml.Length > 40_000_000)
+        if (xml.Length > InputLimits.MaxBytes)
             return StopWith(new("xml", "error", "XML input exceeds byte limit"));
         if (schemas.Count == 0 || stylesheets.Count == 0)
             return StopWith(new("configuration", "error", "Missing rule bundle"));
@@ -198,7 +205,7 @@ public sealed class Validator
             }
         }
         catch (XmlSchemaException e) { return StopWith(new Issue("configuration", "error", "Schema compilation failed") { Line = e.LineNumber, Column = e.LinePosition }); }
-        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 20_000_000, ValidationType = ValidationType.Schema, Schemas = schemas };
+        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = InputLimits.MaxCharacters, ValidationType = ValidationType.Schema, Schemas = schemas };
         settings.ValidationFlags |= XmlSchemaValidationFlags.ReportValidationWarnings;
         settings.ValidationEventHandler += (_, e) =>
         {

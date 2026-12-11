@@ -37,12 +37,29 @@ public sealed class FrenchExchangeSchemaValidator
             !trustedSha256.All(char.IsAsciiHexDigit) ||
             !CryptographicOperations.FixedTimeEquals(SHA256.HashData(descriptor), Convert.FromHexString(trustedSha256)))
             throw new InvalidDataException("French schema descriptor identity mismatch.");
+        using (var document = JsonDocument.Parse(descriptor, new JsonDocumentOptions { MaxDepth = 32 }))
+            RejectDuplicateProperties(document.RootElement);
         var options = new JsonSerializerOptions { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
         var definition = JsonSerializer.Deserialize<FrenchSchemaPackageDefinition>(descriptor, options)
             ?? throw new InvalidDataException("Missing French schema definition.");
         if (definition.Manifest is null || definition.PreloadedSchemas is null || definition.TrustedInternalDtdSchemas is null)
             throw new InvalidDataException("Incomplete French schema definition.");
         return new(root, definition.Manifest, definition.Entry, definition.RootName, definition.RootNamespace, definition.PreloadedSchemas, definition.TrustedInternalDtdSchemas, definition.SchemaAliases);
+    }
+
+    private static void RejectDuplicateProperties(JsonElement element)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var property in element.EnumerateObject())
+            {
+                if (!names.Add(property.Name)) throw new InvalidDataException("Duplicate French schema descriptor property.");
+                RejectDuplicateProperties(property.Value);
+            }
+        }
+        else if (element.ValueKind == JsonValueKind.Array)
+            foreach (var item in element.EnumerateArray()) RejectDuplicateProperties(item);
     }
 
     public FrenchExchangeSchemaValidator(string trustedRoot, RuleAssetManifest trustedManifest, string entry, string rootName, string rootNamespace,
@@ -62,17 +79,23 @@ public sealed class FrenchExchangeSchemaValidator
             throw new InvalidDataException("The selected schema does not declare the configured root element.");
     }
 
-    public FrenchSchemaCheckResult Check(byte[] xml)
+    public FrenchSchemaCheckResult Check(byte[] xml) => Check(xml, new XmlInputLimits());
+
+    /// <summary>Checks an exchange document with explicit bounded XML input limits.</summary>
+    public FrenchSchemaCheckResult Check(byte[] xml, XmlInputLimits inputLimits)
     {
         ArgumentNullException.ThrowIfNull(xml);
-        if (xml.Length > 40_000_000) return new(false, false, [new Issue("xml", "error", "XML exceeds the input byte limit.")]);
+        ArgumentNullException.ThrowIfNull(inputLimits);
+        if (inputLimits.MaxBytes is < 1 or > XmlInputLimits.HardMaxBytes || inputLimits.MaxCharacters is < 1 or > XmlInputLimits.HardMaxBytes)
+            throw new ArgumentOutOfRangeException(nameof(inputLimits));
+        if (xml.Length > inputLimits.MaxBytes) return new(false, false, [new Issue("xml", "error", "XML exceeds the input byte limit.")]);
         var snapshot = (byte[])xml.Clone();
         var issues = new List<Issue>();
         var settings = new XmlReaderSettings
         {
             DtdProcessing = DtdProcessing.Prohibit,
             XmlResolver = null,
-            MaxCharactersInDocument = 20_000_000,
+            MaxCharactersInDocument = inputLimits.MaxCharacters,
             ValidationType = ValidationType.Schema,
             Schemas = schemas
         };

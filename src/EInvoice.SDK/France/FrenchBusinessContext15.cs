@@ -19,7 +19,15 @@ public sealed record FrenchBusinessContext15Evidence(
     bool HasPaymentDueDate,
     bool? DeliveryDateKnownAndDifferent,
     bool HasDeliveryDateOrPeriod,
-    IReadOnlyList<FrenchBusinessLineSeller15> LineSellers);
+    IReadOnlyList<FrenchBusinessLineSeller15> LineSellers)
+{
+    /// <summary>Whether the transaction includes services, established independently of the XML.</summary>
+    public bool? IsServiceSupply { get; init; }
+    /// <summary>Whether the seller has opted for VAT on debits, established independently of the XML.</summary>
+    public bool? SellerOptedVatOnDebits { get; init; }
+    /// <summary>Invoice line whose delivery address is being assessed; null selects the header address.</summary>
+    public string? DeliveryLineId { get; init; }
+}
 
 /// <summary>External seller status for one group line of a multi-seller or bidirectional invoice.</summary>
 public sealed record FrenchBusinessLineSeller15(string? BillingProcess, bool IsGroupWithoutParent, bool? SellerHasVatNumber, bool HasLineVatNumber)
@@ -43,6 +51,8 @@ public static class FrenchBusinessContext15
         ArgumentNullException.ThrowIfNull(xml);
         ArgumentNullException.ThrowIfNull(evidence);
         ArgumentNullException.ThrowIfNull(evidence.LineSellers);
+        if (evidence.DeliveryLineId is not null && string.IsNullOrWhiteSpace(evidence.DeliveryLineId))
+            throw new InvalidDataException("Invalid delivery line ID.");
         var root = FrenchBoundedXml.Load(xml);
         XNamespace cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
         XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
@@ -61,12 +71,27 @@ public static class FrenchBusinessContext15
             return (string?)element;
         }
         string? process;
+        string? deliveryStreet, deliveryCity, deliveryPostalCode, deliveryCountry;
         var groups = new List<(string? Id, bool HasVat)>();
         var lineIds = new HashSet<string>(StringComparer.Ordinal);
         if (root.Name == cii + "CrossIndustryInvoice")
         {
             process = Value(One(One(One(root, cii + "ExchangedDocumentContext"), ram + "BusinessProcessSpecifiedDocumentContextParameter"), ram + "ID"));
             var transaction = One(root, cii + "SupplyChainTradeTransaction");
+            XElement? delivery;
+            if (evidence.DeliveryLineId is null) delivery = One(transaction, ram + "ApplicableHeaderTradeDelivery");
+            else
+            {
+                var matching = (transaction?.Elements(ram + "IncludedSupplyChainTradeLineItem") ?? [])
+                    .Where(line => Value(One(One(line, ram + "AssociatedDocumentLineDocument"), ram + "LineID")) == evidence.DeliveryLineId).Take(2).ToArray();
+                if (matching.Length != 1) throw new InvalidDataException("Delivery line ID is missing or ambiguous.");
+                delivery = One(matching[0], ram + "SpecifiedLineTradeDelivery");
+            }
+            var address = One(One(delivery, ram + "ShipToTradeParty"), ram + "PostalTradeAddress");
+            deliveryStreet = Value(One(address, ram + "LineOne"));
+            deliveryCity = Value(One(address, ram + "CityName"));
+            deliveryPostalCode = Value(One(address, ram + "PostcodeCode"));
+            deliveryCountry = Value(One(address, ram + "CountryID"));
             foreach (var line in (transaction?.Elements(ram + "IncludedSupplyChainTradeLineItem") ?? []).Where(_ => MultiSellerProcesses.Contains(process ?? "")))
             {
                 var document = One(line, ram + "AssociatedDocumentLineDocument");
@@ -79,6 +104,20 @@ public static class FrenchBusinessContext15
         }
         else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
         {
+            XElement? delivery;
+            if (evidence.DeliveryLineId is null) delivery = One(root, cac + "Delivery");
+            else
+            {
+                var matching = root.Elements().Where(line => (line.Name == cac + "InvoiceLine" || line.Name == cac + "CreditNoteLine") &&
+                    Value(One(line, cbc + "ID")) == evidence.DeliveryLineId).Take(2).ToArray();
+                if (matching.Length != 1) throw new InvalidDataException("Delivery line ID is missing or ambiguous.");
+                delivery = One(matching[0], cac + "Delivery");
+            }
+            var address = One(One(delivery, cac + "DeliveryLocation"), cac + "Address");
+            deliveryStreet = Value(One(address, cbc + "StreetName"));
+            deliveryCity = Value(One(address, cbc + "CityName"));
+            deliveryPostalCode = Value(One(address, cbc + "PostalZone"));
+            deliveryCountry = Value(One(One(address, cac + "Country"), cbc + "IdentificationCode"));
             process = Value(One(root, cbc + "ProfileID"));
             var id = Value(One(root, cbc + "ID"));
             if (MultiSellerProcesses.Contains(process ?? "") && string.IsNullOrWhiteSpace(id)) throw new InvalidDataException("Missing invoice identifier for group references.");
@@ -115,7 +154,12 @@ public static class FrenchBusinessContext15
                 throw new InvalidDataException("Group seller evidence conflicts with the invoice.");
             bound.Add(new(process, true, supplied?.SellerHasVatNumber, groups[index].HasVat) { LineId = groups[index].Id });
         }
-        return evidence with { LineSellers = bound };
+        static bool Conflicts(string? supplied, string? actual) => supplied is not null && !string.Equals(supplied, actual, StringComparison.Ordinal);
+        if (Conflicts(evidence.DeliveryAddressLine1, deliveryStreet) || Conflicts(evidence.DeliveryCity, deliveryCity) ||
+            Conflicts(evidence.DeliveryPostalCode, deliveryPostalCode) || Conflicts(evidence.DeliveryCountry, deliveryCountry))
+            throw new InvalidDataException("Supplied delivery address does not match the invoice.");
+        return evidence with { LineSellers = bound, DeliveryAddressLine1 = deliveryStreet, DeliveryCity = deliveryCity,
+            DeliveryPostalCode = deliveryPostalCode, DeliveryCountry = deliveryCountry };
     }
 
     public static FrenchBusinessContext15Result Check(FrenchBusinessContext15Evidence evidence)
@@ -126,7 +170,7 @@ public static class FrenchBusinessContext15
         var complete = true;
         void Add(Issue issue)
         {
-            if (issues.Count >= 1000) throw new InvalidDataException("Too many contextual diagnostics.");
+            if (issues.Count >= 1000) { complete = false; return; }
             issues.Add(issue);
         }
         void Error(string rule, string message) => Add(new Issue("france-business-context-1.5", "error", message, rule));

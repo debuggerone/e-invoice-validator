@@ -22,7 +22,7 @@ public static class FrenchInvoice15AmountSupplement
     public static FrenchInvoice15AmountResult Check(byte[] xml)
     {
         ArgumentNullException.ThrowIfNull(xml);
-        if (xml.Length > 40_000_000) return Incomplete();
+        if (xml.Length > FrenchBoundedXml.Limits.MaxBytes) return Incomplete();
         try
         {
             var root = FrenchBoundedXml.Load(xml);
@@ -34,7 +34,7 @@ public static class FrenchInvoice15AmountSupplement
             foreach (var amount in amounts.Distinct())
             {
                 if (FrenchCdar15Supplement.ValidAmount(amount.Value)) continue;
-                if (issues.Count >= 1000) return Incomplete();
+                if (issues.Count >= 1000) return new(false, issues.AsReadOnly());
                 var line = (IXmlLineInfo)amount;
                 issues.Add(new Issue("france-invoice-1.5", "error", "The amount exceeds the permitted length or decimal precision.", "BR-FR-DEC-01")
                 {
@@ -46,12 +46,12 @@ public static class FrenchInvoice15AmountSupplement
                 ? (string?)root.Element(Cii + "ExchangedDocumentContext")?.Element(Ram + "BusinessProcessSpecifiedDocumentContextParameter")?.Element(Ram + "ID")
                 : (string?)root.Element(Cbc + "ProfileID");
             var allowNegativePriceCharge = process is "S9" or "M9" or "B9";
-            void CheckValues(IEnumerable<XElement> values, string rule, int fractionDigits, bool allowNegative, int positions)
+            bool CheckValues(IEnumerable<XElement> values, string rule, int fractionDigits, bool allowNegative, int positions)
             {
                 foreach (var value in values.Distinct())
                 {
                     if (FrenchCdar15Supplement.ValidAmount(value.Value, fractionDigits, allowNegative, positions)) continue;
-                    if (issues.Count >= 1000) throw new InvalidDataException("Diagnostic limit exceeded.");
+                    if (issues.Count >= 1000) return false;
                     var line = (IXmlLineInfo)value;
                     issues.Add(new Issue("france-invoice-1.5", "error", "The value exceeds the permitted length, precision or sign.", rule)
                     {
@@ -59,10 +59,12 @@ public static class FrenchInvoice15AmountSupplement
                         Column = line.HasLineInfo() ? line.LinePosition : null
                     });
                 }
+                return true;
             }
-            CheckValues(Quantities(root), "BR-FR-DEC-02", 4, true, 19);
-            CheckValues(UnitPrices(root), "BR-FR-DEC-03", 6, allowNegativePriceCharge, 19);
-            CheckValues(VatRates(root), "BR-FR-DEC-04", 2, false, 4);
+            if (!CheckValues(Quantities(root), "BR-FR-DEC-02", 4, true, 19) ||
+                !CheckValues(UnitPrices(root), "BR-FR-DEC-03", 6, allowNegativePriceCharge, 19) ||
+                !CheckValues(VatRates(root), "BR-FR-DEC-04", 2, false, 4))
+                return new(false, issues.AsReadOnly());
             return new(true, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }

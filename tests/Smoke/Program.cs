@@ -281,6 +281,7 @@ if (args.Length == 7 && args[0] == "--interop-receive") { await SmokeCases.Inter
 if (args.Length == 7 && args[0] == "--interop-receive-duplicate") { await SmokeCases.Interop.As4Peer.ReceiveAsync(args[1], args[2], args[3], args[4], args[5], args[6], true); return; }
 if (args.Length == 4 && args[0] == "--interop-smp") { SmokeCases.Interop.SmpPeer.Verify(args[1], args[2], args[3]); return; }
 if (args.Length == 8 && args[0] == "--issue-hybrid") { SmokeCases.Hybrid.Integration.IssueFromBusinessData(args[1], args[2], args[3], args[4], args[5], args[6], args[7]); return; }
+if (args.Length == 6 && args[0] == "--hybrid-large-integration") { SmokeCases.Hybrid.Integration.RunLarge(args[1], args[2], args[3], args[4], args[5]); return; }
 if (args.Length == 7 && args[0] == "--hybrid-integration-from-icc") { SmokeCases.Hybrid.Integration.Run(args[1], args[2], args[3], args[4], args[5], args[6], true); return; }
 if (args.Length == 1 && args[0] == "--adversarial") { SmokeCases.Adversarial.Cases.Run(); return; }
 if (args.Length == 2 && args[0] == "--webhook-crash-child") { await WebhookCases.CrashChildAsync(args[1]); return; }
@@ -317,6 +318,9 @@ Check(typeof(ValidationWorkerOptions).GetConstructor(workerOptionsTypes) is not 
  typeof(ValidationWorkerOptions).GetMethod("Deconstruct", workerOptionsTypes.Select(t => t.MakeByRefType()).ToArray()) is not null,
  "Validation worker options retain v0.1.1 binary signatures");
 var legacyOptions = new ValidationWorkerOptions("worker", [], TimeSpan.FromSeconds(1), 128_000_000, 64_000_000, null);
+var smallWorker = new IsolatedValidator(legacyOptions with { InputLimits = new XmlInputLimits(4, 4) });
+var tooLargeForWorker = await smallWorker.ValidateAsync(Encoding.UTF8.GetBytes("12345"), ".", "v1");
+Check(!tooLargeForWorker.Complete && tooLargeForWorker.Issues.Any(i => i.Message.Contains("byte limit", StringComparison.OrdinalIgnoreCase)), "Isolated worker rejects input exceeding its configured limit before launch");
 var (legacyExecutable, legacyArguments, legacyTimeout, legacyWorkingSet, legacyHeap, legacyCgroup) = legacyOptions;
 Check(legacyExecutable == "worker" && legacyArguments.Count == 0 && legacyTimeout == TimeSpan.FromSeconds(1) &&
  legacyWorkingSet == 128_000_000 && legacyHeap == 64_000_000 && legacyCgroup is null && legacyOptions.MaxConcurrency == 4,
@@ -524,6 +528,19 @@ if (args.Length == 1 && args[0] == "--sandbox-only") return;
 PersistenceCases.RunAsync().GetAwaiter().GetResult();
 WebhookCases.Run();
 var validator = new Validator(new SaxonSchematron());
+var tinyInputLimit = new XmlInputLimits(4, 4);
+var profileTooLarge = ProfileDetection.Detect(Encoding.UTF8.GetBytes("<Invoice/>"), tinyInputLimit);
+Check(profileTooLarge.Error is not null && profileTooLarge.Error.Message.Contains("limit", StringComparison.OrdinalIgnoreCase), "Profile detection applies explicit XML byte limits");
+var tinyInvoiceRead = InvoiceXml.Read(Encoding.UTF8.GetBytes("<Invoice/>"), new InvoiceReadLimits(4, 4, 2, 2));
+Check(!tinyInvoiceRead.Succeeded && tinyInvoiceRead.Issues.Count > 0, "Invoice model reading applies explicitly configured XML byte limits");
+const string supportingBudgetXml = """<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cac:AdditionalDocumentReference><cbc:ID>one</cbc:ID><cac:Attachment><cbc:EmbeddedDocumentBinaryObject>AQI=</cbc:EmbeddedDocumentBinaryObject></cac:Attachment></cac:AdditionalDocumentReference><cac:AdditionalDocumentReference><cbc:ID>two</cbc:ID><cac:Attachment><cbc:EmbeddedDocumentBinaryObject>AwQ=</cbc:EmbeddedDocumentBinaryObject></cac:Attachment></cac:AdditionalDocumentReference></Invoice>""";
+var smallAttachmentBudget = InvoiceXml.Read(Encoding.UTF8.GetBytes(supportingBudgetXml), new InvoiceReadLimits(10000, 10000, 2, 3));
+var exactAttachmentBudget = InvoiceXml.Read(Encoding.UTF8.GetBytes(supportingBudgetXml), new InvoiceReadLimits(10000, 10000, 2, 4));
+Check(!smallAttachmentBudget.Succeeded && exactAttachmentBudget.Succeeded, "Invoice reader enforces the aggregate attachment budget while decoding");
+var invalidInputLimitsRejected = false;
+try { _ = new Validator(new SaxonSchematron(), null, new XmlInputLimits(100_000_001, 100_000_000)); }
+catch (ArgumentOutOfRangeException) { invalidInputLimitsRejected = true; }
+Check(invalidInputLimitsRejected, "XML input limits reject values above the hard cap");
 Check(!validator.Validate([], new XmlSchemaSet(), []).IsValid, "Missing rules");
 var schemas = new XmlSchemaSet { XmlResolver = null };
 using (var reader = XmlReader.Create(new StringReader("""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="invoice" type="xs:decimal"/></xs:schema>"""))) schemas.Add(null, reader);
@@ -681,11 +698,16 @@ try
     var france = TraceSuite("France.LifecycleStatus", () =>
     {
         var frenchFailures = new List<string>();
+        var oldFrenchInvoiceSignature = typeof(EInvoice.SDK.France.French15CompositeValidator).GetMethods().Any(m => m.Name == "CheckInvoice" && m.GetParameters().Length == 18);
+        var oldFrenchCdarSignature = typeof(EInvoice.SDK.France.French15CompositeValidator).GetMethods().Any(m => m.Name == "CheckCdar" && m.GetParameters().Length == 10);
+        var oldFrenchBusinessSignature = typeof(EInvoice.SDK.France.FrenchInvoice15BusinessSupplement).GetMethods().Any(m => m.Name == "Check" && m.GetParameters().Length == 4);
         void CheckFrench(bool ok, string name)
         {
             if (ok) Console.WriteLine("Passed: " + name);
             else { frenchFailures.Add(name); Console.Error.WriteLine("Failed: " + name); }
         }
+        CheckFrench(oldFrenchInvoiceSignature && oldFrenchCdarSignature && oldFrenchBusinessSignature,
+              "French validation retains the previous public method signatures");
         CheckFrench(EInvoice.SDK.France.FrenchLifecycleStatusCatalog.TryResolve(EInvoice.SDK.France.FrenchStatusSubject.Invoice, "210", out var status) && status?.Label == "Refusée",
             "French invoice status resolves within its published subject");
         CheckFrench(!EInvoice.SDK.France.FrenchLifecycleStatusCatalog.TryResolve(EInvoice.SDK.France.FrenchStatusSubject.LifecycleMessage, "210", out _),
@@ -698,6 +720,8 @@ try
         var manifest = new RuleAssetManifest("fixture", "https://example.org", "fixture", [new RuleAsset("invoice.xsd", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(schema)))]);
         var validator = new EInvoice.SDK.France.FrenchExchangeSchemaValidator(root, manifest, "invoice.xsd", "Invoice", "urn:example:fr");
         var accepted = validator.Check(Encoding.UTF8.GetBytes("<Invoice xmlns='urn:example:fr'>1.50</Invoice>"));
+        var limitedExchange = validator.Check(Encoding.UTF8.GetBytes("<Invoice xmlns='urn:example:fr'>1.50</Invoice>"), new XmlInputLimits(4, 4));
+        CheckFrench(!limitedExchange.Complete && limitedExchange.Issues.Any(i => i.Stage == "xml"), "French exchange schema respects explicit input limits");
         var rejected = validator.Check(Encoding.UTF8.GetBytes("<Invoice xmlns='urn:example:fr'>wrong</Invoice>"));
         var wrongRoot = validator.Check(Encoding.UTF8.GetBytes("<Other xmlns='urn:example:fr'/>"));
         CheckFrench(accepted.Complete && accepted.SchemaConformant, "French schema accepts the expected root and type");
@@ -828,6 +852,7 @@ try
               "French public-platform collection reversals require a cancellation reason in their status detail");
         CheckFrench(HasRule(cdar.Replace("20261210</u:DateTimeString>", "20260230</u:DateTimeString>"), "BR-FR-CDV-20") &&
               HasRule(cdar.Replace("currencyID=\"EUR\"", ""), "BR-FR-CDV-20"), "French CDAR MEN requires a valid date and currency");
+        CheckFrench(HasRule(cdar.Replace("<a:ValueDateTime><u:DateTimeString>", "<a:ValueDateTime><u:DateTimeString format=\"203\">"), "BR-FR-CDV-20"), "French CDAR MEN rejects an inconsistent collection-date format code");
         CheckFrench(HasRule(cdar.Replace("12.50", "12.501"), "BR-FR-DEC-01"), "French CDAR amount rejects excess decimal places");
         CheckFrench(!HasRule(cdar.Replace("12.50", "12345678901234567.89"), "BR-FR-DEC-01") &&
               HasRule(cdar.Replace("12.50", "-12345678901234567.89"), "BR-FR-DEC-01"), "French CDAR amount limit counts the sign and excludes the decimal point");
@@ -857,6 +882,8 @@ try
         var reportingPeriods = new Dictionary<string, EInvoice.SDK.France.FrenchReportingPeriod15> { ["flow-1"] = new(new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 31)) };
         var reportingPeriodOk = EInvoice.SDK.France.FrenchCdar15Supplement.CheckReportingPeriods(Encoding.UTF8.GetBytes(reportingCdar), reportingPeriods);
         var reportingPeriodBad = EInvoice.SDK.France.FrenchCdar15Supplement.CheckReportingPeriods(Encoding.UTF8.GetBytes(reportingCdar.Replace("20261231", "20261230")), reportingPeriods);
+        var reportingInvalidFormatWithoutEvidence = EInvoice.SDK.France.FrenchCdar15Supplement.CheckReportingPeriods(Encoding.UTF8.GetBytes(reportingCdar.Replace("20261231", "20261331")), new Dictionary<string, EInvoice.SDK.France.FrenchReportingPeriod15>());
+        CheckFrench(!reportingInvalidFormatWithoutEvidence.Complete && reportingInvalidFormatWithoutEvidence.Issues.Any(i => i.Rule == "FR-PPF-G7-35" && i.Severity == "error"), "French CDAR preserves invalid reporting dates even without external period evidence");
         CheckFrench(reportingPeriodOk.Complete && reportingPeriodOk.Issues.Count == 0 && reportingPeriodBad.Issues.Any(i => i.Rule == "FR-PPF-G7-35"),
               "French CDAR reporting periods match caller-supplied transmission periods");
         const string missingReference = "<a:ReferenceReferencedDocument><a:ProcessConditionCode>200</a:ProcessConditionCode></a:ReferenceReferencedDocument>";
@@ -925,6 +952,11 @@ try
         var taxInclusiveOk = EInvoice.SDK.France.FrenchInvoice15AmountSupplement.Check(Encoding.UTF8.GetBytes(ciiTaxInclusive));
         var taxInclusiveBad = EInvoice.SDK.France.FrenchInvoice15AmountSupplement.Check(Encoding.UTF8.GetBytes(ciiTaxInclusive.Replace("12.123456", "12.1234567").Replace(">5.00<", ">5.001<")));
         CheckFrench(taxInclusiveOk.Complete && taxInclusiveOk.Issues.Count == 0 && taxInclusiveBad.Issues.Any(i => i.Rule == "BR-FR-DEC-01") && taxInclusiveBad.Issues.Any(i => i.Rule == "BR-FR-DEC-03"), "French tax-inclusive allowances and unit prices use their respective precision");
+        var manyInvalidAmounts = "<Invoice xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\" xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\" xmlns:cac=\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\">" +
+            string.Concat(Enumerable.Repeat("<cac:InvoiceLine><cbc:InvoicedQuantity>1.12345</cbc:InvoicedQuantity></cac:InvoiceLine>", 1001)) + "</Invoice>";
+        var truncatedAmounts = EInvoice.SDK.France.FrenchInvoice15AmountSupplement.Check(Encoding.UTF8.GetBytes(manyInvalidAmounts));
+        CheckFrench(!truncatedAmounts.Complete && truncatedAmounts.Issues.Count == 1000 && truncatedAmounts.Issues.All(i => i.Rule == "BR-FR-DEC-02"),
+            "French amount diagnostics retain established violations when the limit is reached");
         const string exemption = """<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode><cac:TaxTotal><cac:TaxSubtotal><cac:TaxCategory><cbc:TaxExemptionReasonCode>VATEX-FR-CNWVAT</cbc:TaxExemptionReasonCode></cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal></Invoice>""";
         var exemptionBad = EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(exemption));
         var longVatReason = exemption.Replace("<cac:TaxCategory>", "<cac:TaxCategory><cbc:TaxExemptionReason>" + new string('A', 1025) + "</cbc:TaxExemptionReason><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>");
@@ -946,8 +978,8 @@ try
         var maximumFrenchNote = routingAndNote.Replace("#BAR#B2B", "#AAI#" + string.Concat(Enumerable.Repeat("😀", 1024)));
         var excessiveFrenchNote = routingAndNote.Replace("#BAR#B2B", "#AAI#" + string.Concat(Enumerable.Repeat("😀", 1025)));
         CheckFrench(!EInvoice.SDK.France.FrenchInvoice15NotesSupplement.Check(Encoding.UTF8.GetBytes(maximumFrenchNote)).Issues.Any(i => i.Rule == "AFNOR-1.5-LENGTH-BT-22") &&
-                    EInvoice.SDK.France.FrenchInvoice15NotesSupplement.Check(Encoding.UTF8.GetBytes(excessiveFrenchNote)).Issues.Any(i => i.Rule == "AFNOR-1.5-LENGTH-BT-22"),
-            "French invoice note limit counts Unicode characters without the UBL subject prefix");
+                    EInvoice.SDK.France.FrenchInvoice15NotesSupplement.Check(Encoding.UTF8.GetBytes(excessiveFrenchNote)).Issues.Any(i => i.Rule == "AFNOR-1.5-LENGTH-BT-22" && i.Severity == "information"),
+            "French reporting note mapping counts Unicode characters without the UBL subject prefix");
         var excessiveLineNote = routingAndNote.Replace("</Invoice>", "<cac:InvoiceLine><cbc:Note>" + new string('A', 1025) + "</cbc:Note></cac:InvoiceLine></Invoice>");
         CheckFrench(EInvoice.SDK.France.FrenchInvoice15NotesSupplement.Check(Encoding.UTF8.GetBytes(excessiveLineNote)).Issues.Any(i => i.Rule == "AFNOR-1.5-LENGTH-BT-127"),
             "French invoice line notes have their own length limit");
@@ -955,7 +987,7 @@ try
         var excessiveItemName = maximumItemName.Replace(new string('A', 255), new string('A', 256));
         CheckFrench(EInvoice.SDK.France.FrenchInvoice15TextLimits.Check(Encoding.UTF8.GetBytes(maximumItemName)).Issues.Count == 0 &&
                     EInvoice.SDK.France.FrenchInvoice15TextLimits.Check(Encoding.UTF8.GetBytes(excessiveItemName)).Issues.Any(i => i.Rule == "AFNOR-1.5-LENGTH-BT-153"),
-            "French item name length is bounded at 255 characters");
+            "French reporting item name mapping identifies text beyond 255 characters");
         var longDeliveryPostalCode = routingAndNote.Replace("</Invoice>", "<cac:Delivery><cac:DeliveryLocation><cac:Address><cbc:PostalZone>12345678901</cbc:PostalZone></cac:Address></cac:DeliveryLocation></cac:Delivery></Invoice>");
         CheckFrench(EInvoice.SDK.France.FrenchInvoice15TextLimits.Check(Encoding.UTF8.GetBytes(longDeliveryPostalCode)).Issues.Any(i => i.Rule == "AFNOR-1.5-LENGTH-BT-78"),
             "French delivery postal code has a ten-character limit");
@@ -999,6 +1031,13 @@ try
         CheckFrench(!ciiDeliveryUnknown.Complete && !ciiDeliveryUnknown.Issues.Any(i => i.Rule == "BR-FR-09" && i.Severity == "error") &&
               ciiDeliveryInvalid.Issues.Any(i => i.Rule == "BR-FR-09" && i.Severity == "error") && ciiDeliveryMatched.Complete,
               "French CII delivery SIRET checks do not infer an unmapped legal SIREN");
+        const string ciiUnmarkedLegalSiren = """<r:CrossIndustryInvoice xmlns:r="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"><r:ExchangedDocument><a:TypeCode>380</a:TypeCode></r:ExchangedDocument><r:SupplyChainTradeTransaction><a:ApplicableHeaderTradeAgreement><a:SellerTradeParty><a:GlobalID schemeID="0009">12345678900001</a:GlobalID><a:SpecifiedLegalOrganization><a:ID>123456789</a:ID></a:SpecifiedLegalOrganization></a:SellerTradeParty></a:ApplicableHeaderTradeAgreement></r:SupplyChainTradeTransaction></r:CrossIndustryInvoice>""";
+        var unclassifiedSiren = EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(ciiUnmarkedLegalSiren));
+        var classifiedSiren = EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(ciiUnmarkedLegalSiren), sellerLegalSiren: "123456789");
+        var mismatchedSiret = EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(ciiUnmarkedLegalSiren.Replace("12345678900001", "98765432100001")), sellerLegalSiren: "123456789");
+        CheckFrench(!unclassifiedSiren.Complete && !unclassifiedSiren.Issues.Any(i => i.Rule == "BR-FR-09" && i.Severity == "error") &&
+              classifiedSiren.Complete && mismatchedSiret.Issues.Any(i => i.Rule == "BR-FR-09" && i.Severity == "error"),
+              "French CII SIRET comparison binds unmarked legal SIREN evidence without guessing");
         var ublAgentBusiness = routingAndNote.Replace("<cac:PartyIdentification><cbc:ID schemeID=\"0224\">ROUTE_1.test</cbc:ID></cac:PartyIdentification>",
             "<cac:AgentParty><cbc:EndpointID schemeID=\"0225\">bad/address</cbc:EndpointID><cac:PartyIdentification><cbc:ID schemeID=\"0231\">123456789</cbc:ID></cac:PartyIdentification></cac:AgentParty>");
         var ublAgentBusinessResult = EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(ublAgentBusiness));
@@ -1052,6 +1091,11 @@ try
         var notesDuplicate = EInvoice.SDK.France.FrenchInvoice15NotesSupplement.Check(Encoding.UTF8.GetBytes(requiredNotesInvoice.Replace("<cbc:Note>#AAB#discount</cbc:Note>", "<cbc:Note>#AAB#discount</cbc:Note><cbc:Note>#AAB#second</cbc:Note>")));
         CheckFrench(notesGood.Complete && notesGood.Issues.Count == 0 && notesMissing.Issues.Any(i => i.Rule == "BR-FR-05") && notesDuplicate.Issues.Any(i => i.Rule == "BR-FR-06"), "French mandatory note subjects are present and unique");
         var businessOk = EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(routingAndNote));
+        var repeatedReadableAttachments = routingAndNote.Replace("</Invoice>", "<cac:AdditionalDocumentReference><cbc:DocumentTypeCode>916</cbc:DocumentTypeCode><cbc:DocumentDescription>LISIBLE</cbc:DocumentDescription></cac:AdditionalDocumentReference><cac:AdditionalDocumentReference><cbc:DocumentTypeCode>916</cbc:DocumentTypeCode><cbc:DocumentDescription>LISIBLE</cbc:DocumentDescription></cac:AdditionalDocumentReference></Invoice>");
+        var partialBusiness = EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(repeatedReadableAttachments),
+            deliverySirens: new Dictionary<string, string> { ["12345678900001"] = "123456789" });
+        CheckFrench(!partialBusiness.Complete && partialBusiness.Issues.Any(i => i.Rule == "BR-FR-18" && i.Severity == "error"),
+              "French business checks preserve established violations when later context is invalid");
         const string vatCategory = "<cac:TaxTotal><cac:TaxSubtotal><cac:TaxCategory><cbc:ID>S</cbc:ID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal>";
         var vatCategoryInvoice = routingAndNote.Replace("</Invoice>", vatCategory + "</Invoice>");
         var vatCategoryGood = EInvoice.SDK.France.FrenchVatCategory15Supplement.Check(Encoding.UTF8.GetBytes(vatCategoryInvoice));
@@ -1068,18 +1112,37 @@ try
         var lineTaxTypeInvoice = routingAndNote.Replace("</Invoice>", "<cac:InvoiceLine><cac:Item><cac:ClassifiedTaxCategory><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:ClassifiedTaxCategory></cac:Item></cac:InvoiceLine></Invoice>");
         var lineTaxTypeBad = EInvoice.SDK.France.French15CodeListChecks.Check(Encoding.UTF8.GetBytes(lineTaxTypeInvoice.Replace("<cbc:ID>VAT</cbc:ID>", "<cbc:ID>OTHER</cbc:ID>")), typeLists);
         CheckFrench(lineTaxTypeBad.Issues.Any(i => i.Rule == "AFNOR-1.5-CODE-taxType"), "French VAT type code lists apply to line tax categories");
+        var lineGroupType = routingAndNote.Replace("<cbc:InvoiceTypeCode>", "<cbc:ID>INV</cbc:ID><cbc:InvoiceTypeCode>")
+            .Replace("</Invoice>", "<cac:InvoiceLine><cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>INV</cbc:ID><cbc:DocumentStatusCode>GROUP</cbc:DocumentStatusCode><cbc:DocumentTypeCode>999</cbc:DocumentTypeCode></cac:InvoiceDocumentReference></cac:BillingReference></cac:InvoiceLine></Invoice>");
+        var groupTypeResult = EInvoice.SDK.France.French15CodeListChecks.Check(Encoding.UTF8.GetBytes(lineGroupType), typeLists);
+        var previousTypeResult = EInvoice.SDK.France.French15CodeListChecks.Check(Encoding.UTF8.GetBytes(lineGroupType.Replace("<cbc:ID>INV</cbc:ID><cbc:DocumentStatusCode>", "<cbc:ID>OLD</cbc:ID><cbc:DocumentStatusCode>")), typeLists);
+        CheckFrench(!groupTypeResult.Issues.Any(i => i.Rule == "AFNOR-1.5-CODE-invoiceType") && previousTypeResult.Issues.Any(i => i.Rule == "AFNOR-1.5-CODE-invoiceType"),
+            "French prior invoice type lists exclude current-invoice group metadata");
         const string readableAttachment = "<cac:AdditionalDocumentReference><cbc:DocumentDescription>LISIBLE</cbc:DocumentDescription></cac:AdditionalDocumentReference>";
         var duplicateReadable = routingAndNote.Replace("</Invoice>", readableAttachment + readableAttachment + "</Invoice>");
         CheckFrench(EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(duplicateReadable)).Issues.Any(i => i.Rule == "BR-FR-18") &&
               !EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(routingAndNote.Replace("</Invoice>", readableAttachment + "</Invoice>"))).Issues.Any(i => i.Rule == "BR-FR-18"),
               "French invoice has at most one readable supporting document");
+        var objectWithReadableDescription = readableAttachment.Replace("<cbc:DocumentDescription>", "<cbc:DocumentTypeCode>130</cbc:DocumentTypeCode><cbc:DocumentDescription>");
+        var readableAndObject = routingAndNote.Replace("</Invoice>", readableAttachment + objectWithReadableDescription + "</Invoice>");
+        CheckFrench(!EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(readableAndObject)).Issues.Any(i => i.Rule == "BR-FR-18"),
+              "French readable-document count excludes invoiced-object references");
         var businessBad = EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(routingAndNote.Replace("#BAR#B2B", "#BAR#OTHER").Replace("ROUTE_1.test", "ROUTE/1")));
+        var invalidPriorType = routingAndNote.Replace("</Invoice>", "<cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>OLD</cbc:ID><cbc:DocumentTypeCode>999</cbc:DocumentTypeCode></cac:InvoiceDocumentReference></cac:BillingReference></Invoice>");
+        CheckFrench(EInvoice.SDK.France.FrenchInvoice15IdentitySupplement.Check(Encoding.UTF8.GetBytes(invalidPriorType)).Issues.Any(i => i.Rule == "BR-FR-04"),
+              "French document-type restrictions also apply to prior invoice references");
+        var invalidPriorId = invalidPriorType.Replace("<cbc:ID>OLD</cbc:ID>", "<cbc:ID>OLD.INVALID</cbc:ID>");
+        CheckFrench(EInvoice.SDK.France.FrenchInvoice15IdentitySupplement.Check(Encoding.UTF8.GetBytes(invalidPriorId)).Issues.Any(i => i.Rule == "BR-FR-02"),
+              "French invoice identifier character restrictions also apply to prior invoice references");
         var conflictingNotes = EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(routingAndNote.Replace("<cbc:Note>#BAR#B2B</cbc:Note>", "<cbc:Note>#BAR#B2B</cbc:Note><cbc:Note>#BAR#B2CINT</cbc:Note>")));
         CheckFrench(conflictingNotes.Issues.Any(i => i.Rule == "BR-FR-31"), "French BAR processing notes cannot conflict");
-        var duplicateObjects = routingAndNote.Replace("</Invoice>", "<cac:AdditionalDocumentReference><cbc:ID schemeID=\"AFL\">1</cbc:ID></cac:AdditionalDocumentReference><cac:AdditionalDocumentReference><cbc:ID schemeID=\"AFL\">2</cbc:ID></cac:AdditionalDocumentReference><cac:InvoiceLine><cac:DocumentReference><cbc:ID schemeID=\"AVV\">3</cbc:ID></cac:DocumentReference><cac:DocumentReference><cbc:ID schemeID=\"AVV\">4</cbc:ID></cac:DocumentReference></cac:InvoiceLine></Invoice>");
+        var duplicateObjects = routingAndNote.Replace("</Invoice>", "<cac:AdditionalDocumentReference><cbc:ID schemeID=\"AFL\">1</cbc:ID><cbc:DocumentTypeCode>130</cbc:DocumentTypeCode></cac:AdditionalDocumentReference><cac:AdditionalDocumentReference><cbc:ID schemeID=\"AFL\">2</cbc:ID><cbc:DocumentTypeCode>130</cbc:DocumentTypeCode></cac:AdditionalDocumentReference><cac:InvoiceLine><cac:DocumentReference><cbc:ID schemeID=\"AVV\">3</cbc:ID><cbc:DocumentTypeCode>130</cbc:DocumentTypeCode></cac:DocumentReference><cac:DocumentReference><cbc:ID schemeID=\"AVV\">4</cbc:ID><cbc:DocumentTypeCode>130</cbc:DocumentTypeCode></cac:DocumentReference></cac:InvoiceLine></Invoice>");
         var duplicateObjectResult = EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(duplicateObjects));
         CheckFrench(duplicateObjectResult.Issues.Any(i => i.Rule == "BR-FR-29") && duplicateObjectResult.Issues.Any(i => i.Rule == "BR-FR-30") &&
               !businessOk.Issues.Any(i => i.Rule is "BR-FR-29" or "BR-FR-30"), "French invoiced-object identifiers are unique per header and line");
+        var duplicateSupporting = EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(duplicateObjects.Replace("<cbc:DocumentTypeCode>130</cbc:DocumentTypeCode>", "<cbc:DocumentTypeCode>916</cbc:DocumentTypeCode>")));
+        CheckFrench(!duplicateSupporting.Issues.Any(i => i.Rule is "BR-FR-29" or "BR-FR-30"),
+              "French invoiced-object uniqueness excludes supporting-document references");
         CheckFrench(businessOk.Complete && businessOk.Issues.Count == 0 && businessBad.Issues.Any(i => i.Rule == "BR-FR-20") && businessBad.Issues.Any(i => i.Rule == "BR-FR-24"), "French processing notes and routing identifiers use the 1.5 values");
         var routingTooLong = EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(routingAndNote.Replace("ROUTE_1.test", new string('A', 101))));
         CheckFrench(routingTooLong.Issues.Any(i => i.Rule == "BR-FR-26"), "French routing identifiers respect the length limit");
@@ -1097,7 +1160,24 @@ try
         var directoryUnknown = EInvoice.SDK.France.FrenchInvoice15DirectorySupplement.Check(Encoding.UTF8.GetBytes(buyerRoute), null, true, true);
         CheckFrench(directoryGood.Complete && directoryGood.Issues.Count == 0 && directoryBad.Issues.Any(i => i.Rule == "BR-FR-11") && !directoryUnknown.Complete,
               "French directory checks distinguish active, inactive and unavailable party evidence");
+        var unmarkedDirectoryId = EInvoice.SDK.France.FrenchInvoice15DirectorySupplement.Check(
+            Encoding.UTF8.GetBytes(buyerRoute.Replace("<cbc:CompanyID schemeID=\"0002\">987654321", "<cbc:CompanyID>987654321")), true, true, true);
+        CheckFrench(!unmarkedDirectoryId.Complete && !unmarkedDirectoryId.Issues.Any(i => i.Rule == "BR-FR-11" && i.Severity == "error"),
+              "French directory checks do not reject an unmarked legal identifier as a different scheme");
+        var classifiedBuyer = EInvoice.SDK.France.FrenchInvoice15DirectorySupplement.CheckWithSirenClassification(
+            Encoding.UTF8.GetBytes(buyerRoute.Replace("<cbc:CompanyID schemeID=\"0002\">987654321", "<cbc:CompanyID>987654321")),
+            true, true, true, buyerSiren: "987654321");
+        var conflictingBuyer = EInvoice.SDK.France.FrenchInvoice15DirectorySupplement.CheckWithSirenClassification(
+            Encoding.UTF8.GetBytes(buyerRoute.Replace("<cbc:CompanyID schemeID=\"0002\">987654321", "<cbc:CompanyID>987654321")),
+            true, true, true, buyerSiren: "111111111");
+        CheckFrench(classifiedBuyer.Complete && classifiedBuyer.Issues.Count == 0 && !conflictingBuyer.Complete,
+              "French directory checks bind supplied SIREN classifications to the exact buyer identifier");
         var routeOk = EInvoice.SDK.France.FrenchInvoice15RoutingSupplement.Check(Encoding.UTF8.GetBytes(buyerRoute), true);
+        var unmarkedRoute = buyerRoute.Replace("<cbc:CompanyID schemeID=\"0002\">987654321", "<cbc:CompanyID>987654321");
+        var classifiedRoute = EInvoice.SDK.France.FrenchInvoice15RoutingSupplement.CheckWithSirenClassification(Encoding.UTF8.GetBytes(unmarkedRoute), true, buyerSiren: "987654321");
+        var wrongClassifiedRoute = EInvoice.SDK.France.FrenchInvoice15RoutingSupplement.CheckWithSirenClassification(Encoding.UTF8.GetBytes(unmarkedRoute), true, buyerSiren: "111111111");
+        CheckFrench(classifiedRoute.Complete && classifiedRoute.Issues.Count == 0 && !wrongClassifiedRoute.Complete,
+              "French routing binds an authenticated unmarked SIREN to the invoice");
         var routeBad = EInvoice.SDK.France.FrenchInvoice15RoutingSupplement.Check(Encoding.UTF8.GetBytes(buyerRoute.Replace("987654321_DEP", "123456789_DEP")), true);
         var noBuyerAddress = EInvoice.SDK.France.FrenchInvoice15RoutingSupplement.Check(Encoding.UTF8.GetBytes(partyIds), true);
         CheckFrench(routeOk.Complete && routeOk.Issues.Count == 0 && routeBad.Issues.Any(i => i.Rule == "BR-FR-21") &&
@@ -1148,7 +1228,7 @@ try
         var ciiInvalidEndpoint = ciiHeaderSeller.Replace("</a:SellerTradeParty>", "<a:URIUniversalCommunication><a:URIID schemeID=\"0225\">BAD/ENDPOINT</a:URIID></a:URIUniversalCommunication></a:SellerTradeParty>");
         CheckFrench(EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(ciiInvalidEndpoint)).Issues.Any(i => i.Rule == "BR-FR-23"),
             "French CII electronic addresses enforce scheme characters");
-        const string ciiObject = "<a:AdditionalReferencedDocument><a:IssuerAssignedID>1</a:IssuerAssignedID><a:ReferenceTypeCode>AFL</a:ReferenceTypeCode></a:AdditionalReferencedDocument>";
+        const string ciiObject = "<a:AdditionalReferencedDocument><a:IssuerAssignedID>1</a:IssuerAssignedID><a:TypeCode>130</a:TypeCode><a:ReferenceTypeCode>AFL</a:ReferenceTypeCode></a:AdditionalReferencedDocument>";
         var ciiDuplicateObjects = ciiHeaderSeller.Replace("</a:ApplicableHeaderTradeAgreement>", ciiObject + ciiObject + "</a:ApplicableHeaderTradeAgreement>")
             .Replace("</r:SupplyChainTradeTransaction>", "<a:IncludedSupplyChainTradeLineItem><a:SpecifiedLineTradeSettlement>" + ciiObject + ciiObject + "</a:SpecifiedLineTradeSettlement></a:IncludedSupplyChainTradeLineItem></r:SupplyChainTradeTransaction>");
         var ciiObjectResult = EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(ciiDuplicateObjects));
@@ -1180,6 +1260,15 @@ try
         var sellerFacts = new EInvoice.SDK.France.FrenchBusinessContext15Evidence(new DateOnly(2026, 12, 10), null, false, false,
             null, null, null, null, false, false, false, false, [new("S8", true, true, false)]);
         var boundSellerFacts = EInvoice.SDK.France.FrenchBusinessContext15.BindInvoice(Encoding.UTF8.GetBytes(partialSellerXml), sellerFacts);
+        var incorrectDeliveryEvidence = false;
+        try { EInvoice.SDK.France.FrenchBusinessContext15.BindInvoice(Encoding.UTF8.GetBytes(partialSellerXml), sellerFacts with { DeliveryAddressLine1 = "not in invoice" }); }
+        catch (InvalidDataException) { incorrectDeliveryEvidence = true; }
+        CheckFrench(incorrectDeliveryEvidence, "French delivery-address evidence cannot supply a field absent from the invoice");
+        var lineDeliveryXml = partialSellerXml.Replace("<a:LineID>2</a:LineID><a:ParentLineID>1</a:ParentLineID></a:AssociatedDocumentLineDocument>",
+            "<a:LineID>2</a:LineID><a:ParentLineID>1</a:ParentLineID></a:AssociatedDocumentLineDocument><a:SpecifiedLineTradeDelivery><a:ShipToTradeParty><a:PostalTradeAddress><a:LineOne>Line street</a:LineOne><a:CityName>Paris</a:CityName><a:PostcodeCode>75001</a:PostcodeCode><a:CountryID>FR</a:CountryID></a:PostalTradeAddress></a:ShipToTradeParty></a:SpecifiedLineTradeDelivery>");
+        var lineBound = EInvoice.SDK.France.FrenchBusinessContext15.BindInvoice(Encoding.UTF8.GetBytes(lineDeliveryXml), sellerFacts with { DeliveryLineId = "2" });
+        CheckFrench(lineBound.DeliveryAddressLine1 == "Line street" && lineBound.DeliveryCity == "Paris" && lineBound.DeliveryCountry == "FR",
+            "French business context binds a delivery address to the selected invoice line");
         CheckFrench(EInvoice.SDK.France.FrenchBusinessContext15.Check(boundSellerFacts).Issues.Any(i => i.Rule == "BR-FR-MV-04") &&
               boundSellerFacts.LineSellers[0].LineId == "1" &&
               !EInvoice.SDK.France.FrenchBusinessContext15.BindInvoice(Encoding.UTF8.GetBytes(partialSellerXml), sellerFacts with { LineSellers = [] }).LineSellers[0].SellerHasVatNumber.HasValue,
@@ -1289,7 +1378,7 @@ try
         var grossOk = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(grossGroup));
         var grossBad = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(grossGroup.Replace("15.01", "15.02")));
         CheckFrench(grossOk.Complete && !grossOk.Issues.Any(i => i.Rule == "BR-FR-MV-10") && grossBad.Issues.Any(i => i.Rule == "BR-FR-MV-10"), "French grouped gross totals respect the detail-line tolerance");
-        var referenced = grouped.Replace("</a:SpecifiedTradeSettlementLineMonetarySummation>", "</a:SpecifiedTradeSettlementLineMonetarySummation><a:AdditionalReferencedDocument><a:IssuerAssignedID>F123</a:IssuerAssignedID><a:ReferenceTypeCode>AFL</a:ReferenceTypeCode></a:AdditionalReferencedDocument><a:ApplicableTradeTax><a:ExemptionReason>#F123#</a:ExemptionReason></a:ApplicableTradeTax>");
+        var referenced = grouped.Replace("</a:SpecifiedTradeSettlementLineMonetarySummation>", "</a:SpecifiedTradeSettlementLineMonetarySummation><a:AdditionalReferencedDocument><a:IssuerAssignedID>F123</a:IssuerAssignedID><a:TypeCode>130</a:TypeCode><a:ReferenceTypeCode>AFL</a:ReferenceTypeCode></a:AdditionalReferencedDocument><a:ApplicableTradeTax><a:ExemptionReason>#F123#</a:ExemptionReason></a:ApplicableTradeTax>");
         var referencesOk = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(referenced));
         var referencesBad = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(referenced.Replace("F123", "F.123").Replace("#F.123#", "other")));
         CheckFrench(referencesOk.Complete && !referencesOk.Issues.Any(i => i.Rule is "BR-FR-MV-07" or "BR-FR-MV-08" or "BR-FR-MV-12") && referencesBad.Issues.Any(i => i.Rule == "BR-FR-MV-08") && referencesBad.Issues.Any(i => i.Rule == "BR-FR-MV-12"), "French multi-seller invoice references and exemption notes are checked");
@@ -1300,7 +1389,7 @@ try
         var taxBad = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(taxGroup.Replace("<a:CalculatedAmount>2.50", "<a:CalculatedAmount>2.49")));
         CheckFrench(taxOk.Complete && !taxOk.Issues.Any(i => i.Rule == "BR-FR-MV-09") && taxBad.Issues.Any(i => i.Rule == "BR-FR-MV-09"), "French grouped tax amounts match the linked tax breakdowns");
         var sellerDetails = taxGroup.Replace("<a:ItemSellerTradeParty>", "<a:ItemSellerTradeParty><a:Name>Seller</a:Name><a:PostalTradeAddress><a:CountryID>FR</a:CountryID></a:PostalTradeAddress>")
-            .Replace("</a:ReferenceTypeCode></a:AdditionalReferencedDocument>", "</a:ReferenceTypeCode></a:AdditionalReferencedDocument><a:AdditionalReferencedDocument><a:IssuerAssignedID>S1</a:IssuerAssignedID><a:ReferenceTypeCode>AVV</a:ReferenceTypeCode></a:AdditionalReferencedDocument>")
+            .Replace("</a:ReferenceTypeCode></a:AdditionalReferencedDocument>", "</a:ReferenceTypeCode></a:AdditionalReferencedDocument><a:AdditionalReferencedDocument><a:IssuerAssignedID>S1</a:IssuerAssignedID><a:TypeCode>130</a:TypeCode><a:ReferenceTypeCode>AVV</a:ReferenceTypeCode></a:AdditionalReferencedDocument>")
             .Replace("<a:TaxTotalAmount>2.50</a:TaxTotalAmount>", "<a:TaxTotalAmount>2.50</a:TaxTotalAmount><a:GrandTotalAmount>15.00</a:GrandTotalAmount>");
         var detailsOk = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(sellerDetails));
         var detailsBad = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(sellerDetails.Replace("<a:ReferenceTypeCode>AVV", "<a:ReferenceTypeCode>OTHER")));
@@ -1321,12 +1410,13 @@ try
         var mainSellerBad = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(mainSeller.Replace("<r:ExchangedDocument><a:ID>F123", "<r:ExchangedDocument><a:ID>F124")));
         CheckFrench(!mainSellerOk.Issues.Any(i => i.Rule == "BR-FR-MV-11") && mainSellerBad.Issues.Any(i => i.Rule == "BR-FR-MV-11"), "French multi-seller groups include the main seller invoice number");
         const string ublMulti = """<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cbc:ID>INV</cbc:ID><cbc:ProfileID>S8</cbc:ProfileID><cac:InvoiceLine><cbc:ID>1</cbc:ID><cbc:LineExtensionAmount>10.00</cbc:LineExtensionAmount><cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>INV</cbc:ID><cbc:DocumentStatusCode>GROUP</cbc:DocumentStatusCode></cac:InvoiceDocumentReference></cac:BillingReference><cac:DocumentReference><cbc:ID schemeID="AFL">F1</cbc:ID></cac:DocumentReference><cac:DocumentReference><cbc:ID schemeID="AVV">S1</cbc:ID></cac:DocumentReference><cac:TaxTotal><cbc:TaxAmount>0.00</cbc:TaxAmount></cac:TaxTotal><cac:Item><cac:ManufacturerParty><cac:PartyLegalEntity><cbc:RegistrationName>Seller</cbc:RegistrationName><cbc:CompanyID>123456789</cbc:CompanyID></cac:PartyLegalEntity><cac:PostalAddress><cac:Country><cbc:IdentificationCode>FR</cbc:IdentificationCode></cac:Country></cac:PostalAddress></cac:ManufacturerParty><cac:ClassifiedTaxCategory><cbc:TaxExemptionReason>#F1#</cbc:TaxExemptionReason></cac:ClassifiedTaxCategory></cac:Item></cac:InvoiceLine><cac:InvoiceLine><cbc:ID>2</cbc:ID><cbc:LineExtensionAmount>10.00</cbc:LineExtensionAmount><cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>INV</cbc:ID><cbc:DocumentStatusCode>DETAIL</cbc:DocumentStatusCode></cac:InvoiceDocumentReference><cac:BillingReferenceLine><cbc:ID>1</cbc:ID></cac:BillingReferenceLine></cac:BillingReference><cac:DocumentReference><cbc:ID schemeID="AFL">F1</cbc:ID></cac:DocumentReference><cac:Item><cac:ManufacturerParty><cac:PartyLegalEntity><cbc:CompanyID>123456789</cbc:CompanyID></cac:PartyLegalEntity></cac:ManufacturerParty><cac:ClassifiedTaxCategory><cbc:TaxExemptionReason>#F1#</cbc:TaxExemptionReason></cac:ClassifiedTaxCategory></cac:Item></cac:InvoiceLine></Invoice>""";
-        var ublMultiResult = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublMulti));
-        var ublMultiBad = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublMulti.Replace("<cbc:LineExtensionAmount>10.00</cbc:LineExtensionAmount>", "<cbc:LineExtensionAmount>11.00</cbc:LineExtensionAmount>").Replace("<cbc:ID>2</cbc:ID><cbc:LineExtensionAmount>11.00", "<cbc:ID>2</cbc:ID><cbc:LineExtensionAmount>10.00")));
+        var ublQualified = ublMulti.Replace("</cbc:ID></cac:DocumentReference>", "</cbc:ID><cbc:DocumentTypeCode>130</cbc:DocumentTypeCode></cac:DocumentReference>");
+        var ublMultiResult = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublQualified));
+        var ublMultiBad = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublQualified.Replace("<cbc:LineExtensionAmount>10.00</cbc:LineExtensionAmount>", "<cbc:LineExtensionAmount>11.00</cbc:LineExtensionAmount>").Replace("<cbc:ID>2</cbc:ID><cbc:LineExtensionAmount>11.00", "<cbc:ID>2</cbc:ID><cbc:LineExtensionAmount>10.00")));
         CheckFrench(!ublMultiResult.Complete && !ublMultiResult.Issues.Any(i => i.Rule == "BR-FR-MV-05") && ublMultiBad.Issues.Any(i => i.Rule == "BR-FR-MV-05"), "French UBL groups compare child amounts and report unmapped gross field as incomplete");
-        var ublWithGross = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublMulti), new Dictionary<string, string> { ["1"] = "10.00" });
-        var ublWithBadGross = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublMulti), new Dictionary<string, string> { ["1"] = "10.02" });
-        var ublWithUnknownGross = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublMulti), new Dictionary<string, string> { ["unknown"] = "10.00" });
+        var ublWithGross = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublQualified), new Dictionary<string, string> { ["1"] = "10.00" });
+        var ublWithBadGross = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublQualified), new Dictionary<string, string> { ["1"] = "10.02" });
+        var ublWithUnknownGross = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublQualified), new Dictionary<string, string> { ["unknown"] = "10.00" });
         CheckFrench(ublWithGross.Complete && !ublWithGross.Issues.Any(i => i.Rule == "BR-FR-MV-10") &&
               ublWithBadGross.Issues.Any(i => i.Rule == "BR-FR-MV-10") && !ublWithUnknownGross.Complete, "French UBL group gross context is explicit and matched to line IDs");
         CheckFrench(new[] { ("389", "380"), ("261", "381"), ("501", "393"), ("502", "396"), ("500", "386"), ("471", "384"), ("473", "472") }
@@ -1345,6 +1435,16 @@ try
         };
         var reportingTaxes = new[] { new EInvoice.SDK.France.FrenchReportingTax15("#INV-1# first", 100m, 20m), new EInvoice.SDK.France.FrenchReportingTax15("#INV-2# second", -20m, -4m) { CategoryCode = "S", Rate = 20m } };
         var splitViews = EInvoice.SDK.France.FrenchBidirectional15Mapping.Split("INV-1", "389", "B9", sellerView, buyerView, groupedViews, detailViews, reportingTaxes);
+        var multiViews = EInvoice.SDK.France.FrenchMultiSeller15Mapping.Split("B8", "380", buyerView,
+            new Dictionary<string, EInvoice.SDK.France.FrenchReportingParty15> { ["seller"] = sellerView, ["buyer"] = buyerView }, groupedViews, detailViews, reportingTaxes);
+        CheckFrench(multiViews.Count == 2 && multiViews[0].Seller.Id == "seller" && multiViews[1].Seller.Id == "buyer" && multiViews[1].Details[0].UnitPrice == -20m && multiViews[1].TaxBreakdowns.Count == 1, "French multi-seller reporting splits each invoice without reversing values");
+        var singleGroupViews = EInvoice.SDK.France.FrenchMultiSeller15Mapping.Split("B8", "380", buyerView,
+            new Dictionary<string, EInvoice.SDK.France.FrenchReportingParty15> { ["seller"] = sellerView }, [groupedViews[0]], [detailViews[0]], [reportingTaxes[0]]);
+        CheckFrench(singleGroupViews.Count == 1 && singleGroupViews[0].InvoiceId == "INV-1", "French multi-seller reporting accepts the permitted single group");
+        var crossSellerParentRejected = false;
+        try { EInvoice.SDK.France.FrenchMultiSeller15Mapping.Split("B8", "380", buyerView, new Dictionary<string, EInvoice.SDK.France.FrenchReportingParty15> { ["seller"] = sellerView, ["buyer"] = buyerView }, groupedViews, [detailViews[0], detailViews[1] with { ParentId = "G1" }], reportingTaxes); }
+        catch (InvalidDataException) { crossSellerParentRejected = true; }
+        CheckFrench(crossSellerParentRejected, "French multi-seller reporting rejects parent links crossing seller groups");
         var missingEurVatRejected = false;
         try { EInvoice.SDK.France.FrenchReporting15Mapping.SelectReportingVatAmount("USD", 10m, null, null); }
         catch (InvalidDataException) { missingEurVatRejected = true; }
@@ -1367,10 +1467,75 @@ try
         {
             IssueDate = new DateOnly(2026, 12, 10), InvoiceCurrency = "EUR",
             Delivery = new EInvoice.SDK.France.FrenchReportingDelivery15(null, null, null, new DateOnly(2026, 12, 9), "Street", null, "Paris", "75001", "FR"),
-            Seller = splitViews.Inverse.Seller with { IdScheme = "0002" }, Buyer = splitViews.Inverse.Buyer with { IdScheme = "0002" },
+            Seller = splitViews.Inverse.Seller with { Id = "987654321", IdScheme = "0002", VatId = "FR987" }, Buyer = splitViews.Inverse.Buyer with { Id = "123456789", IdScheme = "0002", VatId = "FR123" },
             Details = [splitViews.Inverse.Details[0] with { PriceBaseQuantity = 1m, LineCharges = [], LineAllowances = [] }]
         };
         var reportingFragment = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView);
+        var quantityPrecisionRejected = false;
+        try { EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with { Details = [fragmentView.Details[0] with { Quantity = 0.00001m }] }); }
+        catch (InvalidDataException) { quantityPrecisionRejected = true; }
+        var negativePriceRejected = false;
+        try { EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with { Details = [fragmentView.Details[0] with { UnitPrice = -1m }] }); }
+        catch (InvalidDataException) { negativePriceRejected = true; }
+        CheckFrench(quantityPrecisionRejected && negativePriceRejected, "French reporting enforces quantity precision and non-negative unit prices");
+        var noPartyVatRejected = false;
+        try { EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with { Buyer = fragmentView.Buyer with { VatId = null } }); }
+        catch (InvalidDataException) { noPartyVatRejected = true; }
+        CheckFrench(noPartyVatRejected, "French reporting builder requires VAT identification for SIREN parties");
+        var noExemptionRejected = false;
+        try { EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with { TaxBreakdowns = [fragmentView.TaxBreakdowns[0] with { CategoryCode = "E", ExemptionCode = null, ExemptionReason = "" }] }); }
+        catch (InvalidDataException) { noExemptionRejected = true; }
+        CheckFrench(noExemptionRejected, "French reporting builder rejects an exempt category without a reason and code");
+        var badTaxBreakdownRejected = false;
+        try { EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with { TaxBreakdowns = [fragmentView.TaxBreakdowns[0] with { TaxableAmount = 19m }] }); }
+        catch (InvalidDataException) { badTaxBreakdownRejected = true; }
+        var badTaxAmountRejected = false;
+        try { EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with { TaxBreakdowns = [fragmentView.TaxBreakdowns[0] with { TaxAmount = 3m }] }); }
+        catch (InvalidDataException) { badTaxAmountRejected = true; }
+        var withinTaxTolerance = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with { TaxBreakdowns = [fragmentView.TaxBreakdowns[0] with { TaxableAmount = 19.99m, TaxAmount = 3.99m }] });
+        CheckFrench(badTaxBreakdownRejected && badTaxAmountRejected && withinTaxTolerance is not null,
+              "French reporting checks taxable and EUR tax totals against their breakdowns with a one-cent tolerance");
+        var scaledRateFragment = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with { TaxBreakdowns = [fragmentView.TaxBreakdowns[0] with { Rate = 20.000000m }] });
+        CheckFrench((string?)scaledRateFragment.Element("TaxSubTotal")?.Element("TaxCategory")?.Element("Percent") == "20",
+              "French reporting normalizes VAT rate scale to the permitted field length");
+        var lineChargeFragment = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with { Details = [fragmentView.Details[0] with { LineAllowances = [0.25m], LineCharges = [1.50m, 2m] }] });
+        var reportingAdjustments = lineChargeFragment.Element("Line")?.Elements("AllowanceCharge").ToArray() ?? [];
+        CheckFrench(reportingAdjustments.Select(e => ((string?)e.Attribute("ChargeIndicator"), (string?)e.Element("Amount")))
+            .SequenceEqual(new[] { ("false", "0.25"), ("true", "1.50"), ("true", "2") }),
+            "French reporting distinguishes line allowances and charges");
+        var noGrossPriceFragment = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with { Details = [fragmentView.Details[0] with { GrossUnitPrice = null, Charges = [], Allowances = [] }] });
+        CheckFrench((string?)noGrossPriceFragment.Element("Line")?.Element("Price")?.Element("AllowanceChargeBaseAmount") == fragmentView.Details[0].UnitPrice.ToString(System.Globalization.CultureInfo.InvariantCulture), "French reporting falls back to the net unit price when gross price is absent");
+        var basedPriceFragment = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with { Details = [fragmentView.Details[0] with { UnitPrice = 200m, GrossUnitPrice = 250m, PriceBaseQuantity = 100m, PriceBaseUnit = fragmentView.Details[0].QuantityUnit, Charges = [], Allowances = [] }] });
+        CheckFrench((string?)basedPriceFragment.Element("Line")?.Element("Price")?.Element("PriceAmount") == "2" && (string?)basedPriceFragment.Element("Line")?.Element("Price")?.Element("AllowanceChargeBaseAmount") == "2.5", "French reporting normalizes prices per base quantity without losing precision");
+        var inconsistentPriceRejected = false;
+        try { EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with { Details = [fragmentView.Details[0] with { GrossUnitPrice = 30m }] }); }
+        catch (InvalidDataException) { inconsistentPriceRejected = true; }
+        CheckFrench(inconsistentPriceRejected && basedPriceFragment.Element("Line")?.Element("Price")?.Element("AllowanceChargeAmount") is null,
+              "French reporting rejects inconsistent price adjustments and omits absent adjustments");
+        var rebateFragment = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with { InvoiceType = "262", PreviousInvoiceId = null, PreviousInvoiceDate = null, ContractReference = "CONTRACT-1", BillingPeriodStart = new DateOnly(2026, 11, 1) });
+        CheckFrench((string?)rebateFragment.Element("TypeCode") == "381" && (string?)rebateFragment.Element("ReferencedDocument")?.Element("ID") == "CONTRACT-1" && (string?)rebateFragment.Element("ReferencedDocument")?.Element("IssueDate") == "20261101", "French reporting maps global rebate credit notes to the contract and billing period");
+        var periodFragment = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with { BillingPeriodStart = new DateOnly(2026, 11, 1), BillingPeriodEnd = new DateOnly(2026, 11, 30) });
+        CheckFrench((string?)periodFragment.Element("InvoicePeriod")?.Element("StartDate") == "20261101" &&
+              (string?)periodFragment.Element("InvoicePeriod")?.Element("EndDate") == "20261130",
+              "French reporting preserves the invoice billing period");
+        var linePeriodFragment = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with { Details = [fragmentView.Details[0] with { BillingPeriodStart = new DateOnly(2026, 11, 2), BillingPeriodEnd = new DateOnly(2026, 11, 29) }] });
+        CheckFrench((string?)linePeriodFragment.Element("Line")?.Element("InvoicePeriod")?.Element("StartDate") == "20261102" &&
+              (string?)linePeriodFragment.Element("Line")?.Element("InvoicePeriod")?.Element("EndDate") == "20261129",
+              "French reporting preserves the line billing period");
+        var lineDeliveryFragment = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with { Details = [fragmentView.Details[0] with { Delivery = new EInvoice.SDK.France.FrenchReportingDelivery15("Site", null, null, null, null, null, null, "97300", "FR") }] });
+        var lineLocation = lineDeliveryFragment.Element("Line")?.Element("Delivery")?.Element("Location");
+        CheckFrench((string?)lineLocation?.Element("LineOne") == "-" && (string?)lineLocation?.Element("CityName") == "-" &&
+              (string?)lineLocation?.Element("CountryId") == "GF", "French reporting maps line delivery addresses and required placeholders");
+        var lineWithLocationId = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with { Details = [fragmentView.Details[0] with { Delivery = new EInvoice.SDK.France.FrenchReportingDelivery15("Site", "1234567890123", "0088", null, "Street", null, "Paris", "75001", "FR") }] });
+        CheckFrench((string?)lineWithLocationId.Element("Line")?.Element("Delivery")?.Element("Location")?.Element("LineOne") == "Street" &&
+              !lineWithLocationId.Descendants("Location").Elements("ID").Any(), "French reporting excludes the line delivery global location identifier");
+        var extraLineRejected = false;
+        try
+        {
+            EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with { Details = [fragmentView.Details[0] with { Delivery = new EInvoice.SDK.France.FrenchReportingDelivery15("Site", null, null, null, "Street", "Building B", "Paris", "75001", "FR") }] });
+        }
+        catch (InvalidDataException) { extraLineRejected = true; }
+        CheckFrench(extraLineRejected, "French reporting does not silently discard a second line delivery street");
         CheckFrench((string?)reportingFragment.Element("ID") == "INV-2" && (string?)reportingFragment.Element("MonetaryTotal")?.Element("TaxAmount") == "4" &&
               (string?)reportingFragment.Element("Delivery")?.Element("Date") == "20261209" &&
               (string?)reportingFragment.Element("Delivery")?.Element("Location")?.Element("CountryId") == "FR" &&
@@ -1379,7 +1544,49 @@ try
         var reportingEnvelope = new EInvoice.SDK.France.FrenchReporting15Envelope("REPORT-1", "IN", new DateTime(2026, 12, 9),
             "123456789", "0002", "Sender", "SE", "123456789", "Issuer", "SE",
             new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 8), new DateOnly(2026, 12, 10));
+        var paymentReportDocument = EInvoice.SDK.France.FrenchPaymentReporting15DocumentBuilder.Create(reportingEnvelope,
+            [new EInvoice.SDK.France.FrenchInvoicePayment15("INV-1", new DateOnly(2026, 11, 30), new DateOnly(2026, 12, 5), [new(20.000000m, 12.345600m)])],
+            [new EInvoice.SDK.France.FrenchTransactionPayment15(new DateOnly(2026, 12, 6), [new(5.5m, 4m)])]);
+        var paymentReportRoot = System.Xml.Linq.XDocument.Parse(Encoding.UTF8.GetString(paymentReportDocument.Xml)).Root;
+        CheckFrench(!paymentReportDocument.FullCoverageEstablished &&
+              (string?)paymentReportRoot?.Element("PaymentsReport")?.Element("Invoice")?.Element("Payment")?.Element("SubTotals")?.Element("TaxPercent") == "20" &&
+              (string?)paymentReportRoot?.Element("PaymentsReport")?.Element("Transactions")?.Element("Payment")?.Element("SubTotals")?.Element("Amount") == "4",
+              "French payment reporting builds selected invoice and transaction payment fields");
+        var reportSchemaBytes = Encoding.UTF8.GetBytes("""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="Report" type="xs:anyType"/></xs:schema>""");
+        File.WriteAllBytes(Path.Combine(root, "report.xsd"), reportSchemaBytes);
+        var reportManifest = new RuleAssetManifest("fixture", "https://example.org", "fixture", [new RuleAsset("report.xsd", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(reportSchemaBytes)))]);
+        var reportSchema = new EInvoice.SDK.France.FrenchExchangeSchemaValidator(root, reportManifest, "report.xsd", "Report", "");
+        var duplicateSchemaDescriptor = Encoding.UTF8.GetBytes("""{"Entry":"a.xsd","Entry":"b.xsd"}""");
+        var duplicateSchemaRejected = false;
+        try { EInvoice.SDK.France.FrenchExchangeSchemaValidator.Load(root, duplicateSchemaDescriptor, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(duplicateSchemaDescriptor))); }
+        catch (InvalidDataException) { duplicateSchemaRejected = true; }
+        CheckFrench(duplicateSchemaRejected, "French schema descriptors reject duplicate properties even with a matching digest");
+        var schemaCheckedPayment = EInvoice.SDK.France.FrenchPaymentReporting15DocumentBuilder.Create(reportingEnvelope,
+            [new EInvoice.SDK.France.FrenchInvoicePayment15("INV-1", new DateOnly(2026, 11, 30), new DateOnly(2026, 12, 5), [new(20m, 12m)])], [], schema: reportSchema);
+        var wrongPaymentSchemaRejected = false;
+        try { EInvoice.SDK.France.FrenchPaymentReporting15DocumentBuilder.Create(reportingEnvelope,
+            [new EInvoice.SDK.France.FrenchInvoicePayment15("INV-1", new DateOnly(2026, 11, 30), new DateOnly(2026, 12, 5), [new(20m, 12m)])], [], schema: validator); }
+        catch (InvalidDataException) { wrongPaymentSchemaRejected = true; }
+        CheckFrench(schemaCheckedPayment.SelectedSchemaChecked && !schemaCheckedPayment.FullCoverageEstablished && wrongPaymentSchemaRejected,
+              "French payment report output uses the explicitly selected schema without claiming full coverage");
+        var checkedPaymentDigest = schemaCheckedPayment.OutputSha256;
+        schemaCheckedPayment.Xml[0] ^= 1;
+        CheckFrench(checkedPaymentDigest == schemaCheckedPayment.OutputSha256 &&
+              checkedPaymentDigest != Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(schemaCheckedPayment.Xml)).ToLowerInvariant(),
+              "French reporting retains the digest of the bytes checked before caller changes");
         var report = EInvoice.SDK.France.FrenchReporting15DocumentBuilder.Create(reportingEnvelope, [fragmentView]);
+        var duplicateReportingIdentityRejected = false;
+        try { EInvoice.SDK.France.FrenchReporting15DocumentBuilder.Create(reportingEnvelope, [fragmentView, fragmentView]); }
+        catch (InvalidDataException) { duplicateReportingIdentityRejected = true; }
+        var otherYearReport = EInvoice.SDK.France.FrenchReporting15DocumentBuilder.Create(reportingEnvelope, [fragmentView, fragmentView with { IssueDate = new DateOnly(2025, 12, 10) }]);
+        CheckFrench(duplicateReportingIdentityRejected && otherYearReport.Xml.Length > 0,
+              "French reporting distinguishes invoice identities by seller, mapped identifier and issue year");
+        var schemaCheckedTransaction = EInvoice.SDK.France.FrenchReporting15DocumentBuilder.Create(reportingEnvelope, [fragmentView], new XmlInputLimits(), reportSchema);
+        var wrongTransactionSchemaRejected = false;
+        try { EInvoice.SDK.France.FrenchReporting15DocumentBuilder.Create(reportingEnvelope, [fragmentView], new XmlInputLimits(), validator); }
+        catch (InvalidDataException) { wrongTransactionSchemaRejected = true; }
+        CheckFrench(schemaCheckedTransaction.SelectedSchemaChecked && !schemaCheckedTransaction.FullCoverageEstablished && wrongTransactionSchemaRejected,
+              "French transaction reporting applies the selected schema without claiming full coverage");
         var reportFields = EInvoice.SDK.France.FrenchReporting15Supplement.CheckXml(report.Xml);
         CheckFrench(!report.FullCoverageEstablished && reportFields.Complete && reportFields.Issues.Count == 0,
               "French reporting document combines explicit envelope and selected invoice fields without claiming full coverage");
@@ -1419,13 +1626,161 @@ try
         var groupedCorrectionOk = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(correctionWithReference));
         var selfBilledMissing = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(groupedCorrection.Replace(">S8<", ">S9<").Replace(">381<", ">261<")));
         CheckFrench(correctionMissing.Issues.Any(i => i.Rule == "BR-FR-MV-14") && !groupedCorrectionOk.Issues.Any(i => i.Rule == "BR-FR-MV-14") && selfBilledMissing.Issues.Any(i => i.Rule == "BR-FR-BD-14"), "French grouped corrections require a prior invoice and date");
-        const string chorus = """<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode><cac:AccountingCustomerParty><cac:Party><cbc:EndpointID>123456789_12345678900012_ROUTE</cbc:EndpointID><cac:PartyIdentification><cbc:ID schemeID="0009">12345678900012</cbc:ID></cac:PartyIdentification><cac:PartyIdentification><cbc:ID schemeID="0224">ROUTE</cbc:ID></cac:PartyIdentification><cac:PartyLegalEntity><cbc:CompanyID schemeID="0002">123456789</cbc:CompanyID></cac:PartyLegalEntity></cac:Party></cac:AccountingCustomerParty></Invoice>""";
-        var chorusOk = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorus), true);
+        const string chorus = """<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode><cac:AccountingSupplierParty><cac:Party><cac:PartyIdentification><cbc:ID schemeID="0009">12345678900012</cbc:ID></cac:PartyIdentification></cac:Party></cac:AccountingSupplierParty><cac:AccountingCustomerParty><cac:Party><cbc:EndpointID>123456789_12345678900012_ROUTE</cbc:EndpointID><cac:PartyIdentification><cbc:ID schemeID="0009">12345678900012</cbc:ID></cac:PartyIdentification><cac:PartyIdentification><cbc:ID schemeID="0224">ROUTE</cbc:ID></cac:PartyIdentification><cac:PartyLegalEntity><cbc:CompanyID schemeID="0002">123456789</cbc:CompanyID></cac:PartyLegalEntity></cac:Party></cac:AccountingCustomerParty></Invoice>""";
+        var chorusDirectory = new EInvoice.SDK.France.FrenchChorusDirectoryEvidence("12345678900012", false, false, false, new HashSet<string>(StringComparer.Ordinal) { "ROUTE" });
+        var chorusOk = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorus), true, null, chorusDirectory);
+        var emptyOrder = chorus.Replace("<cbc:InvoiceTypeCode>", "<cac:OrderReference/><cbc:InvoiceTypeCode>");
+        var noOptionalOrder = EInvoice.SDK.France.FrenchInvoice15CardinalitySupplement.Check(Encoding.UTF8.GetBytes(chorus));
+        var noVatDebitCode = EInvoice.SDK.France.FrenchVatDebitOption15Supplement.Check(Encoding.UTF8.GetBytes(chorus), true, true);
+        var withVatDebitCode = EInvoice.SDK.France.FrenchVatDebitOption15Supplement.Check(Encoding.UTF8.GetBytes(chorus.Replace("<cbc:InvoiceTypeCode>", "<cac:InvoicePeriod><cbc:DescriptionCode>3</cbc:DescriptionCode></cac:InvoicePeriod><cbc:InvoiceTypeCode>")), true, true);
+        var unknownVatOption = EInvoice.SDK.France.FrenchVatDebitOption15Supplement.Check(Encoding.UTF8.GetBytes(chorus), true, null);
+        CheckFrench(noVatDebitCode.Issues.Any(i => i.Rule == "BR-FR-MAP-03" && i.Severity == "error") && withVatDebitCode.Complete && withVatDebitCode.Issues.Count == 0 && !unknownVatOption.Complete, "French service invoices check VAT-on-debits context and due-date code");
+        var invalidOrder = EInvoice.SDK.France.FrenchInvoice15CardinalitySupplement.Check(Encoding.UTF8.GetBytes(emptyOrder));
+        var invalidTaxRate = EInvoice.SDK.France.FrenchInvoice15CardinalitySupplement.Check(Encoding.UTF8.GetBytes(chorus.Replace("<cbc:InvoiceTypeCode>", "<cac:TaxExchangeRate/><cbc:InvoiceTypeCode>")));
+        CheckFrench(noOptionalOrder.Complete && !noOptionalOrder.Issues.Any(i => i.Rule is "AFNOR-CARDINALITY-BT-13" or "AFNOR-CARDINALITY-BT-167") && invalidOrder.Issues.Any(i => i.Rule == "AFNOR-CARDINALITY-BT-13") && invalidTaxRate.Issues.Any(i => i.Rule == "AFNOR-CARDINALITY-BT-167"), "French field cardinality applies only when optional UBL groups are present");
+        CheckFrench(new[] { "BT-106", "BT-109", "BT-112", "BT-115" }.All(field =>
+              noOptionalOrder.Issues.Any(i => i.Rule == "AFNOR-CARDINALITY-" + field)),
+              "French document totals are required even when their parent group is absent");
+        var noRequiredLines = chorus.Replace("<cbc:InvoiceTypeCode>", "<cbc:CustomizationID>urn:cen.eu:en16931:2017</cbc:CustomizationID><cbc:InvoiceTypeCode>");
+        var noBasicLines = noRequiredLines.Replace("urn:cen.eu:en16931:2017", "urn:factur-x.eu:1p0:basicwl");
+        CheckFrench(EInvoice.SDK.France.FrenchInvoice15CardinalitySupplement.Check(Encoding.UTF8.GetBytes(noRequiredLines)).Issues.Any(i => i.Rule == "AFNOR-CARDINALITY-BG-25") &&
+              !EInvoice.SDK.France.FrenchInvoice15CardinalitySupplement.Check(Encoding.UTF8.GetBytes(noBasicLines)).Issues.Any(i => i.Rule == "AFNOR-CARDINALITY-BG-25"),
+              "French line-based profiles require invoice lines while BASIC-WL does not");
+        var basicBefore = EInvoice.SDK.France.FrenchInvoice15ProfilePeriod.Check(Encoding.UTF8.GetBytes(noBasicLines), new DateOnly(2027, 8, 31));
+        var basicBoundary = EInvoice.SDK.France.FrenchInvoice15ProfilePeriod.Check(Encoding.UTF8.GetBytes(noBasicLines), new DateOnly(2027, 9, 1));
+        var basicAfter = EInvoice.SDK.France.FrenchInvoice15ProfilePeriod.Check(Encoding.UTF8.GetBytes(noBasicLines), new DateOnly(2027, 9, 2));
+        CheckFrench(basicBefore.Complete && basicBefore.Issues.Count == 0 && !basicBoundary.Complete && basicAfter.Issues.Any(i => i.Rule == "AFNOR-BASICWL-PERIOD"),
+              "French BASIC-WL transition uses the supplied processing date and leaves the boundary explicit");
+        var payableInvoice = chorus.Replace("</Invoice>", "<cac:LegalMonetaryTotal><cbc:TaxInclusiveAmount>120.00</cbc:TaxInclusiveAmount><cbc:PrepaidAmount>10.00</cbc:PrepaidAmount><cbc:PayableRoundingAmount>0.01</cbc:PayableRoundingAmount><cbc:PayableAmount>110.01</cbc:PayableAmount></cac:LegalMonetaryTotal></Invoice>");
+        var payableOk = EInvoice.SDK.France.FrenchInvoice15PayableSupplement.Check(Encoding.UTF8.GetBytes(payableInvoice));
+        var payableBad = EInvoice.SDK.France.FrenchInvoice15PayableSupplement.Check(Encoding.UTF8.GetBytes(payableInvoice.Replace("110.01", "110.00")));
+        CheckFrench(payableOk.Complete && payableOk.Issues.Count == 0 && payableBad.Issues.Any(i => i.Rule == "BR-CO-16"),
+              "French payable total accounts for prepayments and rounding");
+        var payableWrongCurrency = payableInvoice.Replace("<cac:LegalMonetaryTotal>", "<cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode><cac:LegalMonetaryTotal>")
+            .Replace("<cbc:PayableAmount>", "<cbc:PayableAmount currencyID=\"USD\">");
+        CheckFrench(!EInvoice.SDK.France.FrenchInvoice15PayableSupplement.Check(Encoding.UTF8.GetBytes(payableWrongCurrency)).Complete,
+              "French payable calculation does not mix currencies");
+        const string ciiPayable = """<r:CrossIndustryInvoice xmlns:r="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"><r:SupplyChainTradeTransaction><a:ApplicableHeaderTradeSettlement><a:SpecifiedTradeSettlementHeaderMonetarySummation><a:GrandTotalAmount>120.00</a:GrandTotalAmount><a:TotalPrepaidAmount>150.00</a:TotalPrepaidAmount><a:RoundingAmount>-0.01</a:RoundingAmount><a:DuePayableAmount>-30.01</a:DuePayableAmount></a:SpecifiedTradeSettlementHeaderMonetarySummation></a:ApplicableHeaderTradeSettlement></r:SupplyChainTradeTransaction></r:CrossIndustryInvoice>""";
+        var ciiPayableOk = EInvoice.SDK.France.FrenchInvoice15PayableSupplement.Check(Encoding.UTF8.GetBytes(ciiPayable));
+        var ciiPayableBad = EInvoice.SDK.France.FrenchInvoice15PayableSupplement.Check(Encoding.UTF8.GetBytes(ciiPayable.Replace("-30.01", "-30.00")));
+        var ciiPayableAmbiguous = EInvoice.SDK.France.FrenchInvoice15PayableSupplement.Check(Encoding.UTF8.GetBytes(ciiPayable.Replace("</a:DuePayableAmount>", "</a:DuePayableAmount><a:DuePayableAmount>0</a:DuePayableAmount>")));
+        CheckFrench(ciiPayableOk.Complete && ciiPayableOk.Issues.Count == 0 && ciiPayableBad.Issues.Any(i => i.Rule == "BR-CO-16") && !ciiPayableAmbiguous.Complete,
+              "French CII payable amount supports overpayments and rejects ambiguous totals");
+        const string extendedLineTotals = """<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"><cbc:CustomizationID>urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr</cbc:CustomizationID><cbc:ID>INV-1</cbc:ID><cac:LegalMonetaryTotal><cbc:LineExtensionAmount>20.02</cbc:LineExtensionAmount></cac:LegalMonetaryTotal><cac:InvoiceLine><cbc:LineExtensionAmount>10.00</cbc:LineExtensionAmount></cac:InvoiceLine><cac:InvoiceLine><cbc:LineExtensionAmount>10.00</cbc:LineExtensionAmount></cac:InvoiceLine><cac:InvoiceLine><cbc:LineExtensionAmount>20.00</cbc:LineExtensionAmount><cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>INV-1</cbc:ID><cbc:DocumentStatusCode>GROUP</cbc:DocumentStatusCode></cac:InvoiceDocumentReference></cac:BillingReference></cac:InvoiceLine></Invoice>""";
+        var extendedTotalsWithNet = extendedLineTotals.Replace("</cac:LegalMonetaryTotal>", "<cbc:TaxExclusiveAmount>20.00</cbc:TaxExclusiveAmount></cac:LegalMonetaryTotal>");
+        var extendedSumOk = EInvoice.SDK.France.FrenchExtendedLineTotals15Supplement.Check(Encoding.UTF8.GetBytes(extendedTotalsWithNet));
+        var extendedSumBad = EInvoice.SDK.France.FrenchExtendedLineTotals15Supplement.Check(Encoding.UTF8.GetBytes(extendedTotalsWithNet.Replace("20.02", "20.04")));
+        CheckFrench(!extendedSumOk.Complete && !extendedSumOk.Issues.Any(i => i.Severity == "error") && extendedSumBad.Issues.Any(i => i.Rule == "BR-FREXT-CO-10"),
+              "French extended totals exclude group lines and apply a bounded rounding tolerance");
+        var extendedDiscount = extendedTotalsWithNet.Replace("<cac:LegalMonetaryTotal>", "<cac:AllowanceCharge><cbc:ChargeIndicator>false</cbc:ChargeIndicator><cbc:Amount>2.00</cbc:Amount></cac:AllowanceCharge><cac:LegalMonetaryTotal>")
+            .Replace("<cbc:TaxExclusiveAmount>20.00", "<cbc:TaxExclusiveAmount>18.00");
+        var extendedDiscountOk = EInvoice.SDK.France.FrenchExtendedLineTotals15Supplement.Check(Encoding.UTF8.GetBytes(extendedDiscount));
+        var extendedDiscountBad = EInvoice.SDK.France.FrenchExtendedLineTotals15Supplement.Check(Encoding.UTF8.GetBytes(extendedDiscount.Replace("<cbc:TaxExclusiveAmount>18.00", "<cbc:TaxExclusiveAmount>18.05")));
+        CheckFrench(!extendedDiscountOk.Complete && !extendedDiscountOk.Issues.Any(i => i.Severity == "error") && extendedDiscountBad.Issues.Any(i => i.Rule == "BR-FREXT-CO-13"),
+              "French extended invoice net total accounts for document allowances");
+        var extendedGross = extendedTotalsWithNet.Replace("<cac:LegalMonetaryTotal>", "<cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode><cac:TaxTotal><cbc:TaxAmount currencyID=\"EUR\">4.00</cbc:TaxAmount></cac:TaxTotal><cac:LegalMonetaryTotal>")
+            .Replace("</cac:LegalMonetaryTotal>", "<cbc:TaxInclusiveAmount>24.00</cbc:TaxInclusiveAmount></cac:LegalMonetaryTotal>");
+        var extendedGrossOk = EInvoice.SDK.France.FrenchExtendedLineTotals15Supplement.Check(Encoding.UTF8.GetBytes(extendedGross));
+        var extendedGrossBad = EInvoice.SDK.France.FrenchExtendedLineTotals15Supplement.Check(Encoding.UTF8.GetBytes(extendedGross.Replace("<cbc:TaxInclusiveAmount>24.00", "<cbc:TaxInclusiveAmount>24.04")));
+        CheckFrench(extendedGrossOk.Complete && extendedGrossOk.Issues.Count == 0 && extendedGrossBad.Issues.Any(i => i.Rule == "BR-FREXT-CO-15"),
+              "French extended gross total includes invoice-currency VAT within tolerance");
+        var noVatAmounts = chorus.Replace("</Invoice>", "<cac:TaxTotal><cac:TaxSubtotal><cac:TaxCategory><cbc:ID>S</cbc:ID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal></Invoice>");
+        var missingVatAmounts = EInvoice.SDK.France.FrenchInvoice15CardinalitySupplement.Check(Encoding.UTF8.GetBytes(noVatAmounts));
+        CheckFrench(noOptionalOrder.Issues.Any(i => i.Rule == "AFNOR-CARDINALITY-BG-23") &&
+              missingVatAmounts.Issues.Any(i => i.Rule == "AFNOR-CARDINALITY-BT-116") &&
+              missingVatAmounts.Issues.Any(i => i.Rule == "AFNOR-CARDINALITY-BT-117"),
+              "French VAT breakdown and its taxable and tax amounts are required");
+        var otherTaxOnly = EInvoice.SDK.France.FrenchInvoice15CardinalitySupplement.Check(Encoding.UTF8.GetBytes(noVatAmounts.Replace(">VAT<", ">OTH<")));
+        var unknownTax = EInvoice.SDK.France.FrenchInvoice15CardinalitySupplement.Check(Encoding.UTF8.GetBytes(noVatAmounts.Replace("<cbc:ID>VAT</cbc:ID>", "")));
+        CheckFrench(otherTaxOnly.Issues.Any(i => i.Rule == "AFNOR-CARDINALITY-BG-23") &&
+              !unknownTax.Complete && !unknownTax.Issues.Any(i => i.Rule == "AFNOR-CARDINALITY-BG-23") &&
+              unknownTax.Issues.Any(i => i.Rule == "AFNOR-CARDINALITY-BT-116") == false,
+              "French VAT breakdown requires VAT while an unidentified tax stays inconclusive");
+        var noLineAmounts = chorus.Replace("</Invoice>", "<cac:InvoiceLine><cbc:ID>1</cbc:ID></cac:InvoiceLine></Invoice>");
+        var missingLineAmounts = EInvoice.SDK.France.FrenchInvoice15CardinalitySupplement.Check(Encoding.UTF8.GetBytes(noLineAmounts));
+        CheckFrench(missingLineAmounts.Issues.Any(i => i.Rule == "AFNOR-CARDINALITY-BT-129") &&
+              missingLineAmounts.Issues.Any(i => i.Rule == "AFNOR-CARDINALITY-BT-131"),
+              "French invoice detail lines require quantity and net amount");
+        var requiredChorusDirectory = chorusDirectory with { RequiresServiceCode = true, RequiresPurchaseOrder = true, AllowedServiceCodes = new HashSet<string>(StringComparer.Ordinal) { "OTHER" } };
+        var chorusRequiredDirectory = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorus), true, null, requiredChorusDirectory);
+        var chorusWrongDirectory = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorus), true, null, chorusDirectory with { BuyerSiret = "00000000000000" });
+        CheckFrench(chorusRequiredDirectory.Issues.Any(i => i.Rule == "BR-FR-CPRO-11") && chorusRequiredDirectory.Issues.Any(i => i.Rule == "BR-FR-CPRO-12") && !chorusWrongDirectory.Complete && !chorusWrongDirectory.Issues.Any(i => i.Rule == "BR-FR-CPRO-11"), "French Chorus Pro binds directory requirements to the buyer SIRET");
+        var chorusPublicRoute = Encoding.UTF8.GetBytes(chorus.Replace("ROUTE", "FACTURES_PUBLIQUES"));
+        var chorusPrivateSeller = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(chorusPublicRoute, true, null, chorusDirectory with { SellerSiretPrivacy = new Dictionary<string, bool> { ["12345678900012"] = true } });
+        var chorusUnknownSeller = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(chorusPublicRoute, true, null, chorusDirectory);
+        CheckFrench(chorusPrivateSeller.Issues.Any(i => i.Rule == "BR-FR-CPRO-50" && i.Severity == "error") && !chorusUnknownSeller.Complete && chorusUnknownSeller.Issues.Any(i => i.Rule == "BR-FR-CPRO-50" && i.Severity == "information"), "French Chorus Pro binds private seller evidence to the seller SIRET");
+        var chorusBillingS5 = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorus.Replace("<cbc:InvoiceTypeCode>", "<cbc:ProfileID>S5</cbc:ProfileID><cbc:InvoiceTypeCode>")), true);
+        var chorusBillingS8 = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorus.Replace("<cbc:InvoiceTypeCode>", "<cbc:ProfileID>S8</cbc:ProfileID><cbc:InvoiceTypeCode>")), true);
+        var chorusBillingS3 = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorus.Replace("<cbc:InvoiceTypeCode>", "<cbc:ProfileID>S3</cbc:ProfileID><cbc:InvoiceTypeCode>")), true);
+        var chorusS3Xml = chorus.Replace("<cbc:InvoiceTypeCode>", "<cbc:ProfileID>S3</cbc:ProfileID><cbc:InvoiceTypeCode>")
+            .Replace("<cac:AccountingSupplierParty><cac:Party>", "<cac:AccountingSupplierParty><cac:Party><cac:AgentParty><cac:PartyIdentification><cbc:ID schemeID=\"0009\">98765432100012</cbc:ID></cac:PartyIdentification><cac:PartyLegalEntity><cbc:CompanyID schemeID=\"0002\">987654321</cbc:CompanyID></cac:PartyLegalEntity></cac:AgentParty>");
+        var chorusS3Evidence = chorusDirectory with { BuyerIsPublic = false, AgentSiretActivity = new Dictionary<string, bool> { ["98765432100012"] = false } };
+        var chorusS3Result = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorusS3Xml), true, null, chorusS3Evidence);
+        var chorusS3Unknown = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorusS3Xml), true, null, chorusDirectory);
+        CheckFrench(chorusS3Result.Issues.Any(i => i.Rule == "BR-FR-CPRO-22" && i.Severity == "error") && chorusS3Result.Issues.Any(i => i.Rule == "BR-FR-CPRO-23" && i.Severity == "error") && !chorusS3Unknown.Complete && chorusS3Unknown.Issues.Any(i => i.Rule == "BR-FR-CPRO-22" && i.Severity == "information"), "French Chorus Pro uses bound public buyer and seller-agent activity evidence");
+        var chorusMissingPayeeId = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorus.Replace("<cbc:InvoiceTypeCode>", "<cac:PayeeParty><cac:PartyLegalEntity><cbc:CompanyID schemeID=\"0002\">987654321</cbc:CompanyID></cac:PartyLegalEntity></cac:PayeeParty><cbc:InvoiceTypeCode>")), true);
+        CheckFrench(chorusBillingS3.Issues.Any(i => i.Rule == "BR-FR-CPRO-21") && chorusMissingPayeeId.Issues.Any(i => i.Rule == "BR-FR-CPRO-17"), "French Chorus Pro requires the seller agent and a matching payee identifier when applicable");
+        var chorusPaymentXml = chorus.Replace("<cbc:InvoiceTypeCode>", $"<cac:PaymentTerms><cbc:Note>{new string('x', 1025)}</cbc:Note><cbc:Note>second</cbc:Note></cac:PaymentTerms><cbc:InvoiceTypeCode>");
+        var chorusPayment = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorusPaymentXml), true);
+        CheckFrench(chorusPayment.Issues.Any(i => i.Rule == "BR-FR-CPRO-25") && chorusPayment.Issues.Any(i => i.Rule == "BR-FR-CPRO-35"), "French Chorus Pro checks payment condition count and length");
+        var chorusBankXml = chorus.Replace("<cbc:InvoiceTypeCode>", "<cac:PaymentMeans><cac:PayeeFinancialAccount><cbc:ID schemeID=\"IBAN\">FR123</cbc:ID><cac:FinancialInstitutionBranch><cbc:ID>BIC WITH SPACE</cbc:ID></cac:FinancialInstitutionBranch></cac:PayeeFinancialAccount></cac:PaymentMeans><cbc:InvoiceTypeCode>");
+        var chorusBank = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorusBankXml), true, null, chorusDirectory);
+        var chorusBankUnmarked = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorusBankXml.Replace(" schemeID=\"IBAN\"", "")), true, null, chorusDirectory);
+        CheckFrench(chorusBank.Issues.Any(i => i.Rule == "BR-FR-CPRO-48") && chorusBank.Issues.Any(i => i.Rule == "BR-FR-CPRO-49") && !chorusBankUnmarked.Complete && !chorusBankUnmarked.Issues.Any(i => i.Rule == "BR-FR-CPRO-48"), "French Chorus Pro checks explicitly identified IBANs without guessing unmarked accounts");
+        var shortBranchBic = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorusBankXml.Replace("BIC WITH SPACE", "ABCDDEFF9")), true, null, chorusDirectory);
+        var validBic = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorusBankXml.Replace("BIC WITH SPACE", "ABCDDEFF123")), true, null, chorusDirectory);
+        CheckFrench(shortBranchBic.Issues.Any(i => i.Rule == "BR-FR-CPRO-49") && !validBic.Issues.Any(i => i.Rule == "BR-FR-CPRO-49"),
+            "French Chorus Pro checks the BIC business-party and optional branch structure");
+        const string ciiProprietaryAccount = """<r:CrossIndustryInvoice xmlns:r="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"><r:ExchangedDocument><a:TypeCode>380</a:TypeCode></r:ExchangedDocument><r:SupplyChainTradeTransaction><a:ApplicableHeaderTradeSettlement><a:SpecifiedTradeSettlementPaymentMeans><a:PayeePartyCreditorFinancialAccount><a:ProprietaryID>1234567890123456789012345678</a:ProprietaryID></a:PayeePartyCreditorFinancialAccount></a:SpecifiedTradeSettlementPaymentMeans></a:ApplicableHeaderTradeSettlement></r:SupplyChainTradeTransaction></r:CrossIndustryInvoice>""";
+        var proprietaryAccountFinding = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(ciiProprietaryAccount), true);
+        CheckFrench(proprietaryAccountFinding.Issues.Any(i => i.Rule == "BR-FR-CPRO-39"),
+            "French Chorus Pro applies the payment-account length to proprietary CII identifiers");
+        var longReference = new string('A', 51);
+        var objectReference = chorus.Replace("</Invoice>", "<cac:AdditionalDocumentReference><cbc:ID>" + longReference + "</cbc:ID><cbc:DocumentTypeCode>130</cbc:DocumentTypeCode></cac:AdditionalDocumentReference></Invoice>");
+        var supportingReference = objectReference.Replace("<cbc:DocumentTypeCode>130</cbc:DocumentTypeCode>", "<cbc:DocumentTypeCode>916</cbc:DocumentTypeCode>");
+        var objectResult = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(objectReference), true);
+        var supportingResult = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(supportingReference), true);
+        CheckFrench(!objectResult.Issues.Any(i => i.Rule == "BR-FR-CPRO-30") && supportingResult.Issues.Any(i => i.Rule == "BR-FR-CPRO-30"),
+            "French Chorus Pro applies supporting-document length only to supporting references");
+        var classifiedAccount = chorusDirectory with { AccountIsIban = new Dictionary<string, bool> { ["FR123"] = true } };
+        var chorusClassified = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorusBankXml.Replace(" schemeID=\"IBAN\"", "")), true, null, classifiedAccount);
+        var unrelatedAccount = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorusBankXml.Replace(" schemeID=\"IBAN\"", "")), true, null, chorusDirectory with { AccountIsIban = new Dictionary<string, bool> { ["FR999"] = true } });
+        CheckFrench(chorusClassified.Issues.Any(i => i.Rule == "BR-FR-CPRO-48") && !unrelatedAccount.Complete && !unrelatedAccount.Issues.Any(i => i.Rule == "BR-FR-CPRO-48"), "French Chorus Pro binds IBAN classification to the exact account identifier");
+        var chorusSupportingXml = chorus.Replace("<cbc:InvoiceTypeCode>", $"<cac:AdditionalDocumentReference><cbc:ID>{new string('x', 51)}</cbc:ID><cac:Attachment><cbc:EmbeddedDocumentBinaryObject filename=\"{new string('x', 51)}\">AA==</cbc:EmbeddedDocumentBinaryObject></cac:Attachment></cac:AdditionalDocumentReference><cbc:InvoiceTypeCode>");
+        var chorusSupporting = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorusSupportingXml), true);
+        CheckFrench(chorusSupporting.Issues.Any(i => i.Rule == "BR-FR-CPRO-30") && chorusSupporting.Issues.Any(i => i.Rule == "BR-FR-CPRO-41"), "French Chorus Pro checks supporting document reference and filename lengths");
+        var chorusLongSellerName = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorus.Replace("<cac:AccountingSupplierParty><cac:Party>", $"<cac:AccountingSupplierParty><cac:Party><cac:PartyLegalEntity><cbc:RegistrationName>{new string('x', 100)}</cbc:RegistrationName></cac:PartyLegalEntity>")), true);
+        CheckFrench(chorusBillingS5.Issues.Any(i => i.Rule == "BR-FR-CPRO-24") && chorusBillingS8.Issues.Any(i => i.Rule == "BR-FR-CPRO-47") && chorusLongSellerName.Issues.Any(i => i.Rule == "BR-FR-CPRO-43"), "French Chorus Pro checks billing modes and seller name length");
+        var noSellerId = chorus.Replace("<cac:AccountingSupplierParty><cac:Party><cac:PartyIdentification><cbc:ID schemeID=\"0009\">12345678900012</cbc:ID></cac:PartyIdentification>", "<cac:AccountingSupplierParty><cac:Party><cac:PartyLegalEntity><cbc:CompanyID schemeID=\"0002\">123456789</cbc:CompanyID></cac:PartyLegalEntity>");
+        var noSellerResult = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(noSellerId), true);
+        CheckFrench(noSellerResult.Issues.Any(i => i.Rule == "BR-FR-CPRO-03") && noSellerResult.Issues.Any(i => i.Rule == "BR-FR-CPRO-09"), "French Chorus Pro requires an accepted seller identifier and a SIRET for a seller with SIREN");
+        var sellerRidetInvalid = chorus.Replace("<cac:AccountingSupplierParty><cac:Party><cac:PartyIdentification><cbc:ID schemeID=\"0009\">12345678900012", "<cac:AccountingSupplierParty><cac:Party><cac:PartyIdentification><cbc:ID schemeID=\"0228\">12345678");
+        var sellerRidetValid = sellerRidetInvalid.Replace("schemeID=\"0228\">12345678<", "schemeID=\"0228\">123456789<");
+        CheckFrench(EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(sellerRidetInvalid), true).Issues.Any(i => i.Rule == "BR-FR-CPRO-06" && i.Severity == "error") && !EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(sellerRidetValid), true).Issues.Any(i => i.Rule == "BR-FR-CPRO-06" && i.Severity == "error"), "French Chorus Pro checks RIDET identifier length");
+        var ridetConfirmed = chorusDirectory with { SellerIdentifierRegistryMatches = new Dictionary<string, bool> { ["0228:123456789"] = true } };
+        var ridetRefuted = chorusDirectory with { SellerIdentifierRegistryMatches = new Dictionary<string, bool> { ["0228:123456789"] = false } };
+        CheckFrench(EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(sellerRidetValid), true, null, ridetConfirmed).Complete &&
+            EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(sellerRidetValid), true, null, ridetRefuted).Issues.Any(i => i.Rule == "BR-FR-CPRO-06" && i.Severity == "error"), "French Chorus Pro binds registry evidence to the exact seller identifier");
+        var chorusLongId = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorus.Replace("<cbc:InvoiceTypeCode>", "<cbc:ID>123456789012345678901</cbc:ID><cbc:InvoiceTypeCode>")), true);
+        var chorusLongReference = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorus.Replace("<cbc:InvoiceTypeCode>", "<cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>123456789012345678901</cbc:ID></cac:InvoiceDocumentReference></cac:BillingReference><cbc:InvoiceTypeCode>")), true);
+        CheckFrench(chorusLongId.Issues.Any(i => i.Rule == "BR-FR-CPRO-02") && chorusLongReference.Issues.Any(i => i.Rule == "BR-FR-CPRO-02"), "French Chorus Pro rejects invoice and prior invoice identifiers over 20 characters");
+        const string chorusCii = """<r:CrossIndustryInvoice xmlns:r="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"><r:ExchangedDocument><a:TypeCode>380</a:TypeCode></r:ExchangedDocument><r:SupplyChainTradeTransaction><a:ApplicableHeaderTradeSettlement><a:InvoiceReferencedDocument><a:IssuerAssignedID>123456789012345678901</a:IssuerAssignedID></a:InvoiceReferencedDocument></a:ApplicableHeaderTradeSettlement></r:SupplyChainTradeTransaction></r:CrossIndustryInvoice>""";
+        var emptyCiiNote = chorusCii.Replace("<a:TypeCode>380</a:TypeCode>", "<a:TypeCode>380</a:TypeCode><a:IncludedNote/>");
+        CheckFrench(EInvoice.SDK.France.FrenchInvoice15CardinalitySupplement.Check(Encoding.UTF8.GetBytes(emptyCiiNote)).Issues.Any(i => i.Rule == "AFNOR-CARDINALITY-BT-22"), "French CII notes require their content when the note group is present");
+        CheckFrench(EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorusCii), null).Issues.Any(i => i.Rule == "BR-FR-CPRO-02"), "French Chorus Pro checks prior-invoice identifiers in CII");
+        var chorusLongRefsXml = chorus.Replace("<cbc:InvoiceTypeCode>", $"<cac:OrderReference><cbc:ID>{new string('a', 51)}</cbc:ID></cac:OrderReference><cac:ContractDocumentReference><cbc:ID>{new string('b', 51)}</cbc:ID></cac:ContractDocumentReference><cbc:InvoiceTypeCode>");
+        var chorusLongRefs = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorusLongRefsXml), true);
+        var chorusContractXml = chorus.Replace("<cbc:InvoiceTypeCode>", "<cac:ContractDocumentReference><cbc:DocumentType>BC</cbc:DocumentType></cac:ContractDocumentReference><cbc:InvoiceTypeCode>");
+        var chorusAmbiguousContract = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorusContractXml), true);
+        var chorusInvalidContract = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorusContractXml.Replace(">BC<", ">XX<")), true);
+        CheckFrench(!chorusAmbiguousContract.Complete && chorusAmbiguousContract.Issues.Any(i => i.Rule == "BR-FR-CPRO-01" && i.Severity == "information") && chorusInvalidContract.Issues.Any(i => i.Rule == "BR-FR-CPRO-01" && i.Severity == "error"), "French Chorus Pro reports ambiguous contract code and rejects invalid code");
+        var chorusMissingBuyerSiret = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorus.Replace("schemeID=\"0009\"", "schemeID=\"9999\"")), true);
+        CheckFrench(chorusLongRefs.Issues.Any(i => i.Rule == "BR-FR-CPRO-14") && chorusLongRefs.Issues.Any(i => i.Rule == "BR-FR-CPRO-15") && chorusMissingBuyerSiret.Issues.Any(i => i.Rule == "BR-FR-CPRO-10"), "French Chorus Pro checks buyer SIRET and B2G reference limits");
         var chorusUnknown = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorus), null);
         var chorusUnknownSiren = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorus.Replace("schemeID=\"0002\"", "schemeID=\"9999\"")), true);
         CheckFrench(!chorusUnknownSiren.Complete && !chorusUnknownSiren.Issues.Any(i => i.Rule == "BR-FR-CPRO-55"), "French Chorus Pro does not treat an unrelated legal identifier as a SIREN");
         var chorusUnmarkedSiren = Encoding.UTF8.GetBytes(chorus.Replace(" schemeID=\"0002\"", ""));
-        var chorusBoundSiren = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(chorusUnmarkedSiren, true, "123456789");
+        var chorusBoundSiren = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(chorusUnmarkedSiren, true, "123456789", chorusDirectory);
         var chorusMismatchedSiren = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(chorusUnmarkedSiren, true, "987654321");
         CheckFrench(chorusBoundSiren.Complete && chorusBoundSiren.Issues.Count == 0 && !chorusMismatchedSiren.Complete,
             "French Chorus Pro binds externally identified SIREN to the invoice legal identifier");
@@ -1439,7 +1794,11 @@ try
         var chorusAmbiguousResult = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorusAmbiguous), true);
         CheckFrench(!chorusAmbiguousResult.Complete && chorusAmbiguousResult.Issues.Any(i => i.Rule == "BR-FR-CPRO-51") && !chorusAmbiguousResult.Issues.Any(i => i.Rule == "BR-FR-CPRO-56"), "French Chorus Pro retains independent findings without guessing an ambiguous SIRET");
         CheckFrench(chorusOk.Complete && chorusOk.Issues.Count == 0 && !chorusUnknown.Complete && chorusBad.Issues.Any(i => i.Rule == "BR-FR-CPRO-51"), "French Chorus Pro checks preserve directory uncertainty and reject unsupported types");
-        const string taxable = """<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cbc:Note>#TXD#MEMBRE_ASSUJETTI_UNIQUE</cbc:Note><cac:AccountingSupplierParty><cac:Party><cac:PartyIdentification><cbc:ID schemeID="0231">123456789</cbc:ID></cac:PartyIdentification></cac:Party></cac:AccountingSupplierParty><cac:TaxRepresentativeParty><cac:PartyTaxScheme><cbc:CompanyID>FR00123456789</cbc:CompanyID></cac:PartyTaxScheme></cac:TaxRepresentativeParty></Invoice>""";
+        var chorusBadSeparators = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(
+            Encoding.UTF8.GetBytes(chorus.Replace("123456789_12345678900012_ROUTE", "123456789-12345678900012-ROUTE")), true);
+        CheckFrench(chorusBadSeparators.Issues.Any(i => i.Rule == "BR-FR-CPRO-53"),
+            "French public buyer routing requires the specified address separators");
+        const string taxable = """<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cbc:Note>#TXD#MEMBRE_ASSUJETTI_UNIQUE</cbc:Note><cac:AccountingSupplierParty><cac:Party><cac:PartyIdentification><cbc:ID schemeID="0231">123456789</cbc:ID></cac:PartyIdentification></cac:Party></cac:AccountingSupplierParty><cac:TaxRepresentativeParty><cac:PartyTaxScheme><cbc:CompanyID>FR00123456789</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme></cac:TaxRepresentativeParty></Invoice>""";
         var taxableOk = EInvoice.SDK.France.FrenchSingleTaxableEntity15Supplement.Check(Encoding.UTF8.GetBytes(taxable), true);
         var taxableUnknown = EInvoice.SDK.France.FrenchSingleTaxableEntity15Supplement.Check(Encoding.UTF8.GetBytes(taxable), null);
         var taxableMissing = EInvoice.SDK.France.FrenchSingleTaxableEntity15Supplement.Check(Encoding.UTF8.GetBytes(taxable.Replace("#TXD#MEMBRE_ASSUJETTI_UNIQUE", "other")), true);
@@ -1448,6 +1807,10 @@ try
         var invalidRepresentativeVat = EInvoice.SDK.France.FrenchSingleTaxableEntity15Supplement.Check(Encoding.UTF8.GetBytes(taxable.Replace("FR00123456789", "123")), true);
         CheckFrench(invalidEntitySiren.Issues.Any(i => i.Rule == "BR-FR-CO-13") && invalidRepresentativeVat.Issues.Any(i => i.Rule == "BR-FR-CO-15"),
               "French single taxable entity checks require a SIREN and a country-prefixed VAT identifier");
+        var otherTaxRepresentative = EInvoice.SDK.France.FrenchSingleTaxableEntity15Supplement.Check(Encoding.UTF8.GetBytes(taxable.Replace(">VAT<", ">OTH<")), true);
+        var unknownTaxRepresentative = EInvoice.SDK.France.FrenchSingleTaxableEntity15Supplement.Check(Encoding.UTF8.GetBytes(taxable.Replace("<cbc:ID>VAT</cbc:ID>", "")), true);
+        CheckFrench(otherTaxRepresentative.Issues.Any(i => i.Rule == "BR-FR-CO-15") && !unknownTaxRepresentative.Complete,
+              "French single taxable entity does not mistake another or unidentified tax registration for VAT");
         var foreignRate = exemption.Replace("<cac:TaxCategory>", "<cac:TaxCategory><cbc:Percent>19</cbc:Percent>");
         var domesticRate = EInvoice.SDK.France.FrenchVatRate15Supplement.Check(Encoding.UTF8.GetBytes(foreignRate), false);
         var internationalRate = EInvoice.SDK.France.FrenchVatRate15Supplement.Check(Encoding.UTF8.GetBytes(foreignRate), true);
@@ -1478,13 +1841,116 @@ try
               "French reporting timing requires the period, creation and control dates in order");
         var reversedPeriod = EInvoice.SDK.France.FrenchReporting15Supplement.CheckXmlTiming(Encoding.UTF8.GetBytes(timedReport.Replace("20261201", "20261209")), new DateOnly(2026, 12, 11));
         CheckFrench(reversedPeriod.Issues.Any(i => i.Rule == "FR-PPF-G6-25"), "French reporting period end must be after the start");
+        var partialTimingXml = timedReport.Replace("20261201", "20261209").Replace("</Report>", "<PaymentsReport><ReportPeriod><StartDate>invalid</StartDate></ReportPeriod></PaymentsReport></Report>");
+        var partialTiming = EInvoice.SDK.France.FrenchReporting15Supplement.CheckXmlTiming(Encoding.UTF8.GetBytes(partialTimingXml), new DateOnly(2026, 12, 11));
+        CheckFrench(!partialTiming.Complete && partialTiming.Issues.Any(i => i.Rule == "FR-PPF-G6-25"),
+              "French reporting retains established timing violations when another period is invalid");
         var paymentPeriod = EInvoice.SDK.France.FrenchReporting15Supplement.CheckXmlTiming(Encoding.UTF8.GetBytes(timedReport.Replace("TransactionsReport", "PaymentsReport").Replace("20261201", "20261209")), new DateOnly(2026, 12, 11));
-        CheckFrench(!paymentPeriod.Issues.Any(i => i.Rule == "FR-PPF-G6-25"), "French G6.25 is limited to the transaction reporting period");
+        CheckFrench(paymentPeriod.Issues.Any(i => i.Rule == "FR-PPF-G6-25"), "French G6.25 also checks payment reporting period ordering");
+        const string paymentCompositeXml = """<Report><ReportDocument><Id>REPORT-1</Id><IssueDateTime><DateTimeString>20261210120000</DateTimeString></IssueDateTime><TypeCode>IN</TypeCode><Sender><Id schemeId="0002">123456789</Id><RoleCode>SE</RoleCode></Sender></ReportDocument><PaymentsReport><ReportPeriod><StartDate>20261201</StartDate><EndDate>20261209</EndDate></ReportPeriod><Invoice><InvoiceID>INV-1</InvoiceID><IssueDate>20261201</IssueDate><Payment><Date>20261205</Date><SubTotals><TaxPercent>20</TaxPercent><CurrencyCode>EUR</CurrencyCode><Amount>10</Amount></SubTotals></Payment></Invoice></PaymentsReport></Report>""";
+        var paymentComposite = EInvoice.SDK.France.FrenchPaymentReporting15Composite.Check(Encoding.UTF8.GetBytes(paymentCompositeXml), new DateOnly(2026, 12, 11));
+        const string transactionTotalsXml = """<Report><TransactionsReport><Invoice><ID>INV-1</ID><TypeCode>380</TypeCode><CurrencyCode>EUR</CurrencyCode><BusinessProcess><ID>B1</ID></BusinessProcess><Seller><CompanyId schemeId="0002">987654321</CompanyId><TaxRegistrationId qualifyingId="VAT">FR987</TaxRegistrationId></Seller><Buyer><CompanyId schemeId="0002">123456789</CompanyId><TaxRegistrationId qualifyingId="VAT">FR123</TaxRegistrationId></Buyer><MonetaryTotal><TaxExclusiveAmount>20</TaxExclusiveAmount><TaxAmount>4</TaxAmount></MonetaryTotal><TaxSubTotal><TaxableAmount>20.01</TaxableAmount><TaxAmount>4.01</TaxAmount><TaxCategory><Code>S</Code><Percent>20</Percent></TaxCategory></TaxSubTotal></Invoice><Transactions><TransactionsCurrency>USD</TransactionsCurrency><CategoryCode>TLB1</CategoryCode><TaxExclusiveAmount>10</TaxExclusiveAmount><TaxTotal>9</TaxTotal><TaxSubtotal><TaxableAmount>10</TaxableAmount><TaxTotal>2</TaxTotal><TaxPercent>20</TaxPercent></TaxSubtotal></Transactions></TransactionsReport></Report>""";
+        var transactionTotals = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(transactionTotalsXml));
+        var taxCurrencyBytes = Encoding.UTF8.GetBytes(transactionTotalsXml);
+        var taxCurrencyHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(taxCurrencyBytes));
+        var taxCurrencyEvidence = new EInvoice.SDK.France.FrenchReportingTaxCurrencyEvidence(taxCurrencyHash, new Dictionary<int, string> { [0] = "EUR", [1] = "EUR" });
+        var correctTaxCurrency = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckTaxCurrency(taxCurrencyBytes, taxCurrencyEvidence);
+        var wrongTaxCurrency = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckTaxCurrency(taxCurrencyBytes, taxCurrencyEvidence with { CurrencyByGroup = new Dictionary<int, string> { [0] = "USD", [1] = "EUR" } });
+        var unboundTaxCurrency = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckTaxCurrency(taxCurrencyBytes, taxCurrencyEvidence with { InputSha256 = new string('0', 64) });
+        CheckFrench(correctTaxCurrency.Complete && correctTaxCurrency.Issues.Count == 0 && wrongTaxCurrency.Issues.Any(i => i.Rule == "FR-PPF-G6-23") && !unboundTaxCurrency.Complete,
+              "French reporting checks tax-total currency using evidence bound to the exact report");
+        var reportingCurrencyDescriptor = Encoding.UTF8.GetBytes("""{"schemaVersion":1,"standard":"afnor-xp-z12-012","version":"1.5","sourceArchiveSha256":"0000000000000000000000000000000000000000000000000000000000000000","lists":{"currency":["EUR","USD"]}}""");
+        var reportingCurrencies = EInvoice.SDK.France.French15CodeLists.Load(reportingCurrencyDescriptor, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(reportingCurrencyDescriptor)));
+        var supportedCurrencies = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckCurrencies(Encoding.UTF8.GetBytes(transactionTotalsXml), reportingCurrencies);
+        var badCurrency = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckCurrencies(Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("<CurrencyCode>EUR</CurrencyCode>", "<CurrencyCode>ZZZ</CurrencyCode>")), reportingCurrencies);
+        var missingCurrencyList = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckCurrencies(Encoding.UTF8.GetBytes(transactionTotalsXml), null);
+        CheckFrench(supportedCurrencies.Complete && supportedCurrencies.Issues.Count == 0 && badCurrency.Issues.Any(i => i.Rule == "FR-PPF-G1-10") && !missingCurrencyList.Complete,
+              "French reporting validates currencies only against an explicitly trusted list");
+        var duplicateEvidenceXml = transactionTotalsXml.Replace("<ID>INV-1</ID>", "<ID>INV-1</ID><IssueDate>20261210</IssueDate>");
+        var priorInvoice = new EInvoice.SDK.France.FrenchInvoiceIdentity("INV-1", 2026, "987654321");
+        var duplicateHistory = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDuplicates(Encoding.UTF8.GetBytes(duplicateEvidenceXml), true, [priorInvoice]);
+        var differentYearHistory = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDuplicates(Encoding.UTF8.GetBytes(duplicateEvidenceXml), true, [priorInvoice with { InvoiceYear = 2025 }]);
+        var absentHistory = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDuplicates(Encoding.UTF8.GetBytes(duplicateEvidenceXml), true, null);
+        var transactionCompositeXml = duplicateEvidenceXml.Replace("<Transactions><TransactionsCurrency>", "<Transactions><Date>20261209</Date><TransactionsCurrency>");
+        var transactionComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(Encoding.UTF8.GetBytes(transactionCompositeXml), new DateOnly(2026, 12, 11), true, []);
+        var invalidTransactionComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(Encoding.UTF8.GetBytes(transactionCompositeXml.Replace("<TaxPercent>20</TaxPercent>", "<TaxPercent>19</TaxPercent>")), new DateOnly(2026, 12, 11), true, []);
+        var compositeBytes = Encoding.UTF8.GetBytes(transactionCompositeXml);
+        var compositeTaxEvidence = new EInvoice.SDK.France.FrenchReportingTaxCurrencyEvidence(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(compositeBytes)), new Dictionary<int, string> { [0] = "USD", [1] = "EUR" });
+        var taxCurrencyComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(compositeBytes, new DateOnly(2026, 12, 11), true, [], null, null, compositeTaxEvidence);
+        CheckFrench(taxCurrencyComposite.Outcome == "rejected" && taxCurrencyComposite.Issues.Any(i => i.Rule == "FR-PPF-G6-23"),
+              "French transaction reporting composite applies report-bound tax currency evidence");
+        CheckFrench(transactionComposite.Outcome == "incomplete" && !transactionComposite.FullCoverageEstablished && transactionComposite.InputSha256.Length == 64 &&
+              invalidTransactionComposite.Outcome == "rejected" && invalidTransactionComposite.Issues.Any(i => i.Rule == "FR-PPF-G1-24"),
+              "French transaction reporting combines selected checks without claiming full conformance");
+        CheckFrench(duplicateHistory.Issues.Any(i => i.Rule == "FR-PPF-G1-42") && differentYearHistory.Complete && differentYearHistory.Issues.Count == 0 && !absentHistory.Complete,
+              "French reporting checks seller invoice identities against explicit prior accepted evidence and year");
+        var badNumber = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNumbers(Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("<TaxExclusiveAmount>20</TaxExclusiveAmount>", "<TaxExclusiveAmount>20.001</TaxExclusiveAmount>")));
+        var signedNineteenDigits = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNumbers(Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("<TaxExclusiveAmount>20</TaxExclusiveAmount>", "<TaxExclusiveAmount>-1234567890123456789</TaxExclusiveAmount>")));
+        CheckFrench(badNumber.Issues.Any(i => i.Rule == "FR-PPF-G1-14") && signedNineteenDigits.Issues.Any(i => i.Rule == "FR-PPF-G1-14"), "French reporting checks amount precision and counts the sign towards its length");
+        var combinedAggregateReport = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("</Report>", "<PaymentsReport><Transactions /></PaymentsReport></Report>")));
+        CheckFrench(combinedAggregateReport.Issues.Any(i => i.Rule == "FR-PPF-G6-29"), "French aggregated transactions and payments must use separate transmissions");
+        const string creditReport = """<Report><TransactionsReport><Invoice><TypeCode>381</TypeCode><Line><ReferencedDocument><ID>OLD</ID><IssueDate>20261201</IssueDate></ReferencedDocument></Line></Invoice></TransactionsReport></Report>""";
+        var creditRefs = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckReferences(Encoding.UTF8.GetBytes(creditReport));
+        var missingCreditRefs = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckReferences(Encoding.UTF8.GetBytes(creditReport.Replace("<IssueDate>20261201</IssueDate>", "")));
+        var correctionRefs = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckReferences(Encoding.UTF8.GetBytes(creditReport.Replace("381", "384")));
+        CheckFrench(creditRefs.Complete && creditRefs.Issues.Count == 0 && missingCreditRefs.Issues.Any(i => i.Rule == "FR-PPF-G1-32") && correctionRefs.Issues.Any(i => i.Rule == "FR-PPF-G1-32"),
+              "French reporting requires a dated header or per-line credit reference and a header reference for corrections");
+        const string reportDatesXml = """<Report><TransactionsReport><Invoice><IssueDate>20261210</IssueDate><ReferencedDocument><IssueDate>20261201</IssueDate></ReferencedDocument><Line><ReferencedDocument><IssueDate>20261130</IssueDate></ReferencedDocument></Line></Invoice><Transactions><Date>20261209</Date></Transactions></TransactionsReport></Report>""";
+        var datesValid = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDates(Encoding.UTF8.GetBytes(reportDatesXml), new DateOnly(2026, 12, 11));
+        var datesFuture = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDates(Encoding.UTF8.GetBytes(reportDatesXml.Replace("20261130", "20270101")), new DateOnly(2026, 12, 11));
+        var datesMalformed = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDates(Encoding.UTF8.GetBytes(reportDatesXml.Replace("20261209", "2026-12-09")), new DateOnly(2026, 12, 11));
+        CheckFrench(datesValid.Complete && datesValid.Issues.Count == 0 && datesFuture.Issues.Any(i => i.Rule == "FR-PPF-G1-07") && datesMalformed.Issues.Any(i => i.Rule == "FR-PPF-G1-09"),
+              "French transaction reporting checks invoice, reference and aggregate dates against the control date");
+        var badTransactionTotals = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("20.01", "20.02")));
+        var missingCurrencyTotals = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("<CurrencyCode>EUR</CurrencyCode>", "")));
+        var missingReportBuyer = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("<Buyer><CompanyId schemeId=\"0002\">123456789</CompanyId><TaxRegistrationId qualifyingId=\"VAT\">FR123</TaxRegistrationId></Buyer>", "")));
+        var missingReportVat = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("<TaxRegistrationId qualifyingId=\"VAT\">FR123</TaxRegistrationId>", "")));
+        CheckFrench(missingReportVat.Issues.Any(i => i.Rule == "FR-PPF-G2-33"), "French reporting requires VAT identification for SIREN and intra-EU schemes");
+        var invalidReportParty = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("987654321", "987")));
+        var invalidTransactionCategory = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("<CategoryCode>TLB1</CategoryCode>", "<CategoryCode>OTHER</CategoryCode>")));
+        CheckFrench(invalidTransactionCategory.Issues.Any(i => i.Rule == "FR-PPF-G1-68"), "French aggregate reporting checks the transaction category");
+        var invalidReportRate = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("<TaxPercent>20</TaxPercent>", "<TaxPercent>19</TaxPercent>")));
+        var equivalentReportRate = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("<Percent>20</Percent>", "<Percent>20.00</Percent>")));
+        CheckFrench(invalidReportRate.Issues.Any(i => i.Rule == "FR-PPF-G1-24") && !equivalentReportRate.Issues.Any(i => i.Rule == "FR-PPF-G1-24"),
+              "French reporting checks VAT rates for invoice breakdowns and aggregated transactions");
+        var invalidReportType = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("<TypeCode>380</TypeCode>", "<TypeCode>999</TypeCode>")));
+        var invalidReportFramework = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("<BusinessProcess><ID>B1</ID>", "<BusinessProcess><ID>B8</ID>")));
+        var invalidFinalAdvance = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("<BusinessProcess><ID>B1</ID>", "<BusinessProcess><ID>B4</ID>").Replace("<TypeCode>380</TypeCode>", "<TypeCode>386</TypeCode>")));
+        CheckFrench(invalidFinalAdvance.Issues.Any(i => i.Rule == "FR-PPF-G1-60"), "French reporting rejects final-invoice frameworks for advance invoice types");
+        CheckFrench(invalidReportFramework.Issues.Any(i => i.Rule == "FR-PPF-G1-02"), "French reporting requires a framework permitted for individual invoice reporting");
+        CheckFrench(invalidReportType.Issues.Any(i => i.Rule == "FR-PPF-G1-01"), "French reporting rejects unsupported invoice types");
+        var invalidReportReference = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("<ID>INV-1</ID>", "<ID>INV-1</ID><ReferencedDocument><ID>INV@1</ID></ReferencedDocument>")));
+        CheckFrench(invalidReportReference.Issues.Any(i => i.Rule == "FR-PPF-G1-05"), "French reporting validates invoice reference identifiers");
+        CheckFrench(invalidReportParty.Issues.Any(i => i.Rule == "FR-PPF-G2-19"), "French reporting validates seller and buyer identifier schemes and lengths");
+        CheckFrench(missingReportBuyer.Issues.Any(i => i.Rule == "FR-PPF-G6-28"), "French invoice reporting requires a buyer identifier");
+        var pricedReport = transactionTotalsXml.Replace("</MonetaryTotal>", "</MonetaryTotal><Line><Price><PriceAmount>9.000000</PriceAmount><AllowanceChargeAmount>1</AllowanceChargeAmount><AllowanceChargeBaseAmount>10</AllowanceChargeBaseAmount></Price></Line>");
+        var validReportPrice = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(pricedReport));
+        var invalidReportPrice = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(pricedReport.Replace("9.000000", "8.98")));
+        var missingExemption = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("<Code>S</Code>", "<Code>E</Code>")));
+        var completeExemption = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("<Code>S</Code>", "<Code>E</Code><TaxExemptionReason>Exempt</TaxExemptionReason><TaxExemptionReasonCode>NR</TaxExemptionReasonCode>")));
+        CheckFrench(missingExemption.Issues.Any(i => i.Rule == "FR-PPF-G1-40") && completeExemption.Complete && !completeExemption.Issues.Any(i => i.Rule == "FR-PPF-G1-40"),
+              "French transaction reporting requires an exemption code and reason for category E");
+        CheckFrench(validReportPrice.Complete && !validReportPrice.Issues.Any(i => i.Rule == "FR-PPF-G1-55") &&
+              invalidReportPrice.Issues.Any(i => i.Rule == "FR-PPF-G1-55"), "French transaction reporting checks gross, net and adjusted prices");
+        CheckFrench(transactionTotals.Complete && transactionTotals.Issues.Count == 0 &&
+              badTransactionTotals.Issues.Any(i => i.Rule == "FR-PPF-G1-53") && !missingCurrencyTotals.Complete,
+              "French transaction reporting checks G1.53 for invoices and aggregated transactions without assuming currency");
+        var paymentCompositeBad = EInvoice.SDK.France.FrenchPaymentReporting15Composite.Check(Encoding.UTF8.GetBytes(paymentCompositeXml.Replace("<TaxPercent>20</TaxPercent>", "<TaxPercent>19</TaxPercent>")), new DateOnly(2026, 12, 11));
+        CheckFrench(paymentComposite.Outcome == "incomplete" && !paymentComposite.FullCoverageEstablished && paymentComposite.InputSha256.Length == 64 &&
+              paymentCompositeBad.Outcome == "rejected" && paymentCompositeBad.Issues.Any(i => i.Rule == "FR-PPF-G1-24"),
+              "French payment reporting combines selected rules without claiming full conformance");
         var reportingBad = EInvoice.SDK.France.FrenchReporting15Supplement.Check(new("PAPPF_123", "CO", "CO", "0002", "123456789", "SE"));
         CheckFrench(reportingOk.Complete && reportingOk.Issues.Count == 0 && reportingBad.Issues.Any(i => i.Rule == "BR-FR-EREP-01") && reportingBad.Issues.Any(i => i.Rule == "BR-FR-EREP-03"), "French reporting checks use the transmission context");
+        FrenchPaymentReporting15Tests.Run();
+        SmokeCases.France.FrenchAttachmentClassificationCases.Run(CheckFrench);
         var codeDescriptor = Encoding.UTF8.GetBytes("""{"schemaVersion":1,"standard":"afnor-xp-z12-012","version":"1.5","sourceArchiveSha256":"0000000000000000000000000000000000000000000000000000000000000000","lists":{"endpointScheme":["0002","0251"]}}""");
         var codeHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(codeDescriptor));
         var codes = EInvoice.SDK.France.French15CodeLists.Load(codeDescriptor, codeHash);
+        var duplicateListDescriptor = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(codeDescriptor).Replace("\"endpointScheme\":[\"0002\",\"0251\"]", "\"endpointScheme\":[\"0002\"],\"endpointScheme\":[\"0251\"]"));
+        var duplicateListRejected = false;
+        try { EInvoice.SDK.France.French15CodeLists.Load(duplicateListDescriptor, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(duplicateListDescriptor))); }
+        catch (InvalidDataException) { duplicateListRejected = true; }
+        CheckFrench(duplicateListRejected, "French code-list descriptors reject duplicate list names even with a matching hash");
         bool badIdentityRejected = false;
         try { EInvoice.SDK.France.French15CodeLists.Load(codeDescriptor, new string('0', 64)); }
         catch (InvalidDataException) { badIdentityRejected = true; }
@@ -1496,12 +1962,30 @@ try
         var typeBad = EInvoice.SDK.France.French15CodeListChecks.Check(Encoding.UTF8.GetBytes(typedInvoice.Replace(">380<", ">999<")), typeCodes);
         CheckFrench(typeOk.Complete && typeOk.Issues.Count == 0 && typeBad.Issues.Any(i => i.Rule == "AFNOR-1.5-CODE-invoiceType"), "French code-list check uses the explicitly trusted invoice-type list");
         var cdarDescriptor = Encoding.UTF8.GetBytes("""{"schemaVersion":1,"standard":"afnor-xp-z12-012","version":"1.5","sourceArchiveSha256":"0000000000000000000000000000000000000000000000000000000000000000","lists":{"invoiceType":["380"],"currency":["EUR"]}}""");
+        const string b2gRefusal = """<r:CrossDomainAcknowledgementAndResponse xmlns:r="urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"><r:ExchangedDocument><a:SenderTradeParty><a:GlobalID schemeID="0238">9999</a:GlobalID></a:SenderTradeParty></r:ExchangedDocument><r:AcknowledgementDocument><a:ReferenceReferencedDocument><a:ProcessConditionCode>210</a:ProcessConditionCode><a:SpecifiedDocumentStatus><a:ReasonCode>RETRAIT_MAN_SERV</a:ReasonCode><a:IncludedNote><a:Content>Explanation</a:Content></a:IncludedNote></a:SpecifiedDocumentStatus></a:ReferenceReferencedDocument></r:AcknowledgementDocument></r:CrossDomainAcknowledgementAndResponse>""";
+        var b2gValid = EInvoice.SDK.France.FrenchCdarB2gRefusalReasons.Check(Encoding.UTF8.GetBytes(b2gRefusal), true);
+        var b2gUnknown = EInvoice.SDK.France.FrenchCdarB2gRefusalReasons.Check(Encoding.UTF8.GetBytes(b2gRefusal), null);
+        var b2gMissingNote = EInvoice.SDK.France.FrenchCdarB2gRefusalReasons.Check(Encoding.UTF8.GetBytes(b2gRefusal.Replace("<a:IncludedNote><a:Content>Explanation</a:Content></a:IncludedNote>", "")), true);
+        const string b2gReason = "<a:ReasonCode>RETRAIT_MAN_SERV</a:ReasonCode>";
+        var excessiveB2gReasons = EInvoice.SDK.France.FrenchCdarB2gRefusalReasons.Check(Encoding.UTF8.GetBytes(b2gRefusal.Replace(b2gReason, string.Concat(Enumerable.Repeat(b2gReason, 10001)))), true);
+        CheckFrench(b2gValid.Complete && b2gValid.Issues.Count == 0 && !b2gUnknown.Complete && b2gMissingNote.Issues.Any(i => i.Rule == "BR-FR-CDV-CL-09" && i.Severity == "error"),
+              "French B2G refusal reasons require established context and explanatory notes");
+        CheckFrench(!excessiveB2gReasons.Complete, "French B2G refusal checks bound the number of examined reasons");
         var cdarCodes = EInvoice.SDK.France.French15CodeLists.Load(cdarDescriptor, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(cdarDescriptor)));
         var cdarCodeOk = EInvoice.SDK.France.French15CodeListChecks.Check(Encoding.UTF8.GetBytes(cdar), cdarCodes);
         var cdarCodeBad = EInvoice.SDK.France.French15CodeListChecks.Check(Encoding.UTF8.GetBytes(cdar.Replace("currencyID=\"EUR\"", "currencyID=\"ZZZ\"")), cdarCodes);
         CheckFrench(cdarCodeOk.Complete && cdarCodeOk.Issues.Count == 0 && cdarCodeBad.Issues.Any(i => i.Rule == "AFNOR-1.5-CODE-currency"), "French CDAR currency uses the trusted code list");
         var reasonDescriptor = Encoding.UTF8.GetBytes("""{"schemaVersion":1,"standard":"afnor-xp-z12-012","version":"1.5","sourceArchiveSha256":"0000000000000000000000000000000000000000000000000000000000000000","lists":{"cdarReason210B2B":["COMMON"],"cdarReason210B2G":["COMMON","B2G"],"cdarReason207":["DISPUTE"],"cdarReason213":["COMMON","EMIT","RECV"],"cdarReason213Emission":["COMMON","EMIT"],"cdarReason213Reception":["COMMON","RECV"]}}""");
         var reasonCodes = EInvoice.SDK.France.French15CodeLists.Load(reasonDescriptor, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(reasonDescriptor)));
+        var sharedReason = Encoding.UTF8.GetBytes(b2gRefusal.Replace("RETRAIT_MAN_SERV", "COMMON"));
+        var sharedB2g = EInvoice.SDK.France.FrenchCdarB2gRefusalReasons.Check(sharedReason, true, reasonCodes);
+        var sharedB2b = EInvoice.SDK.France.FrenchCdarB2gRefusalReasons.Check(sharedReason, false, reasonCodes);
+        var sharedUnknown = EInvoice.SDK.France.FrenchCdarB2gRefusalReasons.Check(sharedReason, null, reasonCodes);
+        var sharedNoList = EInvoice.SDK.France.FrenchCdarB2gRefusalReasons.Check(sharedReason, true);
+        CheckFrench(sharedB2g.Complete && sharedB2g.Issues.Count == 0 &&
+              sharedB2b.Issues.Any(i => i.Rule == "BR-FR-CDV-CL-09" && i.Severity == "error") &&
+              !sharedUnknown.Complete && !sharedNoList.Complete,
+              "French B2G refusal checks bind trusted shared codes to the invoice context");
         const string cdarReason = """<r:CrossDomainAcknowledgementAndResponse xmlns:r="urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"><r:ExchangedDocument><a:SenderTradeParty><a:GlobalID schemeID="0238">9999</a:GlobalID></a:SenderTradeParty></r:ExchangedDocument><r:AcknowledgementDocument><a:ReferenceReferencedDocument><a:ProcessConditionCode>210</a:ProcessConditionCode><a:SpecifiedDocumentStatus><a:ReasonCode>B2G</a:ReasonCode></a:SpecifiedDocumentStatus></a:ReferenceReferencedDocument></r:AcknowledgementDocument></r:CrossDomainAcknowledgementAndResponse>""";
         var reasonOk = EInvoice.SDK.France.French15CodeListChecks.Check(Encoding.UTF8.GetBytes(cdarReason), reasonCodes);
         var reasonBad = EInvoice.SDK.France.French15CodeListChecks.Check(Encoding.UTF8.GetBytes(cdarReason.Replace(">B2G<", ">UNKNOWN<")), reasonCodes);
@@ -1536,9 +2020,13 @@ try
         var referenceCodes = EInvoice.SDK.France.French15CodeLists.Load(referenceDescriptor, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(referenceDescriptor)));
         const string ublReferenceCodes = """<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"><cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode><cac:AdditionalDocumentReference><cbc:ID schemeID="AFL">H</cbc:ID></cac:AdditionalDocumentReference><cac:InvoiceLine><cac:DocumentReference><cbc:ID schemeID="AFL">L</cbc:ID></cac:DocumentReference></cac:InvoiceLine></Invoice>""";
         const string ciiReferenceCodes = """<r:CrossIndustryInvoice xmlns:r="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"><r:ExchangedDocument><a:TypeCode>380</a:TypeCode></r:ExchangedDocument><r:SupplyChainTradeTransaction><a:ApplicableHeaderTradeAgreement><a:AdditionalReferencedDocument><a:ReferenceTypeCode>AFL</a:ReferenceTypeCode></a:AdditionalReferencedDocument></a:ApplicableHeaderTradeAgreement><a:IncludedSupplyChainTradeLineItem><a:SpecifiedLineTradeSettlement><a:AdditionalReferencedDocument><a:ReferenceTypeCode>AFL</a:ReferenceTypeCode></a:AdditionalReferencedDocument></a:SpecifiedLineTradeSettlement></a:IncludedSupplyChainTradeLineItem></r:SupplyChainTradeTransaction></r:CrossIndustryInvoice>""";
-        CheckFrench(!EInvoice.SDK.France.French15CodeListChecks.Check(Encoding.UTF8.GetBytes(ublReferenceCodes), referenceCodes).Issues.Any(i => i.Rule == "AFNOR-1.5-CODE-referenceType") &&
-              EInvoice.SDK.France.French15CodeListChecks.Check(Encoding.UTF8.GetBytes(ublReferenceCodes.Replace("schemeID=\"AFL\"", "schemeID=\"BAD\"")), referenceCodes).Issues.Count(i => i.Rule == "AFNOR-1.5-CODE-referenceType") == 2 &&
-              EInvoice.SDK.France.French15CodeListChecks.Check(Encoding.UTF8.GetBytes(ciiReferenceCodes.Replace(">AFL<", ">BAD<")), referenceCodes).Issues.Count(i => i.Rule == "AFNOR-1.5-CODE-referenceType") == 2,
+        var ublQualifiedReferences = ublReferenceCodes.Replace("</cbc:ID></cac:AdditionalDocumentReference>", "</cbc:ID><cbc:DocumentTypeCode>130</cbc:DocumentTypeCode></cac:AdditionalDocumentReference>")
+            .Replace("</cbc:ID></cac:DocumentReference>", "</cbc:ID><cbc:DocumentTypeCode>130</cbc:DocumentTypeCode></cac:DocumentReference>");
+        var ciiQualifiedReferences = ciiReferenceCodes.Replace("<a:ReferenceTypeCode>", "<a:TypeCode>130</a:TypeCode><a:ReferenceTypeCode>");
+        CheckFrench(!EInvoice.SDK.France.French15CodeListChecks.Check(Encoding.UTF8.GetBytes(ublQualifiedReferences), referenceCodes).Issues.Any(i => i.Rule == "AFNOR-1.5-CODE-referenceType") &&
+              EInvoice.SDK.France.French15CodeListChecks.Check(Encoding.UTF8.GetBytes(ublQualifiedReferences.Replace("schemeID=\"AFL\"", "schemeID=\"BAD\"")), referenceCodes).Issues.Count(i => i.Rule == "AFNOR-1.5-CODE-referenceType") == 2 &&
+              EInvoice.SDK.France.French15CodeListChecks.Check(Encoding.UTF8.GetBytes(ciiQualifiedReferences.Replace(">AFL<", ">BAD<")), referenceCodes).Issues.Count(i => i.Rule == "AFNOR-1.5-CODE-referenceType") == 2 &&
+              !EInvoice.SDK.France.French15CodeListChecks.Check(Encoding.UTF8.GetBytes(ublReferenceCodes.Replace("schemeID=\"AFL\"", "schemeID=\"BAD\"")), referenceCodes).Issues.Any(i => i.Rule == "AFNOR-1.5-CODE-referenceType"),
               "French document reference schemes use the trusted list at header and line level");
         var sellerListDescriptor = Encoding.UTF8.GetBytes("""{"schemaVersion":1,"standard":"afnor-xp-z12-012","version":"1.5","sourceArchiveSha256":"0000000000000000000000000000000000000000000000000000000000000000","lists":{"invoiceType":["380"],"partyIdentifierScheme":["0002"],"endpointScheme":["0225"],"country":["FR"]}}""");
         var sellerLists = EInvoice.SDK.France.French15CodeLists.Load(sellerListDescriptor, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(sellerListDescriptor)));
@@ -1686,6 +2174,10 @@ try
         var unknownMeaning = EInvoice.SDK.France.FrenchNoteMeaning15.Check([new("AAI", EInvoice.SDK.France.FrenchNoteMeaning.Unknown)]);
         var partialMeaning = EInvoice.SDK.France.FrenchNoteMeaning15.Check([new("SUR", EInvoice.SDK.France.FrenchNoteMeaning.LegalInformation), new("AAI", EInvoice.SDK.France.FrenchNoteMeaning.Unknown)]);
         var otherMeaning = EInvoice.SDK.France.FrenchNoteMeaning15.Check([new("TXD", EInvoice.SDK.France.FrenchNoteMeaning.Other)]);
+        var manyNoteFindings = EInvoice.SDK.France.FrenchNoteMeaning15.Check(Enumerable.Repeat(
+            new EInvoice.SDK.France.FrenchClassifiedNote15("SUR", EInvoice.SDK.France.FrenchNoteMeaning.LegalInformation), 1001));
+        CheckFrench(!manyNoteFindings.Complete && manyNoteFindings.Issues.Count == 1000 && manyNoteFindings.Issues.All(i => i.Rule == "BR-FR-07"),
+            "French classified-note violations remain visible when the diagnostic limit is reached");
         CheckFrench(noteMeanings.Complete && noteMeanings.Issues.Count == 1 && noteMeanings.Issues[0].Rule == "BR-FR-07" && !unknownMeaning.Complete,
               "French note subjects use caller-supplied meaning and leave unknown meaning incomplete");
         CheckFrench(otherMeaning.Complete && otherMeaning.Issues.Count == 0, "French notes outside BR-FR-07 can be classified explicitly");
@@ -1710,6 +2202,28 @@ try
         var longReportingNote = new string('a', 1023) + "\U0001F4C4" + "trailing";
         var truncatedReportingNote = EInvoice.SDK.France.FrenchReporting15Mapping.MapNotes([new("AAB", longReportingNote)])[0].Content;
         CheckFrench(truncatedReportingNote == new string('a', 1023) + "\U0001F4C4" && EInvoice.SDK.France.FrenchReporting15Mapping.TruncateReportingText("short") == "short", "French reporting text is limited without splitting a supplementary character");
+        CheckFrench(EInvoice.SDK.France.FrenchInvoiceIntakePolicy.Assess(30_000_000, 10_000_000, 40_000_000) == EInvoice.SDK.France.FrenchInvoiceIntakeOutcome.WithinCapacity &&
+              EInvoice.SDK.France.FrenchInvoiceIntakePolicy.Assess(30_000_000, 20_000_000, 40_000_000) == EInvoice.SDK.France.FrenchInvoiceIntakeOutcome.InsufficientCapacity &&
+              EInvoice.SDK.France.FrenchInvoiceIntakePolicy.Assess(80_000_000, 20_000_001, 120_000_000) == EInvoice.SDK.France.FrenchInvoiceIntakeOutcome.AboveFrenchThreshold,
+              "French invoice intake distinguishes configured capacity from the total-size threshold including attachments");
+        CheckFrench(EInvoice.SDK.France.FrenchReporting15Mapping.TruncateReportingText("a\U0001F4C4b", 2) == "a\U0001F4C4" && EInvoice.SDK.France.FrenchReporting15Mapping.TruncateReportingText("abc", 0) == "", "French reporting field limits count Unicode characters");
+        CheckFrench(EInvoice.SDK.France.FrenchReporting15Mapping.MapInvoiceId("987654321-123456782-F202500125") == "T23456782-F202500125" &&
+              EInvoice.SDK.France.FrenchReporting15Mapping.MapInvoiceId("xx\U0001F4C4" + new string('a', 18)) == "T\U0001F4C4" + new string('a', 18) &&
+              EInvoice.SDK.France.FrenchReporting15Mapping.MapCountry("FR", "97300") == "GF" &&
+              EInvoice.SDK.France.FrenchReporting15Mapping.MapCountry("GP", "97100") == "FR" &&
+              EInvoice.SDK.France.FrenchReporting15Mapping.MapVatDueDateCode("29", "CII") == "5" &&
+              EInvoice.SDK.France.FrenchReporting15Mapping.MapVatDueDateCode("35", "UBL") == "3", "French reporting maps long identifiers, territories and tax due-date codes");
+        var reportingFranchise = EInvoice.SDK.France.FrenchReporting15Mapping.MapVatExemption("E", "VATEX-FR-FRANCHISE", "franchise");
+        CheckFrench(EInvoice.SDK.France.FrenchReporting15Mapping.IsValidReportingPartyIdentifier("0002", "123456789") &&
+            !EInvoice.SDK.France.FrenchReporting15Mapping.IsValidReportingPartyIdentifier("0002", "12345678X") &&
+            EInvoice.SDK.France.FrenchReporting15Mapping.IsValidReportingPartyIdentifier("0228", "1234567890") &&
+            !EInvoice.SDK.France.FrenchReporting15Mapping.IsValidReportingPartyIdentifier("9999", "123456789"), "French reporting validates party identifier schemes and lengths");
+        var reportingReason = EInvoice.SDK.France.FrenchReporting15Mapping.MapVatExemption("E", null, "exempt");
+        var reportingCode = EInvoice.SDK.France.FrenchReporting15Mapping.MapVatExemption("E", "VATEX-TEST", null, new Dictionary<string, string> { ["VATEX-TEST"] = "verified description" });
+        var missingVatexDescription = false;
+        try { EInvoice.SDK.France.FrenchReporting15Mapping.MapVatExemption("E", "VATEX-TEST", null); }
+        catch (InvalidDataException) { missingVatexDescription = true; }
+        CheckFrench(reportingFranchise.Category == "Z" && reportingFranchise.Code is null && reportingFranchise.Reason is null && reportingReason.Code == "NR" && reportingCode.Reason == "verified description" && missingVatexDescription, "French reporting maps franchise exemptions and requires verified VATEX descriptions");
         var rejectedReportingRate = false;
         try { EInvoice.SDK.France.FrenchReporting15Mapping.MapReportingVatRate("S", 19m); }
         catch (InvalidDataException) { rejectedReportingRate = true; }
@@ -1727,10 +2241,10 @@ try
               extensions.Lines[0].PriceAdjustments.Single().ChargeIndicator == "true", "French EXTENDED reader preserves exact price and charge fields");
         var groupedExtendedCii = extendedCii.Replace("<a:LineID>1</a:LineID>", "<a:LineID>1</a:LineID><a:ParentLineID>0</a:ParentLineID><a:LineStatusReasonCode>GROUP</a:LineStatusReasonCode>")
             .Replace("<a:SpecifiedLineTradeAgreement>", "<a:SpecifiedLineTradeAgreement><a:ItemSellerTradeParty><a:SpecifiedTaxRegistration><a:ID schemeID=\"VA\">FR123</a:ID></a:SpecifiedTaxRegistration></a:ItemSellerTradeParty>")
-            .Replace("</a:SpecifiedLineTradeAgreement>", "</a:SpecifiedLineTradeAgreement><a:SpecifiedLineTradeSettlement><a:AdditionalReferencedDocument><a:ReferenceTypeCode>AFL</a:ReferenceTypeCode><a:IssuerAssignedID>INV-1</a:IssuerAssignedID></a:AdditionalReferencedDocument><a:SpecifiedTradeSettlementLineMonetarySummation><a:TaxTotalAmount currencyID=\"EUR\">2.000</a:TaxTotalAmount><a:GrandTotalAmount currencyID=\"EUR\">12.000</a:GrandTotalAmount></a:SpecifiedTradeSettlementLineMonetarySummation></a:SpecifiedLineTradeSettlement>");
+            .Replace("</a:SpecifiedLineTradeAgreement>", "</a:SpecifiedLineTradeAgreement><a:SpecifiedLineTradeSettlement><a:AdditionalReferencedDocument><a:TypeCode>130</a:TypeCode><a:ReferenceTypeCode>AFL</a:ReferenceTypeCode><a:IssuerAssignedID>INV-1</a:IssuerAssignedID></a:AdditionalReferencedDocument><a:SpecifiedTradeSettlementLineMonetarySummation><a:TaxTotalAmount currencyID=\"EUR\">2.000</a:TaxTotalAmount><a:GrandTotalAmount currencyID=\"EUR\">12.000</a:GrandTotalAmount></a:SpecifiedTradeSettlementLineMonetarySummation></a:SpecifiedLineTradeSettlement>");
         var groupedCiiLine = EInvoice.SDK.France.French15ExtendedReader.Read(Encoding.UTF8.GetBytes(groupedExtendedCii)).Lines.Single();
         const string groupedExtendedUbl = """<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"><cbc:ID>INV-1</cbc:ID><cac:InvoiceLine><cbc:ID>1</cbc:ID><cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>INV-1</cbc:ID><cbc:DocumentStatusCode>GROUP</cbc:DocumentStatusCode></cac:InvoiceDocumentReference><cac:BillingReferenceLine><cbc:ID>0</cbc:ID></cac:BillingReferenceLine></cac:BillingReference><cac:DocumentReference><cbc:ID schemeID="AFL">INV-1</cbc:ID></cac:DocumentReference><cac:TaxTotal><cbc:TaxAmount currencyID="EUR">2.000</cbc:TaxAmount></cac:TaxTotal><cac:Item><cac:ManufacturerParty><cac:PartyTaxScheme><cbc:CompanyID>FR123</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme></cac:ManufacturerParty></cac:Item></cac:InvoiceLine></Invoice>""";
-        var groupedUblLine = EInvoice.SDK.France.French15ExtendedReader.Read(Encoding.UTF8.GetBytes(groupedExtendedUbl)).Lines.Single();
+        var groupedUblLine = EInvoice.SDK.France.French15ExtendedReader.Read(Encoding.UTF8.GetBytes(groupedExtendedUbl.Replace("</cbc:ID></cac:DocumentReference>", "</cbc:ID><cbc:DocumentTypeCode>130</cbc:DocumentTypeCode></cac:DocumentReference>"))).Lines.Single();
         var ciiPriorLine = EInvoice.SDK.France.French15ExtendedReader.Read(Encoding.UTF8.GetBytes(groupedExtendedCii.Replace("</a:SpecifiedLineTradeSettlement>", "<a:InvoiceReferencedDocument><a:IssuerAssignedID>OLD</a:IssuerAssignedID><a:FormattedIssueDateTime><q:DateTimeString xmlns:q=\"urn:un:unece:uncefact:data:standard:QualifiedDataType:100\" format=\"102\">20260101</q:DateTimeString></a:FormattedIssueDateTime></a:InvoiceReferencedDocument></a:SpecifiedLineTradeSettlement>"))).Lines.Single();
         var ublPriorLine = EInvoice.SDK.France.French15ExtendedReader.Read(Encoding.UTF8.GetBytes(groupedExtendedUbl.Replace("<cac:DocumentReference>", "<cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>OLD</cbc:ID><cbc:IssueDate>2026-01-01</cbc:IssueDate></cac:InvoiceDocumentReference></cac:BillingReference><cac:DocumentReference>"))).Lines.Single();
         var ublSameIdPriorLine = EInvoice.SDK.France.French15ExtendedReader.Read(Encoding.UTF8.GetBytes(groupedExtendedUbl.Replace("<cac:DocumentReference>", "<cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>INV-1</cbc:ID><cbc:IssueDate>2026-01-01</cbc:IssueDate></cac:InvoiceDocumentReference></cac:BillingReference><cac:DocumentReference>"))).Lines.Single();
@@ -1744,6 +2258,9 @@ try
               groupedUblLine.LineSubtype == "GROUP" && groupedUblLine.ParentLineId == "0" && groupedUblLine.AflReferenceIds.Single() == "INV-1" &&
               groupedUblLine.SellerVatIds.Single() == "FR123" && groupedUblLine.LineTaxAmounts.Single() == new EInvoice.SDK.France.French15LexicalAmount("2.000", "EUR") && groupedUblLine.LineGrossAmounts.Count == 0,
               "French extended reader preserves mapped group fields and exact tax amounts without inventing UBL gross amounts");
+        CheckFrench(EInvoice.SDK.France.French15ExtendedReader.Read(Encoding.UTF8.GetBytes(groupedExtendedCii.Replace("<a:TypeCode>130</a:TypeCode>", "<a:TypeCode>916</a:TypeCode>"))).Lines.Single().AflReferenceIds.Count == 0 &&
+              EInvoice.SDK.France.French15ExtendedReader.Read(Encoding.UTF8.GetBytes(groupedExtendedUbl)).Lines.Single().AflReferenceIds.Count == 0,
+              "French extended reader does not classify unqualified supporting references as invoiced objects");
         CheckFrench(ciiPriorLine.PriorInvoiceReferences.Single() == new EInvoice.SDK.France.French15PriorInvoiceReference("OLD", "20260101", "102") &&
               ublPriorLine.PriorInvoiceReferences.Single() == new EInvoice.SDK.France.French15PriorInvoiceReference("OLD", "2026-01-01", null) &&
               ublSameIdPriorLine.PriorInvoiceReferences.Single() == new EInvoice.SDK.France.French15PriorInvoiceReference("INV-1", "2026-01-01", null),
@@ -1758,6 +2275,36 @@ try
               "French contextual checks require external date and duplicate evidence");
         const string identityXml = """<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cbc:ID>INV-1</cbc:ID><cbc:IssueDate>2026-12-10</cbc:IssueDate><cac:AccountingSupplierParty><cac:Party><cac:PartyLegalEntity><cbc:CompanyID schemeID="0002">123456789</cbc:CompanyID></cac:PartyLegalEntity></cac:Party></cac:AccountingSupplierParty></Invoice>""";
         var missingPartyFields = EInvoice.SDK.France.FrenchInvoice15PartyRequirements.Check(Encoding.UTF8.GetBytes(identityXml));
+        var paidXml = identityXml.Replace("<cbc:ID>INV-1</cbc:ID>", "<cbc:ProfileID>B2</cbc:ProfileID><cbc:DueDate>2026-12-09</cbc:DueDate><cac:LegalMonetaryTotal><cbc:TaxInclusiveAmount>120.00</cbc:TaxInclusiveAmount><cbc:PrepaidAmount>120.00</cbc:PrepaidAmount><cbc:PayableAmount>0.00</cbc:PayableAmount></cac:LegalMonetaryTotal><cbc:ID>INV-1</cbc:ID>");
+        var paidCorrect = EInvoice.SDK.France.FrenchInvoice15PaidProcessSupplement.Check(Encoding.UTF8.GetBytes(paidXml), new DateOnly(2026, 12, 9));
+        var paidWrong = EInvoice.SDK.France.FrenchInvoice15PaidProcessSupplement.Check(Encoding.UTF8.GetBytes(paidXml.Replace("<cbc:PayableAmount>0.00", "<cbc:PayableAmount>5.00")));
+        var noPrepaidZeroTotal = EInvoice.SDK.France.FrenchInvoice15PaidProcessSupplement.Check(Encoding.UTF8.GetBytes(paidXml.Replace("<cbc:TaxInclusiveAmount>120.00", "<cbc:TaxInclusiveAmount>0.00").Replace("<cbc:PrepaidAmount>120.00</cbc:PrepaidAmount>", "")), new DateOnly(2026, 12, 9));
+        CheckFrench(paidCorrect.Complete && paidCorrect.Issues.Count == 0 && !paidWrong.Complete && paidWrong.Issues.Any(i => i.Rule == "BR-FR-CO-09"),
+              "French already-paid invoices check amounts and require payment-date evidence");
+        CheckFrench(noPrepaidZeroTotal.Issues.Any(i => i.Rule == "BR-FR-CO-09" && i.Severity == "error"),
+              "French already-paid invoices require an explicit prepaid amount even when the total is zero");
+        var foreignCurrencyXml = identityXml.Replace("<cbc:ID>INV-1</cbc:ID>", "<cbc:DocumentCurrencyCode>USD</cbc:DocumentCurrencyCode><cbc:TaxCurrencyCode>EUR</cbc:TaxCurrencyCode><cac:TaxTotal><cbc:TaxAmount currencyID=\"EUR\">10.00</cbc:TaxAmount></cac:TaxTotal><cbc:ID>INV-1</cbc:ID>");
+        var foreignCurrencyValid = EInvoice.SDK.France.FrenchInvoice15AccountingCurrencySupplement.Check(Encoding.UTF8.GetBytes(foreignCurrencyXml));
+        var foreignCurrencyMissing = EInvoice.SDK.France.FrenchInvoice15AccountingCurrencySupplement.Check(Encoding.UTF8.GetBytes(foreignCurrencyXml.Replace("<cbc:TaxCurrencyCode>EUR</cbc:TaxCurrencyCode>", "").Replace("currencyID=\"EUR\"", "currencyID=\"USD\"")));
+        CheckFrench(foreignCurrencyValid.Complete && foreignCurrencyValid.Issues.Count == 0 && foreignCurrencyMissing.Issues.Count(i => i.Rule == "BR-FR-CO-12") == 2,
+              "French foreign-currency invoices require EUR accounting and VAT total");
+        var dueDateXml = identityXml.Replace("<cbc:ID>INV-1</cbc:ID>", "<cbc:ProfileID>B1</cbc:ProfileID><cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode><cbc:DueDate>2026-12-09</cbc:DueDate><cbc:ID>INV-1</cbc:ID>");
+        var dueDateRejected = EInvoice.SDK.France.FrenchInvoice15DueDateSupplement.Check(Encoding.UTF8.GetBytes(dueDateXml));
+        var advanceDueDate = EInvoice.SDK.France.FrenchInvoice15DueDateSupplement.Check(Encoding.UTF8.GetBytes(dueDateXml.Replace(">380<", ">386<")));
+        var alreadyPaidDueDate = EInvoice.SDK.France.FrenchInvoice15DueDateSupplement.Check(Encoding.UTF8.GetBytes(dueDateXml.Replace(">B1<", ">B2<")));
+        var ambiguousDueDate = EInvoice.SDK.France.FrenchInvoice15DueDateSupplement.Check(Encoding.UTF8.GetBytes(dueDateXml.Replace("<cbc:ProfileID>B1</cbc:ProfileID>", "")));
+        CheckFrench(dueDateRejected.Issues.Any(i => i.Rule == "BR-FR-CO-07") && advanceDueDate.Complete && advanceDueDate.Issues.Count == 0 &&
+              alreadyPaidDueDate.Complete && alreadyPaidDueDate.Issues.Count == 0 && !ambiguousDueDate.Complete,
+              "French due-date rule applies advance and already-paid exceptions");
+        foreach (var process in new[] { "B4", "S4", "M4" })
+        foreach (var typeCode in new[] { "386", "500", "503" })
+        {
+            var processXml = identityXml.Replace("<cbc:ID>INV-1</cbc:ID>", $"<cbc:ProfileID>{process}</cbc:ProfileID><cbc:InvoiceTypeCode>{typeCode}</cbc:InvoiceTypeCode><cbc:ID>INV-1</cbc:ID>");
+            var processResult = EInvoice.SDK.France.FrenchInvoice15ProcessTypeSupplement.Check(Encoding.UTF8.GetBytes(processXml));
+            CheckFrench(processResult.Complete && processResult.Issues.Any(i => i.Rule == "BR-FR-CO-08"), "French final process rejects advance invoice types");
+            var ambiguousProcess = processXml.Replace($"<cbc:ProfileID>{process}</cbc:ProfileID>", $"<cbc:ProfileID>{process}</cbc:ProfileID><cbc:ProfileID>B1</cbc:ProfileID>");
+            CheckFrench(!EInvoice.SDK.France.FrenchInvoice15ProcessTypeSupplement.Check(Encoding.UTF8.GetBytes(ambiguousProcess)).Complete, "French process/type check rejects ambiguous context");
+        }
         CheckFrench(missingPartyFields.Complete && new[] { "BR-06", "BR-07", "BR-09", "BR-11" }.All(rule => missingPartyFields.Issues.Any(i => i.Rule == rule)),
             "French invoice requires seller and buyer legal names and postal countries");
         var partialIdentityXml = identityXml.Replace("INV-1", "invalid id").Replace("2026-12-10", "not-a-date");
@@ -1805,6 +2352,28 @@ try
               "French business-context checks apply the supplied delivery, deposit and line-seller facts");
         CheckFrench(!partialFacts.Complete && partialFacts.Issues.Any(i => i.Rule == "BR-FR-14" && i.Severity == "error"),
               "French established business-context violations remain visible alongside missing facts");
+        var manySellerFacts = facts with { LineSellers = Enumerable.Repeat(new EInvoice.SDK.France.FrenchBusinessLineSeller15("S8", true, true, false), 1001).ToArray() };
+        var limitedSellerFacts = EInvoice.SDK.France.FrenchBusinessContext15.Check(manySellerFacts);
+        CheckFrench(!limitedSellerFacts.Complete && limitedSellerFacts.Issues.Count == 1000 && limitedSellerFacts.Issues.Any(i => i.Rule == "BR-FR-14"),
+              "French business-context diagnostics retain earlier violations at the limit");
+        var readablePdfBytes = Encoding.ASCII.GetBytes("example-readable-pdf");
+        var readableHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(readablePdfBytes));
+        var readableEvidence = new EInvoice.SDK.France.FrenchReadablePdfEvidence(readableHash, true, null, null, null);
+        var readableBefore = EInvoice.SDK.France.FrenchReadablePdfCompliance.Check(readablePdfBytes, new DateOnly(2027, 8, 31), readableEvidence);
+        var readableMissing = EInvoice.SDK.France.FrenchReadablePdfCompliance.Check(readablePdfBytes, new DateOnly(2027, 9, 1), readableEvidence);
+        var readableA = readableEvidence with { PdfA3A = new EInvoice.SDK.Hybrid.PdfAValidationResult(true, true, []) };
+        var readableAccessible = readableA with { PdfUa = new EInvoice.SDK.France.FrenchPdfUaEvidence(true, true) };
+        var readableNotAttached = EInvoice.SDK.France.FrenchReadablePdfCompliance.Check(readablePdfBytes, new DateOnly(2028, 7, 1), readableAccessible with { AttachedToInvoice = false });
+        CheckFrench(readableBefore.Complete && !readableMissing.Complete &&
+              EInvoice.SDK.France.FrenchReadablePdfCompliance.Check(readablePdfBytes, new DateOnly(2027, 9, 1), readableA).Complete &&
+              !EInvoice.SDK.France.FrenchReadablePdfCompliance.Check(readablePdfBytes, new DateOnly(2028, 7, 1), readableA).Complete &&
+              readableNotAttached.Issues.Any(i => i.Rule == "AFNOR-READABLE-ATTACHMENT") &&
+              !EInvoice.SDK.France.FrenchReadablePdfCompliance.Check(readablePdfBytes, new DateOnly(2026, 12, 1), readableEvidence with { PdfSha256 = new string('0', 64) }).Complete,
+              "French readable PDF checks bind evidence and apply the dated accessibility requirements");
+        CheckFrench(FrenchReadablePdfCases.RunsValidatorsOnCapturedBytes() && FrenchReadablePdfCases.ValidatorFailureIsIncomplete(),
+              "French readable PDF validators use captured bytes and preserve incomplete failures");
+        CheckFrench(FrenchReadablePdfCases.HybridReadFailureDoesNotBecomeAValidInvoice(),
+              "French hybrid validation does not accept a failed PDF extraction");
         if (frenchFailures.Count != 0)
             throw new Exception("French smoke checks failed: " + string.Join(", ", frenchFailures));
         return 34;

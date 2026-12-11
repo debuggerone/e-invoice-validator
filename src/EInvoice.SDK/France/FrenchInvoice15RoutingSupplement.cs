@@ -53,7 +53,12 @@ public static class FrenchInvoice15RoutingSupplement
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }
     }
 
-    public static FrenchInvoice15BusinessResult Check(byte[] xml, bool? processedAsB2B = null)
+    public static FrenchInvoice15BusinessResult Check(byte[] xml, bool? processedAsB2B = null) =>
+        CheckWithSirenClassification(xml, processedAsB2B);
+
+    /// <summary>Checks routing with optional authenticated classifications of unmarked seller and buyer identifiers.</summary>
+    public static FrenchInvoice15BusinessResult CheckWithSirenClassification(byte[] xml, bool? processedAsB2B = null,
+        string? sellerSiren = null, string? buyerSiren = null)
     {
         ArgumentNullException.ThrowIfNull(xml);
         try
@@ -90,6 +95,7 @@ public static class FrenchInvoice15RoutingSupplement
             if (!b2bNote && processedAsB2B == false) return new(true, []);
             if (string.IsNullOrWhiteSpace(type) || !FrenchInvoice15IdentitySupplement.IsSupportedDocumentType(type)) return Incomplete();
             var selfBilled = SelfBillingTypes.Contains(type);
+            var classifiedSiren = selfBilled ? sellerSiren : buyerSiren;
             var party = selfBilled ? seller : buyer;
             var ids = (ciiDocument
                 ? party?.Elements(ram + "SpecifiedLegalOrganization").SelectMany(x => x.Elements(ram + "ID")) ?? []
@@ -101,8 +107,10 @@ public static class FrenchInvoice15RoutingSupplement
             var rule = selfBilled ? "BR-FR-22" : "BR-FR-21";
             if (addresses.Length == 0 || (string?)addresses[0].Attribute("schemeID") != "0225")
                 return new(true, [new Issue("france-invoice-1.5", "error", "The B2B routing address must use scheme 0225.", rule)]);
-            if (ids.Length != 1 || ids[0].HasElements ||
-                (string?)ids[0].Attribute("schemeID") != "0002" || ids[0].Value.Length != 9 || ids[0].Value.Any(c => c is < '0' or > '9')) return Incomplete();
+            if (ids.Length != 1 || ids[0].HasElements || ids[0].Value.Length != 9 || ids[0].Value.Any(c => c is < '0' or > '9')) return Incomplete();
+            var scheme = (string?)ids[0].Attribute("schemeID");
+            if ((scheme != "0002" && !(scheme is null && classifiedSiren == ids[0].Value)) ||
+                (classifiedSiren is not null && classifiedSiren != ids[0].Value)) return Incomplete();
             var invalid = !addresses[0].Value.StartsWith(ids[0].Value, StringComparison.Ordinal);
             return new(true, invalid ? [new Issue("france-invoice-1.5", "error", "The B2B routing address must start with the applicable party's SIREN.", rule)] : []);
         }
