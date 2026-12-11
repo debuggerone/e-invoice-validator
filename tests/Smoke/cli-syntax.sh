@@ -228,3 +228,18 @@ printf '{"inputSha256":"%s","isEnvironmentalTaxByNote":{"0":true,"0":false}}' "$
 status=0
 dotnet run --project src/EInvoice.Cli --no-build -- france-transaction-reporting-1.5-composite var/ci/cli-context/eco-report.xml --control-date=2026-12-11 --seller-declaration --eco-note-context=var/ci/cli-context/eco-context.json >/dev/null 2>&1 || status=$?
 if [ "$status" -ne 3 ]; then echo "Expected duplicate environmental-tax fact to fail, got $status" >&2; exit 1; fi
+
+python3 - <<'PY'
+with open('var/ci/cli-context/chorus-many-lines.xml', 'w') as f:
+    f.write('<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:c="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2">')
+    for _ in range(1000000):
+        f.write('<c:InvoiceLine/>')
+    f.write('</Invoice>')
+PY
+status=0
+output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-chorus-pro-1.5-check var/ci/cli-context/chorus-many-lines.xml --directory-unknown --large-input 2>/dev/null) || status=$?
+if [ "$status" -ne 2 ]; then
+    echo "Expected Chorus line-count rejection, got $status" >&2
+    exit 1
+fi
+printf '%s' "$output" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert not d["Complete"] and any(i.get("Rule") == "BR-FR-CPRO-19" for i in d["Issues"])'
