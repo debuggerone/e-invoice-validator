@@ -84,6 +84,11 @@ internal static class FrenchVatInclusiveTotalCases
                 .Replace("<a:SpecifiedTradeAllowanceCharge>", "<a:ApplicableTradeTax>" + mappedTax + "</a:ApplicableTradeTax><a:SpecifiedTradeAllowanceCharge>")
                 .Replace("<a:TypeCode>VAT</a:TypeCode><a:GrandTotalAmount>12.00", mappedTax + "<a:GrandTotalAmount>12.00");
             check(FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(sourceAssigned), Evidence(sourceAssigned)) is { Complete: true, Issues.Count: 0 }, "Unique source category and rate assign each contributor without external assignment evidence");
+            check(FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(sourceAssigned), null) is { Complete: true, Issues.Count: 0 }, "Source-complete VAT contributors need no method assertion");
+            var missingWithoutMethod = sourceAssigned.Replace("<a:GrandTotalAmount>120.00</a:GrandTotalAmount>", "");
+            var unresolved = FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(missingWithoutMethod), null);
+            check(!unresolved.Complete && !unresolved.Issues.Any(i => i.Rule is "BR-FREXT-25" or "BR-FXEXT-25"), "A missing amount without known method remains incomplete");
+
             var allocated = sourceAssigned.Replace("<a:ApplicableTradeTax>" + mappedTax + "</a:ApplicableTradeTax><a:SpecifiedTradeAllowanceCharge>", "<a:ApplicableTradeTax>" + mappedTax + "<a:GrandTotalAmount>108.00</a:GrandTotalAmount></a:ApplicableTradeTax><a:SpecifiedTradeAllowanceCharge>");
             check(FrenchInvoice15VatAllocationSupplement.Check(Encoding.UTF8.GetBytes(allocated), Evidence(allocated)) is { Complete: true, Issues.Count: 0 }, "VAT-inclusive breakdown sums its assigned line and allowance");
             check(FrenchInvoice15VatAllocationSupplement.Check(Encoding.UTF8.GetBytes(allocated), null) is { Complete: true, Issues.Count: 0 }, "A source-exact VAT breakdown requires no method evidence");
@@ -144,6 +149,8 @@ internal static class FrenchVatInclusiveTotalCases
         var exemptEvidence = Evidence(exemptUbl) with { UblLineAmounts = new Dictionary<string, string> { ["L1"] = "120.00" }, UblAdjustmentAmounts = new Dictionary<int, string> { [0] = "12.00" } };
         check(FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(exemptUbl), exemptEvidence) is { Complete: true, Issues.Count: 0 }, "UBL exemption categories use source reason and code for assignment");
         var assignedUblEvidence = Evidence(assignedUbl) with { UblLineAmounts = new Dictionary<string, string> { ["L1"] = "120.00" }, UblAdjustmentAmounts = new Dictionary<int, string> { [0] = "12.00" } };
+        check(FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(assignedUbl), assignedUblEvidence with { UsesVatInclusiveTotalMethod = null }) is { Complete: true, Issues.Count: 0 }, "External UBL inclusive values and source assignment need no method assertion when complete");
+
         var allocationEvidence = assignedUblEvidence with { UblBreakdownAmounts = new Dictionary<int, string> { [0] = "108.00" } };
         check(FrenchInvoice15VatAllocationSupplement.Check(Encoding.UTF8.GetBytes(assignedUbl), allocationEvidence with { UsesVatInclusiveTotalMethod = null }) is { Complete: true, Issues.Count: 0 }, "Externally supplied UBL inclusive values can establish an exact breakdown without method context");
         var nonVatSubtotal = "<cac:TaxSubtotal><cbc:TaxAmount>0.00</cbc:TaxAmount><cac:TaxCategory><cac:TaxScheme><cbc:ID>AAA</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal>";
