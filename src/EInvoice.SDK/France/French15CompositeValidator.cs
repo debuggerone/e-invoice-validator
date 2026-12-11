@@ -194,6 +194,7 @@ public sealed class French15CompositeValidator
             }
         }
         var deliveryAddressResult = FrenchDeliveryAddress15.Check(xml, businessContext);
+        var deliveryDateResult = FrenchDeliveryDate15.Check(xml, businessContext);
         FrenchBusinessContext15Result? businessContextResult = null;
         if (businessContext is not null)
         {
@@ -225,7 +226,7 @@ public sealed class French15CompositeValidator
         var result = Combine(historical, [(amount.Issues, amount.Complete), (business.Issues, business.Complete), (requiredNotes.Issues, requiredNotes.Complete), (cardinality.Issues, cardinality.Complete), (lineAdjustments.Issues, lineAdjustments.Complete), (adjustmentMeanings.Issues, adjustmentMeanings.Complete), (lineDetails.Issues, lineDetails.Complete), (priceBasis.Issues, priceBasis.Complete), (effectivePrices.Issues, effectivePrices.Complete), (zeroVatPrices.Issues, zeroVatPrices.Complete), (vatBreakdowns.Issues, vatBreakdowns.Complete), (lineCalculation.Issues, lineCalculation.Complete), (vatInclusiveLines?.Issues ?? [], vatInclusiveLines?.Complete ?? false), (priceChanges.Issues, priceChanges.Complete), (profilePeriod.Issues, profilePeriod.Complete), (payable.Issues, payable.Complete), (payment.Issues, payment.Complete), (depositPayment.Issues, depositPayment.Complete), (processType.Issues, processType.Complete), (dueDate.Issues, dueDate.Complete), (accountingCurrency.Issues, accountingCurrency.Complete), (paidProcess.Issues, paidProcess.Complete), (lineTotals.Issues, lineTotals.Complete), (groupTotals.Issues, groupTotals.Complete), (adjustmentTotals.Issues, adjustmentTotals.Complete), (totals.Issues, totals.Complete), (textLimits.Issues, textLimits.Complete), (requiredNoteReview?.Issues ?? [], requiredNoteReview?.Complete ?? false), (identity.Issues, identity.Complete), (parties.Issues, parties.Complete), (dates.Issues, dates.Complete), (routing.Issues, routing.Complete), (lifecycleAddresses.Issues, lifecycleAddresses.Complete), (sellerDirectory.Issues, sellerDirectory.Complete), (buyerDirectory.Issues, buyerDirectory.Complete),
             (multiSeller.Issues, multiSeller.Complete), (multiStructure.Issues, multiStructure.Complete), (creditReference.Issues, creditReference.Complete), (correction.Issues, correction.Complete), (vat.Issues, vat.Complete), (vatDebits.Issues, vatDebits.Complete), (vatCategory.Issues, vatCategory.Complete), (entity.Issues, entity.Complete),
             (codes?.Issues ?? [], codes?.Complete ?? false), (chorus?.Issues ?? [], chorus?.Complete ?? false),
-            (contextResult?.Issues ?? [], contextResult?.Complete ?? false), (deliveryAddressResult.Issues, deliveryAddressResult.Complete), (businessContextResult?.Issues ?? [], businessContextResult?.Complete ?? false),
+            (contextResult?.Issues ?? [], contextResult?.Complete ?? false), (deliveryAddressResult.Issues, deliveryAddressResult.Complete), (deliveryDateResult.Issues, deliveryDateResult.Complete), (businessContextResult?.Issues ?? [], businessContextResult?.Complete ?? false),
             (noteResult?.Issues ?? [], noteResult?.Complete ?? false)]) with
         {
             CodeListDescriptorSha256 = codeLists?.DescriptorSha256,
