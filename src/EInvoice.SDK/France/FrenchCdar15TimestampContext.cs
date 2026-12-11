@@ -37,9 +37,14 @@ public static class FrenchCdar15TimestampContext
                 used.Add(key);
                 if (selected.Length != 1) { complete = false; return; }
                 var values = selected[0].Elements(Udt + "DateTimeString").Take(2).ToArray();
-                if (values.Length != 1 || values[0].HasElements || (string?)values[0].Attribute("format") != "204" ||
+                if (values.Length > 1 || values.Any(v => v.HasElements)) { complete = false; return; }
+                if (values.Length == 0 || (string?)values[0].Attribute("format") != "204" ||
                     values[0].Value.Length != 14 || !DateTime.TryParseExact(values[0].Value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
-                { complete = false; return; }
+                {
+                    if (issues.Count < 999) issues.Add(new Issue("france-cdar-1.5", "error", "The public-platform timestamp requires a valid value and format 204: " + key + ".", "FR-PPF-G7-06"));
+                    else complete = false;
+                    return;
+                }
                 if (evidence is null || !evidence.TryGetValue(key, out var isParis)) { complete = false; return; }
                 if (!isParis)
                 {

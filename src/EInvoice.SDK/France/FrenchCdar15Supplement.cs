@@ -753,12 +753,15 @@ public static class FrenchCdar15Supplement
                 if (statusAmbiguous) complete = false;
                 var rawStatus = statusAmbiguous ? null : referenceStatusValues.SingleOrDefault()?.Value;
                 var status = string.IsNullOrWhiteSpace(rawStatus) ? null : rawStatus;
-                var referenceIssuerRole = (string?)reference.Element(Ram + "IssuerTradeParty")?.Element(Ram + "RoleCode");
-                var referenceRecipientRole = (string?)reference.Element(Ram + "RecipientTradeParty")?.Element(Ram + "RoleCode");
-                if (!sellerGroupsAmbiguous && referenceIssuerRole is not null && referenceIssuerRole != "SE")
+                var referenceIssuerRole = PartyRole(reference.Element(Ram + "IssuerTradeParty"), out var referenceIssuerRoleAmbiguous);
+                if (!sellerGroupsAmbiguous && !referenceIssuerRoleAmbiguous && referenceIssuerRole is not null && referenceIssuerRole != "SE")
                     Add("BR-FR-CDV-CL-07", "The referenced invoice issuer role must identify the seller.", reference);
-                if (referenceRecipientRole is not null && referenceRecipientRole != "DFH" && !SenderRoles.Contains(referenceRecipientRole))
-                    Add("BR-FR-CDV-CL-08", "The referenced invoice recipient role is not permitted.", reference);
+                foreach (var referencedRecipient in reference.Elements(Ram + "RecipientTradeParty"))
+                {
+                    var referenceRecipientRole = PartyRole(referencedRecipient, out var referenceRecipientRoleAmbiguous);
+                    if (!referenceRecipientRoleAmbiguous && referenceRecipientRole is not null && referenceRecipientRole != "DFH" && !SenderRoles.Contains(referenceRecipientRole))
+                        Add("BR-FR-CDV-CL-08", "The referenced invoice recipient role is not permitted.", referencedRecipient);
+                }
                 var standardStatus = reference.Element(Ram + "StatusCode");
                 string? expectedStatus = null;
                 if (messageType is not null && status is not null && InvoiceStatuses.Contains(status))
@@ -880,9 +883,8 @@ public static class FrenchCdar15Supplement
                 var allCollected = characteristics.Where(IsMen).ToArray();
                 if (status == "212" && allCollected.Length > collected.Length)
                 {
-                    if (findings.Count >= 1000) throw new InvalidDataException("Diagnostic limit exceeded.");
                     complete = false;
-                    findings.Add(new Issue("france-cdar-1.5", "information", "The rules do not clarify whether MEN groups belonging to historical details count for the current collected status.", "BR-FR-CDV-19"));
+                    Emit(new Issue("france-cdar-1.5", "information", "The rules do not clarify whether MEN groups belonging to historical details count for the current collected status.", "BR-FR-CDV-19"));
                 }
                 if (status == "212" && (!ambiguousDetails || collected.Length > 0) && (collected.Length > 0 || (allCollected.Length == 0 && !ambiguousCharacteristicTypes))) CheckPublicCollection(collected, reference);
                 bool? MissingAmountOrRate(XElement characteristic)
