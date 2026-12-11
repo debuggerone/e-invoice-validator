@@ -523,6 +523,18 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 if (originalDelivery.Length == 1) generatedDelivery[0].ReplaceWith(new XElement(originalDelivery[0]));
                 var originalSettlement = original.Elements(ram + "SpecifiedLineTradeSettlement").SingleOrDefault();
                 var generatedSettlement = line.Elements(ram + "SpecifiedLineTradeSettlement").Single();
+                var sourceTotals = originalSettlement?.Elements(ram + "SpecifiedTradeSettlementLineMonetarySummation").Take(2).ToArray() ?? [];
+                var generatedTotals = generatedSettlement.Elements(ram + "SpecifiedTradeSettlementLineMonetarySummation").Take(2).ToArray();
+                if (sourceTotals.Length != 1 || generatedTotals.Length != 1) throw new InvalidDataException("A selected line monetary summation is ambiguous.");
+                var totalCopy = new XElement(sourceTotals[0]);
+                if (inverse)
+                    foreach (var amount in totalCopy.Descendants().Where(e => e.Name.Namespace == ram && e.Name.LocalName.EndsWith("Amount", StringComparison.Ordinal)))
+                    {
+                        if (amount.HasElements || !decimal.TryParse(amount.Value, System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
+                            System.Globalization.CultureInfo.InvariantCulture, out var value)) throw new InvalidDataException("An inverse line total is ambiguous.");
+                        amount.Value = checked(-value).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    }
+                generatedTotals[0].ReplaceWith(totalCopy);
                 var periods = originalSettlement?.Elements(ram + "BillingSpecifiedPeriod").Take(2).ToArray() ?? [];
                 if (periods.Length > 1) throw new InvalidDataException("A selected line billing period is ambiguous.");
                 if (periods.Length == 1)
@@ -583,6 +595,26 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                     foreach (var item in newBuyer.Concat(newSeller)) if (next is null) product.Add(item); else next.AddBeforeSelf(item);
                 }
                 targetItem[0].ReplaceWith(product);
+                var quantityName = target.Name.LocalName == "Invoice" ? cbc + "InvoicedQuantity" : cbc + "CreditedQuantity";
+                var sourceQuantities = original.Elements(quantityName).Take(2).ToArray();
+                var generatedQuantities = line.Elements(quantityName).Take(2).ToArray();
+                if (sourceQuantities.Length > 1 || generatedQuantities.Length > 1) throw new InvalidDataException("A selected line quantity is ambiguous.");
+                if (sourceQuantities.Length == 1)
+                {
+                    if (generatedQuantities.Length != 1) throw new InvalidDataException("The generated line quantity is missing.");
+                    generatedQuantities[0].ReplaceWith(new XElement(sourceQuantities[0]));
+                }
+                var sourceAmounts = original.Elements(cbc + "LineExtensionAmount").Take(2).ToArray();
+                var generatedAmounts = line.Elements(cbc + "LineExtensionAmount").Take(2).ToArray();
+                if (sourceAmounts.Length != 1 || generatedAmounts.Length != 1 || sourceAmounts[0].HasElements) throw new InvalidDataException("A selected line total is ambiguous.");
+                var lineAmount = new XElement(sourceAmounts[0]);
+                if (inverse)
+                {
+                    if (!decimal.TryParse(lineAmount.Value, System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
+                        System.Globalization.CultureInfo.InvariantCulture, out var value)) throw new InvalidDataException("An inverse line total is ambiguous.");
+                    lineAmount.Value = checked(-value).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                }
+                generatedAmounts[0].ReplaceWith(lineAmount);
                 var periods = original.Elements(cac + "InvoicePeriod").Take(2).ToArray();
                 if (periods.Length > 1) throw new InvalidDataException("A selected line billing period is ambiguous.");
                 if (periods.Length == 1)
