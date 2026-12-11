@@ -303,6 +303,17 @@ public static class FrenchBidirectional15UblReader
         if (multiSeller) views = FrenchMultiSeller15Mapping.Split(process, type, buyer, groupSellers, groups, details, taxes);
         else
         {
+            // BDMAP-01 falls back to the invoice BT-8 when a group omits EXT-FR-FE-180.
+            if (groups.Any(group => group.VatDueDateCode is null))
+            {
+                var fields = root.Elements(Cac + "InvoicePeriod").Elements(Cbc + "DescriptionCode").ToArray();
+                if (fields.Any(field => field.HasElements || string.IsNullOrWhiteSpace(field.Value)))
+                    throw new InvalidDataException("The invoice VAT due-date code is invalid.");
+                var values = fields.Select(field => field.Value).Distinct(StringComparer.Ordinal).Take(2).ToArray();
+                if (values.Length > 1) throw new InvalidDataException("The invoice VAT due-date code is ambiguous.");
+                if (values.Length == 1)
+                    groups = groups.Select(group => group.VatDueDateCode is null ? group with { VatDueDateCode = values[0] } : group).ToList();
+            }
             var (self, inverse) = FrenchBidirectional15Mapping.Split(invoiceId, type, process, seller, buyer, groups, details, taxes);
             views = [self, inverse];
         }
