@@ -771,6 +771,12 @@ try
         var cdarWrongSchema = cdarComposite.CheckCdarWithSchema(Encoding.UTF8.GetBytes(cdar), true, validator);
         CheckFrench(cdarWrongSchema.SelectedSchemaChecked && cdarWrongSchema.Outcome == "rejected" && cdarWrongSchema.InputSha256?.Length == 64,
               "French CDAR composite applies the selected schema to its captured input");
+        var forgedPartial = new LoadedRulePackage(new ProfileRuleRegistry([]), "france-invoice", "1.5-partial-facturx-1.10.0",
+            "f52ade3468797e2d0fc7a75ae25850e5bb8fc2a46037d4133ce0e55ece8c450e");
+        var forgedPartialRejected = false;
+        try { _ = new EInvoice.SDK.France.French15CompositeValidator(forgedPartial); }
+        catch (ArgumentException) { forgedPartialRejected = true; }
+        CheckFrench(forgedPartialRejected, "French partial composite rejects a forged in-memory package");
         var emptyInvoicePackage = new LoadedRulePackage(new ProfileRuleRegistry([]), "france-invoice", "1.4.0.04", new string('0', 64));
         var invoiceSchemaComposite = new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage, null, new XmlInputLimits(), validator);
         var invoiceWrongSchema = invoiceSchemaComposite.CheckInvoice(Encoding.UTF8.GetBytes(cdar), false, null);
