@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/debuggerone/e-invoice-validator/schemas/invoice-batch-v1.schema.json",
+  "title": "Invoice batch version 1",
+  "type": "object",
+  "properties": {
+    "documents": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "properties": {
+          "correlationId": {"type": "string", "minLength": 1, "maxLength": 256},
+          "invoice": {"$ref": "invoice-input-v1.schema.json"}
+        },
+        "required": ["correlationId", "invoice"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["documents"],
+  "additionalProperties": false
+}
