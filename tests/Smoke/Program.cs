@@ -770,6 +770,11 @@ try
             Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(boundDefinition with { DocumentIdentifiers = null }))));
         CheckFrench(!noBinding.CheckInvoice(ciiProfile, new XmlInputLimits()).Complete,
               "French invoice schema without a profile binding remains incomplete");
+        var invertedPeriod = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(boundDefinition with { ValidFrom = new DateOnly(2027, 1, 1), ValidThrough = new DateOnly(2026, 12, 31) });
+        var invertedRejected = false;
+        try { _ = EInvoice.SDK.France.FrenchExchangeSchemaValidator.Load(root, invertedPeriod, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(invertedPeriod))); }
+        catch (InvalidDataException) { invertedRejected = true; }
+        CheckFrench(invertedRejected, "French schema descriptors reject an inverted applicability interval");
         const string cdar = """
             <r:CrossDomainAcknowledgementAndResponse xmlns:r="urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100" xmlns:u="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100">
               <r:ExchangedDocumentContext><a:GuidelineSpecifiedDocumentContextParameter><a:ID>urn.cpro.gouv.fr:1p0:CDV:einvoicingF2</a:ID></a:GuidelineSpecifiedDocumentContextParameter></r:ExchangedDocumentContext>

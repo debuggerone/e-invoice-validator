@@ -10,7 +10,12 @@ namespace EInvoice.SDK.France;
 /// <summary>Caller-authenticated reporting context for an ordinary source invoice.</summary>
 public sealed record FrenchOrdinaryInvoiceReporting15Context(FrenchReporting15Envelope Envelope,
     string? SellerIdScheme = null, string? BuyerIdScheme = null,
-    IReadOnlyDictionary<string, string>? VatExemptionDescriptions = null);
+    IReadOnlyDictionary<string, string>? VatExemptionDescriptions = null)
+{
+    /// <summary>Caller-supplied dates used only for the respective selected schema's applicability interval.</summary>
+    public DateOnly? SourceSchemaAssessmentDate { get; init; }
+    public DateOnly? TargetSchemaAssessmentDate { get; init; }
+}
 
 /// <summary>Outcome of selected invoice-to-flow conversion; it does not establish full reporting conformance.</summary>
 public sealed record FrenchOrdinaryInvoiceReporting15Result(bool Complete, FrenchReporting15Document? Document, IReadOnlyList<Issue> Issues)
@@ -44,7 +49,7 @@ public static class FrenchOrdinaryInvoiceReporting15
         {
             if (sourceSchema is not null)
             {
-                var check = sourceSchema.Check(snapshot);
+                var check = sourceSchema.CheckInvoice(snapshot, new XmlInputLimits(), context.SourceSchemaAssessmentDate);
                 if (!check.Complete || !check.SchemaConformant)
                     return new(false, null, check.Issues) { SourceSchemaChecked = check.Complete, SourceSchemaDescriptorSha256 = sourceSchema.DescriptorSha256 };
             }
@@ -122,7 +127,7 @@ public static class FrenchOrdinaryInvoiceReporting15
             var document = FrenchReporting15DocumentBuilder.Create(context.Envelope, [view]);
             if (targetSchema is not null)
             {
-                var targetCheck = targetSchema.Check(document.Xml);
+                var targetCheck = targetSchema.CheckReporting(document.Xml, new XmlInputLimits(), context.TargetSchemaAssessmentDate);
                 if (!targetCheck.Complete || !targetCheck.SchemaConformant)
                     return new(false, null, targetCheck.Issues) { SourceSchemaChecked = sourceSchema is not null, SourceSchemaDescriptorSha256 = sourceSchema?.DescriptorSha256 };
                 document = document with { SelectedSchemaChecked = true, SchemaDescriptorSha256 = targetSchema.DescriptorSha256 };

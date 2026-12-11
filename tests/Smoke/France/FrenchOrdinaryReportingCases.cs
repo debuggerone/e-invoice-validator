@@ -17,7 +17,7 @@ internal static class FrenchOrdinaryReportingCases
         {
             var invoice = new InvoiceDocument
             {
-                Syntax = syntax, Id = "INV-1", IssueDate = new DateOnly(2026, 12, 5), ProcessId = "S1", TypeCode = "380", CurrencyCode = "EUR",
+                Syntax = syntax, CustomizationId = "urn:cen.eu:en16931:2017", Id = "INV-1", IssueDate = new DateOnly(2026, 12, 5), ProcessId = "S1", TypeCode = "380", CurrencyCode = "EUR",
                 Seller = seller, Buyer = buyer, Note = "#AAB#Legal note", NoteSubjectCode = "AAB",
                 Lines = [new InvoiceLine("1", "Consulting", 1m, "C62", 100m, 100m, "E", 0m, "VAT")],
                 TaxSubtotals = [new InvoiceTaxSubtotal("E", 0m, 100m, 0m, "VAT", "VATEX-TEST")],
@@ -76,11 +76,22 @@ internal static class FrenchOrdinaryReportingCases
                 var unknownResult = FrenchOrdinaryInvoiceReporting15.Create(Encoding.UTF8.GetBytes(source.ToString(SaveOptions.DisableFormatting)), context);
                 check(!unknownResult.Complete && unknownResult.Document is null, "Unknown line-delivery extension data remains incomplete");
             }
-            var schemaMapped = FrenchOrdinaryInvoiceReporting15.Create(bytes, context, null, targetSchema);
+            var matchingSchema = CreateSchema(syntax);
+            var schemaMapped = FrenchOrdinaryInvoiceReporting15.Create(bytes, context with { SourceSchemaAssessmentDate = new DateOnly(2026, 12, 5) }, matchingSchema, targetSchema);
+            var wrongDate = FrenchOrdinaryInvoiceReporting15.Create(bytes, context with { SourceSchemaAssessmentDate = new DateOnly(2027, 1, 1) }, matchingSchema, targetSchema);
+            var missingDate = FrenchOrdinaryInvoiceReporting15.Create(bytes, context, matchingSchema, targetSchema);
+            var firstDay = FrenchOrdinaryInvoiceReporting15.Create(bytes, context with { SourceSchemaAssessmentDate = new DateOnly(2026, 1, 1) }, matchingSchema, targetSchema);
+            var lastDay = FrenchOrdinaryInvoiceReporting15.Create(bytes, context with { SourceSchemaAssessmentDate = new DateOnly(2026, 12, 31) }, matchingSchema, targetSchema);
+            var beforePeriod = FrenchOrdinaryInvoiceReporting15.Create(bytes, context with { SourceSchemaAssessmentDate = new DateOnly(2025, 12, 31) }, matchingSchema, targetSchema);
+            var changedProfile = FrenchOrdinaryInvoiceReporting15.Create(InvoiceXml.Write(invoice with { CustomizationId = "urn:other" }), context with { SourceSchemaAssessmentDate = new DateOnly(2026, 12, 5) }, matchingSchema, targetSchema);
+            var changedProcess = FrenchOrdinaryInvoiceReporting15.Create(InvoiceXml.Write(invoice with { ProcessId = "S2" }), context with { SourceSchemaAssessmentDate = new DateOnly(2026, 12, 5) }, matchingSchema, targetSchema);
+            check(firstDay.Complete && lastDay.Complete && !beforePeriod.Complete && !wrongDate.Complete && !missingDate.Complete && !changedProfile.Complete && !changedProcess.Complete &&
+                !wrongDate.SourceSchemaChecked && !missingDate.SourceSchemaChecked && !changedProfile.SourceSchemaChecked && !changedProcess.SourceSchemaChecked,
+                "Ordinary invoice schema requires its exact profile, process and caller assessment date");
             var schemaRejected = FrenchOrdinaryInvoiceReporting15.Create(bytes, context, sourceMismatch, null);
             var badTarget = FrenchOrdinaryInvoiceReporting15.Create(bytes, context, null, sourceMismatch);
-            check(schemaMapped.Complete && schemaMapped.Document?.SelectedSchemaChecked == true &&
-                !schemaRejected.Complete && schemaRejected.SourceSchemaChecked && schemaRejected.Document is null &&
+            check(schemaMapped.Complete && schemaMapped.SourceSchemaChecked && schemaMapped.SourceSchemaDescriptorSha256 == matchingSchema.DescriptorSha256 && schemaMapped.Document?.SelectedSchemaChecked == true &&
+                !schemaRejected.Complete && !schemaRejected.SourceSchemaChecked && schemaRejected.Document is null &&
                 !badTarget.Complete && badTarget.Document is null,
                 "Selected source and target schemas assess the exact input and output and fail closed");
             if (syntax == InvoiceSyntax.UblInvoice)
@@ -116,4 +127,23 @@ internal static class FrenchOrdinaryReportingCases
                 "Ordinary reporting requires the exact source legal identifier scheme when omitted");
         }
     }
+    private static FrenchExchangeSchemaValidator CreateSchema(InvoiceSyntax syntax)
+    {
+        var root = Directory.CreateDirectory(Path.Combine("var", "tests", "ordinary-schema-" + Guid.NewGuid().ToString("N"))).FullName;
+        try
+        {
+            var cii = syntax == InvoiceSyntax.CrossIndustryInvoice;
+            var name = cii ? "CrossIndustryInvoice" : "Invoice";
+            var ns = cii ? "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" : "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2";
+            var xsd = Encoding.UTF8.GetBytes($"<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"{ns}\"><xs:element name=\"{name}\" type=\"xs:anyType\"/></xs:schema>");
+            File.WriteAllBytes(Path.Combine(root, "schema.xsd"), xsd);
+            var manifest = new RuleAssetManifest("fixture", "https://example.org", "fixture", [new RuleAsset("schema.xsd", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(xsd)))]);
+            var definition = new FrenchSchemaPackageDefinition(manifest, "schema.xsd", name, ns, [], [])
+            { DocumentIdentifiers = ["urn:cen.eu:en16931:2017"], ProcessIdentifiers = ["S1"], ValidFrom = new DateOnly(2026, 1, 1), ValidThrough = new DateOnly(2026, 12, 31) };
+            var descriptor = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(definition);
+            return FrenchExchangeSchemaValidator.Load(root, descriptor, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(descriptor)));
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
 }

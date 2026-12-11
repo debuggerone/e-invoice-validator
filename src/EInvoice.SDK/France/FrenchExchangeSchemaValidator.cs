@@ -18,6 +18,11 @@ public sealed record FrenchSchemaPackageDefinition(RuleAssetManifest Manifest, s
 {
     /// <summary>Exact invoice or CDAR profile identifiers independently approved for this schema edition.</summary>
     public IReadOnlyList<string>? DocumentIdentifiers { get; init; }
+    /// <summary>Exact permitted process identifiers, or null when the descriptor makes no process binding.</summary>
+    public IReadOnlyList<string>? ProcessIdentifiers { get; init; }
+    /// <summary>Inclusive applicability bounds for a caller-supplied assessment date.</summary>
+    public DateOnly? ValidFrom { get; init; }
+    public DateOnly? ValidThrough { get; init; }
 }
 
 /// <summary>
@@ -30,6 +35,8 @@ public sealed class FrenchExchangeSchemaValidator
     private readonly string rootName;
     private readonly string rootNamespace;
     private IReadOnlySet<string>? documentIdentifiers;
+    private IReadOnlySet<string>? processIdentifiers;
+    private DateOnly? validFrom, validThrough;
     /// <summary>SHA-256 of the authenticated descriptor, or null when constructed from explicit in-memory settings.</summary>
     public string? DescriptorSha256 { get; private init; }
 
@@ -51,10 +58,15 @@ public sealed class FrenchExchangeSchemaValidator
             ?? throw new InvalidDataException("Missing French schema definition.");
         if (definition.Manifest is null || definition.PreloadedSchemas is null || definition.TrustedInternalDtdSchemas is null)
             throw new InvalidDataException("Incomplete French schema definition.");
+        if (definition.ValidFrom is DateOnly start && definition.ValidThrough is DateOnly end && start > end)
+            throw new InvalidDataException("Invalid schema applicability interval.");
         return new(root, definition.Manifest, definition.Entry, definition.RootName, definition.RootNamespace, definition.PreloadedSchemas, definition.TrustedInternalDtdSchemas, definition.SchemaAliases)
         {
             DescriptorSha256 = Convert.ToHexString(SHA256.HashData(descriptor)).ToLowerInvariant(),
-            documentIdentifiers = CaptureIdentifiers(definition.DocumentIdentifiers)
+            documentIdentifiers = CaptureIdentifiers(definition.DocumentIdentifiers),
+            processIdentifiers = CaptureIdentifiers(definition.ProcessIdentifiers),
+            validFrom = definition.ValidFrom,
+            validThrough = definition.ValidThrough
         };
     }
 
@@ -103,12 +115,18 @@ public sealed class FrenchExchangeSchemaValidator
         [new Issue("schema-selection", "information", "Selected schema is not bound to this document syntax and profile.")]);
 
     /// <summary>Checks an invoice only when its detected syntax and exact profile are bound by the authenticated descriptor.</summary>
-    public FrenchSchemaCheckResult CheckInvoice(byte[] xml, XmlInputLimits inputLimits) => CheckProfiled(xml, inputLimits, false);
+    public FrenchSchemaCheckResult CheckInvoice(byte[] xml, XmlInputLimits inputLimits) => CheckInvoice(xml, inputLimits, null);
+
+    /// <summary>Checks an invoice using an independently supplied schema assessment date.</summary>
+    public FrenchSchemaCheckResult CheckInvoice(byte[] xml, XmlInputLimits inputLimits, DateOnly? assessmentDate) => CheckProfiled(xml, inputLimits, false, assessmentDate);
 
     /// <summary>Checks a CDAR message only when its exact profile is bound by the authenticated descriptor.</summary>
-    public FrenchSchemaCheckResult CheckCdar(byte[] xml, XmlInputLimits inputLimits) => CheckProfiled(xml, inputLimits, true);
+    public FrenchSchemaCheckResult CheckCdar(byte[] xml, XmlInputLimits inputLimits) => CheckCdar(xml, inputLimits, null);
 
-    private FrenchSchemaCheckResult CheckProfiled(byte[] xml, XmlInputLimits limits, bool cdar)
+    /// <summary>Checks CDAR using an independently supplied schema assessment date.</summary>
+    public FrenchSchemaCheckResult CheckCdar(byte[] xml, XmlInputLimits inputLimits, DateOnly? assessmentDate) => CheckProfiled(xml, inputLimits, true, assessmentDate);
+
+    private FrenchSchemaCheckResult CheckProfiled(byte[] xml, XmlInputLimits limits, bool cdar, DateOnly? assessmentDate)
     {
         ArgumentNullException.ThrowIfNull(xml);
         ArgumentNullException.ThrowIfNull(limits);
@@ -116,7 +134,8 @@ public sealed class FrenchExchangeSchemaValidator
         var snapshot = (byte[])xml.Clone();
         var detected = ProfileDetection.Detect(snapshot, limits);
         if (detected.Identity is not { } identity || DescriptorSha256 is null || documentIdentifiers is null ||
-            !documentIdentifiers.Contains(identity.SpecificationId)) return Unbound();
+            !documentIdentifiers.Contains(identity.SpecificationId) || !InPeriod(assessmentDate) ||
+            (processIdentifiers is not null && (identity.ProcessId is null || !processIdentifiers.Contains(identity.ProcessId)))) return Unbound();
         var expected = identity.Syntax switch
         {
             InvoiceSyntax.CrossIndustryInvoice when !cdar => ("CrossIndustryInvoice", "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"),
@@ -128,12 +147,19 @@ public sealed class FrenchExchangeSchemaValidator
         return expected.Item1 == rootName && expected.Item2 == rootNamespace ? Check(snapshot, limits) : Unbound();
     }
 
+    private bool InPeriod(DateOnly? assessmentDate) =>
+        (validFrom is null && validThrough is null) || (assessmentDate is DateOnly date &&
+            (validFrom is null || date >= validFrom.Value) && (validThrough is null || date <= validThrough.Value));
+
     /// <summary>Checks a reporting document only against a selected Report schema.</summary>
-    public FrenchSchemaCheckResult CheckReporting(byte[] xml, XmlInputLimits inputLimits)
+    public FrenchSchemaCheckResult CheckReporting(byte[] xml, XmlInputLimits inputLimits) => CheckReporting(xml, inputLimits, null);
+
+    /// <summary>Checks a reporting document using an independently supplied schema assessment date.</summary>
+    public FrenchSchemaCheckResult CheckReporting(byte[] xml, XmlInputLimits inputLimits, DateOnly? assessmentDate)
     {
         ArgumentNullException.ThrowIfNull(xml);
         ArgumentNullException.ThrowIfNull(inputLimits);
-        if (rootName != "Report" || rootNamespace != "") return Unbound();
+        if (rootName != "Report" || rootNamespace != "" || processIdentifiers is not null || !InPeriod(assessmentDate)) return Unbound();
         if (xml.Length > inputLimits.MaxBytes) return Check(xml, inputLimits);
         var snapshot = (byte[])xml.Clone();
         try
