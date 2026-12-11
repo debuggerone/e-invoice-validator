@@ -80,9 +80,8 @@ public static class FrenchBidirectional15CiiReader
         var invoiceId = Text(document, Ram + "ID");
         var notes = FrenchReporting15Mapping.MapNotes(document.Elements(Ram + "IncludedNote")
             .Select(note => new FrenchReportingNote(Optional(note, Ram + "SubjectCode"), Text(note, Ram + "Content"))), includeOtherNotes: true);
-        var dateText = One(One(document, Ram + "IssueDateTime"), Udt + "DateTimeString");
-        if ((string?)dateText.Attribute("format") != "102" || !DateOnly.TryParseExact(dateText.Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var issueDate))
-            throw new InvalidDataException("Invalid CII invoice issue date.");
+        var dateText = DateFields([One(document, Ram + "IssueDateTime")], Udt).Single();
+        var issueDate = ReadCiiDate(dateText);
         var type = Text(document, Ram + "TypeCode");
         var process = Text(One(context, Ram + "BusinessProcessSpecifiedDocumentContextParameter"), Ram + "ID");
         var profile = context.Elements(Ram + "GuidelineSpecifiedDocumentContextParameter").SelectMany(x => x.Elements(Ram + "ID")).Select(x => x.Value).SingleOrDefault();
@@ -95,13 +94,9 @@ public static class FrenchBidirectional15CiiReader
         var contractReference = contractReferences.SingleOrDefault()?.Value;
         DateOnly? PeriodDate(XElement parent, XName name)
         {
-            var fields = parent.Elements(Ram + "BillingSpecifiedPeriod").Elements(name).Elements(Udt + "DateTimeString").ToArray();
+            var fields = DateFields(parent.Elements(Ram + "BillingSpecifiedPeriod").Elements(name), Udt);
             if (fields.Length > 1) throw new InvalidDataException("Ambiguous CII billing period date.");
-            if (fields.Length == 0) return null;
-            if (fields[0].HasElements || (string?)fields[0].Attribute("format") != "102" ||
-                !DateOnly.TryParseExact(fields[0].Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
-                throw new InvalidDataException("Invalid CII billing period date.");
-            return date;
+            return fields.Length == 0 ? null : ReadCiiDate(fields[0]);
         }
         var billingPeriodStart = PeriodDate(settlement, Ram + "StartDateTime");
         var billingPeriodEnd = PeriodDate(settlement, Ram + "EndDateTime");
@@ -112,14 +107,8 @@ public static class FrenchBidirectional15CiiReader
             var shipTo = deliveryNode.Elements(Ram + "ShipToTradeParty").SingleOrDefault();
             var address = shipTo?.Elements(Ram + "PostalTradeAddress").SingleOrDefault();
             var location = shipTo?.Elements(Ram + "GlobalID").SingleOrDefault();
-            var date = deliveryNode.Elements(Ram + "ActualDeliverySupplyChainEvent").Elements(Ram + "OccurrenceDateTime").Elements(Udt + "DateTimeString").SingleOrDefault();
-            DateOnly? actualDate = null;
-            if (date is not null)
-            {
-                if ((string?)date.Attribute("format") != "102" || !DateOnly.TryParseExact(date.Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
-                    throw new InvalidDataException("Invalid CII delivery date.");
-                actualDate = parsed;
-            }
+            var date = DateFields(deliveryNode.Elements(Ram + "ActualDeliverySupplyChainEvent").Elements(Ram + "OccurrenceDateTime"), Udt).SingleOrDefault();
+            DateOnly? actualDate = date is null ? null : ReadCiiDate(date);
             delivery = new(shipTo is null ? null : Optional(shipTo, Ram + "Name"), location?.Value, (string?)location?.Attribute("schemeID"), actualDate,
                 address is null ? null : Optional(address, Ram + "LineOne"), address is null ? null : Optional(address, Ram + "LineTwo"),
                 address is null ? null : Optional(address, Ram + "CityName"), address is null ? null : Optional(address, Ram + "PostcodeCode"), address is null ? null : Optional(address, Ram + "CountryID"))
@@ -127,14 +116,8 @@ public static class FrenchBidirectional15CiiReader
                   ThirdAddressLine = address is null ? null : Optional(address, Ram + "LineThree") };
             if (delivery.IsEmpty) delivery = null;
         }
-        var dueDateField = settlement.Elements(Ram + "SpecifiedTradePaymentTerms").Elements(Ram + "DueDateDateTime").Elements(Udt + "DateTimeString").SingleOrDefault();
-        DateOnly? dueDate = null;
-        if (dueDateField is not null)
-        {
-            if ((string?)dueDateField.Attribute("format") != "102" || !DateOnly.TryParseExact(dueDateField.Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedDueDate))
-                throw new InvalidDataException("Invalid CII payment due date.");
-            dueDate = parsedDueDate;
-        }
+        var dueDateField = DateFields(settlement.Elements(Ram + "SpecifiedTradePaymentTerms").Elements(Ram + "DueDateDateTime"), Udt).SingleOrDefault();
+        DateOnly? dueDate = dueDateField is null ? null : ReadCiiDate(dueDateField);
         var groups = new List<FrenchReportingGroup15>();
         var details = new List<FrenchReportingDetail15>();
         var groupSellers = new Dictionary<string, FrenchReportingParty15>(StringComparer.Ordinal);
@@ -328,6 +311,22 @@ public static class FrenchBidirectional15CiiReader
         var sourceHash = Convert.ToHexString(SHA256.HashData(xml)).ToLowerInvariant();
         return Array.AsReadOnly(views.Select(view => view with { IssueDate = issueDate, DueDate = dueDate, InvoiceCurrency = invoiceCurrency, AccountingCurrency = accountingCurrency, ProfileId = profile, Notes = notes, Delivery = delivery, ContractReference = contractReference, BillingPeriodStart = billingPeriodStart, BillingPeriodEnd = billingPeriodEnd, SourceSha256 = sourceHash, SourceSyntax = "CII", HasUnallocatedSourceHeaderData = unallocatedHeader }).ToArray());
     }
+
+    private static XElement[] DateFields(IEnumerable<XElement> wrappers, XNamespace dateNamespace)
+    {
+        var fields = new List<XElement>();
+        foreach (var wrapper in wrappers)
+        {
+            var children = wrapper.Elements().ToArray();
+            if (children.Length != 1 || children[0].Name != dateNamespace + "DateTimeString" && children[0].Name != dateNamespace + "DateTime")
+                throw new InvalidDataException("A CII date field is missing or ambiguous.");
+            fields.Add(children[0]);
+        }
+        return fields.ToArray();
+    }
+
+    private static DateOnly ReadCiiDate(XElement field) =>
+        FrenchInvoice15DateSupplement.TryReadCiiDateTime(field, out var date) ? date : throw new InvalidDataException("Invalid CII date.");
 
     private static XElement One(XElement parent, XName name) => parent.Elements(name).Single();
     private static string Text(XElement parent, XName name) => One(parent, name).Value;
