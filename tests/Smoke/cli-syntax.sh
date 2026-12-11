@@ -481,3 +481,28 @@ for date_case in dated undated; do
     if [ "$status" -ne 3 ]; then echo "Expected incomplete grouped mapping, got $status" >&2; exit 1; fi
     printf '%s' "$output" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert not d["Complete"] and not d["Documents"]; assert any(i["Stage"] == "schema-selection" for i in d["Issues"]) == (sys.argv[1] == "undated")' "$date_case"
 done
+python3 - <<'PY'
+import hashlib,json,xml.etree.ElementTree as ET
+p='var/ci/cli-context/ordinary-report-source.xml'
+root=ET.parse(p).getroot()
+cbc='{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}'
+cac='{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}'
+root.insert(0, ET.Element(cbc+'CustomizationID'))
+root[0].text='urn:cen.eu:en16931:2017'
+line=root.find(cac+'InvoiceLine')
+adjustment=ET.Element(cac+'AllowanceCharge')
+for name,value in [('ChargeIndicator','true'),('AllowanceChargeReasonCode','ZZZ'),('AllowanceChargeReason','different meaning'),('Amount','1')]:
+    ET.SubElement(adjustment,cbc+name).text=value
+line.insert(2,adjustment)
+data=ET.tostring(root, encoding='utf-8', xml_declaration=True)
+open('var/ci/cli-context/meaning-invoice.xml','wb').write(data)
+json.dump({'inputSha256':hashlib.sha256(data).hexdigest(),'lines':{'1':{'0':False}}},open('var/ci/cli-context/meaning-evidence.json','w'))
+PY
+status=0
+manifest_hash=$(cat var/ci/cli-context/bounded-invoice/fixture-sha256)
+output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice var/ci/cli-context/bounded-invoice var/ci/cli-context/meaning-invoice.xml --other-processing "--manifest-sha256=$manifest_hash" --adjustment-meaning-evidence=var/ci/cli-context/meaning-evidence.json 2>/dev/null) || status=$?
+if [ "$status" -ne 2 ]; then
+    echo "Expected reviewed adjustment mismatch rejection, got $status" >&2
+    exit 1
+fi
+printf '%s' "$output" | python3 -c 'import json,sys; assert any(i.get("Rule")=="BR-CO-08" and i.get("Severity")=="error" for i in json.load(sys.stdin)["Issues"])'
