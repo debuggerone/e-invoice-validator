@@ -583,3 +583,32 @@ status=0
 output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice var/ci/cli-context/bounded-invoice var/ci/cli-context/deposit-evidence-invoice.xml --other-processing "--manifest-sha256=$manifest_hash" --business-context=var/ci/cli-context/deposit-evidence-context.json 2>/dev/null) || status=$?
 if [ "$status" -ne 2 ]; then echo "Expected bound advance-payment violation, got $status" >&2; exit 1; fi
 printf '%s' "$output" | python3 -c 'import json,sys; assert any(i.get("Rule")=="BR-FR-CO-06" and i.get("Severity")=="error" for i in json.load(sys.stdin)["Issues"])'
+
+# Already-paid date evidence is bound to the exact invoice without hiding monetary errors.
+python3 - <<'PY'
+import hashlib,json,xml.etree.ElementTree as ET
+p='var/ci/cli-context/ordinary-report-source.xml'
+root=ET.parse(p).getroot()
+cbc='{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}'
+cac='{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}'
+root.find(cbc+'ProfileID').text='B2'
+ET.SubElement(root,cbc+'DueDate').text='2026-12-04'
+totals=root.find(cac+'LegalMonetaryTotal')
+ET.SubElement(totals,cbc+'PrepaidAmount').text='100.00'
+totals.find(cbc+'PayableAmount').text='0.00'
+data=ET.tostring(root,encoding='utf-8',xml_declaration=True)
+open('var/ci/cli-context/paid-invoice.xml','wb').write(data)
+context={'validationDate':'2027-09-01','isGoodsSupply':False,'paidPaymentEvidence':{'inputSha256':hashlib.sha256(data).hexdigest(),'paymentDate':'2026-12-04'}}
+json.dump(context,open('var/ci/cli-context/paid-context.json','w'))
+totals.find(cbc+'PayableAmount').text='5.00'
+open('var/ci/cli-context/paid-nonzero.xml','wb').write(ET.tostring(root,encoding='utf-8',xml_declaration=True))
+PY
+manifest_hash=$(cat var/ci/cli-context/bounded-invoice/fixture-sha256)
+status=0
+output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice var/ci/cli-context/bounded-invoice var/ci/cli-context/paid-invoice.xml --other-processing "--manifest-sha256=$manifest_hash" --business-context=var/ci/cli-context/paid-context.json 2>/dev/null) || status=$?
+if [ "$status" -ne 2 ] && [ "$status" -ne 3 ]; then echo "Unexpected paid invoice result $status" >&2; exit 1; fi
+printf '%s' "$output" | python3 -c 'import json,sys; assert not any(i.get("Rule")=="BR-FR-CO-09" and i.get("Severity")=="error" for i in json.load(sys.stdin)["Issues"])'
+status=0
+output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice var/ci/cli-context/bounded-invoice var/ci/cli-context/paid-nonzero.xml --other-processing "--manifest-sha256=$manifest_hash" --business-context=var/ci/cli-context/paid-context.json 2>/dev/null) || status=$?
+if [ "$status" -ne 2 ]; then echo "Expected independently established nonzero payable, got $status" >&2; exit 1; fi
+printf '%s' "$output" | python3 -c 'import json,sys; assert any(i.get("Rule")=="BR-FR-CO-09" and i.get("Severity")=="error" for i in json.load(sys.stdin)["Issues"])'

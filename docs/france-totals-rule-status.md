@@ -12,7 +12,7 @@ No rule in this inventory is claimed fully implemented across every applicable p
 | BR-FREXT-CO-12 | Document charge sum with one cent per BT-99 charge, as written in the 1.5 annex. |
 | BR-49, BR-CO-25 | Payment instructions require a means code; a positive payable amount requires a due date or payment terms. UBL invoice and credit-note due dates use their distinct AFNOR BT-9 locations. Date syntax and code-list membership are separate checks. |
 | BR-FR-CO-06 | Advance payment date comparison for invoice types 386, 500 and 503 using source-bound caller-authenticated determination and date facts; absent or conflicting facts remain incomplete. |
-| BR-FR-CO-09, BR-FR-CO-12 | Already-paid amounts and actual payment date; EUR accounting currency and VAT total for non-EUR invoices. External payment-date evidence is required where applicable. |
+| BR-FR-CO-09, BR-FR-CO-12 | Already-paid amounts and actual payment date; EUR accounting currency and VAT total for non-EUR invoices. Source-bound caller-authenticated payment-date evidence is supported where applicable. |
 
 The following remain incomplete:
 
