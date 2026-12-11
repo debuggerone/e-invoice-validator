@@ -115,6 +115,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             };
             var xml = InvoiceXml.Write(document);
             var selectedSource = selectionsByInvoice[view.InvoiceId];
+            xml = RestoreInvariantHeaderFields(xml, snapshot, cii, limits);
             xml = RestoreGroupParties(xml, snapshot, view, multi, cii, limits);
             xml = RestoreSharedHeaderReferences(xml, snapshot, view, multi, cii, limits);
             if (referenceFacts is not null && referenceFacts.TryGetValue(view.InvoiceId, out var applies) && applies)
@@ -172,6 +173,42 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             var next = target.Elements().FirstOrDefault(element => element.Name.Namespace == cac && following.Contains(element.Name.LocalName));
             if (next is null) throw new InvalidDataException("No unambiguous UBL reference insertion point exists.");
             foreach (var reference in references) next.AddBeforeSelf(new XElement(reference));
+        }
+        return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
+    }
+
+    // Invoice date, source profile, test marker and currencies are invariant across source groups.
+    private static byte[] RestoreInvariantHeaderFields(byte[] generated, byte[] source, bool cii, XmlInputLimits limits)
+    {
+        XNamespace rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+        XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+        XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+        var original = FrenchBoundedXml.Load(source);
+        var target = FrenchBoundedXml.Load(generated);
+        void ReplaceOne(XElement from, XElement to, XName name)
+        {
+            var old = from.Elements(name).Take(2).ToArray();
+            var current = to.Elements(name).Take(2).ToArray();
+            if (old.Length > 1 || current.Length > 1 || (old.Length == 1 && current.Length == 0))
+                throw new InvalidDataException("A shared source header field cannot be preserved unambiguously.");
+            if (old.Length == 1) current[0].ReplaceWith(new XElement(old[0]));
+            else if (current.Length == 1) current[0].Remove();
+        }
+        if (cii)
+        {
+            var sourceContext = original.Elements(rsm + "ExchangedDocumentContext").Single();
+            var targetContext = target.Elements(rsm + "ExchangedDocumentContext").Single();
+            ReplaceOne(sourceContext, targetContext, ram + "GuidelineSpecifiedDocumentContextParameter");
+            var tests = sourceContext.Elements(ram + "TestIndicator").Take(2).ToArray();
+            if (tests.Length > 1) throw new InvalidDataException("The source test indicator is ambiguous.");
+            targetContext.Elements(ram + "TestIndicator").Remove();
+            if (tests.Length == 1) targetContext.AddFirst(new XElement(tests[0]));
+            ReplaceOne(original.Elements(rsm + "ExchangedDocument").Single(), target.Elements(rsm + "ExchangedDocument").Single(), ram + "IssueDateTime");
+        }
+        else
+        {
+            foreach (var name in new[] { cbc + "CustomizationID", cbc + "IssueDate", cbc + "DocumentCurrencyCode", cbc + "TaxCurrencyCode" })
+                ReplaceOne(original, target, name);
         }
         return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
     }
