@@ -46,7 +46,7 @@ public static class FrenchCdarB2gRefusalReasons
             var examinedReasons = 0;
             foreach (var reference in references)
             {
-                var statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                var referenceStatuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
                 foreach (var reason in reference.Elements(Ram + "SpecifiedDocumentStatus").SelectMany(d => d.Elements(Ram + "ReasonCode")))
                 {
                     if (++examinedReasons > 10000) { Incomplete(); break; }
@@ -55,6 +55,15 @@ public static class FrenchCdarB2gRefusalReasons
                         Incomplete();
                         continue;
                     }
+                    var detailStatuses = reason.Parent!.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                    if (referenceStatuses.Length > 1 || detailStatuses.Length > 1 ||
+                        referenceStatuses.Any(s => s.HasElements) || detailStatuses.Any(s => s.HasElements) ||
+                        (referenceStatuses.Length == 1 && detailStatuses.Length == 1 && referenceStatuses[0].Value != detailStatuses[0].Value))
+                    {
+                        Incomplete();
+                        continue;
+                    }
+                    var statuses = detailStatuses.Length == 1 ? detailStatuses : referenceStatuses;
                     var exclusiveReason = B2gOnly.Contains(reason.Value);
                     if (!exclusiveReason)
                     {

@@ -45,6 +45,37 @@ if [ "$status" -ne 3 ]; then
 fi
 
 # Reporting-period context must not silently overwrite duplicate fields or IDs.
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice unused unused --other-processing --schema=unused >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 64 ]; then
+    echo "Expected an invoice schema without a trusted hash to fail with exit 64, got $status" >&2
+    exit 1
+fi
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-cdar unused unused --public-platform --schema=unused >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 64 ]; then
+    echo "Expected a CDAR schema without a trusted hash to fail with exit 64, got $status" >&2
+    exit 1
+fi
+printf '%s' '{"inputSha256":"0000000000000000000000000000000000000000000000000000000000000000","byGroup":{"0":{"sellerOptedForDebits":true,"sellerOptedForDebits":false}}}' > var/ci/cli-context/vat-options.json
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-transaction-reporting-1.5-composite var/ci/cli-context/report.xml --control-date=2026-12-11 --seller-declaration --vat-options=var/ci/cli-context/vat-options.json >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 3 ]; then
+    echo "Expected duplicate VAT option facts to fail with exit 3, got $status" >&2
+    exit 1
+fi
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-payment-reporting-1.5-composite var/ci/cli-context/report.xml --control-date=2026-12-11 --schema=var/ci/cli-context/schema >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 64 ]; then
+    echo "Expected payment schema without a trusted hash to fail with exit 64, got $status" >&2
+    exit 1
+fi
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-transaction-reporting-1.5-composite var/ci/cli-context/report.xml --control-date=2026-12-11 --seller-declaration --schema=var/ci/cli-context/schema >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 64 ]; then
+    echo "Expected a schema package without a trusted hash to fail with exit 64, got $status" >&2
+    exit 1
+fi
 printf '%s' '{"inputSha256":"0000000000000000000000000000000000000000000000000000000000000000","currencyByGroup":{"0":"EUR","0":"USD"}}' > var/ci/cli-context/tax-currencies.json
 status=0
 dotnet run --project src/EInvoice.Cli --no-build -- france-transaction-reporting-1.5-composite var/ci/cli-context/report.xml --control-date=2026-12-11 --seller-declaration --tax-currencies=var/ci/cli-context/tax-currencies.json >/dev/null 2>&1 || status=$?

@@ -231,7 +231,10 @@ public static class FrenchCdar15Supplement
             foreach (var reference in references)
             {
                 var identifier = (string?)reference.Element(Ram + "IssuerAssignedID");
-                var status = (string?)reference.Element(Ram + "ProcessConditionCode");
+                var referenceStatusValues = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                var statusAmbiguous = referenceStatusValues.Length > 1 || referenceStatusValues.Any(s => s.HasElements);
+                if (statusAmbiguous) complete = false;
+                var status = statusAmbiguous ? null : referenceStatusValues.SingleOrDefault()?.Value;
                 if (status == "501" && !string.IsNullOrWhiteSpace(identifier) && string.IsNullOrWhiteSpace(fileName) && string.IsNullOrWhiteSpace(sbdhInstanceId))
                 {
                     if (issues.Count >= 1000) return Truncated(issues, "The CDAR diagnostic limit was exceeded.");
@@ -427,17 +430,17 @@ public static class FrenchCdar15Supplement
                      (messageType == "23" && !ProcessingStandardStatuses.Contains(standardStatus.Value)) ||
                      (expectedStatus is not null && standardStatus.Value != expectedStatus)))
                     Add("BR-FR-CDV-CL-05", "The standard status code is not permitted for this lifecycle phase.", standardStatus);
-                if (string.IsNullOrWhiteSpace(status))
+                if (!statusAmbiguous && string.IsNullOrWhiteSpace(status))
                     Add("BR-FR-CDV-12", "A referenced document requires a lifecycle status code.", reference);
-                else if (!InvoiceStatuses.Contains(status))
+                else if (status is not null && !InvoiceStatuses.Contains(status))
                     Add("BR-FR-CDV-CL-06", "The lifecycle status is not in the AFNOR 1.5 invoice status list.", reference);
-                else if (addressedToPublicPlatform && !PublicInvoiceStatuses.Contains(status))
+                else if (status is not null && addressedToPublicPlatform && !PublicInvoiceStatuses.Contains(status))
                     Add("FR-PPF-G7-44", "The lifecycle status is not accepted for an invoice message sent to the public platform.", reference);
-                if (status != "501" && reference.Element(Ram + "FormattedIssueDateTime") is null)
+                if (status is not null && status != "501" && reference.Element(Ram + "FormattedIssueDateTime") is null)
                     Add("BR-FR-CDV-11", "The referenced invoice requires its issue-date group.", reference);
-                if (status != "501" && !(reference.Element(Ram + "IssuerTradeParty")?.Elements(Ram + "GlobalID") ?? []).Any(id => !string.IsNullOrWhiteSpace(id.Value)))
+                if (status is not null && status != "501" && !(reference.Element(Ram + "IssuerTradeParty")?.Elements(Ram + "GlobalID") ?? []).Any(id => !string.IsNullOrWhiteSpace(id.Value)))
                     Add("BR-FR-CDV-13", "The referenced invoice requires a seller identifier.", reference);
-                if (addressedToPublicPlatform && status != "501" && string.IsNullOrWhiteSpace((string?)reference.Element(Ram + "TypeCode")))
+                if (addressedToPublicPlatform && status is not null && status != "501" && string.IsNullOrWhiteSpace((string?)reference.Element(Ram + "TypeCode")))
                     Add("BR-FR-CDV-17", "The referenced invoice type is required for this public-platform message.", reference);
                 var details = reference.Elements(Ram + "SpecifiedDocumentStatus").ToArray();
                 if (status is not null && ReasonRequiredStatuses.Contains(status) &&
@@ -449,6 +452,29 @@ public static class FrenchCdar15Supplement
                 foreach (var detail in details)
                 {
                     CheckPlatformTimestamp(detail.Element(Ram + "ReferenceDateTime"));
+                    var detailStatusValues = detail.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                    if (detailStatusValues.Length > 1 || detailStatusValues.Any(s => s.HasElements) ||
+                        (status is not null && detailStatusValues.Length == 1 && status != detailStatusValues[0].Value))
+                        complete = false;
+                    else if (!statusAmbiguous && status is null && detailStatusValues.Length == 1)
+                    {
+                        var detailStatusValue = detailStatusValues[0].Value;
+                        if (ReasonRequiredStatuses.Contains(detailStatusValue) &&
+                            !detail.Elements(Ram + "ReasonCode").Any(code => !code.HasElements && !string.IsNullOrWhiteSpace(code.Value)))
+                            Add("BR-FR-CDV-15", "This lifecycle status requires a reason code.", detail);
+                        if (addressedToPublicPlatform && detailStatusValue is ("210" or "208") &&
+                            !detail.Elements(Ram + "IncludedNote").SelectMany(n => n.Elements(Ram + "Content")).Any(n => !n.HasElements && !string.IsNullOrWhiteSpace(n.Value)))
+                            Add("FR-PPF-G7-25", "This public-platform status requires a reason comment.", detail);
+                        if (detailStatusValue == "212")
+                        {
+                            var collectedDetails = detail.Elements(Ram + "SpecifiedDocumentCharacteristic")
+                                .Where(c => (string?)c.Element(Ram + "TypeCode") == "MEN").ToArray();
+                            if (collectedDetails.Length == 0 || collectedDetails.Any(c =>
+                                string.IsNullOrWhiteSpace((string?)c.Element(Ram + "ValueAmount")) ||
+                                string.IsNullOrWhiteSpace((string?)c.Element(Ram + "ValuePercent"))))
+                                Add("BR-FR-CDV-14", "A collected-payment status requires MEN details with amount and VAT rate.", detail);
+                        }
+                    }
                     foreach (var detailStatus in detail.Elements(Ram + "ProcessConditionCode"))
                         if (!InvoiceStatuses.Contains(detailStatus.Value))
                             Add("BR-FR-CDV-CL-06", "The lifecycle detail status is not in the AFNOR 1.5 invoice status list.", detailStatus);
@@ -457,7 +483,10 @@ public static class FrenchCdar15Supplement
                     foreach (var action in detail.Elements(Ram + "RequestedActionCode"))
                         if (!RequestedActions.Contains(action.Value))
                             Add("BR-FR-CDV-CL-10", "The lifecycle requested action code is not in the AFNOR 1.5 list.", action);
-                    if (addressedToPublicPlatform && status == "212" &&
+                    var effectiveDetailStatus = !statusAmbiguous && detailStatusValues.Length <= 1 && !detailStatusValues.Any(s => s.HasElements) && (status is null || detailStatusValues.Length == 0 ||
+                        (detailStatusValues.Length == 1 && status == detailStatusValues[0].Value))
+                        ? status ?? detailStatusValues.SingleOrDefault()?.Value : null;
+                    if (addressedToPublicPlatform && effectiveDetailStatus == "212" &&
                         detail.Elements(Ram + "SpecifiedDocumentCharacteristic").Any(c =>
                             (string?)c.Element(Ram + "TypeCode") == "MEN" &&
                             decimal.TryParse((string?)c.Element(Ram + "ValueAmount"), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,

@@ -4,6 +4,14 @@
 
 French exchange-schema descriptors require an independently trusted SHA-256 and reject duplicate JSON object properties, including nested properties, before loading their verified schema assets.
 
+SDK callers may use `French15CompositeValidator.CheckCdarWithSchema` to apply an explicitly selected trusted CDAR exchange schema to the same captured bytes as the lifecycle checks. `SelectedSchemaChecked` records a completed schema check; a schema rejection is retained even if another check is incomplete.
+
+For invoices, SDK callers can supply an explicitly selected trusted exchange-schema validator to the `French15CompositeValidator` constructor. The schema checks the same captured bytes as the invoice supplements, and a completed schema rejection is retained even when other checks are incomplete.
+
+The `france-1.5-invoice` CLI accepts the same paired `--schema=DIR --schema-sha256=SHA256` options for an explicitly selected local invoice schema package.
+
+The `france-1.5-cdar` CLI accepts the paired options `--schema=DIR --schema-sha256=SHA256` for the same selected schema check; the directory contains `schema-definition.json` and the verified local schema assets.
+
 For Chorus Pro, the focused checks also cover selected buyer and seller identifiers, reference lengths, payment conditions, contacts, field lengths and billing modes. Contract code `BC` is reported as incomplete because the supplied rule and field mapping specify conflicting codes. These are additional checks, not complete coverage of the Chorus Pro rules.
 
 For buyer-specific directory requirements (CPRO-11–13), SDK callers can pass `FrenchChorusDirectoryEvidence` to `CheckInvoiceWithChorusDirectory`; the SIRET must match the invoice's unique buyer SIRET. CLI callers can use `--chorus-directory=PATH` with a JSON object such as `{"buyerSiret":"12345678900012","requiresServiceCode":true,"requiresPurchaseOrder":false,"requiresEither":false,"allowedServiceCodes":["ROUTE"]}`. Callers must obtain and authenticate the directory data. Missing or mismatched evidence leaves these checks incomplete.
@@ -48,6 +56,10 @@ For G1.42, SDK callers may use `FrenchTransactionReporting15Validator.CheckDupli
 
 `FrenchTransactionReporting15Composite.Check` combines the available transmission, timing, transaction, date, number, reference and duplicate checks on a captured input with a SHA-256 identity. Its outcome is `rejected` for established rule errors or `incomplete` otherwise; the current selected checks do not establish full report conformance.
 
+SDK callers may also supply an explicitly selected trusted exchange-schema validator to the transaction composite. A completed schema rejection is reported as rejected, and `SelectedSchemaChecked` records whether schema validation completed on the captured input.
+
+CLI callers can select the same schema with `--schema=DIR --schema-sha256=SHA256`, where `DIR/schema-definition.json` has the independently trusted digest and names the verified local schema assets. Both options are required together.
+
 The CLI command `france-transaction-reporting-1.5-composite report.xml --control-date=2026-12-11 --seller-declaration --prior-identities=history.json` accepts an authenticated, complete history as a JSON array, for example `[{"invoiceNumber":"INV-1","invoiceYear":2026,"sellerSiren":"123456789"}]`. Use `--other-declaration` for a non-seller declaration. The history file is caller-managed evidence; an omitted file leaves seller-history checks incomplete. To check G1.10, supply `--codelists=PATH` together with its independently trusted `--codelists-sha256=SHA256`.
 
 For MAP-30, the reporting price adjustment is the sum of unit-price allowances less unit-price charges; a negative result remains visible to the caller. When an adjustment is present, the builder rejects gross and net prices that fail G1.55's one-cent tolerance. Missing gross prices use the prescribed net-price fallback, and absent adjustments are omitted.
@@ -66,7 +78,7 @@ For G2.19, seller and buyer identifiers on invoice reports are checked against t
 
 G2.33 requires a VAT-qualified tax identifier for a reported seller or buyer using a SIREN (`0002`) or intra-EU (`0223`) identifier. The builder requires the corresponding VAT value and writes the qualifier.
 
-G1.05 identifier restrictions are checked for reported invoices and referenced invoices. The builder checks identifiers before applying the separate MAP-01 shortening rule.
+G1.05 identifier restrictions are checked for reported invoices and header or line invoice references. The builder checks identifiers before applying the separate MAP-01 shortening rule.
 
 `FrenchTransactionReporting15Validator.CheckDates` checks invoice dates, header and line reference dates, and aggregate transaction dates using an explicit control date. The transaction-check CLI accepts `--control-date=YYYY-MM-DD`; the report builder uses the control date from its envelope.
 
@@ -82,15 +94,33 @@ G6.29 is also checked from the transaction side: aggregated transactions and agg
 
 G1.68 restricts aggregate transaction categories to `TLB1`, `TPS1`, `TNT1` and `TMA1`.
 
+G1.67 can be checked with `FrenchTransactionReporting15Validator.CheckVatOption`. Its authenticated business evidence is bound to the exact report SHA-256 and indexed by transaction group. It supplies whether the transaction involves services or a mixed supply and whether the seller opted for VAT on debits. Missing or conflicting facts leave the check incomplete.
+
+The transaction composite also accepts this evidence through its SDK overload, retaining an established G1.67 rejection alongside unrelated incomplete checks.
+
+CLI callers can pass `--vat-options=PATH` with a caller-authenticated object such as `{"inputSha256":"<report-sha256>","byGroup":{"0":{"isServiceOrMixed":true,"sellerOptedForDebits":true}}}`. Indexes follow the report's invoice and aggregate-transaction order and must refer to aggregate transactions.
+
 G1.10 checks invoice and aggregate transaction currency codes against the `currency` list in an independently authenticated `French15CodeLists` descriptor. Without that list the focused currency assessment remains incomplete; the transaction composite accepts the descriptor through its SDK overload.
 
+G1.52 checks present invoice-report note subjects against the descriptor's trusted `noteSubject` list. Without the list, a present subject remains unassessed; notes without a subject do not require a fabricated code.
+
+G1.51 rejects multiple subject codes in one reported invoice note. Separate notes remain separate blocks.
+
 For G6.23, `FrenchTransactionReporting15Validator.CheckTaxCurrency` checks whether invoice and aggregate tax totals are in euros. When the XML does not declare the total's currency, callers can supply authenticated currencies by group index, bound to the exact report SHA-256. Missing, conflicting or mismatched evidence leaves the check incomplete; the invoice or transaction currency is not assumed to be the tax-total currency.
+
+For G6.27, the payment-reporting SDK check similarly accepts report-bound currency evidence by zero-based payment group. Each supplied group currency covers its payment subtotals; missing or conflicting evidence remains incomplete.
+
+The payment-reporting SDK composite can apply that evidence and an explicitly selected trusted schema to the same captured bytes. A completed schema rejection or independently established payment-rule violation is reported as rejected; `SelectedSchemaChecked` records completed schema validation.
+
+The payment-reporting CLI composite accepts the same `--tax-currencies=PATH` evidence and paired `--schema=DIR --schema-sha256=SHA256` options as the transaction composite. Evidence indexes use payment-group order in that report.
 
 The transaction composite also accepts this evidence through its SDK overload and retains any independently established G6.23 rejection alongside incomplete checks.
 
 CLI callers can pass `--tax-currencies=PATH` with a caller-authenticated object such as `{"inputSha256":"<report-sha256>","currencyByGroup":{"0":"EUR"}}`. Group indexes are zero-based in the report's invoice and aggregate-transaction order; duplicate indexes are rejected.
 
 G1.32 requires one dated header reference for corrective invoice types and a dated header reference or dated reference on each line for credit-note types. The report builder and transaction-check CLI apply this selected check; date syntax is checked separately when a control date is supplied.
+
+For supported CII and UBL grouped invoice inputs, the reporting readers retain a detail line's prior invoice identifier and date. The reporting fragment writes those values to the line reference; multiple prior references on one line are rejected as ambiguous instead of being silently dropped.
 
 The CII and UBL reporting readers retain the invoice-level billing period and contract reference. The flow 10.1 fragment writes the available period dates in reporting format and rejects an inverted period; global-rebate credit notes also use the contract and period start for the required prior-document mapping.
 
@@ -341,6 +371,14 @@ For either composite CLI, supply both `--codelists=var/path/to/lists.json` and `
 For CDV-10, `FrenchCdar15Supplement.CheckIrreceivableReference` accepts the separately obtained original filename and/or SBDH instance identifier. It checks the reference against this transport context; without either value it returns an incomplete result. Authenticating the transport context remains the caller's responsibility.
 
 `FrenchCdarB2gRefusalReasons.Check` adds selected B2G refusal-reason checks, including the required sender identifier and explanatory note. Supply independently established B2G context with `isB2g` in the composite or `--b2g` / `--not-b2g` in the CLI. The five specified exclusive reasons are checked directly. With a trusted B2G reason list, the composite also binds shared codes to the invoice context when the B2G sender and refusal status are identified. Unknown context or an unavailable list leaves the relevant check incomplete.
+
+For these refusal checks, the status can be specified on the referenced document or the individual status entry. Conflicting or ambiguous status values leave the check incomplete.
+
+For a status supplied only on a CDAR detail, the lifecycle supplement applies the reason and public-platform refusal-comment requirements to that detail. Conflicting reference and detail status values leave the assessment incomplete.
+
+For detail-only collected-payment status `212`, the supplement also applies the MEN amount and VAT-rate requirement and the public-platform explanation requirement for negative amounts.
+
+Duplicate or mixed-content reference statuses also leave status-dependent checks incomplete, so the first value cannot silently determine whether status-specific exceptions apply.
 
 Both importers write only to a new directory below ignored `var/`. Source archives and private AFNOR documents or examples are not part of this repository. A checksum identifies the pinned bytes but does not itself authenticate their publisher; operators must independently protect rule bundles or require a signed manifest.
 

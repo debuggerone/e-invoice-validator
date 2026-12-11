@@ -210,12 +210,21 @@ public static class FrenchBidirectional15CiiReader
                     else if (indicator is "false" or "0") lineAllowances.Add(value);
                     else throw new InvalidDataException("Invalid line adjustment indicator.");
                 }
+                var previousReferences = lineSettlement.Elements(Ram + "InvoiceReferencedDocument").Take(2).ToArray();
+                if (previousReferences.Length > 1) throw new InvalidDataException("Ambiguous CII detail-line prior invoice reference.");
+                var previous = previousReferences.SingleOrDefault();
+                var previousDates = previous?.Elements(Ram + "FormattedIssueDateTime").Elements(Qdt + "DateTimeString").Take(2).ToArray() ?? [];
+                if (previousDates.Length > 1 || previousDates.Any(d => (string?)d.Attribute("format") != "102" ||
+                    !DateOnly.TryParseExact(d.Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)))
+                    throw new InvalidDataException("Invalid CII detail-line prior invoice date.");
                 details.Add(new(Text(lineDocument, Ram + "LineID"), lineSeller, lineInvoiceId, price, net, charges.AsReadOnly(), allowances.AsReadOnly())
                 {
                     Quantity = Number(quantity.Value), QuantityUnit = (string?)quantity.Attribute("unitCode"),
                     PriceBaseQuantity = priceBase is null ? null : Number(priceBase.Value), PriceBaseUnit = (string?)priceBase?.Attribute("unitCode"),
                     GrossUnitPrice = grossPrice is null ? checked(price + FrenchReporting15Mapping.MapItemPriceAdjustment(allowances, charges)) : Number(grossPrice),
                     ParentId = Optional(lineDocument, Ram + "ParentLineID"),
+                    PreviousInvoiceId = previous is null ? null : Optional(previous, Ram + "IssuerAssignedID"),
+                    PreviousInvoiceDate = previousDates.Length == 0 ? null : DateOnly.ParseExact(previousDates[0].Value, "yyyyMMdd", CultureInfo.InvariantCulture),
                     Description = Optional(product, Ram + "Name"), ItemDescription = Optional(product, Ram + "Description"),
                     SellerItemId = Optional(product, Ram + "SellerAssignedID"), BuyerItemId = Optional(product, Ram + "BuyerAssignedID"),
                     StandardItemId = standardItem?.Value, StandardItemScheme = (string?)standardItem?.Attribute("schemeID"),

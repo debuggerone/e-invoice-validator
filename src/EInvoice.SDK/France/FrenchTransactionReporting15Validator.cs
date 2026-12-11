@@ -158,7 +158,7 @@ public static partial class FrenchTransactionReporting15Validator
         if (ids.Length > 1 || ids.Any(id => id.HasElements)) return false;
         if (ids.Length == 0 || !FrenchPaymentReporting15Validator.ValidInvoiceId(ids[0].Value))
             issues.Add(new Issue("france-reporting-1.5", "error", "The reporting invoice identifier is missing or invalid.", "FR-PPF-G1-05"));
-        var references = invoice.Elements("ReferencedDocument").Take(10001).ToArray();
+        var references = invoice.Elements("ReferencedDocument").Concat(invoice.Elements("Line").Elements("ReferencedDocument")).Take(10001).ToArray();
         if (references.Length > 10000) return false;
         foreach (var reference in references)
         {

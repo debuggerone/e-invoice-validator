@@ -255,7 +255,15 @@ public static class French15CodeListChecks
                 {
                     foreach (var detail in reference.Elements(Ram + "SpecifiedDocumentStatus"))
                     {
-                        var status = (string?)detail.Element(Ram + "ProcessConditionCode") ?? (string?)reference.Element(Ram + "ProcessConditionCode");
+                        var detailStatus = detail.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                        var referenceStatus = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                        if (detailStatus.Length > 1 || referenceStatus.Length > 1 || detailStatus.Any(s => s.HasElements) || referenceStatus.Any(s => s.HasElements) ||
+                            (detailStatus.Length == 1 && referenceStatus.Length == 1 && detailStatus[0].Value != referenceStatus[0].Value))
+                        {
+                            if (detail.Elements(Ram + "ReasonCode").Any()) unavailableContexts.Add("ambiguous status context");
+                            continue;
+                        }
+                        var status = detailStatus.SingleOrDefault()?.Value ?? referenceStatus.SingleOrDefault()?.Value;
                         foreach (var reason in detail.Elements(Ram + "ReasonCode"))
                         {
                             var list = status switch

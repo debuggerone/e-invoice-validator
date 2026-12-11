@@ -120,6 +120,15 @@ public static class FrenchReporting15InvoiceFragment
             if (!FitsNumber(detail.Quantity.Value, 4)) throw new InvalidDataException("The reporting line quantity exceeds its precision or length (G1.15).");
             var priceBase = detail.PriceBaseQuantity ?? 1m;
             var line = new XElement("Line", new XElement("BilledQuantity", new XAttribute("UnitCode", detail.QuantityUnit), Number(detail.Quantity.Value)));
+            if (detail.PreviousInvoiceId is not null || detail.PreviousInvoiceDate is not null)
+            {
+                if (detail.PreviousInvoiceId is not null && !FrenchPaymentReporting15Validator.ValidInvoiceId(detail.PreviousInvoiceId))
+                    throw new InvalidDataException("The reporting line reference identifier is invalid (G1.05).");
+                var previous = new XElement("ReferencedDocument");
+                if (detail.PreviousInvoiceId is not null) previous.Add(new XElement("ID", FrenchReporting15Mapping.MapInvoiceId(detail.PreviousInvoiceId)));
+                if (detail.PreviousInvoiceDate is DateOnly previousDate) previous.Add(new XElement("IssueDate", Date(previousDate)));
+                line.Add(previous);
+            }
             if (detail.Delivery is FrenchReportingDelivery15 lineDelivery)
             {
                 // The reporting line-delivery location has no second address line.

@@ -765,7 +765,28 @@ try
             """;
         EInvoice.SDK.France.FrenchCdar15SupplementResult Supplement(string input, bool ppf = true) =>
             EInvoice.SDK.France.FrenchCdar15Supplement.Check(Encoding.UTF8.GetBytes(input), ppf);
+        var emptyCdarPackage = new LoadedRulePackage(new ProfileRuleRegistry([]), "france-cdar", "1.4.0.04", new string('0', 64));
+        var cdarComposite = new EInvoice.SDK.France.French15CompositeValidator(emptyCdarPackage);
+        var cdarWrongSchema = cdarComposite.CheckCdarWithSchema(Encoding.UTF8.GetBytes(cdar), true, validator);
+        CheckFrench(cdarWrongSchema.SelectedSchemaChecked && cdarWrongSchema.Outcome == "rejected" && cdarWrongSchema.InputSha256?.Length == 64,
+              "French CDAR composite applies the selected schema to its captured input");
+        var emptyInvoicePackage = new LoadedRulePackage(new ProfileRuleRegistry([]), "france-invoice", "1.4.0.04", new string('0', 64));
+        var invoiceSchemaComposite = new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage, null, new XmlInputLimits(), validator);
+        var invoiceWrongSchema = invoiceSchemaComposite.CheckInvoice(Encoding.UTF8.GetBytes(cdar), false, null);
+        CheckFrench(invoiceWrongSchema.SelectedSchemaChecked && invoiceWrongSchema.Outcome == "rejected" && invoiceWrongSchema.InputSha256?.Length == 64,
+              "French invoice composite applies the selected schema to its captured input");
         bool HasRule(string input, string id, bool ppf = true) => Supplement(input, ppf).Issues.Any(i => i.Rule == id);
+        var nestedRefusal = cdar.Replace("<a:ProcessConditionCode>212</a:ProcessConditionCode>", "").Replace("<a:SpecifiedDocumentStatus>", "<a:SpecifiedDocumentStatus><a:ProcessConditionCode>210</a:ProcessConditionCode>");
+        var conflictingRefusal = cdar.Replace("<a:SpecifiedDocumentStatus>", "<a:SpecifiedDocumentStatus><a:ProcessConditionCode>210</a:ProcessConditionCode>");
+        var nestedCollected = cdar.Replace("<a:ProcessConditionCode>212</a:ProcessConditionCode>", "").Replace("<a:SpecifiedDocumentStatus>", "<a:SpecifiedDocumentStatus><a:ProcessConditionCode>212</a:ProcessConditionCode>");
+        CheckFrench(HasRule(nestedCollected.Replace("<a:TypeCode>MEN</a:TypeCode>", "<a:TypeCode>MPA</a:TypeCode>"), "BR-FR-CDV-14") &&
+              HasRule(nestedCollected.Replace(">12.50</a:ValueAmount>", ">-12.50</a:ValueAmount>"), "FR-PPF-P1-17"),
+              "French CDAR applies collected-payment detail requirements to nested statuses");
+        var ambiguousReferenceStatus = Supplement(cdar.Replace("<a:ProcessConditionCode>212</a:ProcessConditionCode>", "<a:ProcessConditionCode>212</a:ProcessConditionCode><a:ProcessConditionCode>501</a:ProcessConditionCode>"));
+        CheckFrench(!ambiguousReferenceStatus.Complete && !ambiguousReferenceStatus.Issues.Any(i => i.Rule is "BR-FR-CDV-12" or "FR-PPF-G7-44"),
+              "French CDAR leaves duplicate reference statuses incomplete without inferring one");
+        CheckFrench(HasRule(nestedRefusal, "FR-PPF-G7-25") && !Supplement(conflictingRefusal).Complete,
+              "French CDAR applies refusal comments to nested status entries and marks conflicting statuses incomplete");
         CheckFrench(Supplement(cdar).Complete && Supplement(cdar).Issues.Count == 0, "French CDAR 1.5 supplemental positive case");
         var noCdarReference = cdar.Replace("<a:ReferenceReferencedDocument>", "<a:OtherDocument>").Replace("</a:ReferenceReferencedDocument>", "</a:OtherDocument>");
         CheckFrench(!Supplement(noCdarReference).Complete, "French CDAR status checks are incomplete without a referenced document");
@@ -1494,6 +1515,13 @@ try
             Details = [splitViews.Inverse.Details[0] with { PriceBaseQuantity = 1m, LineCharges = [], LineAllowances = [] }]
         };
         var reportingFragment = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView);
+        var lineReferenceFragment = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with
+        {
+            Details = [fragmentView.Details[0] with { PreviousInvoiceId = "OLD-1", PreviousInvoiceDate = new DateOnly(2026, 11, 1) }]
+        });
+        CheckFrench((string?)lineReferenceFragment.Element("Line")?.Element("ReferencedDocument")?.Element("ID") == "OLD-1" &&
+              (string?)lineReferenceFragment.Element("Line")?.Element("ReferencedDocument")?.Element("IssueDate") == "20261101",
+              "French reporting retains detail-line prior invoice references and dates");
         var quantityPrecisionRejected = false;
         try { EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with { Details = [fragmentView.Details[0] with { Quantity = 0.00001m }] }); }
         catch (InvalidDataException) { quantityPrecisionRejected = true; }
@@ -1872,8 +1900,23 @@ try
         CheckFrench(paymentPeriod.Issues.Any(i => i.Rule == "FR-PPF-G6-25"), "French G6.25 also checks payment reporting period ordering");
         const string paymentCompositeXml = """<Report><ReportDocument><Id>REPORT-1</Id><IssueDateTime><DateTimeString>20261210120000</DateTimeString></IssueDateTime><TypeCode>IN</TypeCode><Sender><Id schemeId="0002">123456789</Id><RoleCode>SE</RoleCode></Sender></ReportDocument><PaymentsReport><ReportPeriod><StartDate>20261201</StartDate><EndDate>20261209</EndDate></ReportPeriod><Invoice><InvoiceID>INV-1</InvoiceID><IssueDate>20261201</IssueDate><Payment><Date>20261205</Date><SubTotals><TaxPercent>20</TaxPercent><CurrencyCode>EUR</CurrencyCode><Amount>10</Amount></SubTotals></Payment></Invoice></PaymentsReport></Report>""";
         var paymentComposite = EInvoice.SDK.France.FrenchPaymentReporting15Composite.Check(Encoding.UTF8.GetBytes(paymentCompositeXml), new DateOnly(2026, 12, 11));
+        var noPaymentCurrency = Encoding.UTF8.GetBytes(paymentCompositeXml.Replace("<CurrencyCode>EUR</CurrencyCode>", ""));
+        var wrongPaymentCurrency = new EInvoice.SDK.France.FrenchReportingTaxCurrencyEvidence(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(noPaymentCurrency)), new Dictionary<int, string> { [0] = "USD" });
+        var schemaCheckedPaymentComposite = EInvoice.SDK.France.FrenchPaymentReporting15Composite.Check(noPaymentCurrency, new DateOnly(2026, 12, 11), null, wrongPaymentCurrency, reportSchema);
+        var schemaRejectedPaymentComposite = EInvoice.SDK.France.FrenchPaymentReporting15Composite.Check(noPaymentCurrency, new DateOnly(2026, 12, 11), null, null, validator);
+        CheckFrench(schemaCheckedPaymentComposite.SelectedSchemaChecked && schemaCheckedPaymentComposite.Outcome == "rejected" && schemaCheckedPaymentComposite.Issues.Any(i => i.Rule == "FR-PPF-G6-27") &&
+              schemaRejectedPaymentComposite.SelectedSchemaChecked && schemaRejectedPaymentComposite.Outcome == "rejected", "French payment reporting combines report-bound currency and selected-schema checks");
         const string transactionTotalsXml = """<Report><TransactionsReport><Invoice><ID>INV-1</ID><TypeCode>380</TypeCode><CurrencyCode>EUR</CurrencyCode><BusinessProcess><ID>B1</ID></BusinessProcess><Seller><CompanyId schemeId="0002">987654321</CompanyId><TaxRegistrationId qualifyingId="VAT">FR987</TaxRegistrationId></Seller><Buyer><CompanyId schemeId="0002">123456789</CompanyId><TaxRegistrationId qualifyingId="VAT">FR123</TaxRegistrationId></Buyer><MonetaryTotal><TaxExclusiveAmount>20</TaxExclusiveAmount><TaxAmount>4</TaxAmount></MonetaryTotal><TaxSubTotal><TaxableAmount>20.01</TaxableAmount><TaxAmount>4.01</TaxAmount><TaxCategory><Code>S</Code><Percent>20</Percent></TaxCategory></TaxSubTotal></Invoice><Transactions><TransactionsCurrency>USD</TransactionsCurrency><CategoryCode>TLB1</CategoryCode><TaxExclusiveAmount>10</TaxExclusiveAmount><TaxTotal>9</TaxTotal><TaxSubtotal><TaxableAmount>10</TaxableAmount><TaxTotal>2</TaxTotal><TaxPercent>20</TaxPercent></TaxSubtotal></Transactions></TransactionsReport></Report>""";
         var transactionTotals = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(transactionTotalsXml));
+        var serviceTransactionBytes = Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("<CategoryCode>TLB1</CategoryCode>", "<CategoryCode>TPS1</CategoryCode>"));
+        var serviceTransactionHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(serviceTransactionBytes));
+        var serviceVatEvidence = new EInvoice.SDK.France.FrenchReportingVatOptionEvidence(serviceTransactionHash, new Dictionary<int, EInvoice.SDK.France.FrenchReportingVatOptionContext> { [1] = new(true, true) });
+        var missingVatOption = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckVatOption(serviceTransactionBytes, serviceVatEvidence);
+        var missingVatOptionComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(serviceTransactionBytes, new DateOnly(2026, 12, 11), true, [], null, null, null, null, serviceVatEvidence);
+        var unknownVatOption = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckVatOption(serviceTransactionBytes, null);
+        var wrongVatEvidence = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckVatOption(serviceTransactionBytes, serviceVatEvidence with { InputSha256 = new string('0', 64) });
+        CheckFrench(missingVatOption.Issues.Any(i => i.Rule == "FR-PPF-G1-67") && missingVatOptionComposite.Issues.Any(i => i.Rule == "FR-PPF-G1-67") && !unknownVatOption.Complete && !wrongVatEvidence.Complete,
+              "French aggregate reporting checks the VAT-on-debits option using report-bound business evidence");
         var taxCurrencyBytes = Encoding.UTF8.GetBytes(transactionTotalsXml);
         var taxCurrencyHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(taxCurrencyBytes));
         var taxCurrencyEvidence = new EInvoice.SDK.France.FrenchReportingTaxCurrencyEvidence(taxCurrencyHash, new Dictionary<int, string> { [0] = "EUR", [1] = "EUR" });
@@ -1882,9 +1925,17 @@ try
         var unboundTaxCurrency = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckTaxCurrency(taxCurrencyBytes, taxCurrencyEvidence with { InputSha256 = new string('0', 64) });
         CheckFrench(correctTaxCurrency.Complete && correctTaxCurrency.Issues.Count == 0 && wrongTaxCurrency.Issues.Any(i => i.Rule == "FR-PPF-G6-23") && !unboundTaxCurrency.Complete,
               "French reporting checks tax-total currency using evidence bound to the exact report");
-        var reportingCurrencyDescriptor = Encoding.UTF8.GetBytes("""{"schemaVersion":1,"standard":"afnor-xp-z12-012","version":"1.5","sourceArchiveSha256":"0000000000000000000000000000000000000000000000000000000000000000","lists":{"currency":["EUR","USD"]}}""");
+        var reportingCurrencyDescriptor = Encoding.UTF8.GetBytes("""{"schemaVersion":1,"standard":"afnor-xp-z12-012","version":"1.5","sourceArchiveSha256":"0000000000000000000000000000000000000000000000000000000000000000","lists":{"currency":["EUR","USD"],"noteSubject":["AAB"]}}""");
         var reportingCurrencies = EInvoice.SDK.France.French15CodeLists.Load(reportingCurrencyDescriptor, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(reportingCurrencyDescriptor)));
         var supportedCurrencies = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckCurrencies(Encoding.UTF8.GetBytes(transactionTotalsXml), reportingCurrencies);
+        var noteXml = transactionTotalsXml.Replace("<CurrencyCode>EUR</CurrencyCode>", "<CurrencyCode>EUR</CurrencyCode><IncludedNote><Subject>AAB</Subject><Content>Payment note</Content></IncludedNote>");
+        var trustedNote = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNoteSubjects(Encoding.UTF8.GetBytes(noteXml), reportingCurrencies);
+        var invalidNote = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNoteSubjects(Encoding.UTF8.GetBytes(noteXml.Replace("<Subject>AAB</Subject>", "<Subject>ZZZ</Subject>")), reportingCurrencies);
+        var duplicateNoteSubject = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNoteSubjects(Encoding.UTF8.GetBytes(noteXml.Replace("<Subject>AAB</Subject>", "<Subject>AAB</Subject><Subject>AAB</Subject>")), reportingCurrencies);
+        CheckFrench(duplicateNoteSubject.Issues.Any(i => i.Rule == "FR-PPF-G1-51"), "French reporting rejects multiple subject codes on one note");
+        var unknownNote = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNoteSubjects(Encoding.UTF8.GetBytes(noteXml), null);
+        CheckFrench(trustedNote.Complete && trustedNote.Issues.Count == 0 && invalidNote.Issues.Any(i => i.Rule == "FR-PPF-G1-52") && !unknownNote.Complete,
+              "French reporting checks invoice note subject codes against a trusted list");
         var badCurrency = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckCurrencies(Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("<CurrencyCode>EUR</CurrencyCode>", "<CurrencyCode>ZZZ</CurrencyCode>")), reportingCurrencies);
         var missingCurrencyList = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckCurrencies(Encoding.UTF8.GetBytes(transactionTotalsXml), null);
         CheckFrench(supportedCurrencies.Complete && supportedCurrencies.Issues.Count == 0 && badCurrency.Issues.Any(i => i.Rule == "FR-PPF-G1-10") && !missingCurrencyList.Complete,
@@ -1900,6 +1951,10 @@ try
         var compositeBytes = Encoding.UTF8.GetBytes(transactionCompositeXml);
         var compositeTaxEvidence = new EInvoice.SDK.France.FrenchReportingTaxCurrencyEvidence(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(compositeBytes)), new Dictionary<int, string> { [0] = "USD", [1] = "EUR" });
         var taxCurrencyComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(compositeBytes, new DateOnly(2026, 12, 11), true, [], null, null, compositeTaxEvidence);
+        var schemaCheckedComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(compositeBytes, new DateOnly(2026, 12, 11), true, [], null, null, null, reportSchema);
+        var schemaRejectedComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(compositeBytes, new DateOnly(2026, 12, 11), true, [], null, null, null, validator);
+        CheckFrench(schemaCheckedComposite.SelectedSchemaChecked && schemaCheckedComposite.Outcome == "incomplete" && schemaRejectedComposite.SelectedSchemaChecked && schemaRejectedComposite.Outcome == "rejected",
+              "French transaction reporting applies the selected schema to the captured input");
         CheckFrench(taxCurrencyComposite.Outcome == "rejected" && taxCurrencyComposite.Issues.Any(i => i.Rule == "FR-PPF-G6-23"),
               "French transaction reporting composite applies report-bound tax currency evidence");
         CheckFrench(transactionComposite.Outcome == "incomplete" && !transactionComposite.FullCoverageEstablished && transactionComposite.InputSha256.Length == 64 &&
@@ -1943,6 +1998,8 @@ try
         CheckFrench(invalidReportFramework.Issues.Any(i => i.Rule == "FR-PPF-G1-02"), "French reporting requires a framework permitted for individual invoice reporting");
         CheckFrench(invalidReportType.Issues.Any(i => i.Rule == "FR-PPF-G1-01"), "French reporting rejects unsupported invoice types");
         var invalidReportReference = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("<ID>INV-1</ID>", "<ID>INV-1</ID><ReferencedDocument><ID>INV@1</ID></ReferencedDocument>")));
+        var invalidLineReportReference = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("</MonetaryTotal>", "</MonetaryTotal><Line><ReferencedDocument><ID>INV@1</ID></ReferencedDocument></Line>")));
+        CheckFrench(invalidLineReportReference.Issues.Any(i => i.Rule == "FR-PPF-G1-05"), "French reporting validates prior invoice identifiers on lines");
         CheckFrench(invalidReportReference.Issues.Any(i => i.Rule == "FR-PPF-G1-05"), "French reporting validates invoice reference identifiers");
         CheckFrench(invalidReportParty.Issues.Any(i => i.Rule == "FR-PPF-G2-19"), "French reporting validates seller and buyer identifier schemes and lengths");
         CheckFrench(missingReportBuyer.Issues.Any(i => i.Rule == "FR-PPF-G6-28"), "French invoice reporting requires a buyer identifier");
@@ -1987,6 +2044,11 @@ try
         var cdarDescriptor = Encoding.UTF8.GetBytes("""{"schemaVersion":1,"standard":"afnor-xp-z12-012","version":"1.5","sourceArchiveSha256":"0000000000000000000000000000000000000000000000000000000000000000","lists":{"invoiceType":["380"],"currency":["EUR"]}}""");
         const string b2gRefusal = """<r:CrossDomainAcknowledgementAndResponse xmlns:r="urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"><r:ExchangedDocument><a:SenderTradeParty><a:GlobalID schemeID="0238">9999</a:GlobalID></a:SenderTradeParty></r:ExchangedDocument><r:AcknowledgementDocument><a:ReferenceReferencedDocument><a:ProcessConditionCode>210</a:ProcessConditionCode><a:SpecifiedDocumentStatus><a:ReasonCode>RETRAIT_MAN_SERV</a:ReasonCode><a:IncludedNote><a:Content>Explanation</a:Content></a:IncludedNote></a:SpecifiedDocumentStatus></a:ReferenceReferencedDocument></r:AcknowledgementDocument></r:CrossDomainAcknowledgementAndResponse>""";
         var b2gValid = EInvoice.SDK.France.FrenchCdarB2gRefusalReasons.Check(Encoding.UTF8.GetBytes(b2gRefusal), true);
+        var nestedB2gXml = b2gRefusal.Replace("<a:ProcessConditionCode>210</a:ProcessConditionCode>", "").Replace("<a:SpecifiedDocumentStatus>", "<a:SpecifiedDocumentStatus><a:ProcessConditionCode>210</a:ProcessConditionCode>");
+        var nestedB2g = EInvoice.SDK.France.FrenchCdarB2gRefusalReasons.Check(Encoding.UTF8.GetBytes(nestedB2gXml), true);
+        var conflictingB2g = EInvoice.SDK.France.FrenchCdarB2gRefusalReasons.Check(Encoding.UTF8.GetBytes(b2gRefusal.Replace("<a:SpecifiedDocumentStatus>", "<a:SpecifiedDocumentStatus><a:ProcessConditionCode>213</a:ProcessConditionCode>")), true);
+        CheckFrench(nestedB2g.Complete && nestedB2g.Issues.Count == 0 && !conflictingB2g.Complete,
+              "French B2G refusal checks accept nested status and leave conflicting statuses incomplete");
         var b2gUnknown = EInvoice.SDK.France.FrenchCdarB2gRefusalReasons.Check(Encoding.UTF8.GetBytes(b2gRefusal), null);
         var b2gMissingNote = EInvoice.SDK.France.FrenchCdarB2gRefusalReasons.Check(Encoding.UTF8.GetBytes(b2gRefusal.Replace("<a:IncludedNote><a:Content>Explanation</a:Content></a:IncludedNote>", "")), true);
         const string b2gReason = "<a:ReasonCode>RETRAIT_MAN_SERV</a:ReasonCode>";
@@ -2011,6 +2073,9 @@ try
               "French B2G refusal checks bind trusted shared codes to the invoice context");
         const string cdarReason = """<r:CrossDomainAcknowledgementAndResponse xmlns:r="urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"><r:ExchangedDocument><a:SenderTradeParty><a:GlobalID schemeID="0238">9999</a:GlobalID></a:SenderTradeParty></r:ExchangedDocument><r:AcknowledgementDocument><a:ReferenceReferencedDocument><a:ProcessConditionCode>210</a:ProcessConditionCode><a:SpecifiedDocumentStatus><a:ReasonCode>B2G</a:ReasonCode></a:SpecifiedDocumentStatus></a:ReferenceReferencedDocument></r:AcknowledgementDocument></r:CrossDomainAcknowledgementAndResponse>""";
         var reasonOk = EInvoice.SDK.France.French15CodeListChecks.Check(Encoding.UTF8.GetBytes(cdarReason), reasonCodes);
+        var conflictingReasonStatus = EInvoice.SDK.France.French15CodeListChecks.Check(Encoding.UTF8.GetBytes(cdarReason.Replace("<a:SpecifiedDocumentStatus>", "<a:SpecifiedDocumentStatus><a:ProcessConditionCode>213</a:ProcessConditionCode>")), reasonCodes);
+        CheckFrench(!conflictingReasonStatus.Complete && !conflictingReasonStatus.Issues.Any(i => i.Rule?.StartsWith("AFNOR-1.5-CODE-cdarReason", StringComparison.Ordinal) == true),
+              "French CDAR code lists do not select a reason list when status context conflicts");
         var reasonBad = EInvoice.SDK.France.French15CodeListChecks.Check(Encoding.UTF8.GetBytes(cdarReason.Replace(">B2G<", ">UNKNOWN<")), reasonCodes);
         var reasonUnknown = EInvoice.SDK.France.French15CodeListChecks.Check(Encoding.UTF8.GetBytes(cdarReason.Replace("<a:GlobalID schemeID=\"0238\">9999</a:GlobalID>", "")), reasonCodes);
         var reasonEmpty = EInvoice.SDK.France.French15CodeListChecks.Check(Encoding.UTF8.GetBytes(cdarReason.Replace(">9999<", "><")), reasonCodes);

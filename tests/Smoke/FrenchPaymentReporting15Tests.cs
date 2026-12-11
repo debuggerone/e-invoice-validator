@@ -9,6 +9,13 @@ internal static class FrenchPaymentReporting15Tests
         var control = new DateOnly(2026, 12, 1);
         static byte[] Xml(string invoiceDate = "20261101", string paymentDate = "20261102", string rate = "20.00", string currency = "EUR", string amount = "123.456789", string extra = "") =>
             Encoding.UTF8.GetBytes($"<Report>{extra}<PaymentsReport><Invoice><InvoiceID>INV-1</InvoiceID><IssueDate>{invoiceDate}</IssueDate><Payment><Date>{paymentDate}</Date><SubTotals><TaxPercent>{rate}</TaxPercent><CurrencyCode>{currency}</CurrencyCode><Amount>{amount}</Amount></SubTotals></Payment></Invoice></PaymentsReport></Report>");
+        var noCurrency = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(Xml()).Replace("<CurrencyCode>EUR</CurrencyCode>", ""));
+        var identity = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(noCurrency));
+        var euroEvidence = new FrenchReportingTaxCurrencyEvidence(identity, new Dictionary<int, string> { [0] = "EUR" });
+        var dollarEvidence = new FrenchReportingTaxCurrencyEvidence(identity, new Dictionary<int, string> { [0] = "USD" });
+        Assert(FrenchPaymentReporting15Validator.Check(noCurrency, control, euroEvidence).Complete);
+        Assert(Has(FrenchPaymentReporting15Validator.Check(noCurrency, control, dollarEvidence), "FR-PPF-G6-27"));
+        Assert(!FrenchPaymentReporting15Validator.Check(noCurrency, control, euroEvidence with { InputSha256 = new string('0', 64) }).Complete);
         static void Assert(bool condition) { if (!condition) throw new Exception("Payment reporting assertion failed."); }
         static bool Has(FrenchReporting15Result result, string rule) => result.Issues.Any(i => i.Rule == rule);
         var valid = FrenchPaymentReporting15Validator.Check(Xml(), control);

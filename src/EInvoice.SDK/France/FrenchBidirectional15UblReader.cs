@@ -238,12 +238,20 @@ public static class FrenchBidirectional15UblReader
                     else if (indicator is "false" or "0") lineAllowances.Add(value);
                     else throw new InvalidDataException("Invalid line adjustment indicator.");
                 }
+                var previousReferences = references.Where(r => !IsGroupReference(r)).Take(2).ToArray();
+                if (previousReferences.Length > 1) throw new InvalidDataException("Ambiguous UBL detail-line prior invoice reference.");
+                var previous = previousReferences.SingleOrDefault();
+                var previousDate = previous is null ? null : Optional(previous, Cbc + "IssueDate");
+                if (previousDate is not null && !DateOnly.TryParseExact(previousDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+                    throw new InvalidDataException("Invalid UBL detail-line prior invoice date.");
                 details.Add(new(lineId, lineSeller, lineInvoiceId, price, net, charges.AsReadOnly(), allowances.AsReadOnly())
                 {
                     Quantity = Number(quantity.Value), QuantityUnit = (string?)quantity.Attribute("unitCode"),
                     PriceBaseQuantity = priceBase is null ? null : Number(priceBase.Value), PriceBaseUnit = (string?)priceBase?.Attribute("unitCode"),
                     GrossUnitPrice = checked(price + FrenchReporting15Mapping.MapItemPriceAdjustment(allowances, charges)),
                     ParentId = parentId,
+                    PreviousInvoiceId = previous is null ? null : Optional(previous, Cbc + "ID"),
+                    PreviousInvoiceDate = previousDate is null ? null : DateOnly.ParseExact(previousDate, "yyyy-MM-dd", CultureInfo.InvariantCulture),
                     Description = Optional(product, Cbc + "Name"), ItemDescription = Optional(product, Cbc + "Description"),
                     SellerItemId = product.Element(Cac + "SellersItemIdentification") is XElement sellerItem ? Optional(sellerItem, Cbc + "ID") : null,
                     BuyerItemId = product.Element(Cac + "BuyersItemIdentification") is XElement buyerItem ? Optional(buyerItem, Cbc + "ID") : null,

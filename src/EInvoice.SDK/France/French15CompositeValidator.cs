@@ -12,6 +12,8 @@ public sealed record French15CompositeResult(string Outcome, string BaselineMani
     public string? CodeListDescriptorSha256 { get; init; }
     /// <summary>SHA-256 of the captured input bytes; this identifies but does not authenticate the document.</summary>
     public string? InputSha256 { get; init; }
+    /// <summary>Whether an explicitly selected exchange schema completed its check on the captured input.</summary>
+    public bool SelectedSchemaChecked { get; init; }
 }
 
 /// <summary>
@@ -23,11 +25,15 @@ public sealed class French15CompositeValidator
     private readonly LoadedRulePackage package;
     private readonly Validator validator;
     private readonly XmlInputLimits inputLimits;
+    private readonly FrenchExchangeSchemaValidator? invoiceSchema;
 
     public French15CompositeValidator(LoadedRulePackage package, Validator? validator = null) : this(package, validator, validator?.InputLimits ?? new XmlInputLimits()) { }
 
     /// <summary>Creates a French validator with explicit bounded XML input limits.</summary>
-    public French15CompositeValidator(LoadedRulePackage package, Validator? validator, XmlInputLimits inputLimits)
+    public French15CompositeValidator(LoadedRulePackage package, Validator? validator, XmlInputLimits inputLimits) : this(package, validator, inputLimits, null) { }
+
+    /// <summary>Creates a French validator with an explicitly selected trusted invoice exchange schema.</summary>
+    public French15CompositeValidator(LoadedRulePackage package, Validator? validator, XmlInputLimits inputLimits, FrenchExchangeSchemaValidator? invoiceSchema)
     {
         ArgumentNullException.ThrowIfNull(package);
         ArgumentNullException.ThrowIfNull(inputLimits);
@@ -40,6 +46,9 @@ public sealed class French15CompositeValidator
             throw new ArgumentException("A supported verified French package is required.", nameof(package));
         this.package = package;
         this.inputLimits = inputLimits;
+        if (invoiceSchema is not null && package.Standard != "france-invoice")
+            throw new ArgumentException("An invoice exchange schema requires an invoice package.", nameof(invoiceSchema));
+        this.invoiceSchema = invoiceSchema;
         this.validator = validator ?? new Validator(new SaxonSchematron(40_000_000, inputLimits), null, inputLimits);
     }
 
@@ -171,7 +180,7 @@ public sealed class French15CompositeValidator
         // current supplemental implementations, including explicit directory context.
         var historical = baseline.Issues.Where(i => !IsReplacedInvoiceRule(i.Rule) &&
             !(addressedToChorusPro && MatchesRule(i.Rule, "BR-FR-CPRO-19")));
-        return Combine(historical, [(amount.Issues, amount.Complete), (business.Issues, business.Complete), (requiredNotes.Issues, requiredNotes.Complete), (cardinality.Issues, cardinality.Complete), (profilePeriod.Issues, profilePeriod.Complete), (payable.Issues, payable.Complete), (processType.Issues, processType.Complete), (dueDate.Issues, dueDate.Complete), (accountingCurrency.Issues, accountingCurrency.Complete), (paidProcess.Issues, paidProcess.Complete), (lineTotals.Issues, lineTotals.Complete), (textLimits.Issues, textLimits.Complete), (requiredNoteReview?.Issues ?? [], requiredNoteReview?.Complete ?? false), (identity.Issues, identity.Complete), (parties.Issues, parties.Complete), (dates.Issues, dates.Complete), (routing.Issues, routing.Complete), (lifecycleAddresses.Issues, lifecycleAddresses.Complete), (sellerDirectory.Issues, sellerDirectory.Complete), (buyerDirectory.Issues, buyerDirectory.Complete),
+        var result = Combine(historical, [(amount.Issues, amount.Complete), (business.Issues, business.Complete), (requiredNotes.Issues, requiredNotes.Complete), (cardinality.Issues, cardinality.Complete), (profilePeriod.Issues, profilePeriod.Complete), (payable.Issues, payable.Complete), (processType.Issues, processType.Complete), (dueDate.Issues, dueDate.Complete), (accountingCurrency.Issues, accountingCurrency.Complete), (paidProcess.Issues, paidProcess.Complete), (lineTotals.Issues, lineTotals.Complete), (textLimits.Issues, textLimits.Complete), (requiredNoteReview?.Issues ?? [], requiredNoteReview?.Complete ?? false), (identity.Issues, identity.Complete), (parties.Issues, parties.Complete), (dates.Issues, dates.Complete), (routing.Issues, routing.Complete), (lifecycleAddresses.Issues, lifecycleAddresses.Complete), (sellerDirectory.Issues, sellerDirectory.Complete), (buyerDirectory.Issues, buyerDirectory.Complete),
             (multiSeller.Issues, multiSeller.Complete), (multiStructure.Issues, multiStructure.Complete), (creditReference.Issues, creditReference.Complete), (vat.Issues, vat.Complete), (vatDebits.Issues, vatDebits.Complete), (vatCategory.Issues, vatCategory.Complete), (entity.Issues, entity.Complete),
             (codes?.Issues ?? [], codes?.Complete ?? false), (chorus?.Issues ?? [], chorus?.Complete ?? false),
             (contextResult?.Issues ?? [], contextResult?.Complete ?? false), (businessContextResult?.Issues ?? [], businessContextResult?.Complete ?? false),
@@ -180,6 +189,43 @@ public sealed class French15CompositeValidator
             CodeListDescriptorSha256 = codeLists?.DescriptorSha256,
             InputSha256 = inputSha256
         };
+        return invoiceSchema is null ? result : ApplySelectedSchema(result, invoiceSchema.Check(xml, inputLimits));
+    }
+
+    /// <summary>Checks CDAR and an explicitly selected trusted exchange schema on the same captured bytes.</summary>
+    public French15CompositeResult CheckCdarWithSchema(byte[] xml, bool addressedToPublicPlatform, FrenchExchangeSchemaValidator schema,
+        string? originalFileName = null, string? sbdhInstanceId = null, string? invoiceSellerId = null, French15CodeLists? codeLists = null,
+        bool? rejectedAtEmission = null, IReadOnlyDictionary<string, DateOnly>? invoiceDates = null,
+        IReadOnlyDictionary<string, string>? invoiceSellerIds = null, IReadOnlyDictionary<string, FrenchReportingPeriod15>? reportingPeriods = null,
+        bool? isB2g = null)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(schema);
+        if (xml.Length > inputLimits.MaxBytes)
+            return new("incomplete", package.ManifestSha256, [new Issue("france-1.5", "information", "CDAR message exceeds the input byte limit.")]);
+        var snapshot = (byte[])xml.Clone();
+        var result = CheckCdar(snapshot, addressedToPublicPlatform, originalFileName, sbdhInstanceId, invoiceSellerId,
+            codeLists, rejectedAtEmission, invoiceDates, invoiceSellerIds, reportingPeriods, isB2g);
+        return ApplySelectedSchema(result, schema.Check(snapshot, inputLimits));
+    }
+
+    private static French15CompositeResult ApplySelectedSchema(French15CompositeResult result, FrenchSchemaCheckResult schemaResult)
+    {
+        var schemaError = schemaResult.Complete && !schemaResult.SchemaConformant
+            ? schemaResult.Issues.FirstOrDefault(issue => issue.Severity == "error") ?? new Issue("xsd", "error", "The selected CDAR schema rejected the input.")
+            : null;
+        var issues = schemaResult.Issues.Concat(result.Issues).Take(1001).ToArray();
+        if (schemaError is not null && issues.Length < 1000 && !issues.Contains(schemaError)) issues = [.. issues, schemaError];
+        if (issues.Length > 1000)
+        {
+            var retained = issues.Take(999).ToList();
+            if (schemaError is not null && !retained.Contains(schemaError)) retained[^1] = schemaError;
+            var existingError = result.Outcome == "rejected" ? result.Issues.FirstOrDefault(i => i.Severity == "error") : null;
+            if (existingError is not null && !retained.Contains(existingError)) retained[^2] = existingError;
+            retained.Add(new Issue("france-1.5", "information", "Combined diagnostics were truncated at 1000 entries."));
+            issues = retained.ToArray();
+        }
+        return result with { Outcome = schemaError is null ? result.Outcome : "rejected", Issues = Array.AsReadOnly(issues), SelectedSchemaChecked = schemaResult.Complete };
     }
 
     /// <summary>Preserves the original CDAR-check signature for existing compiled callers.</summary>

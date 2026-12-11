@@ -11,6 +11,8 @@ public sealed record FrenchTransactionReporting15CompositeResult(string Outcome,
     public bool FullCoverageEstablished => false;
     /// <summary>Identity of the trusted code-list descriptor used for this assessment, when supplied.</summary>
     public string? CodeListDescriptorSha256 { get; init; }
+    /// <summary>Whether the exact captured input was completely checked against the selected schema.</summary>
+    public bool SelectedSchemaChecked { get; init; }
 }
 
 /// <summary>Applies available transaction checks to one immutable input snapshot.</summary>
@@ -28,7 +30,20 @@ public static class FrenchTransactionReporting15Composite
     /// <summary>Also checks tax-total currency using authenticated evidence bound to the exact input.</summary>
     public static FrenchTransactionReporting15CompositeResult Check(byte[] xml, DateOnly controlDate, bool? sellerDeclaration,
         IReadOnlyCollection<FrenchInvoiceIdentity>? priorAccepted, XmlInputLimits? inputLimits, French15CodeLists? codeLists,
-        FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence)
+        FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence) =>
+        Check(xml, controlDate, sellerDeclaration, priorAccepted, inputLimits, codeLists, taxCurrencyEvidence, null);
+
+    /// <summary>Optionally validates the captured input with an explicitly selected trusted schema.</summary>
+    public static FrenchTransactionReporting15CompositeResult Check(byte[] xml, DateOnly controlDate, bool? sellerDeclaration,
+        IReadOnlyCollection<FrenchInvoiceIdentity>? priorAccepted, XmlInputLimits? inputLimits, French15CodeLists? codeLists,
+        FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence, FrenchExchangeSchemaValidator? schema) =>
+        Check(xml, controlDate, sellerDeclaration, priorAccepted, inputLimits, codeLists, taxCurrencyEvidence, schema, null);
+
+    /// <summary>Also checks VAT-on-debits requirements with authenticated report-bound business evidence.</summary>
+    public static FrenchTransactionReporting15CompositeResult Check(byte[] xml, DateOnly controlDate, bool? sellerDeclaration,
+        IReadOnlyCollection<FrenchInvoiceIdentity>? priorAccepted, XmlInputLimits? inputLimits, French15CodeLists? codeLists,
+        FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence, FrenchExchangeSchemaValidator? schema,
+        FrenchReportingVatOptionEvidence? vatOptionEvidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
         var limits = inputLimits ?? new XmlInputLimits();
@@ -47,7 +62,10 @@ public static class FrenchTransactionReporting15Composite
         var references = FrenchTransactionReporting15Validator.CheckReferences(snapshot);
         var duplicates = FrenchTransactionReporting15Validator.CheckDuplicates(snapshot, sellerDeclaration, priorAccepted);
         var currencies = FrenchTransactionReporting15Validator.CheckCurrencies(snapshot, codeLists);
+        var noteSubjects = FrenchTransactionReporting15Validator.CheckNoteSubjects(snapshot, codeLists);
         var taxCurrency = FrenchTransactionReporting15Validator.CheckTaxCurrency(snapshot, taxCurrencyEvidence);
+        var vatOption = FrenchTransactionReporting15Validator.CheckVatOption(snapshot, vatOptionEvidence);
+        var schemaResult = schema?.Check(snapshot, limits);
         // A processing failure or missing context is not itself a rule rejection.
         var decisive = transmission.Complete ? transmission.Issues.FirstOrDefault(IsRuleError) : null;
         decisive ??= timing.Issues.FirstOrDefault(IsRuleError);
@@ -57,9 +75,15 @@ public static class FrenchTransactionReporting15Composite
         decisive ??= references.Issues.FirstOrDefault(IsRuleError);
         decisive ??= duplicates.Issues.FirstOrDefault(IsRuleError);
         decisive ??= currencies.Issues.FirstOrDefault(IsRuleError);
+        decisive ??= noteSubjects.Issues.FirstOrDefault(IsRuleError);
         decisive ??= taxCurrency.Issues.FirstOrDefault(IsRuleError);
+        decisive ??= vatOption.Issues.FirstOrDefault(IsRuleError);
+        if (schemaResult is { Complete: true, SchemaConformant: false })
+            decisive ??= schemaResult.Issues.FirstOrDefault(i => i.Severity == "error") ?? new Issue("xsd", "error", "The selected reporting schema rejected the input.");
         var issues = transmission.Issues.Concat(timing.Issues).Concat(transaction.Issues).Concat(dates.Issues)
-            .Concat(numbers.Issues).Concat(references.Issues).Concat(duplicates.Issues).Concat(currencies.Issues).Concat(taxCurrency.Issues).Take(1001).ToArray();
+            .Concat(numbers.Issues).Concat(references.Issues).Concat(duplicates.Issues).Concat(currencies.Issues).Concat(taxCurrency.Issues)
+            .Concat(noteSubjects.Issues).Concat(vatOption.Issues).Concat(schemaResult?.Issues ?? []).Take(1001).ToArray();
+        if (decisive is not null && issues.Length < 1000 && !issues.Contains(decisive)) issues = [.. issues, decisive];
         if (issues.Length > 1000)
         {
             var limited = issues.Take(999).ToList();
@@ -67,7 +91,11 @@ public static class FrenchTransactionReporting15Composite
             limited.Add(new Issue("france-reporting-1.5", "information", "Combined diagnostics were truncated at 1000 entries."));
             issues = limited.ToArray();
         }
-        return new(decisive is null ? "incomplete" : "rejected", hash, Array.AsReadOnly(issues)) { CodeListDescriptorSha256 = codeLists?.DescriptorSha256 };
+        return new(decisive is null ? "incomplete" : "rejected", hash, Array.AsReadOnly(issues))
+        {
+            CodeListDescriptorSha256 = codeLists?.DescriptorSha256,
+            SelectedSchemaChecked = schemaResult?.Complete == true
+        };
     }
 
     private static bool IsRuleError(Issue issue) => issue.Severity == "error" && issue.Rule is not null;

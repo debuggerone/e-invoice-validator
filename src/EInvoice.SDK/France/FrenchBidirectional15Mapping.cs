@@ -39,6 +39,10 @@ public sealed record FrenchReportingDetail15(string Id, string SellerId, string 
     public string? StandardItemId { get; init; }
     public string? StandardItemScheme { get; init; }
     public string? ParentId { get; init; }
+    /// <summary>Prior invoice reference carried by this detail line, when present.</summary>
+    public string? PreviousInvoiceId { get; init; }
+    /// <summary>Issue date of the line's prior invoice reference, when present.</summary>
+    public DateOnly? PreviousInvoiceDate { get; init; }
     public string? VatCategory { get; init; }
     public decimal? VatRate { get; init; }
     public string? VatExemptionCode { get; init; }

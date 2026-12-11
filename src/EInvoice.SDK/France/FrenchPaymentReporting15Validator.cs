@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
@@ -14,13 +15,21 @@ public static class FrenchPaymentReporting15Validator
 
     /// <summary>Checks invoice payment fields against selected 1.5 rules using the caller's control date.</summary>
     /// <remarks>Only unnamespaced flow 10 XML is supported. An absent currency is not assumed to be EUR; its actual currency must be established separately. Complete describes only these selected checks.</remarks>
-    public static FrenchReporting15Result Check(byte[] xml, DateOnly controlDate)
+    public static FrenchReporting15Result Check(byte[] xml, DateOnly controlDate) => Check(xml, controlDate, null);
+
+    /// <summary>Checks selected payment fields with optional authenticated currency evidence bound to the exact XML.</summary>
+    public static FrenchReporting15Result Check(byte[] xml, DateOnly controlDate, FrenchReportingTaxCurrencyEvidence? currencyEvidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
         var issues = new List<Issue>();
         try
         {
-            var root = FrenchBoundedXml.Load(xml);
+            if (xml.Length > FrenchBoundedXml.Limits.MaxBytes) throw new InvalidDataException();
+            var snapshot = (byte[])xml.Clone();
+            var digest = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
+            if (currencyEvidence is not null && (currencyEvidence.CurrencyByGroup is null || currencyEvidence.CurrencyByGroup.Count > 10000 ||
+                !string.Equals(currencyEvidence.InputSha256, digest, StringComparison.OrdinalIgnoreCase))) throw new InvalidDataException();
+            var root = FrenchBoundedXml.Load(snapshot);
             if (root.Name != XName.Get("Report")) throw new InvalidDataException();
             var paymentReport = One(root, "PaymentsReport", true)!;
             var complete = true;
@@ -33,10 +42,11 @@ public static class FrenchPaymentReporting15Validator
                 Add("FR-PPF-G6-29", "Aggregated transactions and payments must be transmitted separately.");
 
             var groups = paymentReport.Elements().Where(e => e.Name == XName.Get("Invoice") || e.Name == XName.Get("Transactions")).Take(10001).ToArray();
-            if (groups.Length is 0 or > 10000) throw new InvalidDataException();
+            if (groups.Length is 0 or > 10000 || currencyEvidence?.CurrencyByGroup.Keys.Any(key => key < 0 || key >= groups.Length) == true) throw new InvalidDataException();
             var subtotalCount = 0;
-            foreach (var group in groups)
+            for (var index = 0; index < groups.Length; index++)
             {
+                var group = groups[index];
                 if (group.Name == XName.Get("Invoice"))
                 {
                     var identifier = One(group, "InvoiceID", false);
@@ -55,8 +65,12 @@ public static class FrenchPaymentReporting15Validator
                     if (!Number.IsMatch(rate) || rate.Count(c => c != '.') > 5 || !decimal.TryParse(rate, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var parsed) || !Rates.Contains(parsed))
                         Add("FR-PPF-G1-24", "The payment VAT rate is not in the specified set.");
                     var currency = One(subtotal, "CurrencyCode", false);
-                    if (currency is null) complete = false;
-                    else if (Value(currency) != "EUR")
+                    var declaredCurrency = currency is null ? null : Value(currency);
+                    string? suppliedCurrency = null;
+                    currencyEvidence?.CurrencyByGroup.TryGetValue(index, out suppliedCurrency);
+                    if (declaredCurrency is not null && suppliedCurrency is not null && declaredCurrency != suppliedCurrency) complete = false;
+                    else if (string.IsNullOrWhiteSpace(declaredCurrency ?? suppliedCurrency)) complete = false;
+                    else if ((declaredCurrency ?? suppliedCurrency) != "EUR")
                         Add("FR-PPF-G6-27", "The declared payment amount currency must be EUR.");
                     var amount = Value(One(subtotal, "Amount", true)!);
                     var dot = amount.IndexOf('.');
