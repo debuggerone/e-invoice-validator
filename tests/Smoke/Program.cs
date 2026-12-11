@@ -4142,6 +4142,8 @@ try
                     missingInvoiceIdentityIssues.Any(i => i.Rule == "BR-03") && missingInvoiceIdentityIssues.Any(i => i.Rule == "BR-05"),
             "French invoice validation requires a profile, number, issue date and currency");
         var identity = EInvoice.SDK.France.FrenchInvoiceContext15.ReadIdentity(Encoding.UTF8.GetBytes(identityXml));
+        var offsetIdentity = EInvoice.SDK.France.FrenchInvoiceContext15.ReadIdentity(Encoding.UTF8.GetBytes(identityXml.Replace("2026-12-10", "2026-12-10+14:00")));
+        CheckFrench(offsetIdentity is { InvoiceYear: 2026 }, "French duplicate identity preserves the stated UBL issue year with an offset");
         var deliveryContext = identityXml.Replace("</Invoice>", "<cac:InvoiceLine><cac:Delivery><cbc:ActualDeliveryDate>2026-12-01</cbc:ActualDeliveryDate></cac:Delivery></cac:InvoiceLine></Invoice>");
         CheckFrench(EInvoice.SDK.France.FrenchInvoiceContext15.HasDeliveryDateOrPeriod(Encoding.UTF8.GetBytes(identityXml)) == false &&
               EInvoice.SDK.France.FrenchInvoiceContext15.HasDeliveryDateOrPeriod(Encoding.UTF8.GetBytes(deliveryContext)) == true,

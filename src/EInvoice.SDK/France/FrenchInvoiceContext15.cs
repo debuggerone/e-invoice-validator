@@ -229,23 +229,20 @@ public static class FrenchInvoiceContext15
         ArgumentNullException.ThrowIfNull(xml);
         var root = FrenchBoundedXml.Load(xml);
         XElement? field;
-        string format;
         if (root.Name == Cii + "CrossIndustryInvoice")
         {
             var document = UniqueChild(root, Cii + "ExchangedDocument");
-            field = UniqueChild(UniqueChild(document, Ram + "IssueDateTime"), Udt + "DateTimeString");
-            if ((string?)field?.Attribute("format") != "102") return null;
-            format = "yyyyMMdd";
+            var wrapper = UniqueChild(document, Ram + "IssueDateTime");
+            var fields = wrapper?.Elements().Where(e => e.Name == Udt + "DateTimeString" || e.Name == Udt + "DateTime").Take(2).ToArray() ?? [];
+            return fields.Length == 1 && FrenchInvoice15DateSupplement.TryReadCiiDateTime(fields[0], out var ciiDate) ? ciiDate : null;
         }
-        else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
-                 root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
+        if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
+            root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
         {
             field = UniqueChild(root, Cbc + "IssueDate");
             return field is not null && FrenchInvoice15DateSupplement.TryReadUblDate(field, out var ublDate) ? ublDate : null;
         }
-        else return null;
-        return field is not null && !field.HasElements && DateOnly.TryParseExact(field.Value, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out var result)
-            ? result : null;
+        return null;
     }
 
     /// <summary>Returns null when the required fields or the explicit legal seller SIREN are unavailable.</summary>
@@ -253,24 +250,23 @@ public static class FrenchInvoiceContext15
     {
         ArgumentNullException.ThrowIfNull(xml);
         var root = FrenchBoundedXml.Load(xml);
-        string? number, date;
+        string? number;
+        DateOnly? issueDate;
         XElement? sellerParty;
         bool cii;
-        string format;
         if (root.Name == Cii + "CrossIndustryInvoice")
         {
             var document = UniqueChild(root, Cii + "ExchangedDocument");
             var numberElement = UniqueChild(document, Ram + "ID");
             if (numberElement?.HasElements == true) return null;
             number = (string?)numberElement;
-            var dateElement = UniqueChild(UniqueChild(document, Ram + "IssueDateTime"), Udt + "DateTimeString");
-            if (dateElement?.HasElements == true || (string?)dateElement?.Attribute("format") != "102") return null;
-            date = (string?)dateElement;
+            var dateWrapper = UniqueChild(document, Ram + "IssueDateTime");
+            var dateFields = dateWrapper?.Elements().Where(e => e.Name == Udt + "DateTimeString" || e.Name == Udt + "DateTime").Take(2).ToArray() ?? [];
+            issueDate = dateFields.Length == 1 && FrenchInvoice15DateSupplement.TryReadCiiDateTime(dateFields[0], out var ciiDate) ? ciiDate : null;
             var transaction = UniqueChild(root, Cii + "SupplyChainTradeTransaction");
             var agreement = UniqueChild(transaction, Ram + "ApplicableHeaderTradeAgreement");
             sellerParty = UniqueChild(agreement, Ram + "SellerTradeParty");
             cii = true;
-            format = "yyyyMMdd";
         }
         else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
         {
@@ -278,18 +274,15 @@ public static class FrenchInvoiceContext15
             var dateElement = UniqueChild(root, Cbc + "IssueDate");
             if (numberElement?.HasElements == true || dateElement?.HasElements == true) return null;
             number = (string?)numberElement;
-            date = (string?)dateElement;
+            issueDate = dateElement is not null && FrenchInvoice15DateSupplement.TryReadUblDate(dateElement, out var ublDate) ? ublDate : null;
             var supplier = UniqueChild(root, Cac + "AccountingSupplierParty");
             sellerParty = UniqueChild(supplier, Cac + "Party");
             cii = false;
-            format = "yyyy-MM-dd";
         }
         else return null;
         var siren = SellerSiren(sellerParty, cii);
-        if (string.IsNullOrWhiteSpace(number) || siren is null ||
-            !DateOnly.TryParseExact(date, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out var issueDate))
-            return null;
-        return new(number, issueDate.Year, siren);
+        if (string.IsNullOrWhiteSpace(number) || siren is null || issueDate is null) return null;
+        return new(number, issueDate.Value.Year, siren);
     }
 
     /// <summary>Returns a duplicate result only when authenticated evidence matches the exact source and its lookup identity.</summary>

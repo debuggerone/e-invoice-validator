@@ -165,6 +165,12 @@ internal static class FrenchCorrectionCases
             try { FrenchGlobalRebate15Mapping.ReadForFlow(Bytes(unmodeledReference)); } catch (InvalidDataException) { unmodeledRejected = true; }
             check(FrenchGlobalRebate15Mapping.ReadForFlow(Bytes(matchingReference)).PreviousInvoiceId == "CONTRACT-1" && unmodeledRejected,
                 "Global rebate flow mapping preserves matching references and rejects unmodeled reference fields");
+            if (cii)
+            {
+                var nativeRebate = rebate.Replace("<u:DateTimeString format=\"102\">20260101</u:DateTimeString>", "<u:DateTime>2026-01-01T00:00:00+14:00</u:DateTime>");
+                check(FrenchGlobalRebate15Mapping.Read(Bytes(nativeRebate)).PreviousInvoiceDate == new DateOnly(2026, 1, 1),
+                    "CII global rebate mapping preserves the calendar date stated in native date-time form");
+            }
             if (!cii)
             {
                 var offsetRebate = rebate.Replace("<cbc:StartDate>2026-01-01</cbc:StartDate>", "<cbc:StartDate>2026-01-01+14:00</cbc:StartDate>");

@@ -1,5 +1,4 @@
 // Binds independently established delivery facts to mapped invoice dates and periods.
-using System.Globalization;
 using System.Security.Cryptography;
 using System.Xml;
 using System.Xml.Linq;
@@ -56,8 +55,7 @@ public static class FrenchDeliveryDate15
             {
                 date = default;
                 if (!isCii) return FrenchInvoice15DateSupplement.TryReadUblDate(field, out date);
-                return !field.HasElements && (string?)field.Attribute("format") == "102" &&
-                    DateOnly.TryParseExact(field.Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
+                return FrenchInvoice15DateSupplement.TryReadCiiDateTime(field, out date);
             }
             var header = new List<DateOnly>();
             var lines = new Dictionary<string, List<DateOnly>>(StringComparer.Ordinal);
@@ -71,7 +69,7 @@ public static class FrenchDeliveryDate15
                 {
                     if (++count > 10000) { ambiguous = true; break; }
                     var containers = isCii ? delivery.Elements(ram + "ActualDeliverySupplyChainEvent").Elements(ram + "OccurrenceDateTime").Take(2).ToArray() : [];
-                    var fields = isCii ? containers.Elements(udt + "DateTimeString").Take(2).ToArray() : delivery.Elements(cbc + "ActualDeliveryDate").Take(2).ToArray();
+                    var fields = isCii ? containers.Elements().Where(e => e.Name == udt + "DateTimeString" || e.Name == udt + "DateTime").Take(2).ToArray() : delivery.Elements(cbc + "ActualDeliveryDate").Take(2).ToArray();
                     if (containers.Length > 1 || (containers.Length == 1 && fields.Length != 1) || fields.Length > 1) { ambiguous = true; continue; }
                     if (fields.Length == 1)
                     {
@@ -122,8 +120,8 @@ public static class FrenchDeliveryDate15
             DateOnly? periodStart = null, periodEnd = null;
             if (periodFields.Length == 1)
             {
-                var starts = isCii ? periodFields[0].Elements(ram + "StartDateTime").Elements(udt + "DateTimeString").Take(2).ToArray() : periodFields[0].Elements(cbc + "StartDate").Take(2).ToArray();
-                var ends = isCii ? periodFields[0].Elements(ram + "EndDateTime").Elements(udt + "DateTimeString").Take(2).ToArray() : periodFields[0].Elements(cbc + "EndDate").Take(2).ToArray();
+                var starts = isCii ? periodFields[0].Elements(ram + "StartDateTime").Elements().Where(e => e.Name == udt + "DateTimeString" || e.Name == udt + "DateTime").Take(2).ToArray() : periodFields[0].Elements(cbc + "StartDate").Take(2).ToArray();
+                var ends = isCii ? periodFields[0].Elements(ram + "EndDateTime").Elements().Where(e => e.Name == udt + "DateTimeString" || e.Name == udt + "DateTime").Take(2).ToArray() : periodFields[0].Elements(cbc + "EndDate").Take(2).ToArray();
                 if ((isCii && (periodFields[0].Elements(ram + "StartDateTime").Take(2).Count() != 1 || periodFields[0].Elements(ram + "EndDateTime").Take(2).Count() != 1)) ||
                     starts.Length != 1 || ends.Length != 1 || !DateValue(starts[0], out var start) || !DateValue(ends[0], out var end) || start > end) periodAmbiguous = true;
                 else { periodStart = start; periodEnd = end; }
