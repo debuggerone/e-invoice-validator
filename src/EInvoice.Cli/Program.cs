@@ -63,7 +63,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice france-bidirectional-1.5-view <invoice.xml> [--group-gross=PATH] [--large-input]");
     output.WriteLine("  einvoice france-invoice-1.5-check <invoice.xml> <--b2c-international|--other-processing> [--seller-listed|--seller-not-listed]");
     output.WriteLine("  einvoice france-multiseller-1.5-check <invoice.xml> [--group-gross=PATH]");
-    output.WriteLine("  einvoice france-chorus-pro-1.5-check <invoice.xml> <--directory-listed|--directory-not-listed|--directory-unknown>");
+    output.WriteLine("  einvoice france-chorus-pro-1.5-check <invoice.xml> <--directory-listed|--directory-not-listed|--directory-unknown> [--large-input]");
     output.WriteLine("  einvoice france-multiseller-1.5-view <invoice.xml> [--group-gross=PATH] [--large-input]");
     output.WriteLine("  einvoice france-1.5-invoice <package> <invoice.xml> <--b2c-international|--other-processing> [--large-input] [--b2b|--not-b2b] [--expect-statuses|--no-statuses] [--seller-siren-active|--seller-siren-inactive] [--buyer-siren-active|--buyer-siren-inactive] [--seller-listed|--seller-not-listed] [--seller-franchise|--seller-not-franchise] [--chorus-pro [--buyer-listed|--buyer-not-listed] [--chorus-buyer-siren=SIREN] [--chorus-directory=PATH]] [--codelists=PATH --codelists-sha256=SHA256] [--group-gross=PATH] [--note-meanings=PATH] [--required-note-content=PATH] [--business-context=PATH] [--delivery-sirens=PATH] [--invoice-date=YYYY-MM-DD] [--validation-date=YYYY-MM-DD] [--actual-payment-date=YYYY-MM-DD] [--duplicate|--not-duplicate] [--public-key=PEM --signature=FILE] [--schema=DIR --schema-sha256=SHA256]");
     output.WriteLine("  einvoice france-1.5-cdar <historical-package> <message.xml> <--public-platform|--other-recipient> [--large-input] [--file=NAME] [--sbdh=ID] [--seller-id=ID|--seller-ids=PATH] [--invoice-dates=PATH] [--reporting-periods=PATH] [--b2g|--not-b2g] [--codelists=PATH --codelists-sha256=SHA256] [--rejected-emission|--rejected-reception] [--public-key=PEM --signature=FILE] [--schema=DIR --schema-sha256=SHA256]");
@@ -1492,13 +1492,15 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "supplemental-rules-only", Complete = complete, Issues = issues }));
         return !complete ? 3 : issues.Length > 0 ? 2 : 0;
     }
-    if (args.Length == 3 && args[0] == "france-chorus-pro-1.5-check" &&
+    if ((args.Length == 3 || (args.Length == 4 && args[3] == "--large-input")) && args[0] == "france-chorus-pro-1.5-check" &&
         (args[2] is "--directory-listed" or "--directory-not-listed" or "--directory-unknown"))
     {
         bool? listed = args[2] switch { "--directory-listed" => true, "--directory-not-listed" => false, _ => null };
-        var result = FrenchChorusPro15Supplement.Check(ReadInput(args[1]), listed);
+        var limits = args.Length == 4 ? new XmlInputLimits(100_000_000, 100_000_000) : new XmlInputLimits();
+        var result = FrenchChorusPro15Supplement.Check(ReadInput(args[1], limits.MaxBytes), listed, null, null, limits);
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "supplemental-rules-only", result.Complete, result.Issues }));
-        return !result.Complete ? 3 : result.Issues.Any(i => i.Severity == "error") ? 2 : 0;
+        return result.Issues.Any(i => i.Severity == "error" && i.Rule == "BR-FR-CPRO-19") ? 2 :
+            !result.Complete ? 3 : result.Issues.Any(i => i.Severity == "error") ? 2 : 0;
     }
     if (args.Length == 3 && args[0] == "rules-init-state")
     {

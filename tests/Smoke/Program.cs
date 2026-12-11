@@ -1999,6 +1999,21 @@ try
         var chorusPrivateSeller = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(chorusPublicRoute, true, null, chorusDirectory with { SellerSiretPrivacy = new Dictionary<string, bool> { ["12345678900012"] = true } });
         var chorusUnknownSeller = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(chorusPublicRoute, true, null, chorusDirectory);
         CheckFrench(chorusPrivateSeller.Issues.Any(i => i.Rule == "BR-FR-CPRO-50" && i.Severity == "error") && !chorusUnknownSeller.Complete && chorusUnknownSeller.Issues.Any(i => i.Rule == "BR-FR-CPRO-50" && i.Severity == "information"), "French Chorus Pro binds private seller evidence to the seller SIRET");
+        // A streaming fallback assesses CPRO-19 even when the DOM node bound is exceeded.
+        var linePrefix = "<Invoice xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\" xmlns:c=\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\">";
+        var manyLines = string.Concat(Enumerable.Repeat("<c:InvoiceLine/>", 999999));
+        var belowLineLimit = Encoding.UTF8.GetBytes(linePrefix + manyLines + "</Invoice>");
+        var atLineLimit = Encoding.UTF8.GetBytes(linePrefix + manyLines + "<c:InvoiceLine/></Invoice>");
+        var belowStream = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(belowLineLimit, true);
+        var atStream = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(atLineLimit, true);
+        var malformedStream = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(linePrefix + manyLines + "<c:InvoiceLine/>"), true);
+        CheckFrench(!belowStream.Complete && !belowStream.Issues.Any(i => i.Rule == "BR-FR-CPRO-19") && !atStream.Complete && atStream.Issues.Any(i => i.Rule == "BR-FR-CPRO-19" && i.Severity == "error") &&
+            !malformedStream.Complete && !malformedStream.Issues.Any(i => i.Rule == "BR-FR-CPRO-19"), "Streaming Chorus line count detects the boundary only on a complete XML document");
+        var chorusLargeComposite = new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage).CheckInvoice(atLineLimit, false, null, addressedToChorusPro: true);
+        CheckFrench(chorusLargeComposite.Outcome == "rejected" && chorusLargeComposite.Issues.Any(i => i.Rule == "BR-FR-CPRO-19"), "Composite preserves the independently established Chorus line-count error");
+        var ciiLines = Encoding.UTF8.GetBytes("<r:CrossIndustryInvoice xmlns:r=\"urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100\" xmlns:a=\"urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100\"><r:SupplyChainTradeTransaction>" + string.Concat(Enumerable.Repeat("<a:IncludedSupplyChainTradeLineItem/>", 1000000)) + "</r:SupplyChainTradeTransaction></r:CrossIndustryInvoice>");
+        var ciiStream = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(ciiLines, true, null, null, new XmlInputLimits(100_000_000, 100_000_000));
+        CheckFrench(!ciiStream.Complete && ciiStream.Issues.Any(i => i.Rule == "BR-FR-CPRO-19"), "Streaming Chorus line count supports CII within explicit large input limits");
         var chorusBillingS5 = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorus.Replace("<cbc:InvoiceTypeCode>", "<cbc:ProfileID>S5</cbc:ProfileID><cbc:InvoiceTypeCode>")), true);
         var chorusBillingS8 = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorus.Replace("<cbc:InvoiceTypeCode>", "<cbc:ProfileID>S8</cbc:ProfileID><cbc:InvoiceTypeCode>")), true);
         var chorusBillingS3 = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorus.Replace("<cbc:InvoiceTypeCode>", "<cbc:ProfileID>S3</cbc:ProfileID><cbc:InvoiceTypeCode>")), true);

@@ -102,7 +102,11 @@ public sealed class French15CompositeValidator
         // This composite uses the current Factur-X 1.10 XSD; a schema rejection
         // from that explicitly selected package is a current-format rejection.
         if (baseline.RejectedDuringSchema && package.Version == "1.5-partial-facturx-1.10.0")
-            return new("rejected", package.ManifestSha256, baseline.Issues) { CodeListDescriptorSha256 = codeLists?.DescriptorSha256, InputSha256 = inputSha256 };
+        {
+            var independentChorus = addressedToChorusPro ? FrenchChorusPro15Supplement.Check(xml, buyerEndpointListedInDirectory, chorusBuyerSiren, chorusDirectoryEvidence) : null;
+            var findings = (independentChorus?.Issues ?? []).Concat(baseline.Issues).Take(1000).ToArray();
+            return new("rejected", package.ManifestSha256, findings) { CodeListDescriptorSha256 = codeLists?.DescriptorSha256, InputSha256 = inputSha256 };
+        }
         // An older schema or a technical baseline failure cannot establish the 1.5
         // outcome. Independent current-edition checks can still establish a rejection.
         var amount = FrenchInvoice15AmountSupplement.Check(xml);

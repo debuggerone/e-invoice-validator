@@ -57,6 +57,8 @@ public static class FrenchChorusPro15Supplement
         FrenchChorusDirectoryEvidence? directoryEvidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
+        if (xml.Length > FrenchBoundedXml.Limits.MaxBytes) return Incomplete();
+        xml = (byte[])xml.Clone();
         try
         {
             var root = FrenchBoundedXml.Load(xml);
@@ -448,7 +450,68 @@ public static class FrenchChorusPro15Supplement
             }
             return new(complete, issues.AsReadOnly());
         }
-        catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException)
+        {
+            // DOM limits can prevent the remaining rules from being assessed. A separate
+            // bounded pass may still establish the line-count violation independently.
+            var lineViolation = CountLinesStreaming(xml);
+            return lineViolation == true
+                ? new(false, [new Issue("france-chorus-pro-1.5", "error", "A Chorus Pro invoice must contain fewer than one million invoice lines.", "BR-FR-CPRO-19"),
+                    new Issue("france-chorus-pro-1.5", "information", "The remaining Chorus Pro checks could not be completed.")])
+                : Incomplete();
+        }
+    }
+
+    /// <summary>Checks using explicitly bounded XML input limits.</summary>
+    public static FrenchChorusPro15Result Check(byte[] xml, bool? endpointListedInDirectory, string? buyerSiren,
+        FrenchChorusDirectoryEvidence? directoryEvidence, XmlInputLimits limits)
+    {
+        using var scope = FrenchBoundedXml.UseLimits(limits);
+        return Check(xml, endpointListedInDirectory, buyerSiren, directoryEvidence);
+    }
+
+    private static bool? CountLinesStreaming(byte[] xml)
+    {
+        // Unlike the DOM pass this uses constant memory, but it still has byte,
+        // character, depth and node limits and must read a well-formed document.
+        try
+        {
+            if (xml.Length > FrenchBoundedXml.Limits.MaxBytes) return null;
+            var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = FrenchBoundedXml.Limits.MaxCharacters };
+            using var input = new MemoryStream(xml, writable: false);
+            using var reader = XmlReader.Create(input, settings);
+            var nodes = 0L;
+            var lines = 0;
+            var transactions = 0;
+            var ciiTransaction = false;
+            string? format = null;
+            while (reader.Read())
+            {
+                nodes += 1L + reader.AttributeCount;
+                if (nodes > 4_000_000 || reader.Depth > 128) return null;
+                if (reader.NodeType == XmlNodeType.EndElement && reader.Depth == 1 && reader.LocalName == "SupplyChainTradeTransaction" && reader.NamespaceURI == Cii.NamespaceName)
+                    ciiTransaction = false;
+                if (reader.NodeType != XmlNodeType.Element) continue;
+                if (reader.Depth == 0)
+                {
+                    format = reader.NamespaceURI == Cii.NamespaceName && reader.LocalName == "CrossIndustryInvoice" ? "cii" :
+                        reader.NamespaceURI == "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" && reader.LocalName == "Invoice" ? "ubl-invoice" :
+                        reader.NamespaceURI == "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2" && reader.LocalName == "CreditNote" ? "ubl-credit" : null;
+                    if (format is null) return null;
+                }
+                else if (format == "cii" && reader.Depth == 1 && reader.NamespaceURI == Cii.NamespaceName && reader.LocalName == "SupplyChainTradeTransaction")
+                {
+                    if (++transactions > 1) return null;
+                    ciiTransaction = !reader.IsEmptyElement;
+                }
+                else if ((format == "cii" && ciiTransaction && reader.Depth == 2 && reader.NamespaceURI == Ram.NamespaceName && reader.LocalName == "IncludedSupplyChainTradeLineItem") ||
+                    (reader.Depth == 1 && reader.NamespaceURI == Cac.NamespaceName &&
+                        ((format == "ubl-invoice" && reader.LocalName == "InvoiceLine") || (format == "ubl-credit" && reader.LocalName == "CreditNoteLine"))))
+                    lines++;
+            }
+            return format is null || (format == "cii" && transactions != 1) ? null : lines >= 1_000_000;
+        }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException) { return null; }
     }
 
     private static bool OnlyLetters(string value)
