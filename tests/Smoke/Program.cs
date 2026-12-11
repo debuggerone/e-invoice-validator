@@ -1352,8 +1352,11 @@ try
         var vatCategoryGood = EInvoice.SDK.France.FrenchVatCategory15Supplement.Check(Encoding.UTF8.GetBytes(vatCategoryInvoice));
         var vatCategoryBad = EInvoice.SDK.France.FrenchVatCategory15Supplement.Check(Encoding.UTF8.GetBytes(vatCategoryInvoice.Replace("<cbc:ID>S</cbc:ID>", "<cbc:ID>L</cbc:ID>")));
         var otherTax = EInvoice.SDK.France.FrenchVatCategory15Supplement.Check(Encoding.UTF8.GetBytes(vatCategoryInvoice.Replace("<cbc:ID>S</cbc:ID>", "<cbc:ID>L</cbc:ID>").Replace("<cbc:ID>VAT</cbc:ID>", "<cbc:ID>OTHER</cbc:ID>")));
+        var unknownTax = EInvoice.SDK.France.FrenchVatCategory15Supplement.Check(Encoding.UTF8.GetBytes(vatCategoryInvoice.Replace("<cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>", "")));
+        var ambiguousTax = EInvoice.SDK.France.FrenchVatCategory15Supplement.Check(Encoding.UTF8.GetBytes(vatCategoryInvoice.Replace("<cbc:ID>VAT</cbc:ID>", "<cbc:ID>VAT</cbc:ID><cbc:ID>OTHER</cbc:ID>")));
         CheckFrench(vatCategoryGood.Complete && vatCategoryGood.Issues.Count == 0 && vatCategoryBad.Issues.Any(i => i.Rule == "BR-FR-15") && otherTax.Issues.Count == 0,
               "French VAT categories are restricted without treating other taxes as VAT");
+        CheckFrench(!unknownTax.Complete && !ambiguousTax.Complete, "French VAT category checks leave missing or ambiguous tax schemes incomplete");
         var vatDescriptor = Encoding.UTF8.GetBytes("""{"schemaVersion":1,"standard":"afnor-xp-z12-012","version":"1.5","sourceArchiveSha256":"0000000000000000000000000000000000000000000000000000000000000000","lists":{"invoiceType":["380"],"taxType":["VAT","OTHER"],"vatCategory":["S"]}}""");
         var vatLists = EInvoice.SDK.France.French15CodeLists.Load(vatDescriptor, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(vatDescriptor)));
         var otherTaxCodes = EInvoice.SDK.France.French15CodeListChecks.Check(Encoding.UTF8.GetBytes(vatCategoryInvoice.Replace("<cbc:ID>S</cbc:ID>", "<cbc:ID>L</cbc:ID>").Replace("<cbc:ID>VAT</cbc:ID>", "<cbc:ID>OTHER</cbc:ID>")), vatLists);

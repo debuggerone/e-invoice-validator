@@ -31,7 +31,7 @@ public static class FrenchVatCategory15Supplement
                     .Concat((settlement?.Elements(ram + "SpecifiedTradeAllowanceCharge") ?? []).SelectMany(a => a.Elements(ram + "CategoryTradeTax")));
                 var lines = (transaction?.Elements(ram + "IncludedSupplyChainTradeLineItem") ?? [])
                     .SelectMany(l => l.Elements(ram + "SpecifiedLineTradeSettlement")).SelectMany(s => s.Elements(ram + "ApplicableTradeTax"));
-                taxes = header.Concat(lines).Where(t => (string?)t.Element(ram + "TypeCode") == "VAT");
+                taxes = header.Concat(lines);
                 category = ram + "CategoryCode";
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
@@ -40,7 +40,7 @@ public static class FrenchVatCategory15Supplement
                     .Concat(root.Elements(cac + "AllowanceCharge").SelectMany(a => a.Elements(cac + "TaxCategory")));
                 var lines = root.Elements().Where(e => e.Name == cac + "InvoiceLine" || e.Name == cac + "CreditNoteLine")
                     .SelectMany(l => l.Elements(cac + "Item")).SelectMany(i => i.Elements(cac + "ClassifiedTaxCategory"));
-                taxes = header.Concat(lines).Where(t => (string?)t.Element(cac + "TaxScheme")?.Element(cbc + "ID") == "VAT");
+                taxes = header.Concat(lines);
                 category = cbc + "ID";
             }
             else throw new InvalidDataException("Unsupported invoice syntax.");
@@ -48,6 +48,15 @@ public static class FrenchVatCategory15Supplement
             var complete = true;
             foreach (var tax in taxes)
             {
+                var schemes = root.Name == cii + "CrossIndustryInvoice"
+                    ? tax.Elements(ram + "TypeCode").Take(2).ToArray()
+                    : tax.Elements(cac + "TaxScheme").SelectMany(s => s.Elements(cbc + "ID")).Take(2).ToArray();
+                if (schemes.Length != 1 || schemes[0].HasElements || string.IsNullOrWhiteSpace(schemes[0].Value))
+                {
+                    complete = false;
+                    continue;
+                }
+                if (schemes[0].Value != "VAT") continue;
                 var values = tax.Elements(category).Take(2).ToArray();
                 if (values.Length > 1 || values.Any(value => value.HasElements))
                 {
@@ -61,7 +70,7 @@ public static class FrenchVatCategory15Supplement
                 }
             }
             if (!complete && issues.Count < 1000)
-                issues.Add(new Issue("france-invoice-1.5", "information", "At least one VAT category is ambiguous."));
+                issues.Add(new Issue("france-invoice-1.5", "information", "At least one tax scheme or VAT category is missing or ambiguous."));
             return new(complete, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException)
