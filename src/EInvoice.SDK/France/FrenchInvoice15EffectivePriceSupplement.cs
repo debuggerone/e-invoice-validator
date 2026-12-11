@@ -1,4 +1,4 @@
-// Checks the unambiguous rounded case of externally supplied effective prices.
+// Checks the unambiguous rounded case of mapped and externally supplied effective prices.
 
 using System.Numerics;
 using System.Security.Cryptography;
@@ -8,7 +8,7 @@ using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
 
-/// <summary>Checks selected BR-FXEXT-16 effective-price cases without assuming an unprovided XML mapping or tolerance.</summary>
+/// <summary>Checks selected BR-FXEXT-16 cases using mapped CII effective prices and optional external facts.</summary>
 public static class FrenchInvoice15EffectivePriceSupplement
 {
     private const string Fx = "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended";
@@ -19,6 +19,7 @@ public static class FrenchInvoice15EffectivePriceSupplement
     public static FrenchInvoice15BusinessResult Check(byte[] xml, FrenchInvoice15EffectivePriceEvidence? evidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
+        if (xml.Length > FrenchBoundedXml.Limits.MaxBytes) return Incomplete();
         xml = (byte[])xml.Clone();
         try
         {
@@ -36,7 +37,9 @@ public static class FrenchInvoice15EffectivePriceSupplement
             var profilesCii = root.Elements(cii + "ExchangedDocumentContext").Elements(ram + "GuidelineSpecifiedDocumentContextParameter").Elements(ram + "ID").Take(2).ToArray();
             if (profilesCii.Length != 1 || profilesCii[0].HasElements) return Incomplete();
             if (profilesCii[0].Value is En or Basic or Ctc) return new(true, []);
-            if (profilesCii[0].Value != Fx || evidence is null || evidence.Lines is null || evidence.Lines.Count > 10000 ||
+            if (profilesCii[0].Value != Fx) return Incomplete();
+            if (evidence is null) return CheckMappedSource(root, cii, ram);
+            if (evidence.Lines is null || evidence.Lines.Count > 10000 ||
                 !string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase)) return Incomplete();
             var supplied = new Dictionary<string, FrenchInvoice15EffectivePriceLine>(evidence.Lines, StringComparer.Ordinal);
             if (supplied.Any(entry => string.IsNullOrWhiteSpace(entry.Key) || entry.Value is null)) return Incomplete();
@@ -58,10 +61,25 @@ public static class FrenchInvoice15EffectivePriceSupplement
             foreach (var (id, line) in indexed)
             {
                 if (!supplied.TryGetValue(id, out var facts)) { complete = false; continue; }
+                var agreements = line.Elements(ram + "SpecifiedLineTradeAgreement").Take(2).ToArray();
+                var groups = agreements.Length == 1 ? agreements[0].Elements(ram + "EffectiveNetProductTradePrice").Take(2).ToArray() : [];
+                if (agreements.Length > 1 || groups.Length > 1) { complete = false; continue; }
                 if (!facts.Present)
                 {
-                    if (facts.Price is not null || facts.BaseQuantity is not null || facts.BaseUnitCode is not null) complete = false;
+                    if (facts.Price is not null || facts.BaseQuantity is not null || facts.BaseUnitCode is not null || groups.Length != 0) complete = false;
                     continue;
+                }
+                if (groups.Length == 1)
+                {
+                    var amounts = groups[0].Elements(ram + "ChargeAmount").Take(2).ToArray();
+                    var bases = groups[0].Elements(ram + "BasisQuantity").Take(2).ToArray();
+                    if (amounts.Length != 1 || bases.Length > 1 ||
+                        !FrenchInvoice15VatInclusiveSupplement.Number(amounts[0], 6, evidence.CurrencyCode, out var sourcePrice) ||
+                        !FrenchInvoice15VatInclusiveSupplement.Number(facts.Price, 6, out var factPrice) || sourcePrice != factPrice ||
+                        (bases.Length == 1 && (!FrenchInvoice15VatInclusiveSupplement.Number(bases[0], 4, null, out var sourceBase) ||
+                            !FrenchInvoice15VatInclusiveSupplement.Number(facts.BaseQuantity, 4, out var factBase) || sourceBase != factBase ||
+                            (string?)bases[0].Attribute("unitCode") != facts.BaseUnitCode)))
+                    { complete = false; continue; }
                 }
                 var deliveries = line.Elements(ram + "SpecifiedLineTradeDelivery").Take(2).ToArray();
                 var quantities = deliveries.Length == 1 ? deliveries[0].Elements(ram + "BilledQuantity").Take(2).ToArray() : [];
@@ -84,6 +102,45 @@ public static class FrenchInvoice15EffectivePriceSupplement
         catch (Exception ex) when (ex is XmlException or InvalidDataException or OverflowException) { return Incomplete(); }
     }
 
+    private static FrenchInvoice15BusinessResult CheckMappedSource(XElement root, XNamespace cii, XNamespace ram)
+    {
+        var transactions = root.Elements(cii + "SupplyChainTradeTransaction").Take(2).ToArray();
+        if (transactions.Length != 1) return Incomplete();
+        var lines = transactions[0].Elements(ram + "IncludedSupplyChainTradeLineItem").Take(10001).ToArray();
+        if (lines.Length > 10000) return Incomplete();
+        var currencies = transactions[0].Elements(ram + "ApplicableHeaderTradeSettlement").Elements(ram + "InvoiceCurrencyCode").Take(2).ToArray();
+        var complete = true;
+        foreach (var line in lines)
+        {
+            var agreements = line.Elements(ram + "SpecifiedLineTradeAgreement").Take(2).ToArray();
+            var groups = agreements.Length == 1 ? agreements[0].Elements(ram + "EffectiveNetProductTradePrice").Take(2).ToArray() : [];
+            if (agreements.Length > 1 || groups.Length > 1) { complete = false; continue; }
+            if (groups.Length == 0) continue;
+            var amounts = groups[0].Elements(ram + "ChargeAmount").Take(2).ToArray();
+            var bases = groups[0].Elements(ram + "BasisQuantity").Take(2).ToArray();
+            if (amounts.Length != 1 || bases.Length > 1 || currencies.Length != 1 || currencies[0].HasElements ||
+                string.IsNullOrWhiteSpace(currencies[0].Value) ||
+                !FrenchInvoice15VatInclusiveSupplement.Number(amounts[0], 6, currencies[0].Value, out var price))
+            { complete = false; continue; }
+            // BR-FXEXT-16 is conditional on both effective price and basis being provided.
+            if (bases.Length == 0) continue;
+            var deliveries = line.Elements(ram + "SpecifiedLineTradeDelivery").Take(2).ToArray();
+            var quantities = deliveries.Length == 1 ? deliveries[0].Elements(ram + "BilledQuantity").Take(2).ToArray() : [];
+            var settlements = line.Elements(ram + "SpecifiedLineTradeSettlement").Take(2).ToArray();
+            var totals = settlements.Length == 1 ? settlements[0].Elements(ram + "SpecifiedTradeSettlementLineMonetarySummation").Take(2).ToArray() : [];
+            var amountsNet = totals.Length == 1 ? totals[0].Elements(ram + "LineTotalAmount").Take(2).ToArray() : [];
+            var unit = (string?)bases[0].Attribute("unitCode");
+            if (!FrenchInvoice15VatInclusiveSupplement.Number(bases[0], 4, null, out var basis) || basis <= 0 ||
+                string.IsNullOrWhiteSpace(unit) || quantities.Length != 1 ||
+                !FrenchInvoice15VatInclusiveSupplement.Number(quantities[0], 4, null, out var quantity) ||
+                (string?)quantities[0].Attribute("unitCode") != unit || amountsNet.Length != 1 ||
+                !FrenchInvoice15VatInclusiveSupplement.Number(amountsNet[0], 2, currencies[0].Value, out var net) ||
+                FrenchInvoice15VatInclusiveSupplement.CompareRounded(price * quantity, basis * 10_000, net / 10_000) != true)
+                complete = false;
+        }
+        return complete ? new(true, []) : Incomplete();
+    }
+
     private static FrenchInvoice15BusinessResult Incomplete() =>
-        new(false, [new Issue("france-invoice-1.5", "information", "Effective-price consistency requires input-bound facts or a specified discrepancy tolerance.", "BR-FXEXT-16")]);
+        new(false, [new Issue("france-invoice-1.5", "information", "Effective-price consistency requires unambiguous mapped values or input-bound facts and a specified discrepancy tolerance for a nonmatch.", "BR-FXEXT-16")]);
 }
