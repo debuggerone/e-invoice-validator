@@ -625,6 +625,7 @@ static FrenchReportingForeignEvidence ReadReportingForeign(string path)
     if (document.RootElement.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Foreign identity evidence must be an object.");
     string? hash = null;
     Dictionary<int, FrenchReportingForeignContext>? groups = null;
+    Dictionary<string, bool>? registryMatches = null;
     foreach (var field in document.RootElement.EnumerateObject())
     {
         if (field.NameEquals("inputSha256") && hash is null && field.Value.ValueKind == JsonValueKind.String) hash = field.Value.GetString();
@@ -658,11 +659,19 @@ static FrenchReportingForeignEvidence ReadReportingForeign(string path)
                     throw new InvalidDataException("Empty or duplicate foreign identity group.");
             }
         }
+        else if (field.NameEquals("registryMatches") && registryMatches is null && field.Value.ValueKind == JsonValueKind.Object)
+        {
+            registryMatches = new(StringComparer.Ordinal);
+            foreach (var entry in field.Value.EnumerateObject())
+                if (registryMatches.Count >= 10000 || !(entry.Name.StartsWith("0228:", StringComparison.Ordinal) || entry.Name.StartsWith("0229:", StringComparison.Ordinal)) ||
+                    entry.Name.Length <= 5 || entry.Value.ValueKind is not (JsonValueKind.True or JsonValueKind.False) || !registryMatches.TryAdd(entry.Name, entry.Value.GetBoolean()))
+                    throw new InvalidDataException("Unknown, invalid or duplicate foreign registry fact.");
+        }
         else throw new InvalidDataException("Unknown, invalid or duplicate foreign identity evidence field.");
     }
     if (hash is null || hash.Length != 64 || !hash.All(char.IsAsciiHexDigit) || groups is null)
         throw new InvalidDataException("Foreign identity evidence is incomplete.");
-    return new FrenchReportingForeignEvidence(hash, groups);
+    return new FrenchReportingForeignEvidence(hash, groups) { RegistryMatches = registryMatches };
 }
 
 static FrenchReportingInvoiceContextEvidence ReadReportingInvoiceContext(string path)

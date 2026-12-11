@@ -11,7 +11,11 @@ public sealed record FrenchReportingForeignParty(string Country, string LegalNam
 /// <summary>Source facts for each party of a reported invoice.</summary>
 public sealed record FrenchReportingForeignContext(FrenchReportingForeignParty? Seller, FrenchReportingForeignParty? Buyer);
 /// <summary>Source facts indexed by invoice/transaction group and bound to the report bytes.</summary>
-public sealed record FrenchReportingForeignEvidence(string InputSha256, IReadOnlyDictionary<int, FrenchReportingForeignContext> ByGroup);
+public sealed record FrenchReportingForeignEvidence(string InputSha256, IReadOnlyDictionary<int, FrenchReportingForeignContext> ByGroup)
+{
+    /// <summary>Caller-authenticated registry matches indexed by scheme, colon and exact RIDET or TAHITI identifier.</summary>
+    public IReadOnlyDictionary<string, bool>? RegistryMatches { get; init; }
+}
 
 public static partial class FrenchTransactionReporting15Validator
 {
@@ -26,7 +30,7 @@ public static partial class FrenchTransactionReporting15Validator
             if (xml.Length > FrenchBoundedXml.Limits.MaxBytes) throw new InvalidDataException();
             var snapshot = (byte[])xml.Clone();
             var hash = Convert.ToHexString(SHA256.HashData(snapshot));
-            if (evidence is not null && (evidence.ByGroup is null || evidence.ByGroup.Count > 10000 ||
+            if (evidence is not null && (evidence.ByGroup is null || evidence.ByGroup.Count > 10000 || evidence.RegistryMatches?.Count > 10000 ||
                 !string.Equals(evidence.InputSha256, hash, StringComparison.OrdinalIgnoreCase))) throw new InvalidDataException();
             var root = FrenchBoundedXml.Load(snapshot);
             if (root.Name != XName.Get("Report")) throw new InvalidDataException();
@@ -55,7 +59,17 @@ public static partial class FrenchTransactionReporting15Validator
             if (parties.Length > 1) { complete = false; return; }
             var identifiers = parties.Elements("CompanyId").Take(2).ToArray();
             if (identifiers.Length > 1 || identifiers.Any(e => e.HasElements)) { complete = false; return; }
-            if (identifiers.Length == 0 || (string?)identifiers[0].Attribute("schemeId") != "0227") return;
+            if (identifiers.Length == 0) return;
+            var scheme = (string?)identifiers[0].Attribute("schemeId");
+            if (scheme is "0228" or "0229")
+            {
+                var key = scheme + ":" + identifiers[0].Value;
+                if (evidence?.RegistryMatches is null || !evidence.RegistryMatches.TryGetValue(key, out var matches)) complete = false;
+                else if (!matches)
+                    issues.Add(new Issue("france-reporting-1.5", "error", $"The {name.ToLowerInvariant()} identifier does not match the authenticated registry evidence.", "FR-PPF-G2-19"));
+                return;
+            }
+            if (scheme != "0227") return;
             if (fact is null || fact.Country is null || fact.Country.Length != 2 || fact.Country.Any(c => c is < 'A' or > 'Z') || string.IsNullOrWhiteSpace(fact.LegalName))
             { complete = false; return; }
             var expected = fact.Country + FrenchReporting15Mapping.TruncateReportingText(fact.LegalName, 16);
