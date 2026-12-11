@@ -241,7 +241,7 @@ public sealed class QpdfHybridWriter : IHybridPdfWriter
         return output.ToArray();
     }
 
-    private static bool ContainsSignature(JsonNode? node)
+    internal static bool ContainsSignature(JsonNode? node)
     {
         if (node is JsonObject obj)
         {

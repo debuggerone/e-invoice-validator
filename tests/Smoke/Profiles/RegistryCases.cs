@@ -90,6 +90,17 @@ internal static class RegistryCases
             Stylesheets = new[] { "generic" }
         };
         var combined = new ProfileRuleRegistry([first, independent]);
+        check(combined.RegistrationDetails.Count == 2 && combined.RegistrationDetails.Any(x => x.Identity == independent.Identity && x.IgnoreProcessId) &&
+            combined.RegistrationDetails.Any(x => x.Identity == first.Identity && !x.IgnoreProcessId),
+            "Runtime discovery distinguishes exact and process-independent registrations");
+        var capabilities = new EInvoice.SDK.EInvoiceSdk(combined, validator).GetCapabilities();
+        check(capabilities.Profiles.Count == 2 && capabilities.InvoiceSyntaxes.Contains("UblInvoice") &&
+            capabilities.PdfAdapters.Contains("VeraPdfValidator") && capabilities.TransportAdapters.Contains("Peppol.Client") &&
+            capabilities.PdfA3Levels.SequenceEqual(["3a", "3b", "3u"]) && capabilities.HybridJurisdictions.SequenceEqual(["factur-x", "germany"]),
+            "SDK capabilities expose profiles and configurable adapters");
+        var failedJson = new EInvoice.SDK.EInvoiceSdk(combined, validator).IssueJson("{}"u8.ToArray(), "v1");
+        check(!failedJson.Succeeded && failedJson.Xml is null && !failedJson.Validation.Complete,
+            "SDK JSON issuance returns no XML for invalid input");
         engine.Calls.Clear();
         check(combined.Validate(Xml(), "v1", validator).IsValid && engine.Calls.SequenceEqual(["first"]), "Exact process registration takes precedence");
         engine.Calls.Clear();

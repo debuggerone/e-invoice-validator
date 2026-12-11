@@ -1,0 +1,499 @@
+openapi: 3.1.0
+info:
+  title: E-invoice ERP API
+  version: '1'
+  description: |
+    Invoice operations use bearer authentication and a 40 MB HTTP body limit.
+    Paths under /v1/invoices share a per-process admission limit: overload and
+    shutdown can return an empty 503 with Retry-After. Inputs reference the
+    published JSON Schema 2020-12 contracts. Register the included schemas by
+    their $id for offline resolution of cross-schema references. PDF comparison results contain
+    sensitive invoice data and do not establish visual or semantic equivalence.
+paths:
+  /healthz:
+    get:
+      operationId: health
+      responses:
+        '200':
+          description: Process liveness
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+  /readyz:
+    get:
+      operationId: readiness
+      responses:
+        '200':
+          description: Service is ready
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+        '503':
+          description: Service is not ready
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+  /v1/invoices/metrics:
+    get:
+      operationId: metrics
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Process-local Prometheus metrics
+          content:
+            text/plain:
+              schema: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/invoices/inspect:
+    post:
+      operationId: inspect
+      security: [{ bearerAuth: [] }]
+      requestBody: { $ref: '#/components/requestBodies/Xml' }
+      responses:
+        '200':
+          description: Parsed invoice model and diagnostics; model enums are JSON numbers
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Inspection' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '415': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/InspectionFailure' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/invoices/validate:
+    post:
+      operationId: validate
+      security: [{ bearerAuth: [] }]
+      requestBody: { $ref: '#/components/requestBodies/Xml' }
+      responses:
+        '200':
+          description: Validation outcome, including rejected or incomplete results
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ValidationResult' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '415': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/invoices/convert:
+    post:
+      operationId: convert
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: query, name: target, required: true, schema: { type: string, enum: [UblInvoice, UblCreditNote, CrossIndustryInvoice] } }
+        - { in: query, name: allowLossy, schema: { type: boolean, default: false } }
+        - { in: query, name: format, schema: { type: string, enum: [xml, json], default: xml } }
+      requestBody: { $ref: '#/components/requestBodies/Xml' }
+      responses:
+        '200':
+          description: XML by default; JSON with base64 XML and diagnostics when format=json
+          content:
+            application/xml:
+              schema: { type: string, format: binary }
+            application/json:
+              schema: { $ref: '#/components/schemas/Conversion' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '415': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/ConversionFailure' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/invoices/capabilities:
+    get:
+      operationId: capabilities
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Configuration and rule inventory; no executable or service probes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Capabilities' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/invoices/issue-xml:
+    post:
+      operationId: issueXml
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }, { $ref: '#/components/parameters/IdempotencyMode' }]
+      requestBody: { $ref: '#/components/requestBodies/Invoice' }
+      responses:
+        '200': { $ref: '#/components/responses/IssuedXml' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '415': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/IssuanceFailure' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/invoices/issue-pdf:
+    post:
+      operationId: issuePdf
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/IdempotencyMode' }
+        - { $ref: '#/components/parameters/HybridProfile' }
+        - { in: query, name: culture, schema: { type: string }, description: Omitted uses invariant formatting. }
+        - { in: query, name: design, schema: { type: string, enum: [Classic, Modern, Compact], default: Classic }, description: Names are case-insensitive. }
+      requestBody: { $ref: '#/components/requestBodies/Invoice' }
+      responses:
+        '200': { $ref: '#/components/responses/IssuedPdf' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '415': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/IssuanceFailure' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/invoices/issue-existing-pdf:
+    post:
+      operationId: issueExistingPdf
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/IdempotencyMode' }
+        - { $ref: '#/components/parameters/HybridProfile' }
+        - { in: query, name: convert, schema: { type: boolean, default: true }, description: Set false for a prepared PDF/A-3 template. }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../schemas/existing-pdf-input-v1.schema.json' }
+      responses:
+        '200': { $ref: '#/components/responses/IssuedPdf' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '415': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/IssuanceFailure' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/invoices/issue-xml-batch:
+    post:
+      operationId: issueXmlBatch
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }, { $ref: '#/components/parameters/IdempotencyMode' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../schemas/invoice-batch-v1.schema.json' }
+      responses:
+        '200':
+          description: Per-document outcomes; XML is base64 and present only for valid documents
+          headers: { Idempotency-Replayed: { $ref: '#/components/headers/IdempotencyReplayed' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BatchResult' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '415': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/invoices/hybrid/compare:
+    post:
+      operationId: compareHybrid
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: query, name: culture, schema: { type: string, default: en-US } }
+        - { $ref: '#/components/parameters/PdfLevel' }
+        - { $ref: '#/components/parameters/Jurisdiction' }
+      requestBody: { $ref: '#/components/requestBodies/Pdf' }
+      responses:
+        '200':
+          description: Selected field comparisons; error and inconclusive fields must be inspected
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Comparison' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '415': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/invoices/hybrid/extract:
+    post:
+      operationId: extractHybrid
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/PdfLevel' }
+        - { $ref: '#/components/parameters/Jurisdiction' }
+      requestBody: { $ref: '#/components/requestBodies/Pdf' }
+      responses:
+        '200':
+          description: Embedded CII XML after PDF/A and metadata checks; invoice rules are not evaluated
+          content:
+            application/xml:
+              schema: { type: string, format: binary }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '415': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/HybridFailure' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+  parameters:
+    IdempotencyKey:
+      in: header
+      name: Idempotency-Key
+      schema: { type: string, minLength: 1, maxLength: 128, pattern: '^[A-Za-z0-9._~-]+$' }
+      description: Optional; requires a durable store. Legacy mode binds exact body bytes; shared mode binds the documented canonical parts, operation and validation context.
+    IdempotencyMode:
+      in: header
+      name: Idempotency-Mode
+      schema: { type: string, enum: [shared-v1] }
+      description: Opt into the cross-interface shared record format; requires Idempotency-Key and matching verified validation context.
+    HybridProfile:
+      in: query
+      name: profile
+      required: true
+      schema: { type: string, minLength: 1, maxLength: 128 }
+      description: Requested hybrid profile, subject to the selected invoice rules.
+    PdfLevel:
+      in: query
+      name: level
+      schema: { type: string, enum: ['3a', '3b', '3u'], default: '3b' }
+      description: Case-insensitive PDF/A-3 level for independent validation.
+    Jurisdiction:
+      in: query
+      name: jurisdiction
+      schema: { type: string, enum: [factur-x, germany], default: factur-x }
+      description: Case-insensitive associated-file relationship policy.
+  headers:
+    IdempotencyReplayed:
+      description: Present only for keyed successful issuance; true for a stored replay.
+      schema: { type: string, enum: ['true', 'false'] }
+  requestBodies:
+    Invoice:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../schemas/invoice-input-v1.schema.json' }
+    Pdf:
+      required: true
+      content:
+        application/pdf:
+          schema: { type: string, format: binary }
+    Xml:
+      required: true
+      description: application/xml, text/xml, or any application subtype ending in +xml; optional media type parameters are accepted.
+      content:
+        application/xml:
+          schema: { type: string, format: binary }
+        text/xml:
+          schema: { type: string, format: binary }
+        application/*:
+          schema: { type: string, format: binary }
+  responses:
+    Unauthorized: { description: Missing or invalid bearer key; response body is empty. }
+    Problem:
+      description: Structured problem response; framework binding and server body-size rejection can return an empty body.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unavailable:
+      description: Problem or incomplete validation; admission and shutdown may return an empty body with Retry-After.
+      headers:
+        Retry-After: { description: Seconds before retry when admission is saturated., schema: { type: string } }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+        application/json:
+          schema: { $ref: '#/components/schemas/IssuanceDiagnostics' }
+    IssuedXml:
+      description: Validated XML
+      headers: { Idempotency-Replayed: { $ref: '#/components/headers/IdempotencyReplayed' } }
+      content:
+        application/xml:
+          schema: { type: string, format: binary }
+    IssuedPdf:
+      description: Validated hybrid PDF
+      headers: { Idempotency-Replayed: { $ref: '#/components/headers/IdempotencyReplayed' } }
+      content:
+        application/pdf:
+          schema: { type: string, format: binary }
+    IssuanceFailure:
+      description: Rule rejection or hybrid processing failure
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/IssuanceDiagnostics' }
+    InspectionFailure:
+      description: Invoice could not be parsed
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/InspectionFailure' }
+    ConversionFailure:
+      description: Conversion failed or would lose data
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ConversionFailure' }
+    HybridFailure:
+      description: Hybrid PDF could not be read or independently validated
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/HybridFailure' }
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      properties: { status: { type: string, enum: [ok, ready, not_ready] } }
+    Problem:
+      type: object
+      properties:
+        type: { type: [string, 'null'] }
+        title: { type: [string, 'null'] }
+        status: { type: [integer, 'null'] }
+        detail: { type: [string, 'null'] }
+        instance: { type: [string, 'null'] }
+      additionalProperties: true
+    Issue:
+      type: object
+      required: [stage, severity, message]
+      properties:
+        stage: { type: string }
+        severity: { type: string }
+        message: { type: string }
+        rule: { type: [string, 'null'] }
+        line: { type: [integer, 'null'] }
+        column: { type: [integer, 'null'] }
+        location: { type: [string, 'null'] }
+        test: { type: [string, 'null'] }
+        stylesheetIndex: { type: [integer, 'null'] }
+    Issues:
+      type: array
+      items: { $ref: '#/components/schemas/Issue' }
+    IssuanceDiagnostics:
+      type: object
+      required: [issues]
+      properties:
+        outcome: { type: string, enum: [rejected, incomplete] }
+        complete: { type: boolean }
+        issues: { $ref: '#/components/schemas/Issues' }
+    Inspection:
+      type: object
+      required: [document, unsupportedPaths, issues]
+      properties:
+        document: { type: object, description: SDK invoice model serialized with numeric enum values. }
+        unsupportedPaths: { type: array, items: { type: string } }
+        issues: { $ref: '#/components/schemas/Issues' }
+    InspectionFailure:
+      type: object
+      required: [unsupportedPaths, issues]
+      properties:
+        unsupportedPaths: { type: array, items: { type: string } }
+        issues: { $ref: '#/components/schemas/Issues' }
+    ValidationResult:
+      type: object
+      required: [complete, isValid, outcome, ruleVersion, issues, guidance]
+      properties:
+        complete: { type: boolean }
+        isValid: { type: boolean }
+        outcome: { type: string, enum: [valid, rejected, incomplete] }
+        ruleVersion: { type: string }
+        ruleManifestSha256: { type: [string, 'null'] }
+        ruleActivationSequence: { type: [integer, 'null'], format: int64 }
+        operationId: { type: [string, 'null'], format: uuid }
+        issues: { $ref: '#/components/schemas/Issues' }
+        guidance:
+          type: array
+          items:
+            type: object
+            required: [rule, businessTerm, field, hint]
+            properties:
+              rule: { type: string }
+              businessTerm: { type: string }
+              field: { type: string }
+              hint: { type: string }
+              location: { type: [string, 'null'] }
+    ConversionFailure:
+      type: object
+      required: [losses, issues]
+      properties:
+        losses: { type: array, items: { type: string } }
+        issues: { $ref: '#/components/schemas/Issues' }
+    Conversion:
+      allOf:
+        - { $ref: '#/components/schemas/ConversionFailure' }
+        - type: object
+          required: [xml]
+          properties: { xml: { type: string, contentEncoding: base64 } }
+    PdfA:
+      type: object
+      required: [complete, isConformant, diagnostics]
+      properties:
+        complete: { type: boolean }
+        isConformant: { type: boolean }
+        diagnostics: { type: array, items: { type: string } }
+    HybridFailure:
+      type: object
+      required: [issues, pdfA]
+      properties:
+        issues: { $ref: '#/components/schemas/Issues' }
+        pdfA: { oneOf: [{ $ref: '#/components/schemas/PdfA' }, { type: 'null' }] }
+    BatchResult:
+      type: object
+      required: [documents]
+      properties:
+        documents:
+          type: array
+          items:
+            type: object
+            required: [index, correlationId, outcome, xml, issues]
+            properties:
+              index: { type: integer }
+              correlationId: { type: [string, 'null'] }
+              outcome: { type: string, enum: [valid, rejected, incomplete] }
+              xml: { type: [string, 'null'], contentEncoding: base64 }
+              issues: { $ref: '#/components/schemas/Issues' }
+    Comparison:
+      type: object
+      required: [fields, error, hasDifferences, hasInconclusiveFields]
+      properties:
+        error: { type: [string, 'null'] }
+        hasDifferences: { type: boolean }
+        hasInconclusiveFields: { type: boolean }
+        fields:
+          type: array
+          items:
+            type: object
+            required: [field, expected, observed, status]
+            properties:
+              field: { type: string }
+              expected: { type: string }
+              observed: { type: [string, 'null'] }
+              status: { type: integer, enum: [0, 1, 2], description: '0 match, 1 mismatch, 2 inconclusive.' }
+    Capabilities:
+      type: object
+      required: [jsonContractVersions, xmlSyntaxes, profiles, profileSnapshot, hybridExtractionConfigured, existingPdfEmbeddingConfigured, hybridIssuanceConfigured, existingPdfConversionConfigured, hybridComparisonConfigured, pdfA3Levels, hybridJurisdictions, durableIdempotencyConfigured, sharedIdempotencyConfigured, batchXmlIssuance, offlineAssetProvisioning, transport]
+      properties:
+        jsonContractVersions: { type: array, items: { type: string } }
+        xmlSyntaxes: { type: array, items: { type: string } }
+        profiles:
+          type: array
+          items:
+            type: object
+            required: [syntax, specificationId, processId, version, ignoreProcessId]
+            properties:
+              syntax: { type: string }
+              specificationId: { type: string }
+              processId: { type: [string, 'null'] }
+              version: { type: string }
+              ignoreProcessId: { type: boolean }
+        profileSnapshot: { type: string, enum: [startup, authorized-active] }
+        ruleManifestSha256: { type: [string, 'null'] }
+        ruleActivationSequence: { type: [integer, 'null'], format: int64 }
+        hybridExtractionConfigured: { type: boolean }
+        existingPdfEmbeddingConfigured: { type: boolean }
+        hybridIssuanceConfigured: { type: boolean }
+        existingPdfConversionConfigured: { type: boolean }
+        hybridComparisonConfigured: { type: boolean }
+        pdfA3Levels: { type: array, items: { type: string, enum: ['3a', '3b', '3u'] } }
+        hybridJurisdictions: { type: array, items: { type: string, enum: [factur-x, germany] } }
+        durableIdempotencyConfigured: { type: boolean }
+        sharedIdempotencyConfigured: { type: boolean }
+        batchXmlIssuance: { type: boolean }
+        offlineAssetProvisioning: { type: boolean }
+        transport: { type: array, items: { type: string } }

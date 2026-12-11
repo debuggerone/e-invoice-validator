@@ -38,28 +38,36 @@ try
     var required = Environment.GetEnvironmentVariable("EINVOICE_WORKER_RULE_TRUST_REQUIRED");
     var publicKey = Environment.GetEnvironmentVariable("EINVOICE_WORKER_RULE_PUBLIC_KEY");
     var signature = Environment.GetEnvironmentVariable("EINVOICE_WORKER_RULE_SIGNATURE");
-    ProfileRuleRegistry registry;
+    LoadedRulePackage package;
     if (required == "true")
     {
         if (string.IsNullOrEmpty(publicKey) || string.IsNullOrEmpty(signature))
             throw new InvalidDataException("Missing trusted rule signature configuration");
-        registry = new SignedRuleTrust(Convert.FromBase64String(publicKey), Convert.FromBase64String(signature)).Load(request.PackageRoot);
+        package = new SignedRuleTrust(Convert.FromBase64String(publicKey), Convert.FromBase64String(signature)).LoadWithIdentity(request.PackageRoot);
     }
     else
     {
         if (required is not null || publicKey is not null || signature is not null)
             throw new InvalidDataException("Invalid trusted rule configuration");
-        registry = PortableRulePackage.Load(request.PackageRoot);
+        package = PortableRulePackage.LoadWithIdentity(request.PackageRoot);
     }
+    if (request.ExpectedManifestSha256 is not null &&
+        !string.Equals(request.ExpectedManifestSha256, package.ManifestSha256, StringComparison.OrdinalIgnoreCase))
+        throw new InvalidDataException("Rule manifest differs from the requested validation context");
+    if (request.ExpectedEngineIdentity is not null && request.ExpectedEngineIdentity != ValidationEngineIdentity.Current)
+        throw new InvalidDataException("Validation engine differs from the requested context");
+    var registry = package.Registry;
     var engine = new SaxonSchematron(40_000_000, inputLimits);
     if (string.Equals(Environment.GetEnvironmentVariable("EINVOICE_PREWARM_RULES"), "true", StringComparison.OrdinalIgnoreCase))
         registry.Prewarm(engine);
     var result = registry.Validate(xml, request.Version, new Validator(engine, null, inputLimits));
-    await JsonSerializer.SerializeAsync(output, new ValidationWorkerResponse(result, null));
+    await JsonSerializer.SerializeAsync(output, new ValidationWorkerResponse(result, null)
+        { ManifestSha256 = request.ExpectedManifestSha256 is null ? null : package.ManifestSha256,
+          EngineIdentity = request.ExpectedEngineIdentity is null ? null : ValidationEngineIdentity.Current });
     await output.FlushAsync();
     return 0;
 }
-catch (Exception e) when (e is IOException or InvalidOperationException or ArgumentException or JsonException or UnauthorizedAccessException or System.Xml.XmlException or System.Xml.Schema.XmlSchemaException or System.Security.Cryptography.CryptographicException or FormatException)
+catch (Exception e) when (e is IOException or InvalidDataException or InvalidOperationException or ArgumentException or JsonException or UnauthorizedAccessException or System.Xml.XmlException or System.Xml.Schema.XmlSchemaException or System.Security.Cryptography.CryptographicException or FormatException)
 {
     await JsonSerializer.SerializeAsync(output, new ValidationWorkerResponse(null, e.GetType().Name));
     await output.FlushAsync();

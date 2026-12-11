@@ -56,7 +56,7 @@ with tempfile.TemporaryDirectory(prefix="hybrid-template-", dir=var / "runtime" 
     if len(attachments) != 1:
         raise ValueError("sample must contain exactly one attachment")
     key, info = next(iter(attachments.items()))
-    if info.get("preferredname", "").lower() not in ("factur-x.xml", "zugferd-invoice.xml") or len(key) > 1024:
+    if info.get("preferredname", "").lower() not in ("factur-x.xml", "zugferd-invoice.xml", "xrechnung.xml") or len(key) > 1024:
         raise ValueError("sample does not contain a recognized invoice attachment")
     stripped = work / "stripped.pdf"
     call([source, stripped, "--remove-attachment=" + key, "--deterministic-id"])

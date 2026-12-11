@@ -51,6 +51,104 @@ internal static class PersistenceCases
                 throw new Exception("Cross-tenant access was allowed");
             }
             catch (UnauthorizedAccessException) { }
+            var idempotencyPath = Path.Combine(root, "idempotency");
+            if (OperatingSystem.IsWindows()) Directory.CreateDirectory(idempotencyPath);
+            else Directory.CreateDirectory(idempotencyPath, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            var first = new FileIssuanceIdempotency(idempotencyPath);
+            var restarted = new FileIssuanceIdempotency(idempotencyPath);
+            var calls = 0;
+            async Task<byte[]?> Issue(CancellationToken token)
+            {
+                Interlocked.Increment(ref calls);
+                await Task.Delay(30, token);
+                return [7, 8, 9];
+            }
+            var requests = await Task.WhenAll(first.ExecuteAsync("request-1", "xml", [1], Issue), restarted.ExecuteAsync("request-1", "xml", [1], Issue));
+            if (calls != 1 || requests.Count(x => x.Replayed) != 1 || requests.Any(x => !x.Content!.SequenceEqual(new byte[] { 7, 8, 9 })))
+                throw new Exception("Idempotency did not serialize and replay the exact output.");
+            try
+            {
+                await restarted.ExecuteAsync("request-1", "xml", [2], Issue);
+                throw new Exception("Idempotency accepted different request bytes.");
+            }
+            catch (IdempotencyConflictException) { }
+            try
+            {
+                await restarted.ExecuteAsync("request-1", "pdf", [1], Issue);
+                throw new Exception("Idempotency accepted a different operation.");
+            }
+            catch (IdempotencyConflictException) { }
+            await first.ExecuteAsync("failed", "xml", [1], _ => Task.FromResult<byte[]?>(null));
+            if ((await restarted.ExecuteAsync("failed", "xml", [1], Issue)).Replayed)
+                throw new Exception("Failed issuance was retained as success.");
+            var record = Directory.EnumerateFiles(idempotencyPath, "*.issued").First();
+            var corrupt = await File.ReadAllBytesAsync(record);
+            corrupt[^1] ^= 1;
+            await File.WriteAllBytesAsync(record, corrupt);
+            var replayKey = record.EndsWith(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes("request-1"))) + ".issued", StringComparison.Ordinal) ? "request-1" : "failed";
+            try
+            {
+                await restarted.ExecuteAsync(replayKey, "xml", [1], Issue);
+                throw new Exception("Corrupt idempotency output was replayed.");
+            }
+            catch (InvalidDataException) { }
+
+            var sharedPath = Path.Combine(root, "shared-idempotency");
+            if (OperatingSystem.IsWindows()) Directory.CreateDirectory(sharedPath);
+            else Directory.CreateDirectory(sharedPath, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            var sharedStore = new FileIssuanceIdempotency(sharedPath);
+            var context = new SharedIssuanceContext("v1", new string('a', 64), "unsigned", "engine-1", "sdk-1");
+            var requestHash = SharedIssuanceIdempotency.Fingerprint(context, "issue-pdf", ["profile", "de-DE", "Modern"], [1, 2], [3]);
+            var issuedCount = 0;
+            Task<SharedIssuanceArtifact?> Produce(CancellationToken _) { issuedCount++; return Task.FromResult<SharedIssuanceArtifact?>(new([4, 5], "diagnostic", 0)); }
+            Task CheckContext(CancellationToken _) => Task.CompletedTask;
+            var initialShared = await SharedIssuanceIdempotency.ExecuteAsync(sharedStore, "shared", requestHash, Produce, CheckContext);
+            var replayShared = await SharedIssuanceIdempotency.ExecuteAsync(new FileIssuanceIdempotency(sharedPath), "shared", requestHash, Produce, CheckContext);
+            if (issuedCount != 1 || initialShared.Replayed || !replayShared.Replayed || replayShared.Artifact is not { Diagnostic: "diagnostic", ExitCode: 0 } ||
+                !replayShared.Artifact!.Content.SequenceEqual(new byte[] { 4, 5 }))
+                throw new Exception("Shared issuance did not replay the canonical response.");
+            foreach (var changed in new[]
+            {
+                SharedIssuanceIdempotency.Fingerprint(context with { ManifestSha256 = new string('b', 64) }, "issue-pdf", ["profile", "de-DE", "Modern"], [1, 2], [3]),
+                SharedIssuanceIdempotency.Fingerprint(context with { TrustKeySha256 = "different" }, "issue-pdf", ["profile", "de-DE", "Modern"], [1, 2], [3]),
+                SharedIssuanceIdempotency.Fingerprint(context with { ActivationAuthorizationSha256 = new string('c', 64), ActivationAuthoritySha256 = new string('d', 64) }, "issue-pdf", ["profile", "de-DE", "Modern"], [1, 2], [3]),
+                SharedIssuanceIdempotency.Fingerprint(context with { EngineIdentity = "engine-2" }, "issue-pdf", ["profile", "de-DE", "Modern"], [1, 2], [3]),
+                SharedIssuanceIdempotency.Fingerprint(context, "issue-pdf", ["profile", "de-DE", "Classic"], [1, 2], [3]),
+                SharedIssuanceIdempotency.Fingerprint(context, "issue-pdf", ["profile", "de-DE", "Modern"], [1, 2], [4])
+            })
+            {
+                try { await SharedIssuanceIdempotency.ExecuteAsync(sharedStore, "shared", changed, Produce, CheckContext); throw new Exception("Shared identity change was accepted."); }
+                catch (IdempotencyConflictException) { }
+            }
+            try
+            {
+                await SharedIssuanceIdempotency.ExecuteAsync(sharedStore, "shared", requestHash, Produce,
+                    checkContext: _ => throw new InvalidOperationException("revoked"));
+                throw new Exception("Shared replay bypassed a revoked context.");
+            }
+            catch (InvalidOperationException ex) when (ex.Message == "revoked") { }
+            var checks = 0;
+            try
+            {
+                await SharedIssuanceIdempotency.ExecuteAsync(sharedStore, "changed-during-work", requestHash, Produce,
+                    checkContext: _ => ++checks == 2 ? Task.FromException(new InvalidOperationException("superseded")) : Task.CompletedTask);
+                throw new Exception("A context superseded during issuance was committed.");
+            }
+            catch (InvalidOperationException ex) when (ex.Message == "superseded") { }
+            var afterChange = await SharedIssuanceIdempotency.ExecuteAsync(sharedStore, "changed-during-work", requestHash, Produce, CheckContext);
+            if (afterChange.Replayed) throw new Exception("The superseded result was retained.");
+            var concurrentCalls = 0;
+            async Task<SharedIssuanceArtifact?> ConcurrentProduce(CancellationToken token)
+            {
+                Interlocked.Increment(ref concurrentCalls);
+                await Task.Delay(30, token);
+                return new([8, 9], "shared", 0);
+            }
+            var concurrent = await Task.WhenAll(
+                SharedIssuanceIdempotency.ExecuteAsync(sharedStore, "concurrent", requestHash, ConcurrentProduce, CheckContext),
+                SharedIssuanceIdempotency.ExecuteAsync(new FileIssuanceIdempotency(sharedPath), "concurrent", requestHash, ConcurrentProduce, CheckContext));
+            if (concurrentCalls != 1 || concurrent.Count(x => x.Replayed) != 1 || concurrent.Any(x => x.Artifact is null || !x.Artifact.Content.SequenceEqual(new byte[] { 8, 9 })))
+                throw new Exception("Concurrent shared issuance failed to replay one durable artifact.");
         }
         finally { Directory.Delete(root, recursive: true); }
     }

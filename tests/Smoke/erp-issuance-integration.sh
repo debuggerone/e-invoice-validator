@@ -1,0 +1,179 @@
+#!/usr/bin/env bash
+# Run after integration with a valid version-1 JSON invoice and matching trusted rules.
+set -euo pipefail
+if [ "$#" -ne 7 ]; then
+  echo "Usage: $0 <cli.dll> <api.dll> <worker> <package> <rule-version> <invoice.json> <port>" >&2
+  exit 64
+fi
+cli=$1
+api=$2
+worker=$3
+package=$4
+version=$5
+invoice=$6
+port=$7
+python3 - "$cli" "$worker" <<'PY'
+import json, os, subprocess, sys
+environment = dict(os.environ, EINVOICE_VALIDATION_WORKER=sys.argv[2], EINVOICE_STDIN_TIMEOUT_SECONDS='1')
+process = subprocess.Popen(['dotnet', sys.argv[1], 'issue-xml', 'unused', 'v1', '-', '-'], stdin=subprocess.PIPE,
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environment)
+try:
+    process.wait(timeout=10)
+    if process.returncode != 3 or json.loads(process.stderr.read())['outcome'] != 'incomplete':
+        raise SystemExit('Open stdin did not produce an incomplete timeout result')
+finally:
+    if process.poll() is None:
+        process.kill()
+        process.wait()
+    process.stdin.close()
+environment['EINVOICE_STDIN_TIMEOUT_SECONDS'] = '30'
+environment['EINVOICE_CLI_TIMEOUT_SECONDS'] = '1'
+process = subprocess.Popen(['dotnet', sys.argv[1], 'issue-xml', 'unused', 'v1', '-', '-'], stdin=subprocess.PIPE,
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environment)
+try:
+    process.wait(timeout=10)
+    report = json.loads(process.stderr.read())
+    if process.returncode != 3 or report.get('error') != 'cli-isolation' or process.stdout.read():
+        raise SystemExit('The whole-command deadline did not stop a blocked CLI worker')
+finally:
+    if process.poll() is None:
+        process.kill()
+        process.wait()
+    process.stdin.close()
+PY
+mkdir -p "$(pwd)/var/ci/tmp"
+scratch=$(mktemp -d "$(pwd)/var/ci/tmp/erp-issuance.XXXXXXXX")
+mkdir -m 700 "$scratch/idempotency"
+api_pid=
+cleanup() {
+  if [ -n "$api_pid" ]; then kill "$api_pid" 2>/dev/null || true; wait "$api_pid" 2>/dev/null || true; fi
+  rm -rf "$scratch"
+}
+trap cleanup EXIT
+EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-xml "$package" "$version" "$invoice" - > "$scratch/cli.xml" 2> "$scratch/diagnostic.json"
+python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["outcome"] == "valid"' "$scratch/diagnostic.json"
+python3 - "$invoice" "$scratch/invalid-type.json" <<'PY'
+from pathlib import Path
+import re, sys
+text = Path(sys.argv[1]).read_text(encoding='utf-8')
+text, count = re.subn(r'("typeCode"\s*:\s*")380("\s*[,}])', r'\g<1>999\2', text, count=1)
+if count != 1: raise SystemExit('Expected an invoice type 380 in the test fixture')
+Path(sys.argv[2]).write_text(text, encoding='utf-8')
+PY
+status=0
+EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-xml "$package" "$version" "$scratch/invalid-type.json" "$scratch/invalid-type.xml" 2> "$scratch/invalid-type-diagnostic.json" || status=$?
+[ "$status" = 2 ]
+[ ! -e "$scratch/invalid-type.xml" ]
+mkdir -m 700 "$scratch/cli-idempotency"
+EINVOICE_IDEMPOTENCY_PATH="$scratch/cli-idempotency" EINVOICE_IDEMPOTENCY_KEY=cli-1 EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-xml "$package" "$version" "$invoice" "$scratch/cli-first.xml" 2> "$scratch/cli-first.json"
+EINVOICE_IDEMPOTENCY_PATH="$scratch/cli-idempotency" EINVOICE_IDEMPOTENCY_KEY=cli-1 EINVOICE_VALIDATION_WORKER="$scratch/missing-worker" dotnet "$cli" issue-xml "$package" "$version" "$invoice" "$scratch/cli-replay.xml" 2> "$scratch/cli-replay.json"
+cmp "$scratch/cli-first.xml" "$scratch/cli-replay.xml"
+cmp "$scratch/cli-first.json" "$scratch/cli-replay.json"
+cp "$invoice" "$scratch/changed.json"
+printf ' ' >> "$scratch/changed.json"
+status=0
+EINVOICE_IDEMPOTENCY_PATH="$scratch/cli-idempotency" EINVOICE_IDEMPOTENCY_KEY=cli-1 EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-xml "$package" "$version" "$scratch/changed.json" "$scratch/conflict.xml" 2> "$scratch/conflict.json" || status=$?
+[ "$status" = 2 ]
+[ ! -e "$scratch/conflict.xml" ]
+python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["error"] == "idempotency-conflict"' "$scratch/conflict.json"
+python3 - "$invoice" "$scratch/batch.json" <<'PY'
+from pathlib import Path
+import sys
+invoice = Path(sys.argv[1]).read_text(encoding='utf-8')
+Path(sys.argv[2]).write_text('{"documents":[{"correlationId":"valid","invoice":' + invoice + '},{"correlationId":"invalid","invoice":{}}]}', encoding='utf-8')
+PY
+status=0
+EINVOICE_IDEMPOTENCY_PATH="$scratch/cli-idempotency" EINVOICE_IDEMPOTENCY_KEY=batch-1 EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-xml-batch "$package" "$version" "$scratch/batch.json" "$scratch/batch-first.json" 2> "$scratch/batch-first-diagnostic.json" || status=$?
+[ "$status" = 2 ]
+status=0
+EINVOICE_IDEMPOTENCY_PATH="$scratch/cli-idempotency" EINVOICE_IDEMPOTENCY_KEY=batch-1 EINVOICE_VALIDATION_WORKER="$scratch/missing-worker" dotnet "$cli" issue-xml-batch "$package" "$version" "$scratch/batch.json" "$scratch/batch-replay.json" 2> "$scratch/batch-replay-diagnostic.json" || status=$?
+[ "$status" = 2 ]
+cmp "$scratch/batch-first.json" "$scratch/batch-replay.json"
+cmp "$scratch/batch-first-diagnostic.json" "$scratch/batch-replay-diagnostic.json"
+# The key is a synthetic test value, never an operator credential.
+EINVOICE_API_KEY=synthetic-integration-test EINVOICE_RULE_PACKAGE_PATH="$package" EINVOICE_RULE_VERSION="$version" EINVOICE_VALIDATION_WORKER="$worker" EINVOICE_TRUST_MODE=development EINVOICE_IDEMPOTENCY_PATH="$scratch/idempotency" ASPNETCORE_URLS="http://127.0.0.1:$port" dotnet "$api" > "$scratch/api.log" 2>&1 &
+api_pid=$!
+ready=false
+for _ in {1..60}; do
+  if curl -fsS "http://127.0.0.1:$port/healthz" > /dev/null; then ready=true; break; fi
+  if ! kill -0 "$api_pid" 2>/dev/null; then cat "$scratch/api.log" >&2; exit 1; fi
+  sleep 1
+done
+if [ "$ready" != true ]; then echo 'API did not start' >&2; exit 1; fi
+EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" doctor "$package" > "$scratch/doctor.json"
+status=$(curl -sS -o "$scratch/capabilities.json" -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' "http://127.0.0.1:$port/v1/invoices/capabilities")
+[ "$status" = 200 ]
+python3 - "$scratch/doctor.json" "$scratch/capabilities.json" <<'PY'
+import json, sys
+with open(sys.argv[1], encoding='utf-8') as f: cli = json.load(f)
+with open(sys.argv[2], encoding='utf-8') as f: api = json.load(f)
+for key in ('jsonContractVersions', 'xmlSyntaxes', 'profiles', 'pdfA3Levels', 'hybridJurisdictions', 'batchXmlIssuance', 'transport'):
+    if cli[key] != api[key]: raise SystemExit('Capability mismatch: ' + key)
+if not cli['validationWorkerConfigured'] or not cli['supervisedErpCommands']:
+    raise SystemExit('CLI doctor did not report the configured supervised worker')
+PY
+status=$(curl -sS -o "$scratch/api-batch.json" -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/json' --data-binary "@$scratch/batch.json" "http://127.0.0.1:$port/v1/invoices/issue-xml-batch")
+[ "$status" = 200 ]
+python3 - "$scratch/batch-first.json" "$scratch/api-batch.json" <<'PY'
+import json, sys
+with open(sys.argv[1], encoding='utf-8') as f: cli = json.load(f)
+with open(sys.argv[2], encoding='utf-8') as f: api = json.load(f)
+if cli != api or [item['outcome'] for item in api['documents']] != ['valid', 'rejected']:
+    raise SystemExit('CLI and API batch outcomes or document bytes differ')
+PY
+status=$(curl -sS -o "$scratch/api.xml" -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/json' --data-binary "@$invoice" "http://127.0.0.1:$port/v1/invoices/issue-xml")
+[ "$status" = 200 ]
+cmp "$scratch/cli.xml" "$scratch/api.xml"
+status=$(curl -sS -o "$scratch/inspect.json" -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/vnd.invoice+xml; charset=utf-8' --data-binary "@$scratch/cli.xml" "http://127.0.0.1:$port/v1/invoices/inspect")
+[ "$status" = 200 ]
+python3 -c 'import json,sys; result=json.load(open(sys.argv[1])); assert isinstance(result["document"], dict) and isinstance(result["issues"], list) and isinstance(result["unsupportedPaths"], list)' "$scratch/inspect.json"
+status=$(curl -sS -o "$scratch/rejected.json" -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/json' --data-binary "@$scratch/invalid-type.json" "http://127.0.0.1:$port/v1/invoices/issue-xml")
+[ "$status" = 422 ]
+python3 -c 'import json,sys; result=json.load(open(sys.argv[1])); assert result["outcome"] == "rejected" and isinstance(result["complete"], bool) and result["issues"]' "$scratch/rejected.json"
+status=$(curl -sS -o "$scratch/first.xml" -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/json' -H 'Idempotency-Key: integration-1' --data-binary "@$invoice" "http://127.0.0.1:$port/v1/invoices/issue-xml")
+[ "$status" = 200 ]
+status=$(curl -sS -D "$scratch/headers" -o "$scratch/replay.xml" -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/json' -H 'Idempotency-Key: integration-1' --data-binary "@$invoice" "http://127.0.0.1:$port/v1/invoices/issue-xml")
+[ "$status" = 200 ]
+cmp "$scratch/first.xml" "$scratch/replay.xml"
+grep -qi '^Idempotency-Replayed: true' "$scratch/headers"
+status=0
+EINVOICE_IDEMPOTENCY_PATH="$scratch/idempotency" EINVOICE_IDEMPOTENCY_KEY=integration-1 EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-xml "$package" "$version" "$invoice" "$scratch/cross-interface.xml" 2> "$scratch/cross-interface.json" || status=$?
+[ "$status" = 2 ]
+[ ! -e "$scratch/cross-interface.xml" ]
+python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["error"] == "idempotency-conflict"' "$scratch/cross-interface.json"
+EINVOICE_IDEMPOTENCY_PATH="$scratch/idempotency" EINVOICE_IDEMPOTENCY_KEY=cli-shared EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-xml "$package" "$version" "$invoice" "$scratch/shared-cli.xml" 2> "$scratch/shared-cli.json"
+status=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/json' -H 'Idempotency-Key: cli-shared' --data-binary "@$invoice" "http://127.0.0.1:$port/v1/invoices/issue-xml")
+[ "$status" = 409 ]
+status=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/json' -H 'Idempotency-Key: integration-1' --data-binary '{}' "http://127.0.0.1:$port/v1/invoices/issue-xml")
+[ "$status" = 409 ]
+EINVOICE_IDEMPOTENCY_PATH="$scratch/idempotency" EINVOICE_IDEMPOTENCY_KEY=shared-cli-first EINVOICE_IDEMPOTENCY_MODE=shared-v1 EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-xml "$package" "$version" "$invoice" "$scratch/shared-first.xml" 2> "$scratch/shared-first.json"
+status=$(curl -sS -D "$scratch/shared-headers" -o "$scratch/shared-http.xml" -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/json' -H 'Idempotency-Key: shared-cli-first' -H 'Idempotency-Mode: shared-v1' --data-binary "@$invoice" "http://127.0.0.1:$port/v1/invoices/issue-xml")
+[ "$status" = 200 ]
+grep -qi '^Idempotency-Replayed: true' "$scratch/shared-headers"
+cmp "$scratch/shared-first.xml" "$scratch/shared-http.xml"
+status=$(curl -sS -o "$scratch/shared-http-first.xml" -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/json' -H 'Idempotency-Key: shared-http-first' -H 'Idempotency-Mode: shared-v1' --data-binary "@$invoice" "http://127.0.0.1:$port/v1/invoices/issue-xml")
+[ "$status" = 200 ]
+EINVOICE_IDEMPOTENCY_PATH="$scratch/idempotency" EINVOICE_IDEMPOTENCY_KEY=shared-http-first EINVOICE_IDEMPOTENCY_MODE=shared-v1 EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-xml "$package" "$version" "$invoice" "$scratch/shared-cli-replay.xml" 2> "$scratch/shared-cli-replay.json"
+cmp "$scratch/shared-http-first.xml" "$scratch/shared-cli-replay.xml"
+cmp "$scratch/shared-first.json" "$scratch/shared-cli-replay.json"
+status=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/json' -H 'Idempotency-Key: shared-cli-first' -H 'Idempotency-Mode: shared-v1' --data-binary "@$scratch/changed.json" "http://127.0.0.1:$port/v1/invoices/issue-xml")
+[ "$status" = 409 ]
+status=0
+EINVOICE_IDEMPOTENCY_PATH="$scratch/idempotency" EINVOICE_IDEMPOTENCY_KEY=shared-batch EINVOICE_IDEMPOTENCY_MODE=shared-v1 EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-xml-batch "$package" "$version" "$scratch/batch.json" "$scratch/shared-batch.json" 2> "$scratch/shared-batch-diagnostic.json" || status=$?
+[ "$status" = 2 ]
+status=$(curl -sS -D "$scratch/shared-batch-headers" -o "$scratch/shared-batch-http.json" -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/json' -H 'Idempotency-Key: shared-batch' -H 'Idempotency-Mode: shared-v1' --data-binary "@$scratch/batch.json" "http://127.0.0.1:$port/v1/invoices/issue-xml-batch")
+[ "$status" = 200 ]
+grep -qi '^Idempotency-Replayed: true' "$scratch/shared-batch-headers"
+cmp "$scratch/shared-batch.json" "$scratch/shared-batch-http.json"
+status=$(curl -sS -o "$scratch/http-first-batch.json" -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/json' -H 'Idempotency-Key: shared-http-batch' -H 'Idempotency-Mode: shared-v1' --data-binary "@$scratch/batch.json" "http://127.0.0.1:$port/v1/invoices/issue-xml-batch")
+[ "$status" = 200 ]
+status=0
+EINVOICE_IDEMPOTENCY_PATH="$scratch/idempotency" EINVOICE_IDEMPOTENCY_KEY=shared-http-batch EINVOICE_IDEMPOTENCY_MODE=shared-v1 EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-xml-batch "$package" "$version" "$scratch/batch.json" "$scratch/cli-replayed-batch.json" 2> "$scratch/cli-replayed-batch-diagnostic.json" || status=$?
+[ "$status" = 2 ]
+cmp "$scratch/http-first-batch.json" "$scratch/cli-replayed-batch.json"
+cmp "$scratch/shared-batch-diagnostic.json" "$scratch/cli-replayed-batch-diagnostic.json"
+status=$(curl -sS -o "$scratch/error.json" -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/json' --data-binary '{}' "http://127.0.0.1:$port/v1/invoices/issue-xml")
+[ "$status" = 400 ]
+status=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' --data-binary "@$invoice" "http://127.0.0.1:$port/v1/invoices/issue-xml")
+[ "$status" = 401 ]
+echo 'ERP XML issuance integration passed.'

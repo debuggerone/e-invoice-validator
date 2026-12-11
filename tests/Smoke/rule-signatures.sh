@@ -21,6 +21,9 @@ JSON
 cli=(dotnet run --project src/EInvoice.Cli --no-build --)
 "${cli[@]}" rules-sign "$work/package" "$work/private.pem" "$work/signature"
 "${cli[@]}" rules-verify "$work/package" "$work/public.pem" "$work/signature"
+EINVOICE_RULE_PUBLIC_KEY_PATH="$work/public.pem" EINVOICE_RULE_SIGNATURE_PATH="$work/signature" "${cli[@]}" doctor "$work/package" > "$work/doctor.json"
+python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["signedRuleTrustConfigured"]' "$work/doctor.json"
+if EINVOICE_RULE_PUBLIC_KEY_PATH="$work/other-public.pem" EINVOICE_RULE_SIGNATURE_PATH="$work/signature" "${cli[@]}" doctor "$work/package"; then echo 'Doctor accepted the wrong trust key' >&2; exit 1; fi
 if "${cli[@]}" rules-verify "$work/package" "$work/other-public.pem" "$work/signature"; then echo 'Wrong key accepted' >&2; exit 1; fi
 cp "$work/signature" "$work/bad-signature"
 truncate -s 1 "$work/bad-signature"

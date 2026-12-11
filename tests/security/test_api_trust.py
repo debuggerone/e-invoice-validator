@@ -16,7 +16,7 @@ class ProductionRuleTrust(unittest.TestCase):
    root=Path(td); package=root/'rules';package.mkdir()
    ns='urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100'
    ram='urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100'
-   xsd=f'<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="{ns}" elementFormDefault="qualified"><xs:element name="CrossIndustryInvoice"><xs:complexType><xs:sequence><xs:element name="ExchangedDocumentContext"><xs:complexType><xs:sequence><xs:any namespace="{ram}" processContents="skip" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element></xs:sequence></xs:complexType></xs:element></xs:schema>'.encode()
+   xsd=f'<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="{ns}" elementFormDefault="qualified"><xs:element name="CrossIndustryInvoice"><xs:complexType><xs:sequence><xs:any namespace="##targetNamespace" processContents="skip" minOccurs="0" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element></xs:schema>'.encode()
    xsl=b'<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output/></xsl:template></xsl:stylesheet>'
    (package/'schema.xsd').write_bytes(xsd);(package/'rules.xsl').write_bytes(xsl)
    def asset(path,data): return {'path':path,'sha256':hashlib.sha256(data).hexdigest(),'source':'https://example.org/rules','license':'test','distribution':'download'}
@@ -123,6 +123,8 @@ class ProductionRuleTrust(unittest.TestCase):
     EINVOICE_ACTIVATION_SIGNATURE_PATH=str(activation_sig),EINVOICE_ACTIVATION_KEY_PATH=str(public),
     EINVOICE_ACTIVATION_STATE_PATH=str(state),EINVOICE_ACTIVATION_SMOKE_XML_PATH=str(smoke),
     EINVOICE_ACTIVATION_UPDATE_ROOT=str(root),EINVOICE_ACTIVATION_UPDATE_PATH=str(root/'update.json'))
+   shared_store=root/'shared-store';shared_store.mkdir(mode=0o700)
+   active_env['EINVOICE_IDEMPOTENCY_PATH']=str(shared_store)
    incomplete=active_env.copy();incomplete.pop('EINVOICE_ACTIVATION_SIGNATURE_PATH');rejects(incomplete)
    active=start(active_env)
    try:
@@ -135,6 +137,25 @@ class ProductionRuleTrust(unittest.TestCase):
      time.sleep(.1)
     else: self.fail('API did not become ready after signed activation')
     result=validate();self.assertTrue(result['complete']);self.assertTrue(result['isValid']);self.assertEqual(result['ruleActivationSequence'],1)
+    smoke_dll=ROOT/'tests/Smoke/bin'/configuration/framework/'Smoke.dll'
+    cli_dll=ROOT/'src/EInvoice.Cli/bin'/configuration/framework/'EInvoice.Cli.dll'
+    erp_input=root/'erp.json'
+    run(dotnet,str(smoke_dll),'--export-erp-json',str(ROOT/'tests/Conformance/generated/xrechnung-cii/positive-complete.xml'),str(erp_input))
+    erp=json.loads(erp_input.read_text());erp['document']['customizationId']='test';erp['document']['processId']=None
+    erp_input.write_text(json.dumps(erp,separators=(',',':')))
+    cli_env=active_env.copy();cli_env.update(EINVOICE_IDEMPOTENCY_MODE='shared-v1',EINVOICE_IDEMPOTENCY_KEY='activated-share')
+    cli_output=root/'issued.xml'
+    subprocess.run([dotnet,str(cli_dll),'issue-xml',str(package),'test',str(erp_input),str(cli_output)],cwd=ROOT,env=cli_env,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=90)
+    def shared_request(key):
+     return urllib.request.Request(url+'/v1/invoices/issue-xml',data=erp_input.read_bytes(),headers={'Authorization':'Bearer synthetic-key','Content-Type':'application/json','Idempotency-Key':key,'Idempotency-Mode':'shared-v1'},method='POST')
+    with urllib.request.urlopen(shared_request('activated-share'),timeout=60) as response:
+     self.assertEqual(response.headers.get('Idempotency-Replayed'),'true');self.assertEqual(response.read(),cli_output.read_bytes())
+    with urllib.request.urlopen(shared_request('activated-http-first'),timeout=60) as response:
+     self.assertEqual(response.headers.get('Idempotency-Replayed'),'false');http_output=response.read()
+    replay_env=cli_env.copy();replay_env['EINVOICE_IDEMPOTENCY_KEY']='activated-http-first'
+    replay_output=root/'replayed.xml'
+    subprocess.run([dotnet,str(cli_dll),'issue-xml',str(package),'test',str(erp_input),str(replay_output)],cwd=ROOT,env=replay_env,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=90)
+    self.assertEqual(http_output,replay_output.read_bytes())
     package2=root/'rules-v2';shutil.copytree(package,package2)
     updated_manifest=dict(manifest);updated_manifest['version']='test2';manifest2=package2/'manifest.json';manifest2.write_text(json.dumps(updated_manifest))
     proof2=root/'manifest-v2.sig';run('openssl','dgst','-sha256','-sign',str(private),'-sigopt','rsa_padding_mode:pss','-sigopt','rsa_pss_saltlen:digest','-out',str(proof2),str(manifest2))
@@ -157,6 +178,11 @@ class ProductionRuleTrust(unittest.TestCase):
      for request in ongoing:
       pinned=request.result(timeout=30);self.assertTrue(pinned['isValid']);self.assertIn(pinned['ruleActivationSequence'],(1,2))
     self.assertTrue(result['isValid']);self.assertEqual(result['ruleVersion'],'test2')
+    with self.assertRaises(urllib.error.HTTPError) as changed_context: urllib.request.urlopen(shared_request('activated-share'),timeout=60)
+    self.assertEqual(changed_context.exception.code,409);changed_context.exception.close()
+    stale=root/'stale.xml'
+    failed=subprocess.run([dotnet,str(cli_dll),'issue-xml',str(package),'test',str(erp_input),str(stale)],cwd=ROOT,env=cli_env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=90)
+    self.assertNotEqual(failed.returncode,0);self.assertFalse(stale.exists())
     active.terminate();active.wait(timeout=15);active=start(active_env)
     for _ in range(300):
      try:

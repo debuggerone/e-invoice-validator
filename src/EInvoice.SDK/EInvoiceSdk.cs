@@ -51,6 +51,37 @@ public sealed class EInvoiceSdk
 
     public Result Validate(byte[] xml, string ruleVersion) => rules.Validate(xml, ruleVersion, validator);
 
+    /// <summary>Prepares a versioned JSON invoice and returns XML only after trusted rule validation succeeds.</summary>
+    public InvoiceWriteResult IssueJson(byte[] json, string ruleVersion)
+    {
+        ArgumentNullException.ThrowIfNull(json);
+        ArgumentException.ThrowIfNullOrWhiteSpace(ruleVersion);
+        try
+        {
+            var xml = InvoiceJson.PrepareXml(InvoiceJson.Read(json));
+            var result = Validate(xml, ruleVersion);
+            return new(result.IsValid ? xml : null, result);
+        }
+        catch (Exception ex) when (ex is System.Text.Json.JsonException or ArgumentException or InvalidOperationException or OverflowException or System.Xml.XmlException or NullReferenceException)
+        {
+            return new(null, new Result([new Issue("issuance", "error", "Invoice input could not be prepared or validated.")], false));
+        }
+    }
+
+    /// <summary>Returns the profile identities and rule versions in this SDK's registry snapshot.</summary>
+    public IReadOnlyList<(ProfileIdentity Identity, string Version)> AvailableProfiles => rules.Registrations;
+
+    public IReadOnlyList<ProfileRuleRegistration> AvailableProfileRegistrations => rules.RegistrationDetails;
+
+    /// <summary>Lists SDK adapters; PDF and transport adapters require caller-provided configuration.</summary>
+    public RuntimeCapabilities GetCapabilities() => new(
+        ["1"], ["UblInvoice", "UblCreditNote", "CrossIndustryInvoice"], AvailableProfileRegistrations,
+        ["QpdfHybridBackend", "QpdfHybridWriter", "VeraPdfValidator", "GhostscriptPdfA3Converter", "PdftotextInvoiceExtractor"],
+        ["Peppol.Client"]);
+
     /// <summary>Create an optional bounded streaming batch validator.</summary>
     public InvoiceBatchValidator CreateBatchValidator(BatchValidationOptions? options = null) => new(this, options);
+
+    /// <summary>Create a bounded JSON invoice batch issuer.</summary>
+    public InvoiceBatchIssuer CreateBatchIssuer(BatchValidationOptions? options = null) => new(this, options);
 }

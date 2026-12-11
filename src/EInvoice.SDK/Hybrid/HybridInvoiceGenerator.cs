@@ -94,7 +94,7 @@ public sealed class HybridInvoiceGenerator
         };
         var lines = new List<string>
         {
-            invoice.TypeCode == "381" ? "CREDIT NOTE" : "INVOICE",
+            invoice.TypeCode switch { "380" => "INVOICE", "381" => "CREDIT NOTE", _ => "INVOICE DOCUMENT (" + Value(invoice.TypeCode) + ")" },
             "NUMBER: " + Value(invoice.Id),
             "ISSUED: " + Value(invoice.IssueDate) + "  DUE: " + Value(invoice.DueDate),
             "SELLER: " + Value(invoice.Seller?.Name),

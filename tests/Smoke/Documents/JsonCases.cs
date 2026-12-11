@@ -1,0 +1,69 @@
+// Checks the shared invoice JSON contract and loss-checked preparation.
+
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using EInvoice.SDK.Invoices;
+
+namespace SmokeCases.Documents;
+
+internal static class JsonCases
+{
+    private static byte[] Bytes(string value) => Encoding.UTF8.GetBytes(value);
+
+    internal static byte[] Input(InvoiceDocument document, bool calculate = false)
+    {
+        var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+        options.Converters.Add(new JsonStringEnumConverter());
+        return JsonSerializer.SerializeToUtf8Bytes(new InvoiceJsonInput("1", document, calculate), options);
+    }
+
+    internal static InvoiceDocument Document() => InvoiceXml.Read(Bytes(Cases.UblInvoice)).Document! with { TypeCode = "380" };
+
+    public static int Run(Action<bool, string> check)
+    {
+        var document = Document();
+        var input = InvoiceJson.Read(Input(document));
+        check(InvoiceJson.Read(InvoiceJson.Write(input)).Document.Totals?.PayableAmount == 23.80m,
+            "SDK serializes and reads the versioned JSON contract without altering amounts");
+        var xml = InvoiceJson.PrepareXml(input);
+        var replay = InvoiceXml.Read(xml).Document;
+        check(replay is { Lines: [{ NetAmount: 20.00m }], Totals.PayableAmount: 23.80m },
+            "JSON issuance retains booked amounts");
+        check(InvoiceJson.Read(Bytes("{\"version\":\"1\",\"document\":{\"syntax\":\"UblCreditNote\",\"typeCode\":\"381\"}}"))
+            .Document.TypeCode == "381", "JSON contract accepts a credit note");
+        var credit = document with { Syntax = InvoiceSyntax.UblCreditNote, TypeCode = "381" };
+        var creditXml = InvoiceJson.PrepareXml(InvoiceJson.Read(Input(credit)));
+        var creditRead = InvoiceXml.Read(creditXml);
+        check(creditRead.Succeeded && creditRead.Document is { Syntax: InvoiceSyntax.UblCreditNote, TypeCode: "381",
+                Lines: [{ NetAmount: 20.00m }], Totals.PayableAmount: 23.80m },
+            "JSON preparation preserves the credit note type and booked amounts in UBL XML");
+        void Reject(string json, string name)
+        {
+            var rejected = false;
+            try { _ = InvoiceJson.Read(Bytes(json)); }
+            catch (JsonException) { rejected = true; }
+            check(rejected, name);
+        }
+        Reject("{\"version\":\"1\",\"version\":\"1\",\"document\":{}}", "JSON rejects duplicate keys");
+        Reject("{\"version\":\"2\",\"document\":{\"syntax\":\"UblInvoice\",\"typeCode\":\"380\"}}", "JSON rejects unknown versions");
+        check(InvoiceJson.Read(Bytes("{\"version\":\"1\",\"document\":{\"syntax\":\"UblInvoice\",\"typeCode\":\"384\"}}"))
+            .Document.TypeCode == "384", "JSON preserves corrective invoice type for profile validation");
+        check(InvoiceJson.Read(Bytes("{\"version\":\"1\",\"document\":{\"syntax\":\"UblCreditNote\",\"typeCode\":\"261\"}}"))
+            .Document.TypeCode == "261", "JSON preserves alternative credit type for profile validation");
+        Reject("{\"version\":\"1\",\"document\":{\"syntax\":\"UblInvoice\",\"typeCode\":\"38X\"}}", "JSON rejects malformed document type");
+        Reject("{\"version\":\"1\",\"document\":{\"syntax\":\"UblInvoice\",\"typeCode\":\"380\",\"unknown\":true}}", "JSON rejects unknown fields");
+        Reject("{\"version\":\"1\",\"document\":{\"syntax\":\"UblInvoice\",\"typeCode\":\"380\",\"taxAccountingAmount\":0.12345678901234567890123456789}}", "JSON rejects decimal rounding");
+        var conflict = false;
+        try { _ = InvoiceJson.PrepareXml(InvoiceJson.Read(Input(document, calculate: true))); }
+        catch (ArgumentException) { conflict = true; }
+        check(conflict, "Calculation cannot replace supplied booked amounts");
+        var envelope = "{\"invoice\":" + Encoding.UTF8.GetString(Input(document)) + ",\"pdf\":\"JVBERg==\"}";
+        check(ExistingPdfJson.Read(Bytes(envelope)).Pdf.AsSpan().SequenceEqual("%PDF"u8), "Existing PDF envelope retains the supplied PDF");
+        var duplicateEnvelope = false;
+        try { _ = ExistingPdfJson.Read(Bytes(envelope.Replace("\"pdf\":\"JVBERg==\"", "\"pdf\":\"JVBERg==\",\"pdf\":\"JVBERg==\"", StringComparison.Ordinal))); }
+        catch (JsonException) { duplicateEnvelope = true; }
+        check(duplicateEnvelope, "Existing PDF envelope rejects duplicate PDF properties");
+        return 14;
+    }
+}

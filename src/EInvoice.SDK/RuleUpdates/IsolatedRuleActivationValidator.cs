@@ -36,9 +36,16 @@ public sealed class IsolatedRuleActivationValidator
 
     /// <summary>Returns the exact signed rule context used for this request, including across updates.</summary>
     public async Task<ActivatedValidationResult> ValidateWithContextAsync(byte[] invoice, CancellationToken cancellationToken = default)
+        => await ValidateWithExpectedContextAsync(invoice, null, null, cancellationToken).ConfigureAwait(false);
+
+    /// <summary>Requires a specific authorized snapshot and engine while retaining shared admission limits.</summary>
+    public async Task<ActivatedValidationResult> ValidateWithExpectedContextAsync(byte[] invoice,
+        RuleActivationAuthorization? expectedAuthorization, string? expectedEngineIdentity, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(invoice);
         var snapshot = manager.Capture();
+        if (expectedAuthorization is not null && snapshot.Authorization != expectedAuthorization)
+            throw new InvalidOperationException("The active validation authorization changed.");
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         deadline.CancelAfter(options.Timeout);
         var acquired = false;
@@ -56,7 +63,9 @@ public sealed class IsolatedRuleActivationValidator
                 finally { Interlocked.Decrement(ref waiting); }
             }
             IsolatedActiveRuleSnapshot pinned;
-            lock (gate)
+            if (expectedEngineIdentity is not null)
+                pinned = snapshot.CreateIsolated(options with { ExpectedManifestSha256 = snapshot.Package.ManifestSha256, ExpectedEngineIdentity = expectedEngineIdentity });
+            else lock (gate)
             {
                 if (!ReferenceEquals(snapshot, selected))
                 {

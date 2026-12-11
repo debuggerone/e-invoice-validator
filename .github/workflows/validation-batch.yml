@@ -44,6 +44,10 @@ jobs:
     uses: ./.github/workflows/pint-conformance.yml
   native_aot:
     uses: ./.github/workflows/native-aot.yml
+  erp_distribution:
+    uses: ./.github/workflows/erp-distribution.yml
+    with:
+      version: ${{ inputs.package_version != '' && inputs.package_version || format('0.0.0-ci.{0}', github.run_number) }}
   france_cdar:
     uses: ./.github/workflows/france-conformance.yml
   france_current_examples:
@@ -117,7 +121,7 @@ jobs:
           if-no-files-found: error
   summary:
     if: ${{ always() }}
-    needs: [build, packages, soak, as4_interop, rule_hashes, official_assets, peppol_response_reporting, alternative_references, performance, pint_conformance, native_aot, france_cdar, france_current_examples, facturx110, zugferd, native_discovery, hybrid_pdf, conformance_inventory]
+    needs: [build, packages, soak, as4_interop, rule_hashes, official_assets, peppol_response_reporting, alternative_references, performance, pint_conformance, native_aot, erp_distribution, france_cdar, france_current_examples, facturx110, zugferd, native_discovery, hybrid_pdf, conformance_inventory]
     runs-on: ubuntu-latest
     env:
       BUILD: ${{ needs.build.result }}
@@ -131,6 +135,7 @@ jobs:
       PERFORMANCE: ${{ needs.performance.result }}
       PINT_CONFORMANCE: ${{ needs.pint_conformance.result }}
       NATIVE_AOT: ${{ needs.native_aot.result }}
+      ERP_DISTRIBUTION: ${{ needs.erp_distribution.result }}
       FRANCE_CDAR: ${{ needs.france_cdar.result }}
       FRANCE_CURRENT: ${{ needs.france_current_examples.result }}
       FACTURX110: ${{ needs.facturx110.result }}
@@ -156,6 +161,7 @@ jobs:
             echo "| Native performance regression | $PERFORMANCE |"
             echo "| PINT profile conformance | $PINT_CONFORMANCE |"
             echo "| NativeAOT frontend | $NATIVE_AOT |"
+            echo "| ERP portable and Windows installer | $ERP_DISTRIBUTION |"
             echo "| Historical French CDAR and Factur-X profiles | $FRANCE_CDAR |"
             echo "| French current-edition focused examples | $FRANCE_CURRENT |"
             echo "| Factur-X 1.10 profiles | $FACTURX110 |"
@@ -174,7 +180,7 @@ jobs:
           if [ "$ZUGFERD" != success ]; then
             exit 1
           fi
-          if [ "$PINT_CONFORMANCE" != success ] || [ "$NATIVE_AOT" != success ] || [ "$FRANCE_CDAR" != success ] || [ "$FRANCE_CURRENT" != success ] || [ "$FACTURX110" != success ]; then
+          if [ "$PINT_CONFORMANCE" != success ] || [ "$NATIVE_AOT" != success ] || [ "$ERP_DISTRIBUTION" != success ] || [ "$FRANCE_CDAR" != success ] || [ "$FRANCE_CURRENT" != success ] || [ "$FACTURX110" != success ]; then
             exit 1
           fi
           if [ "$INVENTORY" != success ]; then
