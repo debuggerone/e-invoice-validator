@@ -317,14 +317,27 @@ public static class FrenchInvoice15Flow1Builder
             var net = allPrices.Where(price => price.Name == Ram + "NetPriceProductTradePrice" && !price.Elements(Ram + "TypeCode").Any()).Take(2).ToArray();
             var gross = allPrices.Where(price => price.Name == Ram + "GrossPriceProductTradePrice" && !price.Elements(Ram + "TypeCode").Any()).Take(2).ToArray();
             if (net.Length > 1 || gross.Length > 1) throw new InvalidDataException("An applied line price is ambiguous.");
-            if (gross.Length != 0 || net.Length == 0) continue;
+            if (net.Length == 0) continue;
+            var grossCharges = gross.Length == 0 ? [] : gross[0].Elements(Ram + "ChargeAmount").Take(2).ToArray();
+            if (grossCharges.Length > 1 || grossCharges.Any(x => x.HasElements)) throw new InvalidDataException("The gross price is ambiguous.");
+            if (grossCharges.Length == 1) continue;
             var charges = net[0].Elements(Ram + "ChargeAmount").Take(2).ToArray();
             var bases = net[0].Elements(Ram + "BasisQuantity").Take(2).ToArray();
             if (charges.Length != 1 || bases.Length > 1 || charges.Any(x => x.HasElements) || bases.Any(x => x.HasElements))
                 throw new InvalidDataException("A net price cannot be copied unambiguously to gross price.");
-            var mapped = new XElement(Ram + "GrossPriceProductTradePrice", new XElement(charges[0]));
-            if (bases.Length == 1) mapped.Add(new XElement(bases[0]));
-            net[0].AddBeforeSelf(mapped);
+            if (gross.Length == 0)
+            {
+                var mapped = new XElement(Ram + "GrossPriceProductTradePrice", new XElement(charges[0]));
+                if (bases.Length == 1) mapped.Add(new XElement(bases[0]));
+                net[0].AddBeforeSelf(mapped);
+            }
+            else
+            {
+                var grossBases = gross[0].Elements(Ram + "BasisQuantity").Take(2).ToArray();
+                if (grossBases.Length > 1 || grossBases.Any(x => x.HasElements)) throw new InvalidDataException("The gross price base is ambiguous.");
+                gross[0].AddFirst(new XElement(charges[0]));
+                if (grossBases.Length == 0 && bases.Length == 1) gross[0].Elements(Ram + "ChargeAmount").Single().AddAfterSelf(new XElement(bases[0]));
+            }
         }
     }
 
