@@ -230,6 +230,15 @@ else if (maxPendingSetting is not null)
 var readiness = new RuleReadiness(packageRoot, ruleVersion, webhookOutbox, ruleTrust, activationManager);
 var app = builder.Build();
 var metrics = app.Services.GetRequiredService<ApiMetrics>();
+app.Use(async (HttpContext context, RequestDelegate next) =>
+{
+    if (HttpMethods.IsPost(context.Request.Method) && IssuanceSafety.IsIssuancePath(context.Request.Path.Value))
+    {
+        context.Response.Headers["Cache-Control"] = "no-store";
+        context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    }
+    await next(context);
+});
 app.UseMiddleware<RequestAdmissionMiddleware>();
 app.Use(async (HttpContext context, RequestDelegate next) =>
 {
@@ -309,6 +318,10 @@ var invoices = app.MapGroup("/v1/invoices").AddEndpointFilter(async (context, ne
     var supplied = Encoding.UTF8.GetBytes(authorization[prefix.Length..]);
     if (!CryptographicOperations.FixedTimeEquals(supplied, expectedKey))
         return Results.Unauthorized();
+    if (activationManager is not null && HttpMethods.IsPost(context.HttpContext.Request.Method) &&
+        IssuanceSafety.IsIssuancePath(context.HttpContext.Request.Path.Value) && context.HttpContext.Request.Headers.ContainsKey("Idempotency-Key") &&
+        (!context.HttpContext.Request.Headers.TryGetValue("Idempotency-Mode", out var modes) || modes.Count != 1 || modes[0] != "shared-v1"))
+        return Results.Problem(statusCode: 400, title: "Activated issuance with an idempotency key requires shared-v1 mode.");
     return await next(context);
 });
 
@@ -335,20 +348,23 @@ SharedIssuanceContext CaptureSharedContext()
 
 async Task<Result> ValidateIssuanceAsync(byte[] xml, HttpRequest request, CancellationToken token)
 {
+    var original = SHA256.HashData(xml);
     var context = request.HttpContext.Items["shared-issuance-context"] as SharedIssuanceContext;
+    Result result;
     if (context is not null)
     {
         if (activatedValidator is not null)
         {
             var active = activationManager!.Capture();
             if (CaptureSharedContext() != context) throw new InvalidOperationException("The active validation context changed.");
-            return (await activatedValidator.ValidateWithExpectedContextAsync(xml, active.Authorization, context.EngineIdentity, token)).Result;
+            result = (await activatedValidator.ValidateWithExpectedContextAsync(xml, active.Authorization, context.EngineIdentity, token)).Result;
         }
-        return isolatedValidator is null ? sdk.Validate(xml, ruleVersion) :
+        else result = isolatedValidator is null ? sdk.Validate(xml, ruleVersion) :
             await isolatedValidator.ValidateWithExpectedContextAsync(xml, packageRoot, ruleVersion, context.ManifestSha256, context.EngineIdentity, token);
     }
-    return activatedValidator is not null ? (await activatedValidator.ValidateWithContextAsync(xml, token)).Result :
+    else result = activatedValidator is not null ? (await activatedValidator.ValidateWithContextAsync(xml, token)).Result :
         isolatedValidator is null ? sdk.Validate(xml, ruleVersion) : await isolatedValidator.ValidateAsync(xml, packageRoot, ruleVersion, token);
+    return IssuanceSafety.CheckValidation(xml, original, result);
 }
 
 invoices.MapGet("/metrics", () => Results.Text(metrics.Render(), "text/plain; version=0.0.4; charset=utf-8"));
@@ -456,7 +472,7 @@ invoices.MapPost("/issue-existing-pdf", async (HttpRequest request, string profi
         var result = convertPdf
             ? new ExistingPdfHybridIssuer(new GhostscriptPdfA3Converter(ghostscriptPath!, qpdfPath, pdfTextPath!, Path.Combine(hybridWorkPath, "convert"), hybridIcc!, pdfA), writer).Issue(envelope.Pdf, xml, profile)
             : writer.Write(envelope.Pdf, xml, profile);
-        if (!result.Succeeded) return (null, Results.UnprocessableEntity(new { result.Issues }));
+        if (!result.Succeeded) return (null, Results.Json(new { outcome = "incomplete", complete = false, result.Issues }, statusCode: 503));
         return (result.Pdf!, null);
     }, cancellationToken, CaptureSharedContext, context =>
     {
@@ -550,7 +566,7 @@ invoices.MapPost("/issue-pdf", async (HttpRequest request, string profile, strin
         candidate => candidate.AsSpan().SequenceEqual(xml) ? validation : new Result([new Issue("validation", "error", "Invoice bytes changed.")], false));
     var generated = InvoiceIssuer.IssueValidated(xml, validation, new HybridInvoiceGenerator(writer), profile, hybridIcc, hybridFont,
         presentation.Culture, presentation.Design);
-    if (!generated.Succeeded) return (null, Results.UnprocessableEntity(new { generated.Issues }));
+    if (!generated.Succeeded) return (null, Results.Json(new { outcome = "incomplete", complete = false, generated.Issues }, statusCode: 503));
     return (generated.Pdf!, null);
     }, cancellationToken, CaptureSharedContext, context =>
         SharedIssuanceIdempotency.Fingerprint(context, "issue-pdf", [profile, presentation.Culture.Name, presentation.Design.ToString()], input.Bytes!, hybridIcc!, hybridFont!));

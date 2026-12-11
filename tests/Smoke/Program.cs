@@ -717,6 +717,7 @@ try
     var documents = TraceSuite("Documents.Cases", () => SmokeCases.Documents.Cases.Run(Check));
     TraceSuite("Edifact.Cases", () => SmokeCases.Edifact.Cases.Run(Check));
     TraceSuite("Documents.JsonCases", () => SmokeCases.Documents.JsonCases.Run(Check));
+    TraceSuite("Documents.IssuanceSafety", () => SmokeCases.Documents.IssuanceSafetyCases.Run(Check));
     var peppol = TraceSuite("Peppol.Cases", () => SmokeCases.Peppol.Cases.Run(Check));
     var france = TraceSuite("France.LifecycleStatus", () =>
     {

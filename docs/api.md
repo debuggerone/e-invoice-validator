@@ -88,7 +88,7 @@ Keep the current update descriptor, all referenced authorization files and versi
 
 ## JSON invoice issuance
 
-`POST /v1/invoices/issue-xml` accepts the [versioned JSON input](erp-json-integration.md) as `application/json` and returns validated XML. `POST /v1/invoices/issue-pdf?profile=EN%2016931` accepts CII input and returns a generated PDF/A-3b hybrid. Both use the authenticated route, request admission and configured validation worker or activated rule snapshot. A rejected document returns 422 with diagnostics; incomplete validation returns 503. Malformed input returns a problem response. Output is produced only after validation succeeds.
+`POST /v1/invoices/issue-xml` accepts the [versioned JSON input](erp-json-integration.md) as `application/json` and returns validated XML. `POST /v1/invoices/issue-pdf?profile=EN%2016931` accepts CII input and returns a generated PDF/A-3b hybrid. Both use the authenticated route, request admission and configured validation worker or activated rule snapshot. A rule rejection returns 422 with diagnostics; incomplete validation or hybrid processing returns 503 with an incomplete outcome. Malformed input returns a problem response. Output is produced only after validation succeeds and its bytes are checked for changes. Issuance responses carry `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`.
 
 `issue-pdf` accepts optional `culture` and `design` query parameters; design is `Classic`, `Modern` or `Compact`. Omitted culture uses invariant formatting. These selections are included in the idempotency fingerprint and are also available through the SDK and CLI.
 
@@ -101,6 +101,8 @@ For PDF issuance configure absolute trusted `EINVOICE_HYBRID_ICC_PATH` and `EINV
 ### Durable idempotency
 
 To enable idempotency provision an existing, private, absolute directory in `EINVOICE_IDEMPOTENCY_PATH`. Set restrictive Windows ACLs; Unix group and other permissions must be absent. Send one `Idempotency-Key` of 1–128 ASCII letters, digits, `.`, `_`, `~` or `-` on an issuance request. A key is global to this API's single bearer principal and is bound to the operation, profile and exact request body bytes. On success the service persists the resulting bytes before responding. Repeating the same key and bytes returns the stored response with `Idempotency-Replayed: true`; a different request returns 409. Errors before a successful result are not stored. A batch response with individual incomplete results is stored as the completed batch response; retry those documents with new keys. Keyed requests fail with 503 when the store is not configured or cannot be committed. Requests without a key remain stateless.
+
+When rule activation is configured, keyed issuance requires `Idempotency-Mode: shared-v1`. Legacy keyed requests return 400 so an older record cannot bypass the active authorization. Unkeyed requests continue to use the current authorized snapshot.
 
 For cross-interface retries, send `Idempotency-Mode: shared-v1` and use the same key and protected store with a CLI configured for shared mode. The [shared contract](erp-json-integration.md) specifies exact bytes, output options and verified validation context, including active authorization. Legacy records keep their original format; a key already used in another mode conflicts instead of being reinterpreted. This does not change authentication, activation, isolation or storage requirements.
 

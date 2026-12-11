@@ -160,6 +160,17 @@ class ProductionRuleTrust(unittest.TestCase):
     legacy_output=root/'unsafe-legacy.xml'
     refused=subprocess.run([dotnet,str(cli_dll),'issue-xml',str(package),'test',str(erp_input),str(legacy_output)],cwd=ROOT,env=legacy_env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=90)
     self.assertNotEqual(refused.returncode,0);self.assertFalse(legacy_output.exists())
+    # Activated HTTP issuance must not accept legacy replay, including PDF routes
+    # when their tools are absent. The filter runs before endpoint processing.
+    for route in ('issue-xml','issue-xml-batch','issue-pdf?profile=EN%2016931','issue-existing-pdf?profile=EN%2016931'):
+     request=urllib.request.Request(url+'/v1/invoices/'+route,data=b'{}',headers={'Authorization':'Bearer synthetic-key','Content-Type':'application/json','Idempotency-Key':'legacy-api'},method='POST')
+     with self.assertRaises(urllib.error.HTTPError) as rejected_key: urllib.request.urlopen(request,timeout=30)
+     self.assertEqual(rejected_key.exception.code,400)
+     self.assertEqual(rejected_key.exception.headers.get('Cache-Control'),'no-store')
+     self.assertIn('shared-v1',json.load(rejected_key.exception)['title']);rejected_key.exception.close()
+    ordinary_request=urllib.request.Request(url+'/v1/invoices/issue-xml',data=erp_input.read_bytes(),headers={'Authorization':'Bearer synthetic-key','Content-Type':'application/json'},method='POST')
+    with urllib.request.urlopen(ordinary_request,timeout=60) as response:
+     self.assertEqual(response.headers.get('Cache-Control'),'no-store');self.assertEqual(response.read(),ordinary_output.read_bytes())
     cli_env=active_env.copy();cli_env.update(EINVOICE_IDEMPOTENCY_MODE='shared-v1',EINVOICE_IDEMPOTENCY_KEY='activated-share')
     cli_output=root/'issued.xml'
     subprocess.run([dotnet,str(cli_dll),'issue-xml',str(package),'test',str(erp_input),str(cli_output)],cwd=ROOT,env=cli_env,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=90)
@@ -195,6 +206,9 @@ class ProductionRuleTrust(unittest.TestCase):
      for request in ongoing:
       pinned=request.result(timeout=30);self.assertTrue(pinned['isValid']);self.assertIn(pinned['ruleActivationSequence'],(1,2))
     self.assertTrue(result['isValid']);self.assertEqual(result['ruleVersion'],'test2')
+    request=urllib.request.Request(url+'/v1/invoices/issue-xml',data=erp_input.read_bytes(),headers={'Authorization':'Bearer synthetic-key','Content-Type':'application/json','Idempotency-Key':'legacy-api'},method='POST')
+    with self.assertRaises(urllib.error.HTTPError) as legacy_after_update: urllib.request.urlopen(request,timeout=30)
+    self.assertEqual(legacy_after_update.exception.code,400);legacy_after_update.exception.close()
     with self.assertRaises(urllib.error.HTTPError) as changed_context: urllib.request.urlopen(shared_request('activated-share'),timeout=60)
     self.assertEqual(changed_context.exception.code,409);changed_context.exception.close()
     stale=root/'stale.xml'
