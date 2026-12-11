@@ -552,6 +552,12 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         foreach (var line in outputLines)
         {
             if (!selected.TryGetValue(Id(line), out var original)) throw new InvalidDataException("A generated line cannot be bound to the source selection.");
+            foreach (var attribute in original.Attributes().Where(attribute => !attribute.IsNamespaceDeclaration))
+            {
+                var existing = line.Attribute(attribute.Name);
+                if (existing is not null && existing.Value != attribute.Value) throw new InvalidDataException("A selected line attribute conflicts with the generated line.");
+                if (existing is null) line.Add(new XAttribute(attribute));
+            }
             RestorePriceAndAdjustments(original, line, cii, inverse);
             if (cii)
             {
