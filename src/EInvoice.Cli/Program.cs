@@ -71,7 +71,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice france-invoice-to-report-1.5 <invoice.xml> <context.json> [--source-schema=DIR --source-schema-sha256=SHA256] [--target-schema=DIR --target-schema-sha256=SHA256]");
     output.WriteLine("  einvoice france-chorus-pro-1.5-check <invoice.xml> <--directory-listed|--directory-not-listed|--directory-unknown> [--large-input]");
     output.WriteLine("  einvoice france-multiseller-1.5-view <invoice.xml> [--group-gross=PATH] [--large-input]");
-    output.WriteLine("  einvoice france-1.5-invoice <package> <invoice.xml> <--b2c-international|--other-processing> [--large-input] [--b2b|--not-b2b] [--expect-statuses|--no-statuses] [--seller-siren-active|--seller-siren-inactive] [--buyer-siren-active|--buyer-siren-inactive] [--seller-listed|--seller-not-listed] [--seller-franchise|--seller-not-franchise] [--chorus-pro [--buyer-listed|--buyer-not-listed] [--chorus-buyer-siren=SIREN] [--chorus-directory=PATH]] [--codelists=PATH --codelists-sha256=SHA256] [--group-gross=PATH] [--note-meanings=PATH] [--required-note-content=PATH] [--business-context=PATH] [--delivery-sirens=PATH] [--currency-precision=CODE:DIGITS] [--currency-precision-list=PATH --currency-precision-sha256=SHA256] [--vat-inclusive-lines=PATH] [--invoice-date=YYYY-MM-DD] [--validation-date=YYYY-MM-DD] [--actual-payment-date=YYYY-MM-DD] [--duplicate|--not-duplicate] [--manifest-sha256=SHA256 | --public-key=PEM --signature=FILE] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
+output.WriteLine("  einvoice france-1.5-invoice <package> <invoice.xml> <--b2c-international|--other-processing> [--large-input] [--b2b|--not-b2b] [--expect-statuses|--no-statuses] [--seller-siren-active|--seller-siren-inactive] [--buyer-siren-active|--buyer-siren-inactive] [--seller-listed|--seller-not-listed] [--seller-franchise|--seller-not-franchise] [--chorus-pro [--buyer-listed|--buyer-not-listed] [--chorus-buyer-siren=SIREN] [--chorus-directory=PATH]] [--codelists=PATH --codelists-sha256=SHA256] [--group-gross=PATH] [--note-meanings=PATH] [--required-note-content=PATH] [--business-context=PATH] [--delivery-sirens=PATH] [--currency-precision=CODE:DIGITS] [--currency-precision-list=PATH --currency-precision-sha256=SHA256] [--vat-inclusive-lines=PATH] [--price-change-evidence=PATH] [--adjustment-meaning-evidence=PATH] [--effective-price-evidence=PATH] [--invoice-date=YYYY-MM-DD] [--validation-date=YYYY-MM-DD] [--actual-payment-date=YYYY-MM-DD] [--duplicate|--not-duplicate] [--manifest-sha256=SHA256 | --public-key=PEM --signature=FILE] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-1.5-cdar <historical-package> <message.xml> <--public-platform|--other-recipient> [--large-input] [--file=NAME] [--sbdh=ID] [--transport-evidence=PATH] [--seller-id=ID|--seller-ids=PATH] [--invoice-dates=PATH] [--invoice-evidence=PATH] [--reporting-periods=PATH] [--status-subject=SUBJECT] [--reference-context=PATH] [--platform-context=PATH] [--sender-public-platform|--sender-not-public-platform] [--reason-evidence=PATH] [--timestamp-cet|--timestamp-not-cet|--status-time-cet|--status-time-not-cet] [--paris-timestamps=PATH] [--b2g|--not-b2g] [--codelists=PATH --codelists-sha256=SHA256] [--rejected-emission|--rejected-reception] [--manifest-sha256=SHA256 | --public-key=PEM --signature=FILE] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-schema-check <schema-package> <descriptor-sha256> <document.xml> [--large-input]");
     output.WriteLine("  einvoice france-codelist-check <descriptor.json> <descriptor-sha256> <document.xml> [--rejected-emission|--rejected-reception]");
@@ -1151,6 +1151,30 @@ static IReadOnlyDictionary<string, bool> ReadRequiredNoteContent(string path)
     return values;
 }
 
+static T ReadLinePriceEvidence<T>(string path) where T : class
+{
+    var bytes = ReadInput(path, 1_000_000);
+    using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 12 });
+    void CheckDuplicates(JsonElement value)
+    {
+        if (value.ValueKind == JsonValueKind.Object)
+        {
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var item in value.EnumerateObject())
+            {
+                if (!names.Add(item.Name)) throw new InvalidDataException("Duplicate line price evidence field.");
+                CheckDuplicates(item.Value);
+            }
+        }
+        else if (value.ValueKind == JsonValueKind.Array) foreach (var item in value.EnumerateArray()) CheckDuplicates(item);
+    }
+    CheckDuplicates(document.RootElement);
+    var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow, RespectRequiredConstructorParameters = true,
+        RespectNullableAnnotations = true, MaxDepth = 12 };
+    return JsonSerializer.Deserialize<T>(bytes, options) ?? throw new InvalidDataException("Missing line price evidence.");
+}
+
 static IReadOnlyDictionary<string, FrenchInvoice15VatInclusiveLine> ReadVatInclusiveLines(string path)
 {
     var bytes = ReadInput(path, 1_000_000);
@@ -1897,6 +1921,7 @@ try
         DateOnly? invoiceDate = null, validationDate = null, actualPaymentDate = null, schemaDate = null;
         FrenchInvoice15CurrencyPrecision? currencyPrecision = null;
         string? vatInclusivePath = null, currencyPrecisionPath = null, currencyPrecisionHash = null;
+        string? priceChangePath = null, adjustmentMeaningPath = null, effectivePricePath = null;
         var chorus = false;
         var largeInput = false;
         string? codeListPath = null, codeListHash = null, groupGrossPath = null, noteMeaningsPath = null, businessContextPath = null, deliverySirensPath = null, noteContentPath = null, chorusBuyerSiren = null, chorusDirectoryPath = null, sellerLegalSiren = null, buyerLegalSiren = null, publicKeyPath = null, signaturePath = null, manifestHash = null, schemaPath = null, schemaHash = null, correctionEvidencePath = null;
@@ -1958,6 +1983,9 @@ try
             else if (option.StartsWith("--chorus-directory=", StringComparison.Ordinal) && chorusDirectoryPath is null) chorusDirectoryPath = option["--chorus-directory=".Length..];
             else if (option.StartsWith("--business-context=", StringComparison.Ordinal) && businessContextPath is null) businessContextPath = option[19..];
             else if (option.StartsWith("--delivery-sirens=", StringComparison.Ordinal) && deliverySirensPath is null) deliverySirensPath = option[18..];
+            else if (option.StartsWith("--price-change-evidence=", StringComparison.Ordinal) && priceChangePath is null && option.Length > "--price-change-evidence=".Length) priceChangePath = option["--price-change-evidence=".Length..];
+            else if (option.StartsWith("--adjustment-meaning-evidence=", StringComparison.Ordinal) && adjustmentMeaningPath is null && option.Length > "--adjustment-meaning-evidence=".Length) adjustmentMeaningPath = option["--adjustment-meaning-evidence=".Length..];
+            else if (option.StartsWith("--effective-price-evidence=", StringComparison.Ordinal) && effectivePricePath is null && option.Length > "--effective-price-evidence=".Length) effectivePricePath = option["--effective-price-evidence=".Length..];
             else if (option.StartsWith("--vat-inclusive-lines=", StringComparison.Ordinal) && vatInclusivePath is null && option.Length > "--vat-inclusive-lines=".Length) vatInclusivePath = option["--vat-inclusive-lines=".Length..];
             else if (option.StartsWith("--currency-precision-list=", StringComparison.Ordinal) && currencyPrecisionPath is null && option.Length > "--currency-precision-list=".Length) currencyPrecisionPath = option["--currency-precision-list=".Length..];
             else if (option.StartsWith("--currency-precision-sha256=", StringComparison.Ordinal) && currencyPrecisionHash is null && option.Length > "--currency-precision-sha256=".Length) currencyPrecisionHash = option["--currency-precision-sha256=".Length..];
@@ -1987,12 +2015,15 @@ try
         var schema = schemaPath is null ? null : FrenchExchangeSchemaValidator.Load(schemaPath, ReadInput(Path.Combine(schemaPath, "schema-definition.json")), schemaHash!);
         if (schemaDate is DateOnly selectedSchemaDate) schema = schema!.WithAssessmentDate(selectedSchemaDate);
         var validator = new French15CompositeValidator(LoadFrenchPackage(args[1], publicKeyPath, signaturePath, manifestHash), null, inputLimits, schema);
-        var invoiceContext = invoiceDate is null && validationDate is null && duplicate is null && currencyPrecision is null && precisionTable is null && vatInclusivePath is null ? null :
+        var invoiceContext = invoiceDate is null && validationDate is null && duplicate is null && currencyPrecision is null && precisionTable is null && vatInclusivePath is null && priceChangePath is null && adjustmentMeaningPath is null && effectivePricePath is null ? null :
             new FrenchInvoiceContext15Evidence(invoiceDate, validationDate, duplicate)
             {
                 CurrencyPrecision = currencyPrecision,
                 CurrencyPrecisionTable = precisionTable,
-                VatInclusiveLines = vatInclusivePath is null ? null : ReadVatInclusiveLines(vatInclusivePath)
+                VatInclusiveLines = vatInclusivePath is null ? null : ReadVatInclusiveLines(vatInclusivePath),
+                PriceChangeLines = priceChangePath is null ? null : ReadLinePriceEvidence<FrenchInvoice15PriceChangeEvidence>(priceChangePath),
+                AdjustmentMeanings = adjustmentMeaningPath is null ? null : ReadLinePriceEvidence<FrenchInvoice15AdjustmentMeaningEvidence>(adjustmentMeaningPath),
+                EffectivePrices = effectivePricePath is null ? null : ReadLinePriceEvidence<FrenchInvoice15EffectivePriceEvidence>(effectivePricePath)
             };
         var invoiceBytes = ReadInput(args[2], inputLimits.MaxBytes);
         var result = validator.CheckInvoiceWithCorrectionEvidence(invoiceBytes, args[3] == "--b2c-international", listed,

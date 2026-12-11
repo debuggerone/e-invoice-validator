@@ -26,6 +26,17 @@ internal static class FrenchZeroVatPriceCases
                     "A zero-VAT mismatch is reported for each price or adjustment pair");
             }
             var nonzero = Check(xml.Replace("<ram:RateApplicablePercent>0</ram:RateApplicablePercent>", "<ram:RateApplicablePercent>20</ram:RateApplicablePercent>"));
+            var exactNonzeroXml = xml.Replace("<ram:RateApplicablePercent>0</ram:RateApplicablePercent>", "<ram:RateApplicablePercent>20</ram:RateApplicablePercent>")
+                .Replace("<ram:CategoryCode>Z</ram:CategoryCode>", "<ram:CategoryCode>S</ram:CategoryCode>")
+                .Replace("<ram:GrandTotalAmount>10.00</ram:GrandTotalAmount>", "<ram:GrandTotalAmount>12.00</ram:GrandTotalAmount>")
+                .Replace("<ram:GrandTotalAmount>11.00</ram:GrandTotalAmount>", "<ram:GrandTotalAmount>13.20</ram:GrandTotalAmount>")
+                .Replace("<ram:GrandTotalAmount>2.00</ram:GrandTotalAmount>", "<ram:GrandTotalAmount>2.40</ram:GrandTotalAmount>")
+                .Replace("<ram:GrandTotalAmount>1.00</ram:GrandTotalAmount>", "<ram:GrandTotalAmount>1.20</ram:GrandTotalAmount>");
+            var exactNonzero = Check(exactNonzeroXml);
+            var nonzeroRounded = Check(exactNonzeroXml.Replace("<ram:GrandTotalAmount>12.00</ram:GrandTotalAmount>", "<ram:GrandTotalAmount>12.01</ram:GrandTotalAmount>"));
+            var unknownCategory = Check(exactNonzeroXml.Replace("<ram:CategoryCode>S</ram:CategoryCode>", ""));
+            check(exactNonzero.Complete && exactNonzero.Issues.Count == 0 && !nonzeroRounded.Complete && !unknownCategory.Complete &&
+                !nonzeroRounded.Issues.Any(i => i.Rule == rule), "Exact nonzero-VAT price and adjustment pairs are consistent without assuming rounding");
             var noRate = Check(xml.Replace("<ram:RateApplicablePercent>0</ram:RateApplicablePercent>", ""));
             var duplicateVat = Check(xml.Replace("<ram:IncludedTradeTax>", "<ram:IncludedTradeTax><ram:TypeCode>VAT</ram:TypeCode><ram:GrandTotalAmount>1</ram:GrandTotalAmount></ram:IncludedTradeTax><ram:IncludedTradeTax>"));
             var typed = Check(xml.Replace("<ram:GrossPriceProductTradePrice>", "<ram:GrossPriceProductTradePrice><ram:TypeCode>AAK</ram:TypeCode>"));

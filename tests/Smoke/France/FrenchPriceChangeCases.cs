@@ -57,12 +57,16 @@ internal static class FrenchPriceChangeCases
         var sharedBase = Document(inclusiveApplied + Price("Net", "AAK", "12"));
         var noBasis = sharedBase.Replace("<ram:BasisQuantity unitCode=\"C62\">1</ram:BasisQuantity>", "");
         var typedInclusive = Document(inclusiveApplied + Price("Net", "AAK", "12").Replace("</ram:ChargeAmount>", "</ram:ChargeAmount>" + inclusiveGroup));
+        var onlyTypedInclusive = Document(Price("Net", "AAK", "12").Replace("</ram:ChargeAmount>", "</ram:ChargeAmount>" + inclusiveGroup));
         var duplicateApplied = Document(inclusiveApplied + Price("Net", null, "3"));
         var duplicateVat = Document(inclusiveApplied.Replace(inclusiveGroup, inclusiveGroup + inclusiveGroup));
         var invalidBasis = Document(inclusiveApplied.Replace("unitCode=\"C62\"", "unitCode=\"\""));
-        check(CheckBasis(sharedBase).Complete && CheckBasis(noBasis).Complete && !CheckBasis(typedInclusive).Complete &&
+        check(CheckBasis(sharedBase).Complete && CheckBasis(noBasis).Complete && CheckBasis(typedInclusive).Complete && !CheckBasis(onlyTypedInclusive).Complete &&
             !CheckBasis(duplicateApplied).Complete && !CheckBasis(duplicateVat).Complete && !CheckBasis(invalidBasis).Complete,
-            "The shared applied CII basis is structural; typed or ambiguous inclusive prices remain incomplete");
+            "The applied CII basis is checked independently of typed prices; missing or ambiguous applied groups remain incomplete");
+        var absentEvidenceComposite = composite.CheckInvoice(Encoding.UTF8.GetBytes(xml), false, null);
+        check(absentEvidenceComposite.Issues.Any(i => i.Rule == "BR-FXEXT-15" && i.Severity == "information"),
+            "The composite reports the missing Factur-X price-change classification");
         var mixed = Document(prices.Replace(Price("Net", null, "2"), Price("Net", null, "4"))
             .Replace(Price("Gross", "AAL", "12"), ""));
         var result = Check(mixed);

@@ -50,11 +50,10 @@ public static class FrenchInvoice15PriceBasisSupplement
                 { complete = false; continue; }
                 // The annex maps both applied amounts to the same price group and
                 // BasisQuantity. Typed groups are not assumed to be applied prices.
-                if (prices.Where(price => price.Elements(ram + "TypeCode").Any()).Any(price => price.Elements(ram + "IncludedTradeTax").Any()))
-                    complete = false;
+                var typedInclusive = prices.Where(price => price.Elements(ram + "TypeCode").Any()).Any(price => price.Elements(ram + "IncludedTradeTax").Any());
                 var applied = prices.Where(price => !price.Elements(ram + "TypeCode").Any()).Take(2).ToArray();
                 if (applied.Length > 1) { complete = false; continue; }
-                if (applied.Length == 0) continue;
+                if (applied.Length == 0) { if (typedInclusive) complete = false; continue; }
                 var taxes = applied[0].Elements(ram + "IncludedTradeTax").Take(10001).ToArray();
                 if (taxes.Length > 10000 || taxes.Any(tax => tax.Elements(ram + "TypeCode").Take(2).ToArray() is not [var type] ||
                     type.HasElements || string.IsNullOrWhiteSpace(type.Value))) { complete = false; continue; }

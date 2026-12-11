@@ -1,4 +1,4 @@
-// Checks the unambiguous zero-VAT case of paired CII prices and price adjustments.
+// Checks selected unambiguous paired CII prices and price adjustments.
 
 using System.Xml;
 using System.Xml.Linq;
@@ -6,7 +6,7 @@ using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
 
-/// <summary>Checks selected VAT-inclusive price pairs when the applicable VAT rate is zero.</summary>
+/// <summary>Checks zero-rate VAT-inclusive pairs and exact matches at nonzero rates.</summary>
 public static class FrenchInvoice15ZeroVatPriceSupplement
 {
     private const string En = "urn:cen.eu:en16931:2017";
@@ -52,6 +52,7 @@ public static class FrenchInvoice15ZeroVatPriceSupplement
                 var settlements = line.Elements(ram + "SpecifiedLineTradeSettlement").Take(2).ToArray();
                 var taxes = settlements.Length == 1 ? settlements[0].Elements(ram + "ApplicableTradeTax").Take(10001).ToArray() : [];
                 bool zeroRate = false;
+                System.Numerics.BigInteger lineRate = 0;
                 string? lineCategory = null;
                 var rateKnown = settlements.Length == 1 && taxes.Length <= 10000 && taxes.All(tax =>
                     tax.Elements(ram + "TypeCode").Take(2).ToArray() is [var type] && !type.HasElements && !string.IsNullOrWhiteSpace(type.Value));
@@ -60,12 +61,11 @@ public static class FrenchInvoice15ZeroVatPriceSupplement
                     var vat = taxes.Where(tax => (string?)tax.Element(ram + "TypeCode") == "VAT").Take(2).ToArray();
                     var rates = vat.Length == 1 ? vat[0].Elements(ram + "RateApplicablePercent").Take(2).ToArray() : [];
                     var categories = vat.Length == 1 ? vat[0].Elements(ram + "CategoryCode").Take(2).ToArray() : [];
-                    System.Numerics.BigInteger rate = 0;
                     rateKnown = rates.Length == 1 && categories.Length <= 1 &&
                         !categories.Any(category => category.HasElements || string.IsNullOrWhiteSpace(category.Value)) &&
-                        FrenchInvoice15VatInclusiveSupplement.Number(rates[0], 2, null, out rate) && rate >= 0;
+                        FrenchInvoice15VatInclusiveSupplement.Number(rates[0], 2, null, out lineRate) && lineRate >= 0;
                     lineCategory = categories.Length == 1 ? categories[0].Value : null;
-                    zeroRate = rateKnown && rate == 0;
+                    zeroRate = rateKnown && lineRate == 0;
                 }
                 void Pair(XElement owner, XName exclusiveName, XName taxName)
                 {
@@ -79,11 +79,17 @@ public static class FrenchInvoice15ZeroVatPriceSupplement
                     var rates = vat.Length == 1 ? vat[0].Elements(ram + "RateApplicablePercent").Take(2).ToArray() : [];
                     var categories = vat.Length == 1 ? vat[0].Elements(ram + "CategoryCode").Take(2).ToArray() : [];
                     if (vat.Length != 1 || exclusive.Length != 1 || inclusive.Length != 1 ||
-                        rates.Length > 1 || (rates.Length == 1 && (!FrenchInvoice15VatInclusiveSupplement.Number(rates[0], 2, null, out var localRate) || localRate != 0)) ||
+                        rates.Length > 1 || (rates.Length == 1 && (!FrenchInvoice15VatInclusiveSupplement.Number(rates[0], 2, null, out var localRate) || !rateKnown || localRate != lineRate)) ||
                         categories.Length > 1 || (categories.Length == 1 && (categories[0].HasElements || string.IsNullOrWhiteSpace(categories[0].Value) || categories[0].Value != lineCategory)) ||
                         !FrenchInvoice15VatInclusiveSupplement.Number(exclusive[0], 6, currencies[0].Value, out var withoutVat) ||
-                        !FrenchInvoice15VatInclusiveSupplement.Number(inclusive[0], 6, currencies[0].Value, out var withVat) || !rateKnown || !zeroRate)
+                        !FrenchInvoice15VatInclusiveSupplement.Number(inclusive[0], 6, currencies[0].Value, out var withVat) || !rateKnown)
                     { complete = false; return; }
+                    if (!zeroRate)
+                    {
+                        // Exact equality establishes consistency without choosing a rounding rule.
+                        if (lineCategory is null || withoutVat * (100_000_000 + lineRate) != withVat * 100_000_000) complete = false;
+                        return;
+                    }
                     if (withoutVat == withVat) return;
                     // With no specified unit-price rounding scale, a difference
                     // is decisive only when the possible rounding intervals do not overlap.

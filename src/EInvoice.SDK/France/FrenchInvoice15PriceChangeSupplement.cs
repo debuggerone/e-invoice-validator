@@ -11,6 +11,9 @@ namespace EInvoice.SDK.France;
 /// <summary>Checks the information-only price-change rule using caller-supplied line classifications.</summary>
 public static class FrenchInvoice15PriceChangeSupplement
 {
+    private const string En = "urn:cen.eu:en16931:2017";
+    private const string Basic = "urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic";
+    private const string Ctc = "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr";
     private const string Fx = "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended";
     private static readonly XNamespace Cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
     private static readonly XNamespace Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
@@ -22,9 +25,18 @@ public static class FrenchInvoice15PriceChangeSupplement
         try
         {
             var root = FrenchBoundedXml.Load(xml);
+            XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+            if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
+                root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
+            {
+                var ublProfiles = root.Elements(cbc + "CustomizationID").Take(2).ToArray();
+                return ublProfiles.Length == 1 && !ublProfiles[0].HasElements && ublProfiles[0].Value is (En or Ctc) ? new(true, []) : Incomplete();
+            }
             if (root.Name != Cii + "CrossIndustryInvoice") return Incomplete();
             var profiles = root.Elements(Cii + "ExchangedDocumentContext").Elements(Ram + "GuidelineSpecifiedDocumentContextParameter").Elements(Ram + "ID").Take(2).ToArray();
-            if (profiles.Length != 1 || profiles[0].HasElements || profiles[0].Value != Fx) return Incomplete();
+            if (profiles.Length != 1 || profiles[0].HasElements) return Incomplete();
+            if (profiles[0].Value is En or Basic or Ctc) return new(true, []);
+            if (profiles[0].Value != Fx) return Incomplete();
             if (evidence is null || evidence.Lines is null || evidence.Lines.Count > 10000 ||
                 !string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase)) return Incomplete();
             var supplied = new Dictionary<string, bool>(evidence.Lines, StringComparer.Ordinal);
@@ -122,5 +134,5 @@ public static class FrenchInvoice15PriceChangeSupplement
     }
 
     private static FrenchInvoice15BusinessResult Incomplete() =>
-        new(false, [new Issue("france-invoice-1.5", "information", "Price-change checks require a Factur-X Extended invoice and bound line classifications.")]);
+        new(false, [new Issue("france-invoice-1.5", "information", "Price-change checks require a recognized profile and, for Factur-X Extended, bound line classifications.", "BR-FXEXT-15")]);
 }
