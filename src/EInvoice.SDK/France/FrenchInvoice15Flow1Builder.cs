@@ -96,6 +96,7 @@ public static class FrenchInvoice15Flow1Builder
             }
         }
         if (cii) MapCiiGrossPriceFallback(root);
+        else MapUblGrossPriceFallback(root);
         MapOutOfScopeVatRates(root, cii);
         var output = FrenchReporting15DocumentBuilder.SerializeBounded(root, limits);
         if (schema is not null)
@@ -127,6 +128,50 @@ public static class FrenchInvoice15Flow1Builder
             var mapped = new XElement(Ram + "GrossPriceProductTradePrice", new XElement(charges[0]));
             if (bases.Length == 1) mapped.Add(new XElement(bases[0]));
             net[0].AddBeforeSelf(mapped);
+        }
+    }
+
+    // UBL represents the gross price as the price allowance's BaseAmount.
+    private static void MapUblGrossPriceFallback(XElement root)
+    {
+        var lineName = root.Name.LocalName == "Invoice" ? Cac + "InvoiceLine" : Cac + "CreditNoteLine";
+        foreach (var line in root.Elements(lineName))
+        {
+            var prices = line.Elements(Cac + "Price").Take(2).ToArray();
+            if (prices.Length > 1) throw new InvalidDataException("A UBL line price is ambiguous.");
+            if (prices.Length == 0) continue;
+            var price = prices[0];
+            var net = price.Elements(Cbc + "PriceAmount").Take(2).ToArray();
+            var allowances = price.Elements(Cac + "AllowanceCharge").Take(2).ToArray();
+            if (net.Length > 1 || allowances.Length > 1) throw new InvalidDataException("A UBL gross price is ambiguous.");
+            if (net.Length == 0) continue;
+            if (net[0].HasElements || string.IsNullOrWhiteSpace(net[0].Value)) throw new InvalidDataException("A UBL net price is invalid.");
+            var allowance = allowances.SingleOrDefault();
+            if (allowance is not null)
+            {
+                var bases = allowance.Elements(Cbc + "BaseAmount").Take(2).ToArray();
+                if (bases.Length > 1 || bases.Any(x => x.HasElements)) throw new InvalidDataException("A UBL gross price is ambiguous.");
+                if (bases.Length == 1) continue;
+                var indicators = allowance.Elements(Cbc + "ChargeIndicator").Take(2).ToArray();
+                var adjustments = allowance.Elements(Cbc + "Amount").Take(2).ToArray();
+                if (indicators.Length != 1 || indicators[0].HasElements || indicators[0].Value.Trim() is not ("false" or "0") ||
+                    adjustments.Length != 1 || adjustments[0].HasElements ||
+                    !decimal.TryParse(adjustments[0].Value, System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
+                        System.Globalization.CultureInfo.InvariantCulture, out var adjustment) || adjustment != 0m)
+                    throw new InvalidDataException("A missing UBL gross price conflicts with an existing price adjustment.");
+            }
+            else
+            {
+                allowance = new XElement(Cac + "AllowanceCharge", new XElement(Cbc + "ChargeIndicator", "false"));
+                var amount = new XElement(Cbc + "Amount", "0");
+                if (net[0].Attribute("currencyID") is { } currency) amount.SetAttributeValue("currencyID", currency.Value);
+                allowance.Add(amount);
+                price.Add(allowance);
+            }
+            var gross = new XElement(Cbc + "BaseAmount", net[0].Value);
+            if (net[0].Attribute("currencyID") is { } declaredCurrency) gross.SetAttributeValue("currencyID", declaredCurrency.Value);
+            var next = allowance.Elements().FirstOrDefault(x => x.Name == Cbc + "AccountingCostCode" || x.Name == Cbc + "AccountingCost" || x.Name == Cac + "TaxCategory" || x.Name == Cac + "TaxTotal" || x.Name == Cac + "PaymentMeans");
+            if (next is null) allowance.Add(gross); else next.AddBeforeSelf(gross);
         }
     }
 

@@ -34,6 +34,9 @@ internal static class FrenchReporting10InvoiceTests
         var outOfScopeSource = Encoding.UTF8.GetBytes("<Invoice xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\" xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\" xmlns:cac=\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\"><cac:AllowanceCharge><cac:TaxCategory><cbc:ID>O</cbc:ID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:AllowanceCharge><cac:InvoiceLine><cac:Item><cac:ClassifiedTaxCategory><cbc:ID>O</cbc:ID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:ClassifiedTaxCategory></cac:Item></cac:InvoiceLine></Invoice>");
         var mappedRates = Encoding.UTF8.GetString(FrenchInvoice15Flow1Builder.Create(outOfScopeSource).Xml);
         Assert(mappedRates.Split(">0</cbc:Percent>", StringSplitOptions.None).Length == 3);
+        var priceSource = Encoding.UTF8.GetBytes("<Invoice xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\" xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\" xmlns:cac=\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\"><cac:InvoiceLine><cac:Price><cbc:PriceAmount currencyID=\"EUR\">10</cbc:PriceAmount></cac:Price></cac:InvoiceLine></Invoice>");
+        var mappedPrice = Encoding.UTF8.GetString(FrenchInvoice15Flow1Builder.Create(priceSource).Xml);
+        Assert(mappedPrice.Contains("<cbc:ChargeIndicator>false</cbc:ChargeIndicator>") && mappedPrice.Contains("<cbc:BaseAmount currencyID=\"EUR\">10</cbc:BaseAmount>"));
         var groupedFlow1Rejected = false;
         try { FrenchInvoice15Flow1Builder.Create(Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(flow1Source).Replace("<cbc:Note>", "<cbc:ProfileID>S8</cbc:ProfileID><cbc:Note>"))); }
         catch (InvalidDataException) { groupedFlow1Rejected = true; }
