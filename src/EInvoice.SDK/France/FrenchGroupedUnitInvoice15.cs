@@ -129,6 +129,16 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         if (sourceIds.Length != 1 || sourceIds[0].HasElements || string.IsNullOrWhiteSpace(sourceIds[0].Value)) throw new InvalidDataException("The source invoice identity is ambiguous.");
         if (!multi && sourceIds[0].Value != view.InvoiceId) return generated;
         var target = FrenchBoundedXml.Load(generated);
+        // Header note mapping for a unit invoice preserves the captured source;
+        // flow 1 note transformations apply later, when the unit is extracted.
+        var noteParentSource = cii ? original.Elements(rsm + "ExchangedDocument").Single() : original;
+        var noteParentTarget = cii ? target.Elements(rsm + "ExchangedDocument").Single() : target;
+        var noteName = cii ? ram + "IncludedNote" : cbc + "Note";
+        var originalNotes = noteParentSource.Elements(noteName).ToArray();
+        var mappedNotes = noteParentTarget.Elements(noteName).ToArray();
+        if (originalNotes.Length != 0 && mappedNotes.Length == 0) throw new InvalidDataException("Source notes cannot be placed unambiguously.");
+        foreach (var note in originalNotes) mappedNotes[0].AddBeforeSelf(new XElement(note));
+        foreach (var note in mappedNotes) note.Remove();
         if (cii)
         {
             var from = original.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeAgreement").Single();
