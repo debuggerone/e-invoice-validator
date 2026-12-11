@@ -468,3 +468,5 @@ The transaction reporting composite checks present seller, buyer and delivery co
 G1.52 also checks the required taxable-entity wording for TXD invoice notes. Environmental-note meaning still requires independent business context.
 
 The SDK reporting composite accepts `FrenchReportingForeignEvidence`, keyed by group and bound to the report SHA-256, to check that scheme 0227 identifiers contain the authenticated source country and first 16 legal-name characters (G2.19). Without source facts the relevant check remains incomplete. The caller authenticates the facts; the SDK does not query a registry.
+
+From 1 September 2026 both flow 10 composites check the declarant SIREN and scheme (G6.26). `FrenchReportingDeclarantEvidence` binds caller-authenticated INSEE status to the exact report hash and identifier; absent evidence leaves that part incomplete.

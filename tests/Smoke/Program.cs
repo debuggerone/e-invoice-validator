@@ -2142,7 +2142,14 @@ try
               "French reporting independently checks malformed creation and reporting period dates");
         var wrongIssuer = EInvoice.SDK.France.FrenchReporting15Supplement.CheckXml(Encoding.UTF8.GetBytes(reportingXml.Replace("<Issuer><RoleCode>SE</RoleCode></Issuer>", "<Issuer><RoleCode>WK</RoleCode></Issuer>")));
         CheckFrench(wrongIssuer.Issues.Any(i => i.Rule == "FR-PPF-G7-52"), "French public-platform declarant role is BY or SE");
-        const string paymentCompositeXml = """<Report><ReportDocument><Id>REPORT-1</Id><IssueDateTime><DateTimeString>20261210120000</DateTimeString></IssueDateTime><TypeCode>IN</TypeCode><Sender><Id schemeId="0002">123456789</Id><RoleCode>SE</RoleCode></Sender></ReportDocument><PaymentsReport><ReportPeriod><StartDate>20261201</StartDate><EndDate>20261209</EndDate></ReportPeriod><Invoice><InvoiceID>INV-1</InvoiceID><IssueDate>20261201</IssueDate><Payment><Date>20261205</Date><SubTotals><TaxPercent>20</TaxPercent><CurrencyCode>EUR</CurrencyCode><Amount>10</Amount></SubTotals></Payment></Invoice></PaymentsReport></Report>""";
+        const string paymentCompositeXml = """<Report><ReportDocument><Id>REPORT-1</Id><IssueDateTime><DateTimeString>20261210120000</DateTimeString></IssueDateTime><TypeCode>IN</TypeCode><Sender><Id schemeId="0002">123456789</Id><RoleCode>SE</RoleCode></Sender><Issuer><Id schemeId="0002">987654321</Id></Issuer></ReportDocument><PaymentsReport><ReportPeriod><StartDate>20261201</StartDate><EndDate>20261209</EndDate></ReportPeriod><Invoice><InvoiceID>INV-1</InvoiceID><IssueDate>20261201</IssueDate><Payment><Date>20261205</Date><SubTotals><TaxPercent>20</TaxPercent><CurrencyCode>EUR</CurrencyCode><Amount>10</Amount></SubTotals></Payment></Invoice></PaymentsReport></Report>""";
+        var declarantXml = Encoding.UTF8.GetBytes(paymentCompositeXml);
+        var declarantEvidence = new EInvoice.SDK.France.FrenchReportingDeclarantEvidence(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(declarantXml)), "987654321", true);
+        var validDeclarant = EInvoice.SDK.France.FrenchReporting15Declarant.Check(declarantXml, new DateOnly(2026, 9, 1), declarantEvidence);
+        var unknownDeclarant = EInvoice.SDK.France.FrenchReporting15Declarant.Check(declarantXml, new DateOnly(2026, 9, 1), null);
+        var invalidDeclarant = EInvoice.SDK.France.FrenchReporting15Declarant.Check(declarantXml, new DateOnly(2026, 9, 1), declarantEvidence with { KnownToInsee = false });
+        CheckFrench(validDeclarant.Complete && validDeclarant.Issues.Count == 0 && !unknownDeclarant.Complete && invalidDeclarant.Issues.Any(i => i.Rule == "FR-PPF-G6-26"),
+              "French reporting checks the declarant against report-bound INSEE evidence");
         var invalidTransmissionId = EInvoice.SDK.France.FrenchPaymentReporting15Composite.Check(Encoding.UTF8.GetBytes(paymentCompositeXml.Replace("REPORT-1", "BAD  ID")), new DateOnly(2026, 12, 11));
         var invalidPriorId = EInvoice.SDK.France.FrenchReporting15Supplement.CheckTransmissionIdentifiers(Encoding.UTF8.GetBytes(paymentCompositeXml.Replace("</ReportDocument>", "<References><ReportId schemeId=\"IN\">BAD.ID</ReportId></References></ReportDocument>")));
         CheckFrench(invalidTransmissionId.Issues.Any(i => i.Rule == "FR-PPF-G1-104") && invalidPriorId.Issues.Any(i => i.Rule == "FR-PPF-G1-104"),
@@ -2237,7 +2244,7 @@ try
         var duplicateHistory = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDuplicates(Encoding.UTF8.GetBytes(duplicateEvidenceXml), true, [priorInvoice]);
         var differentYearHistory = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDuplicates(Encoding.UTF8.GetBytes(duplicateEvidenceXml), true, [priorInvoice with { InvoiceYear = 2025 }]);
         var absentHistory = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDuplicates(Encoding.UTF8.GetBytes(duplicateEvidenceXml), true, null);
-        var transactionCompositeXml = duplicateEvidenceXml.Replace("<Transactions><TransactionsCurrency>", "<Transactions><Date>20261209</Date><TransactionsCurrency>")
+        var transactionCompositeXml = duplicateEvidenceXml.Replace("<Report>", "<Report><ReportDocument><Id>REPORT-1</Id><Issuer><Id schemeId=\"0002\">987654321</Id></Issuer></ReportDocument>").Replace("<Transactions><TransactionsCurrency>", "<Transactions><Date>20261209</Date><TransactionsCurrency>")
             .Replace("<BusinessProcess><ID>B1</ID>", "<BusinessProcess><ID>B1</ID><TypeID>urn.cpro.gouv.fr:1p0:ereporting</TypeID>")
             .Replace("<Seller><CompanyId", "<Seller><PostalAddress><CountryId>FR</CountryId></PostalAddress><CompanyId")
             .Replace("<Buyer><CompanyId", "<Buyer><PostalAddress><CountryId>DE</CountryId></PostalAddress><CompanyId")

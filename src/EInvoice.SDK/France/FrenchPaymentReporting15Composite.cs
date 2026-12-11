@@ -31,7 +31,13 @@ public static class FrenchPaymentReporting15Composite
 
     /// <summary>Also checks present payment currency codes against an authenticated code list.</summary>
     public static FrenchPaymentReporting15CompositeResult Check(byte[] xml, DateOnly controlDate, XmlInputLimits? inputLimits,
-        FrenchReportingTaxCurrencyEvidence? currencyEvidence, FrenchExchangeSchemaValidator? schema, French15CodeLists? codeLists)
+        FrenchReportingTaxCurrencyEvidence? currencyEvidence, FrenchExchangeSchemaValidator? schema, French15CodeLists? codeLists) =>
+        Check(xml, controlDate, inputLimits, currencyEvidence, schema, codeLists, null);
+
+    /// <summary>Also checks the declarant using report-bound INSEE evidence.</summary>
+    public static FrenchPaymentReporting15CompositeResult Check(byte[] xml, DateOnly controlDate, XmlInputLimits? inputLimits,
+        FrenchReportingTaxCurrencyEvidence? currencyEvidence, FrenchExchangeSchemaValidator? schema, French15CodeLists? codeLists,
+        FrenchReportingDeclarantEvidence? declarantEvidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
         var limits = inputLimits ?? new XmlInputLimits();
@@ -44,6 +50,7 @@ public static class FrenchPaymentReporting15Composite
         using var limitScope = FrenchBoundedXml.UseLimits(limits);
         var transmission = FrenchReporting15Supplement.CheckXml(snapshot);
         var transmissionIds = FrenchReporting15Supplement.CheckTransmissionIdentifiers(snapshot);
+        var declarant = FrenchReporting15Declarant.Check(snapshot, controlDate, declarantEvidence);
         var timing = FrenchReporting15Supplement.CheckXmlTiming(snapshot, controlDate);
         var payment = FrenchPaymentReporting15Validator.Check(snapshot, controlDate, currencyEvidence);
         var currencies = FrenchPaymentReporting15Validator.CheckCurrencies(snapshot, codeLists);
@@ -51,12 +58,13 @@ public static class FrenchPaymentReporting15Composite
         // Payment checks preserve individually established rule violations when another field is incomplete.
         var decisive = transmission.Complete ? transmission.Issues.FirstOrDefault(IsRuleError) : null;
         decisive ??= transmissionIds.Issues.FirstOrDefault(IsRuleError);
+        decisive ??= declarant.Issues.FirstOrDefault(IsRuleError);
         decisive ??= timing.Issues.FirstOrDefault(IsRuleError);
         decisive ??= payment.Issues.FirstOrDefault(IsRuleError);
         decisive ??= currencies.Issues.FirstOrDefault(IsRuleError);
         if (schemaResult is { Complete: true, SchemaConformant: false })
             decisive ??= schemaResult.Issues.FirstOrDefault(i => i.Severity == "error") ?? new Issue("xsd", "error", "The selected reporting schema rejected the input.");
-        var issues = transmission.Issues.Concat(transmissionIds.Issues).Concat(timing.Issues).Concat(payment.Issues).Concat(currencies.Issues).Concat(schemaResult?.Issues ?? []).Take(1001).ToArray();
+        var issues = transmission.Issues.Concat(transmissionIds.Issues).Concat(declarant.Issues).Concat(timing.Issues).Concat(payment.Issues).Concat(currencies.Issues).Concat(schemaResult?.Issues ?? []).Take(1001).ToArray();
         if (decisive is not null && issues.Length < 1000 && !issues.Contains(decisive)) issues = [.. issues, decisive];
         if (issues.Length > 1000)
         {
