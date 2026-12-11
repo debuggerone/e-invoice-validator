@@ -557,6 +557,14 @@ var limitedStructure = ProfileDetection.Detect(Encoding.UTF8.GetBytes(profileStr
 var acceptedStructure = ProfileDetection.Detect(Encoding.UTF8.GetBytes(profileStructure), new XmlInputLimits { MaxNodes = 50 });
 Check(limitedStructure.Error is not null && limitedStructure.Error.Message.Contains("node", StringComparison.OrdinalIgnoreCase) && acceptedStructure.Identity is not null,
     "XML profile detection honors configurable structural limits");
+var workerLimitRequest = new ValidationWorkerRequest(Path.GetFullPath("rules"), "v1", 1)
+{
+    InputLimits = new XmlInputLimits(100_000_000, 100_000_000) { MaxNodes = 4_000_000, MaxDepth = 64 }
+};
+var workerLimitRoundTrip = System.Text.Json.JsonSerializer.Deserialize<ValidationWorkerRequest>(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(workerLimitRequest));
+Check(workerLimitRoundTrip?.InputLimits?.MaxBytes == 100_000_000 && workerLimitRoundTrip.InputLimits.MaxCharacters == 100_000_000 &&
+      workerLimitRoundTrip.InputLimits.MaxNodes == 4_000_000 && workerLimitRoundTrip.InputLimits.MaxDepth == 64,
+    "Worker protocol preserves configured byte, character and structural limits");
 var tinyInvoiceRead = InvoiceXml.Read(Encoding.UTF8.GetBytes("<Invoice/>"), new InvoiceReadLimits(4, 4, 2, 2));
 Check(!tinyInvoiceRead.Succeeded && tinyInvoiceRead.Issues.Count > 0, "Invoice model reading applies explicitly configured XML byte limits");
 const string supportingBudgetXml = """<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cac:AdditionalDocumentReference><cbc:ID>one</cbc:ID><cac:Attachment><cbc:EmbeddedDocumentBinaryObject>AQI=</cbc:EmbeddedDocumentBinaryObject></cac:Attachment></cac:AdditionalDocumentReference><cac:AdditionalDocumentReference><cbc:ID>two</cbc:ID><cac:Attachment><cbc:EmbeddedDocumentBinaryObject>AwQ=</cbc:EmbeddedDocumentBinaryObject></cac:Attachment></cac:AdditionalDocumentReference></Invoice>""";

@@ -31,7 +31,9 @@ try
     var inputLimits = request.InputLimits ?? new XmlInputLimits();
     if (string.IsNullOrWhiteSpace(request.PackageRoot) || !Path.IsPathFullyQualified(request.PackageRoot) ||
        string.IsNullOrWhiteSpace(request.Version) || inputLimits.MaxBytes is < 1 or > XmlInputLimits.HardMaxBytes ||
-       inputLimits.MaxCharacters is < 1 or > XmlInputLimits.HardMaxBytes || request.XmlLength < 0 || request.XmlLength > inputLimits.MaxBytes)
+       inputLimits.MaxCharacters is < 1 or > XmlInputLimits.HardMaxBytes ||
+       inputLimits.MaxNodes is < 1 or > XmlInputLimits.HardMaxNodes || inputLimits.MaxDepth is < 1 or > XmlInputLimits.HardMaxDepth ||
+       request.XmlLength < 0 || request.XmlLength > inputLimits.MaxBytes)
         throw new InvalidDataException("Invalid request");
     var xml = new byte[request.XmlLength];
     await input.ReadExactlyAsync(xml);
