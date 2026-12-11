@@ -14,6 +14,9 @@ public sealed record FrenchInvoice15Flow1Candidate(byte[] Xml, string SourceSha2
     public string? SchemaDescriptorSha256 { get; init; }
 }
 
+/// <summary>Authenticated facts needed to establish whether MAP-03 requires VAT on debits.</summary>
+public sealed record FrenchInvoice15Flow1VatContext(string InputSha256, bool? IsServiceSupply, bool? SellerOptedVatOnDebits);
+
 /// <summary>Composes selected source-derived transformations for an ordinary flow 1 invoice.</summary>
 public static class FrenchInvoice15Flow1Builder
 {
@@ -26,12 +29,19 @@ public static class FrenchInvoice15Flow1Builder
     /// <remarks>The caller authenticates the source, VATEX descriptions and selected schema. Grouped extraction and other flow 1 mappings are not established.</remarks>
     public static FrenchInvoice15Flow1Candidate Create(byte[] source, IReadOnlyDictionary<string, string>? verifiedDescriptions = null,
         XmlInputLimits? inputLimits = null, FrenchExchangeSchemaValidator? schema = null)
+        => CreateWithVatContext(source, null, verifiedDescriptions, inputLimits, schema);
+
+    /// <summary>Creates a selected candidate with source-bound VAT-on-debits facts.</summary>
+    public static FrenchInvoice15Flow1Candidate CreateWithVatContext(byte[] source, FrenchInvoice15Flow1VatContext? vatContext,
+        IReadOnlyDictionary<string, string>? verifiedDescriptions = null, XmlInputLimits? inputLimits = null, FrenchExchangeSchemaValidator? schema = null)
     {
         ArgumentNullException.ThrowIfNull(source);
         var limits = inputLimits ?? new XmlInputLimits();
         using var scope = FrenchBoundedXml.UseLimits(limits);
         if (source.Length > limits.MaxBytes) throw new InvalidDataException("Invoice exceeds its input limit.");
         var snapshot = (byte[])source.Clone();
+        if (vatContext is not null && !string.Equals(vatContext.InputSha256, Convert.ToHexString(SHA256.HashData(snapshot)), StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("VAT context is not bound to the captured invoice.");
         var original = FrenchBoundedXml.Load(snapshot);
         if (original.DescendantsAndSelf(Ds + "Signature").Any() || original.Descendants(Cac + "Signature").Any())
             throw new InvalidDataException("A signed invoice cannot be changed into a flow 1 candidate.");
@@ -100,6 +110,7 @@ public static class FrenchInvoice15Flow1Builder
         if (rebate is not null) MapGlobalRebate(root, cii, rebate);
         if (cii) MapCiiGrossPriceFallback(root);
         else MapUblGrossPriceFallback(root);
+        if (vatContext?.IsServiceSupply == true && vatContext.SellerOptedVatOnDebits == true) MapVatOnDebits(root, cii);
         MapOutOfScopeVatRates(root, cii);
         MapDeliveryTextLimits(root, cii);
         var output = FrenchReporting15DocumentBuilder.SerializeBounded(root, limits);
@@ -111,6 +122,50 @@ public static class FrenchInvoice15Flow1Builder
         return new(output, Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant())
             { SelectedSchemaChecked = schema is not null, SchemaDescriptorSha256 = schema?.DescriptorSha256 };
     }
+    // MAP-03 requires an independently established service supply and seller election.
+    private static void MapVatOnDebits(XElement root, bool cii)
+    {
+        if (cii)
+        {
+            var taxes = root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "ApplicableHeaderTradeSettlement")
+                .Elements(Ram + "ApplicableTradeTax").Where(t => t.Elements(Ram + "TypeCode").Count() == 1 && (string?)t.Element(Ram + "TypeCode") == "VAT").ToArray();
+            if (taxes.Length == 0) throw new InvalidDataException("A VAT breakdown is required to map VAT on debits.");
+            foreach (var tax in taxes)
+            {
+                var codes = tax.Elements(Ram + "DueDateTypeCode").Take(2).ToArray();
+                if (codes.Length > 1 || codes.Any(x => x.HasElements) || (codes.Length == 1 && codes[0].Value != "5"))
+                    throw new InvalidDataException("A VAT due-date code conflicts with the supplied VAT-on-debits context.");
+                if (codes.Length == 0)
+                {
+                    var code = new XElement(Ram + "DueDateTypeCode", "5");
+                    var next = tax.Element(Ram + "RateApplicablePercent");
+                    if (next is null) tax.Add(code); else next.AddBeforeSelf(code);
+                }
+            }
+        }
+        else
+        {
+            var periods = root.Elements(Cac + "InvoicePeriod").Take(2).ToArray();
+            if (periods.Length > 1) throw new InvalidDataException("The invoice period is ambiguous.");
+            var period = periods.SingleOrDefault();
+            if (period is null)
+            {
+                period = new XElement(Cac + "InvoicePeriod");
+                var next = root.Elements().FirstOrDefault(e => e.Name.Namespace == Cac && e.Name != Cac + "Signature");
+                if (next is null) root.Add(period); else next.AddBeforeSelf(period);
+            }
+            var codes = period.Elements(Cbc + "DescriptionCode").Take(2).ToArray();
+            if (codes.Length > 1 || codes.Any(x => x.HasElements) || (codes.Length == 1 && codes[0].Value != "3"))
+                throw new InvalidDataException("The VAT due-date code conflicts with the supplied VAT-on-debits context.");
+            if (codes.Length == 0)
+            {
+                var code = new XElement(Cbc + "DescriptionCode", "3");
+                var next = period.Elements().FirstOrDefault(e => e.Name == Cbc + "Description");
+                if (next is null) period.Add(code); else next.AddBeforeSelf(code);
+            }
+        }
+    }
+
     // Selected MAP-17/18/19/20 fields: delivery address, line delivery and line notes.
     private static void MapDeliveryTextLimits(XElement root, bool cii)
     {

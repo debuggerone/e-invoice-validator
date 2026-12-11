@@ -37,6 +37,13 @@ internal static class FrenchReporting10InvoiceTests
         var priceSource = Encoding.UTF8.GetBytes("<Invoice xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\" xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\" xmlns:cac=\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\"><cac:InvoiceLine><cac:Price><cbc:PriceAmount currencyID=\"EUR\">10</cbc:PriceAmount></cac:Price></cac:InvoiceLine></Invoice>");
         var mappedPrice = Encoding.UTF8.GetString(FrenchInvoice15Flow1Builder.Create(priceSource).Xml);
         Assert(mappedPrice.Contains("<cbc:ChargeIndicator>false</cbc:ChargeIndicator>") && mappedPrice.Contains("<cbc:BaseAmount currencyID=\"EUR\">10</cbc:BaseAmount>"));
+        var vatContext = new FrenchInvoice15Flow1VatContext(Convert.ToHexString(SHA256.HashData(flow1Source)), true, true);
+        var mappedDebits = Encoding.UTF8.GetString(FrenchInvoice15Flow1Builder.CreateWithVatContext(flow1Source, vatContext).Xml);
+        Assert(mappedDebits.Contains(">3</cbc:DescriptionCode>"));
+        var unboundVatRejected = false;
+        try { FrenchInvoice15Flow1Builder.CreateWithVatContext(flow1Source, vatContext with { InputSha256 = new string('0', 64) }); }
+        catch (InvalidDataException) { unboundVatRejected = true; }
+        Assert(unboundVatRejected);
         var groupedFlow1Rejected = false;
         try { FrenchInvoice15Flow1Builder.Create(Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(flow1Source).Replace("<cbc:Note>", "<cbc:ProfileID>S8</cbc:ProfileID><cbc:Note>"))); }
         catch (InvalidDataException) { groupedFlow1Rejected = true; }
