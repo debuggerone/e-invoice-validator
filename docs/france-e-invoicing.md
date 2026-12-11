@@ -158,7 +158,7 @@ CLI callers can pass `--tax-currencies=PATH` with a caller-authenticated object 
 
 G1.32 requires one dated header reference for corrective invoice types and a dated header reference or dated reference on each line for credit-note types. The report builder and transaction-check CLI apply this selected check; date syntax is checked separately when a control date is supplied.
 
-For supported CII and UBL grouped invoice inputs, the reporting readers retain a detail line's prior invoice identifier and date. The reporting fragment writes those values to the line reference; multiple prior references on one line are rejected as ambiguous instead of being silently dropped.
+For supported CII and UBL grouped invoice inputs, reporting readers retain each detail line's prior invoice references. The reporting fragment writes a single reference; it rejects multiple references because flow 10.1 TG-40 allows at most one per line.
 
 The CII and UBL reporting readers retain the invoice-level billing period and contract reference. The flow 10.1 fragment writes the available period dates in reporting format and rejects an inverted period; global-rebate credit notes also use the contract and period start for the required prior-document mapping.
 
