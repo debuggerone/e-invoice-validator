@@ -1857,6 +1857,12 @@ try
         CheckFrench(EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(oldDelivery)).Issues.Any(i => i.Rule == "BR-FR-03") &&
               EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(oldDelivery.Replace("2100-01-01", "2099-12-31"))).Issues.Count == 0,
               "French line delivery dates observe the maximum year");
+        var offsetDate = oldDate.Replace("1999-12-31", "2000-01-01+14:00");
+        var invalidOffsetDate = oldDate.Replace("1999-12-31", "2000-01-01+15:00");
+        CheckFrench(!EInvoice.SDK.France.FrenchInvoice15IdentitySupplement.Check(Encoding.UTF8.GetBytes(offsetDate)).Issues.Any(i => i.Rule == "BR-FR-03") &&
+              EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(offsetDate)).Complete &&
+              !EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(invalidOffsetDate)).Complete,
+              "French UBL date checks retain the expressed year and reject invalid offsets");
         var mixedDates = oldDelivery.Replace("</Invoice>", "<cbc:DueDate>invalid</cbc:DueDate></Invoice>");
         var mixedDateResult = EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(mixedDates));
         CheckFrench(!mixedDateResult.Complete && mixedDateResult.Issues.Any(i => i.Rule == "BR-FR-03"),
@@ -2041,6 +2047,13 @@ try
         var ciiTaxPointDate = ciiHeaderSeller.Replace("</r:SupplyChainTradeTransaction>", "<a:ApplicableHeaderTradeSettlement><a:ApplicableTradeTax><a:TaxPointDate><u:DateString xmlns:u=\"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100\">19991231</u:DateString></a:TaxPointDate></a:ApplicableTradeTax></a:ApplicableHeaderTradeSettlement></r:SupplyChainTradeTransaction>");
         CheckFrench(EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(ciiTaxPointDate), false).Issues.Any(i => i.Rule == "BR-FR-03"),
               "French CII tax point DateString observes the minimum year");
+        var ciiNativeDate = ciiTaxPointDate.Replace("<u:DateString xmlns:u=\"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100\">19991231</u:DateString>", "<u:Date xmlns:u=\"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100\">1999-12-31Z</u:Date>");
+        var ciiNativeTimestamp = ciiDueDate.Replace("<u:DateTimeString xmlns:u=\"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100\" format=\"102\">19991231</u:DateTimeString>", "<u:DateTime xmlns:u=\"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100\">2100-01-01T00:00:00+14:00</u:DateTime>");
+        var ciiNativeIssue = ciiHeaderSeller.Replace("<r:ExchangedDocument>", "<r:ExchangedDocument><a:IssueDateTime><u:DateTime xmlns:u=\"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100\">1999-12-31T23:59:59Z</u:DateTime></a:IssueDateTime>");
+        CheckFrench(EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(ciiNativeDate), false).Issues.Any(i => i.Rule == "BR-FR-03") &&
+              EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(ciiNativeTimestamp), false).Issues.Any(i => i.Rule == "BR-FR-03") &&
+              EInvoice.SDK.France.FrenchInvoice15IdentitySupplement.Check(Encoding.UTF8.GetBytes(ciiNativeIssue)).Issues.Any(i => i.Rule == "BR-FR-03"),
+              "French CII native date and date-time forms observe the expressed year");
         var ciiSelfBillingRoute = ciiHeaderSeller.Replace(">380</a:TypeCode>", ">389</a:TypeCode>").Replace("</a:SellerTradeParty>",
             "<a:SpecifiedLegalOrganization><a:ID schemeID=\"0002\">123456789</a:ID></a:SpecifiedLegalOrganization><a:URIUniversalCommunication><a:URIID schemeID=\"0225\">123456789_DEP</a:URIID></a:URIUniversalCommunication></a:SellerTradeParty>");
         var ciiRoutingOk = EInvoice.SDK.France.FrenchInvoice15RoutingSupplement.Check(Encoding.UTF8.GetBytes(ciiSelfBillingRoute), true);
