@@ -48,9 +48,10 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         var output = new List<FrenchGroupedUnitInvoice15>(views.Count);
         foreach (var view in views)
         {
-            if (view.HasUnallocatedSourceHeaderData) throw new InvalidDataException("Source header adjustments or tax representative require explicit allocation.");
-            if (view.Details.Any(line => line.Notes.Count > 1 || line.Notes.Any(note => note.SubjectCode is not null) || line.Delivery is not null || line.PreviousInvoiceId is not null || line.PreviousInvoiceDate is not null))
-                throw new InvalidDataException("Line notes, delivery or prior references cannot be fully retained by the unit invoice writer.");
+            var hasHeaderAdjustments = cii
+                ? root.Elements(ciiNs + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement").Elements(ram + "SpecifiedTradeAllowanceCharge").Any()
+                : root.Elements(XName.Get("AllowanceCharge", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Any();
+            if (hasHeaderAdjustments) throw new InvalidDataException("Source header adjustments require explicit allocation.");
             if (view.Details.Any(line => line.GrossPriceBaseQuantity is not null &&
                 (line.GrossPriceBaseQuantity != line.PriceBaseQuantity || line.GrossPriceBaseUnit != line.PriceBaseUnit)) && !cii)
                 throw new InvalidDataException("Distinct UBL price bases cannot be represented.");
@@ -93,6 +94,9 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 AdditionalNotes = notes.Skip(1).Select(note => note.Content).ToArray(), AdditionalNoteSubjectCodes = notes.Skip(1).Select(note => note.SubjectCode).ToArray()
             };
             var xml = InvoiceXml.Write(document);
+            var selectedSource = selection.Single(item => item.InvoiceId == view.InvoiceId);
+            xml = RestoreSelectedLineFields(xml, selectedSource.Xml, cii, limits);
+            xml = RestoreSellerTaxRepresentative(xml, snapshot, cii, view.Seller, limits);
             if (xml.Length > limits.MaxBytes) throw new InvalidDataException("The selected unit invoice exceeds its output limit.");
             if (schema is not null)
             {
@@ -102,6 +106,105 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             output.Add(new(view.InvoiceId, sourceHash, xml) { SelectedSchemaChecked = schema is not null, SchemaDescriptorSha256 = schema?.DescriptorSha256 });
         }
         return output.AsReadOnly();
+    }
+
+    // A source seller tax representative follows that seller, not another group seller.
+    private static byte[] RestoreSellerTaxRepresentative(byte[] generated, byte[] source, bool cii, FrenchReportingParty15 seller, XmlInputLimits limits)
+    {
+        XNamespace rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+        XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+        var root = FrenchBoundedXml.Load(source);
+        var agreement = cii ? root.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeAgreement").Single() : null;
+        var representatives = cii ? agreement!.Elements(ram + "SellerTaxRepresentativeTradeParty").Take(2).ToArray() : root.Elements(cac + "TaxRepresentativeParty").Take(2).ToArray();
+        if (representatives.Length > 1) throw new InvalidDataException("The source tax representative is ambiguous.");
+        if (representatives.Length == 0) return generated;
+        var ids = cii ? agreement!.Elements(ram + "SellerTradeParty").Elements(ram + "SpecifiedLegalOrganization").Elements(ram + "ID").Take(2).ToArray() :
+            root.Elements(cac + "AccountingSupplierParty").Elements(cac + "Party").Elements(cac + "PartyLegalEntity").Elements(cbc + "CompanyID").Take(2).ToArray();
+        if (ids.Length != 1 || ids[0].HasElements || string.IsNullOrWhiteSpace(ids[0].Value)) throw new InvalidDataException("The source seller identity is ambiguous.");
+        if (seller.Id != ids[0].Value) return generated;
+        var sourceScheme = (string?)ids[0].Attribute("schemeID");
+        if (sourceScheme != seller.IdScheme) throw new InvalidDataException("The source seller identifier scheme is ambiguous.");
+        var target = FrenchBoundedXml.Load(generated);
+        if (cii)
+        {
+            var targetAgreement = target.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeAgreement").Single();
+            var buyer = targetAgreement.Elements(ram + "BuyerTradeParty").Single();
+            buyer.AddAfterSelf(new XElement(representatives[0]));
+        }
+        else
+        {
+            var before = target.Elements().FirstOrDefault(e => e.Name == cac + "Delivery" || e.Name == cac + "PaymentMeans" || e.Name == cac + "PaymentTerms" || e.Name == cac + "AllowanceCharge" || e.Name == cac + "TaxTotal" || e.Name == cac + "LegalMonetaryTotal" || e.Name == cac + "InvoiceLine" || e.Name == cac + "CreditNoteLine");
+            if (before is null) target.Add(new XElement(representatives[0])); else before.AddBeforeSelf(new XElement(representatives[0]));
+        }
+        return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
+    }
+
+    // Restore fields that the syntax-neutral invoice model cannot represent.
+    private static byte[] RestoreSelectedLineFields(byte[] generated, byte[] selectedSource, bool cii, XmlInputLimits limits)
+    {
+        XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+        XNamespace rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+        var sourceRoot = FrenchBoundedXml.Load(selectedSource);
+        var target = FrenchBoundedXml.Load(generated);
+        XElement[] Lines(XElement root) => cii ? root.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "IncludedSupplyChainTradeLineItem").ToArray() :
+            root.Elements(root.Name.LocalName == "Invoice" ? cac + "InvoiceLine" : cac + "CreditNoteLine").ToArray();
+        string Id(XElement line)
+        {
+            var fields = cii ? line.Elements(ram + "AssociatedDocumentLineDocument").Elements(ram + "LineID").Take(2).ToArray() : line.Elements(cbc + "ID").Take(2).ToArray();
+            if (fields.Length != 1 || fields[0].HasElements || string.IsNullOrWhiteSpace(fields[0].Value)) throw new InvalidDataException("A selected line identity is ambiguous.");
+            return fields[0].Value;
+        }
+        var selected = Lines(sourceRoot).ToDictionary(Id, StringComparer.Ordinal);
+        var outputLines = Lines(target);
+        if (outputLines.Length != selected.Count) throw new InvalidDataException("Selected and generated lines do not match.");
+        foreach (var line in outputLines)
+        {
+            if (!selected.TryGetValue(Id(line), out var original)) throw new InvalidDataException("A generated line cannot be bound to the source selection.");
+            if (cii)
+            {
+                var originalDocument = original.Elements(ram + "AssociatedDocumentLineDocument").Single();
+                var generatedDocument = line.Elements(ram + "AssociatedDocumentLineDocument").Single();
+                generatedDocument.Elements(ram + "IncludedNote").Remove();
+                foreach (var note in originalDocument.Elements(ram + "IncludedNote")) generatedDocument.Add(new XElement(note));
+                var originalDelivery = original.Elements(ram + "SpecifiedLineTradeDelivery").SingleOrDefault();
+                var generatedDelivery = line.Elements(ram + "SpecifiedLineTradeDelivery").Single();
+                var shipTo = originalDelivery?.Elements(ram + "ShipToTradeParty").Take(2).ToArray() ?? [];
+                if (shipTo.Length > 1) throw new InvalidDataException("A source line delivery is ambiguous.");
+                if (shipTo.Length == 1) generatedDelivery.AddFirst(new XElement(shipTo[0]));
+                var originalSettlement = original.Elements(ram + "SpecifiedLineTradeSettlement").SingleOrDefault();
+                var generatedSettlement = line.Elements(ram + "SpecifiedLineTradeSettlement").Single();
+                var before = generatedSettlement.Element(ram + "SpecifiedTradeSettlementLineMonetarySummation");
+                foreach (var reference in originalSettlement?.Elements(ram + "InvoiceReferencedDocument") ?? [])
+                    if (before is null) generatedSettlement.Add(new XElement(reference)); else before.AddBeforeSelf(new XElement(reference));
+            }
+            else
+            {
+                line.Elements(cbc + "Note").Remove();
+                var id = line.Elements(cbc + "ID").Single();
+                foreach (var note in original.Elements(cbc + "Note").Reverse()) id.AddAfterSelf(new XElement(note));
+                var anchors = new HashSet<XName> { cac + "DocumentReference", cac + "Delivery", cac + "AllowanceCharge", cac + "Item", cac + "Price" };
+                var before = line.Elements().FirstOrDefault(element => anchors.Contains(element.Name));
+                foreach (var billing in original.Elements(cac + "BillingReference"))
+                {
+                    var refs = billing.Elements(cac + "InvoiceDocumentReference").Take(2).ToArray();
+                    if (refs.Length != 1) throw new InvalidDataException("A source line billing reference is ambiguous.");
+                    if (billing.Elements(cac + "BillingReferenceLine").Any() || refs[0].Elements(cbc + "DocumentStatusCode").Any()) continue;
+                    if (before is null) line.Add(new XElement(billing)); else before.AddBeforeSelf(new XElement(billing));
+                }
+                var deliveries = original.Elements(cac + "Delivery").Take(2).ToArray();
+                if (deliveries.Length > 1) throw new InvalidDataException("A source line delivery is ambiguous.");
+                if (deliveries.Length == 1)
+                {
+                    var next = line.Elements().FirstOrDefault(element => element.Name == cac + "AllowanceCharge" || element.Name == cac + "Item" || element.Name == cac + "Price");
+                    if (next is null) line.Add(new XElement(deliveries[0])); else next.AddBeforeSelf(new XElement(deliveries[0]));
+                }
+            }
+        }
+        return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
     }
 
     private static InvoiceParty Party(FrenchReportingParty15 party) => new(party.Name, party.Endpoint, party.EndpointScheme, party.VatId,
