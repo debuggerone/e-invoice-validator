@@ -2243,6 +2243,15 @@ try
             .Replace("<Buyer><CompanyId", "<Buyer><PostalAddress><CountryId>DE</CountryId></PostalAddress><CompanyId")
             .Replace("<TaxExclusiveAmount>20</TaxExclusiveAmount><TaxAmount>4</TaxAmount>", "<TaxExclusiveAmount>20</TaxExclusiveAmount><TaxAmount CurrencyCode=\"EUR\">4</TaxAmount>");
         var validCountry = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckCountries(Encoding.UTF8.GetBytes(transactionCompositeXml), reportingCurrencies);
+        var foreignXml = Encoding.UTF8.GetBytes(transactionCompositeXml.Replace("schemeId=\"0002\">987654321", "schemeId=\"0227\">USExample Company"));
+        var foreignFacts = new EInvoice.SDK.France.FrenchReportingForeignEvidence(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(foreignXml)),
+            new Dictionary<int, EInvoice.SDK.France.FrenchReportingForeignContext> { [0] = new(new("US", "Example Company"), null) });
+        var validForeign = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckForeignIdentifiers(foreignXml, foreignFacts);
+        var invalidForeign = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckForeignIdentifiers(foreignXml, foreignFacts with
+        { ByGroup = new Dictionary<int, EInvoice.SDK.France.FrenchReportingForeignContext> { [0] = new(new("US", "Other Company"), null) } });
+        var unknownForeign = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckForeignIdentifiers(foreignXml, null);
+        CheckFrench(validForeign.Complete && validForeign.Issues.Count == 0 && invalidForeign.Issues.Any(i => i.Rule == "FR-PPF-G2-19") && !unknownForeign.Complete,
+              "French reporting checks foreign party identifiers against report-bound source facts");
         var badCountry = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckCountries(Encoding.UTF8.GetBytes(transactionCompositeXml.Replace("<CountryId>FR</CountryId>", "<CountryId>ZZ</CountryId>")), reportingCurrencies);
         var noCountryList = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckCountries(Encoding.UTF8.GetBytes(transactionCompositeXml), null);
         CheckFrench(validCountry.Complete && validCountry.Issues.Count == 0 && badCountry.Issues.Any(i => i.Rule == "FR-PPF-G2-01") && !noCountryList.Complete,

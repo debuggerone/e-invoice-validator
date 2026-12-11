@@ -466,3 +466,5 @@ The transaction and payment composites check current and previous transmission i
 The transaction reporting composite checks present seller, buyer and delivery country codes against the caller-trusted ISO 3166 alpha-2 list (G2.01); missing list evidence leaves that check incomplete.
 
 G1.52 also checks the required taxable-entity wording for TXD invoice notes. Environmental-note meaning still requires independent business context.
+
+The SDK reporting composite accepts `FrenchReportingForeignEvidence`, keyed by group and bound to the report SHA-256, to check that scheme 0227 identifiers contain the authenticated source country and first 16 legal-name characters (G2.19). Without source facts the relevant check remains incomplete. The caller authenticates the facts; the SDK does not query a registry.
