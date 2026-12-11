@@ -94,6 +94,8 @@ public sealed record FrenchReportingView15(string InvoiceId, string InvoiceType,
     string? PreviousInvoiceId, DateOnly? PreviousInvoiceDate,
     IReadOnlyList<FrenchReportingDetail15> Details, IReadOnlyList<FrenchReportingTax15> TaxBreakdowns)
 {
+    /// <summary>Further header prior invoice references, in source order; flow 10.1 TG-11 permits multiple occurrences.</summary>
+    public IReadOnlyList<FrenchReportingPriorInvoice15> AdditionalPreviousInvoiceReferences { get; init; } = Array.Empty<FrenchReportingPriorInvoice15>();
     /// <summary>Multi-seller unit-invoice paid amount under BR-FR-MVMAP-01, when mapped.</summary>
     public decimal? UnitInvoicePrepaidAmount { get; init; }
     /// <summary>Multi-seller unit-invoice payable amount under BR-FR-MVMAP-01, when mapped.</summary>
