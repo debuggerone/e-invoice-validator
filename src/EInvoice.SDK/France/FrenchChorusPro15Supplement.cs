@@ -158,7 +158,9 @@ public static class FrenchChorusPro15Supplement
                 var seller = root.Element(Cac + "AccountingSupplierParty")?.Element(Cac + "Party");
                 agentParties = seller?.Elements(Cac + "AgentParty") ?? [];
                 payeeParties = root.Elements(Cac + "PayeeParty");
-                headerReferences = root.Elements(Cac + "BillingReference").SelectMany(r => r.Elements(Cac + "InvoiceDocumentReference"));
+                // BG-3 is the BillingReference group itself. Its nested document
+                // cardinality and contents are checked by the schema/profile rules.
+                headerReferences = root.Elements(Cac + "BillingReference");
                 sellerContacts = seller?.Elements(Cac + "Contact") ?? [];
                 buyerContacts = buyer?.Elements(Cac + "Contact") ?? [];
                 paymentTerms = root.Elements(Cac + "PaymentTerms").SelectMany(p => p.Elements(Cbc + "Note"));

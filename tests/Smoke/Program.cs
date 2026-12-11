@@ -2198,7 +2198,9 @@ try
         var splitViews = EInvoice.SDK.France.FrenchBidirectional15Mapping.Split("INV-1", "389", "B9", sellerView, buyerView, groupedViews, detailViews, reportingTaxes);
         var multiViews = EInvoice.SDK.France.FrenchMultiSeller15Mapping.Split("B8", "380", buyerView,
             new Dictionary<string, EInvoice.SDK.France.FrenchReportingParty15> { ["seller"] = sellerView, ["buyer"] = buyerView }, groupedViews, detailViews, reportingTaxes);
-        CheckFrench(multiViews.Count == 2 && multiViews[0].Seller.Id == "seller" && multiViews[1].Seller.Id == "buyer" && multiViews[1].Details[0].UnitPrice == -20m && multiViews[1].TaxBreakdowns.Count == 1, "French multi-seller reporting splits each invoice without reversing values");
+        CheckFrench(multiViews.Count == 2 && multiViews[0].Seller.Id == "seller" && multiViews[1].Seller.Id == "buyer" && multiViews[1].Details[0].UnitPrice == -20m && multiViews[1].TaxBreakdowns.Count == 1 &&
+              multiViews.All(v => v.UnitInvoicePrepaidAmount == v.GrossAmount && v.UnitInvoicePayableAmount == 0m),
+              "French multi-seller reporting splits each invoice without reversing values and maps paid and payable totals");
         var singleGroupViews = EInvoice.SDK.France.FrenchMultiSeller15Mapping.Split("B8", "380", buyerView,
             new Dictionary<string, EInvoice.SDK.France.FrenchReportingParty15> { ["seller"] = sellerView }, [groupedViews[0]], [detailViews[0]], [reportingTaxes[0]]);
         CheckFrench(singleGroupViews.Count == 1 && singleGroupViews[0].InvoiceId == "INV-1", "French multi-seller reporting accepts the permitted single group");

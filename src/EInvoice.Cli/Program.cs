@@ -2087,7 +2087,8 @@ try
         var input = ReadInput(args[1]);
         var evidence = args.Length == 3 ? ReadCorrectionEvidence(args[2]["--evidence=".Length..]) : null;
         var result = FrenchCorrection15Supplement.Check(input, evidence);
-        var amounts = evidence?.AmountEvidence is null ? null : FrenchCorrection15Supplement.CheckAmountEvidence(input, evidence);
+        var hasAmountEvidence = evidence is not null && (evidence.AmountEvidence is not null || evidence.AdditionalAmountEvidence is null || evidence.AdditionalAmountEvidence.Count > 0);
+        var amounts = hasAmountEvidence ? FrenchCorrection15Supplement.CheckAmountEvidence(input, evidence!) : null;
         var issues = result.Issues.Concat(amounts?.Issues ?? []).ToArray();
         var complete = result.Complete && (amounts?.Complete ?? true);
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "selected-correction-cases", Complete = complete, Issues = issues }));

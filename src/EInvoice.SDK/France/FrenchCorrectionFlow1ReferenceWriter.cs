@@ -44,7 +44,12 @@ public static class FrenchCorrectionFlow1ReferenceWriter
         if (sourceType is null || !CorrectionTypes.Contains(sourceType) || !CorrectionTypes.Contains(view.InvoiceType) ||
             !string.Equals(view.SourceSha256, sourceHash, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("The correction view is not bound to a supported source document.");
-        var rebate = view.InvoiceType == "262" ? FrenchGlobalRebate15Mapping.Map(view.InvoiceType, view.ContractReference, view.BillingPeriodStart) : null;
+        if ((sourceType == "262") != (view.InvoiceType == "262"))
+            throw new InvalidDataException("The global-rebate view does not match the source document type.");
+        var rebate = sourceType == "262" ? FrenchGlobalRebate15Mapping.ReadForFlow(sourceSnapshot) : null;
+        if (rebate is not null && ((view.ContractReference is not null && view.ContractReference != rebate.PreviousInvoiceId) ||
+            (view.BillingPeriodStart is not null && view.BillingPeriodStart != rebate.PreviousInvoiceDate)))
+            throw new InvalidDataException("The global-rebate view conflicts with the source document.");
         if (rebate is not null && ((view.PreviousInvoiceId is not null && view.PreviousInvoiceId != rebate.PreviousInvoiceId) ||
             (view.PreviousInvoiceDate is not null && view.PreviousInvoiceDate != rebate.PreviousInvoiceDate)))
             throw new InvalidDataException("A global-rebate source has conflicting prior reference data.");

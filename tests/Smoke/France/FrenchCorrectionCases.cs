@@ -13,6 +13,24 @@ internal static class FrenchCorrectionCases
     {
         foreach (var cii in new[] { false, true })
         {
+            for (var count = 0; count <= 2; count++)
+            {
+                var group = cii ? "<a:InvoiceReferencedDocument><a:IssuerAssignedID>OLD</a:IssuerAssignedID></a:InvoiceReferencedDocument>" :
+                    "<cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>OLD</cbc:ID></cac:InvoiceDocumentReference></cac:BillingReference>";
+                var refs = string.Concat(Enumerable.Repeat(group, count));
+                var document = cii
+                    ? $"<r:CrossIndustryInvoice {CiiNamespaces}><r:ExchangedDocument><a:TypeCode>380</a:TypeCode></r:ExchangedDocument><r:SupplyChainTradeTransaction><a:ApplicableHeaderTradeSettlement>{refs}</a:ApplicableHeaderTradeSettlement></r:SupplyChainTradeTransaction></r:CrossIndustryInvoice>"
+                    : $"<Invoice xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\" {UblNamespaces}><cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>{refs}</Invoice>";
+                var result = FrenchChorusPro15Supplement.Check(Bytes(document), null);
+                check(result.Issues.Any(i => i.Rule == "BR-FR-CPRO-20" && i.Severity == "error") == (count == 2),
+                    "Chorus Pro limits optional prior-invoice groups to one in CII and UBL");
+            }
+        }
+        var twoUblGroups = $"<Invoice xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\" {UblNamespaces}><cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode><cac:BillingReference/><cac:BillingReference/></Invoice>";
+        check(FrenchChorusPro15Supplement.Check(Bytes(twoUblGroups), null).Issues.Any(i => i.Rule == "BR-FR-CPRO-20"),
+            "Chorus Pro counts UBL BG-3 groups even if their nested documents are missing");
+        foreach (var cii in new[] { false, true })
+        {
             var invoice = NegativeInvoice(cii);
             var cancellation = Evidence(invoice, FrenchNegativeInvoicePurpose.Cancellation);
             var calculation = Evidence(invoice, FrenchNegativeInvoicePurpose.BillingCalculation);
@@ -99,6 +117,23 @@ internal static class FrenchCorrectionCases
             var badGroupReference = cii ? groupedInvoice.Replace(CiiReference, "") : groupedInvoice.Replace(UblReference, "");
             check(HasError(badGroupReference, Evidence(badGroupReference, FrenchNegativeInvoicePurpose.Unknown) with { Groups = [negativeGroup] }),
                 "A negative cancellation group requires an applicable invoice reference or period");
+            var taxGroupedInvoice = cii
+                ? groupedInvoice.Replace(CiiReference, CiiReference + "<a:AdditionalReferencedDocument><a:IssuerAssignedID>F1</a:IssuerAssignedID><a:TypeCode>130</a:TypeCode><a:ReferenceTypeCode>AFL</a:ReferenceTypeCode></a:AdditionalReferencedDocument>")
+                    .Replace("<a:ApplicableHeaderTradeSettlement>", "<a:ApplicableHeaderTradeSettlement><a:ApplicableTradeTax><a:CalculatedAmount>-2</a:CalculatedAmount><a:TypeCode>VAT</a:TypeCode><a:ExemptionReason>#F1#</a:ExemptionReason><a:BasisAmount>-10</a:BasisAmount></a:ApplicableTradeTax>")
+                : groupedInvoice.Replace(UblReference, UblReference + "<cac:DocumentReference><cbc:ID schemeID=\"AFL\">F1</cbc:ID><cbc:DocumentTypeCode>130</cbc:DocumentTypeCode></cac:DocumentReference>")
+                    .Replace("<cac:LegalMonetaryTotal>", "<cac:TaxTotal><cac:TaxSubtotal><cbc:TaxableAmount>-10</cbc:TaxableAmount><cbc:TaxAmount>-2</cbc:TaxAmount><cac:TaxCategory><cbc:TaxExemptionReason>#F1#</cbc:TaxExemptionReason><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal><cac:LegalMonetaryTotal>");
+            var taxGroupFacts = Evidence(taxGroupedInvoice, FrenchNegativeInvoicePurpose.Unknown) with { Groups = [negativeGroup] };
+            var positiveTaxGroup = cii ? taxGroupedInvoice.Replace("<a:CalculatedAmount>-2</a:CalculatedAmount>", "<a:CalculatedAmount>2</a:CalculatedAmount>") :
+                taxGroupedInvoice.Replace("<cbc:TaxAmount>-2</cbc:TaxAmount>", "<cbc:TaxAmount>2</cbc:TaxAmount>");
+            var untaggedTaxGroup = taxGroupedInvoice.Replace("#F1#", "unknown");
+            check(FrenchCorrection15Supplement.Check(Bytes(taxGroupedInvoice), taxGroupFacts).Complete &&
+                HasError(positiveTaxGroup, Evidence(positiveTaxGroup, FrenchNegativeInvoicePurpose.Unknown) with { Groups = [negativeGroup] }) &&
+                !FrenchCorrection15Supplement.Check(Bytes(untaggedTaxGroup), Evidence(untaggedTaxGroup, FrenchNegativeInvoicePurpose.Unknown) with { Groups = [negativeGroup] }).Complete,
+                "Tagged group VAT breakdowns are compared without assigning untagged taxes to a seller");
+            var adjustedGroup = cii ? groupedInvoice.Replace("<a:ApplicableHeaderTradeSettlement>", "<a:ApplicableHeaderTradeSettlement><a:SpecifiedTradeAllowanceCharge><a:ActualAmount>-1</a:ActualAmount></a:SpecifiedTradeAllowanceCharge>") :
+                groupedInvoice.Replace("<cac:LegalMonetaryTotal>", "<cac:AllowanceCharge><cbc:Amount>-1</cbc:Amount></cac:AllowanceCharge><cac:LegalMonetaryTotal>");
+            check(!FrenchCorrection15Supplement.Check(Bytes(adjustedGroup), Evidence(adjustedGroup, FrenchNegativeInvoicePurpose.Unknown) with { Groups = [negativeGroup] }).Complete,
+                "Unallocated document adjustments do not acquire an assumed grouped seller");
         }
         foreach (var cii in new[] { false, true })
         {
@@ -106,6 +141,28 @@ internal static class FrenchCorrectionCases
             var mapped = FrenchGlobalRebate15Mapping.Read(Bytes(rebate));
             check(mapped.InvoiceType == "381" && mapped.PreviousInvoiceId == "CONTRACT-1" && mapped.PreviousInvoiceDate == new DateOnly(2026, 1, 1),
                 "Global rebate source fields map to the public-flow reference");
+            var differentReference = cii ? rebate.Replace("<a:ApplicableHeaderTradeSettlement>", "<a:ApplicableHeaderTradeSettlement>" + CiiReference) :
+                rebate.Replace("</CreditNote>", UblReference + "</CreditNote>");
+            var conflictingReferenceRejected = false;
+            try { FrenchGlobalRebate15Mapping.ReadForFlow(Bytes(differentReference)); } catch (InvalidDataException) { conflictingReferenceRejected = true; }
+            check(conflictingReferenceRejected, "Global rebate flow mapping refuses to discard a different source reference");
+            var matchingReference = differentReference.Replace(">OLD<", ">CONTRACT-1<").Replace("20251231", "20260101").Replace("2025-12-31", "2026-01-01");
+            var unmodeledReference = cii ? matchingReference.Replace("<a:FormattedIssueDateTime>", "<a:TypeCode>380</a:TypeCode><a:FormattedIssueDateTime>") :
+                matchingReference.Replace("<cbc:IssueDate>2026-01-01</cbc:IssueDate></cac:InvoiceDocumentReference>", "<cbc:IssueDate>2026-01-01</cbc:IssueDate><cbc:DocumentType>Additional</cbc:DocumentType></cac:InvoiceDocumentReference>");
+            var unmodeledRejected = false;
+            try { FrenchGlobalRebate15Mapping.ReadForFlow(Bytes(unmodeledReference)); } catch (InvalidDataException) { unmodeledRejected = true; }
+            check(FrenchGlobalRebate15Mapping.ReadForFlow(Bytes(matchingReference)).PreviousInvoiceId == "CONTRACT-1" && unmodeledRejected,
+                "Global rebate flow mapping preserves matching references and rejects unmodeled reference fields");
+            if (!cii)
+            {
+                var groupedRebate = rebate.Replace("<cbc:CreditNoteTypeCode>", "<cbc:ID>CN</cbc:ID><cbc:CreditNoteTypeCode>")
+                    .Replace("</CreditNote>", "<cac:CreditNoteLine><cbc:ID>G1</cbc:ID><cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>CN</cbc:ID><cbc:DocumentStatusCode>GROUP</cbc:DocumentStatusCode></cac:InvoiceDocumentReference></cac:BillingReference></cac:CreditNoteLine></CreditNote>");
+                var extraMetadata = groupedRebate.Replace("</cac:InvoiceDocumentReference>", "<cbc:DocumentType>Unmapped</cbc:DocumentType></cac:InvoiceDocumentReference>");
+                var metadataRejected = false;
+                try { FrenchGlobalRebate15Mapping.ReadForFlow(Bytes(extraMetadata)); } catch (InvalidDataException) { metadataRejected = true; }
+                check(FrenchGlobalRebate15Mapping.ReadForFlow(Bytes(groupedRebate)).InvoiceType == "381" && metadataRejected,
+                    "Global rebate mapping distinguishes group metadata and rejects additional reference fields");
+            }
             var invalid = cii ? rebate.Replace("20260101", "20261301") : rebate.Replace("2026-01-01", "2026-13-01");
             var rejected = false;
             try { FrenchGlobalRebate15Mapping.Read(Bytes(invalid)); } catch (InvalidDataException) { rejected = true; }
@@ -157,6 +214,49 @@ internal static class FrenchCorrectionCases
             var badGroupTax = groupedCredit.Replace(">2</cbc:TaxAmount>", ">-2</cbc:TaxAmount>").Replace(">2</a:TaxTotalAmount>", ">-2</a:TaxTotalAmount>");
             check(FrenchCorrectionAmountComparison15.Check(Bytes(badGroupTax), groupedMatch with { InputSha256 = Hash(badGroupTax) }).Issues.Any(i => i.Severity == "error"),
                 "Grouped credit tax sign is compared with the referenced invoice");
+        }
+        foreach (var cii in new[] { false, true })
+        {
+            var credit = ComparisonInvoice(cii, true, "10", "2");
+            var secondLine = cii
+                ? "<a:IncludedSupplyChainTradeLineItem><a:AssociatedDocumentLineDocument><a:LineID>C2</a:LineID></a:AssociatedDocumentLineDocument><a:SpecifiedLineTradeSettlement><a:SpecifiedTradeSettlementLineMonetarySummation><a:LineTotalAmount>5</a:LineTotalAmount></a:SpecifiedTradeSettlementLineMonetarySummation></a:SpecifiedLineTradeSettlement></a:IncludedSupplyChainTradeLineItem>"
+                : "<cac:CreditNoteLine><cbc:ID>C2</cbc:ID><cbc:LineExtensionAmount>5</cbc:LineExtensionAmount></cac:CreditNoteLine>";
+            credit = cii ? credit.Replace("<a:ApplicableHeaderTradeSettlement>", secondLine + "<a:ApplicableHeaderTradeSettlement>")
+                .Replace(CiiReference, CiiReference + CiiReference.Replace(">OLD<", ">OLD2<")) :
+                credit.Replace("</CreditNote>", secondLine + "</CreditNote>").Replace(UblReference, UblReference + UblReference.Replace(">OLD<", ">OLD2<"));
+            var prior1 = ComparisonInvoice(!cii, false, "10", "2");
+            var prior2 = ComparisonInvoice(cii, false, "10", "2").Replace(">OLD<", ">OLD2<").Replace(">P1<", ">P2<");
+            var first = new FrenchCorrectionAmountEvidence15(Hash(credit), Hash(prior1), Bytes(prior1), true, true, true, [new("C1", "P1")]);
+            var second = new FrenchCorrectionAmountEvidence15(Hash(credit), Hash(prior2), Bytes(prior2), true, true, true, [new("C2", "P2")]);
+            var targets = new[] { new FrenchCorrectionPriorDocument("OLD", new DateOnly(2025, 12, 31), true, "380", 12m, false),
+                new FrenchCorrectionPriorDocument("OLD2", new DateOnly(2025, 12, 31), true, "380", 12m, false) };
+            var multiple = Evidence(credit, FrenchNegativeInvoicePurpose.Unknown, targets) with
+                { AllCancellationTargetsProvided = true, IsCreditCancellation = true, AmountEvidence = first, AdditionalAmountEvidence = [second] };
+            check(FrenchCorrectionAmountComparison15.CheckMany(Bytes(credit), [first, second]).Complete &&
+                FrenchCorrection15Supplement.CheckAmountEvidence(Bytes(credit), multiple).Complete,
+                "A multi-invoice credit compares every explicitly matched line across both prior documents");
+            check(!FrenchCorrectionAmountComparison15.CheckMany(Bytes(credit), [first, second with { LineMatches = [new("C1", "P2")] }]).Complete &&
+                !FrenchCorrection15Supplement.CheckAmountEvidence(Bytes(credit), multiple with { AdditionalAmountEvidence = [] }).Complete,
+                "Duplicate line matches or an omitted cancellation target remain incomplete");
+            var oppositeTaxPrior = ComparisonInvoice(cii, false, "10", "-2").Replace(">OLD<", ">OLD2<").Replace(">P1<", ">P2<");
+            var mixedPrior = second with { PriorInvoiceXml = Bytes(oppositeTaxPrior), PriorSha256 = Hash(oppositeTaxPrior) };
+            var mixedFooter = FrenchCorrectionAmountComparison15.CheckMany(Bytes(credit), [first, mixedPrior]);
+            check(!mixedFooter.Complete && !mixedFooter.Issues.Any(i => i.Severity == "error"),
+                "Opposite prior footer signs leave an aggregate credit footer incomplete");
+            var wrongSecondLine = credit.Replace(">5</a:LineTotalAmount>", ">-5</a:LineTotalAmount>")
+                .Replace(">5</cbc:LineExtensionAmount>", ">-5</cbc:LineExtensionAmount>");
+            var mixedWithLineError = FrenchCorrectionAmountComparison15.CheckMany(Bytes(wrongSecondLine),
+                [first with { InputSha256 = Hash(wrongSecondLine) }, mixedPrior with { InputSha256 = Hash(wrongSecondLine) }]);
+            check(!mixedWithLineError.Complete && mixedWithLineError.Issues.Any(i => i.Severity == "error"),
+                "A matched line error survives an unrelated ambiguous footer");
+            var otherCurrency = prior2.Replace(">EUR<", ">USD<").Replace("currencyID=\"EUR\"", "currencyID=\"USD\"");
+            check(!FrenchCorrectionAmountComparison15.CheckMany(Bytes(credit), [first, second with { SellerMatches = false }]).Complete &&
+                !FrenchCorrectionAmountComparison15.CheckMany(Bytes(credit), [first, second with { PriorInvoiceXml = Bytes(otherCurrency), PriorSha256 = Hash(otherCurrency) }]).Complete,
+                "Unverified seller identity or different invoice currencies leave comparisons incomplete");
+            var mixedTargets = targets.ToArray();
+            mixedTargets[1] = mixedTargets[1] with { GrossAmount = -12m, NegativeLinesOutweighPositiveLines = true };
+            check(!FrenchCorrection15Supplement.Check(Bytes(credit), multiple with { CancellationTargets = mixedTargets }).Complete,
+                "A positive credit with mixed target gross signs is not rejected from an ambiguous aggregate alone");
         }
         var creditForComposite = NegativeCredit(false);
         var priorForComposite = new FrenchCorrectionPriorDocument("OLD", new DateOnly(2025, 12, 31), true, "381", 10m, true);

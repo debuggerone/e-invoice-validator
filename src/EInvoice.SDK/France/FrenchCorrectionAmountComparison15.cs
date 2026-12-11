@@ -12,8 +12,8 @@ namespace EInvoice.SDK.France;
 public sealed record FrenchCorrectionLineMatch15(string CreditLineId, string PriorLineId);
 
 /// <summary>
-/// Evidence for one credit and one complete set of cancellation targets. The caller authenticates
-/// both the prior invoice and the seller and line correspondences; hashes only bind the supplied bytes.
+/// Evidence for one prior invoice in a complete set of cancellation targets. The caller authenticates
+/// the prior invoice and seller and line correspondences; hashes only bind the supplied bytes.
 /// </summary>
 public sealed record FrenchCorrectionAmountEvidence15(string InputSha256, string PriorSha256, byte[] PriorInvoiceXml,
     bool SellerMatches, bool AllCancellationTargetsProvided, bool AllCreditLinesMatched, IReadOnlyList<FrenchCorrectionLineMatch15> LineMatches)
@@ -35,21 +35,20 @@ public static class FrenchCorrectionAmountComparison15
     private static readonly HashSet<string> CreditTypes = new(StringComparer.Ordinal) { "261", "262", "381", "396", "502", "503" };
     private sealed record Amounts(string Currency, IReadOnlyDictionary<string, decimal> Lines, IReadOnlyDictionary<string, decimal> Totals);
 
-    public static FrenchInvoice15BusinessResult Check(byte[] xml, FrenchCorrectionAmountEvidence15? evidence)
+    public static FrenchInvoice15BusinessResult Check(byte[] xml, FrenchCorrectionAmountEvidence15? evidence) =>
+        CheckMany(xml, evidence is null ? [] : [evidence]);
+
+    /// <summary>Checks the union of line matches across all independently authenticated cancellation targets.</summary>
+    public static FrenchInvoice15BusinessResult CheckMany(byte[] xml, IReadOnlyList<FrenchCorrectionAmountEvidence15> evidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(evidence);
         try
         {
-            if (xml.Length > FrenchBoundedXml.Limits.MaxBytes || evidence?.PriorInvoiceXml is null ||
-                evidence.PriorInvoiceXml.Length > FrenchBoundedXml.Limits.MaxBytes || !evidence.SellerMatches ||
-                !evidence.AllCancellationTargetsProvided || !evidence.AllCreditLinesMatched || evidence.LineMatches is null ||
-                evidence.LineMatches.Count is 0 or > 10000) return Incomplete();
+            if (xml.Length > FrenchBoundedXml.Limits.MaxBytes || evidence.Count is 0 or > 1000 || evidence[0] is null) return Incomplete();
             var current = (byte[])xml.Clone();
-            var prior = (byte[])evidence.PriorInvoiceXml.Clone();
-            if (!string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(current)), StringComparison.OrdinalIgnoreCase) ||
-                !string.Equals(evidence.PriorSha256, Convert.ToHexString(SHA256.HashData(prior)), StringComparison.OrdinalIgnoreCase)) return Incomplete();
-            var priorFacts = FrenchCorrectionPriorDocumentReader.Read(prior, sellerMatches: true);
-            if (CreditTypes.Contains(priorFacts.DocumentType)) return Incomplete();
+            var currentHash = Convert.ToHexString(SHA256.HashData(current));
+            var first = evidence[0];
             var root = FrenchBoundedXml.Load(current);
             var cii = root.Name == Cii + "CrossIndustryInvoice";
             var isInvoice = root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2");
@@ -62,29 +61,59 @@ public static class FrenchCorrectionAmountComparison15
             if (type is null || !CreditTypes.Contains(type)) return Incomplete();
             HashSet<(string, DateOnly)> references;
             Amounts creditAmounts;
-            if (evidence.GroupLineId is not null)
-                (creditAmounts, references) = ReadGroupAmounts(current, root, transaction, settlement, cii, evidence);
+            if (first.GroupLineId is not null)
+                (creditAmounts, references) = ReadGroupAmounts(current, root, transaction, settlement, cii, first);
             else
             {
                 references = FrenchCorrection15Supplement.ReadReferences(root, transaction, settlement, cii);
                 creditAmounts = ReadAmounts(root);
             }
-            if (!references.Contains((priorFacts.InvoiceId, priorFacts.IssueDate))) return Incomplete();
-            var priorAmounts = ReadAmounts(FrenchBoundedXml.Load(prior));
-            if (creditAmounts.Currency != priorAmounts.Currency || evidence.LineMatches.Count != creditAmounts.Lines.Count) return Incomplete();
-            var pairs = new List<(decimal Credit, decimal Prior)>();
             var seen = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var match in evidence.LineMatches)
+            var seenPrior = new HashSet<(string, DateOnly)>();
+            long totalPriorBytes = 0;
+            var mismatches = 0;
+            var footerSigns = creditAmounts.Totals.Keys.ToDictionary(key => key, _ => new HashSet<int>(), StringComparer.Ordinal);
+            var missingFooter = false;
+            foreach (var item in evidence)
             {
-                if (match is null || string.IsNullOrWhiteSpace(match.CreditLineId) || string.IsNullOrWhiteSpace(match.PriorLineId) ||
-                    !seen.Add(match.CreditLineId) || !creditAmounts.Lines.TryGetValue(match.CreditLineId, out var creditAmount) ||
-                    !priorAmounts.Lines.TryGetValue(match.PriorLineId, out var priorAmount)) return Incomplete();
-                pairs.Add((creditAmount, priorAmount));
+                if (item?.PriorInvoiceXml is null || !item.SellerMatches || !item.AllCancellationTargetsProvided || !item.AllCreditLinesMatched ||
+                    item.LineMatches is null || item.LineMatches.Count > 10000 || item.GroupLineId != first.GroupLineId ||
+                    item.GroupGrossAmount != first.GroupGrossAmount || !string.Equals(item.InputSha256, currentHash, StringComparison.OrdinalIgnoreCase)) return Incomplete();
+                totalPriorBytes += item.PriorInvoiceXml.Length;
+                if (totalPriorBytes > FrenchBoundedXml.Limits.MaxBytes) return Incomplete();
+                var prior = (byte[])item.PriorInvoiceXml.Clone();
+                if (!string.Equals(item.PriorSha256, Convert.ToHexString(SHA256.HashData(prior)), StringComparison.OrdinalIgnoreCase)) return Incomplete();
+                var priorFacts = FrenchCorrectionPriorDocumentReader.Read(prior, sellerMatches: true);
+                if (CreditTypes.Contains(priorFacts.DocumentType) || !seenPrior.Add((priorFacts.InvoiceId, priorFacts.IssueDate)) ||
+                    !references.Contains((priorFacts.InvoiceId, priorFacts.IssueDate))) return Incomplete();
+                var priorAmounts = ReadAmounts(FrenchBoundedXml.Load(prior));
+                if (creditAmounts.Currency != priorAmounts.Currency) return Incomplete();
+                foreach (var match in item.LineMatches)
+                {
+                    if (match is null || string.IsNullOrWhiteSpace(match.CreditLineId) || string.IsNullOrWhiteSpace(match.PriorLineId) ||
+                        !seen.Add(match.CreditLineId) || !creditAmounts.Lines.TryGetValue(match.CreditLineId, out var creditAmount) ||
+                        !priorAmounts.Lines.TryGetValue(match.PriorLineId, out var priorAmount)) return Incomplete();
+                    if (Opposite(creditAmount, priorAmount)) mismatches++;
+                }
+                foreach (var pair in creditAmounts.Totals)
+                {
+                    if (priorAmounts.Totals.TryGetValue(pair.Key, out var previous))
+                        footerSigns[pair.Key].Add(Math.Sign(previous));
+                    else if (evidence.Count > 1) missingFooter = true;
+                }
             }
-            var mismatches = pairs.Count(p => Opposite(p.Credit, p.Prior));
-            mismatches += creditAmounts.Totals.Count(pair => priorAmounts.Totals.TryGetValue(pair.Key, out var previous) && Opposite(pair.Value, previous));
-            return mismatches == 0 ? new(true, []) : new(true,
-                [new Issue("france-invoice-1.5", "error", "A matched credit line or footer total has the opposite sign to its prior invoice amount.", Rule)]);
+            if (seen.Count != creditAmounts.Lines.Count) return Incomplete();
+            var ambiguousFooter = missingFooter;
+            foreach (var pair in creditAmounts.Totals)
+            {
+                var signs = footerSigns[pair.Key].Where(sign => sign != 0).ToArray();
+                if (signs.Length > 1) { ambiguousFooter = true; continue; }
+                if (signs.Length == 1 && pair.Value != 0 && Math.Sign(pair.Value) != signs[0]) mismatches++;
+            }
+            var issues = new List<Issue>();
+            if (mismatches > 0) issues.Add(new Issue("france-invoice-1.5", "error", "A matched credit line or footer total has the opposite sign to its prior invoice amount.", Rule));
+            if (ambiguousFooter) issues.Add(new Issue("france-invoice-1.5", "information", "A credit footer cannot be attributed unambiguously to the supplied prior invoices.", Rule));
+            return new(!ambiguousFooter, issues);
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException or ArgumentException or OverflowException) { return Incomplete(); }
     }

@@ -67,13 +67,24 @@ internal static class FrenchReporting10InvoiceTests
         try { FrenchCorrectionFlow1ReferenceWriter.Apply(correctionSource, correctionView, signedTemplate); }
         catch (InvalidDataException) { signedRejected = true; }
         Assert(signedRejected);
-        var rebateSource = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(correctionSource).Replace(">381<", ">262<"));
+        var rebateSource = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(correctionSource).Replace(">381<", ">262<")
+            .Replace("xmlns:cbc=", "xmlns:cac=\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\" xmlns:cbc=")
+            .Replace("</CreditNote>", "<cac:InvoicePeriod><cbc:StartDate>2026-01-01</cbc:StartDate></cac:InvoicePeriod><cac:ContractDocumentReference><cbc:ID>CONTRACT-1</cbc:ID></cac:ContractDocumentReference></CreditNote>"));
         var rebateView = correctionView with { InvoiceType = "262", SourceSha256 = Convert.ToHexString(SHA256.HashData(rebateSource)),
             PreviousInvoiceId = null, PreviousInvoiceDate = null, ContractReference = "CONTRACT-1", BillingPeriodStart = new DateOnly(2026, 1, 1) };
         var rebateTemplate = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(ublTemplate).Replace(">381<", ">262<"));
         var rebateFlow1 = FrenchCorrectionFlow1ReferenceWriter.Apply(rebateSource, rebateView, rebateTemplate);
         Assert(Encoding.UTF8.GetString(rebateFlow1.Xml).Contains(">381<") && Encoding.UTF8.GetString(rebateFlow1.Xml).Contains("CONTRACT-1") &&
             Encoding.UTF8.GetString(rebateFlow1.Xml).Contains("2026-01-01"));
+        var derivedRebateView = rebateView with { ContractReference = null, BillingPeriodStart = null };
+        var rebateFlow10 = FrenchCorrectionFlow10Builder.CreateFromViews(rebateSource, [derivedRebateView], correctionEnvelopes);
+        Assert(Encoding.UTF8.GetString(rebateFlow10[0].Document.Xml).Contains("<TypeCode>381</TypeCode>") &&
+            Encoding.UTF8.GetString(rebateFlow10[0].Document.Xml).Contains("CONTRACT-1") &&
+            Encoding.UTF8.GetString(rebateFlow10[0].Document.Xml).Contains("20260101"));
+        var contradictoryRebateRejected = false;
+        try { FrenchCorrectionFlow10Builder.CreateFromViews(rebateSource, [rebateView with { ContractReference = "OTHER" }], correctionEnvelopes); }
+        catch (InvalidDataException) { contradictoryRebateRejected = true; }
+        Assert(contradictoryRebateRejected);
         var lineView = correctionView with { PreviousInvoiceId = null, PreviousInvoiceDate = null,
             Details = [new FrenchReportingDetail15("C1", "FRSeller", "INV-1", 1m, 1m, [], []) { PreviousInvoiceId = "OLD-1", PreviousInvoiceDate = new DateOnly(2026, 10, 1) }] };
         var ublLineTemplate = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(ublTemplate).Replace("</CreditNote>",
