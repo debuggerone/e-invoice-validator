@@ -23,6 +23,9 @@ public sealed record FrenchReportingGroup15(string SellerId, string InvoiceId, s
     public string? LineId { get; init; }
 }
 
+/// <summary>A selected detail-line prior invoice reference; neither value authenticates the referenced document.</summary>
+public sealed record FrenchReportingPriorInvoice15(string? InvoiceId, DateOnly? IssueDate);
+
 /// <summary>A DETAIL line with signed values before bidirectional splitting.</summary>
 public sealed record FrenchReportingDetail15(string Id, string SellerId, string InvoiceId, decimal UnitPrice,
     decimal NetAmount, IReadOnlyList<decimal> Charges, IReadOnlyList<decimal> Allowances)
@@ -48,6 +51,8 @@ public sealed record FrenchReportingDetail15(string Id, string SellerId, string 
     public string? PreviousInvoiceId { get; init; }
     /// <summary>Issue date of the line's prior invoice reference, when present.</summary>
     public DateOnly? PreviousInvoiceDate { get; init; }
+    /// <summary>Further source-line prior references, in source order; flow 10.1 TG-40 allows at most one.</summary>
+    public IReadOnlyList<FrenchReportingPriorInvoice15> AdditionalPreviousInvoiceReferences { get; init; } = Array.Empty<FrenchReportingPriorInvoice15>();
     public string? VatCategory { get; init; }
     public decimal? VatRate { get; init; }
     public string? VatExemptionCode { get; init; }

@@ -163,6 +163,8 @@ public static class FrenchReporting15InvoiceFragment
                 line.Add(element);
             }
             line.Add(new XElement("BilledQuantity", new XAttribute("UnitCode", detail.QuantityUnit), Number(detail.Quantity.Value)));
+            if (detail.AdditionalPreviousInvoiceReferences is null || detail.AdditionalPreviousInvoiceReferences.Count != 0)
+                throw new InvalidDataException("Flow 10.1 permits at most one prior invoice reference per line (TG-40).");
             if (detail.PreviousInvoiceId is not null || detail.PreviousInvoiceDate is not null)
             {
                 if (detail.PreviousInvoiceId is not null && !FrenchPaymentReporting15Validator.ValidInvoiceId(detail.PreviousInvoiceId))

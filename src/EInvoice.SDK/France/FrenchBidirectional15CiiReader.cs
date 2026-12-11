@@ -244,7 +244,7 @@ public static class FrenchBidirectional15CiiReader
                     else throw new InvalidDataException("Invalid line adjustment indicator.");
                 }
                 var previousReferences = lineSettlement.Elements(Ram + "InvoiceReferencedDocument").Take(10001).ToArray();
-                if (previousReferences.Length > (deriveMissingGross ? 10000 : 1)) throw new InvalidDataException("Ambiguous CII detail-line prior invoice reference.");
+                if (previousReferences.Length > 10000) throw new InvalidDataException("Too many CII detail-line prior invoice references.");
                 foreach (var reference in previousReferences)
                 {
                     var identifiers = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
@@ -267,6 +267,11 @@ public static class FrenchBidirectional15CiiReader
                     ParentId = Optional(lineDocument, Ram + "ParentLineID"),
                     PreviousInvoiceId = previous is null ? null : Optional(previous, Ram + "IssuerAssignedID"),
                     PreviousInvoiceDate = previousDates.Length == 0 ? null : DateOnly.ParseExact(previousDates[0].Value, "yyyyMMdd", CultureInfo.InvariantCulture),
+                    AdditionalPreviousInvoiceReferences = Array.AsReadOnly(previousReferences.Skip(1).Select(reference =>
+                    {
+                        var date = reference.Elements(Ram + "FormattedIssueDateTime").Elements(Qdt + "DateTimeString").SingleOrDefault();
+                        return new FrenchReportingPriorInvoice15(Optional(reference, Ram + "IssuerAssignedID"), date is null ? null : DateOnly.ParseExact(date.Value, "yyyyMMdd", CultureInfo.InvariantCulture));
+                    }).ToArray()),
                     Description = Optional(product, Ram + "Name"), ItemDescription = Optional(product, Ram + "Description"),
                     SellerItemId = Optional(product, Ram + "SellerAssignedID"), BuyerItemId = Optional(product, Ram + "BuyerAssignedID"),
                     StandardItemId = standardItem?.Value, StandardItemScheme = (string?)standardItem?.Attribute("schemeID"),

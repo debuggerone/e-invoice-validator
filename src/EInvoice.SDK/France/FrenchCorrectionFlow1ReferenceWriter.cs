@@ -150,7 +150,7 @@ public static class FrenchCorrectionFlow1ReferenceWriter
         if (targetLines.Length is 0 or > 10000 || targetLines.Length != view.Details.Count) throw new InvalidDataException("The flow 1 line set is missing or ambiguous.");
         var detailById = new Dictionary<string, FrenchReportingDetail15>(StringComparer.Ordinal);
         foreach (var detail in view.Details)
-            if (detail is null || string.IsNullOrWhiteSpace(detail.Id) || string.IsNullOrWhiteSpace(detail.PreviousInvoiceId) || detail.PreviousInvoiceDate is null ||
+            if (detail is null || detail.AdditionalPreviousInvoiceReferences is null || detail.AdditionalPreviousInvoiceReferences.Count != 0 || string.IsNullOrWhiteSpace(detail.Id) || string.IsNullOrWhiteSpace(detail.PreviousInvoiceId) || detail.PreviousInvoiceDate is null ||
                 !detailById.TryAdd(detail.Id, detail)) throw new InvalidDataException("The source line references are incomplete or ambiguous.");
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var line in targetLines)
