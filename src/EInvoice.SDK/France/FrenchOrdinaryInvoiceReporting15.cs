@@ -386,9 +386,11 @@ public static class FrenchOrdinaryInvoiceReporting15
     {
         if (party is null || string.IsNullOrWhiteSpace(party.Name))
             throw new InvalidDataException("A party name is required.");
-        if (party.CompanyScheme is not null && suppliedScheme is not null && party.CompanyScheme != suppliedScheme)
-            throw new InvalidDataException("A supplied party scheme conflicts with the invoice.");
-        var scheme = party.CompanyScheme ?? suppliedScheme;
+        // The EU VAT and outside-EU report identifiers are derived from VAT or
+        // country/name, not from the source legal-identifier field.
+        if (party.CompanyScheme is not null && suppliedScheme is ("0002" or "0228" or "0229") && party.CompanyScheme != suppliedScheme)
+            throw new InvalidDataException("A supplied party scheme conflicts with the source legal identifier.");
+        var scheme = suppliedScheme ?? party.CompanyScheme;
         var identifier = FrenchReporting15Mapping.MapReportingPartyIdentifier(scheme, party.CompanyId, party.VatId, party.CountryCode, party.PostalCode, party.Name);
         return new(identifier, party.Name) { IdScheme = scheme, Country = party.CountryCode, PostCode = party.PostalCode, VatId = party.VatId };
     }

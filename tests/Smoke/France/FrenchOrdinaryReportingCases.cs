@@ -31,6 +31,13 @@ internal static class FrenchOrdinaryReportingCases
                 (string?)report?.Descendants("IncludedNote").SingleOrDefault()?.Element("Content") == "Legal note" &&
                 (string?)report?.Descendants("Line").SingleOrDefault()?.Element("Price")?.Element("AllowanceChargeBaseAmount") == "100",
                 "Ordinary UBL and CII invoices map source VATEX, notes and gross fallback into 10.1");
+            var foreignSeller = seller with { VatId = "DE123456789", CountryCode = "DE" };
+            var foreignInvoice = invoice with { Seller = foreignSeller };
+            var foreignMapped = FrenchOrdinaryInvoiceReporting15.Create(InvoiceXml.Write(foreignInvoice), context with { SellerIdScheme = "0223" });
+            var foreignReport = foreignMapped.Document is null ? null : XDocument.Parse(Encoding.UTF8.GetString(foreignMapped.Document.Xml));
+            var foreignId = foreignReport?.Descendants("Seller").SingleOrDefault()?.Element("CompanyId");
+            check(foreignMapped.Complete && (string?)foreignId == "DE123456789" && (string?)foreignId?.Attribute("schemeId") == "0223",
+                "A selected EU VAT reporting identifier is independent of the source legal identifier scheme");
             var withDelivery = invoice with
             {
                 TaxRepresentative = new InvoiceTaxRepresentative("Representative", "FRREP", null),
