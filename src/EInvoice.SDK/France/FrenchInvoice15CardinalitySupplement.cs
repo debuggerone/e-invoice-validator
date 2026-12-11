@@ -12,6 +12,7 @@ public static class FrenchInvoice15CardinalitySupplement
     private static readonly HashSet<string> LineBasedProfiles = new(StringComparer.Ordinal)
     {
         "urn:cen.eu:en16931:2017",
+        "urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic",
         "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr",
         "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended"
     };
@@ -94,7 +95,44 @@ public static class FrenchInvoice15CardinalitySupplement
                 RequirePath(detailLines, ram + "SpecifiedLineTradeDelivery", ram + "BilledQuantity", null, "BT-129");
                 RequireUnit(lines.Elements(ram + "SpecifiedLineTradeDelivery").Elements(ram + "BilledQuantity"));
                 RequirePath(detailLines, ram + "SpecifiedLineTradeSettlement", ram + "SpecifiedTradeSettlementLineMonetarySummation", ram + "LineTotalAmount", "BT-131");
-                RequirePath(detailLines, ram + "SpecifiedLineTradeAgreement", ram + "NetPriceProductTradePrice", ram + "ChargeAmount", "BT-146");
+                if (profile == "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended")
+                {
+                    foreach (var line in lines)
+                    {
+                        var agreements = line.Elements(ram + "SpecifiedLineTradeAgreement").Take(2).ToArray();
+                        if (agreements.Length > 1) { complete = false; continue; }
+                        foreach (var (name, rule) in new[] { ("GrossPriceProductTradePrice", "BR-FXEXT-13"), ("NetPriceProductTradePrice", "BR-FXEXT-14") })
+                        {
+                            var groups = agreements.Elements(ram + name).ToArray();
+                            if (groups.Any(group => group.Elements(ram + "TypeCode").Take(2).Count() > 1 ||
+                                group.Elements(ram + "TypeCode").Any(code => code.HasElements || string.IsNullOrWhiteSpace(code.Value))))
+                            { complete = false; continue; }
+                            if (groups.Count(group => !group.Elements(ram + "TypeCode").Any()) > 1)
+                                issues.Add(new Issue("france-invoice-cardinality", "error", "At most one applied item price group is permitted on a line.", rule));
+                        }
+                    }
+                    foreach (var line in detailLines)
+                    {
+                        var agreements = line.Elements(ram + "SpecifiedLineTradeAgreement").Take(2).ToArray();
+                        if (agreements.Length != 1)
+                        {
+                            issues.Add(new Issue("france-invoice-cardinality", "error", "BT-146 requires one line agreement and one applied net price.", "AFNOR-CARDINALITY-BT-146"));
+                            continue;
+                        }
+                        var prices = agreements[0].Elements(ram + "NetPriceProductTradePrice").ToArray();
+                        if (prices.Any(price => price.Elements(ram + "TypeCode").Take(2).Count() > 1 ||
+                            price.Elements(ram + "TypeCode").Any(code => code.HasElements || string.IsNullOrWhiteSpace(code.Value))))
+                        {
+                            complete = false;
+                            continue;
+                        }
+                        var applied = prices.Where(price => !price.Elements(ram + "TypeCode").Any()).Take(2).ToArray();
+                        var amounts = applied.Length == 1 ? applied[0].Elements(ram + "ChargeAmount").Take(2).ToArray() : [];
+                        if (applied.Length != 1 || amounts.Length != 1 || amounts[0].HasElements || string.IsNullOrWhiteSpace(amounts[0].Value))
+                            issues.Add(new Issue("france-invoice-cardinality", "error", "BT-146 requires one applied net price amount.", "AFNOR-CARDINALITY-BT-146"));
+                    }
+                }
+                else RequirePath(detailLines, ram + "SpecifiedLineTradeAgreement", ram + "NetPriceProductTradePrice", ram + "ChargeAmount", "BT-146");
                 RequirePath(lines, ram + "SpecifiedTradeProduct", ram + "Name", null, "BT-153");
                 var totals = root.Elements(cii + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement")
                     .Elements(ram + "SpecifiedTradeSettlementHeaderMonetarySummation").ToArray();
@@ -126,7 +164,7 @@ public static class FrenchInvoice15CardinalitySupplement
                 var profile = profiles.Length == 1 && !profiles[0].HasElements ? profiles[0].Value : null;
                 var extendedLines = profile == "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr";
                 var knownLineProfile = extendedLines || profile == "urn:cen.eu:en16931:2017";
-                if (profile is not null && LineBasedProfiles.Contains(profile) && lines.Length == 0)
+                if (knownLineProfile && lines.Length == 0)
                     issues.Add(new Issue("france-invoice-cardinality", "error", "This invoice profile requires at least one invoice line.", "AFNOR-CARDINALITY-BG-25"));
                 var ids = root.Elements(cbc + "ID").Take(2).ToArray();
                 if (extendedLines && (ids.Length != 1 || ids[0].HasElements || string.IsNullOrWhiteSpace(ids[0].Value)))
@@ -175,7 +213,7 @@ public static class FrenchInvoice15CardinalitySupplement
                 RequireOne(root.Elements(cac + "TaxExchangeRate"), cbc + "CalculationRate", "BT-167");
             }
             else return new(false, [new Issue("france-invoice-cardinality", "information", "The invoice syntax could not be established.")]);
-            if (!complete) issues.Add(new Issue("france-invoice-cardinality", "information", "A profile or tax breakdown cannot be identified unambiguously."));
+            if (!complete) issues.Add(new Issue("france-invoice-cardinality", "information", "A profile, price or tax breakdown cannot be identified unambiguously."));
             return new(complete, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException)
