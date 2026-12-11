@@ -86,7 +86,7 @@ public static class FrenchInvoice15ZeroVatPriceSupplement
                     lineCategory = categories.Length == 1 ? categories[0].Value : null;
                 }
                 void Pair(XElement owner, XName exclusiveName, XName taxName,
-                    System.Numerics.BigInteger expectedRate, string? expectedCategory, bool treatmentKnown, bool typed)
+                    System.Numerics.BigInteger expectedRate, string? expectedCategory, bool treatmentKnown, bool typed, bool supplied)
                 {
                     var taxGroups = owner.Elements(taxName).Take(10001).ToArray();
                     if (taxGroups.Length > 10000 || taxGroups.Any(tax => tax.Elements(ram + "TypeCode").Take(2).ToArray() is not [var type] ||
@@ -124,7 +124,7 @@ public static class FrenchInvoice15ZeroVatPriceSupplement
                     { complete = false; return; }
                     if (issues.Count >= 1000) { complete = false; return; }
                     var position = (IXmlLineInfo)owner;
-                    issues.Add(new Issue("france-invoice-1.5", "information", typed ? "A typed price or adjustment including VAT differs from its corresponding amount using the caller-supplied zero VAT treatment." : "A price or price adjustment including VAT differs from its corresponding amount at a zero VAT rate.", profile == Fx ? "BR-FXEXT-26" : "BR-FREXT-26")
+                    issues.Add(new Issue("france-invoice-1.5", "information", typed ? (supplied ? "A typed price or adjustment including VAT differs from its corresponding amount using the caller-supplied zero VAT treatment." : "A typed price or adjustment including VAT differs from its corresponding amount using the source VAT treatment.") : "A price or price adjustment including VAT differs from its corresponding amount at a zero VAT rate.", profile == Fx ? "BR-FXEXT-26" : "BR-FREXT-26")
                     {
                         Line = position.HasLineInfo() ? position.LineNumber : null,
                         Column = position.HasLineInfo() ? position.LinePosition : null
@@ -144,21 +144,33 @@ public static class FrenchInvoice15ZeroVatPriceSupplement
                             (name == "GrossPriceProductTradePrice" && typedGroup.Elements(ram + "AppliedTradeAllowanceCharge").Elements(ram + "CategoryTradeTax").Any());
                         if (!relevant) continue;
                         var typeCode = (string?)typedGroup.Element(ram + "TypeCode");
-                        if (profile != Fx || typeCode is not ("AAK" or "AAL") ||
-                            typedCounts.GetValueOrDefault(typeCode) != 1 ||
-                            !lineIds.TryGetValue(line, out var lineId) || idCounts[lineId] != 1 || !evidenceUsable ||
-                            !evidence!.Lines.TryGetValue(lineId, out var facts) || facts is null)
+                        if (profile != Fx || typeCode is not ("AAK" or "AAL") || typedCounts.GetValueOrDefault(typeCode) != 1)
                         { complete = false; continue; }
-                        var treatments = name == "NetPriceProductTradePrice" ? facts.NetPrices : facts.GrossPrices;
-                        if (treatments is null || !treatments.TryGetValue(typeCode, out var treatment) || treatment is null ||
-                            !FrenchInvoice15VatInclusiveSupplement.Number(treatment.Rate, 2, out var typedRate) || typedRate < 0 ||
-                            string.IsNullOrWhiteSpace(treatment.CategoryCode))
+                        var supplied = false;
+                        System.Numerics.BigInteger typedRate = 0;
+                        string? typedCategory = null;
+                        if (evidenceUsable && lineIds.TryGetValue(line, out var lineId) && idCounts[lineId] == 1 &&
+                            evidence!.Lines.TryGetValue(lineId, out var facts) && facts is not null)
+                        {
+                            var treatments = name == "NetPriceProductTradePrice" ? facts.NetPrices : facts.GrossPrices;
+                            if (treatments is not null && treatments.TryGetValue(typeCode, out var treatment))
+                            {
+                                if (treatment is null || !FrenchInvoice15VatInclusiveSupplement.Number(treatment.Rate, 2, out typedRate) || typedRate < 0 ||
+                                    string.IsNullOrWhiteSpace(treatment.CategoryCode)) complete = false;
+                                else
+                                {
+                                    typedCategory = treatment.CategoryCode;
+                                    supplied = true;
+                                    usedEvidence.Add((lineId, name, typeCode));
+                                }
+                            }
+                        }
+                        if (!supplied && !TrySourceTreatment(typedGroup, name == "GrossPriceProductTradePrice", ram, out typedRate, out typedCategory))
                         { complete = false; continue; }
-                        usedEvidence.Add((lineId, name, typeCode));
                         var typedBases = typedGroup.Elements(ram + "BasisQuantity").Take(2).ToArray();
                         if (typedBases.Length > 1 || (typedBases.Length == 1 && (!FrenchInvoice15VatInclusiveSupplement.Number(typedBases[0], 4, null, out var typedBasis) || typedBasis <= 0 ||
                             string.IsNullOrWhiteSpace((string?)typedBases[0].Attribute("unitCode"))))) { complete = false; continue; }
-                        Pair(typedGroup, ram + "ChargeAmount", ram + "IncludedTradeTax", typedRate, treatment.CategoryCode, true, true);
+                        Pair(typedGroup, ram + "ChargeAmount", ram + "IncludedTradeTax", typedRate, typedCategory, true, true, supplied);
                         if (name != "GrossPriceProductTradePrice") continue;
                         var typedAdjustments = typedGroup.Elements(ram + "AppliedTradeAllowanceCharge").Take(10001).ToArray();
                         if (typedAdjustments.Length > 10000) { complete = false; continue; }
@@ -168,7 +180,7 @@ public static class FrenchInvoice15ZeroVatPriceSupplement
                             var indicators = containers.Length == 1 ? containers[0].Elements(udt + "Indicator").Take(2).ToArray() : [];
                             if (indicators.Length != 1 || indicators[0].HasElements || indicators[0].Value.Trim() is not ("true" or "false" or "1" or "0"))
                             { complete = false; continue; }
-                            Pair(adjustment, ram + "ActualAmount", ram + "CategoryTradeTax", typedRate, treatment.CategoryCode, true, true);
+                            Pair(adjustment, ram + "ActualAmount", ram + "CategoryTradeTax", typedRate, typedCategory, true, true, supplied);
                         }
                     }
                     var applied = groups.Where(group => !group.Elements(ram + "TypeCode").Any()).Take(2).ToArray();
@@ -177,7 +189,7 @@ public static class FrenchInvoice15ZeroVatPriceSupplement
                     var bases = applied[0].Elements(ram + "BasisQuantity").Take(2).ToArray();
                     if (bases.Length > 1 || (bases.Length == 1 && (!FrenchInvoice15VatInclusiveSupplement.Number(bases[0], 4, null, out var basis) || basis <= 0 ||
                         string.IsNullOrWhiteSpace((string?)bases[0].Attribute("unitCode"))))) { complete = false; continue; }
-                    Pair(applied[0], ram + "ChargeAmount", ram + "IncludedTradeTax", lineRate, lineCategory, rateKnown, false);
+                    Pair(applied[0], ram + "ChargeAmount", ram + "IncludedTradeTax", lineRate, lineCategory, rateKnown, false, false);
                     if (name != "GrossPriceProductTradePrice") continue;
                     var adjustments = applied[0].Elements(ram + "AppliedTradeAllowanceCharge").Take(10001).ToArray();
                     if (adjustments.Length > 10000) { complete = false; continue; }
@@ -187,7 +199,7 @@ public static class FrenchInvoice15ZeroVatPriceSupplement
                         var flags = indicators.Length == 1 ? indicators[0].Elements(udt + "Indicator").Take(2).ToArray() : [];
                         if (flags.Length != 1 || flags[0].HasElements || flags[0].Value.Trim() is not ("true" or "false" or "1" or "0"))
                         { complete = false; continue; }
-                        Pair(adjustment, ram + "ActualAmount", ram + "CategoryTradeTax", lineRate, lineCategory, rateKnown, false);
+                        Pair(adjustment, ram + "ActualAmount", ram + "CategoryTradeTax", lineRate, lineCategory, rateKnown, false, false);
                     }
                 }
                 if (issues.Count >= 1000) { complete = false; break; }
@@ -209,6 +221,39 @@ public static class FrenchInvoice15ZeroVatPriceSupplement
             return new(complete, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException or OverflowException) { return Incomplete(); }
+    }
+
+    private static bool TrySourceTreatment(XElement group, bool gross, XNamespace ram,
+        out System.Numerics.BigInteger rate, out string? category)
+    {
+        rate = 0;
+        category = null;
+        var found = false;
+        var owners = new List<(XElement Owner, XName TaxName)> { (group, ram + "IncludedTradeTax") };
+        if (gross)
+        {
+            var adjustments = group.Elements(ram + "AppliedTradeAllowanceCharge").Take(10001).ToArray();
+            if (adjustments.Length > 10000) return false;
+            owners.AddRange(adjustments.Select(a => (a, ram + "CategoryTradeTax")));
+        }
+        foreach (var (owner, taxName) in owners)
+        {
+            var taxes = owner.Elements(taxName).Take(10001).ToArray();
+            if (taxes.Length > 10000 || taxes.Any(tax => tax.Elements(ram + "TypeCode").Take(2).ToArray() is not [var type] ||
+                type.HasElements || string.IsNullOrWhiteSpace(type.Value))) return false;
+            var vat = taxes.Where(tax => (string?)tax.Element(ram + "TypeCode") == "VAT").Take(2).ToArray();
+            if (vat.Length == 0) continue;
+            if (vat.Length != 1) return false;
+            var rates = vat[0].Elements(ram + "RateApplicablePercent").Take(2).ToArray();
+            var categories = vat[0].Elements(ram + "CategoryCode").Take(2).ToArray();
+            if (rates.Length != 1 || categories.Length != 1 || categories[0].HasElements || string.IsNullOrWhiteSpace(categories[0].Value) ||
+                !FrenchInvoice15VatInclusiveSupplement.Number(rates[0], 2, null, out var currentRate) || currentRate < 0) return false;
+            if (found && (rate != currentRate || category != categories[0].Value)) return false;
+            rate = currentRate;
+            category = categories[0].Value;
+            found = true;
+        }
+        return found;
     }
 
     private static FrenchInvoice15BusinessResult Incomplete() =>
