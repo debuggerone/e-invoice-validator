@@ -340,11 +340,12 @@ public static class FrenchInvoice15Flow1Builder
                         System.Globalization.CultureInfo.InvariantCulture, out _)) continue;
             }
             if (adjustments.Length > 10000) throw new InvalidDataException("Too many price adjustments.");
+            var reasons = CommonAdjustmentReasons(adjustments, Ram + "ReasonCode", Ram + "Reason");
             decimal total = 0;
             string? currency = null;
             foreach (var adjustment in adjustments)
             {
-                if (adjustment.Attributes().Any(a => !a.IsNamespaceDeclaration) || adjustment.Elements().Any(e => e.Name != Ram + "ChargeIndicator" && e.Name != Ram + "ActualAmount"))
+                if (adjustment.Attributes().Any(a => !a.IsNamespaceDeclaration) || adjustment.Elements().Any(e => e.Name != Ram + "ChargeIndicator" && e.Name != Ram + "ActualAmount" && e.Name != Ram + "ReasonCode" && e.Name != Ram + "Reason"))
                     throw new InvalidDataException("A price adjustment contains fields that cannot be combined without loss.");
                 var flags = adjustment.Elements(Ram + "ChargeIndicator").Take(2).ToArray();
                 var indicators = flags.Length == 1 ? flags[0].Elements(udt + "Indicator").Take(2).ToArray() : [];
@@ -362,9 +363,29 @@ public static class FrenchInvoice15Flow1Builder
             var combinedAmount = new XElement(Ram + "ActualAmount", total.ToString(System.Globalization.CultureInfo.InvariantCulture));
             if (currency is not null) combinedAmount.SetAttributeValue("currencyID", currency);
             var combined = new XElement(Ram + "AppliedTradeAllowanceCharge", new XElement(Ram + "ChargeIndicator", new XElement(udt + "Indicator", "false")), combinedAmount);
+            foreach (var reason in reasons) combined.Add(new XElement(reason));
             adjustments[0].AddBeforeSelf(combined);
             foreach (var adjustment in adjustments) adjustment.Remove();
         }
+    }
+
+    // An identical reason on every source adjustment still describes their
+    // combined result; different reasons cannot be represented faithfully.
+    private static XElement[] CommonAdjustmentReasons(XElement[] adjustments, XName codeName, XName textName)
+    {
+        XElement[]? common = null;
+        foreach (var adjustment in adjustments)
+        {
+            var code = adjustment.Elements(codeName).Take(2).ToArray();
+            var text = adjustment.Elements(textName).Take(2).ToArray();
+            if (code.Length > 1 || text.Length > 1 || code.Concat(text).Any(field => field.HasElements))
+                throw new InvalidDataException("A price adjustment reason is ambiguous.");
+            var current = code.Concat(text).ToArray();
+            if (common is not null && (common.Length != current.Length || !common.Zip(current).All(pair => XNode.DeepEquals(pair.First, pair.Second))))
+                throw new InvalidDataException("Different price adjustment reasons cannot be combined without loss.");
+            common ??= current;
+        }
+        return common ?? [];
     }
 
     // UBL represents the gross price as the price allowance's BaseAmount.
@@ -425,11 +446,12 @@ public static class FrenchInvoice15Flow1Builder
                 if (flag.Length == 1 && !flag[0].HasElements && flag[0].Value.Trim() is "false" or "0") continue;
             }
             if (adjustments.Length > 10000) throw new InvalidDataException("Too many unit-price adjustments.");
+            var reasons = CommonAdjustmentReasons(adjustments, Cbc + "AllowanceChargeReasonCode", Cbc + "AllowanceChargeReason");
             decimal total = 0;
             string? currency = null, baseValue = null, baseCurrency = null;
             foreach (var adjustment in adjustments)
             {
-                if (adjustment.Attributes().Any(a => !a.IsNamespaceDeclaration) || adjustment.Elements().Any(e => e.Name != Cbc + "ChargeIndicator" && e.Name != Cbc + "Amount" && e.Name != Cbc + "BaseAmount"))
+                if (adjustment.Attributes().Any(a => !a.IsNamespaceDeclaration) || adjustment.Elements().Any(e => e.Name != Cbc + "ChargeIndicator" && e.Name != Cbc + "Amount" && e.Name != Cbc + "BaseAmount" && e.Name != Cbc + "AllowanceChargeReasonCode" && e.Name != Cbc + "AllowanceChargeReason"))
                     throw new InvalidDataException("A price adjustment contains fields that cannot be combined without loss.");
                 var flags = adjustment.Elements(Cbc + "ChargeIndicator").Take(2).ToArray();
                 var amounts = adjustment.Elements(Cbc + "Amount").Take(2).ToArray();
@@ -460,7 +482,9 @@ public static class FrenchInvoice15Flow1Builder
             }
             var combinedAmount = new XElement(Cbc + "Amount", total.ToString(System.Globalization.CultureInfo.InvariantCulture));
             if (currency is not null) combinedAmount.SetAttributeValue("currencyID", currency);
-            var combined = new XElement(Cac + "AllowanceCharge", new XElement(Cbc + "ChargeIndicator", "false"), combinedAmount);
+            var combined = new XElement(Cac + "AllowanceCharge", new XElement(Cbc + "ChargeIndicator", "false"));
+            foreach (var reason in reasons) combined.Add(new XElement(reason));
+            combined.Add(combinedAmount);
             if (baseValue is not null)
             {
                 var basis = new XElement(Cbc + "BaseAmount", baseValue);
