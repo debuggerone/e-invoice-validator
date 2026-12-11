@@ -16,11 +16,24 @@ internal static class FrenchEffectivePriceCases
             FrenchInvoice15EffectivePriceSupplement.Check(Encoding.UTF8.GetBytes(xml), evidence);
         var xml = Document("2", "3.00");
         var facts = new FrenchInvoice15EffectivePriceLine(true, "1.5", "1", "C62");
-        check(Check(xml, Evidence(xml, facts)).Complete && !Check(xml, null).Complete &&
+        check(Check(xml, Evidence(xml, facts)).Complete && Check(xml, null).Complete &&
             !Check(xml, Evidence(xml, facts with { Price = "1.4" })).Complete &&
             !Check(xml, Evidence(xml, facts with { BaseUnitCode = "KGM" })).Complete &&
             !Check(xml, Evidence(xml, facts with { BaseQuantity = "0" })).Complete,
-            "Effective prices are checked with bound facts, matching units and a positive base");
+            "Source-absent effective prices are optional, and supplied facts require matching units and a positive base");
+        var sourceGroup = "<ram:SpecifiedLineTradeAgreement><ram:EffectiveNetProductTradePrice><ram:ChargeAmount>1.5</ram:ChargeAmount><ram:BasisQuantity unitCode=\"C62\">1</ram:BasisQuantity></ram:EffectiveNetProductTradePrice></ram:SpecifiedLineTradeAgreement>";
+        var mappedXml = xml.Replace("<ram:SpecifiedLineTradeDelivery>", sourceGroup + "<ram:SpecifiedLineTradeDelivery>");
+        var extractedPrice = French15ExtendedReader.Read(Encoding.UTF8.GetBytes(mappedXml)).Lines.Single().EffectiveNetPrices.Single();
+        check(extractedPrice.Amounts.Single().Value == "1.5" && extractedPrice.Bases.Single().Value == "1" && extractedPrice.Bases.Single().UnitCode == "C62",
+            "The selected CII reader exposes mapped effective-price values without rounding");
+        var mismatchedSource = mappedXml.Replace("<ram:ChargeAmount>1.5</ram:ChargeAmount>", "<ram:ChargeAmount>1.4</ram:ChargeAmount>");
+        var duplicateSource = mappedXml.Replace("</ram:EffectiveNetProductTradePrice>", "</ram:EffectiveNetProductTradePrice><ram:EffectiveNetProductTradePrice><ram:ChargeAmount>1.5</ram:ChargeAmount></ram:EffectiveNetProductTradePrice>");
+        var noSourceBasis = mappedXml.Replace("<ram:BasisQuantity unitCode=\"C62\">1</ram:BasisQuantity>", "");
+        check(Check(mappedXml, null).Complete && !Check(mismatchedSource, null).Complete && !Check(duplicateSource, null).Complete &&
+            Check(noSourceBasis, null).Complete && Check(mappedXml, Evidence(mappedXml, facts)).Complete &&
+            !Check(mappedXml, Evidence(mappedXml, facts with { Price = "1.4" })).Complete &&
+            !Check(mappedXml, Evidence(mappedXml, new FrenchInvoice15EffectivePriceLine(false, null, null, null))).Complete,
+            "Mapped CII effective prices and bases are checked directly and cannot be contradicted by caller facts");
         var stale = Document("3", "3.00");
         var absent = new FrenchInvoice15EffectivePriceLine(false, null, null, null);
         check(!Check(stale, Evidence(xml, facts)).Complete && Check(xml, Evidence(xml, absent)).Complete &&

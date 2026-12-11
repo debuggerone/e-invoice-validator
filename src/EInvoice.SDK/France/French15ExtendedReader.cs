@@ -11,6 +11,12 @@ public sealed record French15Adjustment(string? ChargeIndicator, string? Amount,
 /// <summary>One unrounded XML amount and its optional declared currency.</summary>
 public sealed record French15LexicalAmount(string Value, string? Currency);
 
+/// <summary>One unrounded XML quantity and its optional unit code.</summary>
+public sealed record French15LexicalQuantity(string Value, string? UnitCode);
+
+/// <summary>One mapped effective net-price group, including repeated values for independent validation.</summary>
+public sealed record French15EffectivePrice(IReadOnlyList<French15LexicalAmount> Amounts, IReadOnlyList<French15LexicalQuantity> Bases);
+
 /// <summary>A prior-invoice reference and its optional original date text and format code.</summary>
 public sealed record French15PriorInvoiceReference(string? Id, string? IssueDate, string? DateFormat);
 
@@ -27,6 +33,8 @@ public sealed record French15ExtendedLine(string? LineId, IReadOnlyList<string> 
     public IReadOnlyList<French15LexicalAmount> LineTaxAmounts { get; init; } = [];
     public IReadOnlyList<French15LexicalAmount> LineGrossAmounts { get; init; } = [];
     public IReadOnlyList<French15PriorInvoiceReference> PriorInvoiceReferences { get; init; } = [];
+    /// <summary>Mapped Factur-X effective net-price groups; values retain their lexical representation.</summary>
+    public IReadOnlyList<French15EffectivePrice> EffectiveNetPrices { get; init; } = [];
 }
 
 /// <summary>Selected AFNOR 1.5 document and line extensions; not a complete invoice model or validation result.</summary>
@@ -76,6 +84,10 @@ public static class French15ExtendedReader
             var totals = lineSettlement?.Elements(Ram + "SpecifiedTradeSettlementLineMonetarySummation") ?? [];
             return new French15ExtendedLine(lineId, Array.AsReadOnly(netGross), Array.AsReadOnly(grossGross), Array.AsReadOnly(price), Array.AsReadOnly(charges), Array.AsReadOnly(lists))
             {
+                EffectiveNetPrices = Array.AsReadOnly((agreement?.Elements(Ram + "EffectiveNetProductTradePrice") ?? []).Select(group =>
+                    new French15EffectivePrice(
+                        Array.AsReadOnly(group.Elements(Ram + "ChargeAmount").Select(e => new French15LexicalAmount(e.Value, (string?)e.Attribute("currencyID"))).ToArray()),
+                        Array.AsReadOnly(group.Elements(Ram + "BasisQuantity").Select(e => new French15LexicalQuantity(e.Value, (string?)e.Attribute("unitCode"))).ToArray()))).ToArray()),
                 LineSubtype = (string?)line.Element(Ram + "AssociatedDocumentLineDocument")?.Element(Ram + "LineStatusReasonCode"),
                 ParentLineId = (string?)line.Element(Ram + "AssociatedDocumentLineDocument")?.Element(Ram + "ParentLineID"),
                 AflReferenceIds = Array.AsReadOnly((lineSettlement?.Elements(Ram + "AdditionalReferencedDocument") ?? [])
