@@ -18,6 +18,9 @@ internal static class FrenchReporting10InvoiceTests
             DocumentAdjustments = [new(false, 10m, "S", 20m), new(true, 2m, "O", null)]
         };
         var invoice = FrenchReporting15InvoiceFragment.Create(view);
+        var longExemption = view with { TaxBreakdowns = [new FrenchReportingTax15(new string('A', 1023) + "😀X", 100m, 0m) { CategoryCode = "E", Rate = 0m, ExemptionCode = "VATEX-EU-132" }] };
+        var mappedExemption = FrenchReporting15InvoiceFragment.Create(longExemption).Descendants("TaxExemptionReason").Single().Value;
+        Assert(mappedExemption == new string('A', 1023) + "😀");
         var envelope = new FrenchReporting15Envelope("REPORT-1", "IN", new DateTime(2026, 12, 9),
             "123456789", "0002", "Sender", "SE", "123456789", "Issuer", "SE",
             new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 8), new DateOnly(2026, 12, 10));

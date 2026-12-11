@@ -135,7 +135,7 @@ public static class FrenchReporting15InvoiceFragment
             // All permitted rates have at most two significant fractional digits. Normalize
             // decimal scale so 20.000000 is not emitted with more than five positions.
             var category = new XElement("TaxCategory", new XElement("Code", exemption.Category), new XElement("Percent", rate.ToString("0.##", CultureInfo.InvariantCulture)));
-            if (!string.IsNullOrEmpty(exemption.Reason)) category.Add(new XElement("TaxExemptionReason", exemption.Reason));
+            if (!string.IsNullOrEmpty(exemption.Reason)) category.Add(new XElement("TaxExemptionReason", FrenchReporting15Mapping.TruncateReportingText(exemption.Reason)));
             if (!string.IsNullOrEmpty(exemption.Code)) category.Add(new XElement("TaxExemptionReasonCode", exemption.Code));
             invoice.Add(new XElement("TaxSubTotal", new XElement("TaxableAmount", Amount(tax.TaxableAmount)),
                 new XElement("TaxAmount", Amount(tax.TaxAmount)), category));
