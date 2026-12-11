@@ -2372,6 +2372,15 @@ try
         var earlyDelivery = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDelivery(multiDeliveryBytes, new DateOnly(2027, 8, 31), multiDeliveryFacts);
         CheckFrench(multiDelivery.Issues.Count(i => i.Rule == "FR-PPF-G6-30") == 1 && !repeatedDelivery.Complete && !repeatedDelivery.Issues.Any(i => i.Severity == "error") && earlyDelivery.Complete && earlyDelivery.Issues.Count == 0,
               "French reporting checks each selected delivery line and rejects ambiguous selectors after the threshold");
+        const string ecoReport = """<Report><TransactionsReport><Invoice><IncludedNote><Subject>BLU</Subject><Content>Other tax</Content></IncludedNote><Line><Note><Code>BLU</Code><Comment>Eco-contribution DEEE</Comment></Note></Line></Invoice></TransactionsReport></Report>""";
+        var ecoBytes = Encoding.UTF8.GetBytes(ecoReport);
+        var ecoFacts = new EInvoice.SDK.France.FrenchReportingEcoNoteEvidence(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(ecoBytes)), new Dictionary<int, bool> { [0] = true, [1] = true });
+        var ecoBad = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckEcoNotes(ecoBytes, ecoFacts);
+        var ecoOtherTax = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckEcoNotes(ecoBytes, ecoFacts with { IsEnvironmentalTaxByNote = new Dictionary<int, bool> { [0] = false, [1] = true } });
+        var ecoUnknown = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckEcoNotes(ecoBytes, null);
+        var ecoWrongHash = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckEcoNotes(ecoBytes, ecoFacts with { InputSha256 = new string('0', 64) });
+        CheckFrench(ecoBad.Issues.Count(i => i.Rule == "FR-PPF-G1-52") == 1 && ecoOtherTax.Complete && ecoOtherTax.Issues.Count == 0 && !ecoUnknown.Complete && !ecoWrongHash.Complete,
+              "French BLU note wording applies only to authenticated environmental-tax notes at header and line level");
         const string reportDatesXml = """<Report><TransactionsReport><Invoice><IssueDate>20261210</IssueDate><ReferencedDocument><IssueDate>20261201</IssueDate></ReferencedDocument><Line><ReferencedDocument><IssueDate>20261130</IssueDate></ReferencedDocument></Line></Invoice><Transactions><Date>20261209</Date></Transactions></TransactionsReport></Report>""";
         var datesValid = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDates(Encoding.UTF8.GetBytes(reportDatesXml), new DateOnly(2026, 12, 11));
         var datesFuture = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDates(Encoding.UTF8.GetBytes(reportDatesXml.Replace("20261130", "20270101")), new DateOnly(2026, 12, 11));
