@@ -21,22 +21,19 @@ public static class FrenchInvoice15IdentitySupplement
     public static FrenchInvoice15BusinessResult Check(byte[] xml)
     {
         ArgumentNullException.ThrowIfNull(xml);
+        var identifierCheck = FrenchInvoice15IdentifierRules.Check(xml);
         try
         {
             var root = FrenchBoundedXml.Load(xml);
             XNamespace cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
             XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
             XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
-            IEnumerable<XElement> types, processes, identifiers, issueDates, priorIdentifiers, priorTypes, profileIds, currencies;
+            IEnumerable<XElement> types, processes, identifiers, issueDates, priorTypes, profileIds, currencies;
             var priorTypeAmbiguous = false;
             if (root.Name == cii + "CrossIndustryInvoice")
             {
                 types = root.Elements(cii + "ExchangedDocument").SelectMany(x => x.Elements(ram + "TypeCode"));
                 identifiers = root.Elements(cii + "ExchangedDocument").SelectMany(x => x.Elements(ram + "ID"));
-                priorIdentifiers = root.Elements(cii + "SupplyChainTradeTransaction").SelectMany(x => x.Elements(ram + "ApplicableHeaderTradeSettlement"))
-                    .Concat(root.Elements(cii + "SupplyChainTradeTransaction").SelectMany(x => x.Elements(ram + "IncludedSupplyChainTradeLineItem"))
-                        .SelectMany(x => x.Elements(ram + "SpecifiedLineTradeSettlement")))
-                    .SelectMany(x => x.Elements(ram + "InvoiceReferencedDocument")).SelectMany(x => x.Elements(ram + "IssuerAssignedID"));
                 priorTypes = root.Elements(cii + "SupplyChainTradeTransaction").SelectMany(x => x.Elements(ram + "ApplicableHeaderTradeSettlement"))
                     .Concat(root.Elements(cii + "SupplyChainTradeTransaction").SelectMany(x => x.Elements(ram + "IncludedSupplyChainTradeLineItem"))
                         .SelectMany(x => x.Elements(ram + "SpecifiedLineTradeSettlement")))
@@ -53,9 +50,6 @@ public static class FrenchInvoice15IdentitySupplement
                 types = root.Elements(cbc + (root.Name.LocalName == "Invoice" ? "InvoiceTypeCode" : "CreditNoteTypeCode"));
                 identifiers = root.Elements(cbc + "ID");
                 XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
-                priorIdentifiers = new[] { root }.Concat(root.Elements().Where(x => x.Name == cac + "InvoiceLine" || x.Name == cac + "CreditNoteLine"))
-                    .SelectMany(x => x.Elements(cac + "BillingReference")).SelectMany(x => x.Elements(cac + "InvoiceDocumentReference"))
-                    .SelectMany(x => x.Elements(cbc + "ID"));
                 var invoiceId = (string?)root.Element(cbc + "ID");
                 var priorReferences = new[] { root }.Concat(root.Elements().Where(x => x.Name == cac + "InvoiceLine" || x.Name == cac + "CreditNoteLine"))
                     .SelectMany(x => x.Elements(cac + "BillingReference")).SelectMany(x => x.Elements(cac + "InvoiceDocumentReference"))
@@ -80,8 +74,8 @@ public static class FrenchInvoice15IdentitySupplement
             var currencyValues = currencies.Take(2).ToArray();
             if (typeValues.Length > 1 || processValues.Length > 1 || identifierValues.Length > 1 || dateValues.Length > 1 || profileValues.Length > 1 || currencyValues.Length > 1 || typeValues.Any(x => x.HasElements) || processValues.Any(x => x.HasElements) || identifierValues.Any(x => x.HasElements) || dateValues.Any(x => x.HasElements) || profileValues.Any(x => x.HasElements) || currencyValues.Any(x => x.HasElements))
                 throw new InvalidDataException("Ambiguous invoice identity.");
-            var issues = new List<Issue>();
-            var complete = !priorTypeAmbiguous;
+            var issues = new List<Issue>(identifierCheck.Issues);
+            var complete = !priorTypeAmbiguous && identifierCheck.Complete;
             if (priorTypeAmbiguous)
                 issues.Add(new Issue("france-invoice-1.5", "information", "A line reference type cannot be bound without the invoice identifier."));
             if (profileValues.Length == 0 || string.IsNullOrWhiteSpace(profileValues[0].Value))
@@ -92,11 +86,6 @@ public static class FrenchInvoice15IdentitySupplement
                 issues.Add(new Issue("france-invoice-1.5", "error", "An invoice number is required.", "BR-02"));
             if (dateValues.Length == 0 || string.IsNullOrWhiteSpace(dateValues[0].Value))
                 issues.Add(new Issue("france-invoice-1.5", "error", "An invoice issue date is required.", "BR-03"));
-            if (priorIdentifiers.Any(id => FrenchBoundedXml.ExceedsCharacterLimit(id.Value, 35)))
-                issues.Add(new Issue("france-invoice-1.5", "error", "A preceding invoice identifier exceeds 35 characters.", "BR-FR-01"));
-            if (priorIdentifiers.Any(id => id.Value.Length == 0 || id.Value.Any(c =>
-                !(c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or '-' or '+' or '_' or '/'))))
-                issues.Add(new Issue("france-invoice-1.5", "error", "A preceding invoice identifier contains unsupported characters.", "BR-FR-02"));
             if (dateValues.Length == 1 && !string.IsNullOrWhiteSpace(dateValues[0].Value))
             {
                 var ciiDate = root.Name == cii + "CrossIndustryInvoice";
@@ -109,14 +98,6 @@ public static class FrenchInvoice15IdentitySupplement
                 else if (date.Year is < 2000 or > 2099)
                     issues.Add(new Issue("france-invoice-1.5", "error", "Invoice issue year must be between 2000 and 2099.", "BR-FR-03"));
             }
-            if (identifierValues.Length == 1)
-            {
-                var id = identifierValues[0].Value;
-                if (FrenchBoundedXml.ExceedsCharacterLimit(id, 35))
-                    issues.Add(new Issue("france-invoice-1.5", "error", "Invoice identifier exceeds 35 characters.", "BR-FR-01"));
-                if (id.Length == 0 || id.Any(c => !(c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or '-' or '+' or '_' or '/')))
-                    issues.Add(new Issue("france-invoice-1.5", "error", "Invoice identifier contains unsupported characters.", "BR-FR-02"));
-            }
             if (typeValues.Length != 1 || !DocumentTypes.Contains(typeValues[0].Value))
                 issues.Add(new Issue("france-invoice-1.5", "error", "Invoice document type is not permitted by the French profile.", "BR-FR-04"));
             if (priorTypes.Any(value => value.HasElements || !DocumentTypes.Contains(value.Value)))
@@ -127,7 +108,7 @@ public static class FrenchInvoice15IdentitySupplement
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException)
         {
-            return new(false, [new Issue("france-invoice-1.5", "error", "French invoice identity could not be checked.")]);
+            return new(false, identifierCheck.Issues.Concat([new Issue("france-invoice-1.5", "information", "French invoice identity could not be checked.")]).ToArray());
         }
     }
 }
