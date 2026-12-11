@@ -207,7 +207,10 @@ public static class FrenchInvoice15Flow1Builder
                 foreach (var note in line.Elements(Cbc + "Note"))
                 {
                     if (note.HasElements) throw new InvalidDataException("A flow 1 line note is ambiguous.");
-                    note.Value = string.Concat(note.Value.EnumerateRunes().Take(1024).Select(rune => rune.ToString()));
+                    var text = note.Value;
+                    var prefix = text.Length >= 5 && text[0] == '#' && text[4] == '#' ? text[..5] : "";
+                    var content = text[prefix.Length..];
+                    note.Value = prefix + string.Concat(content.EnumerateRunes().Take(1024).Select(rune => rune.ToString()));
                 }
                 foreach (var delivery in line.Elements(Cac + "Delivery"))
                 {
