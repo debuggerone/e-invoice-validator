@@ -2613,6 +2613,7 @@ try
         FrenchReporting10InvoiceTests.Run();
         SmokeCases.France.FrenchAttachmentClassificationCases.Run(CheckFrench);
         SmokeCases.France.FrenchLineAdjustmentCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
+        SmokeCases.France.FrenchAddressMappingCases.Run(CheckFrench);
         SmokeCases.France.FrenchLineDetailsCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         SmokeCases.France.FrenchLineCalculationCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         var codeDescriptor = Encoding.UTF8.GetBytes("""{"schemaVersion":1,"standard":"afnor-xp-z12-012","version":"1.5","sourceArchiveSha256":"0000000000000000000000000000000000000000000000000000000000000000","lists":{"endpointScheme":["0002","0251"]}}""");

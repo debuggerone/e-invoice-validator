@@ -211,6 +211,9 @@ public static class FrenchBidirectional15UblReader
                     else if (indicator is "false" or "0") allowances.Add(value);
                     else throw new InvalidDataException("Invalid adjustment indicator.");
                 }
+                var grossAmounts = priceElement.Elements(Cac + "AllowanceCharge").SelectMany(a => a.Elements(Cbc + "BaseAmount"))
+                    .Select(x => Number(x.Value)).Distinct().Take(2).ToArray();
+                if (grossAmounts.Length > 1) throw new InvalidDataException("Ambiguous UBL gross unit price.");
                 var quantity = One(line, Cbc + (root.Name.LocalName == "Invoice" ? "InvoicedQuantity" : "CreditedQuantity"));
                 var product = One(line, Cac + "Item");
                 var lineTax = product.Elements(Cac + "ClassifiedTaxCategory")
@@ -256,7 +259,7 @@ public static class FrenchBidirectional15UblReader
                     }).ToArray()),
                     Quantity = Number(quantity.Value), QuantityUnit = (string?)quantity.Attribute("unitCode"),
                     PriceBaseQuantity = priceBase is null ? null : Number(priceBase.Value), PriceBaseUnit = (string?)priceBase?.Attribute("unitCode"),
-                    GrossUnitPrice = checked(price + FrenchReporting15Mapping.MapItemPriceAdjustment(allowances, charges)),
+                    GrossUnitPrice = grossAmounts.Length == 0 ? null : grossAmounts[0],
                     ParentId = parentId,
                     PreviousInvoiceId = previous is null ? null : Optional(previous, Cbc + "ID"),
                     PreviousInvoiceDate = previousDate is null ? null : DateOnly.ParseExact(previousDate, "yyyy-MM-dd", CultureInfo.InvariantCulture),

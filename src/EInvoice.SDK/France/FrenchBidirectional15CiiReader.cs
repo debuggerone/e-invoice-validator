@@ -223,7 +223,7 @@ public static class FrenchBidirectional15CiiReader
                         .Select(note => new FrenchReportingNote(Optional(note, Ram + "SubjectCode"), Text(note, Ram + "Content"))).ToArray()),
                     Quantity = Number(quantity.Value), QuantityUnit = (string?)quantity.Attribute("unitCode"),
                     PriceBaseQuantity = priceBase is null ? null : Number(priceBase.Value), PriceBaseUnit = (string?)priceBase?.Attribute("unitCode"),
-                    GrossUnitPrice = grossPrice is null ? checked(price + FrenchReporting15Mapping.MapItemPriceAdjustment(allowances, charges)) : Number(grossPrice),
+                    GrossUnitPrice = grossPrice is null ? null : Number(grossPrice),
                     ParentId = Optional(lineDocument, Ram + "ParentLineID"),
                     PreviousInvoiceId = previous is null ? null : Optional(previous, Ram + "IssuerAssignedID"),
                     PreviousInvoiceDate = previousDates.Length == 0 ? null : DateOnly.ParseExact(previousDates[0].Value, "yyyyMMdd", CultureInfo.InvariantCulture),
