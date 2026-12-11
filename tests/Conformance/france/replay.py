@@ -108,4 +108,32 @@ rules = {issue.get('Rule') for issue in referenced_result.get('Issues', []) if i
 if referenced.returncode != 2 or not {'FR-PPF-G7-31', 'BR-FR-CDV-13'} <= rules:
     raise RuntimeError('The CDAR composite did not apply supplied per-invoice date and seller context')
 report.append({'case': 'per-invoice-context', 'exit': referenced.returncode})
+reason_document = ET.parse(positive)
+reason_ack = next(element for element in reason_document.getroot() if element.tag.endswith('}AcknowledgementDocument'))
+reason_references = reason_ack.findall(ram + 'ReferenceReferencedDocument')
+for extra in reason_references[1:]:
+    reason_ack.remove(extra)
+reason_reference = reason_references[0]
+for tag in ('IssuerAssignedID', 'ProcessConditionCode', 'SpecifiedDocumentStatus'):
+    for old in reason_reference.findall(ram + tag):
+        reason_reference.remove(old)
+ET.SubElement(reason_reference, ram + 'IssuerAssignedID').text = 'context-invoice'
+ET.SubElement(reason_reference, ram + 'ProcessConditionCode').text = '210'
+detail = ET.SubElement(reason_reference, ram + 'SpecifiedDocumentStatus')
+ET.SubElement(detail, ram + 'ReasonCode').text = 'CMD_ERR'
+ET.SubElement(detail, ram + 'SequenceNumeric').text = '1'
+reason_path = work / 'reason-context.xml'
+reason_document.write(reason_path, encoding='utf-8', xml_declaration=True)
+evidence_path = work / 'reason-evidence.json'
+evidence_path.write_text(json.dumps({'inputSha256': hashlib.sha256(reason_path.read_bytes()).hexdigest(), 'events': [
+    {'referenceId': 'context-invoice', 'sequence': '1', 'reasonCode': 'CMD_ERR', 'orderProvidedBeforeInvoicing': True}
+]}), encoding='utf-8')
+reason_result = subprocess.run(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(reason_path), '--other-recipient',
+                                '--reason-evidence=' + str(evidence_path), '--timestamp-not-cet'], capture_output=True, timeout=90)
+reason_payload = json.loads(reason_result.stdout)
+if (reason_result.returncode != 2 or
+        any(issue.get('Rule') == 'AFNOR-1.5-CDAR-REASON-CONTEXT' for issue in reason_payload.get('Issues', [])) or
+        not any(issue.get('Rule') == 'BR-FR-CDV-18' and issue.get('Severity') == 'error' for issue in reason_payload.get('Issues', []))):
+    raise RuntimeError('CDAR CLI did not apply document-bound reason and timestamp evidence')
+report.append({'case': 'reason-and-time-evidence', 'exit': reason_result.returncode})
 (work / 'summary.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')

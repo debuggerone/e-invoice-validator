@@ -22,7 +22,11 @@ public static class French15CodeListChecks
     private const string ExtendedCtcProfile = "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr";
     private const string FacturXExtendedProfile = "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended";
 
-    public static French15CodeListCheckResult Check(byte[] xml, French15CodeLists lists, bool? rejectedAtEmission = null)
+    public static French15CodeListCheckResult Check(byte[] xml, French15CodeLists lists, bool? rejectedAtEmission = null) =>
+        Check(xml, lists, rejectedAtEmission, null);
+
+    /// <summary>Also accepts independently authenticated evidence bound to historical reason details.</summary>
+    public static French15CodeListCheckResult Check(byte[] xml, French15CodeLists lists, bool? rejectedAtEmission, FrenchCdar15ReasonEvidence? reasonEvidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
         ArgumentNullException.ThrowIfNull(lists);
@@ -243,6 +247,8 @@ public static class French15CodeListChecks
             }
             else if (root.Name == Cdar + "CrossDomainAcknowledgementAndResponse")
             {
+                if (FrenchCdarPublicStatuses.HasNonInvoiceObject(xml)) return Incomplete(lists);
+                var boundEvents = FrenchCdar15ReasonContext.BindEvents(xml, root, reasonEvidence);
                 var references = root.Element(Cdar + "AcknowledgementDocument")?.Elements(Ram + "ReferenceReferencedDocument") ?? [];
                 var cdarProfile = (string?)root.Element(Cdar + "ExchangedDocumentContext")?.Element(Ram + "GuidelineSpecifiedDocumentContextParameter")?.Element(Ram + "ID");
                 if (cdarProfile is "urn.cpro.gouv.fr:1p0:CDV:invoice" or "urn.cpro.gouv.fr:1p0:CDV:einvoicingF2")
@@ -252,9 +258,10 @@ public static class French15CodeListChecks
                 var exchangedDocuments = root.Elements(Cdar + "ExchangedDocument").Take(2).ToArray();
                 var senders = exchangedDocuments.Length == 1 ? exchangedDocuments[0].Elements(Ram + "SenderTradeParty").Take(2).ToArray() : [];
                 var senderIds = (senders.Length == 1 ? senders[0].Elements(Ram + "GlobalID") : Enumerable.Empty<XElement>())
-                    .Where(id => (string?)id.Attribute("schemeID") == "0238").Take(2).ToArray();
-                var senderAmbiguous = exchangedDocuments.Length > 1 || senders.Length > 1 || senderIds.Length > 1 || senderIds.Any(id => id.HasElements);
-                var senderCodes = senderAmbiguous ? Array.Empty<string>() : senderIds.Where(id => !string.IsNullOrWhiteSpace(id.Value)).Select(id => id.Value).ToArray();
+                    .Where(id => (string?)id.Attribute("schemeID") == "0238").ToArray();
+                var hasB2gSender = senderIds.Any(id => !id.HasElements && id.Value == "9999");
+                var senderAmbiguous = exchangedDocuments.Length > 1 || senders.Length > 1 || (!hasB2gSender && senderIds.Any(id => id.HasElements));
+                var senderCode = hasB2gSender ? "9999" : senderIds.FirstOrDefault(id => !id.HasElements && !string.IsNullOrWhiteSpace(id.Value))?.Value;
                 foreach (var reference in references)
                 {
                     foreach (var detail in reference.Elements(Ram + "SpecifiedDocumentStatus"))
@@ -274,26 +281,36 @@ public static class French15CodeListChecks
                         foreach (var reason in detail.Elements(Ram + "ReasonCode"))
                         {
                             if (reason.HasElements) { unavailableContexts.Add("ambiguous reason code"); continue; }
-                            if (status == "210" && senderAmbiguous) { unavailableContexts.Add("ambiguous sender context"); continue; }
-                            // A historical refusal may have a different sender from this message.
-                            if (status == "210" && historical)
-                            { unavailableContexts.Add("historical refusal sender context"); continue; }
-                            var rejectionDirection = historical ? null : rejectedAtEmission;
+                            boundEvents.TryGetValue(reason, out var eventEvidence);
+                            if (status == "210" && !historical && senderAmbiguous) { unavailableContexts.Add("ambiguous sender context"); continue; }
+                            var eventSenderCode = historical ? eventEvidence?.SenderIsB2gPlatform switch { true => "9999", false => "other", null => null } : senderCode;
+                            if (!historical && eventEvidence?.RejectedAtEmission is not null && rejectedAtEmission is not null &&
+                                eventEvidence.RejectedAtEmission != rejectedAtEmission)
+                            { unavailableContexts.Add("conflicting rejection direction"); continue; }
+                            var rejectionDirection = eventEvidence?.RejectedAtEmission ?? (historical ? null : rejectedAtEmission);
                             var list = status switch
                             {
                                 "200" or "206" or "207" or "208" or "221" or "501" => "cdarReason" + status,
                                 "213" => rejectionDirection == true ? "cdarReason213Emission" : rejectionDirection == false ? "cdarReason213Reception" : "cdarReason213",
-                                "210" => senderCodes.Length == 1 && senderCodes[0] == "9999" ? "cdarReason210B2G" : "cdarReason210B2B",
+                                "210" => eventSenderCode == "9999" ? "cdarReason210B2G" : "cdarReason210B2B",
                                 _ => null
                             };
-                            if (list is null || !lists.HasList(list)) { unavailableContexts.Add("status reason list or status context"); continue; }
+                            if (list is null)
+                            {
+                                if (status is not null && FrenchCdar15Supplement.IsKnownInvoiceStatus(status) && lists.HasList("cdarReasonStatuses") &&
+                                    !lists.Contains("cdarReasonStatuses", status))
+                                    items.Add(("cdarReasonStatuses", reason, status));
+                                else unavailableContexts.Add("status reason list or status context");
+                                continue;
+                            }
+                            if (!lists.HasList(list)) { unavailableContexts.Add("status reason list or status context"); continue; }
                             if (status == "213" && rejectionDirection is null && lists.Contains(list, reason.Value))
                             {
                                 if (!lists.HasList("cdarReason213Emission") || !lists.HasList("cdarReason213Reception") ||
                                     lists.Contains("cdarReason213Emission", reason.Value) != lists.Contains("cdarReason213Reception", reason.Value))
                                 { unavailableContexts.Add("rejection direction"); continue; }
                             }
-                            if (status == "210" && senderCodes.Length != 1)
+                            if (status == "210" && eventSenderCode is null)
                             {
                                 // With no sender evidence, a reason is decidable only
                                 // when both possible refusal lists agree.

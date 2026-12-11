@@ -24,7 +24,10 @@ public static class FrenchCdarB2gRefusalReasons
     public static FrenchCdar15SupplementResult Check(byte[] xml, bool? isB2g) => Check(xml, isB2g, null);
 
     /// <summary>Also checks shared refusal codes against an independently trusted B2G reason list.</summary>
-    public static FrenchCdar15SupplementResult Check(byte[] xml, bool? isB2g, French15CodeLists? codeLists)
+    public static FrenchCdar15SupplementResult Check(byte[] xml, bool? isB2g, French15CodeLists? codeLists) => Check(xml, isB2g, codeLists, null);
+
+    /// <summary>Also accepts evidence for individual historical status events.</summary>
+    public static FrenchCdar15SupplementResult Check(byte[] xml, bool? isB2g, French15CodeLists? codeLists, FrenchCdar15ReasonEvidence? reasonEvidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
         var issues = new List<Issue>();
@@ -37,6 +40,8 @@ public static class FrenchCdarB2gRefusalReasons
         {
             var root = FrenchBoundedXml.Load(xml);
             if (root.Name != Rsm + "CrossDomainAcknowledgementAndResponse") throw new InvalidDataException();
+            if (FrenchCdarPublicStatuses.HasNonInvoiceObject(xml)) throw new InvalidDataException();
+            var boundEvents = FrenchCdar15ReasonContext.BindEvents(xml, root, reasonEvidence);
             var acknowledgements = root.Elements(Rsm + "AcknowledgementDocument").Take(2).ToArray();
             if (acknowledgements.Length != 1) throw new InvalidDataException();
             var references = acknowledgements[0].Elements(Ram + "ReferenceReferencedDocument").Take(10001).ToArray();
@@ -77,23 +82,34 @@ public static class FrenchCdarB2gRefusalReasons
                     var historicalRefusal = detailStatuses.Length == 1 && detailStatuses[0].Value == "210" &&
                         (referenceStatuses.Length > 1 || referenceStatuses.Any(s => s.HasElements) ||
                          (referenceStatuses.Length == 1 && referenceStatuses[0].Value != "210"));
-                    if (historicalRefusal)
+                    boundEvents.TryGetValue(reason, out var eventEvidence);
+                    bool? eventB2g = eventEvidence?.InvoiceIsB2g ?? isB2g;
+                    if (eventEvidence?.InvoiceIsB2g is not null && isB2g is not null && eventEvidence.InvoiceIsB2g != isB2g)
                     {
-                        // The sender of a historical event cannot be inferred from this message.
                         Incomplete();
-                        continue;
+                        eventB2g = null;
+                    }
+                    bool? b2gSender = null;
+                    if (historicalRefusal) b2gSender = eventEvidence?.SenderIsB2gPlatform;
+                    else if (sender.Length == 1)
+                    {
+                        var ids = sender[0].Elements(Ram + "GlobalID").Where(id => (string?)id.Attribute("schemeID") == "0238").ToArray();
+                        if (ids.Any(id => !id.HasElements && id.Value == "9999")) b2gSender = true;
+                        else if (!ids.Any(id => id.HasElements) && ids.Any(id => !string.IsNullOrWhiteSpace(id.Value))) b2gSender = false;
+                        else if (ids.Length == 0) b2gSender = false;
                     }
                     if (!exclusiveReason)
                     {
-                        var ids = sender.Length == 1 ? sender[0].Elements(Ram + "GlobalID")
-                            .Where(id => (string?)id.Attribute("schemeID") == "0238").Take(2).ToArray() : [];
-                        var confirmedB2gSender = ids.Length == 1 && !ids[0].HasElements &&
-                            (string?)ids[0].Attribute("schemeID") == "0238" && ids[0].Value == "9999";
-                        if (statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "210" && confirmedB2gSender &&
-                            codeLists is not null && codeLists.HasList("cdarReason210B2G") && codeLists.Contains("cdarReason210B2G", reason.Value))
+                        if (statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value))
+                        { Incomplete(); continue; }
+                        if (statuses[0].Value != "210") continue;
+                        if (b2gSender == false) continue;
+                        if (codeLists is null || !codeLists.HasList("cdarReason210B2G")) Incomplete();
+                        else if (!codeLists.Contains("cdarReason210B2G", reason.Value)) { /* Membership is checked separately. */ }
+                        else if (b2gSender == true)
                         {
-                            if (isB2g is null) Incomplete();
-                            else if (isB2g == false)
+                            if (eventB2g is null) Incomplete();
+                            else if (eventB2g == false)
                                 issues.Add(new Issue("france-cdar-1.5", "error", "This B2G refusal requires a B2G invoice.", "BR-FR-CDV-CL-09"));
                         }
                         else Incomplete();
@@ -106,18 +122,12 @@ public static class FrenchCdarB2gRefusalReasons
                         issues.Add(new Issue("france-cdar-1.5", "error", "This reason is listed only for B2G refusal.", "BR-FR-CDV-CL-09"));
                     else
                     {
-                        if (isB2g is null) Incomplete();
-                        else if (!isB2g.Value)
+                        if (eventB2g is null) Incomplete();
+                        else if (!eventB2g.Value)
                             issues.Add(new Issue("france-cdar-1.5", "error", "This refusal reason requires a B2G invoice.", "BR-FR-CDV-CL-09"));
-                        if (sender.Length != 1) Incomplete();
-                        else
-                        {
-                            var ids = sender[0].Elements(Ram + "GlobalID")
-                                .Where(id => (string?)id.Attribute("schemeID") == "0238").Take(2).ToArray();
-                            if (ids.Length > 1 || ids.Any(id => id.HasElements)) Incomplete();
-                            else if (ids.Length == 0 || (string?)ids[0].Attribute("schemeID") != "0238" || ids[0].Value != "9999")
-                                issues.Add(new Issue("france-cdar-1.5", "error", "This refusal reason requires the specified sender identifier.", "BR-FR-CDV-CL-09"));
-                        }
+                        if (b2gSender is null) Incomplete();
+                        else if (b2gSender == false)
+                            issues.Add(new Issue("france-cdar-1.5", "error", "This refusal reason requires the specified sender identifier.", "BR-FR-CDV-CL-09"));
                     }
                     if (issues.Count >= 999) { Incomplete(); break; }
                 }

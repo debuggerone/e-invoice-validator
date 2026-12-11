@@ -109,6 +109,10 @@ def main():
                     raise ValueError('Unexpected CDAR reason table value')
                 lists[name].add(code)
         lists['cdarReason213'] = lists['cdarReason213Emission'] | lists['cdarReason213Reception']
+        # The reason table has columns only for these invoice statuses. Recording
+        # them allows a trusted descriptor to distinguish an empty status list
+        # from an older descriptor that did not import the table at all.
+        lists['cdarReasonStatuses'] = {'200', '206', '207', '208', '210', '213', '221', '501'}
     if any(not values or len(values) > 10_000 for values in lists.values()):
         raise ValueError('Unexpected AFNOR code-list inventory')
     descriptor = {'schemaVersion': 1, 'standard': 'afnor-xp-z12-012', 'version': '1.5',
