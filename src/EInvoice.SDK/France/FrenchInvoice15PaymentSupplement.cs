@@ -71,7 +71,16 @@ public static class FrenchInvoice15PaymentSupplement
                 if (values.Length == 0 || values.Length == 1 && !values[0].HasElements && string.IsNullOrWhiteSpace(values[0].Value))
                     issues.Add(new Issue("france-invoice-1.5", "error", "A payment instruction requires a payment means code.", "BR-49"));
                 else if (values.Length != 1 || values[0].HasElements) complete = false;
-                if (values.Length == 1 && !values[0].HasElements && (values[0].Value is "30" or "58"))
+                // The published UBL BR-61 assertion applies XPath normalize-space
+                // to BT-81. CII's historical rule matches the raw text instead;
+                // padded transfer codes there remain inconclusive until the two
+                // source representations are reconciled.
+                var rawCode = values.Length == 1 && !values[0].HasElements ? values[0].Value : null;
+                var normalizedCode = rawCode?.Trim(' ', '\t', '\r', '\n');
+                var ciiCodeAmbiguous = root.Name == cii + "CrossIndustryInvoice" && rawCode != normalizedCode && normalizedCode is ("30" or "58");
+                if (ciiCodeAmbiguous) complete = false;
+                var transfer = root.Name == cii + "CrossIndustryInvoice" ? rawCode : normalizedCode;
+                if (!ciiCodeAmbiguous && transfer is ("30" or "58"))
                 {
                     var accounts = payment.Elements(accountName).Take(10001).ToArray();
                     if (accounts.Length > 10000) { complete = false; break; }
