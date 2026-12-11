@@ -370,7 +370,12 @@ public static class FrenchInvoice15Flow1Builder
         foreach (var price in root.Elements(lineName).Elements(Cac + "Price"))
         {
             var adjustments = price.Elements(Cac + "AllowanceCharge").Take(10001).ToArray();
-            if (adjustments.Length < 2) continue;
+            if (adjustments.Length == 0) continue;
+            if (adjustments.Length == 1)
+            {
+                var flag = adjustments[0].Elements(Cbc + "ChargeIndicator").Take(2).ToArray();
+                if (flag.Length == 1 && !flag[0].HasElements && flag[0].Value.Trim() is "false" or "0") continue;
+            }
             if (adjustments.Length > 10000) throw new InvalidDataException("Too many unit-price adjustments.");
             decimal total = 0;
             string? currency = null, baseValue = null, baseCurrency = null;
