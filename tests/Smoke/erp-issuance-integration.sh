@@ -52,6 +52,54 @@ cleanup() {
 trap cleanup EXIT
 EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-xml "$package" "$version" "$invoice" - > "$scratch/cli.xml" 2> "$scratch/diagnostic.json"
 python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["outcome"] == "valid"' "$scratch/diagnostic.json"
+python3 - "$cli" "$worker" "$package" "$version" "$invoice" "$scratch/cli.xml" "$scratch" <<'PY'
+import json, os, subprocess, sys
+from pathlib import Path
+cli, worker, package, version, invoice, expected, scratch = sys.argv[1:]
+env = dict(os.environ, EINVOICE_VALIDATION_WORKER=worker)
+args = ['dotnet', cli, 'issue-xml', package, version]
+read_fd, write_fd = os.pipe()
+try:
+    os.write(write_fd, b'unused-input')
+    os.close(write_fd)
+    write_fd = -1
+    file_input = subprocess.run(args + [invoice, '-'], stdin=read_fd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=90)
+    if file_input.returncode != 0 or file_input.stdout != Path(expected).read_bytes() or os.read(read_fd, 128) != b'unused-input':
+        raise SystemExit('File input consumed unrelated stdin or changed the issued XML')
+finally:
+    os.close(read_fd)
+    if write_fd >= 0: os.close(write_fd)
+stream_input = subprocess.run(args + ['-', '-'], input=Path(invoice).read_bytes(), stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=90)
+if stream_input.returncode != 0 or stream_input.stdout != file_input.stdout or json.loads(stream_input.stderr)['outcome'] != 'valid':
+    raise SystemExit('stdin and file issuance differ or lack JSON diagnostics')
+bad_usage = subprocess.run(['dotnet', cli, 'issue-xml'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=30)
+if bad_usage.returncode != 64 or bad_usage.stdout or json.loads(bad_usage.stderr).get('error') != 'usage':
+    raise SystemExit('Invalid issuance arguments did not produce JSON usage diagnostics')
+oversized = Path(scratch) / 'oversized.json'
+oversized.write_bytes(b' ' * 10_000_001)
+destination = Path(scratch) / 'existing-output.xml'
+destination.write_bytes(b'unchanged')
+file_output = subprocess.run(args + [invoice, str(destination)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=90)
+if file_output.returncode != 0 or file_output.stdout or destination.read_bytes() != file_input.stdout or json.loads(file_output.stderr).get('outcome') != 'valid':
+    raise SystemExit('Supervised file issuance did not atomically publish the issued XML')
+destination.write_bytes(b'unchanged')
+too_large = subprocess.run(args + [str(oversized), str(destination)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=90)
+if too_large.returncode != 3 or too_large.stdout or json.loads(too_large.stderr).get('outcome') != 'incomplete' or destination.read_bytes() != b'unchanged':
+    raise SystemExit('Oversized JSON was accepted or damaged the destination')
+deadline_env = dict(env, EINVOICE_CLI_TIMEOUT_SECONDS='1', EINVOICE_STDIN_TIMEOUT_SECONDS='30')
+blocked = subprocess.Popen(args + ['-', str(destination)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=deadline_env)
+try:
+    blocked.wait(timeout=10)
+    if blocked.returncode != 3 or blocked.stdout.read() or json.loads(blocked.stderr.read()).get('error') != 'cli-isolation' or destination.read_bytes() != b'unchanged':
+        raise SystemExit('A timed-out issuance replaced its destination')
+finally:
+    if blocked.poll() is None:
+        blocked.kill()
+        blocked.wait()
+    blocked.stdin.close()
+if list(Path(scratch).glob('.einvoice-supervised-*.tmp')):
+    raise SystemExit('A supervised staging file was left after a handled failure')
+PY
 python3 - "$invoice" "$scratch/invalid-type.json" <<'PY'
 from pathlib import Path
 import re, sys
@@ -64,6 +112,12 @@ status=0
 EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-xml "$package" "$version" "$scratch/invalid-type.json" "$scratch/invalid-type.xml" 2> "$scratch/invalid-type-diagnostic.json" || status=$?
 [ "$status" = 2 ]
 [ ! -e "$scratch/invalid-type.xml" ]
+printf 'unchanged' > "$scratch/rejected-existing.xml"
+status=0
+EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-xml "$package" "$version" "$scratch/invalid-type.json" "$scratch/rejected-existing.xml" 2> "$scratch/rejected-existing.json" || status=$?
+[ "$status" = 2 ]
+[ "$(cat "$scratch/rejected-existing.xml")" = unchanged ]
+python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["outcome"] == "rejected"' "$scratch/rejected-existing.json"
 mkdir -m 700 "$scratch/cli-idempotency"
 EINVOICE_IDEMPOTENCY_PATH="$scratch/cli-idempotency" EINVOICE_IDEMPOTENCY_KEY=cli-1 EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-xml "$package" "$version" "$invoice" "$scratch/cli-first.xml" 2> "$scratch/cli-first.json"
 EINVOICE_IDEMPOTENCY_PATH="$scratch/cli-idempotency" EINVOICE_IDEMPOTENCY_KEY=cli-1 EINVOICE_VALIDATION_WORKER="$scratch/missing-worker" dotnet "$cli" issue-xml "$package" "$version" "$invoice" "$scratch/cli-replay.xml" 2> "$scratch/cli-replay.json"
