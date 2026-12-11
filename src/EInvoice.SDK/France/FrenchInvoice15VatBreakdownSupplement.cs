@@ -68,7 +68,24 @@ public static class FrenchInvoice15VatBreakdownSupplement
                 if (gross.Length > 1) { complete = false; continue; }
                 FrenchInvoice15VatBreakdownFact? fact = null;
                 if (usable && evidence!.Breakdowns.TryGetValue(index, out fact)) seen.Add(index);
-                if (fact?.PartOfVatInclusiveCalculation is null) { complete = false; continue; }
+                if (fact?.PartOfVatInclusiveCalculation is null)
+                {
+                    // Equality is valid whether or not this amount is used in the
+                    // inclusive calculation, and for every published method.
+                    if (isCii && fact?.Method is null && fact?.UblInclusiveAmount is null &&
+                        currencies.Length == 1 && !currencies[0].HasElements && !string.IsNullOrWhiteSpace(currencies[0].Value))
+                    {
+                        var sourceBasis = tax.Elements(ram + "BasisAmount").Take(2).ToArray();
+                        var sourceVat = tax.Elements(ram + "CalculatedAmount").Take(2).ToArray();
+                        if (sourceBasis.Length == 1 && sourceVat.Length == 1 &&
+                            FrenchInvoice15VatInclusiveSupplement.Number(gross[0], 2, currencies[0].Value, out var sourceInclusive) &&
+                            FrenchInvoice15VatInclusiveSupplement.Number(sourceBasis[0], 2, currencies[0].Value, out var sourceNet) &&
+                            FrenchInvoice15VatInclusiveSupplement.Number(sourceVat[0], 2, currencies[0].Value, out var sourceTax) &&
+                            sourceInclusive == sourceNet + sourceTax) continue;
+                    }
+                    complete = false;
+                    continue;
+                }
                 if (isCii && fact.UblInclusiveAmount is not null) { complete = false; continue; }
                 if (fact.PartOfVatInclusiveCalculation == false)
                 {
