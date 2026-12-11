@@ -75,6 +75,19 @@ static int Usage(int exitCode = 64)
     return exitCode;
 }
 
+static bool IsIssuanceCommand(string[] arguments)
+{
+    if (arguments.Length == 0) return false;
+    var command = arguments[0] == "offline" && arguments.Length > 4 ? arguments[4] : arguments[0];
+    return command is "issue-xml" or "issue-xml-batch" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf";
+}
+
+static int IssuanceUsage()
+{
+    Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = "usage", message = "Invalid issuance arguments; see --help for command syntax." }));
+    return 64;
+}
+
 static byte[] ReadInput(string path, int limit = 40_000_000)
 {
     if (limit is < 1 or > XmlInputLimits.HardMaxBytes) throw new ArgumentOutOfRangeException(nameof(limit));
@@ -816,7 +829,7 @@ try
     if ((args.Length == 5 && args[0] == "issue-xml") || (args.Length is >= 11 and <= 13 && args[0] == "issue-pdf") ||
         (args.Length == 13 && args[0] == "issue-existing-pdf") || (args.Length == 10 && args[0] == "embed-pdf"))
     {
-        var json = args[3] == "-" ? await ReadStandardInputAsync(InvoiceJson.MaximumBytes) : ReadInput(args[3]);
+        var json = args[3] == "-" ? await ReadStandardInputAsync(InvoiceJson.MaximumBytes) : ReadInput(args[3], InvoiceJson.MaximumBytes);
         byte[]? sourcePdf = args[0] is "issue-existing-pdf" or "embed-pdf" ? ReadInput(args[4]) : null;
         byte[]? icc = args[0] == "issue-pdf" ? ReadInput(args[6]) : args[0] == "issue-existing-pdf" ? ReadInput(args[7]) : null;
         byte[]? font = args[0] == "issue-pdf" ? ReadInput(args[7]) : null;
@@ -1544,11 +1557,11 @@ try
         return ValidationExit(result);
     }
 
-    return Usage();
+    return IsIssuanceCommand(args) ? IssuanceUsage() : Usage();
 }
 catch (CliOfflineUsageException)
 {
-    return Usage();
+    return IsIssuanceCommand(args) ? IssuanceUsage() : Usage();
 }
 catch (EInvoice.SDK.Persistence.IdempotencyConflictException)
 {

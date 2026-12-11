@@ -46,4 +46,20 @@ json.dump({'Result': {'Issues': [], 'Complete': True}, 'Error': None}, sys.stdou
         soft, hard = limits[key]
         if soft < 0 or hard < 0 or soft > bound or hard > bound:
             raise SystemExit(key + ' was not inherited by the worker')
+    # The validator protocol is bounded at 8 MB; an intentionally oversized
+    # warning makes the CLI's diagnostic exceed the supervisor's 4 MB cap.
+    # A valid XML file has already been staged by then and must not be promoted.
+    script = worker.read_text(encoding='utf-8')
+    old = "json.dump({'Result': {'Issues': [], 'Complete': True}, 'Error': None}, sys.stdout)"
+    new = "json.dump({'Result': {'Issues': [{'Stage': 'rules', 'Severity': 'warning', 'Message': chr(1) * 700000}], 'Complete': True}, 'Error': None}, sys.stdout)"
+    if old not in script: raise SystemExit('Synthetic worker fixture changed')
+    worker.write_text(script.replace(old, new), encoding='utf-8')
+    destination = work / 'preserved.xml'
+    destination.write_bytes(b'unchanged')
+    limited = subprocess.run(['dotnet', sys.argv[1], 'issue-xml', str(work), 'synthetic', sys.argv[2], str(destination)],
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environment, timeout=45, check=False)
+    if limited.returncode != 3 or limited.stdout or json.loads(limited.stderr).get('error') != 'cli-isolation' or destination.read_bytes() != b'unchanged':
+        raise SystemExit('Supervisor published output after its diagnostic limit was exceeded')
+    if list(work.glob('.einvoice-supervised-*.tmp')):
+        raise SystemExit('Supervisor did not clean the staged artifact')
 print('ERP CLI worker inherited the expected hard resource limits.')

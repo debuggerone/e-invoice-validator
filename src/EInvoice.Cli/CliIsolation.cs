@@ -26,12 +26,58 @@ internal static class CliIsolation
         _ => false
     });
 
+    // Do not drain a caller's stdin unless the selected command actually reads it.
+    private static bool UsesStandardInput(string[] args)
+    {
+        if (args.Length == 0) return false;
+        if (args[0] == "offline")
+        {
+            if (args.Length < 6) return false;
+            return args[4] switch
+            {
+                "issue-xml" or "issue-xml-batch" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf" or "compare-pdf" or "extract-pdf" => args[5] == "-",
+                "render-html" => args.Length > 6 && args[6] == "-",
+                _ => false
+            };
+        }
+        return args[0] switch
+        {
+            "issue-xml" or "issue-xml-batch" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf" => args.Length > 3 && args[3] == "-",
+            "compare-pdf" or "extract-pdf" => args.Length > 1 && args[1] == "-",
+            "render-html" => args.Length > 2 && args[2] == "-",
+            _ => false
+        };
+    }
+
+    // File destinations are promoted only after the isolated command has finished and its
+    // bounded output streams have been drained. The worker never receives the final path.
+    private static (int Index, bool Batch) IssuanceOutput(string[] args)
+    {
+        if (args.Length == 0) return (-1, false);
+        if (args[0] == "offline" && args.Length > 4)
+            return args[4] switch
+            {
+                "issue-xml" or "issue-pdf" when args.Length > 6 => (6, false),
+                "issue-xml-batch" when args.Length > 6 => (6, true),
+                "issue-existing-pdf" or "embed-pdf" when args.Length > 7 => (7, false),
+                _ => (-1, false)
+            };
+        return args[0] switch
+        {
+            "issue-xml" or "issue-pdf" when args.Length > 4 => (4, false),
+            "issue-xml-batch" when args.Length > 4 => (4, true),
+            "issue-existing-pdf" or "embed-pdf" when args.Length > 5 => (5, false),
+            _ => (-1, false)
+        };
+    }
+
     internal static async Task<int> RunAsync(string[] args)
     {
         Process? process = null;
         var started = false;
         var childDrained = false;
         string? cgroup = null;
+        string? stagedOutput = null;
         AnonymousPipeServerStream? lifeline = null;
         try
         {
@@ -59,7 +105,6 @@ internal static class CliIsolation
                 appArguments.Add(assembly);
             }
             appArguments.Add(WorkerFlag);
-            appArguments.AddRange(args);
             string launcher;
             var launcherArguments = new List<string>();
             if (OperatingSystem.IsLinux())
@@ -102,6 +147,16 @@ internal static class CliIsolation
             }
             else
                 throw new PlatformNotSupportedException("ERP CLI process limits are supported on Linux and Windows.");
+            var childArgs = (string[])args.Clone();
+            var (outputIndex, batchOutput) = IssuanceOutput(args);
+            string? finalOutput = null;
+            if (outputIndex >= 0 && args[outputIndex] != "-")
+            {
+                finalOutput = Path.GetFullPath(args[outputIndex]);
+                stagedOutput = Path.Combine(Path.GetDirectoryName(finalOutput)!, ".einvoice-supervised-" + Guid.NewGuid().ToString("N") + ".tmp");
+                childArgs[outputIndex] = stagedOutput;
+            }
+            appArguments.AddRange(childArgs);
             launcherArguments.AddRange(appArguments);
             var start = new ProcessStartInfo(launcher)
             {
@@ -135,7 +190,8 @@ internal static class CliIsolation
                 catch (Exception ex) when (ex is IOException or ObjectDisposedException or OperationCanceledException) { }
                 finally { try { child.StandardInput.Close(); } catch (Exception ex) when (ex is InvalidOperationException or IOException) { } }
             }
-            _ = PumpInput();
+            if (UsesStandardInput(args)) _ = PumpInput();
+            else child.StandardInput.Close();
             var stdout = ReadBoundedAsync(process.StandardOutput.BaseStream, MaxStdout, deadline.Token);
             var stderr = ReadBoundedAsync(process.StandardError.BaseStream, MaxStderr, deadline.Token);
             var exited = process.WaitForExitAsync(deadline.Token);
@@ -148,6 +204,18 @@ internal static class CliIsolation
             }
             childDrained = true;
             if (process.ExitCode is not (0 or 2 or 3 or 64)) throw new InvalidOperationException("The isolated CLI worker failed.");
+            if (stagedOutput is not null)
+            {
+                if (stdout.Result.Length != 0) throw new InvalidDataException("File issuance unexpectedly wrote to stdout.");
+                if (File.Exists(stagedOutput) && (process.ExitCode == 0 || (batchOutput && process.ExitCode is 2 or 3)))
+                {
+                    deadline.Token.ThrowIfCancellationRequested();
+                    File.Move(stagedOutput, finalOutput!, overwrite: true);
+                    stagedOutput = null;
+                }
+                else if (process.ExitCode == 0)
+                    throw new InvalidDataException("File issuance did not produce an output.");
+            }
             await Console.OpenStandardOutput().WriteAsync(await stdout, deadline.Token).AsTask().WaitAsync(deadline.Token).ConfigureAwait(false);
             await Console.OpenStandardError().WriteAsync(await stderr, deadline.Token).AsTask().WaitAsync(deadline.Token).ConfigureAwait(false);
             return process.ExitCode;
@@ -167,6 +235,8 @@ internal static class CliIsolation
         {
             process?.Dispose();
             lifeline?.Dispose();
+            if (stagedOutput is not null)
+                try { File.Delete(stagedOutput); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             if (cgroup is not null)
             {
                 try { File.WriteAllText(Path.Combine(cgroup, "cgroup.kill"), "1"); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }

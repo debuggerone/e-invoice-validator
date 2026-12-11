@@ -107,6 +107,15 @@ with tempfile.TemporaryDirectory(prefix='erp-offline-', dir=scratch_root) as tem
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environment, timeout=90, check=False)
         if wrapped.returncode != 0 or direct.returncode != 0 or wrapped.stdout != direct.stdout or not wrapped.stdout.lstrip().startswith(b'<'):
             raise SystemExit('Offline issuance did not match direct issuance: ' + wrapped.stderr.decode('utf-8', 'replace'))
+        streamed = subprocess.run(['dotnet', sys.argv[1], 'offline', str(installed), 'profiles/runtime.json', str(scratch / 'work'),
+                                   'issue-xml', '-', '-'], input=Path(sys.argv[3]).read_bytes(), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                  env=environment, timeout=90, check=False)
+        if streamed.returncode != 0 or streamed.stdout != direct.stdout or json.loads(streamed.stderr).get('outcome') != 'valid':
+            raise SystemExit('Offline stdin issuance did not match direct issuance')
+        invalid = subprocess.run(['dotnet', sys.argv[1], 'offline', str(installed), 'profiles/runtime.json', str(scratch / 'work'),
+                                  'issue-xml'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environment, timeout=45, check=False)
+        if invalid.returncode != 64 or invalid.stdout or json.loads(invalid.stderr).get('error') != 'usage':
+            raise SystemExit('Offline issuance usage did not produce JSON diagnostics')
     (installed / 'tools/example').write_bytes(b'modified')
     result = subprocess.run(['dotnet', sys.argv[1], 'offline', str(installed), 'profiles/runtime.json', str(scratch / 'work'), 'doctor'],
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environment, timeout=45, check=False)
