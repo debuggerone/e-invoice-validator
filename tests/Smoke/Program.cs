@@ -2663,6 +2663,13 @@ try
               !invoiceMappedDue.Issues.Any(i => i.Rule == "BR-CO-25") && creditMappedDue.Complete &&
               !creditMappedDue.Issues.Any(i => i.Rule == "BR-CO-25") && creditWrongDue.Issues.Any(i => i.Rule == "BR-CO-25"),
               "French payment terms use the AFNOR BT-9 location for each UBL document syntax");
+        var invoicePresenceWrong = EInvoice.SDK.France.FrenchInvoiceContext15.HasPaymentDueDate(Encoding.UTF8.GetBytes(paymentDueOnly));
+        var creditPresenceRight = EInvoice.SDK.France.FrenchInvoiceContext15.HasPaymentDueDate(Encoding.UTF8.GetBytes(creditPaymentDue));
+        var creditPresenceWrong = EInvoice.SDK.France.FrenchInvoiceContext15.HasPaymentDueDate(Encoding.UTF8.GetBytes(creditPaymentDue.Replace("<cbc:PaymentDueDate>2026-12-10</cbc:PaymentDueDate>", "").Replace("<cac:LegalMonetaryTotal>", "<cbc:DueDate>2026-12-10</cbc:DueDate><cac:LegalMonetaryTotal>")));
+        var invoiceDueDuplicate = EInvoice.SDK.France.FrenchInvoiceContext15.HasPaymentDueDate(Encoding.UTF8.GetBytes(payableInvoice.Replace("<cac:LegalMonetaryTotal>", "<cbc:DueDate>2026-12-10</cbc:DueDate><cbc:DueDate>2026-12-10</cbc:DueDate><cac:LegalMonetaryTotal>")));
+        var invoiceDueNested = EInvoice.SDK.France.FrenchInvoiceContext15.HasPaymentDueDate(Encoding.UTF8.GetBytes(payableInvoice.Replace("<cac:LegalMonetaryTotal>", "<cbc:DueDate><cbc:ID>2026-12-10</cbc:ID></cbc:DueDate><cac:LegalMonetaryTotal>")));
+        CheckFrench(invoicePresenceWrong == false && creditPresenceRight == true && creditPresenceWrong == false && invoiceDueDuplicate is null && invoiceDueNested is null,
+              "French due-date context binds the UBL syntax and rejects duplicate or mixed fields");
         var missingAccount = payableInvoice.Replace("<cac:LegalMonetaryTotal>", "<cac:PaymentMeans><cbc:PaymentMeansCode>30</cbc:PaymentMeansCode></cac:PaymentMeans><cac:LegalMonetaryTotal>");
         var emptyAccount = missingAccount.Replace("</cac:PaymentMeans>", "<cac:PayeeFinancialAccount/></cac:PaymentMeans>");
         var ciiAccount = ciiPayable.Replace("<a:SpecifiedTradeSettlementHeaderMonetarySummation>", "<a:SpecifiedTradeSettlementPaymentMeans><a:TypeCode>58</a:TypeCode><a:PayeePartyCreditorFinancialAccount><a:ProprietaryID>ACCOUNT-1</a:ProprietaryID></a:PayeePartyCreditorFinancialAccount></a:SpecifiedTradeSettlementPaymentMeans><a:SpecifiedTradeSettlementHeaderMonetarySummation>");
@@ -2708,6 +2715,12 @@ try
         CheckFrench(advanceOk.Complete && advanceOk.Issues.Count == 0 && advanceWrong.Issues.Any(i => i.Rule == "BR-FR-CO-06" && i.Severity == "error") &&
               !advanceUnknown.Complete && !advanceConflict.Complete && advanceMissing.Issues.Any(i => i.Rule == "BR-FR-CO-06" && i.Severity == "error"),
               "French advance-payment checks bind the external date and preserve missing-date findings");
+        var advanceWrongLocation = advanceInvoice.Replace("<cbc:DueDate>2026-12-12</cbc:DueDate>", "<cac:PaymentMeans><cbc:PaymentDueDate>2026-12-12</cbc:PaymentDueDate></cac:PaymentMeans>");
+        var advanceWrongMapping = EInvoice.SDK.France.FrenchInvoice15DepositPaymentSupplement.Check(Encoding.UTF8.GetBytes(advanceWrongLocation), true, new DateOnly(2026, 12, 12));
+        var advanceCreditXml = advanceWrongLocation.Replace("<Invoice ", "<CreditNote ").Replace("</Invoice>", "</CreditNote>").Replace("schema:xsd:Invoice-2", "schema:xsd:CreditNote-2").Replace("InvoiceTypeCode", "CreditNoteTypeCode");
+        var advanceCreditMapping = EInvoice.SDK.France.FrenchInvoice15DepositPaymentSupplement.Check(Encoding.UTF8.GetBytes(advanceCreditXml), true, new DateOnly(2026, 12, 12));
+        CheckFrench(advanceWrongMapping.Issues.Any(i => i.Rule == "BR-FR-CO-06" && i.Severity == "error") && advanceCreditMapping.Complete && advanceCreditMapping.Issues.Count == 0,
+              "Advance-payment checks use the syntax-specific UBL due-date location");
         const string ciiAdvance = """<r:CrossIndustryInvoice xmlns:r="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100" xmlns:u="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100"><r:ExchangedDocument><a:TypeCode>503</a:TypeCode><a:IssueDateTime><u:DateTimeString format="102">20261210</u:DateTimeString></a:IssueDateTime></r:ExchangedDocument><r:SupplyChainTradeTransaction><a:ApplicableHeaderTradeSettlement><a:SpecifiedTradePaymentTerms><a:DueDateDateTime><u:DateTimeString format="102">20261212</u:DateTimeString></a:DueDateDateTime></a:SpecifiedTradePaymentTerms></a:ApplicableHeaderTradeSettlement></r:SupplyChainTradeTransaction></r:CrossIndustryInvoice>""";
         var ciiAdvanceOk = EInvoice.SDK.France.FrenchInvoice15DepositPaymentSupplement.Check(Encoding.UTF8.GetBytes(ciiAdvance), null, new DateOnly(2026, 12, 12));
         var ciiAdvanceBad = EInvoice.SDK.France.FrenchInvoice15DepositPaymentSupplement.Check(Encoding.UTF8.GetBytes(ciiAdvance), null, new DateOnly(2026, 12, 13));
@@ -3936,6 +3949,12 @@ try
         var noPrepaidZeroTotal = EInvoice.SDK.France.FrenchInvoice15PaidProcessSupplement.Check(Encoding.UTF8.GetBytes(paidXml.Replace("<cbc:TaxInclusiveAmount>120.00", "<cbc:TaxInclusiveAmount>0.00").Replace("<cbc:PrepaidAmount>120.00</cbc:PrepaidAmount>", "")), new DateOnly(2026, 12, 9));
         CheckFrench(paidCorrect.Complete && paidCorrect.Issues.Count == 0 && !paidWrong.Complete && paidWrong.Issues.Any(i => i.Rule == "BR-FR-CO-09"),
               "French already-paid invoices check amounts and require payment-date evidence");
+        var paidWrongLocation = paidXml.Replace("<cbc:DueDate>2026-12-09</cbc:DueDate>", "<cac:PaymentMeans><cbc:PaymentDueDate>2026-12-09</cbc:PaymentDueDate></cac:PaymentMeans>");
+        var paidInvoiceWrongLocation = EInvoice.SDK.France.FrenchInvoice15PaidProcessSupplement.Check(Encoding.UTF8.GetBytes(paidWrongLocation), new DateOnly(2026, 12, 9));
+        var paidCreditMapped = paidWrongLocation.Replace("<Invoice ", "<CreditNote ").Replace("</Invoice>", "</CreditNote>").Replace("schema:xsd:Invoice-2", "schema:xsd:CreditNote-2");
+        var paidCreditResult = EInvoice.SDK.France.FrenchInvoice15PaidProcessSupplement.Check(Encoding.UTF8.GetBytes(paidCreditMapped), new DateOnly(2026, 12, 9));
+        CheckFrench(paidInvoiceWrongLocation.Issues.Any(i => i.Rule == "BR-FR-CO-09" && i.Severity == "error") && paidCreditResult.Complete && paidCreditResult.Issues.Count == 0,
+              "Already-paid UBL checks use the syntax-specific due-date location");
         CheckFrench(noPrepaidZeroTotal.Issues.Any(i => i.Rule == "BR-FR-CO-09" && i.Severity == "error"),
               "French already-paid invoices require an explicit prepaid amount even when the total is zero");
         var foreignCurrencyXml = identityXml.Replace("<cbc:ID>INV-1</cbc:ID>", "<cbc:DocumentCurrencyCode>USD</cbc:DocumentCurrencyCode><cbc:TaxCurrencyCode>EUR</cbc:TaxCurrencyCode><cac:TaxTotal><cbc:TaxAmount currencyID=\"EUR\">10.00</cbc:TaxAmount></cac:TaxTotal><cbc:ID>INV-1</cbc:ID>");
@@ -3951,6 +3970,12 @@ try
         CheckFrench(dueDateRejected.Issues.Any(i => i.Rule == "BR-FR-CO-07") && advanceDueDate.Complete && advanceDueDate.Issues.Count == 0 &&
               alreadyPaidDueDate.Complete && alreadyPaidDueDate.Issues.Count == 0 && !ambiguousDueDate.Complete,
               "French due-date rule applies advance and already-paid exceptions");
+        var orderingWrongLocation = dueDateXml.Replace("<cbc:DueDate>2026-12-09</cbc:DueDate>", "<cac:PaymentMeans><cbc:PaymentDueDate>2026-12-09</cbc:PaymentDueDate></cac:PaymentMeans>");
+        var orderingInvoice = EInvoice.SDK.France.FrenchInvoice15DueDateSupplement.Check(Encoding.UTF8.GetBytes(orderingWrongLocation));
+        var orderingCreditXml = orderingWrongLocation.Replace("<Invoice ", "<CreditNote ").Replace("</Invoice>", "</CreditNote>").Replace("schema:xsd:Invoice-2", "schema:xsd:CreditNote-2").Replace("InvoiceTypeCode", "CreditNoteTypeCode");
+        var orderingCredit = EInvoice.SDK.France.FrenchInvoice15DueDateSupplement.Check(Encoding.UTF8.GetBytes(orderingCreditXml));
+        CheckFrench(orderingInvoice.Complete && !orderingInvoice.Issues.Any(i => i.Rule == "BR-FR-CO-07") && orderingCredit.Issues.Any(i => i.Rule == "BR-FR-CO-07"),
+              "Due-date ordering uses the UBL invoice and credit-note BT-9 mappings");
         foreach (var process in new[] { "B4", "S4", "M4" })
         foreach (var typeCode in new[] { "386", "500", "503" })
         {

@@ -20,7 +20,6 @@ public static class FrenchInvoice15DueDateSupplement
             XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
             XNamespace udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
             XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
-            XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
             IEnumerable<XElement> issues, due, processes, types;
             bool isCii;
             if (root.Name == cii + "CrossIndustryInvoice")
@@ -37,7 +36,7 @@ public static class FrenchInvoice15DueDateSupplement
             {
                 isCii = false;
                 issues = root.Elements(cbc + "IssueDate");
-                due = root.Elements(cbc + "DueDate").Concat(root.Elements(cac + "PaymentMeans").Elements(cbc + "PaymentDueDate"));
+                due = FrenchUblDueDates.Read(root);
                 processes = root.Elements(cbc + "ProfileID");
                 types = root.Elements(root.Name.LocalName == "Invoice" ? cbc + "InvoiceTypeCode" : cbc + "CreditNoteTypeCode");
             }

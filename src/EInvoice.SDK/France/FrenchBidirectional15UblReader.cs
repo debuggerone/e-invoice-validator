@@ -126,9 +126,10 @@ public static class FrenchBidirectional15UblReader
                   ThirdAddressLine = address?.Elements(Cac + "AddressLine").SingleOrDefault() is XElement thirdLine ? Optional(thirdLine, Cbc + "Line") : null };
             if (delivery.IsEmpty) delivery = null;
         }
-        var dueValues = root.Elements(Cbc + "DueDate").Concat(root.Elements(Cac + "PaymentMeans").Elements(Cbc + "PaymentDueDate"))
-            .Select(x => x.Value).Distinct(StringComparer.Ordinal).ToArray();
-        if (dueValues.Length > 1) throw new InvalidDataException("Ambiguous UBL payment due date.");
+        var dueElements = FrenchUblDueDates.Read(root).Take(2).ToArray();
+        if (dueElements.Length > 1 || dueElements.Any(element => element.HasElements))
+            throw new InvalidDataException("Ambiguous UBL payment due date.");
+        var dueValues = dueElements.Select(element => element.Value).ToArray();
         DateOnly? dueDate = null;
         if (dueValues.Length == 1)
         {

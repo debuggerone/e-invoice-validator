@@ -32,8 +32,6 @@ public static class FrenchInvoice15DepositPaymentSupplement
             XNamespace cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
             XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
             XNamespace udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
-            XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
-            XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
             XElement[] dates;
             bool isCii = root.Name == cii + "CrossIndustryInvoice";
             if (isCii)
@@ -46,7 +44,7 @@ public static class FrenchInvoice15DepositPaymentSupplement
                 if (containers.Length > 1 || containers.Length > 0 && dates.Length == 0) return Incomplete();
             }
             else
-                dates = root.Elements(cbc + "DueDate").Concat(root.Elements(cac + "PaymentMeans").Elements(cbc + "PaymentDueDate")).Take(2).ToArray();
+                dates = FrenchUblDueDates.Read(root).Take(2).ToArray();
             if (dates.Length == 0) return Error("The known different advance-payment date must be supplied as the due date.");
             if (dates.Length != 1 || dates[0].HasElements || (isCii && (string?)dates[0].Attribute("format") != "102") ||
                 !DateOnly.TryParseExact(dates[0].Value, isCii ? "yyyyMMdd" : "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var actualDue)) return Incomplete();

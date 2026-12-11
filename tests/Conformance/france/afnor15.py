@@ -62,6 +62,33 @@ def replay_example(indexed_sample):
                     try:
                         result = subprocess.run(['dotnet', str(cli), 'france-multiseller-1.5-view', str(path), '--group-gross=' + str(gross_path)], capture_output=True, timeout=60)
                         cii_result = subprocess.run(['dotnet', str(cli), 'france-multiseller-1.5-view', str(cii_path)], capture_output=True, timeout=60)
+                        # BT-9 on a UBL invoice is the root DueDate; an unrelated
+                        # PaymentDueDate must neither replace it nor create ambiguity.
+                        ubl_root = ET.parse(path).getroot()
+                        cbc = '{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}'
+                        cac = '{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}'
+                        for due in ubl_root.findall(cbc + 'DueDate'):
+                            ubl_root.remove(due)
+                        means = ubl_root.findall(cac + 'PaymentMeans')
+                        if not means:
+                            means = [ET.SubElement(ubl_root, cac + 'PaymentMeans')]
+                        for payment in means:
+                            for due in payment.findall(cbc + 'PaymentDueDate'):
+                                payment.remove(due)
+                        ET.SubElement(ubl_root, cbc + 'DueDate').text = '2026-12-10'
+                        ET.SubElement(means[0], cbc + 'PaymentDueDate').text = '2026-12-11'
+                        due_path = work / f'multi-due-{number:03}.xml'
+                        ET.ElementTree(ubl_root).write(due_path, encoding='utf-8', xml_declaration=True)
+                        due_result = subprocess.run(['dotnet', str(cli), 'france-multiseller-1.5-view', str(due_path), '--group-gross=' + str(gross_path)], capture_output=True, timeout=60)
+                        due_payload = json.loads(due_result.stdout)
+                        if due_result.returncode != 0 or not due_payload.get('Views') or any(view.get('DueDate') != '2026-12-10' for view in due_payload['Views']):
+                            raise ValueError('UBL grouped view selected the wrong due date')
+                        ET.SubElement(ubl_root, cbc + 'DueDate').text = '2026-12-10'
+                        ET.ElementTree(ubl_root).write(due_path, encoding='utf-8', xml_declaration=True)
+                        duplicate_due = subprocess.run(['dotnet', str(cli), 'france-multiseller-1.5-view', str(due_path), '--group-gross=' + str(gross_path)], capture_output=True, timeout=60)
+                        if duplicate_due.returncode != 3:
+                            raise ValueError('Duplicate UBL due date was accepted')
+                        due_path.unlink(missing_ok=True)
                     finally:
                         gross_path.unlink(missing_ok=True)
                     payload, cii_payload = json.loads(result.stdout), json.loads(cii_result.stdout)

@@ -40,7 +40,7 @@ public static class FrenchInvoice15PaidProcessSupplement
                 isCii = false;
                 processes = root.Elements(cbc + "ProfileID"); totals = root.Elements(cac + "LegalMonetaryTotal");
                 currencies = root.Elements(cbc + "DocumentCurrencyCode");
-                dates = root.Elements(cbc + "DueDate").Concat(root.Elements(cac + "PaymentMeans").Elements(cbc + "PaymentDueDate"));
+                dates = FrenchUblDueDates.Read(root);
                 gross = cbc + "TaxInclusiveAmount"; prepaid = cbc + "PrepaidAmount"; payable = cbc + "PayableAmount";
             }
             else return Incomplete();
