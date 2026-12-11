@@ -36,6 +36,20 @@ internal static class PortableCases
         void Save() => File.WriteAllText(Path.Combine(root, "manifest.json"), manifest.ToJsonString());
         Save();
         var registry = PortableRulePackage.Load(root);
+        var verifiedPackage = PortableRulePackage.LoadWithIdentity(root);
+        check(verifiedPackage.IsVerifiedSnapshot && !(verifiedPackage with { Version = "other" }).IsVerifiedSnapshot &&
+              !(verifiedPackage with { Registry = new ProfileRuleRegistry([]) }).IsVerifiedSnapshot,
+            "Portable snapshot provenance is bound to the registry and identity");
+        manifest["standard"] = "france-invoice";
+        manifest["version"] = "1.5-partial-facturx-1.10.0";
+        Save();
+        var fakePartialRejected = false;
+        try { _ = PortableRulePackage.LoadWithIdentity(root); }
+        catch (InvalidDataException) { fakePartialRejected = true; }
+        check(fakePartialRejected, "A self-declared partial French 1.5 manifest is rejected");
+        manifest["standard"] = "zugferd";
+        manifest["version"] = "2.5.2";
+        Save();
         using var signingKey = RSA.Create(2048);
         using var trustedKey = RSA.Create();
         trustedKey.ImportParameters(signingKey.ExportParameters(false));

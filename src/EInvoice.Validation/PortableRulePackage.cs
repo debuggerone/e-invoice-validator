@@ -55,11 +55,17 @@ public static class PortableRulePackage
         }
         if (trustedPublicKey is not null && !trustedPublicKey.VerifyData(manifestBytes, signature!, HashAlgorithmName.SHA256, RSASignaturePadding.Pss))
             throw new InvalidDataException("Manifest signature verification failed");
+        var manifestHash = Convert.ToHexString(SHA256.HashData(manifestBytes)).ToLowerInvariant();
         var manifest = JsonSerializer.Deserialize<Manifest>(manifestBytes, options)
          ?? throw new InvalidDataException("Missing manifest");
         if (manifest.SchemaVersion != 1 || string.IsNullOrWhiteSpace(manifest.Standard) || string.IsNullOrWhiteSpace(manifest.Version) ||
            manifest.Artifacts is null || manifest.Artifacts.Count == 0 || manifest.Profiles is null || manifest.Profiles.Count == 0)
             throw new InvalidDataException("Incomplete or unsupported package");
+        // This partial composite is assembled from pinned Factur-X 1.10 and FNFE inputs.
+        // Its label alone cannot authenticate its profile, syntax, steps or assets.
+        if (manifest.Standard == "france-invoice" && manifest.Version == "1.5-partial-facturx-1.10.0" &&
+            manifestHash != "f52ade3468797e2d0fc7a75ae25850e5bb8fc2a46037d4133ce0e55ece8c450e")
+            throw new InvalidDataException("French 1.5 partial composite manifest identity mismatch");
         var assets = new List<RuleAsset>();
         foreach (var asset in manifest.Artifacts.Values)
         {
@@ -164,10 +170,23 @@ public static class PortableRulePackage
                     });
             }
         }
-        return new LoadedRulePackage(new ProfileRuleRegistry(bundles), manifest.Standard, manifest.Version,
-            Convert.ToHexString(SHA256.HashData(manifestBytes)).ToLowerInvariant());
+        var registry = new ProfileRuleRegistry(bundles);
+        return new LoadedRulePackage(registry, manifest.Standard, manifest.Version, manifestHash)
+        {
+            VerifiedSnapshot = new(registry, manifest.Standard, manifest.Version, manifestHash)
+        };
     }
 }
 
 /// <summary>Identity of a registry and the exact verified manifest from which it was loaded.</summary>
-public sealed record LoadedRulePackage(ProfileRuleRegistry Registry, string Standard, string Version, string ManifestSha256);
+public sealed record LoadedRulePackage(ProfileRuleRegistry Registry, string Standard, string Version, string ManifestSha256)
+{
+    internal sealed record Snapshot(ProfileRuleRegistry Registry, string Standard, string Version, string ManifestSha256);
+    internal Snapshot? VerifiedSnapshot { get; init; }
+
+    /// <summary>Whether this exact registry and identity were captured by the portable package loader.
+    /// This does not authenticate an arbitrary manifest or establish rule coverage.</summary>
+    public bool IsVerifiedSnapshot => VerifiedSnapshot is { } snapshot &&
+        ReferenceEquals(Registry, snapshot.Registry) && Standard == snapshot.Standard && Version == snapshot.Version &&
+        ManifestSha256 == snapshot.ManifestSha256;
+}

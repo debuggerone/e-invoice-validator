@@ -48,6 +48,9 @@ public sealed class French15CompositeValidator
         if (package.Standard is not ("france-invoice" or "france-cdar") ||
             (package.Version != "1.4.0.04" && !(package.Standard == "france-invoice" && package.Version == "1.5-partial-facturx-1.10.0")))
             throw new ArgumentException("A supported verified French package is required.", nameof(package));
+        if (package.Version == "1.5-partial-facturx-1.10.0" &&
+            (!package.IsVerifiedSnapshot || package.ManifestSha256 != "f52ade3468797e2d0fc7a75ae25850e5bb8fc2a46037d4133ce0e55ece8c450e"))
+            throw new ArgumentException("The pinned French 1.5 partial composite is required.", nameof(package));
         this.package = package;
         this.inputLimits = inputLimits;
         if (invoiceSchema is not null && package.Standard != "france-invoice")
