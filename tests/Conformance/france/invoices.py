@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Replay public historical FNFE Factur-X examples and structural negatives."""
 from pathlib import Path
+from trusted_packages import run_cli
 import subprocess
 import sys
 import json
@@ -27,10 +28,10 @@ with zipfile.ZipFile(archive) as source:
         invalid = work / (profile + '-missing-id.xml')
         ET.ElementTree(root).write(invalid, encoding='utf-8', xml_declaration=True)
         for path, expected in ((invoice, 0), (invalid, 2)):
-            result = subprocess.run(['dotnet', str(cli), 'validate', str(work / profile), '1.4.0.04', str(path)], capture_output=True, timeout=90)
+            result = run_cli(['dotnet', str(cli), 'validate', str(work / profile), '1.4.0.04', str(path)], capture_output=True, timeout=90)
             if result.returncode != expected:
                 raise RuntimeError(f'{profile}: expected {expected}, got {result.returncode}; stderr={result.stderr.decode(errors="replace")[:1000]}')
-        combined = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / profile), str(invoice), '--other-processing'], capture_output=True, timeout=90)
+        combined = run_cli(['dotnet', str(cli), 'france-1.5-invoice', str(work / profile), str(invoice), '--other-processing'], capture_output=True, timeout=90)
         if combined.returncode not in (2, 3) or json.loads(combined.stdout)['Full15CoverageEstablished']:
             raise RuntimeError('The partial AFNOR 1.5 invoice composite must not claim full validation')
 print('Historical French Factur-X profile replay completed.')

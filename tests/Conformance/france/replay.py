@@ -3,6 +3,7 @@
 import json
 import hashlib
 from pathlib import Path
+from trusted_packages import run_cli
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -28,11 +29,11 @@ negative = work / 'missing-message-id.xml'
 ET.ElementTree(document).write(negative, encoding='utf-8', xml_declaration=True)
 report = []
 for path, expected in ((positive, 0), (negative, 2)):
-    result = subprocess.run(['dotnet', str(cli), 'validate', str(package), '1.4.0.04', str(path)], capture_output=True, timeout=90)
+    result = run_cli(['dotnet', str(cli), 'validate', str(package), '1.4.0.04', str(path)], capture_output=True, timeout=90)
     if result.returncode != expected:
         raise RuntimeError(f'{path.name}: expected {expected}, got {result.returncode}; stderr={result.stderr.decode(errors="replace")[:1000]}')
     report.append({'case': path.stem, 'exit': result.returncode})
-combined = subprocess.run(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(positive), '--other-recipient'], capture_output=True, timeout=90)
+combined = run_cli(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(positive), '--other-recipient'], capture_output=True, timeout=90)
 combined_payload = json.loads(combined.stdout)
 if (combined.returncode not in (2, 3) or combined_payload['Full15CoverageEstablished'] or
         combined_payload.get('InputSha256') != hashlib.sha256(positive.read_bytes()).hexdigest()):
@@ -47,7 +48,7 @@ timestamp_value.text = '20261210120000'
 timestamp_path = work / 'timestamp-context.xml'
 timestamp_document.write(timestamp_path, encoding='utf-8', xml_declaration=True)
 for option, expected_severity in (('--status-time-cet', None), ('--status-time-not-cet', 'error')):
-    result = subprocess.run(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(timestamp_path), '--other-recipient', option], capture_output=True, timeout=90)
+    result = run_cli(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(timestamp_path), '--other-recipient', option], capture_output=True, timeout=90)
     payload = json.loads(result.stdout)
     matches = [issue for issue in payload.get('Issues', []) if issue.get('Stage') == 'france-cdar-1.5' and issue.get('Rule') == 'BR-FR-CDV-18']
     if (expected_severity is None and matches) or (expected_severity is not None and not any(issue.get('Severity') == expected_severity for issue in matches)):
@@ -58,7 +59,7 @@ for reference in missing_context_ack.findall(ram + 'ReferenceReferencedDocument'
     missing_context_ack.remove(reference)
 missing_context_path = work / 'missing-id-and-reference.xml'
 missing_context_document.write(missing_context_path, encoding='utf-8', xml_declaration=True)
-missing_context = subprocess.run(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(missing_context_path), '--other-recipient'], capture_output=True, timeout=90)
+missing_context = run_cli(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(missing_context_path), '--other-recipient'], capture_output=True, timeout=90)
 missing_context_result = json.loads(missing_context.stdout)
 if missing_context.returncode != 2 or not any(issue.get('Rule') == 'BR-FR-CDV-03' and issue.get('Severity') == 'error' for issue in missing_context_result.get('Issues', [])):
     raise RuntimeError('A definite CDAR header violation was lost when the reference was missing')
@@ -70,7 +71,7 @@ if guideline is None:
 guideline.text = 'urn.cpro.gouv.fr:1p0:CDV:einvoicingF2'
 platform_path = work / 'platform-profile.xml'
 platform_document.write(platform_path, encoding='utf-8', xml_declaration=True)
-platform = subprocess.run(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(platform_path), '--public-platform'], capture_output=True, timeout=90)
+platform = run_cli(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(platform_path), '--public-platform'], capture_output=True, timeout=90)
 platform_result = json.loads(platform.stdout)
 if (platform.returncode not in (2, 3) or platform_result.get('Full15CoverageEstablished') is not False or
         any(issue.get('Stage') == 'profile' for issue in platform_result.get('Issues', []))):
@@ -94,7 +95,7 @@ reporting_path = work / 'reporting-period.xml'
 reporting_document.write(reporting_path, encoding='utf-8', xml_declaration=True)
 periods_path = work / 'reporting-periods.json'
 periods_path.write_text(json.dumps({'reporting-transmission-1': {'start': '2026-01-01', 'end': '2026-01-31'}}), encoding='utf-8')
-reporting = subprocess.run(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(reporting_path), '--other-recipient',
+reporting = run_cli(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(reporting_path), '--other-recipient',
                             '--reporting-periods=' + str(periods_path)], capture_output=True, timeout=90)
 reporting_result = json.loads(reporting.stdout)
 if reporting.returncode != 2 or not any(issue.get('Rule') == 'FR-PPF-G7-35' for issue in reporting_result.get('Issues', [])):
@@ -103,7 +104,7 @@ report.append({'case': 'reporting-period-context', 'exit': reporting.returncode}
 ambiguous = ET.SubElement(acknowledgement, ram + 'ReferenceReferencedDocument')
 ET.SubElement(ambiguous, ram + 'ProcessConditionCode').text = '200'
 reporting_document.write(reporting_path, encoding='utf-8', xml_declaration=True)
-partial = subprocess.run(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(reporting_path), '--other-recipient',
+partial = run_cli(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(reporting_path), '--other-recipient',
                           '--reporting-periods=' + str(periods_path)], capture_output=True, timeout=90)
 partial_result = json.loads(partial.stdout)
 if partial.returncode != 2 or not any(issue.get('Rule') == 'FR-PPF-G7-35' and issue.get('Severity') == 'error' for issue in partial_result.get('Issues', [])):
@@ -116,7 +117,7 @@ dates_path = work / 'invoice-dates.json'
 sellers_path = work / 'seller-ids.json'
 dates_path.write_text(json.dumps({'reporting-transmission-1': '2026-01-01'}), encoding='utf-8')
 sellers_path.write_text(json.dumps({'reporting-transmission-1': 'not-the-seller'}), encoding='utf-8')
-referenced = subprocess.run(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(reporting_path), '--other-recipient',
+referenced = run_cli(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(reporting_path), '--other-recipient',
                              '--invoice-dates=' + str(dates_path), '--seller-ids=' + str(sellers_path)], capture_output=True, timeout=90)
 referenced_result = json.loads(referenced.stdout)
 rules = {issue.get('Rule') for issue in referenced_result.get('Issues', []) if issue.get('Severity') == 'error'}
@@ -143,7 +144,7 @@ evidence_path = work / 'reason-evidence.json'
 evidence_path.write_text(json.dumps({'inputSha256': hashlib.sha256(reason_path.read_bytes()).hexdigest(), 'events': [
     {'referenceId': 'context-invoice', 'sequence': '1', 'reasonCode': 'CMD_ERR', 'orderProvidedBeforeInvoicing': True}
 ]}), encoding='utf-8')
-reason_result = subprocess.run(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(reason_path), '--other-recipient',
+reason_result = run_cli(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(reason_path), '--other-recipient',
                                 '--reason-evidence=' + str(evidence_path), '--timestamp-not-cet'], capture_output=True, timeout=90)
 reason_payload = json.loads(reason_result.stdout)
 if (reason_result.returncode != 2 or
@@ -173,7 +174,7 @@ history_evidence.write_text(json.dumps({'inputSha256': hashlib.sha256(history_pa
     {'referenceId': 'context-invoice', 'sequence': '1', 'reasonCode': 'REJ_INC', 'emittedByPublicPlatform': True,
      'anomalyKind': 'functional', 'errorMessageMatchesSubject': True}
 ]}), encoding='utf-8')
-history_result = subprocess.run(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(history_path), '--other-recipient',
+history_result = run_cli(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(history_path), '--other-recipient',
                                  '--status-subject=reporting-in', '--sender-not-public-platform',
                                  '--reason-evidence=' + str(history_evidence)], capture_output=True, timeout=90)
 history_payload = json.loads(history_result.stdout)

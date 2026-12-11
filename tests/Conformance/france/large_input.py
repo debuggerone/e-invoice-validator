@@ -2,6 +2,7 @@
 """Exercise the opt-in large XML path using a generated invoice in private CI storage."""
 from pathlib import Path
 import json
+from trusted_packages import run_cli
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -44,7 +45,7 @@ with large.open('wb') as output:
         remaining -= chunk
     output.write(after)
 
-result = subprocess.run(['dotnet', str(cli), 'validate', str(work / 'base-cii'), '1.4.0.04', str(large), '--large-input'],
+result = run_cli(['dotnet', str(cli), 'validate', str(work / 'base-cii'), '1.4.0.04', str(large), '--large-input'],
                         capture_output=True, timeout=600)
 if result.returncode != 0:
     raise SystemExit(f'Large French invoice was not accepted: exit {result.returncode}: '
@@ -56,7 +57,7 @@ if not payload.get('Complete') or not payload.get('IsValid'):
 oversized = work / 'oversized-cii.xml'
 with oversized.open('wb') as output:
     output.truncate(100_000_001)
-result = subprocess.run(['dotnet', str(cli), 'validate', str(work / 'base-cii'), '1.4.0.04', str(oversized), '--large-input'],
+result = run_cli(['dotnet', str(cli), 'validate', str(work / 'base-cii'), '1.4.0.04', str(oversized), '--large-input'],
                         capture_output=True, timeout=30)
 if result.returncode == 0:
     raise SystemExit('An input exceeding the configured hard limit was accepted')

@@ -38,12 +38,15 @@ cp "$work/original-manifest" "$work/package/manifest.json"
 cat > "$work/package/schema.xsd" <<'XSD'
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="invoice" type="xs:string"/></xs:schema>
 XSD
+cp "$work/package/rules.xsl" "$work/package/france-rules.xsl"
 python3 - "$work/package/manifest.json" <<'PY'
 import json, sys
 path = sys.argv[1]
 with open(path, encoding='utf-8') as stream: manifest = json.load(stream)
 manifest['standard'] = 'france-invoice'
 manifest['version'] = '1.4.0.04'
+manifest['artifacts']['france'] = dict(manifest['artifacts']['rules'], path='france-rules.xsl')
+manifest['profiles']['test']['steps'].append({'id': 'france', 'type': 'xslt', 'artifact': 'france', 'resultFormat': 'svrl', 'onFailure': 'continue'})
 with open(path, 'w', encoding='utf-8') as stream: json.dump(manifest, stream)
 PY
 "${cli[@]}" rules-sign "$work/package" "$work/private.pem" "$work/france-signature"

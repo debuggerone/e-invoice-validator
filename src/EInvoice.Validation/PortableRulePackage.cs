@@ -20,10 +20,10 @@ public static class PortableRulePackage
     private sealed record Step(string Id, string Type, string Artifact, string[]? Dependencies, string? ResultFormat, string? OnFailure, string? XsltVersion, string[]? PreloadedSchemas, string[]? TrustedInternalDtdSchemas);
     private sealed record Profile(string Syntax, string[] DocumentIdentifiers, Step[] Steps, string[]? ProcessIdentifiers, Dictionary<string, string>? SeverityOverrides);
     private sealed record Manifest(int SchemaVersion, string Standard, string Version, Dictionary<string, Asset> Artifacts, Dictionary<string, Profile> Profiles);
-    public static ProfileRuleRegistry Load(string packageRoot) => LoadCore(packageRoot, null, null).Registry;
+    public static ProfileRuleRegistry Load(string packageRoot) => LoadCore(packageRoot, null, null, null).Registry;
 
     /// <summary>Loads verified assets and identifies the exact manifest used to create the registry.</summary>
-    public static LoadedRulePackage LoadWithIdentity(string packageRoot) => LoadCore(packageRoot, null, null);
+    public static LoadedRulePackage LoadWithIdentity(string packageRoot) => LoadCore(packageRoot, null, null, null);
 
     /// <summary>Authenticate the exact manifest bytes using an externally trusted RSA public key and detached RSA-PSS/SHA-256 signature.</summary>
     public static ProfileRuleRegistry LoadSigned(string packageRoot, RSA trustedPublicKey, byte[] signature)
@@ -36,9 +36,18 @@ public static class PortableRulePackage
         ArgumentNullException.ThrowIfNull(signature);
         if (trustedPublicKey.KeySize < 2048)
             throw new ArgumentException("RSA trust key must be at least 2048 bits", nameof(trustedPublicKey));
-        return LoadCore(packageRoot, trustedPublicKey, signature);
+        return LoadCore(packageRoot, trustedPublicKey, signature, null);
     }
-    private static LoadedRulePackage LoadCore(string packageRoot, RSA? trustedPublicKey, byte[]? signature)
+    /// <summary>Authenticates the captured manifest against an independently trusted SHA-256 digest.</summary>
+    public static LoadedRulePackage LoadWithTrustedManifestHash(string packageRoot, string expectedSha256)
+    {
+        ArgumentNullException.ThrowIfNull(expectedSha256);
+        if (expectedSha256.Length != 64 || expectedSha256.Any(c => !Uri.IsHexDigit(c)))
+            throw new ArgumentException("A SHA-256 hex digest is required", nameof(expectedSha256));
+        return LoadCore(packageRoot, null, null, expectedSha256);
+    }
+
+    private static LoadedRulePackage LoadCore(string packageRoot, RSA? trustedPublicKey, byte[]? signature, string? expectedSha256)
     {
         var root = Path.GetFullPath(packageRoot);
         var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
@@ -56,11 +65,16 @@ public static class PortableRulePackage
         if (trustedPublicKey is not null && !trustedPublicKey.VerifyData(manifestBytes, signature!, HashAlgorithmName.SHA256, RSASignaturePadding.Pss))
             throw new InvalidDataException("Manifest signature verification failed");
         var manifestHash = Convert.ToHexString(SHA256.HashData(manifestBytes)).ToLowerInvariant();
+        if (expectedSha256 is not null && !string.Equals(manifestHash, expectedSha256, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Manifest identity mismatch");
         var manifest = JsonSerializer.Deserialize<Manifest>(manifestBytes, options)
          ?? throw new InvalidDataException("Missing manifest");
         if (manifest.SchemaVersion != 1 || string.IsNullOrWhiteSpace(manifest.Standard) || string.IsNullOrWhiteSpace(manifest.Version) ||
            manifest.Artifacts is null || manifest.Artifacts.Count == 0 || manifest.Profiles is null || manifest.Profiles.Count == 0)
             throw new InvalidDataException("Incomplete or unsupported package");
+        if ((manifest.Standard is "france-invoice" or "france-cdar") && manifest.Version == "1.4.0.04" &&
+            trustedPublicKey is null && expectedSha256 is null)
+            throw new InvalidDataException("Historical French packages require a trusted manifest hash or signature");
         // This partial composite is assembled from pinned Factur-X 1.10 and FNFE inputs.
         // Its label alone cannot authenticate its profile, syntax, steps or assets.
         if (manifest.Standard == "france-invoice" && manifest.Version == "1.5-partial-facturx-1.10.0" &&
@@ -126,6 +140,11 @@ public static class PortableRulePackage
             if (manifest.Standard == "france-invoice" && (syntax is not (InvoiceSyntax.CrossIndustryInvoice or InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) || processes is not null))
                 throw new InvalidDataException("French invoice profiles require CII or UBL and process-independent registration");
             var steps = profile.Steps;
+            if (manifest.Version == "1.4.0.04" && manifest.Standard == "france-invoice" &&
+                (steps.Length != 3 || steps[1].Artifact == steps[2].Artifact))
+                throw new InvalidDataException("Historical French invoice profiles require distinct base and French rule layers");
+            if (manifest.Version == "1.4.0.04" && manifest.Standard == "france-cdar" && steps.Length != 2)
+                throw new InvalidDataException("Historical French CDAR profiles require a schema and rule layer");
             if (steps.Any(s => s is null || string.IsNullOrWhiteSpace(s.Id)) || steps.Select(s => s.Id).Distinct(StringComparer.Ordinal).Count() != steps.Length ||
                steps[0].Type != "xsd" || steps[0].OnFailure != "stop" || steps[0].ResultFormat != "schema-diagnostics" ||
                steps.Skip(1).Any(s => s.Type != "xslt" || s.OnFailure != "continue" || s.ResultFormat != "svrl" || s.XsltVersion is not (null or "1.0" or "2.0" or "3.0")))
@@ -173,7 +192,7 @@ public static class PortableRulePackage
         var registry = new ProfileRuleRegistry(bundles);
         return new LoadedRulePackage(registry, manifest.Standard, manifest.Version, manifestHash)
         {
-            VerifiedSnapshot = new(registry, manifest.Standard, manifest.Version, manifestHash)
+            VerifiedSnapshot = new(registry, manifest.Standard, manifest.Version, manifestHash, trustedPublicKey is not null || expectedSha256 is not null)
         };
     }
 }
@@ -181,8 +200,11 @@ public static class PortableRulePackage
 /// <summary>Identity of a registry and the exact verified manifest from which it was loaded.</summary>
 public sealed record LoadedRulePackage(ProfileRuleRegistry Registry, string Standard, string Version, string ManifestSha256)
 {
-    internal sealed record Snapshot(ProfileRuleRegistry Registry, string Standard, string Version, string ManifestSha256);
+    internal sealed record Snapshot(ProfileRuleRegistry Registry, string Standard, string Version, string ManifestSha256, bool Authenticated);
     internal Snapshot? VerifiedSnapshot { get; init; }
+
+    /// <summary>Whether the exact captured manifest was authenticated by caller-provided trust.</summary>
+    public bool IsAuthenticatedSnapshot => IsVerifiedSnapshot && VerifiedSnapshot!.Authenticated;
 
     /// <summary>Whether this exact registry and identity were captured by the portable package loader.
     /// This does not authenticate an arbitrary manifest or establish rule coverage.</summary>
