@@ -2199,7 +2199,7 @@ try
         var unboundTaxCurrency = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckTaxCurrency(taxCurrencyBytes, taxCurrencyEvidence with { InputSha256 = new string('0', 64) });
         CheckFrench(correctTaxCurrency.Complete && correctTaxCurrency.Issues.Count == 0 && wrongTaxCurrency.Issues.Any(i => i.Rule == "FR-PPF-G6-23") && !unboundTaxCurrency.Complete,
               "French reporting checks tax-total currency using evidence bound to the exact report");
-        var reportingCurrencyDescriptor = Encoding.UTF8.GetBytes("""{"schemaVersion":1,"standard":"afnor-xp-z12-012","version":"1.5","sourceArchiveSha256":"0000000000000000000000000000000000000000000000000000000000000000","lists":{"currency":["EUR","USD"],"country":["FR","DE"],"noteSubject":["AAB"]}}""");
+        var reportingCurrencyDescriptor = Encoding.UTF8.GetBytes("""{"schemaVersion":1,"standard":"afnor-xp-z12-012","version":"1.5","sourceArchiveSha256":"0000000000000000000000000000000000000000000000000000000000000000","lists":{"currency":["EUR","USD"],"country":["FR","DE"],"noteSubject":["AAB","TXD"]}}""");
         var reportingCurrencies = EInvoice.SDK.France.French15CodeLists.Load(reportingCurrencyDescriptor, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(reportingCurrencyDescriptor)));
         var knownPaymentCurrency = EInvoice.SDK.France.FrenchPaymentReporting15Validator.CheckCurrencies(Encoding.UTF8.GetBytes(paymentCompositeXml), reportingCurrencies);
         var invalidPaymentCurrencyXml = Encoding.UTF8.GetBytes(paymentCompositeXml.Replace("<CurrencyCode>EUR</CurrencyCode>", "<CurrencyCode>ZZZ</CurrencyCode>"));
@@ -2212,6 +2212,11 @@ try
         var noteXml = transactionTotalsXml.Replace("<CurrencyCode>EUR</CurrencyCode>", "<CurrencyCode>EUR</CurrencyCode><IncludedNote><Subject>AAB</Subject><Content>Payment note</Content></IncludedNote>");
         var trustedNote = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNoteSubjects(Encoding.UTF8.GetBytes(noteXml), reportingCurrencies);
         var invalidNote = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNoteSubjects(Encoding.UTF8.GetBytes(noteXml.Replace("<Subject>AAB</Subject>", "<Subject>ZZZ</Subject>")), reportingCurrencies);
+        var taxableEntityNote = noteXml.Replace("<Subject>AAB</Subject><Content>Payment note</Content>", "<Subject>TXD</Subject><Content>Membre d'un assujetti unique</Content>");
+        var validTaxableEntityNote = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNoteSubjects(Encoding.UTF8.GetBytes(taxableEntityNote), reportingCurrencies);
+        var invalidTaxableEntityNote = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNoteSubjects(Encoding.UTF8.GetBytes(taxableEntityNote.Replace("Membre d'un assujetti unique", "incorrect")), reportingCurrencies);
+        CheckFrench(validTaxableEntityNote.Complete && validTaxableEntityNote.Issues.Count == 0 && invalidTaxableEntityNote.Issues.Any(i => i.Rule == "FR-PPF-G1-52"),
+              "French reporting validates the TXD taxable-entity wording");
         var lineNoteXml = transactionTotalsXml.Replace("</Invoice>", "<Line><Note><Code>AAB</Code><Comment>Line note</Comment></Note></Line></Invoice>");
         var validLineNote = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNoteSubjects(Encoding.UTF8.GetBytes(lineNoteXml), reportingCurrencies);
         var invalidLineNote = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNoteSubjects(Encoding.UTF8.GetBytes(lineNoteXml.Replace("<Code>AAB</Code>", "<Code>ZZZ</Code>")), reportingCurrencies);

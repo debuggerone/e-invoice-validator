@@ -43,6 +43,13 @@ public static partial class FrenchTransactionReporting15Validator
                 else if (codeLists?.HasList("noteSubject") != true) complete = false;
                 else if (!codeLists.Contains("noteSubject", subjects[0].Value))
                     issues.Add(new Issue("france-reporting-1.5", "error", "The reporting note subject is not in the trusted code list.", "FR-PPF-G1-52"));
+                if (subjectName == "Subject" && subjects[0].Value == "TXD")
+                {
+                    var contents = note.Elements("Content").Take(2).ToArray();
+                    if (contents.Length > 1 || contents.Any(c => c.HasElements)) complete = false;
+                    else if (contents.Length == 0 || contents[0].Value != "Membre d'un assujetti unique")
+                        issues.Add(new Issue("france-reporting-1.5", "error", "The TXD invoice note must state the required taxable-entity wording.", "FR-PPF-G1-52"));
+                }
                 if (issues.Count >= 998) { complete = false; break; }
             }
         }

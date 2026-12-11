@@ -462,3 +462,5 @@ The BR-FR-03 date check also covers UBL date elements and CII date-time values o
 The transaction and payment composites check current and previous transmission identifier characters and spacing under G1.104.
 
 The transaction reporting composite checks present seller, buyer and delivery country codes against the caller-trusted ISO 3166 alpha-2 list (G2.01); missing list evidence leaves that check incomplete.
+
+G1.52 also checks the required taxable-entity wording for TXD invoice notes. Environmental-note meaning still requires independent business context.
