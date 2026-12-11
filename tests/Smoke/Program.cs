@@ -874,14 +874,13 @@ try
         CheckFrench(!nestedMixedResult.Complete && !nestedMixedResult.Issues.Any(i => i.Rule is "BR-FR-CDV-15" or "FR-PPF-G7-25"),
               "French CDAR does not infer missing detail-only reasons or comments from mixed content");
         var onlyHistoricalPayment = cdar.Replace("<a:SpecifiedDocumentStatus>", "<a:SpecifiedDocumentStatus><a:ProcessConditionCode>211</a:ProcessConditionCode>");
-        CheckFrench(!HasRule(onlyHistoricalPayment, "BR-FR-CDV-19") && !Supplement(onlyHistoricalPayment).Complete &&
-              Supplement(onlyHistoricalPayment).Issues.Any(i => i.Rule == "BR-FR-CDV-19" && i.Severity == "information"),
-              "French CDAR reports the unresolved interpretation of historical MEN details");
-        var historicalMenMissingRate = Supplement(onlyHistoricalPayment.Replace("<a:ValuePercent>20</a:ValuePercent>", ""));
-        CheckFrench(!historicalMenMissingRate.Complete && historicalMenMissingRate.Issues.Any(i => i.Rule == "BR-FR-CDV-14" && i.Severity == "information") &&
-              !historicalMenMissingRate.Issues.Any(i => i.Rule == "BR-FR-CDV-14" && i.Severity == "error") &&
+        var historicalPaymentResult = Supplement(onlyHistoricalPayment, false);
+        CheckFrench(!historicalPaymentResult.Issues.Any(i => i.Rule is "BR-FR-CDV-14" or "BR-FR-CDV-19"),
+              "French CDAR counts historical MEN groups under the all-groups collection requirements");
+        var historicalMenMissingRate = Supplement(onlyHistoricalPayment.Replace("<a:ValuePercent>20</a:ValuePercent>", ""), false);
+        CheckFrench(historicalMenMissingRate.Issues.Any(i => i.Rule == "BR-FR-CDV-14" && i.Severity == "error") &&
               historicalMenMissingRate.Issues.Any(i => i.Rule == "BR-FR-CDV-20" && i.Severity == "error"),
-              "French CDAR retains independent MEN field violations without resolving the historical-status conflict");
+              "French CDAR checks every historical MEN amount and rate independently");
         var ambiguousMenAmount = Supplement(cdar.Replace("<a:ValueAmount currencyID=\"EUR\">12.50</a:ValueAmount>", "<a:ValueAmount><a:Value>12.50</a:Value></a:ValueAmount>"), false);
         var duplicateMenRate = Supplement(cdar.Replace("<a:ValuePercent>20</a:ValuePercent>", "<a:ValuePercent>20</a:ValuePercent><a:ValuePercent>5</a:ValuePercent>"), false);
         CheckFrench(!ambiguousMenAmount.Complete && !duplicateMenRate.Complete &&
