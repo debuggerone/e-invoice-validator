@@ -94,6 +94,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             xml = RestoreGroupParties(xml, snapshot, view, multi, cii, limits);
             xml = RestoreSharedHeaderReferences(xml, snapshot, view, multi, cii, limits);
             xml = RestoreSelectedLineFields(xml, selectedSource.Xml, !multi && view.InvoiceId != SourceInvoiceId(root, cii), cii, limits);
+            xml = RestoreSelectedTaxBreakdowns(xml, selectedSource.Xml, view, !multi && view.InvoiceId != SourceInvoiceId(root, cii), cii, limits);
             xml = RestoreSellerTaxRepresentative(xml, snapshot, cii, view.Seller, limits);
             if (principal) xml = RestorePrincipalAdjustments(xml, allocation!.Elements, cii, limits);
             if (xml.Length > limits.MaxBytes) throw new InvalidDataException("The selected unit invoice exceeds its output limit.");
@@ -129,6 +130,16 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         if (sourceIds.Length != 1 || sourceIds[0].HasElements || string.IsNullOrWhiteSpace(sourceIds[0].Value)) throw new InvalidDataException("The source invoice identity is ambiguous.");
         if (!multi && sourceIds[0].Value != view.InvoiceId) return generated;
         var target = FrenchBoundedXml.Load(generated);
+        // Header note mapping for a unit invoice preserves the captured source;
+        // flow 1 note transformations apply later, when the unit is extracted.
+        var noteParentSource = cii ? original.Elements(rsm + "ExchangedDocument").Single() : original;
+        var noteParentTarget = cii ? target.Elements(rsm + "ExchangedDocument").Single() : target;
+        var noteName = cii ? ram + "IncludedNote" : cbc + "Note";
+        var originalNotes = noteParentSource.Elements(noteName).ToArray();
+        var mappedNotes = noteParentTarget.Elements(noteName).ToArray();
+        if (originalNotes.Length != 0 && mappedNotes.Length == 0) throw new InvalidDataException("Source notes cannot be placed unambiguously.");
+        foreach (var note in originalNotes) mappedNotes[0].AddBeforeSelf(new XElement(note));
+        foreach (var note in mappedNotes) note.Remove();
         if (cii)
         {
             var from = original.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeAgreement").Single();
@@ -296,6 +307,64 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
     }
 
+    // Preserve selected group VAT breakdown data omitted by the neutral model.
+    private static byte[] RestoreSelectedTaxBreakdowns(byte[] generated, byte[] selectedSource, FrenchReportingView15 view, bool inverse, bool cii, XmlInputLimits limits)
+    {
+        XNamespace rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+        XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+        var source = FrenchBoundedXml.Load(selectedSource);
+        var target = FrenchBoundedXml.Load(generated);
+        var originalTaxes = cii ? source.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement").Elements(ram + "ApplicableTradeTax").ToArray() :
+            source.Elements(cac + "TaxTotal").Elements(cac + "TaxSubtotal").ToArray();
+        if (originalTaxes.Length != view.TaxBreakdowns.Count) throw new InvalidDataException("The selected tax breakdowns cannot be bound to the unit invoice.");
+        XElement targetContainer;
+        XName taxName;
+        if (cii)
+        {
+            targetContainer = target.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement").Single();
+            taxName = ram + "ApplicableTradeTax";
+        }
+        else
+        {
+            var totals = target.Elements(cac + "TaxTotal").Where(t => t.Elements(cac + "TaxSubtotal").Any()).Take(2).ToArray();
+            if (totals.Length != 1) throw new InvalidDataException("The generated invoice tax total is ambiguous.");
+            targetContainer = totals[0];
+            taxName = cac + "TaxSubtotal";
+        }
+        var old = targetContainer.Elements(taxName).ToArray();
+        if (old.Length != originalTaxes.Length || old.Length == 0) throw new InvalidDataException("The generated tax breakdowns are ambiguous.");
+        var monetary = cii ? new HashSet<XName> { ram + "BasisAmount", ram + "CalculatedAmount", ram + "LineTotalBasisAmount", ram + "AllowanceChargeBasisAmount" } :
+            new HashSet<XName> { cbc + "TaxableAmount", cbc + "TaxAmount", cbc + "TransactionCurrencyTaxAmount" };
+        foreach (var original in originalTaxes)
+        {
+            var copy = new XElement(original);
+            if (inverse)
+                foreach (var amount in copy.Descendants().Where(e => monetary.Contains(e.Name)))
+                {
+                    if (amount.HasElements || !decimal.TryParse(amount.Value, System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
+                        System.Globalization.CultureInfo.InvariantCulture, out var value)) throw new InvalidDataException("An inverse tax amount is ambiguous.");
+                    amount.Value = checked(-value).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                }
+            if (cii)
+            {
+                var codes = copy.Elements(ram + "DueDateTypeCode").Take(2).ToArray();
+                if (codes.Length > 1 || codes.Any(e => e.HasElements)) throw new InvalidDataException("A tax due-date code is ambiguous.");
+                foreach (var code in codes) code.Remove();
+                if (view.VatDueDateCode is not null)
+                {
+                    var code = new XElement(ram + "DueDateTypeCode", view.VatDueDateCode);
+                    var before = copy.Element(ram + "RateApplicablePercent");
+                    if (before is null) copy.Add(code); else before.AddBeforeSelf(code);
+                }
+            }
+            old[0].AddBeforeSelf(copy);
+        }
+        foreach (var tax in old) tax.Remove();
+        return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
+    }
+
     // Restore fields that the syntax-neutral invoice model cannot represent.
     private static byte[] RestoreSelectedLineFields(byte[] generated, byte[] selectedSource, bool inverse, bool cii, XmlInputLimits limits)
     {
@@ -427,6 +496,12 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             foreach (var item in existing) item.Remove();
             var fromSettlement = source.Elements(ram + "SpecifiedLineTradeSettlement").Single();
             var toSettlement = target.Elements(ram + "SpecifiedLineTradeSettlement").Single();
+            var taxes = fromSettlement.Elements(ram + "ApplicableTradeTax").Select(e => new XElement(e)).ToArray();
+            foreach (var tax in taxes) Reverse(tax, new HashSet<XName> { ram + "BasisAmount", ram + "CalculatedAmount", ram + "GrandTotalAmount" });
+            var generatedTaxes = toSettlement.Elements(ram + "ApplicableTradeTax").ToArray();
+            var taxAnchor = generatedTaxes.FirstOrDefault() ?? toSettlement.Elements().FirstOrDefault();
+            foreach (var tax in taxes) if (taxAnchor is null) toSettlement.Add(tax); else taxAnchor.AddBeforeSelf(tax);
+            foreach (var generatedTax in generatedTaxes) generatedTax.Remove();
             var adjustments = fromSettlement.Elements(ram + "SpecifiedTradeAllowanceCharge").Select(e => new XElement(e)).ToArray();
             foreach (var adjustment in adjustments) Reverse(adjustment, new HashSet<XName> { ram + "ActualAmount", ram + "BasisAmount", ram + "GrandTotalAmount", ram + "CalculatedAmount" });
             toSettlement.Elements(ram + "SpecifiedTradeAllowanceCharge").Remove();
