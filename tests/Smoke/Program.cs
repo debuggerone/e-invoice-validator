@@ -851,6 +851,10 @@ try
         CheckFrench(HasRule(cdar.Replace("format=\"204\"", "format=\"102\""), "FR-PPF-G7-06") &&
               !HasRule(cdar.Replace("format=\"204\"", "format=\"102\""), "FR-PPF-G7-06", false) && !HasRule(cdar, "FR-PPF-G7-06"),
               "French public-platform CDAR timestamps require format 204");
+        CheckFrench(HasRule(cdar.Replace("format=\"204\"", "format=\"102\""), "AFNOR-1.5-TIMESTAMP-MDT-8", false) &&
+              HasRule(cdar.Replace("format=\"204\"", "format=\"102\""), "AFNOR-1.5-TIMESTAMP-MDT-78", false) &&
+              !EInvoice.SDK.France.FrenchCdar15Supplement.CheckStatusTimestampContext(Encoding.UTF8.GetBytes(cdar.Replace("format=\"204\"", "format=\"102\"")), true).Complete,
+              "French CDAR mapped message and status timestamps require format 204 for every recipient");
         var noIssuer = cdar.Replace("<a:IssuerTradeParty><a:GlobalID>issuer-1</a:GlobalID><a:RoleCode>SE</a:RoleCode><a:Name>Issuer</a:Name></a:IssuerTradeParty>", "");
         var recipient = cdar.Replace("<a:RecipientTradeParty><a:GlobalID schemeID=\"0238\">0000</a:GlobalID><a:RoleCode>DFH</a:RoleCode></a:RecipientTradeParty>", "<a:RecipientTradeParty><a:RoleCode>BY</a:RoleCode></a:RecipientTradeParty>");
         var recipientWithEndpoint = recipient.Replace("<a:RoleCode>BY</a:RoleCode>", "<a:RoleCode>BY</a:RoleCode><a:URIUniversalCommunication><a:URIID>buyer</a:URIID></a:URIUniversalCommunication>");
@@ -861,6 +865,19 @@ try
         CheckFrench(HasRule(noIssuer, "BR-FR-CDV-07") && !HasRule(cdar.Replace("<a:TypeCode>23</a:TypeCode>", "<a:TypeCode>305</a:TypeCode>"), "BR-FR-CDV-07") &&
               HasRule(recipient.Replace("<a:TypeCode>23</a:TypeCode>", "<a:TypeCode>305</a:TypeCode>"), "BR-FR-CDV-07") &&
               HasRule(recipient, "BR-FR-CDV-08") && !HasRule(recipientWithEndpoint, "BR-FR-CDV-08"), "French CDAR issuer and recipient requirements respect message context");
+        var extraRecipient = cdar.Replace("</r:ExchangedDocument>", "<a:RecipientTradeParty><a:RoleCode>BY</a:RoleCode></a:RecipientTradeParty></r:ExchangedDocument>");
+        var extraEndpoint = extraRecipient.Replace("<a:RoleCode>BY</a:RoleCode></a:RecipientTradeParty>", "<a:RoleCode>BY</a:RoleCode><a:URIUniversalCommunication><a:URIID>buyer</a:URIID></a:URIUniversalCommunication></a:RecipientTradeParty>");
+        CheckFrench(HasRule(extraRecipient, "BR-FR-CDV-08", false) && !HasRule(extraEndpoint, "BR-FR-CDV-08", false) &&
+              HasRule(extraRecipient.Replace("<a:RoleCode>BY</a:RoleCode>", "<a:RoleCode>UNKNOWN</a:RoleCode>"), "BR-FR-CDV-CL-04", false) &&
+              !HasRule(extraRecipient.Replace("<a:TypeCode>23</a:TypeCode>", "<a:TypeCode>305</a:TypeCode>"), "BR-FR-CDV-07", false),
+              "French CDAR checks every recipient and recognizes a platform recipient anywhere in the list");
+        var length50 = string.Concat(Enumerable.Repeat("😀", 50));
+        CheckFrench(!HasRule(cdar.Replace("message-1", length50), "AFNOR-1.5-LENGTH-MDT-4") &&
+              HasRule(cdar.Replace("message-1", length50 + "x"), "AFNOR-1.5-LENGTH-MDT-4") &&
+              HasRule(cdar.Replace("issuer-1", new string('x', 101)), "AFNOR-1.5-LENGTH-MDT-38") &&
+              HasRule(cdar.Replace("123456789", new string('x', 101)), "AFNOR-1.5-LENGTH-MDT-129") &&
+              HasRule(cdar.Replace("<a:TypeCode>380</a:TypeCode>", "<a:IssuerAssignedID>" + new string('x', 101) + "</a:IssuerAssignedID><a:TypeCode>380</a:TypeCode>"), "AFNOR-1.5-LENGTH-MDT-87"),
+              "French CDAR identifier limits count Unicode characters at the mapped boundaries");
         CheckFrench(HasRule(cdar.Replace("<a:GlobalID>issuer-1</a:GlobalID><a:RoleCode>SE", "<a:GlobalID>issuer-1</a:GlobalID><a:RoleCode>WK"), "BR-FR-CDV-CL-03") &&
               HasRule(recipient.Replace("<a:RoleCode>BY</a:RoleCode>", "<a:RoleCode>UNKNOWN</a:RoleCode>"), "BR-FR-CDV-CL-04") &&
               HasRule(cdar.Replace("<a:GlobalID>123456789</a:GlobalID>", "<a:GlobalID>123456789</a:GlobalID><a:RoleCode>BY</a:RoleCode>"), "BR-FR-CDV-CL-07"),
@@ -949,6 +966,16 @@ try
         var missingSellerContext = EInvoice.SDK.France.FrenchCdar15Supplement.CheckSellerReferences(Encoding.UTF8.GetBytes(datedInvoiceReference), new Dictionary<string, string>());
         CheckFrench(matchedSeller.Complete && matchedSeller.Issues.Count == 0 && mismatchedSeller.Issues.Any(i => i.Rule == "BR-FR-CDV-13") && !missingSellerContext.Complete,
               "French CDAR seller identities are compared per referenced invoice");
+        var repeatedAcknowledgement = datedInvoiceReference.Replace("</r:CrossDomainAcknowledgementAndResponse>", "<r:AcknowledgementDocument/></r:CrossDomainAcknowledgementAndResponse>");
+        var repeatedSellerGroup = datedInvoiceReference.Replace("<a:IssuerTradeParty><a:GlobalID>123456789</a:GlobalID></a:IssuerTradeParty>", "<a:IssuerTradeParty><a:GlobalID>123456789</a:GlobalID></a:IssuerTradeParty><a:IssuerTradeParty><a:GlobalID>other</a:GlobalID></a:IssuerTradeParty>");
+        var repeatedDateGroup = datedInvoiceReference.Replace("</a:FormattedIssueDateTime>", "</a:FormattedIssueDateTime><a:FormattedIssueDateTime/>");
+        var multipleInvoices = datedInvoiceReference.Replace("</r:AcknowledgementDocument>", "<a:ReferenceReferencedDocument><a:IssuerAssignedID>invoice-2</a:IssuerAssignedID><a:ProcessConditionCode>200</a:ProcessConditionCode><a:IssuerTradeParty><a:GlobalID>other</a:GlobalID></a:IssuerTradeParty></a:ReferenceReferencedDocument></r:AcknowledgementDocument>");
+        CheckFrench(!Supplement(repeatedAcknowledgement).Complete &&
+              !EInvoice.SDK.France.FrenchCdar15Supplement.CheckInvoiceDates(Encoding.UTF8.GetBytes(repeatedAcknowledgement), knownInvoiceDate).Complete &&
+              !EInvoice.SDK.France.FrenchCdar15Supplement.CheckInvoiceDates(Encoding.UTF8.GetBytes(repeatedDateGroup), knownInvoiceDate).Complete &&
+              !EInvoice.SDK.France.FrenchCdar15Supplement.CheckSellerReferences(Encoding.UTF8.GetBytes(repeatedSellerGroup), sellerByInvoice).Complete &&
+              !EInvoice.SDK.France.FrenchCdar15Supplement.CheckSellerReference(Encoding.UTF8.GetBytes(multipleInvoices), "123456789").Complete,
+              "French CDAR context checks do not select ambiguous groups or bind one seller to multiple invoices");
         var duplicateContextStatus = datedInvoiceReference.Replace("<a:ProcessConditionCode>212</a:ProcessConditionCode>", "<a:ProcessConditionCode>501</a:ProcessConditionCode><a:ProcessConditionCode>212</a:ProcessConditionCode>");
         var ambiguousDateContext = EInvoice.SDK.France.FrenchCdar15Supplement.CheckInvoiceDates(Encoding.UTF8.GetBytes(duplicateContextStatus), knownInvoiceDate);
         var ambiguousSellerContext = EInvoice.SDK.France.FrenchCdar15Supplement.CheckSellerReferences(Encoding.UTF8.GetBytes(duplicateContextStatus), sellerByInvoice);
@@ -965,6 +992,13 @@ try
         var directReferenceBad = EInvoice.SDK.France.FrenchCdar15Supplement.CheckIrreceivableReference(Encoding.UTF8.GetBytes(directIrreceivable), "other.xml", null);
         CheckFrench(directReferenceOk.Complete && directReferenceOk.Issues.Count == 0 && directReferenceBad.Issues.Any(i => i.Rule == "BR-FR-CDV-10"),
               "French irreceivable CDAR references match the original filename when no SBDH identifier is supplied");
+        var directWithEnvelope = EInvoice.SDK.France.FrenchCdar15Supplement.CheckIrreceivableReference(Encoding.UTF8.GetBytes(directIrreceivable), "invoice.xml", "abc");
+        CheckFrench(directWithEnvelope.Issues.Any(i => i.Rule == "BR-FR-CDV-10" && i.Severity == "error"),
+              "French irreceivable CDAR uses the SBDH identifier when an envelope is supplied");
+        var twoIrreceivable = directIrreceivable.Replace("</r:AcknowledgementDocument>", "<a:ReferenceReferencedDocument><a:IssuerAssignedID>other.xml</a:IssuerAssignedID><a:ProcessConditionCode>501</a:ProcessConditionCode></a:ReferenceReferencedDocument></r:AcknowledgementDocument>");
+        var unboundTransport = EInvoice.SDK.France.FrenchCdar15Supplement.CheckIrreceivableReference(Encoding.UTF8.GetBytes(twoIrreceivable), "invoice.xml", null);
+        CheckFrench(!unboundTransport.Complete && !unboundTransport.Issues.Any(i => i.Severity == "error"),
+              "French CDAR does not apply one transport context to multiple irreceivable references");
         var reportingCdar = cdar.Replace("<a:TypeCode>380</a:TypeCode>", "<a:IssuerAssignedID>flow-1</a:IssuerAssignedID><a:TypeCode>380</a:TypeCode><a:ValiditySpecifiedPeriod><a:StartDateTime><u:DateTimeString>20261201</u:DateTimeString></a:StartDateTime><a:EndDateTime><u:DateTimeString>20261231</u:DateTimeString></a:EndDateTime></a:ValiditySpecifiedPeriod>");
         var reportingPeriods = new Dictionary<string, EInvoice.SDK.France.FrenchReportingPeriod15> { ["flow-1"] = new(new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 31)) };
         var reportingPeriodOk = EInvoice.SDK.France.FrenchCdar15Supplement.CheckReportingPeriods(Encoding.UTF8.GetBytes(reportingCdar), reportingPeriods);
