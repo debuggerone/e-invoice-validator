@@ -1351,9 +1351,9 @@ try
             result = EdifactOrders.Write(order.Order, order.Envelope, order.AllowLossy);
         }
         else result = EdifactRaw.Write(JsonSerializer.Deserialize<EdifactMessage>(request, options) ?? throw new InvalidDataException("Missing interchange."));
-        if (!result.Succeeded) { Console.Error.WriteLine(JsonSerializer.Serialize(new { result.Losses, result.Issues })); return 2; }
+        if (!result.Succeeded) { Console.Error.WriteLine(JsonSerializer.Serialize(new { result.Losses, result.MissingFields, result.Issues })); return 2; }
         await WriteOutputAsync(args[3], result.Data!);
-        Console.WriteLine(JsonSerializer.Serialize(new { result.Losses, result.Issues }));
+        Console.WriteLine(JsonSerializer.Serialize(new { result.Losses, result.MissingFields, result.Issues }));
         return 0;
     }
     if (args.Length is 4 or 5 && args[0] == "edifact-from-xml")
@@ -1363,9 +1363,9 @@ try
         options.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter<EdifactDirectory>());
         var envelope = JsonSerializer.Deserialize<EdifactEnvelope>(ReadInput(args[2]), options) ?? throw new InvalidDataException("Missing envelope.");
         var result = EdifactConversion.FromXml(ReadInput(args[1]), envelope, args.Length == 5);
-        if (!result.Succeeded) { Console.Error.WriteLine(JsonSerializer.Serialize(new { result.Losses, result.Issues })); return 2; }
+        if (!result.Succeeded) { Console.Error.WriteLine(JsonSerializer.Serialize(new { result.Losses, result.MissingFields, result.Issues })); return 2; }
         await WriteOutputAsync(args[3], result.Data!);
-        Console.WriteLine(JsonSerializer.Serialize(new { result.Losses, result.Issues }));
+        Console.WriteLine(JsonSerializer.Serialize(new { result.Losses, result.MissingFields, result.Issues }));
         return 0;
     }
     if (args.Length is 4 or 5 && args[0] == "edifact-to-xml")

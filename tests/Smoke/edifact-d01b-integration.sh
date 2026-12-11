@@ -22,6 +22,7 @@ for _ in {1..60}; do
   if ! kill -0 "$api_pid" 2>/dev/null; then exit 1; fi
   sleep 1
 done
+[ "$ready" = true ]
 # Synthetic typed subset fixture; it does not claim GS1 conformance.
 printf "%s" "UNA:+.? 'UNB+UNOC:3+4006381333931:14+4006381333931:14+261211:1030+I1'UNH+M1+INVOIC:D:01B:UN:EAN010'BGM+380+INV1+9'DTM+137:20261211:102'NAD+BY+4006381333931::9'NAD+SU+4006381333931::9'CUX+2:EUR:4'LIN+1'PIA+1+4006381333931:SRV'IMD+F++:::Service'QTY+47:2:C62'MOA+203:20'PRI+AAA:10'UNS+S'MOA+9:20'UNT+15+M1'UNZ+1+I1'" > "$scratch/invoice.edi"
 dotnet "$cli" edifact-read invoice "$scratch/invoice.edi" > "$scratch/invoice.json"
@@ -40,7 +41,29 @@ python3 -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["SubsetMat
 status=$(curl -sS -o "$scratch/checked.json" -w '%{http_code}' -H 'Authorization: Bearer synthetic-test' -H 'Content-Type: application/edifact' --data-binary "@$scratch/typed.edi" "http://127.0.0.1:$port/v1/invoices/edifact/directory-check?directory=D01B")
 [ "$status" = 200 ]
 python3 -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["subsetMatches"] and not x["complete"]' "$scratch/checked.json"
-[ "$ready" = true ]
+python3 - "$scratch/invoice.edi" "$scratch/sparse.edi" <<'PY'
+from pathlib import Path
+import sys
+text = Path(sys.argv[1]).read_text()
+for segment in ("IMD+F++:::Service'", "MOA+203:20'", "PRI+AAA:10'"):
+    assert segment in text
+    text = text.replace(segment, '')
+text = text.replace("QTY+47:2:C62'", "QTY+47:2'").replace("UNT+15+M1", "UNT+12+M1")
+Path(sys.argv[2]).write_text(text)
+PY
+dotnet "$cli" edifact-read invoice "$scratch/sparse.edi" > "$scratch/sparse.json"
+python3 - "$scratch/sparse.json" "$scratch/sparse-write.json" <<'PY'
+import json, sys
+from pathlib import Path
+value = json.loads(Path(sys.argv[1]).read_text())
+assert value['Succeeded'] and '/Lines/0/Description' in value['MissingFields'] and '/Seller/Name' in value['MissingFields']
+Path(sys.argv[2]).write_text(json.dumps({'document': value['Document'], 'envelope': value['Envelope']}))
+PY
+dotnet "$cli" edifact-write invoice "$scratch/sparse-write.json" "$scratch/sparse-output.edi" > "$scratch/sparse-write-result.json"
+python3 -c 'import json,sys; x=json.load(open(sys.argv[1])); assert "/Lines/0/UnitPrice" in x["MissingFields"]' "$scratch/sparse-write-result.json"
+status=$(curl -sS -o "$scratch/sparse-api.json" -w '%{http_code}' -H 'Authorization: Bearer synthetic-test' -H 'Content-Type: application/edifact' --data-binary "@$scratch/sparse.edi" "http://127.0.0.1:$port/v1/invoices/edifact/invoice/read")
+[ "$status" = 200 ]
+python3 -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["succeeded"] and "/Lines/0/UnitPrice" in x["missingFields"]' "$scratch/sparse-api.json"
 for pair in INVOIC:380 INVOIC:381 ORDERS:220; do
   type=${pair%:*} code=${pair#*:}
   printf "UNA:+.? 'UNB+UNOC:3+SENDER:14+RECEIVER:14+261211:1030+I1'UNH+M1+%s:D:01B:UN:EAN010'BGM+%s+DOC?+1+9'FTX+AAI+++extra'UNT+4+M1'UNZ+1+I1'" "$type" "$code" > "$scratch/input.edi"

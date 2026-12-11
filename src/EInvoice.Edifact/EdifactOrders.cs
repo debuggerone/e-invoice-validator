@@ -149,7 +149,7 @@ public static class EdifactOrders
         try
         {
             if (envelope.Directory is not (EdifactDirectory.D96A or EdifactDirectory.D22A)) throw new FormatException("Unsupported ORDERS directory.");
-            if (envelope.AssociationCode is not null || envelope.SenderQualifier is not null || envelope.RecipientQualifier is not null) throw new FormatException("Typed ORDERS generation does not support envelope qualifiers.");
+            if (envelope.AssociationCode is not null || envelope.SenderQualifier is not null || envelope.RecipientQualifier is not null || EdifactRaw.HasExtendedEnvelope(envelope)) throw new FormatException("Typed ORDERS generation does not support envelope qualifiers.");
             if (envelope.PreparationTime.Kind != DateTimeKind.Unspecified || envelope.PreparationTime.Year is < 1950 or > 2049 || envelope.PreparationTime.Ticks % TimeSpan.TicksPerMinute != 0)
                 throw new FormatException("UNB preparation time must be timezone-free and a whole minute between 1950 and 2049.");
             if (order.Id is null || order.IssueDate is null || order.CurrencyCode is null || order.Seller is null || order.Buyer is null || order.Lines is null || order.Lines.Count == 0)
