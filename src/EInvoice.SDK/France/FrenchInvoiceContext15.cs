@@ -48,6 +48,8 @@ public sealed record FrenchInvoice15VatInclusiveTotalEvidence(string InputSha256
     public IReadOnlyDictionary<int, string>? UblAdjustmentAmounts { get; init; }
     /// <summary>Caller-established inclusive totals for ambiguous CII logistics charges, keyed by zero-based position.</summary>
     public IReadOnlyDictionary<int, string>? CiiLogisticsAmounts { get; init; }
+    /// <summary>Caller-authenticated completeness of assignment of all invoice amounts to VAT breakdowns.</summary>
+    public bool? AllAmountsAssignedToVatBreakdowns { get; init; }
 }
 
 /// <summary>VAT-inclusive calculation method and VAT treatment for one document adjustment.</summary>

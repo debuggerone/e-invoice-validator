@@ -47,7 +47,20 @@ internal static class FrenchVatInclusiveTotalCases
         }
         var nonVatLogistics = logistics.Replace(logisticsTax, logisticsTax.Replace("<a:TypeCode>VAT</a:TypeCode>", "<a:TypeCode>AAA</a:TypeCode>"));
         check(Check(nonVatLogistics, Evidence(nonVatLogistics)) is { Complete: true, Issues.Count: 0 }, "A single logistics tax group provides its mapped inclusive amount");
+        foreach (var profile in new[] { Ctc, Fx })
+        {
+            var taxableInvoice = Cii(profile, "108.00").Replace("<a:SpecifiedTradeAllowanceCharge>", "<a:ApplicableTradeTax><a:TypeCode>VAT</a:TypeCode><a:BasisAmount>100.00</a:BasisAmount></a:ApplicableTradeTax><a:SpecifiedTradeAllowanceCharge>").Replace("<a:GrandTotalAmount>108.00</a:GrandTotalAmount></a:SpecifiedTradeSettlementHeaderMonetarySummation>", "<a:TaxBasisTotalAmount>100.00</a:TaxBasisTotalAmount><a:GrandTotalAmount>108.00</a:GrandTotalAmount></a:SpecifiedTradeSettlementHeaderMonetarySummation>");
+            var taxableEvidence = Evidence(taxableInvoice) with { AllAmountsAssignedToVatBreakdowns = true };
+            check(FrenchInvoice15VatTaxableTotalSupplement.Check(Encoding.UTF8.GetBytes(taxableInvoice), taxableEvidence) is { Complete: true, Issues.Count: 0 }, "VAT taxable totals reconcile when all amounts are assigned");
+            var mismatch = taxableInvoice.Replace("<a:TaxBasisTotalAmount>100.00", "<a:TaxBasisTotalAmount>100.02");
+            var mismatchEvidence = Evidence(mismatch) with { AllAmountsAssignedToVatBreakdowns = true };
+            var result = FrenchInvoice15VatTaxableTotalSupplement.Check(Encoding.UTF8.GetBytes(mismatch), mismatchEvidence);
+            check(result.Issues.Any(i => i.Rule == (profile == Ctc ? "BR-FREXT-24" : "BR-FXEXT-24")) && !FrenchInvoice15VatTaxableTotalSupplement.Check(Encoding.UTF8.GetBytes(mismatch), Evidence(mismatch)).Complete, "VAT taxable reconciliation requires assignment evidence and observes tolerance");
+        }
         var ubl = Ubl("108.00");
+        var taxableUbl = ubl.Replace("<cac:LegalMonetaryTotal>", "<cac:TaxTotal><cbc:TaxAmount currencyID=\"EUR\">20.00</cbc:TaxAmount><cac:TaxSubtotal><cbc:TaxableAmount>100.00</cbc:TaxableAmount><cbc:TaxAmount>20.00</cbc:TaxAmount><cac:TaxCategory><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal><cac:LegalMonetaryTotal><cbc:TaxExclusiveAmount>100.00</cbc:TaxExclusiveAmount>");
+        var taxableUblEvidence = Evidence(taxableUbl) with { AllAmountsAssignedToVatBreakdowns = true };
+        check(FrenchInvoice15VatTaxableTotalSupplement.Check(Encoding.UTF8.GetBytes(taxableUbl), taxableUblEvidence) is { Complete: true, Issues.Count: 0 }, "UBL VAT taxable totals use invoice-currency VAT subtotals");
         var ublEvidence = Evidence(ubl) with { UblLineAmounts = new Dictionary<string, string> { ["L1"] = "120.00" }, UblAdjustmentAmounts = new Dictionary<int, string> { [0] = "12.00" } };
         check(Check(ubl, ublEvidence) is { Complete: true, Issues.Count: 0 } && !Check(ubl, ublEvidence with { UblAdjustmentAmounts = null }).Complete && !Check(ubl, ublEvidence with { UblLineAmounts = new Dictionary<string, string> { ["L1"] = "120.00", ["extra"] = "1.00" } }).Complete, "UBL inclusive total requires exactly the supplied contributor amounts");
     }

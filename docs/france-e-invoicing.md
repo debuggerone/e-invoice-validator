@@ -602,3 +602,5 @@ The invoice validator also accepts `--vat-inclusive-total=PATH` for BR-FREXT-23 
 For Factur-X CII logistics charges whose inclusive amount is ambiguous in the repeatable tax group, `ciiLogisticsAmounts` may supply caller-established inclusive charge totals as decimal strings keyed by zero-based logistics charge position. Entries are accepted only for ambiguous charges and remain bound to the invoice hash and currency.
 
 The BR-FREXT-23 equation excludes the Factur-X-only logistics term. For CII adjustments and Factur-X logistics, a single unambiguous mapped inclusive amount can be used regardless of its tax type; multiple candidate adjustment amounts leave the calculation incomplete.
+
+For BR-FREXT-24 and BR-FXEXT-24, set `allAmountsAssignedToVatBreakdowns` to `true` in the same input-bound total evidence only after authenticating the complete assignment. The validator compares the invoice net total with VAT breakdown taxable totals using the published contributor-count tolerance. Missing assignment evidence leaves the check incomplete.
