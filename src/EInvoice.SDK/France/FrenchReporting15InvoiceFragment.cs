@@ -13,13 +13,15 @@ public static class FrenchReporting15InvoiceFragment
     {
         ArgumentNullException.ThrowIfNull(view);
         if (view.IssueDate is null || string.IsNullOrWhiteSpace(view.InvoiceId) || string.IsNullOrWhiteSpace(view.InvoiceCurrency) ||
-            string.IsNullOrWhiteSpace(view.Framework) || view.Details.Count == 0 || view.TaxBreakdowns.Count == 0 ||
-            view.Details.Count > 10_000 || view.TaxBreakdowns.Count > 10_000)
+            string.IsNullOrWhiteSpace(view.Framework) || view.TaxBreakdowns.Count == 0 ||
+            view.Details.Count > 10_000 || view.TaxBreakdowns.Count > 10_000 || view.DocumentAdjustments is null || view.DocumentAdjustments.Count > 10_000)
             throw new InvalidDataException("Required reporting invoice fields are missing.");
         if (!FrenchPaymentReporting15Validator.ValidInvoiceId(view.InvoiceId))
             throw new InvalidDataException("The reporting invoice identifier is invalid (G1.05).");
         if (!FrenchTransactionReporting15Validator.IsSupportedReportingFramework(view.Framework))
             throw new InvalidDataException("The reporting invoice framework is not permitted (G1.02).");
+        if (view.HasUnallocatedSourceHeaderData)
+            throw new InvalidDataException("Source header adjustments or tax representative data must be allocated explicitly before reporting.");
         var vat = FrenchReporting15Mapping.SelectReportingVatAmount(view.InvoiceCurrency, view.VatAmount, view.AccountingCurrency, view.AccountingCurrencyVatAmount);
         decimal taxableTotal = 0m;
         decimal taxTotal = 0m;
@@ -66,6 +68,13 @@ public static class FrenchReporting15InvoiceFragment
             invoice.Add(reference);
         }
         invoice.Add(Party("Seller", view.Seller), Party("Buyer", view.Buyer));
+        if (view.SellerTaxRepresentative is { } representative)
+        {
+            if (string.IsNullOrWhiteSpace(representative.VatId) || string.IsNullOrWhiteSpace(representative.SchemeId))
+                throw new InvalidDataException("The seller tax representative requires a VAT identifier and scheme.");
+            invoice.Add(new XElement("SellerTaxRepresentative", new XElement("TaxRegistrationId",
+                new XAttribute("schemeId", representative.SchemeId), representative.VatId)));
+        }
         if (view.Delivery is FrenchReportingDelivery15 delivery)
         {
             if (!string.IsNullOrWhiteSpace(delivery.Name) || !string.IsNullOrWhiteSpace(delivery.LocationId) || !string.IsNullOrWhiteSpace(delivery.LocationScheme))
@@ -94,6 +103,19 @@ public static class FrenchReporting15InvoiceFragment
             if (view.BillingPeriodEnd is DateOnly periodEnd) period.Add(new XElement("EndDate", Date(periodEnd)));
             invoice.Add(period);
         }
+        foreach (var adjustment in view.DocumentAdjustments)
+        {
+            if (adjustment is null || !FrenchTransactionReporting15Validator.IsReportingVatCategory(adjustment.TaxCategoryCode))
+                throw new InvalidDataException("The document adjustment VAT category is invalid (G2.31).");
+            if (!adjustment.IsCharge && adjustment.TaxCategoryCode != "O" && adjustment.TaxPercent is null)
+                throw new InvalidDataException("A document allowance requires a VAT rate (G6.18).");
+            var element = new XElement("AllowanceCharge", new XAttribute("ChargeIndicator", adjustment.IsCharge ? "true" : "false"),
+                new XElement("Amount", Amount(adjustment.Amount)), new XElement("TaxCategoryCode", adjustment.TaxCategoryCode));
+            var mappedRate = FrenchReporting15Mapping.MapVatRate(adjustment.TaxCategoryCode, adjustment.TaxPercent);
+            if (mappedRate is decimal rate)
+                element.Add(new XElement("TaxPercent", FrenchReporting15Mapping.MapReportingVatRate(adjustment.TaxCategoryCode, rate).ToString("0.##", CultureInfo.InvariantCulture)));
+            invoice.Add(element);
+        }
         invoice.Add(new XElement("MonetaryTotal", new XElement("TaxExclusiveAmount", Amount(view.NetAmount)),
             new XElement("TaxAmount", new XAttribute("CurrencyCode", "EUR"), Amount(vat))));
         foreach (var tax in view.TaxBreakdowns)
@@ -102,6 +124,11 @@ public static class FrenchReporting15InvoiceFragment
             var exemption = FrenchReporting15Mapping.MapVatExemption(tax.CategoryCode, tax.ExemptionCode, tax.ExemptionReason, view.VatExemptionDescriptions);
             if (exemption.Category == "E" && (string.IsNullOrWhiteSpace(exemption.Code) || string.IsNullOrWhiteSpace(exemption.Reason)))
                 throw new InvalidDataException("An exempt reporting tax category requires an exemption code and reason (G1.40).");
+            if (!FrenchTransactionReporting15Validator.IsReportingVatCategory(exemption.Category))
+                throw new InvalidDataException("The reporting VAT category is invalid (G2.31).");
+            if (exemption.Category == "E" && string.IsNullOrWhiteSpace(view.Seller.VatId) &&
+                string.IsNullOrWhiteSpace(view.SellerTaxRepresentative?.VatId))
+                throw new InvalidDataException("An exempt breakdown requires the seller or tax representative VAT identifier (G1.102).");
             var rate = FrenchReporting15Mapping.MapReportingVatRate(exemption.Category, tax.Rate);
             // All permitted rates have at most two significant fractional digits. Normalize
             // decimal scale so 20.000000 is not emitted with more than five positions.
@@ -202,6 +229,8 @@ public static class FrenchReporting15InvoiceFragment
 
     private static XElement Party(string name, FrenchReportingParty15 party)
     {
+        if (string.IsNullOrWhiteSpace(party.Country))
+            throw new InvalidDataException("A reporting party country is required.");
         if (!FrenchReporting15Mapping.IsValidReportingPartyIdentifier(party.IdScheme, party.Id))
             throw new InvalidDataException("A reporting party identifier must match an allowed scheme and length.");
         if (party.IdScheme is "0002" or "0223" && string.IsNullOrWhiteSpace(party.VatId))

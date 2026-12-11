@@ -289,10 +289,12 @@ public static class FrenchBidirectional15UblReader
             var (self, inverse) = FrenchBidirectional15Mapping.Split(invoiceId, type, process, seller, buyer, groups, details, taxes);
             views = [self, inverse];
         }
+        // Header-level data cannot be attributed safely to individual seller groups here.
+        var unallocatedHeader = root.Elements(Cac + "AllowanceCharge").Any() || root.Elements(Cac + "TaxRepresentativeParty").Any();
         var sourceHash = Convert.ToHexString(SHA256.HashData(xml)).ToLowerInvariant();
         var orderedEvidence = groupGrossAmounts.OrderBy(item => item.Key, StringComparer.Ordinal).ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal);
         var evidenceHash = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(orderedEvidence))).ToLowerInvariant();
-        return Array.AsReadOnly(views.Select(view => view with { IssueDate = issueDate, DueDate = dueDate, InvoiceCurrency = currency, AccountingCurrency = accountingCurrency, ProfileId = profile, Notes = notes, Delivery = delivery, ContractReference = contractReference, BillingPeriodStart = billingPeriodStart, BillingPeriodEnd = billingPeriodEnd, SourceSha256 = sourceHash, SourceSyntax = "UBL", GroupGrossEvidenceSha256 = evidenceHash }).ToArray());
+        return Array.AsReadOnly(views.Select(view => view with { IssueDate = issueDate, DueDate = dueDate, InvoiceCurrency = currency, AccountingCurrency = accountingCurrency, ProfileId = profile, Notes = notes, Delivery = delivery, ContractReference = contractReference, BillingPeriodStart = billingPeriodStart, BillingPeriodEnd = billingPeriodEnd, SourceSha256 = sourceHash, SourceSyntax = "UBL", GroupGrossEvidenceSha256 = evidenceHash, HasUnallocatedSourceHeaderData = unallocatedHeader }).ToArray());
     }
 
     private static XElement One(XElement parent, XName name) => parent.Elements(name).Single();

@@ -1519,7 +1519,7 @@ try
         {
             IssueDate = new DateOnly(2026, 12, 10), InvoiceCurrency = "EUR",
             Delivery = new EInvoice.SDK.France.FrenchReportingDelivery15(null, null, null, new DateOnly(2026, 12, 9), "Street", null, "Paris", "75001", "FR"),
-            Seller = splitViews.Inverse.Seller with { Id = "987654321", IdScheme = "0002", VatId = "FR987" }, Buyer = splitViews.Inverse.Buyer with { Id = "123456789", IdScheme = "0002", VatId = "FR123" },
+            Seller = splitViews.Inverse.Seller with { Id = "987654321", IdScheme = "0002", VatId = "FR987" }, Buyer = splitViews.Inverse.Buyer with { Id = "123456789", IdScheme = "0002", VatId = "FR123", Country = "FR" },
             Details = [splitViews.Inverse.Details[0] with { PriceBaseQuantity = 1m, LineCharges = [], LineAllowances = [] }]
         };
         var reportingFragment = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView);
@@ -2005,11 +2005,13 @@ try
         var absentHistory = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDuplicates(Encoding.UTF8.GetBytes(duplicateEvidenceXml), true, null);
         var transactionCompositeXml = duplicateEvidenceXml.Replace("<Transactions><TransactionsCurrency>", "<Transactions><Date>20261209</Date><TransactionsCurrency>")
             .Replace("<BusinessProcess><ID>B1</ID>", "<BusinessProcess><ID>B1</ID><TypeID>urn.cpro.gouv.fr:1p0:ereporting</TypeID>")
-            .Replace("<Seller><CompanyId", "<Seller><PostalAddress><CountryId>FR</CountryId></PostalAddress><CompanyId");
+            .Replace("<Seller><CompanyId", "<Seller><PostalAddress><CountryId>FR</CountryId></PostalAddress><CompanyId")
+            .Replace("<Buyer><CompanyId", "<Buyer><PostalAddress><CountryId>DE</CountryId></PostalAddress><CompanyId")
+            .Replace("<TaxExclusiveAmount>20</TaxExclusiveAmount><TaxAmount>4</TaxAmount>", "<TaxExclusiveAmount>20</TaxExclusiveAmount><TaxAmount CurrencyCode=\"EUR\">4</TaxAmount>");
         var transactionComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(Encoding.UTF8.GetBytes(transactionCompositeXml), new DateOnly(2026, 12, 11), true, []);
         var invalidTransactionComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(Encoding.UTF8.GetBytes(transactionCompositeXml.Replace("<TaxPercent>20</TaxPercent>", "<TaxPercent>19</TaxPercent>")), new DateOnly(2026, 12, 11), true, []);
         var compositeBytes = Encoding.UTF8.GetBytes(transactionCompositeXml);
-        var compositeTaxEvidence = new EInvoice.SDK.France.FrenchReportingTaxCurrencyEvidence(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(compositeBytes)), new Dictionary<int, string> { [0] = "USD", [1] = "EUR" });
+        var compositeTaxEvidence = new EInvoice.SDK.France.FrenchReportingTaxCurrencyEvidence(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(compositeBytes)), new Dictionary<int, string> { [0] = "EUR", [1] = "USD" });
         var taxCurrencyComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(compositeBytes, new DateOnly(2026, 12, 11), true, [], null, null, compositeTaxEvidence);
         var schemaCheckedComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(compositeBytes, new DateOnly(2026, 12, 11), true, [], null, null, null, reportSchema);
         var schemaRejectedComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(compositeBytes, new DateOnly(2026, 12, 11), true, [], null, null, null, validator);
@@ -2086,6 +2088,7 @@ try
         var reportingBad = EInvoice.SDK.France.FrenchReporting15Supplement.Check(new("PAPPF_123", "CO", "CO", "0002", "123456789", "SE"));
         CheckFrench(reportingOk.Complete && reportingOk.Issues.Count == 0 && reportingBad.Issues.Any(i => i.Rule == "BR-FR-EREP-01") && reportingBad.Issues.Any(i => i.Rule == "BR-FR-EREP-03"), "French reporting checks use the transmission context");
         FrenchPaymentReporting15Tests.Run();
+        FrenchReporting10InvoiceTests.Run();
         SmokeCases.France.FrenchAttachmentClassificationCases.Run(CheckFrench);
         var codeDescriptor = Encoding.UTF8.GetBytes("""{"schemaVersion":1,"standard":"afnor-xp-z12-012","version":"1.5","sourceArchiveSha256":"0000000000000000000000000000000000000000000000000000000000000000","lists":{"endpointScheme":["0002","0251"]}}""");
         var codeHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(codeDescriptor));

@@ -60,7 +60,16 @@ public static class FrenchTransactionReporting15Composite
         IReadOnlyCollection<FrenchInvoiceIdentity>? priorAccepted, XmlInputLimits? inputLimits, French15CodeLists? codeLists,
         FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence, FrenchExchangeSchemaValidator? schema,
         FrenchReportingVatOptionEvidence? vatOptionEvidence, FrenchReportingDeliveryEvidence? deliveryEvidence,
-        FrenchReportingProfileEvidence? profileEvidence)
+        FrenchReportingProfileEvidence? profileEvidence) =>
+        Check(xml, controlDate, sellerDeclaration, priorAccepted, inputLimits, codeLists, taxCurrencyEvidence, schema,
+            vatOptionEvidence, deliveryEvidence, profileEvidence, null);
+
+    /// <summary>Also checks French VAT registration and SIREN facts bound to the captured report.</summary>
+    public static FrenchTransactionReporting15CompositeResult Check(byte[] xml, DateOnly controlDate, bool? sellerDeclaration,
+        IReadOnlyCollection<FrenchInvoiceIdentity>? priorAccepted, XmlInputLimits? inputLimits, French15CodeLists? codeLists,
+        FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence, FrenchExchangeSchemaValidator? schema,
+        FrenchReportingVatOptionEvidence? vatOptionEvidence, FrenchReportingDeliveryEvidence? deliveryEvidence,
+        FrenchReportingProfileEvidence? profileEvidence, FrenchReportingRegistrationEvidence? registrationEvidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
         var limits = inputLimits ?? new XmlInputLimits();
@@ -86,6 +95,9 @@ public static class FrenchTransactionReporting15Composite
         var deliveryDate = FrenchTransactionReporting15Validator.CheckDeliveryDate(snapshot, deliveryEvidence);
         var sourceProfiles = FrenchTransactionReporting15Validator.CheckSourceProfiles(snapshot, profileEvidence);
         var mandatory = FrenchTransactionReporting15Validator.CheckMandatoryFields(snapshot, controlDate);
+        var taxDetails = FrenchTransactionReporting15Validator.CheckTaxDetails(snapshot);
+        var registration = FrenchTransactionReporting15Validator.CheckRegistration(snapshot, registrationEvidence);
+        var structure = FrenchTransactionReporting15Validator.CheckInvoiceStructure(snapshot);
         var schemaResult = schema?.Check(snapshot, limits);
         // A processing failure or missing context is not itself a rule rejection.
         var decisive = transmission.Complete ? transmission.Issues.FirstOrDefault(IsRuleError) : null;
@@ -103,11 +115,14 @@ public static class FrenchTransactionReporting15Composite
         decisive ??= deliveryDate.Issues.FirstOrDefault(IsRuleError);
         decisive ??= sourceProfiles.Issues.FirstOrDefault(IsRuleError);
         decisive ??= mandatory.Issues.FirstOrDefault(IsRuleError);
+        decisive ??= taxDetails.Issues.FirstOrDefault(IsRuleError);
+        decisive ??= registration.Issues.FirstOrDefault(IsRuleError);
+        decisive ??= structure.Issues.FirstOrDefault(IsRuleError);
         if (schemaResult is { Complete: true, SchemaConformant: false })
             decisive ??= schemaResult.Issues.FirstOrDefault(i => i.Severity == "error") ?? new Issue("xsd", "error", "The selected reporting schema rejected the input.");
         var issues = transmission.Issues.Concat(timing.Issues).Concat(transaction.Issues).Concat(dates.Issues)
             .Concat(numbers.Issues).Concat(references.Issues).Concat(duplicates.Issues).Concat(currencies.Issues).Concat(taxCurrency.Issues)
-            .Concat(noteSubjects.Issues).Concat(vatOption.Issues).Concat(delivery.Issues).Concat(deliveryDate.Issues).Concat(sourceProfiles.Issues).Concat(mandatory.Issues).Concat(schemaResult?.Issues ?? []).Take(1001).ToArray();
+            .Concat(noteSubjects.Issues).Concat(vatOption.Issues).Concat(delivery.Issues).Concat(deliveryDate.Issues).Concat(sourceProfiles.Issues).Concat(mandatory.Issues).Concat(taxDetails.Issues).Concat(registration.Issues).Concat(structure.Issues).Concat(schemaResult?.Issues ?? []).Take(1001).ToArray();
         if (decisive is not null && issues.Length < 1000 && !issues.Contains(decisive)) issues = [.. issues, decisive];
         if (issues.Length > 1000)
         {
