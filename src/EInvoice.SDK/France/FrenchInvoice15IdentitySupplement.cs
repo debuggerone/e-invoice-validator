@@ -2,7 +2,6 @@
 
 using System.Xml;
 using System.Xml.Linq;
-using System.Globalization;
 using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
@@ -35,7 +34,7 @@ public static class FrenchInvoice15IdentitySupplement
                 types = root.Elements(cii + "ExchangedDocument").SelectMany(x => x.Elements(ram + "TypeCode"));
                 identifiers = root.Elements(cii + "ExchangedDocument").SelectMany(x => x.Elements(ram + "ID"));
                 XNamespace udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
-                issueDates = root.Elements(cii + "ExchangedDocument").SelectMany(x => x.Elements(ram + "IssueDateTime")).SelectMany(x => x.Elements(udt + "DateTimeString"));
+                issueDates = root.Elements(cii + "ExchangedDocument").SelectMany(x => x.Elements(ram + "IssueDateTime")).SelectMany(x => x.Elements().Where(e => e.Name == udt + "DateTimeString" || e.Name == udt + "DateTime"));
                 processes = root.Elements(cii + "ExchangedDocumentContext").SelectMany(x => x.Elements(ram + "BusinessProcessSpecifiedDocumentContextParameter")).SelectMany(x => x.Elements(ram + "ID"));
                 profileIds = root.Elements(cii + "ExchangedDocumentContext").SelectMany(x => x.Elements(ram + "GuidelineSpecifiedDocumentContextParameter")).SelectMany(x => x.Elements(ram + "ID"));
                 currencies = root.Elements(cii + "SupplyChainTradeTransaction").SelectMany(x => x.Elements(ram + "ApplicableHeaderTradeSettlement")).SelectMany(x => x.Elements(ram + "InvoiceCurrencyCode"));
@@ -72,13 +71,13 @@ public static class FrenchInvoice15IdentitySupplement
             if (dateValues.Length == 1 && !string.IsNullOrWhiteSpace(dateValues[0].Value))
             {
                 var ciiDate = root.Name == cii + "CrossIndustryInvoice";
-                if ((ciiDate && (string?)dateValues[0].Attribute("format") != "102") ||
-                    !DateOnly.TryParseExact(dateValues[0].Value, ciiDate ? "yyyyMMdd" : "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+                if ((ciiDate && dateValues[0].Name.LocalName == "DateTimeString" && (string?)dateValues[0].Attribute("format") != "102") ||
+                    !FrenchInvoice15DateSupplement.TryReadYear(dateValues[0], ciiDate, out var year))
                 {
                     complete = false;
                     issues.Add(new Issue("france-invoice-1.5", "information", "Invoice date cannot be checked."));
                 }
-                else if (date.Year is < 2000 or > 2099)
+                else if (year is < 2000 or > 2099)
                     issues.Add(new Issue("france-invoice-1.5", "error", "Invoice issue year must be between 2000 and 2099.", "BR-FR-03"));
             }
             if (processValues.Length != 1 || !Frameworks.Contains(processValues[0].Value))

@@ -3,6 +3,7 @@
 using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
+using System.Text.RegularExpressions;
 using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
@@ -40,7 +41,8 @@ public static class FrenchInvoice15DateSupplement
                 // use the same UN/CEFACT date-time containers. The rule applies to
                 // every date, not just the fields listed above.
                 dates.AddRange(root.Descendants().Where(e => (e.Name == udt + "DateTimeString" || e.Name == qdt + "DateTimeString" ||
-                    e.Name == udt + "DateString" || e.Name == qdt + "DateString") &&
+                    e.Name == udt + "DateString" || e.Name == qdt + "DateString" ||
+                    e.Name == udt + "Date" || e.Name == udt + "DateTime") &&
                     (includeIssueDate || !e.Ancestors().Any(a => a.Name == ram + "IssueDateTime" && a.Parent?.Name == cii + "ExchangedDocument"))).Except(dates).ToArray());
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
@@ -60,21 +62,12 @@ public static class FrenchInvoice15DateSupplement
             var complete = true;
             foreach (var field in dates)
             {
-                var format = ciiDocument ? (string?)field.Attribute("format") switch
-                {
-                    "102" => "yyyyMMdd",
-                    null when field.Name == udt + "DateString" || field.Name == qdt + "DateString" => "yyyyMMdd",
-                    "203" => "yyyyMMddHHmm",
-                    "204" => "yyyyMMddHHmmss",
-                    _ => null
-                } : "yyyy-MM-dd";
-                if (field.HasElements || format is null ||
-                    !DateTime.TryParseExact(field.Value, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+                if (!TryReadYear(field, ciiDocument, out var year))
                 {
                     complete = false;
                     continue;
                 }
-                if (date.Year is >= 2000 and <= 2099) continue;
+                if (year is >= 2000 and <= 2099) continue;
                 if (issues.Count >= 1000) return new(false, issues.AsReadOnly());
                 issues.Add(new Issue("france-invoice-1.5", "error", "Invoice date year must be between 2000 and 2099.", "BR-FR-03"));
             }
@@ -90,4 +83,39 @@ public static class FrenchInvoice15DateSupplement
             return new(false, [new Issue("france-invoice-1.5", "error", "Mapped invoice dates could not be checked.")]);
         }
     }
+    // Native XML date values preserve the year written in the document even
+    // when an offset would move the instant across a year boundary.
+    internal static bool TryReadYear(XElement field, bool ciiDocument, out int year)
+    {
+        year = 0;
+        if (field.HasElements) return false;
+        var nativeDate = !ciiDocument || field.Name.LocalName == "Date";
+        var nativeDateTime = ciiDocument && field.Name.LocalName == "DateTime";
+        if (nativeDate || nativeDateTime)
+        {
+            var pattern = nativeDate
+                ? @"^[0-9]{4}-[0-9]{2}-[0-9]{2}(?:Z|[+-][0-9]{2}:[0-9]{2})?$"
+                : @"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})?$";
+            if (!Regex.IsMatch(field.Value, pattern, RegexOptions.CultureInvariant)) return false;
+            try
+            {
+                var parsed = XmlConvert.ToDateTimeOffset(field.Value);
+                year = parsed.Year;
+                return true;
+            }
+            catch (FormatException) { return false; }
+        }
+        var format = (string?)field.Attribute("format") switch
+        {
+            "102" => "yyyyMMdd",
+            null when field.Name.LocalName == "DateString" => "yyyyMMdd",
+            "203" => "yyyyMMddHHmm",
+            "204" => "yyyyMMddHHmmss",
+            _ => null
+        };
+        if (format is null || !DateTime.TryParseExact(field.Value, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)) return false;
+        year = date.Year;
+        return true;
+    }
+
 }
