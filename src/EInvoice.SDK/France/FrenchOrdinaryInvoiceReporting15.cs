@@ -54,6 +54,7 @@ public static class FrenchOrdinaryInvoiceReporting15
                     return new(false, null, check.Issues) { SourceSchemaChecked = check.Complete, SourceSchemaDescriptorSha256 = sourceSchema.DescriptorSha256 };
             }
             var root = PrepareReportingLines(snapshot);
+            ValidateCiiVatDueCodes(root);
             var selectedInput = FrenchReporting15DocumentBuilder.SerializeBounded(root, new XmlInputLimits());
             var parsed = InvoiceXml.Read(selectedInput);
             if (!parsed.Succeeded || parsed.Document is null || parsed.UnsupportedPaths.Any(path => !IsUblMappedLinePath(path, root)) || parsed.Document.Extensions.Any(extension => !IsMappedLineExtension(extension)))
@@ -140,6 +141,19 @@ public static class FrenchOrdinaryInvoiceReporting15
         {
             return Incomplete("The source invoice or supplied reporting context could not be mapped: " + ex.Message);
         }
+    }
+
+    // CII repeats BT-8 in VAT breakdowns, while reporting has one TT-24.
+    private static void ValidateCiiVatDueCodes(XElement root)
+    {
+        if (root.Name != Cii + "CrossIndustryInvoice") return;
+        var codes = root.Elements(Cii + "SupplyChainTradeTransaction")
+            .Elements(Ram + "ApplicableHeaderTradeSettlement").Elements(Ram + "ApplicableTradeTax")
+            .SelectMany(tax => tax.Elements(Ram + "DueDateTypeCode")).ToArray();
+        if (codes.Any(code => code.HasElements || code.Value is not ("5" or "29" or "72")))
+            throw new InvalidDataException("An invoice VAT due-date code is invalid or unsupported.");
+        if (codes.Select(code => code.Value is "5" or "29" ? "3" : "432").Distinct(StringComparer.Ordinal).Skip(1).Any())
+            throw new InvalidDataException("Invoice VAT due-date codes cannot be mapped to a single reporting value.");
     }
 
     // MAP-24 excludes INFORMATION lines while preserving detail and untyped lines.
