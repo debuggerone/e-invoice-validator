@@ -56,15 +56,23 @@ public static class FrenchCdarB2gRefusalReasons
                         continue;
                     }
                     var detailStatuses = reason.Parent!.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
-                    if (referenceStatuses.Length > 1 || detailStatuses.Length > 1 ||
-                        referenceStatuses.Any(s => s.HasElements) || detailStatuses.Any(s => s.HasElements) ||
-                        (referenceStatuses.Length == 1 && detailStatuses.Length == 1 && referenceStatuses[0].Value != detailStatuses[0].Value))
+                    if (detailStatuses.Length > 1 || detailStatuses.Any(s => s.HasElements) ||
+                        (detailStatuses.Length == 0 && (referenceStatuses.Length > 1 || referenceStatuses.Any(s => s.HasElements))))
                     {
                         Incomplete();
                         continue;
                     }
                     var statuses = detailStatuses.Length == 1 ? detailStatuses : referenceStatuses;
                     var exclusiveReason = B2gOnly.Contains(reason.Value);
+                    var historicalRefusal = detailStatuses.Length == 1 && detailStatuses[0].Value == "210" &&
+                        (referenceStatuses.Length > 1 || referenceStatuses.Any(s => s.HasElements) ||
+                         (referenceStatuses.Length == 1 && referenceStatuses[0].Value != "210"));
+                    if (historicalRefusal)
+                    {
+                        // The sender of a historical event cannot be inferred from this message.
+                        Incomplete();
+                        continue;
+                    }
                     if (!exclusiveReason)
                     {
                         var ids = sender.Length == 1 ? sender[0].Elements(Ram + "GlobalID").Take(2).ToArray() : [];

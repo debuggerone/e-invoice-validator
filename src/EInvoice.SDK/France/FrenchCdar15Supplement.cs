@@ -51,6 +51,32 @@ public static class FrenchCdar15Supplement
             [("23", "211")] = "47", [("23", "212")] = "47"
         };
 
+    /// <summary>Checks the status timestamp's time basis against independently supplied evidence.</summary>
+    /// <param name="timestampIsCet">Whether the status timestamp is expressed in CET, or null if unknown.</param>
+    /// <remarks>The offset is not encoded in the mapped timestamp. The caller must authenticate the evidence and associate it with this message.</remarks>
+    public static FrenchCdar15SupplementResult CheckStatusTimestampContext(byte[] xml, bool? timestampIsCet)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        try
+        {
+            var root = FrenchBoundedXml.Load(xml);
+            if (root.Name != Rsm + "CrossDomainAcknowledgementAndResponse") return Incomplete("The document is not a CDAR message.");
+            var acknowledgements = root.Elements(Rsm + "AcknowledgementDocument").Take(2).ToArray();
+            var groups = acknowledgements.Length == 1 ? acknowledgements[0].Elements(Ram + "IssueDateTime").Take(2).ToArray() : [];
+            var values = groups.Length == 1 ? groups[0].Elements(Udt + "DateTimeString").Take(2).ToArray() : [];
+            if (values.Length != 1 || values[0].HasElements || !ValidDate(values[0].Value, "yyyyMMddHHmmss"))
+                return new(false, [new Issue("france-cdar-1.5", "information", "The status timestamp is missing, invalid or ambiguous.", "BR-FR-CDV-18")]);
+            if (timestampIsCet is null)
+                return new(false, [new Issue("france-cdar-1.5", "information", "Independent evidence of the status timestamp's CET time basis is required.", "BR-FR-CDV-18")]);
+            return timestampIsCet.Value ? new(true, []) :
+                new(true, [new Issue("france-cdar-1.5", "error", "The supplied context states that the status timestamp is not expressed in CET.", "BR-FR-CDV-18")]);
+        }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException)
+        {
+            return Incomplete("The status timestamp context could not be checked.");
+        }
+    }
+
     /// <summary>Compares CDAR invoice issue dates with caller-supplied invoice dates keyed by invoice ID.</summary>
     /// <remarks>The caller must authenticate the invoice data; status 501 refers to an unreadable flow rather than an invoice.</remarks>
     public static FrenchCdar15SupplementResult CheckInvoiceDates(byte[] xml, IReadOnlyDictionary<string, DateOnly> invoiceDates)
@@ -69,7 +95,10 @@ public static class FrenchCdar15Supplement
             var complete = true;
             foreach (var reference in references)
             {
-                if ((string?)reference.Element(Ram + "ProcessConditionCode") == "501") continue;
+                var statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                if (statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value))
+                { complete = false; continue; }
+                if (statuses[0].Value == "501") continue;
                 var ids = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
                 if (ids.Length != 1 || ids[0].HasElements || string.IsNullOrWhiteSpace(ids[0].Value) || !seen.Add(ids[0].Value))
                 { complete = false; continue; }
@@ -117,7 +146,10 @@ public static class FrenchCdar15Supplement
             var complete = true;
             foreach (var reference in references)
             {
-                if ((string?)reference.Element(Ram + "ProcessConditionCode") == "501") continue;
+                var statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                if (statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value))
+                { complete = false; continue; }
+                if (statuses[0].Value == "501" && !(reference.Element(Ram + "IssuerTradeParty")?.Elements(Ram + "GlobalID") ?? []).Any()) continue;
                 var ids = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
                 if (ids.Length != 1 || ids[0].HasElements || string.IsNullOrWhiteSpace(ids[0].Value) || !seen.Add(ids[0].Value))
                 { complete = false; continue; }
@@ -126,9 +158,10 @@ public static class FrenchCdar15Supplement
                     complete = false;
                     continue;
                 }
-                var sellers = reference.Element(Ram + "IssuerTradeParty")?.Elements(Ram + "GlobalID") ?? [];
+                var sellers = (reference.Element(Ram + "IssuerTradeParty")?.Elements(Ram + "GlobalID") ?? []).ToArray();
                 if (!sellers.Any(id => !id.HasElements && string.Equals(id.Value, expected, StringComparison.Ordinal)))
                 {
+                    if (sellers.Any(id => id.HasElements)) { complete = false; continue; }
                     if (issues.Count >= 1000) return Truncated(issues, "The seller diagnostic limit was exceeded.");
                     issues.Add(new Issue("france-cdar-1.5", "error", "The referenced seller does not match the supplied invoice seller.", "BR-FR-CDV-13"));
                 }
@@ -230,9 +263,11 @@ public static class FrenchCdar15Supplement
             var complete = true;
             foreach (var reference in references)
             {
-                var identifier = (string?)reference.Element(Ram + "IssuerAssignedID");
+                var identifiers = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
+                if (identifiers.Length > 1 || identifiers.Any(id => id.HasElements)) { complete = false; continue; }
+                var identifier = identifiers.SingleOrDefault()?.Value;
                 var referenceStatusValues = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
-                var statusAmbiguous = referenceStatusValues.Length > 1 || referenceStatusValues.Any(s => s.HasElements);
+                var statusAmbiguous = referenceStatusValues.Length != 1 || referenceStatusValues.Any(s => s.HasElements || string.IsNullOrWhiteSpace(s.Value));
                 if (statusAmbiguous) complete = false;
                 var status = statusAmbiguous ? null : referenceStatusValues.SingleOrDefault()?.Value;
                 if (status == "501" && !string.IsNullOrWhiteSpace(identifier) && string.IsNullOrWhiteSpace(fileName) && string.IsNullOrWhiteSpace(sbdhInstanceId))
@@ -243,6 +278,7 @@ public static class FrenchCdar15Supplement
                     continue;
                 }
                 var valid = !string.IsNullOrWhiteSpace(identifier);
+                if (valid && statusAmbiguous) continue;
                 if (valid && status == "501")
                     valid = (!string.IsNullOrWhiteSpace(fileName) && identifier == fileName) ||
                             (!string.IsNullOrWhiteSpace(sbdhInstanceId) && identifier == "SBDHDI_" + sbdhInstanceId);
@@ -251,6 +287,11 @@ public static class FrenchCdar15Supplement
                     if (issues.Count >= 1000) return Truncated(issues, "The CDAR diagnostic limit was exceeded.");
                     issues.Add(new Issue("france-cdar-1.5", "error", "The referenced document identifier does not match the transport context.", "BR-FR-CDV-10"));
                 }
+            }
+            if (!complete)
+            {
+                if (issues.Count >= 1000) return Truncated(issues, "The CDAR diagnostic limit was exceeded.");
+                issues.Add(new Issue("france-cdar-1.5", "information", "A reference identifier, status or transport context is missing or ambiguous.", "BR-FR-CDV-10"));
             }
             return new(complete, issues.AsReadOnly());
         }
@@ -270,18 +311,34 @@ public static class FrenchCdar15Supplement
             if (root.Name != Rsm + "CrossDomainAcknowledgementAndResponse") return Incomplete("The document is not a CDAR message.");
             var references = root.Element(Rsm + "AcknowledgementDocument")?.Elements(Ram + "ReferenceReferencedDocument").ToArray() ?? [];
             if (references.Length == 0) return Incomplete("The CDAR message has no referenced document.");
-            var applicable = references.Where(r => (string?)r.Element(Ram + "ProcessConditionCode") != "501").ToArray();
-            if (applicable.Length == 0) return new(true, []);
+            var applicable = new List<XElement>();
+            var ambiguous = false;
+            foreach (var reference in references)
+            {
+                var statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                if (statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value))
+                { ambiguous = true; continue; }
+                if (statuses[0].Value != "501" || (reference.Element(Ram + "IssuerTradeParty")?.Elements(Ram + "GlobalID") ?? []).Any())
+                    applicable.Add(reference);
+            }
+            if (applicable.Count == 0) return ambiguous ? Incomplete("The reference status is missing or ambiguous.") : new(true, []);
             if (string.IsNullOrWhiteSpace(invoiceSellerId) || invoiceSellerId.Length > 256)
                 return Incomplete("An independently obtained invoice seller identifier is required.");
             var issues = new List<Issue>();
             foreach (var reference in applicable)
             {
-                if ((reference.Element(Ram + "IssuerTradeParty")?.Elements(Ram + "GlobalID") ?? []).Any(id => id.Value == invoiceSellerId)) continue;
+                var sellers = (reference.Element(Ram + "IssuerTradeParty")?.Elements(Ram + "GlobalID") ?? []).ToArray();
+                if (sellers.Any(id => !id.HasElements && id.Value == invoiceSellerId)) continue;
+                if (sellers.Any(id => id.HasElements)) { ambiguous = true; continue; }
                 if (issues.Count >= 1000) return Truncated(issues, "The CDAR diagnostic limit was exceeded.");
                 issues.Add(new Issue("france-cdar-1.5", "error", "The referenced seller identifiers do not match the supplied invoice seller identifier.", "BR-FR-CDV-13"));
             }
-            return new(true, issues.AsReadOnly());
+            if (ambiguous)
+            {
+                if (issues.Count >= 1000) return Truncated(issues, "The CDAR diagnostic limit was exceeded.");
+                issues.Add(new Issue("france-cdar-1.5", "information", "A reference status or seller identifier is missing or ambiguous.", "BR-FR-CDV-13"));
+            }
+            return new(!ambiguous, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete("The CDAR seller comparison could not be completed."); }
     }
@@ -413,7 +470,10 @@ public static class FrenchCdar15Supplement
                 Add("BR-FR-CDV-18", "A valid status timestamp in yyyyMMddHHmmss form is required.", acknowledgement ?? root);
             var references = acknowledgement?.Elements(Ram + "ReferenceReferencedDocument").ToArray() ?? [];
             if (addressedToPublicPlatform && references.Any(r =>
-                (string?)r.Element(Ram + "ProcessConditionCode") is { Length: > 0 } status && status != "501"))
+            {
+                var statuses = r.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                return statuses.Length == 1 && !statuses[0].HasElements && !string.IsNullOrWhiteSpace(statuses[0].Value) && statuses[0].Value != "501";
+            }))
             {
                 if (recipient is null || (!recipientRoleAmbiguous && string.IsNullOrWhiteSpace(recipientRole)) ||
                     !(recipient.Elements(Ram + "GlobalID")).Any(id => !string.IsNullOrWhiteSpace(id.Value) && !string.IsNullOrWhiteSpace((string?)id.Attribute("schemeID"))))
@@ -430,7 +490,11 @@ public static class FrenchCdar15Supplement
             foreach (var reference in references)
             {
                 CheckPlatformTimestamp(reference.Element(Ram + "ReceiptDateTime"));
-                var status = (string?)reference.Element(Ram + "ProcessConditionCode");
+                var referenceStatusValues = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                var statusAmbiguous = referenceStatusValues.Length > 1 || referenceStatusValues.Any(s => s.HasElements);
+                if (statusAmbiguous) complete = false;
+                var rawStatus = statusAmbiguous ? null : referenceStatusValues.SingleOrDefault()?.Value;
+                var status = string.IsNullOrWhiteSpace(rawStatus) ? null : rawStatus;
                 var referenceIssuerRole = (string?)reference.Element(Ram + "IssuerTradeParty")?.Element(Ram + "RoleCode");
                 var referenceRecipientRole = (string?)reference.Element(Ram + "RecipientTradeParty")?.Element(Ram + "RoleCode");
                 if (referenceIssuerRole is not null && referenceIssuerRole != "SE")
@@ -462,18 +526,29 @@ public static class FrenchCdar15Supplement
                 if (addressedToPublicPlatform && status is not null && status != "501" && string.IsNullOrWhiteSpace((string?)reference.Element(Ram + "TypeCode")))
                     Add("BR-FR-CDV-17", "The referenced invoice type is required for this public-platform message.", reference);
                 var details = reference.Elements(Ram + "SpecifiedDocumentStatus").ToArray();
+                bool IsCurrentDetail(XElement detail)
+                {
+                    var values = detail.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                    return values.Length == 0 || (values.Length == 1 && !values[0].HasElements && values[0].Value == status);
+                }
+                var currentDetails = details.Where(IsCurrentDetail).ToArray();
+                var ambiguousDetails = details.Any(d => d.Elements(Ram + "ProcessConditionCode").Take(2).Count() > 1 ||
+                    d.Elements(Ram + "ProcessConditionCode").Any(s => s.HasElements));
+                var ambiguousReason = currentDetails.SelectMany(d => d.Elements(Ram + "ReasonCode")).Any(r => r.HasElements);
+                var ambiguousComment = currentDetails.SelectMany(d => d.Elements(Ram + "IncludedNote"))
+                    .SelectMany(n => n.Elements(Ram + "Content")).Any(n => n.HasElements);
+                if (ambiguousDetails || ambiguousReason || ambiguousComment) complete = false;
                 if (status is not null && ReasonRequiredStatuses.Contains(status) &&
-                    !details.Any(d => d.Elements(Ram + "ReasonCode").Any(code => !string.IsNullOrWhiteSpace(code.Value))))
+                    !ambiguousDetails && !ambiguousReason && !currentDetails.Any(d => d.Elements(Ram + "ReasonCode").Any(code => !code.HasElements && !string.IsNullOrWhiteSpace(code.Value))))
                     Add("BR-FR-CDV-15", "This lifecycle status requires a reason code.", reference);
                 if (addressedToPublicPlatform && status is ("210" or "208") &&
-                    !details.SelectMany(d => d.Elements(Ram + "IncludedNote")).SelectMany(n => n.Elements(Ram + "Content")).Any(n => !string.IsNullOrWhiteSpace(n.Value)))
+                    !ambiguousDetails && !ambiguousComment && !currentDetails.SelectMany(d => d.Elements(Ram + "IncludedNote")).SelectMany(n => n.Elements(Ram + "Content")).Any(n => !n.HasElements && !string.IsNullOrWhiteSpace(n.Value)))
                     Add("FR-PPF-G7-25", "This public-platform status requires a reason comment.", reference);
                 foreach (var detail in details)
                 {
                     CheckPlatformTimestamp(detail.Element(Ram + "ReferenceDateTime"));
                     var detailStatusValues = detail.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
-                    if (detailStatusValues.Length > 1 || detailStatusValues.Any(s => s.HasElements) ||
-                        (status is not null && detailStatusValues.Length == 1 && status != detailStatusValues[0].Value))
+                    if (detailStatusValues.Length > 1 || detailStatusValues.Any(s => s.HasElements))
                         complete = false;
                     else if (!statusAmbiguous && status is null && detailStatusValues.Length == 1)
                     {
@@ -503,9 +578,9 @@ public static class FrenchCdar15Supplement
                     foreach (var action in detail.Elements(Ram + "RequestedActionCode"))
                         if (!RequestedActions.Contains(action.Value))
                             Add("BR-FR-CDV-CL-10", "The lifecycle requested action code is not in the AFNOR 1.5 list.", action);
-                    var effectiveDetailStatus = !statusAmbiguous && detailStatusValues.Length <= 1 && !detailStatusValues.Any(s => s.HasElements) && (status is null || detailStatusValues.Length == 0 ||
-                        (detailStatusValues.Length == 1 && status == detailStatusValues[0].Value))
-                        ? status ?? detailStatusValues.SingleOrDefault()?.Value : null;
+                    var effectiveDetailStatus = !statusAmbiguous && detailStatusValues.Length <= 1 && !detailStatusValues.Any(s => s.HasElements) &&
+                        (status is null || detailStatusValues.Length == 0 || detailStatusValues[0].Value == status)
+                        ? detailStatusValues.SingleOrDefault()?.Value ?? status : null;
                     if (addressedToPublicPlatform && effectiveDetailStatus == "212" &&
                         detail.Elements(Ram + "SpecifiedDocumentCharacteristic").Any(c =>
                             (string?)c.Element(Ram + "TypeCode") == "MEN" &&
@@ -516,13 +591,14 @@ public static class FrenchCdar15Supplement
                 }
                 var characteristics = details
                     .SelectMany(s => s.Elements(Ram + "SpecifiedDocumentCharacteristic")).ToArray();
-                var collected = characteristics.Where(c => (string?)c.Element(Ram + "TypeCode") == "MEN").ToArray();
-                if (status == "212") CheckPublicCollection(collected, reference);
-                if (status == "212" && (collected.Length == 0 || collected.Any(c =>
+                var collected = currentDetails.SelectMany(s => s.Elements(Ram + "SpecifiedDocumentCharacteristic"))
+                    .Where(c => (string?)c.Element(Ram + "TypeCode") == "MEN").ToArray();
+                if (status == "212" && (!ambiguousDetails || collected.Length > 0)) CheckPublicCollection(collected, reference);
+                if (status == "212" && (!ambiguousDetails || collected.Length > 0) && (collected.Length == 0 || collected.Any(c =>
                     string.IsNullOrWhiteSpace((string?)c.Element(Ram + "ValueAmount")) ||
                     string.IsNullOrWhiteSpace((string?)c.Element(Ram + "ValuePercent")))))
                     Add("BR-FR-CDV-14", "A collected-payment status requires MEN details with amount and VAT rate.", reference);
-                if (status == "212" && collected.Length == 0)
+                if (status == "212" && !ambiguousDetails && collected.Length == 0)
                     Add("BR-FR-CDV-19", "A collected-payment status requires a MEN detail.", reference);
                 foreach (var characteristic in characteristics)
                 {
