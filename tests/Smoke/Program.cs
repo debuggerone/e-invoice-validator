@@ -1151,6 +1151,9 @@ try
         var mixedDateResult = EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(mixedDates));
         CheckFrench(!mixedDateResult.Complete && mixedDateResult.Issues.Any(i => i.Rule == "BR-FR-03"),
               "French date checks retain independent findings when another date cannot be interpreted");
+        var oldOrderDate = frenchIdentity.Replace("</Invoice>", "<cac:OrderReference><cbc:IssueDate>1999-12-31</cbc:IssueDate></cac:OrderReference></Invoice>");
+        CheckFrench(EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(oldOrderDate), false).Issues.Any(i => i.Rule == "BR-FR-03"),
+              "French date checks include dates outside the previously selected fields");
         CheckFrench(EInvoice.SDK.France.FrenchInvoice15IdentitySupplement.Check(Encoding.UTF8.GetBytes(idTooLong)).Issues.Any(i => i.Rule == "BR-FR-01") &&
               EInvoice.SDK.France.FrenchInvoice15IdentitySupplement.Check(Encoding.UTF8.GetBytes(idBadCharacter)).Issues.Any(i => i.Rule == "BR-FR-02") &&
               !EInvoice.SDK.France.FrenchInvoice15IdentitySupplement.Check(Encoding.UTF8.GetBytes(idGood)).Issues.Any(i => i.Rule is "BR-FR-01" or "BR-FR-02"),
@@ -1306,6 +1309,9 @@ try
         CheckFrench(EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(ciiDueDate)).Issues.Any(i => i.Rule == "BR-FR-03") &&
               EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(ciiDueDate.Replace("19991231", "20000101"))).Issues.Count == 0,
               "French CII payment due dates observe the minimum year");
+        var ciiOrderDate = ciiHeaderSeller.Replace("</r:SupplyChainTradeTransaction>", "<a:ApplicableHeaderTradeAgreement><a:BuyerOrderReferencedDocument><a:FormattedIssueDateTime><q:DateTimeString xmlns:q=\"urn:un:unece:uncefact:data:standard:QualifiedDataType:100\" format=\"204\">21000101120000</q:DateTimeString></a:FormattedIssueDateTime></a:BuyerOrderReferencedDocument></a:ApplicableHeaderTradeAgreement></r:SupplyChainTradeTransaction>");
+        CheckFrench(EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(ciiOrderDate), false).Issues.Any(i => i.Rule == "BR-FR-03"),
+              "French CII date checks include dated references and timestamps");
         var ciiSelfBillingRoute = ciiHeaderSeller.Replace(">380</a:TypeCode>", ">389</a:TypeCode>").Replace("</a:SellerTradeParty>",
             "<a:SpecifiedLegalOrganization><a:ID schemeID=\"0002\">123456789</a:ID></a:SpecifiedLegalOrganization><a:URIUniversalCommunication><a:URIID schemeID=\"0225\">123456789_DEP</a:URIID></a:URIUniversalCommunication></a:SellerTradeParty>");
         var ciiRoutingOk = EInvoice.SDK.France.FrenchInvoice15RoutingSupplement.Check(Encoding.UTF8.GetBytes(ciiSelfBillingRoute), true);

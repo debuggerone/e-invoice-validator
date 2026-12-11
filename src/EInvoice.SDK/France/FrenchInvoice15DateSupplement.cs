@@ -36,6 +36,11 @@ public static class FrenchInvoice15DateSupplement
                 dates.AddRange(settlements.SelectMany(s => s.Elements(ram + "BillingSpecifiedPeriod")).SelectMany(p => p.Elements().Where(e => e.Name == ram + "StartDateTime" || e.Name == ram + "EndDateTime")).Elements(udt + "DateTimeString"));
                 var deliveries = (transaction?.Elements(ram + "ApplicableHeaderTradeDelivery") ?? []).Concat(lines.SelectMany(l => l.Elements(ram + "SpecifiedLineTradeDelivery")));
                 dates.AddRange(deliveries.SelectMany(d => d.Elements(ram + "ActualDeliverySupplyChainEvent")).Elements(ram + "OccurrenceDateTime").Elements(udt + "DateTimeString"));
+                // Other mapped dates (for example purchase-order and contract dates)
+                // use the same UN/CEFACT date-time containers. The rule applies to
+                // every date, not just the fields listed above.
+                dates.AddRange(root.Descendants().Where(e => (e.Name == udt + "DateTimeString" || e.Name == qdt + "DateTimeString") &&
+                    (includeIssueDate || !e.Ancestors().Any(a => a.Name == ram + "IssueDateTime" && a.Parent?.Name == cii + "ExchangedDocument"))).Except(dates).ToArray());
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
             {
@@ -46,14 +51,23 @@ public static class FrenchInvoice15DateSupplement
                 dates.AddRange(levels.SelectMany(l => l.Elements(cac + "BillingReference")).Elements(cac + "InvoiceDocumentReference").Elements(cbc + "IssueDate"));
                 dates.AddRange(levels.SelectMany(l => l.Elements(cac + "Delivery")).Elements(cbc + "ActualDeliveryDate"));
                 dates.AddRange(levels.SelectMany(l => l.Elements(cac + "InvoicePeriod")).SelectMany(p => p.Elements().Where(e => e.Name == cbc + "StartDate" || e.Name == cbc + "EndDate")));
+                dates.AddRange(root.Descendants().Where(e => e.Name.Namespace == cbc && e.Name.LocalName.EndsWith("Date", StringComparison.Ordinal) &&
+                    (includeIssueDate || e.Parent != root || e.Name != cbc + "IssueDate")).Except(dates).ToArray());
             }
             else throw new InvalidDataException("Unsupported invoice syntax.");
             var issues = new List<Issue>();
             var complete = true;
             foreach (var field in dates)
             {
-                if (field.HasElements || (ciiDocument && (string?)field.Attribute("format") != "102") ||
-                    !DateOnly.TryParseExact(field.Value, ciiDocument ? "yyyyMMdd" : "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+                var format = ciiDocument ? (string?)field.Attribute("format") switch
+                {
+                    "102" => "yyyyMMdd",
+                    "203" => "yyyyMMddHHmm",
+                    "204" => "yyyyMMddHHmmss",
+                    _ => null
+                } : "yyyy-MM-dd";
+                if (field.HasElements || format is null ||
+                    !DateTime.TryParseExact(field.Value, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
                 {
                     complete = false;
                     continue;
