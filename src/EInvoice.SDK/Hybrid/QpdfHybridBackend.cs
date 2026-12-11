@@ -56,7 +56,7 @@ public sealed class QpdfHybridBackend : IHybridPdfBackend
                 options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
             using (var file = new FileStream(path, options))
                 file.Write(snapshot);
-            var bytes = extractor.Run(["--json", "--json-key=attachments", "--json-key=qpdf", path], 8_000_000, HybridPdfProcess.Remaining(clock, timeout));
+            var bytes = extractor.Run(["--json", "--json-key=attachments", "--json-key=qpdf", path], limits.MaxIndexBytes, HybridPdfProcess.Remaining(clock, timeout));
             using var index = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 128 });
             var root = index.RootElement;
             var attachments = root.GetProperty("attachments").EnumerateObject().Where(e =>
@@ -139,7 +139,7 @@ public sealed class QpdfHybridBackend : IHybridPdfBackend
                     throw new InvalidDataException("Total attachment limit exceeded.");
                 var otherBytes = extractor.Run(["--show-attachment=" + entry.Name, path], (int)Math.Min(limits.MaxAttachmentBytes, remaining), HybridPdfProcess.Remaining(clock, timeout));
                 total += otherBytes.Length;
-                RejectNestedPdf(otherBytes, extractor, clock);
+                RejectNestedPdf(otherBytes, extractor, clock, limits.MaxIndexBytes);
                 var spec = Resolve(objects, entry.Value.GetProperty("filespec"));
                 var otherRelationship = spec.TryGetProperty("/AFRelationship", out var rel) ? ResolveScalar(objects, rel).GetString()?.TrimStart('/') : null;
                 var streamMetadata = entry.Value.GetProperty("streams").EnumerateObject().Select(x => x.Value.GetProperty("mimetype").GetString())
@@ -166,7 +166,7 @@ public sealed class QpdfHybridBackend : IHybridPdfBackend
         }
     }
 
-    private void RejectNestedPdf(byte[] bytes, QpdfAttachmentExtractor extractor, System.Diagnostics.Stopwatch clock)
+    private void RejectNestedPdf(byte[] bytes, QpdfAttachmentExtractor extractor, System.Diagnostics.Stopwatch clock, int maxIndexBytes)
     {
         if (bytes.AsSpan(0, Math.Min(bytes.Length, 1024)).IndexOf("%PDF-"u8) < 0)
             return;
@@ -178,7 +178,7 @@ public sealed class QpdfHybridBackend : IHybridPdfBackend
                 options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
             using (var stream = new FileStream(path, options))
                 stream.Write(bytes);
-            var json = extractor.Run(["--json", "--json-key=attachments", "--json-key=encrypt", "--json-key=qpdf", path], 8_000_000, HybridPdfProcess.Remaining(clock, timeout));
+            var json = extractor.Run(["--json", "--json-key=attachments", "--json-key=encrypt", "--json-key=qpdf", path], maxIndexBytes, HybridPdfProcess.Remaining(clock, timeout));
             using var index = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 128 });
             if (index.RootElement.GetProperty("encrypt").GetProperty("encrypted").ValueKind != JsonValueKind.False ||
                 index.RootElement.GetProperty("attachments").EnumerateObject().Any() ||

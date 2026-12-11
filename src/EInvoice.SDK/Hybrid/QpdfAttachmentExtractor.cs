@@ -41,7 +41,7 @@ public sealed class QpdfAttachmentExtractor
         this.executable = executable;
         workDirectory = privateWorkingDirectory;
         this.limits = limits ?? new();
-        if (this.limits.MaxPdfBytes <= 0 || this.limits.MaxAttachments <= 0 || this.limits.MaxAttachmentBytes <= 0 || this.limits.MaxTotalAttachmentBytes <= 0)
+        if (this.limits.MaxPdfBytes <= 0 || this.limits.MaxAttachments <= 0 || this.limits.MaxAttachmentBytes <= 0 || this.limits.MaxTotalAttachmentBytes <= 0 || this.limits.MaxIndexBytes is < 1 or > 100_000_000)
             throw new ArgumentOutOfRangeException(nameof(limits));
         this.timeout = timeout ?? TimeSpan.FromMinutes(2);
         if (this.timeout <= TimeSpan.Zero || this.timeout > TimeSpan.FromHours(1))
@@ -72,7 +72,7 @@ public sealed class QpdfAttachmentExtractor
                 options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
             using (var file = new FileStream(path, options))
                 file.Write(pdf);
-            var json = Run(["--json", "--json-key=attachments", "--json-key=encrypt", path], 2_000_000, HybridPdfProcess.Remaining(clock, timeout));
+            var json = Run(["--json", "--json-key=attachments", "--json-key=encrypt", path], limits.MaxIndexBytes, HybridPdfProcess.Remaining(clock, timeout));
             using var index = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 32 });
             var root = index.RootElement;
             if (!root.TryGetProperty("encrypt", out var encryption) || !encryption.TryGetProperty("encrypted", out var encrypted) || encrypted.ValueKind != JsonValueKind.False)

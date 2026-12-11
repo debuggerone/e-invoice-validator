@@ -28,6 +28,7 @@ internal static class Integration
         original.AsSpan(split).CopyTo(invoice.AsSpan(split + padding.Length + 7));
         var limits = new HybridPdfLimits(100_000_000, 32, 100_000_000, 100_000_000)
         {
+            MaxIndexBytes = 20_000_000,
             InvoiceXmlLimits = new InvoiceReadLimits(100_000_000, 100_000_000, 100_000_000, 100_000_000)
         };
         var timeout = TimeSpan.FromMinutes(8);
