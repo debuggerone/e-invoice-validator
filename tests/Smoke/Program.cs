@@ -1808,7 +1808,8 @@ try
               !unknownTax.Complete && !unknownTax.Issues.Any(i => i.Rule == "AFNOR-CARDINALITY-BG-23") &&
               unknownTax.Issues.Any(i => i.Rule == "AFNOR-CARDINALITY-BT-116") == false,
               "French VAT breakdown requires VAT while an unidentified tax stays inconclusive");
-        var noLineAmounts = chorus.Replace("</Invoice>", "<cac:InvoiceLine><cbc:ID>1</cbc:ID></cac:InvoiceLine></Invoice>");
+        var noLineAmounts = chorus.Replace("<cbc:InvoiceTypeCode>", "<cbc:CustomizationID>urn:cen.eu:en16931:2017</cbc:CustomizationID><cbc:InvoiceTypeCode>")
+            .Replace("</Invoice>", "<cac:InvoiceLine><cbc:ID>1</cbc:ID></cac:InvoiceLine></Invoice>");
         var missingLineAmounts = EInvoice.SDK.France.FrenchInvoice15CardinalitySupplement.Check(Encoding.UTF8.GetBytes(noLineAmounts));
         CheckFrench(missingLineAmounts.Issues.Any(i => i.Rule == "AFNOR-CARDINALITY-BT-129") &&
               missingLineAmounts.Issues.Any(i => i.Rule == "AFNOR-CARDINALITY-BT-131"),
@@ -2132,6 +2133,7 @@ try
         FrenchPaymentReporting15Tests.Run();
         FrenchReporting10InvoiceTests.Run();
         SmokeCases.France.FrenchAttachmentClassificationCases.Run(CheckFrench);
+        SmokeCases.France.FrenchLineAdjustmentCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         var codeDescriptor = Encoding.UTF8.GetBytes("""{"schemaVersion":1,"standard":"afnor-xp-z12-012","version":"1.5","sourceArchiveSha256":"0000000000000000000000000000000000000000000000000000000000000000","lists":{"endpointScheme":["0002","0251"]}}""");
         var codeHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(codeDescriptor));
         var codes = EInvoice.SDK.France.French15CodeLists.Load(codeDescriptor, codeHash);
