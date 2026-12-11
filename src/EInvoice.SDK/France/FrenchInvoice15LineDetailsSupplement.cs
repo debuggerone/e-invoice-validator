@@ -1,0 +1,115 @@
+// Checks selected line period and item identifier requirements.
+
+using System.Globalization;
+using System.Xml;
+using System.Xml.Linq;
+using EInvoice.Validation;
+
+namespace EInvoice.SDK.France;
+
+/// <summary>Checks line periods and the presence of item identifier schemes.</summary>
+public static class FrenchInvoice15LineDetailsSupplement
+{
+    private const string En = "urn:cen.eu:en16931:2017";
+    private const string Basic = "urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic";
+    private const string Ctc = "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr";
+    private const string Fx = "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended";
+
+    public static FrenchInvoice15BusinessResult Check(byte[] xml)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        try
+        {
+            var root = FrenchBoundedXml.Load(xml);
+            XNamespace cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+            XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+            XNamespace udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
+            XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+            XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+            XElement[] profiles, periods, standardIds, classificationIds;
+            bool isCii;
+            if (root.Name == cii + "CrossIndustryInvoice")
+            {
+                isCii = true;
+                profiles = root.Elements(cii + "ExchangedDocumentContext").Elements(ram + "GuidelineSpecifiedDocumentContextParameter").Elements(ram + "ID").Take(2).ToArray();
+                var lines = root.Elements(cii + "SupplyChainTradeTransaction").Elements(ram + "IncludedSupplyChainTradeLineItem");
+                periods = lines.Elements(ram + "SpecifiedLineTradeSettlement").Elements(ram + "BillingSpecifiedPeriod").Take(10001).ToArray();
+                var products = lines.Elements(ram + "SpecifiedTradeProduct");
+                standardIds = products.Elements(ram + "GlobalID").Take(10001).ToArray();
+                classificationIds = products.Elements(ram + "DesignatedProductClassification").Elements(ram + "ClassCode").Take(10001).ToArray();
+            }
+            else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
+                     root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
+            {
+                isCii = false;
+                profiles = root.Elements(cbc + "CustomizationID").Take(2).ToArray();
+                var lines = root.Elements(cac + (root.Name.LocalName == "Invoice" ? "InvoiceLine" : "CreditNoteLine"));
+                periods = lines.Elements(cac + "InvoicePeriod").Take(10001).ToArray();
+                var products = lines.Elements(cac + "Item");
+                standardIds = products.Elements(cac + "StandardItemIdentification").Elements(cbc + "ID").Take(10001).ToArray();
+                classificationIds = products.Elements(cac + "CommodityClassification").Elements(cbc + "ItemClassificationCode").Take(10001).ToArray();
+            }
+            else return Incomplete();
+            if (profiles.Length != 1 || profiles[0].HasElements ||
+                (isCii ? profiles[0].Value is not (En or Basic or Ctc or Fx) : profiles[0].Value is not (En or Ctc)) ||
+                periods.Length > 10000 || standardIds.Length > 10000 || classificationIds.Length > 10000)
+                return Incomplete();
+
+            var complete = true;
+            var issues = new List<Issue>();
+            void Add(XElement element, string rule, string message)
+            {
+                var location = (IXmlLineInfo)element;
+                issues.Add(new Issue("france-invoice-1.5", "error", message, rule)
+                {
+                    Line = location.HasLineInfo() ? location.LineNumber : null,
+                    Column = location.HasLineInfo() ? location.LinePosition : null
+                });
+            }
+            foreach (var period in periods)
+            {
+                var starts = period.Elements(isCii ? ram + "StartDateTime" : cbc + "StartDate").Take(2).ToArray();
+                var ends = period.Elements(isCii ? ram + "EndDateTime" : cbc + "EndDate").Take(2).ToArray();
+                if (starts.Length == 0 && ends.Length == 0)
+                {
+                    Add(period, "BR-CO-20", "A line period requires a start or end date.");
+                    continue;
+                }
+                bool Read(XElement[] elements, out DateOnly? value)
+                {
+                    value = null;
+                    if (elements.Length == 0) return true;
+                    if (elements.Length != 1) return false;
+                    var dates = isCii ? elements[0].Elements(udt + "DateTimeString").Take(2).ToArray() : elements;
+                    if (dates.Length != 1 || dates[0].HasElements ||
+                        (isCii && (string?)dates[0].Attribute("format") != "102") ||
+                        !DateOnly.TryParseExact(dates[0].Value, isCii ? "yyyyMMdd" : "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)) return false;
+                    value = date;
+                    return true;
+                }
+                var startOk = Read(starts, out var start);
+                var endOk = Read(ends, out var end);
+                if (!startOk || !endOk) { complete = false; continue; }
+                if (start is not null && end is not null && end.Value < start.Value)
+                    Add(period, "BR-30", "A line period end date cannot precede its start date.");
+            }
+            void CheckSchemes(IEnumerable<XElement> values, string attribute, string rule)
+            {
+                foreach (var value in values)
+                {
+                    if (value.HasElements) { complete = false; continue; }
+                    if (string.IsNullOrWhiteSpace((string?)value.Attribute(attribute)))
+                        Add(value, rule, "An item identifier requires a scheme identifier.");
+                }
+            }
+            CheckSchemes(standardIds, "schemeID", "BR-64");
+            CheckSchemes(classificationIds, "listID", "BR-65");
+            if (!complete) issues.Add(new Issue("france-invoice-1.5", "information", "Some line details could not be checked unambiguously."));
+            return new(complete, issues.AsReadOnly());
+        }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }
+    }
+
+    private static FrenchInvoice15BusinessResult Incomplete() =>
+        new(false, [new Issue("france-invoice-1.5", "information", "Line details could not be checked for this invoice.")]);
+}

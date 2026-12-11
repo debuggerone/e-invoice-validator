@@ -20,6 +20,7 @@ public static class French15CodeListChecks
     private static readonly XNamespace Cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
     private static readonly XNamespace Cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
     private const string ExtendedCtcProfile = "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr";
+    private const string FacturXExtendedProfile = "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended";
 
     public static French15CodeListCheckResult Check(byte[] xml, French15CodeLists lists, bool? rejectedAtEmission = null)
     {
@@ -31,6 +32,7 @@ public static class French15CodeListChecks
             var profile = root.Name == Cii + "CrossIndustryInvoice"
                 ? (string?)root.Element(Cii + "ExchangedDocumentContext")?.Element(Ram + "GuidelineSpecifiedDocumentContextParameter")?.Element(Ram + "ID")
                 : (string?)root.Element(Cbc + "CustomizationID");
+            var extendedInvoice = profile == ExtendedCtcProfile || (root.Name == Cii + "CrossIndustryInvoice" && profile == FacturXExtendedProfile);
             var items = new List<(string List, XObject Node, string Value)>();
             var unavailableContexts = new HashSet<string>(StringComparer.Ordinal);
             void Add(string name, IEnumerable<XElement> elements)
@@ -125,7 +127,7 @@ public static class French15CodeListChecks
                     if (indicator is "true" or "1") Add("chargeReason", allowance.Elements(Ram + "ReasonCode"));
                     else if (indicator is "false" or "0") Add("allowanceReason", allowance.Elements(Ram + "ReasonCode"));
                 }
-                if (profile == ExtendedCtcProfile)
+                if (extendedInvoice)
                 {
                     var priceCharges = lines.SelectMany(l => l.Elements(Ram + "SpecifiedLineTradeAgreement"))
                         .SelectMany(a => a.Elements(Ram + "GrossPriceProductTradePrice"))
@@ -220,7 +222,7 @@ public static class French15CodeListChecks
                     if (indicator is "true" or "1") Add("chargeReason", allowance.Elements(Cbc + "AllowanceChargeReasonCode"));
                     else if (indicator is "false" or "0") Add("allowanceReason", allowance.Elements(Cbc + "AllowanceChargeReasonCode"));
                 }
-                if (profile == ExtendedCtcProfile)
+                if (extendedInvoice)
                 {
                     var priceCharges = lines.SelectMany(l => l.Elements(Cac + "Price"))
                         .SelectMany(p => p.Elements(Cac + "AllowanceCharge"))
@@ -319,7 +321,7 @@ public static class French15CodeListChecks
             }
             foreach (var (name, node, value) in items)
             {
-                var priceReason = profile == ExtendedCtcProfile && name == "chargeReason" && node is XElement code &&
+                var priceReason = extendedInvoice && name == "chargeReason" && node is XElement code &&
                     ((code.Parent?.Name == Ram + "AppliedTradeAllowanceCharge" && code.Parent?.Parent?.Name == Ram + "GrossPriceProductTradePrice") ||
                      (code.Parent?.Name == Cac + "AllowanceCharge" && code.Parent?.Parent?.Name == Cac + "Price"));
                 var listId = (node as XElement)?.Attribute("listID")?.Value;
@@ -338,9 +340,9 @@ public static class French15CodeListChecks
                 }
                 if (!lists.HasList(name)) { Missing(name); continue; }
                 if (lists.Contains(name, value)) continue;
-                // EXTENDED-CTC-FR permits a non-VAT tax code in the same charge field
-                // as the ordinary charge reason. Other profiles retain their own list.
-                if (name == "chargeReason" && profile == ExtendedCtcProfile)
+                // Both extended profiles permit a non-VAT tax code in the same
+                // charge field as the ordinary charge reason.
+                if (name == "chargeReason" && extendedInvoice)
                 {
                     if (!lists.HasList("nonVatTaxType")) { Missing("nonVatTaxType"); continue; }
                     if (lists.Contains("nonVatTaxType", value))
