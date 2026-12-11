@@ -57,6 +57,21 @@ internal static class FrenchVatInclusiveTotalCases
             var result = FrenchInvoice15VatTaxableTotalSupplement.Check(Encoding.UTF8.GetBytes(mismatch), mismatchEvidence);
             check(result.Issues.Any(i => i.Rule == (profile == Ctc ? "BR-FREXT-24" : "BR-FXEXT-24")) && !FrenchInvoice15VatTaxableTotalSupplement.Check(Encoding.UTF8.GetBytes(mismatch), Evidence(mismatch)).Complete, "VAT taxable reconciliation requires assignment evidence and observes tolerance");
         }
+        foreach (var profile in new[] { Ctc, Fx })
+        {
+            var contributorInvoice = Cii(profile, "108.00");
+            var contributorEvidence = Evidence(contributorInvoice) with { EveryContributorAssignedExactlyOnce = true };
+            check(FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(contributorInvoice), contributorEvidence) is { Complete: true, Issues.Count: 0 }, "VAT contributors have inclusive source values and authenticated assignment");
+            var missingLine = contributorInvoice.Replace("<a:GrandTotalAmount>120.00</a:GrandTotalAmount>", "");
+            var missingEvidence = Evidence(missingLine) with { EveryContributorAssignedExactlyOnce = true };
+            var rule = profile == Ctc ? "BR-FREXT-25" : "BR-FXEXT-25";
+            check(FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(missingLine), missingEvidence).Issues.Any(i => i.Rule == rule), "Missing CII inclusive line amount is reported");
+            var partial = FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(missingLine), Evidence(missingLine));
+            check(!partial.Complete && partial.Issues.Any(i => i.Rule == rule), "Missing source amount survives absent assignment evidence");
+            var noAssignment = FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(contributorInvoice), Evidence(contributorInvoice));
+            var wrongAssignment = FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(contributorInvoice), contributorEvidence with { EveryContributorAssignedExactlyOnce = false });
+            check(!noAssignment.Complete && wrongAssignment.Issues.Any(i => i.Rule == rule), "Assignment must be authenticated and exactly once");
+        }
         var ubl = Ubl("108.00");
         var taxableUbl = ubl.Replace("<cac:LegalMonetaryTotal>", "<cac:TaxTotal><cbc:TaxAmount currencyID=\"EUR\">20.00</cbc:TaxAmount><cac:TaxSubtotal><cbc:TaxableAmount>100.00</cbc:TaxableAmount><cbc:TaxAmount>20.00</cbc:TaxAmount><cac:TaxCategory><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal><cac:LegalMonetaryTotal><cbc:TaxExclusiveAmount>100.00</cbc:TaxExclusiveAmount>");
         var taxableUblEvidence = Evidence(taxableUbl) with { AllAmountsAssignedToVatBreakdowns = true };
