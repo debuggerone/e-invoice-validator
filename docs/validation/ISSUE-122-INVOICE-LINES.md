@@ -31,3 +31,5 @@ Remaining work before completing the issue item includes:
 - Run the prepared regression cases and build and integration checks when authorized, then add and run positive and negative witnesses for every applicable rule, syntax, profile, transition and external-context case. No builds, tests or CI were run for this change.
 
 The composite checks line VAT category rate rules BR-S-05, BR-E-05, BR-AE-05, BR-IC-05, BR-G-05 and BR-O-05 for the mapped CII and UBL invoice profiles. BR-Z-05 applies to the core profiles identified in the supplied rule matrix. Multiple or malformed VAT classifications leave the affected line incomplete; the check does not validate the overall invoice schema.
+
+Document allowance and charge VAT rates are checked for categories S, E, AE, K, G, O and Z under BR-S/E/AE/IC/G/O/Z-06 and -07. The check distinguishes mapped VAT from non-VAT tax groups and covers the recognized CII profiles, including BASIC-WL, and UBL EN 16931 and EXTENDED-CTC-FR. Ambiguous indicators, tax groups and malformed numeric rates leave the affected check incomplete.
