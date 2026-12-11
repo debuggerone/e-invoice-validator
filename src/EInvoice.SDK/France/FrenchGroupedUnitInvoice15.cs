@@ -524,6 +524,30 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 var before = generatedSettlement.Element(ram + "SpecifiedTradeSettlementLineMonetarySummation");
                 foreach (var reference in originalSettlement?.Elements(ram + "InvoiceReferencedDocument") ?? [])
                     if (before is null) generatedSettlement.Add(new XElement(reference)); else before.AddBeforeSelf(new XElement(reference));
+                foreach (var reference in originalSettlement?.Elements(ram + "AdditionalReferencedDocument") ?? [])
+                {
+                    var types = reference.Elements(ram + "TypeCode").Take(2).ToArray();
+                    var schemes = reference.Elements(ram + "ReferenceTypeCode").Take(2).ToArray();
+                    if (types.Length > 1 || schemes.Length > 1 || types.Any(e => e.HasElements) || schemes.Any(e => e.HasElements))
+                        throw new InvalidDataException("A line reference classification is ambiguous.");
+                    if (types.SingleOrDefault()?.Value == "130" && schemes.SingleOrDefault()?.Value is "AFL" or "AVV")
+                    {
+                        if (reference.Elements().Any(e => e.Name != ram + "IssuerAssignedID" && e.Name != ram + "TypeCode" && e.Name != ram + "ReferenceTypeCode"))
+                            throw new InvalidDataException("A group reference contains fields that cannot be discarded.");
+                        continue;
+                    }
+                    generatedSettlement.Add(new XElement(reference));
+                }
+                if (!inverse)
+                {
+                    var fromAgreement = original.Elements(ram + "SpecifiedLineTradeAgreement").Single();
+                    var toAgreement = line.Elements(ram + "SpecifiedLineTradeAgreement").Single();
+                    var names = new HashSet<XName> { ram + "BuyerOrderReferencedDocument", ram + "SellerOrderReferencedDocument", ram + "ContractReferencedDocument" };
+                    var references = fromAgreement.Elements().Where(e => names.Contains(e.Name)).ToArray();
+                    var anchor = toAgreement.Elements().FirstOrDefault();
+                    foreach (var reference in references) if (anchor is null) toAgreement.Add(new XElement(reference)); else anchor.AddBeforeSelf(new XElement(reference));
+                    foreach (var account in originalSettlement?.Elements(ram + "ReceivableSpecifiedTradeAccountingAccount") ?? []) generatedSettlement.Add(new XElement(account));
+                }
             }
             else
             {
@@ -547,14 +571,50 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 line.Elements(cbc + "Note").Remove();
                 var id = line.Elements(cbc + "ID").Single();
                 foreach (var note in original.Elements(cbc + "Note").Reverse()) id.AddAfterSelf(new XElement(note));
+                if (!inverse)
+                {
+                    var accounts = original.Elements(cbc + "AccountingCost").Take(2).ToArray();
+                    if (accounts.Length > 1 || accounts.Any(e => e.HasElements)) throw new InvalidDataException("A line accounting reference is ambiguous.");
+                    line.Elements(cbc + "AccountingCost").Remove();
+                    if (accounts.Length == 1)
+                    {
+                        var after = line.Elements(cbc + "LineExtensionAmount").Single();
+                        after.AddAfterSelf(new XElement(accounts[0]));
+                    }
+                    var references = original.Elements(cac + "OrderLineReference").ToArray();
+                    var firstReference = line.Elements().FirstOrDefault(e => e.Name == cac + "BillingReference" || e.Name == cac + "DocumentReference" || e.Name == cac + "Delivery" || e.Name == cac + "AllowanceCharge" || e.Name == cac + "Item" || e.Name == cac + "Price");
+                    foreach (var reference in references) if (firstReference is null) line.Add(new XElement(reference)); else firstReference.AddBeforeSelf(new XElement(reference));
+                }
                 var anchors = new HashSet<XName> { cac + "DocumentReference", cac + "Delivery", cac + "AllowanceCharge", cac + "Item", cac + "Price" };
                 var before = line.Elements().FirstOrDefault(element => anchors.Contains(element.Name));
                 foreach (var billing in original.Elements(cac + "BillingReference"))
                 {
                     var refs = billing.Elements(cac + "InvoiceDocumentReference").Take(2).ToArray();
                     if (refs.Length != 1) throw new InvalidDataException("A source line billing reference is ambiguous.");
-                    if (billing.Elements(cac + "BillingReferenceLine").Any() || refs[0].Elements(cbc + "DocumentStatusCode").Any()) continue;
+                    if (billing.Elements(cac + "BillingReferenceLine").Any() || refs[0].Elements(cbc + "DocumentStatusCode").Any())
+                    {
+                        if (billing.Elements().Any(e => e.Name != cac + "InvoiceDocumentReference" && e.Name != cac + "BillingReferenceLine") ||
+                            refs[0].Elements().Any(e => e.Name != cbc + "ID" && e.Name != cbc + "DocumentStatusCode"))
+                            throw new InvalidDataException("A group billing reference contains fields that cannot be discarded.");
+                        continue;
+                    }
                     if (before is null) line.Add(new XElement(billing)); else before.AddBeforeSelf(new XElement(billing));
+                }
+                foreach (var reference in original.Elements(cac + "DocumentReference"))
+                {
+                    var ids = reference.Elements(cbc + "ID").Take(2).ToArray();
+                    var types = reference.Elements(cbc + "DocumentTypeCode").Take(2).ToArray();
+                    if (ids.Length > 1 || types.Length > 1 || ids.Any(e => e.HasElements) || types.Any(e => e.HasElements))
+                        throw new InvalidDataException("A line document reference is ambiguous.");
+                    var scheme = ids.SingleOrDefault()?.Attribute("schemeID")?.Value;
+                    if (types.SingleOrDefault()?.Value == "130" && scheme is "AFL" or "AVV")
+                    {
+                        if (reference.Elements().Any(e => e.Name != cbc + "ID" && e.Name != cbc + "DocumentTypeCode"))
+                            throw new InvalidDataException("A group reference contains fields that cannot be discarded.");
+                        continue;
+                    }
+                    var next = line.Elements().FirstOrDefault(e => e.Name == cac + "Delivery" || e.Name == cac + "AllowanceCharge" || e.Name == cac + "Item" || e.Name == cac + "Price");
+                    if (next is null) line.Add(new XElement(reference)); else next.AddBeforeSelf(new XElement(reference));
                 }
                 var deliveries = original.Elements(cac + "Delivery").Take(2).ToArray();
                 if (deliveries.Length > 1) throw new InvalidDataException("A source line delivery is ambiguous.");
