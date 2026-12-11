@@ -46,7 +46,7 @@ public static partial class FrenchTransactionReporting15Validator
                     if (issues.Count >= 998) { complete = false; break; }
                     continue;
                 }
-                if (context?.AggregateIsB2C is not null || context?.AggregateSellerSiren is not null) { complete = false; continue; }
+                if (context?.AggregateIsB2C is not null || context?.AggregateSellerSiren is not null) complete = false;
                 CheckParty(groups[i], "Seller", context?.Seller, "FR-PPF-G1-65");
                 CheckParty(groups[i], "Buyer", context?.Buyer, "FR-PPF-G1-66");
                 if (issues.Count >= 998) { complete = false; break; }

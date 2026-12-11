@@ -157,6 +157,9 @@ internal static class FrenchReporting10InvoiceTests
         Assert(!FrenchTransactionReporting15Validator.CheckRegistration(registrationReport, evidence with { InputSha256 = new string('0', 64) }).Complete);
         var buyerRegistered = evidence with { ByGroup = new Dictionary<int, FrenchReportingRegistrationContext> { [0] = new(new(true, true), new(true, null)) } };
         Assert(Has(FrenchTransactionReporting15Validator.CheckRegistration(registrationReport, buyerRegistered), "FR-PPF-G1-66"));
+        var extraneousAggregateContext = evidence with { ByGroup = new Dictionary<int, FrenchReportingRegistrationContext> { [0] = new(new(true, true), new(true, null), true) } };
+        var extraneousResult = FrenchTransactionReporting15Validator.CheckRegistration(registrationReport, extraneousAggregateContext);
+        Assert(!extraneousResult.Complete && Has(extraneousResult, "FR-PPF-G1-66"));
         var altered = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(registrationReport).Replace("123456789", "987654321"));
         Assert(!FrenchTransactionReporting15Validator.CheckRegistration(altered, evidence).Complete);
         var unknownRegistry = evidence with { ByGroup = new Dictionary<int, FrenchReportingRegistrationContext> { [0] = new(new(true, null), new(false, null)) } };
