@@ -91,6 +91,20 @@ public static class FrenchInvoice15DateSupplement
         return true;
     }
 
+    internal static bool TryReadCiiDateTime(XElement field, out DateOnly date)
+    {
+        date = default;
+        if (field.Name.LocalName == "DateTime")
+        {
+            if (!TryReadYear(field, true, out _)) return false;
+            date = DateOnly.FromDateTime(XmlConvert.ToDateTimeOffset(field.Value).DateTime);
+            return true;
+        }
+        return field.Name.LocalName == "DateTimeString" && !field.HasElements &&
+            (string?)field.Attribute("format") == "102" &&
+            DateOnly.TryParseExact(field.Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
+    }
+
     // Native XML date values preserve the year written in the document even
     // when an offset would move the instant across a year boundary.
     internal static bool TryReadYear(XElement field, bool ciiDocument, out int year)

@@ -229,23 +229,20 @@ public static class FrenchInvoiceContext15
         ArgumentNullException.ThrowIfNull(xml);
         var root = FrenchBoundedXml.Load(xml);
         XElement? field;
-        string format;
         if (root.Name == Cii + "CrossIndustryInvoice")
         {
             var document = UniqueChild(root, Cii + "ExchangedDocument");
-            field = UniqueChild(UniqueChild(document, Ram + "IssueDateTime"), Udt + "DateTimeString");
-            if ((string?)field?.Attribute("format") != "102") return null;
-            format = "yyyyMMdd";
+            var wrapper = UniqueChild(document, Ram + "IssueDateTime");
+            var fields = wrapper?.Elements().Where(e => e.Name == Udt + "DateTimeString" || e.Name == Udt + "DateTime").Take(2).ToArray() ?? [];
+            return fields.Length == 1 && FrenchInvoice15DateSupplement.TryReadCiiDateTime(fields[0], out var ciiDate) ? ciiDate : null;
         }
-        else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
-                 root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
+        if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
+            root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
         {
             field = UniqueChild(root, Cbc + "IssueDate");
             return field is not null && FrenchInvoice15DateSupplement.TryReadUblDate(field, out var ublDate) ? ublDate : null;
         }
-        else return null;
-        return field is not null && !field.HasElements && DateOnly.TryParseExact(field.Value, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out var result)
-            ? result : null;
+        return null;
     }
 
     /// <summary>Returns null when the required fields or the explicit legal seller SIREN are unavailable.</summary>

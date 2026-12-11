@@ -27,6 +27,15 @@ internal static class FrenchDeliveryDateCases
                 composite.Outcome == "rejected" && composite.Issues.Any(i => i.Rule == "BR-FR-CO-17" && i.Severity == "error"),
                 "French multiple delivery dates are source-bound and preserve independently established mismatches");
         }
+        var nativeCii = cii.Replace("<u:DateTimeString format=\"102\">20270910</u:DateTimeString>", "<u:DateTime>2027-09-10T00:00:00+14:00</u:DateTime>")
+            .Replace("<u:DateTimeString format=\"102\">20270908</u:DateTimeString>", "<u:DateTime>2027-09-08T23:59:59Z</u:DateTime>")
+            .Replace("<u:DateTimeString format=\"102\">20270909</u:DateTimeString>", "<u:DateTime>2027-09-09T00:00:00-12:00</u:DateTime>");
+        var nativeBytes = Encoding.UTF8.GetBytes(nativeCii);
+        var nativeFacts = new FrenchDeliveryDates15Evidence(Convert.ToHexString(SHA256.HashData(nativeBytes)), true,
+            [new("L1", new DateOnly(2027, 9, 8)), new("L2", new DateOnly(2027, 9, 9))]);
+        var nativeContext = new FrenchBusinessContext15Evidence(new DateOnly(2027, 9, 10), "380", false, null, null, null, null, null, null, false, null, true, []) { DeliveryDates = nativeFacts };
+        var nativeResult = FrenchDeliveryDate15.Check(nativeBytes, nativeContext);
+        check(nativeResult.Complete && nativeResult.Issues.Count == 0, "CII native date-times bind their stated calendar dates to delivery evidence");
         var offsetXml = ubl.Replace("2027-09-10", "2027-09-10+14:00").Replace("2027-09-08", "2027-09-08+14:00").Replace("2027-09-09", "2027-09-09-12:00");
         var offsetBytes = Encoding.UTF8.GetBytes(offsetXml);
         var offsetFacts = new FrenchDeliveryDates15Evidence(Convert.ToHexString(SHA256.HashData(offsetBytes)), true,
