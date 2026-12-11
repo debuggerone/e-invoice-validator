@@ -389,3 +389,76 @@ if [ "$status" -ne 3 ]; then
     echo "Expected grouped reporting to reject mismatched source context as incomplete, got $status" >&2
     exit 1
 fi
+
+# Bounded report schemas use a distinct assessment date, not the reporting control date.
+for report_command in france-payment-reporting-1.5-composite france-transaction-reporting-1.5-composite; do
+    report_options=(--control-date=2026-12-11)
+    if [ "$report_command" = france-transaction-reporting-1.5-composite ]; then report_options+=(--seller-declaration); fi
+    for schema_date in 2026-01-01 2026-12-31 2027-01-01 missing; do
+        schema_options=(--schema=var/ci/cli-context/ordinary-target-schema "--schema-sha256=$target_hash")
+        if [ "$schema_date" != missing ]; then schema_options+=("--schema-date=$schema_date"); fi
+        status=0
+        output=$(dotnet run --project src/EInvoice.Cli --no-build -- "$report_command" var/ci/cli-context/report.xml "${report_options[@]}" "${schema_options[@]}" 2>/dev/null) || status=$?
+        if [ "$status" -ne 2 ] && [ "$status" -ne 3 ]; then echo "Unexpected report schema date exit $status" >&2; exit 1; fi
+        printf '%s' "$output" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["SelectedSchemaChecked"] == (sys.argv[1] in ("2026-01-01", "2026-12-31"))' "$schema_date"
+    done
+done
+for report_command in france-payment-reporting-1.5-composite france-transaction-reporting-1.5-composite; do
+    report_options=(--control-date=2026-12-11)
+    if [ "$report_command" = france-transaction-reporting-1.5-composite ]; then report_options+=(--seller-declaration); fi
+    status=0
+    dotnet run --project src/EInvoice.Cli --no-build -- "$report_command" var/ci/cli-context/report.xml "${report_options[@]}" --schema-date=2026-12-01 >/dev/null 2>&1 || status=$?
+    if [ "$status" -ne 64 ]; then echo "Expected schema date without schema to fail, got $status" >&2; exit 1; fi
+done
+for invoice_command in france-1.5-invoice france-1.5-cdar; do
+    recipient=--other-processing
+    if [ "$invoice_command" = france-1.5-cdar ]; then recipient=--other-recipient; fi
+    status=0
+    dotnet run --project src/EInvoice.Cli --no-build -- "$invoice_command" unused unused "$recipient" --schema-date=2026-12-01 >/dev/null 2>&1 || status=$?
+    if [ "$status" -ne 64 ]; then echo "Expected schema date without schema to fail, got $status" >&2; exit 1; fi
+done
+
+# Synthetic signed-by-digest historical packages exercise invoice and CDAR schema-date routing.
+python3 - <<'PY'
+import hashlib, json
+from pathlib import Path
+base = Path('var/ci/cli-context')
+cdar_ns = 'urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100'
+ram = 'urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100'
+cdar_profile = 'urn.cpro.gouv.fr:1p0:CDV:einvoicingF2'
+(base / 'bounded-cdar.xml').write_text(f'<r:CrossDomainAcknowledgementAndResponse xmlns:r="{cdar_ns}" xmlns:a="{ram}"><r:ExchangedDocumentContext><a:GuidelineSpecifiedDocumentContextParameter><a:ID>{cdar_profile}</a:ID></a:GuidelineSpecifiedDocumentContextParameter></r:ExchangedDocumentContext></r:CrossDomainAcknowledgementAndResponse>')
+for kind, name, ns, profile in [('invoice', 'Invoice', 'urn:oasis:names:specification:ubl:schema:xsd:Invoice-2', 'urn:cen.eu:en16931:2017'), ('cdar', 'CrossDomainAcknowledgementAndResponse', cdar_ns, cdar_profile)]:
+    root = base / ('bounded-' + kind)
+    root.mkdir(exist_ok=True)
+    xsd = f'<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="{ns}"><xs:element name="{name}" type="xs:anyType"/></xs:schema>'.encode()
+    sheet = b'<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output/></xsl:template></xsl:stylesheet>'
+    assets = {}
+    for key, path, data in [('schema', 'schema.xsd', xsd), ('base', 'base.xsl', sheet), ('french', 'french.xsl', sheet)]:
+        (root / path).write_bytes(data)
+        assets[key] = {'path': path, 'sha256': hashlib.sha256(data).hexdigest(), 'source': 'https://example.org', 'license': 'fixture', 'distribution': 'bundled'}
+    steps = [{'id':'schema','type':'xsd','artifact':'schema','resultFormat':'schema-diagnostics','onFailure':'stop'}, {'id':'base','type':'xslt','artifact':'base','resultFormat':'svrl','onFailure':'continue'}]
+    if kind == 'invoice': steps.append({'id':'french','type':'xslt','artifact':'french','resultFormat':'svrl','onFailure':'continue'})
+    package = {'schemaVersion':1,'standard':'france-' + kind,'version':'1.4.0.04','artifacts':assets,'profiles':{'fixture':{'syntax':'UblInvoice' if kind == 'invoice' else name,'documentIdentifiers':[profile],'steps':steps}}}
+    data = json.dumps(package).encode()
+    (root / 'manifest.json').write_bytes(data)
+    (root / 'fixture-sha256').write_text(hashlib.sha256(data).hexdigest())
+    descriptor = {'Manifest': {'Version':'fixture','Source':'https://example.org','License':'fixture','Assets':[{'Path':'schema.xsd','Sha256':hashlib.sha256(xsd).hexdigest()}]},'Entry':'schema.xsd','RootName':name,'RootNamespace':ns,'PreloadedSchemas':[],'TrustedInternalDtdSchemas':[],'DocumentIdentifiers':[profile],'ValidFrom':'2026-01-01','ValidThrough':'2026-12-31'}
+    data = json.dumps(descriptor).encode()
+    (root / 'schema-definition.json').write_bytes(data)
+    (root / 'schema-sha256').write_text(hashlib.sha256(data).hexdigest())
+PY
+for kind in invoice cdar; do
+    package=var/ci/cli-context/bounded-$kind
+    manifest_hash=$(cat "$package/fixture-sha256")
+    schema_hash=$(cat "$package/schema-sha256")
+    if [ "$kind" = invoice ]; then command=france-1.5-invoice; source=var/ci/cli-context/ordinary-report-source.xml; recipient=--other-processing
+    else command=france-1.5-cdar; source=var/ci/cli-context/bounded-cdar.xml; recipient=--other-recipient; fi
+    for schema_date in 2026-12-31 2027-01-01 missing; do
+        schema_options=("--manifest-sha256=$manifest_hash" "--schema=$package" "--schema-sha256=$schema_hash")
+        if [ "$schema_date" != missing ]; then schema_options+=("--schema-date=$schema_date"); fi
+        status=0
+        output=$(dotnet run --project src/EInvoice.Cli --no-build -- "$command" "$package" "$source" "$recipient" "${schema_options[@]}" 2>/dev/null) || status=$?
+        if [ "$status" -ne 2 ] && [ "$status" -ne 3 ]; then echo "Unexpected invoice/CDAR schema date exit $status" >&2; exit 1; fi
+        printf '%s' "$output" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["SelectedSchemaChecked"] == (sys.argv[1] == "2026-12-31")' "$schema_date"
+    done
+done
