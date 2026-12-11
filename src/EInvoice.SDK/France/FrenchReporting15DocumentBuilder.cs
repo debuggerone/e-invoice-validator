@@ -54,10 +54,10 @@ public static class FrenchReporting15DocumentBuilder
         var reportingIdentities = new HashSet<(string SellerScheme, string SellerId, int InvoiceYear, string InvoiceId)>();
         foreach (var invoice in invoices)
         {
-            if (invoice?.Seller is null || invoice.IssueDate is null) throw new InvalidDataException("A reporting invoice, seller and issue date are required.");
+            if (invoice?.Seller is null || invoice.IssueDate is null || invoice.DocumentAdjustments is null) throw new InvalidDataException("A reporting invoice, seller and issue date are required.");
             var identity = (invoice.Seller.IdScheme ?? "", invoice.Seller.Id, invoice.IssueDate.Value.Year, FrenchReporting15Mapping.MapInvoiceId(invoice.InvoiceId));
             if (!reportingIdentities.Add(identity)) throw new InvalidDataException("Reporting invoice identifiers collide after mapping for the same seller and year.");
-            fields += (long)invoice.Details.Count + invoice.TaxBreakdowns.Count + invoice.Notes.Count;
+            fields += (long)invoice.Details.Count + invoice.TaxBreakdowns.Count + invoice.Notes.Count + invoice.DocumentAdjustments.Count;
             if (fields > 100_000) throw new InvalidDataException("Too many reporting fields.");
             transactionReport.Add(FrenchReporting15InvoiceFragment.Create(invoice));
         }

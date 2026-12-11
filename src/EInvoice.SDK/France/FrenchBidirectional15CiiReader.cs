@@ -254,8 +254,11 @@ public static class FrenchBidirectional15CiiReader
             var (self, inverse) = FrenchBidirectional15Mapping.Split(invoiceId, type, process, seller, buyer, groups, details, taxes);
             views = [self, inverse];
         }
+        // Header-level data cannot be attributed safely to individual seller groups here.
+        var unallocatedHeader = settlement.Elements(Ram + "SpecifiedTradeAllowanceCharge").Any() ||
+            agreement.Elements(Ram + "SellerTaxRepresentativeTradeParty").Any();
         var sourceHash = Convert.ToHexString(SHA256.HashData(xml)).ToLowerInvariant();
-        return Array.AsReadOnly(views.Select(view => view with { IssueDate = issueDate, DueDate = dueDate, InvoiceCurrency = invoiceCurrency, AccountingCurrency = accountingCurrency, ProfileId = profile, Notes = notes, Delivery = delivery, ContractReference = contractReference, BillingPeriodStart = billingPeriodStart, BillingPeriodEnd = billingPeriodEnd, SourceSha256 = sourceHash, SourceSyntax = "CII" }).ToArray());
+        return Array.AsReadOnly(views.Select(view => view with { IssueDate = issueDate, DueDate = dueDate, InvoiceCurrency = invoiceCurrency, AccountingCurrency = accountingCurrency, ProfileId = profile, Notes = notes, Delivery = delivery, ContractReference = contractReference, BillingPeriodStart = billingPeriodStart, BillingPeriodEnd = billingPeriodEnd, SourceSha256 = sourceHash, SourceSyntax = "CII", HasUnallocatedSourceHeaderData = unallocatedHeader }).ToArray());
     }
 
     private static XElement One(XElement parent, XName name) => parent.Elements(name).Single();

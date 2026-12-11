@@ -72,6 +72,12 @@ public sealed record FrenchReportingDelivery15(string? Name, string? LocationId,
         AdditionalStreet is null && City is null && PostCode is null && Country is null && CountrySubdivision is null;
 }
 
+/// <summary>A document-level allowance or charge and its VAT category.</summary>
+public sealed record FrenchReportingAdjustment15(bool IsCharge, decimal Amount, string TaxCategoryCode, decimal? TaxPercent);
+
+/// <summary>The seller tax representative VAT identifier and its scheme.</summary>
+public sealed record FrenchReportingTaxRepresentative15(string VatId, string SchemeId);
+
 /// <summary>One of the two structured reporting views. Serialization and complete flow validation are separate.</summary>
 public sealed record FrenchReportingView15(string InvoiceId, string InvoiceType, string Framework,
     FrenchReportingParty15 Seller, FrenchReportingParty15 Buyer, string? VatDueDateCode,
@@ -79,6 +85,12 @@ public sealed record FrenchReportingView15(string InvoiceId, string InvoiceType,
     string? PreviousInvoiceId, DateOnly? PreviousInvoiceDate,
     IReadOnlyList<FrenchReportingDetail15> Details, IReadOnlyList<FrenchReportingTax15> TaxBreakdowns)
 {
+    /// <summary>Header adjustments or representative data need allocation before generating this group.</summary>
+    public bool HasUnallocatedSourceHeaderData { get; init; }
+    /// <summary>Explicit invoice-level allowances and charges; source readers do not populate these yet.</summary>
+    public IReadOnlyList<FrenchReportingAdjustment15> DocumentAdjustments { get; init; } = Array.Empty<FrenchReportingAdjustment15>();
+    /// <summary>Explicit tax representative; source readers do not populate this yet.</summary>
+    public FrenchReportingTaxRepresentative15? SellerTaxRepresentative { get; init; }
     public DateOnly? IssueDate { get; init; }
     public DateOnly? DueDate { get; init; }
     public string? InvoiceCurrency { get; init; }
