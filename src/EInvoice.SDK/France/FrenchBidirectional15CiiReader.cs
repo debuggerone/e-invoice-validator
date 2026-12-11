@@ -243,13 +243,18 @@ public static class FrenchBidirectional15CiiReader
                     else if (indicator is "false" or "0") lineAllowances.Add(value);
                     else throw new InvalidDataException("Invalid line adjustment indicator.");
                 }
-                var previousReferences = lineSettlement.Elements(Ram + "InvoiceReferencedDocument").Take(2).ToArray();
-                if (previousReferences.Length > 1) throw new InvalidDataException("Ambiguous CII detail-line prior invoice reference.");
-                var previous = previousReferences.SingleOrDefault();
+                var previousReferences = lineSettlement.Elements(Ram + "InvoiceReferencedDocument").Take(10001).ToArray();
+                if (previousReferences.Length > (deriveMissingGross ? 10000 : 1)) throw new InvalidDataException("Ambiguous CII detail-line prior invoice reference.");
+                foreach (var reference in previousReferences)
+                {
+                    var identifiers = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
+                    var dates = reference.Elements(Ram + "FormattedIssueDateTime").Elements(Qdt + "DateTimeString").Take(2).ToArray();
+                    if (identifiers.Length > 1 || identifiers.Any(id => id.HasElements) || dates.Length > 1 || dates.Any(d => d.HasElements || (string?)d.Attribute("format") != "102" ||
+                        !DateOnly.TryParseExact(d.Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)))
+                        throw new InvalidDataException("Invalid CII detail-line prior invoice reference.");
+                }
+                var previous = previousReferences.FirstOrDefault();
                 var previousDates = previous?.Elements(Ram + "FormattedIssueDateTime").Elements(Qdt + "DateTimeString").Take(2).ToArray() ?? [];
-                if (previousDates.Length > 1 || previousDates.Any(d => (string?)d.Attribute("format") != "102" ||
-                    !DateOnly.TryParseExact(d.Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)))
-                    throw new InvalidDataException("Invalid CII detail-line prior invoice date.");
                 details.Add(new(Text(lineDocument, Ram + "LineID"), lineSeller, lineInvoiceId, price, net, charges.AsReadOnly(), allowances.AsReadOnly())
                 {
                     Notes = Array.AsReadOnly(lineDocument.Elements(Ram + "IncludedNote")

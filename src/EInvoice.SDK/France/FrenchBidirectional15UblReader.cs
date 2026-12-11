@@ -261,12 +261,18 @@ public static class FrenchBidirectional15UblReader
                     else if (indicator is "false" or "0") lineAllowances.Add(value);
                     else throw new InvalidDataException("Invalid line adjustment indicator.");
                 }
-                var previousReferences = references.Where(r => !IsGroupReference(r)).Take(2).ToArray();
-                if (previousReferences.Length > 1) throw new InvalidDataException("Ambiguous UBL detail-line prior invoice reference.");
-                var previous = previousReferences.SingleOrDefault();
+                var previousReferences = references.Where(r => !IsGroupReference(r)).Take(10001).ToArray();
+                if (previousReferences.Length > (deriveMissingGross ? 10000 : 1)) throw new InvalidDataException("Ambiguous UBL detail-line prior invoice reference.");
+                foreach (var reference in previousReferences)
+                {
+                    var identifiers = reference.Elements(Cbc + "ID").Take(2).ToArray();
+                    var dates = reference.Elements(Cbc + "IssueDate").Take(2).ToArray();
+                    if (identifiers.Length > 1 || identifiers.Any(id => id.HasElements) || dates.Length > 1 || dates.Any(d => d.HasElements ||
+                        !DateOnly.TryParseExact(d.Value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)))
+                        throw new InvalidDataException("Invalid UBL detail-line prior invoice reference.");
+                }
+                var previous = previousReferences.FirstOrDefault();
                 var previousDate = previous is null ? null : Optional(previous, Cbc + "IssueDate");
-                if (previousDate is not null && !DateOnly.TryParseExact(previousDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
-                    throw new InvalidDataException("Invalid UBL detail-line prior invoice date.");
                 details.Add(new(lineId, lineSeller, lineInvoiceId, price, net, charges.AsReadOnly(), allowances.AsReadOnly())
                 {
                     Notes = Array.AsReadOnly(line.Elements(Cbc + "Note").Select(note =>
