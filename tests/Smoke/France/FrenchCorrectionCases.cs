@@ -223,6 +223,27 @@ internal static class FrenchCorrectionCases
                 !FrenchCorrectionAmountComparison15.Check(Bytes(groupedCredit), groupedMatch with { GroupLineId = "OTHER" }).Complete &&
                 !FrenchCorrectionAmountComparison15.Check(Bytes(groupedCredit), groupedMatch with { GroupLineId = null }).Complete,
                 "Grouped amount comparisons use the selected group's own lines, reference and totals");
+            var lineOpen = creditCii ? "<a:IncludedSupplyChainTradeLineItem>" : "<cac:CreditNoteLine>";
+            var lineClose = creditCii ? "</a:IncludedSupplyChainTradeLineItem>" : "</cac:CreditNoteLine>";
+            var groupStart = groupedCredit.IndexOf(lineOpen, StringComparison.Ordinal);
+            var groupEnd = groupedCredit.IndexOf(lineClose, groupStart, StringComparison.Ordinal) + lineClose.Length;
+            var detailStart = groupedCredit.IndexOf(lineOpen, groupEnd, StringComparison.Ordinal);
+            var detailEnd = groupedCredit.IndexOf(lineClose, detailStart, StringComparison.Ordinal) + lineClose.Length;
+            var secondGroup = groupedCredit[groupStart..groupEnd].Replace(">G1<", ">G2<");
+            var secondDetail = groupedCredit[detailStart..detailEnd].Replace(">G1<", ">G2<").Replace(">C1<", ">C2<");
+            var twoGroupCredit = groupedCredit.Insert(detailEnd, secondGroup + secondDetail);
+            var firstGroupMatch = groupedMatch with { InputSha256 = Hash(twoGroupCredit) };
+            var secondGroupMatch = groupedMatch with { InputSha256 = Hash(twoGroupCredit), GroupLineId = "G2", LineMatches = [new("C2", "P1")] };
+            var twoGroupEvidence = Evidence(twoGroupCredit, FrenchNegativeInvoicePurpose.Unknown) with
+            {
+                Groups = [new FrenchCorrectionGroupEvidence("G1", creditCii ? null : 12m, true, [target]) { IsCreditCancellation = true },
+                          new FrenchCorrectionGroupEvidence("G2", creditCii ? null : 12m, true, [target]) { IsCreditCancellation = true }],
+                AmountEvidence = firstGroupMatch, AdditionalAmountEvidence = [secondGroupMatch]
+            };
+            check(FrenchCorrection15Supplement.CheckAmountEvidence(Bytes(twoGroupCredit), twoGroupEvidence).Complete &&
+                  !FrenchCorrection15Supplement.CheckAmountEvidence(Bytes(twoGroupCredit), twoGroupEvidence with
+                    { AdditionalAmountEvidence = [secondGroupMatch with { GroupLineId = "UNKNOWN" }] }).Complete,
+                "Grouped amount evidence is bound and compared separately for each root group");
             var noGroupTax = creditCii
                 ? groupedCredit.Replace("<a:TaxTotalAmount currencyID=\"EUR\">2</a:TaxTotalAmount>", "")
                 : groupedCredit.Replace("<cac:TaxTotal><cbc:TaxAmount currencyID=\"EUR\">2</cbc:TaxAmount></cac:TaxTotal>", "");

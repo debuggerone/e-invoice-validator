@@ -51,7 +51,7 @@ public sealed record FrenchCorrection15Evidence(string InputSha256, FrenchNegati
     public IReadOnlyList<FrenchCorrectionGroupEvidence> Groups { get; init; } = [];
     /// <summary>Optional caller-verified line correspondence and prior XML for selected amount-sign comparisons.</summary>
     public FrenchCorrectionAmountEvidence15? AmountEvidence { get; init; }
-    /// <summary>Additional prior documents for the same credit or group, with disjoint line correspondences.</summary>
+    /// <summary>Additional prior documents for the same credit or selected groups, with disjoint line correspondences per group.</summary>
     public IReadOnlyList<FrenchCorrectionAmountEvidence15> AdditionalAmountEvidence { get; init; } = [];
 }
 
@@ -137,6 +137,38 @@ public static class FrenchCorrection15Supplement
                 evidence.AdditionalAmountEvidence.Count > 999) return Incomplete();
             var snapshot = (byte[])xml.Clone();
             if (!string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(snapshot)), StringComparison.OrdinalIgnoreCase)) return Incomplete();
+            var allAmountEvidence = new[] { amounts }.Concat(evidence.AdditionalAmountEvidence).ToArray();
+            if (allAmountEvidence.Any(item => item?.PriorInvoiceXml is null) ||
+                allAmountEvidence.Sum(item => (long)item.PriorInvoiceXml.Length) > FrenchBoundedXml.Limits.MaxBytes) return Incomplete();
+            var groupIds = allAmountEvidence.Select(item => item.GroupLineId).Distinct(StringComparer.Ordinal).ToArray();
+            if (groupIds.Length > 1)
+            {
+                // Each selected root group has its own cancellation target set and line matches.
+                // Ordinary invoice evidence cannot be combined with group-specific evidence.
+                if (groupIds.Any(id => string.IsNullOrWhiteSpace(id))) return Incomplete();
+                var findings = new List<Issue>();
+                var complete = true;
+                foreach (var groupId in groupIds)
+                {
+                    var groupAmounts = allAmountEvidence.Where(item => item.GroupLineId == groupId).ToArray();
+                    var groupResult = CheckAmountEvidence(snapshot, evidence with
+                    {
+                        AmountEvidence = groupAmounts[0],
+                        AdditionalAmountEvidence = groupAmounts.Skip(1).ToArray()
+                    });
+                    complete &= groupResult.Complete;
+                    foreach (var issue in groupResult.Issues)
+                    {
+                        if (findings.Count < 999) findings.Add(issue);
+                        else
+                        {
+                            complete = false;
+                            if (issue.Severity == "error" && !findings.Any(i => i.Severity == "error")) findings[998] = issue;
+                        }
+                    }
+                }
+                return new(complete, findings.AsReadOnly());
+            }
             IReadOnlyList<FrenchCorrectionPriorDocument>? targets;
             bool allTargets;
             bool? isCancellation;
