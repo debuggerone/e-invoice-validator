@@ -45,9 +45,9 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice france-cdar-reporting-periods <message.xml> <periods.json>");
     output.WriteLine("  einvoice france-reporting-1.5-check <report.xml> [--control-date=YYYY-MM-DD]");
     output.WriteLine("  einvoice france-transaction-reporting-1.5-check <report.xml> [--control-date=YYYY-MM-DD]");
-    output.WriteLine("  einvoice france-transaction-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD <--seller-declaration|--other-declaration> [--prior-identities=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--tax-currencies=PATH] [--vat-options=PATH] [--delivery-context=PATH] [--source-profiles=PATH] [--registration-context=PATH] [--invoice-context=PATH] [--foreign-context=PATH] [--declarant-context=PATH] [--eco-note-context=PATH] [--numbering-context=PATH] [--schema=DIR --schema-sha256=SHA256]");
+    output.WriteLine("  einvoice france-transaction-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD <--seller-declaration|--other-declaration> [--prior-identities=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--tax-currencies=PATH] [--vat-options=PATH] [--delivery-context=PATH] [--source-profiles=PATH] [--registration-context=PATH] [--invoice-context=PATH] [--foreign-context=PATH] [--declarant-context=PATH] [--eco-note-context=PATH] [--numbering-context=PATH] [--timestamp-context=PATH] [--legal-fields-context=PATH] [--schema=DIR --schema-sha256=SHA256]");
     output.WriteLine("  einvoice france-payment-reporting-1.5-check <report.xml> --control-date=YYYY-MM-DD");
-    output.WriteLine("  einvoice france-payment-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD [--tax-currencies=PATH] [--declarant-context=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--schema=DIR --schema-sha256=SHA256]");
+    output.WriteLine("  einvoice france-payment-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD [--tax-currencies=PATH] [--declarant-context=PATH] [--timestamp-context=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--schema=DIR --schema-sha256=SHA256]");
     output.WriteLine("  einvoice france-invoice-1.5-amounts <invoice.xml>");
     output.WriteLine("  einvoice france-invoice-1.5-identity <invoice.xml>");
     output.WriteLine("  einvoice france-invoice-1.5-identity-key <invoice.xml>");
@@ -345,6 +345,63 @@ static FrenchReportingRegistrationEvidence ReadReportingRegistration(string path
     if (hash is null || hash.Length != 64 || !hash.All(char.IsAsciiHexDigit) || groups is null)
         throw new InvalidDataException("Registration evidence is incomplete.");
     return new FrenchReportingRegistrationEvidence(hash, groups);
+}
+
+static FrenchReportingLegalFieldsEvidence ReadReportingLegalFields(string path)
+{
+    using var document = JsonDocument.Parse(ReadInput(path, 1_000_000), new JsonDocumentOptions { MaxDepth = 6 });
+    if (document.RootElement.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Legal field evidence must be an object.");
+    string? hash = null;
+    Dictionary<int, FrenchReportingLegalFieldsContext>? groups = null;
+    var allowed = new HashSet<string>(StringComparer.Ordinal) { "TT-201", "TT-33", "TT-34", "TT-36", "TT-38", "TT-41", "TT-42", "TT-43" };
+    foreach (var field in document.RootElement.EnumerateObject())
+    {
+        if (field.NameEquals("inputSha256") && hash is null && field.Value.ValueKind == JsonValueKind.String) hash = field.Value.GetString();
+        else if (field.NameEquals("byGroup") && groups is null && field.Value.ValueKind == JsonValueKind.Object)
+        {
+            groups = new();
+            foreach (var entry in field.Value.EnumerateObject())
+            {
+                if (groups.Count >= 10000 || !int.TryParse(entry.Name, NumberStyles.None, CultureInfo.InvariantCulture, out var index) || index < 0 || entry.Value.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Invalid legal field group.");
+                bool? isB2B = null;
+                Dictionary<string, bool>? fields = null;
+                foreach (var fact in entry.Value.EnumerateObject())
+                {
+                    if (fact.NameEquals("isInternationalB2B") && isB2B is null && fact.Value.ValueKind is (JsonValueKind.True or JsonValueKind.False)) isB2B = fact.Value.GetBoolean();
+                    else if (fact.NameEquals("requiredFields") && fields is null && fact.Value.ValueKind == JsonValueKind.Object)
+                    {
+                        fields = new(StringComparer.Ordinal);
+                        foreach (var requirement in fact.Value.EnumerateObject())
+                            if (!allowed.Contains(requirement.Name) || requirement.Value.ValueKind is not (JsonValueKind.True or JsonValueKind.False) || !fields.TryAdd(requirement.Name, requirement.Value.GetBoolean())) throw new InvalidDataException("Unknown, invalid or duplicate legal field obligation.");
+                    }
+                    else throw new InvalidDataException("Unknown, invalid or duplicate legal field fact.");
+                }
+                if ((isB2B is null && fields is null) || !groups.TryAdd(index, new FrenchReportingLegalFieldsContext(isB2B, fields))) throw new InvalidDataException("Empty or duplicate legal field group.");
+            }
+        }
+        else throw new InvalidDataException("Unknown, invalid or duplicate legal field evidence.");
+    }
+    if (hash is null || hash.Length != 64 || !hash.All(char.IsAsciiHexDigit) || groups is null) throw new InvalidDataException("Legal field evidence is incomplete.");
+    return new FrenchReportingLegalFieldsEvidence(hash, groups);
+}
+
+static FrenchReportingTimestampEvidence ReadReportingTimestamp(string path)
+{
+    using var document = JsonDocument.Parse(ReadInput(path, 1_000_000), new JsonDocumentOptions { MaxDepth = 3 });
+    if (document.RootElement.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Timestamp evidence must be an object.");
+    string? hash = null, localTimestamp = null;
+    bool? usesParisTime = null;
+    foreach (var field in document.RootElement.EnumerateObject())
+    {
+        if (field.NameEquals("inputSha256") && hash is null && field.Value.ValueKind == JsonValueKind.String) hash = field.Value.GetString();
+        else if (field.NameEquals("localTimestamp") && localTimestamp is null && field.Value.ValueKind == JsonValueKind.String) localTimestamp = field.Value.GetString();
+        else if (field.NameEquals("usesParisTime") && usesParisTime is null && field.Value.ValueKind is (JsonValueKind.True or JsonValueKind.False)) usesParisTime = field.Value.GetBoolean();
+        else throw new InvalidDataException("Unknown, invalid or duplicate timestamp evidence field.");
+    }
+    if (hash is null || hash.Length != 64 || !hash.All(char.IsAsciiHexDigit) ||
+        !DateTime.TryParseExact(localTimestamp, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out _) || usesParisTime is null)
+        throw new InvalidDataException("Timestamp evidence is incomplete or invalid.");
+    return new FrenchReportingTimestampEvidence(hash, localTimestamp!, usesParisTime.Value);
 }
 
 static FrenchReportingNumberingEvidence ReadReportingNumbering(string path)
@@ -1362,16 +1419,17 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "reporting-period-context-only", result.Complete, result.Issues }));
         return !result.Complete ? 3 : result.Issues.Count > 0 ? 2 : 0;
     }
-    if (args.Length is >= 3 and <= 9 && args[0] == "france-payment-reporting-1.5-composite")
+    if (args.Length is >= 3 and <= 10 && args[0] == "france-payment-reporting-1.5-composite")
     {
         DateOnly? controlDate = null;
-        string? taxCurrencyPath = null, schemaPath = null, schemaHash = null, codeListPath = null, codeListHash = null, declarantPath = null;
+        string? taxCurrencyPath = null, schemaPath = null, schemaHash = null, codeListPath = null, codeListHash = null, declarantPath = null, timestampPath = null;
         foreach (var option in args.Skip(2))
         {
             if (option.StartsWith("--control-date=", StringComparison.Ordinal) && controlDate is null &&
                 DateOnly.TryParseExact(option[15..], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)) controlDate = date;
             else if (option.StartsWith("--tax-currencies=", StringComparison.Ordinal) && taxCurrencyPath is null && option.Length > 17) taxCurrencyPath = option[17..];
             else if (option.StartsWith("--declarant-context=", StringComparison.Ordinal) && declarantPath is null && option.Length > 20) declarantPath = option[20..];
+            else if (option.StartsWith("--timestamp-context=", StringComparison.Ordinal) && timestampPath is null && option.Length > 20) timestampPath = option[20..];
             else if (option.StartsWith("--codelists=", StringComparison.Ordinal) && codeListPath is null && option.Length > 12) codeListPath = option[12..];
             else if (option.StartsWith("--codelists-sha256=", StringComparison.Ordinal) && codeListHash is null && option.Length > 19) codeListHash = option[19..];
             else if (option.StartsWith("--schema=", StringComparison.Ordinal) && schemaPath is null && option.Length > 9) schemaPath = option[9..];
@@ -1383,7 +1441,8 @@ try
         var schema = schemaPath is null ? null : FrenchExchangeSchemaValidator.Load(schemaPath, ReadInput(Path.Combine(schemaPath, "schema-definition.json")), schemaHash!);
         var codeLists = codeListPath is null ? null : French15CodeLists.Load(ReadInput(codeListPath), codeListHash!);
         var declarant = declarantPath is null ? null : ReadReportingDeclarant(declarantPath);
-        var result = FrenchPaymentReporting15Composite.Check(ReadInput(args[1]), controlDate.Value, null, taxCurrency, schema, codeLists, declarant);
+        var timestamp = timestampPath is null ? null : ReadReportingTimestamp(timestampPath);
+        var result = FrenchPaymentReporting15Composite.Check(ReadInput(args[1]), controlDate.Value, null, taxCurrency, schema, codeLists, declarant, timestamp);
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Outcome == "rejected" ? 2 : 3;
     }
@@ -1395,12 +1454,12 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "selected-payment-reporting-fields-only", result.Complete, result.Issues }));
         return result.Issues.Any(i => i.Severity == "error" && i.Rule is not null) ? 2 : result.Complete ? 0 : 3;
     }
-    if (args.Length is >= 4 and <= 19 && args[0] == "france-transaction-reporting-1.5-composite")
+    if (args.Length is >= 4 and <= 21 && args[0] == "france-transaction-reporting-1.5-composite")
     {
         DateOnly? controlDate = null;
         bool? sellerDeclaration = null;
         string? priorPath = null;
-        string? codeListPath = null, codeListHash = null, taxCurrencyPath = null, schemaPath = null, schemaHash = null, vatOptionPath = null, deliveryPath = null, profilePath = null, registrationPath = null, invoiceContextPath = null, foreignPath = null, declarantPath = null, ecoNotePath = null, numberingPath = null;
+        string? codeListPath = null, codeListHash = null, taxCurrencyPath = null, schemaPath = null, schemaHash = null, vatOptionPath = null, deliveryPath = null, profilePath = null, registrationPath = null, invoiceContextPath = null, foreignPath = null, declarantPath = null, ecoNotePath = null, numberingPath = null, timestampPath = null, legalFieldsPath = null;
         foreach (var option in args.Skip(2))
         {
             if (option.StartsWith("--control-date=", StringComparison.Ordinal) && controlDate is null &&
@@ -1420,6 +1479,8 @@ try
             else if (option.StartsWith("--declarant-context=", StringComparison.Ordinal) && declarantPath is null && option.Length > 20) declarantPath = option[20..];
             else if (option.StartsWith("--eco-note-context=", StringComparison.Ordinal) && ecoNotePath is null && option.Length > 19) ecoNotePath = option[19..];
             else if (option.StartsWith("--numbering-context=", StringComparison.Ordinal) && numberingPath is null && option.Length > 20) numberingPath = option[20..];
+            else if (option.StartsWith("--timestamp-context=", StringComparison.Ordinal) && timestampPath is null && option.Length > 20) timestampPath = option[20..];
+            else if (option.StartsWith("--legal-fields-context=", StringComparison.Ordinal) && legalFieldsPath is null && option.Length > 23) legalFieldsPath = option[23..];
             else if (option.StartsWith("--schema=", StringComparison.Ordinal) && schemaPath is null && option.Length > 9) schemaPath = option[9..];
             else if (option.StartsWith("--schema-sha256=", StringComparison.Ordinal) && schemaHash is null && option.Length > 16) schemaHash = option[16..];
             else return Usage();
@@ -1438,7 +1499,9 @@ try
         var declarant = declarantPath is null ? null : ReadReportingDeclarant(declarantPath);
         var ecoNotes = ecoNotePath is null ? null : ReadReportingEcoNotes(ecoNotePath);
         var numbering = numberingPath is null ? null : ReadReportingNumbering(numberingPath);
-        var result = FrenchTransactionReporting15Composite.Check(ReadInput(args[1]), controlDate.Value, sellerDeclaration, prior, null, codeLists, taxCurrency, schema, vatOptions, delivery, profiles, registration, invoiceContext, foreign, declarant, ecoNotes, numbering);
+        var timestamp = timestampPath is null ? null : ReadReportingTimestamp(timestampPath);
+        var legalFields = legalFieldsPath is null ? null : ReadReportingLegalFields(legalFieldsPath);
+        var result = FrenchTransactionReporting15Composite.Check(ReadInput(args[1]), controlDate.Value, sellerDeclaration, prior, null, codeLists, taxCurrency, schema, vatOptions, delivery, profiles, registration, invoiceContext, foreign, declarant, ecoNotes, numbering, timestamp, legalFields);
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Outcome == "rejected" ? 2 : 3;
     }
