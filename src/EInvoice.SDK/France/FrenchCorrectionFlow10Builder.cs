@@ -61,7 +61,7 @@ public static class FrenchCorrectionFlow10Builder
             views = [pair.SelfBilled, pair.Inverse];
         }
         else throw new InvalidDataException("A multi-seller or bidirectional billing process is required.");
-        return Build(hash, views, envelopesByInvoice, limits, schema, rebate);
+        return Build(snapshot, type, hash, views, envelopesByInvoice, limits, schema, rebate);
     }
 
     /// <summary>Builds selected-field flow 10.1 documents from caller-authenticated source-bound views.</summary>
@@ -79,10 +79,10 @@ public static class FrenchCorrectionFlow10Builder
         var type = FrenchInvoiceContext15.ReadDocumentType(snapshot);
         if (type is null || !CorrectionTypes.Contains(type)) throw new InvalidDataException("A supported credit or correction source is required.");
         var rebate = type == "262" ? FrenchGlobalRebate15Mapping.ReadForFlow(snapshot) : null;
-        return Build(Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant(), views, envelopesByInvoice, limits, schema, rebate);
+        return Build(snapshot, type, Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant(), views, envelopesByInvoice, limits, schema, rebate);
     }
 
-    private static IReadOnlyList<FrenchCorrectionFlow10Document> Build(string hash, IReadOnlyList<FrenchReportingView15> views,
+    private static IReadOnlyList<FrenchCorrectionFlow10Document> Build(byte[] source, string sourceType, string hash, IReadOnlyList<FrenchReportingView15> views,
         IReadOnlyDictionary<string, FrenchReporting15Envelope> envelopesByInvoice, XmlInputLimits limits, FrenchExchangeSchemaValidator? schema,
         FrenchGlobalRebate15Fields? rebate)
     {
@@ -98,6 +98,7 @@ public static class FrenchCorrectionFlow10Builder
         var result = new List<FrenchCorrectionFlow10Document>(viewSnapshot.Length);
         foreach (var view in viewSnapshot)
         {
+            FrenchCorrectionFlowType15.Verify(source, sourceType, view);
             if ((view.InvoiceType == "262") != (rebate is not null) ||
                 (rebate is not null && ((view.ContractReference is not null && view.ContractReference != rebate.PreviousInvoiceId) ||
                  (view.BillingPeriodStart is not null && view.BillingPeriodStart != rebate.PreviousInvoiceDate))))

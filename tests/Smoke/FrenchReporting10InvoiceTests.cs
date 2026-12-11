@@ -45,6 +45,10 @@ internal static class FrenchReporting10InvoiceTests
         try { FrenchCorrectionFlow10Builder.CreateFromViews(correctionSource, [correctionView with { SourceSha256 = new string('0', 64) }], correctionEnvelopes); }
         catch (InvalidDataException) { unmatchedSourceRejected = true; }
         Assert(unmatchedSourceRejected);
+        var wrongSourceTypeRejected = false;
+        try { FrenchCorrectionFlow10Builder.CreateFromViews(correctionSource, [correctionView with { InvoiceType = "396" }], correctionEnvelopes); }
+        catch (InvalidDataException) { wrongSourceTypeRejected = true; }
+        Assert(wrongSourceTypeRejected);
         var missingReferenceRejected = false;
         try { FrenchCorrectionFlow10Builder.CreateFromViews(correctionSource, [correctionView with { PreviousInvoiceId = null, PreviousInvoiceDate = null }], correctionEnvelopes); }
         catch (InvalidDataException) { missingReferenceRejected = true; }
@@ -62,6 +66,10 @@ internal static class FrenchReporting10InvoiceTests
             catch (InvalidDataException) { wrongTargetRejected = true; }
             Assert(wrongTargetRejected);
         }
+        var wrongFlow1TypeRejected = false;
+        try { FrenchCorrectionFlow1ReferenceWriter.Apply(correctionSource, correctionView with { InvoiceType = "396" }, ublTemplate); }
+        catch (InvalidDataException) { wrongFlow1TypeRejected = true; }
+        Assert(wrongFlow1TypeRejected);
         var signedTemplate = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(ublTemplate).Replace("<cac:AccountingSupplierParty/>", "<cac:Signature/><cac:AccountingSupplierParty/>"));
         var signedRejected = false;
         try { FrenchCorrectionFlow1ReferenceWriter.Apply(correctionSource, correctionView, signedTemplate); }
