@@ -1,5 +1,9 @@
 namespace EInvoice.SDK.Edifact;
 
+/// <summary>Uninterpreted FII institution and branch identification; qualifiers retain their directory meaning.</summary>
+public sealed record EdifactInstitution(string? Identifier, string? CodeList, string? Agency,
+    string? BranchIdentifier, string? BranchCodeList, string? BranchAgency, string? Name, string? BranchLocation, string? CountryCode);
+
 /// <summary>Versioned identification of the restricted bilateral message subset.</summary>
 public sealed record EdifactProfile(EdifactDirectory Directory, string MessageType, string Syntax, string PartnerScope);
 

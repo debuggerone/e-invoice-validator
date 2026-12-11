@@ -16,12 +16,13 @@ public sealed partial class EdifactDirectoryRules
     private readonly IReadOnlyDictionary<string, DirectoryNode> messages;
     private readonly IReadOnlyDictionary<string, HashSet<string>> codes;
     private readonly IReadOnlyDictionary<string, SegmentRule> segmentRules;
+    private readonly IReadOnlyDictionary<string, DataElementRule> dataElements;
     public EdifactDirectory Directory { get; }
     public string ArchiveSha256 { get; }
 
-    private EdifactDirectoryRules(EdifactDirectory directory, string hash, Dictionary<string, DirectoryNode> messages, Dictionary<string, HashSet<string>> codes, Dictionary<string, SegmentRule> segmentRules)
+    private EdifactDirectoryRules(EdifactDirectory directory, string hash, Dictionary<string, DirectoryNode> messages, Dictionary<string, HashSet<string>> codes, Dictionary<string, SegmentRule> segmentRules, Dictionary<string, DataElementRule> dataElements)
     {
-        Directory = directory; ArchiveSha256 = hash; this.messages = messages; this.codes = codes; this.segmentRules = segmentRules;
+        Directory = directory; ArchiveSha256 = hash; this.messages = messages; this.codes = codes; this.segmentRules = segmentRules; this.dataElements = dataElements;
     }
 
     /// <summary>Reads only the specified pinned archive, without extracting files or fetching network resources.</summary>
@@ -51,9 +52,13 @@ public sealed partial class EdifactDirectoryRules
         var messageZip = Member(outer, directory == EdifactDirectory.D96A ? "d96a/TRMD.ZIP" : "edmd.zip");
         var codeZip = Member(outer, directory == EdifactDirectory.D96A ? "d96a/UNCL.ZIP" : "uncl.zip");
         var segmentZip = Member(outer, directory == EdifactDirectory.D96A ? "d96a/TRSD.ZIP" : "edsd.zip");
+        var compositeZip = Member(outer, directory == EdifactDirectory.D96A ? "d96a/TRCD.ZIP" : "edcd.zip");
+        var elementZip = Member(outer, directory == EdifactDirectory.D96A ? "d96a/TRED.ZIP" : "eded.zip");
         using var messageArchive = new ZipArchive(new MemoryStream(messageZip, writable: false), ZipArchiveMode.Read);
         using var codeArchive = new ZipArchive(new MemoryStream(codeZip, writable: false), ZipArchiveMode.Read);
         using var segmentArchive = new ZipArchive(new MemoryStream(segmentZip, writable: false), ZipArchiveMode.Read);
+        using var compositeArchive = new ZipArchive(new MemoryStream(compositeZip, writable: false), ZipArchiveMode.Read);
+        using var elementArchive = new ZipArchive(new MemoryStream(elementZip, writable: false), ZipArchiveMode.Read);
         var messageData = new Dictionary<string, DirectoryNode>(StringComparer.Ordinal);
         foreach (var name in new[] { "INVOIC", "ORDERS" })
         {
@@ -65,13 +70,25 @@ public sealed partial class EdifactDirectoryRules
             : Decode(Member(codeArchive, "UNCL.22A"), directory);
         var codeData = ParseCodeLists(codeText);
         var segmentText = Decode(Member(segmentArchive, directory == EdifactDirectory.D96A ? "TRSD.96A" : "EDSD.22A"), directory);
-        var segmentData = ParseSegments(segmentText);
-        return new EdifactDirectoryRules(directory, hash, messageData, codeData, segmentData);
+        var compositeText = Decode(Member(compositeArchive, directory == EdifactDirectory.D96A ? "TRCD.96A" : "EDCD.22A"), directory);
+        var elementText = Decode(Member(elementArchive, directory == EdifactDirectory.D96A ? "TRED.96A" : "EDED.22A"), directory);
+        var elements = ParseDataElements(elementText);
+        var composites = ParseComposites(compositeText);
+        var segmentData = ParseSegments(segmentText, elements, composites);
+        return new EdifactDirectoryRules(directory, hash, messageData, codeData, segmentData, elements);
     }
 
-    /// <summary>Checks the message segment sequence, cardinalities and selected directory code lists.</summary>
-    public EdifactDirectoryValidation Validate(byte[] interchange)
+    /// <summary>Checks the message segment sequence, cardinalities, component representations and available directory code lists.</summary>
+    public EdifactDirectoryValidation Validate(byte[] interchange) => Validate(interchange, Array.Empty<EdifactExternalCodeList>());
+
+    /// <summary>Checks a message with independently trusted, hash-verified external code lists.</summary>
+    public EdifactDirectoryValidation Validate(byte[] interchange, IReadOnlyCollection<EdifactExternalCodeList> externalCodeLists)
     {
+        ArgumentNullException.ThrowIfNull(externalCodeLists);
+        if (externalCodeLists.Count > 256 || externalCodeLists.Any(x => x is null || x.Directory != Directory) ||
+            externalCodeLists.GroupBy(x => (x.ElementId, x.CodeList, x.Agency)).Any(x => x.Count() > 1))
+            return new(false, false, [new Issue("edifact-directory", "error", "External code-list identities must be unique and match the directory.")]);
+        var external = externalCodeLists.ToArray();
         var raw = EdifactRaw.Read(interchange);
         if (!raw.Succeeded) return new(false, false, raw.Issues);
         var message = raw.Message!;
@@ -89,16 +106,22 @@ public sealed partial class EdifactDirectoryRules
         foreach (var segment in message.Segments)
         {
             if (issues.Count >= 1000) { issues.Add(new Issue("edifact-directory", "error", "Directory issue limit exceeded.")); break; }
-            if (segment.Tag is "UNB" or "UNH" or "UNT" or "UNZ") continue;
+            if (segment.Tag is "UNB" or "UNH" or "UNT" or "UNZ" or "UNS")
+            {
+                EdifactServiceSyntax.Validate(segment, message.Separators.Decimal, issues);
+                continue;
+            }
             if (!segmentRules.TryGetValue(segment.Tag, out var rule))
             {
                 issues.Add(new Issue("edifact-directory", "warning", "No segment definition could be read for " + segment.Tag + "."));
                 continue;
             }
-            ValidateSegment(segment, rule, message.Separators.Decimal, codes, issues);
+            if (rule.DefinitionWarnings is { Count: > 0 })
+                issues.Add(new Issue("edifact-directory", "warning", segment.Tag + ": " + string.Join("; ", rule.DefinitionWarnings)));
+            ValidateSegment(segment, rule, message.Separators.Decimal, codes, issues, Directory, dataElements, external);
         }
-        // Selected code lists are checked, but partner business rules are not.
-        issues.Add(new Issue("edifact-directory", "warning", "Complete code lists and partner business rules were not evaluated."));
+        // Syntax version, directory provenance, external-list scope and partner rules require independent evidence.
+        issues.Add(new Issue("edifact-directory", "warning", "External code-list scope, service syntax and partner business rules require independent verification."));
         return new(structure, false, issues);
     }
 
@@ -135,12 +158,20 @@ public sealed partial class EdifactDirectoryRules
         var marker = text.LastIndexOf("4.3.1  Segment table", StringComparison.Ordinal);
         if (marker < 0) throw new InvalidDataException("Directory message table is missing.");
         var row = new Regex(@"^(?<pos>\d{4,5})\s+(?:[+*#|X-]\s+)?(?:(?<tag>[A-Z]{3})\s+|(?<group>.*?Segment group\s+\d+))(?<name>.*?)\s(?<status>[MC])\s+(?<max>\d+)(?<diagram>.*)$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
-        var root = new DirectoryNode(null, true, 1); var stack = new Stack<DirectoryNode>(); stack.Push(root); int rows = 0;
+        var root = new DirectoryNode(null, true, 1); var stack = new Stack<DirectoryNode>(); stack.Push(root); int rows = 0, lastPosition = 0;
         using var reader = new StringReader(text[(marker + 20)..]);
         while (reader.ReadLine() is { } line)
         {
             var match = row.Match(line);
-            if (!match.Success) continue;
+            if (!match.Success)
+            {
+                if (line.Length >= 5 && char.IsAsciiDigit(line[0]) && char.IsAsciiDigit(line[1]) && char.IsAsciiDigit(line[2]) && char.IsAsciiDigit(line[3]) && (line[4] == ' ' || char.IsAsciiDigit(line[4])))
+                    throw new InvalidDataException("An unrecognized directory message table row cannot be validated safely.");
+                continue;
+            }
+            var position = int.Parse(match.Groups["pos"].Value, System.Globalization.CultureInfo.InvariantCulture);
+            if (position <= lastPosition) throw new InvalidDataException("Directory message table positions are out of order.");
+            lastPosition = position;
             var group = match.Groups["group"].Success;
             var node = new DirectoryNode(group ? null : match.Groups["tag"].Value, match.Groups["status"].Value == "M", int.Parse(match.Groups["max"].Value, System.Globalization.CultureInfo.InvariantCulture));
             if (node.Max is < 1 or > 10_000_000 || ++rows > 5000) throw new InvalidDataException("Invalid directory cardinality.");
@@ -161,7 +192,6 @@ public sealed partial class EdifactDirectoryRules
 
     internal static Dictionary<string, HashSet<string>> ParseCodeLists(string text)
     {
-        var wanted = new HashSet<string>(["1001", "1153", "2005", "2379", "3035", "3055", "4451", "4461", "5025", "5125", "5153", "5189", "5245", "5305", "5463", "6063", "7143", "7161"], StringComparer.Ordinal);
         var header = new Regex(@"^[ \t]{0,7}(?:[+*#|X-]+[ \t]+)?(?<id>\d{4})[ \t]+[A-Za-z]", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
         var entry = new Regex(@"^[ \t]{0,9}(?:[+*#|X-]+[ \t]+)?(?<value>[A-Z0-9]{1,3})[ \t]+[A-Za-z]", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
         var result = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal); HashSet<string>? active = null;
@@ -171,11 +201,11 @@ public sealed partial class EdifactDirectoryRules
             var h = header.Match(line);
             if (h.Success)
             {
-                var id = h.Groups["id"].Value; active = wanted.Contains(id) ? new HashSet<string>(StringComparer.Ordinal) : null;
-                if (active is not null) result[id] = active;
+                var id = h.Groups["id"].Value; active = new HashSet<string>(StringComparer.Ordinal);
+                if (!result.TryAdd(id, active)) throw new InvalidDataException("Duplicate code list definition.");
                 continue;
             }
-            if (active is null || line.TrimStart().StartsWith("X ", StringComparison.Ordinal)) continue;
+            if (active is null || line.TrimStart().StartsWith("- ", StringComparison.Ordinal)) continue;
             var m = entry.Match(line);
             if (m.Success) active.Add(m.Groups["value"].Value);
         }

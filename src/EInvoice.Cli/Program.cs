@@ -21,7 +21,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("Usage:");
     output.WriteLine("  einvoice inspect <invoice.xml>");
     output.WriteLine("  einvoice edifact-read <invoice|order|raw> <source.edi>");
-    output.WriteLine("  einvoice edifact-directory-check <D96A|D22A> <directory.zip> <source.edi>");
+    output.WriteLine("  einvoice edifact-directory-check <D96A|D22A> <directory.zip> <source.edi> [--external <list.json> <sha256>]...");
     output.WriteLine("  einvoice edifact-write <invoice|order|raw> <request.json> <output.edi>");
     output.WriteLine("  einvoice edifact-from-xml <source.xml> <envelope.json> <output.edi> [--allow-lossy]");
     output.WriteLine("  einvoice edifact-to-xml <UblInvoice|UblCreditNote|CrossIndustryInvoice> <source.edi> <output.xml> [--allow-lossy]");
@@ -1293,11 +1293,18 @@ try
         Console.WriteLine("Rule activation state initialized.");
         return 0;
     }
-    if (args.Length == 4 && args[0] == "edifact-directory-check")
+    if (args.Length >= 4 && args[0] == "edifact-directory-check")
     {
         if (!Enum.TryParse<EdifactDirectory>(args[1], true, out var directory) || directory is not (EdifactDirectory.D96A or EdifactDirectory.D22A)) return Usage();
+        if ((args.Length - 4) % 3 != 0 || (args.Length - 4) / 3 > 256) return Usage();
+        var external = new List<EdifactExternalCodeList>();
+        for (var i = 4; i < args.Length; i += 3)
+        {
+            if (args[i] != "--external") return Usage();
+            external.Add(EdifactExternalCodeList.Load(args[i + 1], args[i + 2]));
+        }
         var rules = EdifactDirectoryRules.Load(args[2], directory);
-        var result = rules.Validate(ReadInput(args[3]));
+        var result = rules.Validate(ReadInput(args[3]), external);
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Issues.Any(x => x.Severity == "error") ? 2 : result.Complete ? 0 : 3;
     }
