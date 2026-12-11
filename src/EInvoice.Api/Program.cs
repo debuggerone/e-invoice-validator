@@ -38,6 +38,10 @@ var hybridSizeSetting = Environment.GetEnvironmentVariable("EINVOICE_MAX_HYBRID_
 var hybridInputBytes = string.IsNullOrWhiteSpace(workerPath) ? ApiLimits.MaxRequestBytes : XmlInputLimits.HardMaxBytes;
 if (hybridSizeSetting is not null && (!int.TryParse(hybridSizeSetting, out hybridInputBytes) || hybridInputBytes is < 1 or > XmlInputLimits.HardMaxBytes))
     throw new InvalidOperationException("EINVOICE_MAX_HYBRID_BYTES must be between 1 and 100000000.");
+var hybridCountSetting = Environment.GetEnvironmentVariable("EINVOICE_MAX_HYBRID_ATTACHMENTS");
+var hybridAttachmentCount = 32;
+if (hybridCountSetting is not null && (!int.TryParse(hybridCountSetting, out hybridAttachmentCount) || hybridAttachmentCount is < 1 or > 10_000))
+    throw new InvalidOperationException("EINVOICE_MAX_HYBRID_ATTACHMENTS must be between 1 and 10000.");
 var publicKeyPath = Environment.GetEnvironmentVariable("EINVOICE_RULE_PUBLIC_KEY_PATH");
 var signaturePath = Environment.GetEnvironmentVariable("EINVOICE_RULE_SIGNATURE_PATH");
 SignedRuleTrust? ruleTrust = null;
@@ -588,11 +592,11 @@ invoices.MapPost("/hybrid/extract", async (HttpRequest request, string? level, s
     var work = Path.Combine(hybridWorkPath, "qpdf");
     var validatorWork = Path.Combine(hybridWorkPath, "verapdf");
     var hybridLimits = hybridInputBytes > ApiLimits.MaxRequestBytes
-        ? new HybridPdfLimits(hybridInputBytes, 32, hybridInputBytes, hybridInputBytes)
+        ? new HybridPdfLimits(hybridInputBytes, hybridAttachmentCount, hybridInputBytes, hybridInputBytes)
         {
             InvoiceXmlLimits = new InvoiceReadLimits(hybridInputBytes, hybridInputBytes, hybridInputBytes, hybridInputBytes)
         }
-        : new HybridPdfLimits();
+        : new HybridPdfLimits(MaxAttachments: hybridAttachmentCount);
     var hybrid = new HybridInvoiceReader(new QpdfHybridBackend(qpdfPath, work),
         new VeraPdfValidator(veraPdfPath, validatorWork, null, selection.Level, Math.Max(50_000_000, hybridInputBytes)), hybridLimits, selection.Jurisdiction);
     var result = hybrid.Read(input.Bytes!);
