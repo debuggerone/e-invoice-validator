@@ -134,6 +134,13 @@ public static class FrenchInvoice15PaymentSupplement
                 !decimal.TryParse(payable[0].Value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var due)) complete = false;
             else if (due > 0)
             {
+                // A valid alternative does not resolve duplicate or malformed due-date
+                // fields. Preserve any independent BR-49/50/61 findings above.
+                if (dates.Length > 1 || dateContainers.Length > 1 ||
+                    dateContainers.Any(container => container.Elements(udt + "DateTimeString").Count() != 1) ||
+                    dates.Any(date => date.HasElements || string.IsNullOrWhiteSpace(date.Value)) ||
+                    terms.Any(term => term.HasElements || string.IsNullOrWhiteSpace(term.Value)))
+                    complete = false;
                 var hasText = terms.Any(t => !t.HasElements && !string.IsNullOrWhiteSpace(t.Value));
                 var hasDate = dates.Any(d => !d.HasElements && !string.IsNullOrWhiteSpace(d.Value));
                 if (!hasText && !hasDate)
