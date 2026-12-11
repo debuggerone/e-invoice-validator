@@ -150,7 +150,11 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             var references = original.Elements().Where(e => names.Contains(e.Name)).ToArray();
             target.Elements().Where(e => names.Contains(e.Name)).Remove();
             var anchor = target.Elements(cac + "AccountingSupplierParty").Single();
-            foreach (var reference in references) anchor.AddBeforeSelf(new XElement(reference));
+            foreach (var reference in references)
+            {
+                var before = reference.Name == cac + "OrderReference" ? target.Elements(cac + "BillingReference").FirstOrDefault() ?? anchor : anchor;
+                before.AddBeforeSelf(new XElement(reference));
+            }
         }
         return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
     }
