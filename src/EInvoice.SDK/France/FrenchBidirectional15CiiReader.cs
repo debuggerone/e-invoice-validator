@@ -222,9 +222,11 @@ public static class FrenchBidirectional15CiiReader
                 var standardItem = product.Elements(Ram + "GlobalID").SingleOrDefault();
                 var lineCharges = new List<decimal>();
                 var lineAllowances = new List<decimal>();
-                var shipTo = line.Element(Ram + "SpecifiedLineTradeDelivery")?.Elements(Ram + "ShipToTradeParty").SingleOrDefault();
+                var lineDeliverySource = One(line, Ram + "SpecifiedLineTradeDelivery");
+                var shipTo = lineDeliverySource.Elements(Ram + "ShipToTradeParty").SingleOrDefault();
                 var lineAddress = shipTo?.Elements(Ram + "PostalTradeAddress").SingleOrDefault();
-                var lineDelivery = shipTo is null ? null : new FrenchReportingDelivery15(Optional(shipTo, Ram + "Name"), null, null, null,
+                var lineDate = DateFields(lineDeliverySource.Elements(Ram + "ActualDeliverySupplyChainEvent").Elements(Ram + "OccurrenceDateTime"), Udt).SingleOrDefault();
+                var lineDelivery = shipTo is null && lineDate is null ? null : new FrenchReportingDelivery15(shipTo is null ? null : Optional(shipTo, Ram + "Name"), null, null, lineDate is null ? null : ReadCiiDate(lineDate),
                     lineAddress is null ? null : Optional(lineAddress, Ram + "LineOne"), lineAddress is null ? null : Optional(lineAddress, Ram + "LineTwo"),
                     lineAddress is null ? null : Optional(lineAddress, Ram + "CityName"), lineAddress is null ? null : Optional(lineAddress, Ram + "PostcodeCode"),
                     lineAddress is null ? null : Optional(lineAddress, Ram + "CountryID"))
