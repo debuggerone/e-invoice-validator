@@ -9,6 +9,8 @@ namespace EInvoice.SDK.France;
 public sealed record FrenchGroupedFlow1Selection15(string InvoiceId, string SourceSha256, byte[] Xml)
 {
     public bool FullCoverageEstablished => false;
+    /// <summary>Digest of supplied UBL gross evidence, when applicable; this does not authenticate it.</summary>
+    public string? GroupGrossEvidenceSha256 { get; init; }
 }
 
 /// <summary>Selects invoice group lines and VAT breakdowns as an intermediate flow 1 mapping step.</summary>
@@ -80,7 +82,8 @@ public static class FrenchGroupedFlow1Selection
                     throw new InvalidDataException("A tax breakdown cannot be allocated unambiguously to a group.");
                 if (!reasons[0].Value.StartsWith(prefix, StringComparison.Ordinal)) tax.Remove();
             }
-            results.Add(new(view.InvoiceId, hash, FrenchReporting15DocumentBuilder.SerializeBounded(copy, limits)));
+            results.Add(new(view.InvoiceId, hash, FrenchReporting15DocumentBuilder.SerializeBounded(copy, limits))
+                { GroupGrossEvidenceSha256 = view.GroupGrossEvidenceSha256 });
         }
         return results.AsReadOnly();
     }
