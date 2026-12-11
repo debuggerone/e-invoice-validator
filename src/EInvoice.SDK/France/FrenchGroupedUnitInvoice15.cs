@@ -14,7 +14,7 @@ public sealed record FrenchGroupedUnitInvoice15(string InvoiceId, string SourceS
     public string? SchemaDescriptorSha256 { get; init; }
 }
 
-/// <summary>Authenticated applicability of the source header prior reference to selected unit invoices.</summary>
+/// <summary>Authenticated applicability of all source header prior references to selected unit invoices.</summary>
 public sealed record FrenchGroupedHeaderReferenceContext15(string InputSha256, IReadOnlyDictionary<string, bool> ByInvoice);
 
 /// <summary>Builds selected-field unit invoice XML from multi-seller or bidirectional source groups.</summary>
@@ -148,21 +148,21 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         var sourceContainer = cii ? original.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement").Single() : original;
         var targetContainer = cii ? target.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement").Single() : target;
         var name = cii ? ram + "InvoiceReferencedDocument" : cac + "BillingReference";
-        var references = sourceContainer.Elements(name).Take(2).ToArray();
-        if (references.Length != 1 || targetContainer.Elements(name).Any())
-            throw new InvalidDataException("An applicable header prior reference is missing, ambiguous or conflicts with a group reference.");
+        var references = sourceContainer.Elements(name).Take(10001).ToArray();
+        if (references.Length is 0 or > 10000 || targetContainer.Elements(name).Any())
+            throw new InvalidDataException("Applicable header prior references are missing, exceed the limit or conflict with a group reference.");
         if (cii)
         {
             var following = new HashSet<string>(StringComparer.Ordinal) { "ProFormaInvoiceReferencedDocument", "LetterOfCreditReferencedDocument", "FactoringAgreementReferencedDocument", "FactoringListReferencedDocument", "PayableSpecifiedTradeAccountingAccount", "ReceivableSpecifiedTradeAccountingAccount", "PurchaseSpecifiedTradeAccountingAccount", "SalesSpecifiedTradeAccountingAccount", "SpecifiedTradeSettlementFinancialCard", "SpecifiedAdvancePayment", "UltimatePayeeTradeParty" };
             var next = targetContainer.Elements().FirstOrDefault(element => element.Name.Namespace == ram && following.Contains(element.Name.LocalName));
-            if (next is null) targetContainer.Add(new XElement(references[0])); else next.AddBeforeSelf(new XElement(references[0]));
+            foreach (var reference in references) if (next is null) targetContainer.Add(new XElement(reference)); else next.AddBeforeSelf(new XElement(reference));
         }
         else
         {
             var following = new HashSet<string>(StringComparer.Ordinal) { "DespatchDocumentReference", "ReceiptDocumentReference", "OriginatorDocumentReference", "ContractDocumentReference", "AdditionalDocumentReference", "ProjectReference", "Signature", "AccountingSupplierParty", "AccountingCustomerParty", "PayeeParty", "TaxRepresentativeParty", "Delivery", "PaymentMeans", "TaxTotal", "LegalMonetaryTotal", "InvoiceLine", "CreditNoteLine" };
             var next = target.Elements().FirstOrDefault(element => element.Name.Namespace == cac && following.Contains(element.Name.LocalName));
             if (next is null) throw new InvalidDataException("No unambiguous UBL reference insertion point exists.");
-            next.AddBeforeSelf(new XElement(references[0]));
+            foreach (var reference in references) next.AddBeforeSelf(new XElement(reference));
         }
         return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
     }
