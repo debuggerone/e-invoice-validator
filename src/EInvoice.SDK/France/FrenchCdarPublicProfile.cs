@@ -76,6 +76,12 @@ public static class FrenchCdarPublicProfile
                 };
                 if (!allowed)
                 {
+                    // Status 501 may describe an unreadable flow even when the
+                    // invoice profile is used; the annex also waives its invoice type.
+                    var statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                    if (profile == Prefix + "einvoicingF2" &&
+                        (statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value) || statuses[0].Value == "501"))
+                    { complete = false; continue; }
                     if (issues.Count >= 999) { complete = false; break; }
                     issues.Add(new Issue("france-cdar-1.5", "error", "The referenced object type does not match the public-platform lifecycle profile.", "FR-PPF-G7-15"));
                 }

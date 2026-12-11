@@ -21,6 +21,8 @@ public static class FrenchCdarPublicErrorNotes
             if (root.Name != Rsm + "CrossDomainAcknowledgementAndResponse" || acknowledgements.Length != 1 || !Enum.IsDefined(subject))
                 return new(false, [new Issue("france-cdar-1.5", "information", "The anomaly note subject or acknowledgement is ambiguous.", Rule)]);
             var bound = FrenchCdar15ReasonContext.BindEvents(xml, root, evidence);
+            var boundDetails = FrenchCdar15ReasonContext.BindDetails(xml, root, evidence);
+            var boundReferences = FrenchCdar15ReasonContext.BindReferences(xml, root, evidence);
             var issues = new List<Issue>();
             var complete = true;
             var examined = 0;
@@ -42,6 +44,26 @@ public static class FrenchCdarPublicErrorNotes
                 if (value is null) complete = false;
                 else if (value == false) Add(message);
             }
+            bool? Applies(FrenchCdar15ReasonEventEvidence facts, out FrenchCdarAnomalySource? source)
+            {
+                source = null;
+                if (facts.AnomalyKind is null || !Enum.IsDefined(facts.AnomalyKind.Value)) return null;
+                if (facts.AnomalyKind == FrenchCdarAnomalyKind.Application) return true;
+                if (facts.AnomalySource is not null && !Enum.IsDefined(facts.AnomalySource.Value)) return null;
+                source = subject switch
+                {
+                    FrenchStatusSubject.MandatoryInvoiceData => FrenchCdarAnomalySource.Flow1,
+                    FrenchStatusSubject.LifecycleMessage when facts.LifecycleRefersToInvoice == true => FrenchCdarAnomalySource.InvoiceLifecycleFlow6,
+                    FrenchStatusSubject.LifecycleMessage when facts.LifecycleRefersToInvoice == false => FrenchCdarAnomalySource.Other,
+                    _ => facts.AnomalySource
+                };
+                if (source is null || (facts.AnomalySource is not null && facts.AnomalySource != source)) return null;
+                if ((subject is FrenchStatusSubject.EReportingIn or FrenchStatusSubject.EReportingRe) &&
+                    source is not (FrenchCdarAnomalySource.Flow10 or FrenchCdarAnomalySource.Other)) return null;
+                if (subject == FrenchStatusSubject.DirectoryData &&
+                    source is not (FrenchCdarAnomalySource.DirectoryFlow13 or FrenchCdarAnomalySource.Other)) return null;
+                return source != FrenchCdarAnomalySource.Other;
+            }
             var references = acknowledgements[0].Elements(Ram + "ReferenceReferencedDocument").ToArray();
             if (references.Length == 0) complete = false;
             foreach (var reference in references)
@@ -50,29 +72,54 @@ public static class FrenchCdarPublicErrorNotes
                 if (statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value)) { complete = false; continue; }
                 var details = reference.Elements(Ram + "SpecifiedDocumentStatus").ToArray();
                 var hasCurrentReason = false;
+                if (details.Length > 0 && boundReferences.ContainsKey(reference)) complete = false;
+                if (details.Length == 0 && boundReferences.TryGetValue(reference, out var referenceFacts))
+                {
+                    if (referenceFacts.IsCurrentStatus == false) complete = false;
+                    else
+                    {
+                        var applies = Applies(referenceFacts, out _);
+                        if (applies is null) complete = false;
+                        else
+                        {
+                            hasCurrentReason = true;
+                            if (applies == true) Add("The anomaly requires a status note.");
+                        }
+                    }
+                }
                 foreach (var detail in details)
                 {
                     var detailStatuses = detail.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
                     if (detailStatuses.Length > 1 || detailStatuses.Any(s => s.HasElements || string.IsNullOrWhiteSpace(s.Value))) { complete = false; continue; }
                     var status = detailStatuses.Length == 0 ? statuses[0].Value : detailStatuses[0].Value;
                     var reasons = detail.Elements(Ram + "ReasonCode").ToArray();
-                    if (reasons.Length == 0) { if (Relevant(status)) complete = false; continue; }
-                    foreach (var reason in reasons)
+                    var candidates = new List<FrenchCdar15ReasonEventEvidence>();
+                    boundDetails.TryGetValue(detail, out var detailFacts);
+                    if (detailFacts is not null)
+                    {
+                        if (reasons.Any(reason => bound.TryGetValue(reason, out var reasonFacts) && reasonFacts.AnomalyKind is not null))
+                        { complete = false; continue; }
+                        candidates.Add(detailFacts);
+                    }
+                    else
+                    {
+                        if (reasons.Length == 0) { if (Relevant(status)) complete = false; continue; }
+                        foreach (var reason in reasons)
+                        {
+                            if (reason.HasElements || !bound.TryGetValue(reason, out var facts)) { complete = false; continue; }
+                            candidates.Add(facts);
+                        }
+                    }
+                    foreach (var facts in candidates)
                     {
                         if (++examined > 10000 || issues.Count >= 999) { complete = false; break; }
-                        if (reason.HasElements || !bound.TryGetValue(reason, out var facts))
-                        { complete = false; continue; }
                         if (detailStatuses.Length == 1 && facts.IsCurrentStatus == true && status != statuses[0].Value) { complete = false; continue; }
                         if (detailStatuses.Length == 0 || facts.IsCurrentStatus == true) hasCurrentReason = true;
                         if (detailStatuses.Length == 1 && status == statuses[0].Value && facts.IsCurrentStatus is null) complete = false;
-                        if (facts.AnomalyKind is null || !Enum.IsDefined(facts.AnomalyKind.Value)) { complete = false; continue; }
+                        var applies = Applies(facts, out var source);
+                        if (applies is null) { complete = false; continue; }
+                        if (applies == false) continue;
                         var functional = facts.AnomalyKind == FrenchCdarAnomalyKind.Functional;
-                        if (functional && subject == FrenchStatusSubject.LifecycleMessage)
-                        {
-                            if (facts.LifecycleRefersToInvoice is null) { complete = false; continue; }
-                            if (facts.LifecycleRefersToInvoice == false) continue;
-                        }
-                        if (functional && subject is (FrenchStatusSubject.TransportFlow or FrenchStatusSubject.Invoice)) { complete = false; continue; }
                         var notes = detail.Elements(Ram + "IncludedNote").ToArray();
                         if (notes.Length == 0) { Add("The anomaly requires a status note."); continue; }
                         XElement? note;
@@ -101,7 +148,7 @@ public static class FrenchCdarPublicErrorNotes
                             continue;
                         }
                         var hasContent = RequireField(note.Elements(Ram + "Content").ToArray(), "the anomaly description", repeatable: true);
-                        if (subject == FrenchStatusSubject.DirectoryData)
+                        if (source == FrenchCdarAnomalySource.DirectoryFlow13)
                         {
                             if (hasSubject) RequireFact(facts.DirectorySubjectIdentifiesIteration, "The note subject does not identify the directory iteration.");
                             if (hasContent) RequireFact(facts.DirectoryContentIdentifiesFieldAndRule, "The note does not identify the invalid field and rule.");

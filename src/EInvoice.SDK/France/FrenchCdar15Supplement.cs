@@ -506,6 +506,8 @@ public static class FrenchCdar15Supplement
             var root = FrenchBoundedXml.Load(xml);
             if (root.Name != Rsm + "CrossDomainAcknowledgementAndResponse")
                 return Incomplete("The document is not a CDAR message.");
+            var statusEvents = FrenchCdar15ReasonContext.BindEvents(xml, root, reasonEvidence);
+            var statusDetails = FrenchCdar15ReasonContext.BindDetails(xml, root, reasonEvidence);
             if (root.Elements(Rsm + "AcknowledgementDocument").Take(2).Count() > 1 ||
                 root.Elements(Rsm + "ExchangedDocument").Take(2).Count() > 1 ||
                 root.Elements(Rsm + "ExchangedDocumentContext").Take(2).Count() > 1 ||
@@ -752,18 +754,6 @@ public static class FrenchCdar15Supplement
                 if (statusAmbiguous) complete = false;
                 var rawStatus = statusAmbiguous ? null : referenceStatusValues.SingleOrDefault()?.Value;
                 var status = string.IsNullOrWhiteSpace(rawStatus) ? null : rawStatus;
-                foreach (var invoiceType in reference.Elements(Ram + "TypeCode"))
-                {
-                    if (invoiceType.HasElements) { complete = false; continue; }
-                    if (profileId == "urn.cpro.gouv.fr:1p0:CDV:einvoicingF2" && invoiceType.Value is ("303" or "304" or "305"))
-                    {
-                        complete = false;
-                        continue;
-                    }
-                    if (profileId is ("urn.cpro.gouv.fr:1p0:CDV:invoice" or "urn.cpro.gouv.fr:1p0:CDV:einvoicingF2") &&
-                        !FrenchInvoice15IdentitySupplement.IsSupportedDocumentType(invoiceType.Value))
-                        Add("BR-FR-04", "The referenced invoice type is not permitted for French invoices.", invoiceType);
-                }
                 var referenceIssuerRole = (string?)reference.Element(Ram + "IssuerTradeParty")?.Element(Ram + "RoleCode");
                 var referenceRecipientRole = (string?)reference.Element(Ram + "RecipientTradeParty")?.Element(Ram + "RoleCode");
                 if (!sellerGroupsAmbiguous && referenceIssuerRole is not null && referenceIssuerRole != "SE")
@@ -819,14 +809,24 @@ public static class FrenchCdar15Supplement
                 }
                 bool IsMen(XElement characteristic) => !AmbiguousCharacteristicType(characteristic) &&
                     (string?)characteristic.Element(Ram + "TypeCode") == "MEN";
-                bool IsCurrentDetail(XElement detail)
+                bool? CurrentDetail(XElement detail)
                 {
                     var values = detail.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
-                    return values.Length == 0 || (values.Length == 1 && !values[0].HasElements && values[0].Value == status);
+                    if (values.Length > 1 || values.Any(v => v.HasElements || string.IsNullOrWhiteSpace(v.Value))) return null;
+                    statusDetails.TryGetValue(detail, out var detailFacts);
+                    var declarations = detail.Elements(Ram + "ReasonCode")
+                        .Select(r => statusEvents.TryGetValue(r, out var facts) ? facts.IsCurrentStatus : null)
+                        .Append(detailFacts?.IsCurrentStatus).Where(v => v is not null).Distinct().ToArray();
+                    if (declarations.Length > 1) return null;
+                    var declared = declarations.SingleOrDefault();
+                    if (values.Length == 0) return declared == false ? null : true;
+                    if (status is null || statusAmbiguous) return null;
+                    if (values[0].Value != status) return declared == true ? null : false;
+                    return declared;
                 }
-                var currentDetails = details.Where(IsCurrentDetail).ToArray();
-                var ambiguousDetails = details.Any(d => d.Elements(Ram + "ProcessConditionCode").Take(2).Count() > 1 ||
-                    d.Elements(Ram + "ProcessConditionCode").Any(s => s.HasElements));
+                var currentness = details.ToDictionary(d => d, CurrentDetail);
+                var currentDetails = details.Where(d => currentness[d] == true).ToArray();
+                var ambiguousDetails = details.Any(d => currentness[d] is null);
                 var ambiguousReason = currentDetails.SelectMany(d => d.Elements(Ram + "ReasonCode")).Any(r => r.HasElements);
                 var ambiguousComment = currentDetails.SelectMany(d => d.Elements(Ram + "IncludedNote"))
                     .SelectMany(n => n.Elements(Ram + "Content")).Any(n => n.HasElements);
@@ -855,31 +855,6 @@ public static class FrenchCdar15Supplement
                     var detailStatusValues = detail.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
                     if (detailStatusValues.Length > 1 || detailStatusValues.Any(s => s.HasElements))
                         complete = false;
-                    else if (!statusAmbiguous && status is null && detailStatusValues.Length == 1)
-                    {
-                        var detailStatusValue = detailStatusValues[0].Value;
-                        var detailReasons = detail.Elements(Ram + "ReasonCode").ToArray();
-                        var detailNotes = detail.Elements(Ram + "IncludedNote").SelectMany(n => n.Elements(Ram + "Content")).ToArray();
-                        if (detailReasons.Any(r => r.HasElements) || detailNotes.Any(n => n.HasElements)) complete = false;
-                        if (ReasonRequiredStatuses.Contains(detailStatusValue) && !detailReasons.Any(r => r.HasElements) &&
-                            !detail.Elements(Ram + "ReasonCode").Any(code => !code.HasElements && !string.IsNullOrWhiteSpace(code.Value)))
-                            Add("BR-FR-CDV-15", "This lifecycle status requires a reason code.", detail);
-                        if (addressedToPublicPlatform && detailStatusValue is ("210" or "208") &&
-                            !detailNotes.Any(n => n.HasElements) && !detailNotes.Any(n => !string.IsNullOrWhiteSpace(n.Value)))
-                            Add("FR-PPF-G7-25", "This public-platform status requires a reason comment.", detail);
-                        if (detailStatusValue == "212")
-                        {
-                            var collectedDetails = detail.Elements(Ram + "SpecifiedDocumentCharacteristic")
-                                .Where(IsMen).ToArray();
-                            var unknownTypes = detail.Elements(Ram + "SpecifiedDocumentCharacteristic").Any(AmbiguousCharacteristicType);
-                            if (unknownTypes) complete = false;
-                            if ((collectedDetails.Length == 0 && !unknownTypes) || collectedDetails.Any(c =>
-                                string.IsNullOrWhiteSpace((string?)c.Element(Ram + "ValueAmount")) ||
-                                string.IsNullOrWhiteSpace((string?)c.Element(Ram + "ValuePercent"))))
-                                Add("BR-FR-CDV-14", "A collected-payment status requires MEN details with amount and VAT rate.", detail);
-                            if (collectedDetails.Length > 0 || !unknownTypes) CheckPublicCollection(collectedDetails, detail);
-                        }
-                    }
                     foreach (var detailStatus in detail.Elements(Ram + "ProcessConditionCode"))
                         if (!detailStatus.HasElements && !InvoiceStatuses.Contains(detailStatus.Value))
                             Add("BR-FR-CDV-CL-06", "The lifecycle detail status is not in the AFNOR 1.5 invoice status list.", detailStatus);
@@ -888,9 +863,7 @@ public static class FrenchCdar15Supplement
                     foreach (var action in detail.Elements(Ram + "RequestedActionCode"))
                         if (!RequestedActions.Contains(action.Value))
                             Add("BR-FR-CDV-CL-10", "The lifecycle requested action code is not in the AFNOR 1.5 list.", action);
-                    var effectiveDetailStatus = !statusAmbiguous && detailStatusValues.Length <= 1 && !detailStatusValues.Any(s => s.HasElements) &&
-                        (status is null || detailStatusValues.Length == 0 || detailStatusValues[0].Value == status)
-                        ? detailStatusValues.SingleOrDefault()?.Value ?? status : null;
+                    var effectiveDetailStatus = currentness[detail] == true ? status : null;
                     if (addressedToPublicPlatform && effectiveDetailStatus == "212" &&
                         detail.Elements(Ram + "SpecifiedDocumentCharacteristic").Any(c =>
                             IsMen(c) &&
@@ -913,10 +886,16 @@ public static class FrenchCdar15Supplement
                     findings.Add(new Issue("france-cdar-1.5", "information", "The rules do not clarify whether MEN groups belonging to historical details count for the current collected status.", "BR-FR-CDV-19"));
                 }
                 if (status == "212" && (!ambiguousDetails || collected.Length > 0) && (collected.Length > 0 || (allCollected.Length == 0 && !ambiguousCharacteristicTypes))) CheckPublicCollection(collected, reference);
-                if (status == "212" && ((allCollected.Length == 0 && !ambiguousCharacteristicTypes) || allCollected.Any(c =>
-                    string.IsNullOrWhiteSpace((string?)c.Element(Ram + "ValueAmount")) ||
-                    string.IsNullOrWhiteSpace((string?)c.Element(Ram + "ValuePercent")))))
+                bool MissingAmountOrRate(XElement characteristic) =>
+                    string.IsNullOrWhiteSpace((string?)characteristic.Element(Ram + "ValueAmount")) ||
+                    string.IsNullOrWhiteSpace((string?)characteristic.Element(Ram + "ValuePercent"));
+                if (status == "212" && ((allCollected.Length == 0 && !ambiguousCharacteristicTypes) || collected.Any(MissingAmountOrRate)))
                     Add("BR-FR-CDV-14", "A collected-payment status requires MEN details with amount and VAT rate.", reference);
+                else if (status == "212" && allCollected.Any(MissingAmountOrRate))
+                {
+                    complete = false;
+                    Emit(new Issue("france-cdar-1.5", "information", "A historical or unbound MEN group lacks amount or rate; its relationship to the current status is unclear.", "BR-FR-CDV-14"));
+                }
                 if (status == "212" && allCollected.Length == 0 && !ambiguousCharacteristicTypes)
                     Add("BR-FR-CDV-19", "A collected-payment status requires a MEN detail.", reference);
                 foreach (var characteristic in characteristics)

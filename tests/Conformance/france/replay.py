@@ -171,7 +171,7 @@ history_document.write(history_path, encoding='utf-8', xml_declaration=True)
 history_evidence = work / 'historical-reason-evidence.json'
 history_evidence.write_text(json.dumps({'inputSha256': hashlib.sha256(history_path.read_bytes()).hexdigest(), 'events': [
     {'referenceId': 'context-invoice', 'sequence': '1', 'reasonCode': 'REJ_INC', 'emittedByPublicPlatform': True,
-     'anomalyKind': 'functional', 'errorMessageMatchesSubject': True}
+     'anomalyKind': 'functional', 'anomalySource': 'flow10', 'errorMessageMatchesSubject': True}
 ]}), encoding='utf-8')
 history_result = subprocess.run(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(history_path), '--other-recipient',
                                  '--status-subject=reporting-in', '--sender-not-public-platform',
@@ -181,4 +181,30 @@ history_errors = {issue.get('Rule') for issue in history_payload.get('Issues', [
 if history_result.returncode != 2 or not {'FR-PPF-G7-19', 'FR-PPF-G7-29'} <= history_errors:
     raise RuntimeError('CDAR CLI did not apply the historical event sender and anomaly context')
 report.append({'case': 'historical-reason-evidence', 'exit': history_result.returncode})
+sender_policy_path = work / 'sender-policy-evidence.json'
+sender_policy_path.write_text(json.dumps({'inputSha256': hashlib.sha256(history_path.read_bytes()).hexdigest(), 'events': [
+    {'referenceId': 'context-invoice', 'sequence': '1', 'reasonCode': 'REJ_INC', 'emittedByPublicPlatform': False,
+     'senderReasonPolicyId': 'sender-policy-1', 'senderReasonListComplete': True, 'senderAllowedReasonCodes': []}
+]}), encoding='utf-8')
+sender_policy_result = subprocess.run(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(history_path), '--other-recipient',
+                                       '--status-subject=reporting-in', '--sender-not-public-platform',
+                                       '--reason-evidence=' + str(sender_policy_path)], capture_output=True, timeout=90)
+sender_policy_payload = json.loads(sender_policy_result.stdout)
+sender_policy_errors = {issue.get('Rule') for issue in sender_policy_payload.get('Issues', []) if issue.get('Severity') == 'error'}
+if sender_policy_result.returncode != 2 or 'CDAR-SENDER-REASON-POLICY' not in sender_policy_errors or 'FR-PPF-G7-19' in sender_policy_errors:
+    raise RuntimeError('CDAR CLI did not distinguish the authenticated sender policy from AFNOR reasons')
+report.append({'case': 'historical-sender-policy', 'exit': sender_policy_result.returncode})
+history_detail.remove(history_detail.find(ram + 'ReasonCode'))
+reasonless_path = work / 'reasonless-anomaly.xml'
+history_document.write(reasonless_path, encoding='utf-8', xml_declaration=True)
+reasonless_evidence = work / 'reasonless-anomaly-evidence.json'
+reasonless_evidence.write_text(json.dumps({'inputSha256': hashlib.sha256(reasonless_path.read_bytes()).hexdigest(), 'events': [
+    {'referenceId': 'context-invoice', 'sequence': '1', 'anomalyKind': 'functional', 'anomalySource': 'flow10'}
+]}), encoding='utf-8')
+reasonless_result = subprocess.run(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(reasonless_path), '--other-recipient',
+                                    '--status-subject=reporting-in', '--reason-evidence=' + str(reasonless_evidence)], capture_output=True, timeout=90)
+reasonless_payload = json.loads(reasonless_result.stdout)
+if reasonless_result.returncode != 2 or not any(issue.get('Rule') == 'FR-PPF-G7-29' and issue.get('Severity') == 'error' for issue in reasonless_payload.get('Issues', [])):
+    raise RuntimeError('CDAR CLI did not apply detail-bound anomaly evidence without a reason code')
+report.append({'case': 'reasonless-anomaly-evidence', 'exit': reasonless_result.returncode})
 (work / 'summary.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')

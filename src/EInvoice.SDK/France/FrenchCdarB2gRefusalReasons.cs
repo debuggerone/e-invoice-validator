@@ -42,6 +42,7 @@ public static class FrenchCdarB2gRefusalReasons
             if (root.Name != Rsm + "CrossDomainAcknowledgementAndResponse") throw new InvalidDataException();
             if (FrenchCdarPublicStatuses.HasNonInvoiceObject(xml)) throw new InvalidDataException();
             var boundEvents = FrenchCdar15ReasonContext.BindEvents(xml, root, reasonEvidence);
+            var boundDetails = FrenchCdar15ReasonContext.BindDetails(xml, root, reasonEvidence);
             var acknowledgements = root.Elements(Rsm + "AcknowledgementDocument").Take(2).ToArray();
             if (acknowledgements.Length != 1) throw new InvalidDataException();
             var references = acknowledgements[0].Elements(Ram + "ReferenceReferencedDocument").Take(10001).ToArray();
@@ -79,18 +80,39 @@ public static class FrenchCdarB2gRefusalReasons
                         }
                         if (issues.Count >= 999) { Incomplete(); break; }
                     }
-                    var historicalRefusal = detailStatuses.Length == 1 && detailStatuses[0].Value == "210" &&
-                        (referenceStatuses.Length > 1 || referenceStatuses.Any(s => s.HasElements) ||
-                         (referenceStatuses.Length == 1 && referenceStatuses[0].Value != "210"));
                     boundEvents.TryGetValue(reason, out var eventEvidence);
-                    bool? eventB2g = eventEvidence?.InvoiceIsB2g ?? isB2g;
-                    if (eventEvidence?.InvoiceIsB2g is not null && isB2g is not null && eventEvidence.InvoiceIsB2g != isB2g)
+                    boundDetails.TryGetValue(reason.Parent!, out var detailEvidence);
+                    if (eventEvidence?.IsCurrentStatus is not null && detailEvidence?.IsCurrentStatus is not null && eventEvidence.IsCurrentStatus != detailEvidence.IsCurrentStatus)
+                    { Incomplete(); continue; }
+                    var isCurrent = eventEvidence?.IsCurrentStatus ?? detailEvidence?.IsCurrentStatus;
+                    if (detailStatuses.Length == 0)
+                    {
+                        if (isCurrent == false) { Incomplete(); continue; }
+                        isCurrent = true;
+                    }
+                    else if (referenceStatuses.Length == 1 && !referenceStatuses[0].HasElements && !string.IsNullOrWhiteSpace(referenceStatuses[0].Value))
+                    {
+                        if (referenceStatuses[0].Value != detailStatuses[0].Value)
+                        {
+                            if (isCurrent == true) { Incomplete(); continue; }
+                            isCurrent = false;
+                        }
+                    }
+                    else if (isCurrent == true) { Incomplete(); continue; }
+                    if (eventEvidence?.InvoiceIsB2g is not null && detailEvidence?.InvoiceIsB2g is not null && eventEvidence.InvoiceIsB2g != detailEvidence.InvoiceIsB2g)
+                    { Incomplete(); continue; }
+                    var evidenceB2g = eventEvidence?.InvoiceIsB2g ?? detailEvidence?.InvoiceIsB2g;
+                    bool? eventB2g = evidenceB2g ?? isB2g;
+                    if (evidenceB2g is not null && isB2g is not null && evidenceB2g != isB2g)
                     {
                         Incomplete();
                         eventB2g = null;
                     }
+                    if (eventEvidence?.SenderIsB2gPlatform is not null && detailEvidence?.SenderIsB2gPlatform is not null && eventEvidence.SenderIsB2gPlatform != detailEvidence.SenderIsB2gPlatform)
+                    { Incomplete(); continue; }
+                    var senderFact = eventEvidence?.SenderIsB2gPlatform ?? detailEvidence?.SenderIsB2gPlatform;
                     bool? b2gSender = null;
-                    if (historicalRefusal) b2gSender = eventEvidence?.SenderIsB2gPlatform;
+                    if (isCurrent != true) b2gSender = senderFact;
                     else if (sender.Length == 1)
                     {
                         var ids = sender[0].Elements(Ram + "GlobalID").Where(id => (string?)id.Attribute("schemeID") == "0238").ToArray();
@@ -98,6 +120,8 @@ public static class FrenchCdarB2gRefusalReasons
                         else if (!ids.Any(id => id.HasElements) && ids.Any(id => !string.IsNullOrWhiteSpace(id.Value))) b2gSender = false;
                         else if (ids.Length == 0) b2gSender = false;
                     }
+                    if (isCurrent == true && senderFact is not null && b2gSender is not null && senderFact != b2gSender)
+                    { Incomplete(); b2gSender = null; }
                     if (!exclusiveReason)
                     {
                         if (statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value))

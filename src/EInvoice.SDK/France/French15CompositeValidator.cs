@@ -473,7 +473,7 @@ public sealed class French15CompositeValidator
             "BR-FR-MV-07" or "BR-FR-MV-08" or "BR-FR-MV-09" or "BR-FR-MV-10" or "BR-FR-MV-11" or "BR-FR-MV-12" or
             "BR-FR-MV-13" or "BR-FR-MV-14" or "BR-FR-BD-02" or "BR-FR-BD-14" or
             "BR-FR-CPRO-01" or "BR-FR-CPRO-02" or "BR-FR-CPRO-03" or "BR-FR-CPRO-04" or "BR-FR-CPRO-05" or "BR-FR-CPRO-06" or "BR-FR-CPRO-07" or "BR-FR-CPRO-08" or "BR-FR-CPRO-09" or "BR-FR-CPRO-10" or "BR-FR-CPRO-11" or "BR-FR-CPRO-12" or "BR-FR-CPRO-13" or "BR-FR-CPRO-14" or "BR-FR-CPRO-15" or "BR-FR-CPRO-17" or "BR-FR-CPRO-18" or "BR-FR-CPRO-19" or "BR-FR-CPRO-20" or "BR-FR-CPRO-21" or "BR-FR-CPRO-22" or "BR-FR-CPRO-23" or "BR-FR-CPRO-24" or "BR-FR-CPRO-25" or "BR-FR-CPRO-26" or "BR-FR-CPRO-27" or "BR-FR-CPRO-28" or "BR-FR-CPRO-29" or "BR-FR-CPRO-30" or "BR-FR-CPRO-31" or "BR-FR-CPRO-32" or "BR-FR-CPRO-33" or "BR-FR-CPRO-34" or "BR-FR-CPRO-35" or "BR-FR-CPRO-36" or "BR-FR-CPRO-37" or "BR-FR-CPRO-38" or "BR-FR-CPRO-39" or "BR-FR-CPRO-40" or "BR-FR-CPRO-41" or "BR-FR-CPRO-42" or "BR-FR-CPRO-43" or "BR-FR-CPRO-44" or "BR-FR-CPRO-45" or "BR-FR-CPRO-46" or "BR-FR-CPRO-47" or "BR-FR-CPRO-48" or "BR-FR-CPRO-49" or "BR-FR-CPRO-50" or "BR-FR-CPRO-51" or "BR-FR-CPRO-52" or "BR-FR-CPRO-53" or "BR-FR-CPRO-54" or "BR-FR-CPRO-55" or "BR-FR-CPRO-56" or "BR-FR-CPRO-57" or
-            "FR-PPF-G7-31" or "FR-PPF-G7-35" or "BR-FR-CDV-13" ||
+            "FR-PPF-G7-31" or "FR-PPF-G7-35" or "BR-FR-CDV-13" or "CDAR-SENDER-REASON-POLICY" ||
         (rule is not null && (rule.StartsWith("AFNOR-1.5-CODE-", StringComparison.Ordinal) || rule.StartsWith("AFNOR-1.5-LENGTH-", StringComparison.Ordinal) ||
                               rule.StartsWith("AFNOR-CARDINALITY-", StringComparison.Ordinal)));
 
