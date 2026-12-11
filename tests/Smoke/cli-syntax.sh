@@ -180,3 +180,20 @@ if [ "$status" -ne 3 ]; then
     echo "Expected duplicate delivery selectors to fail with exit 3, got $status" >&2
     exit 1
 fi
+printf '%s' '<Report><TransactionsReport><Invoice><TypeCode>380</TypeCode><Seller><CompanyId schemeId="0227">DEWrong</CompanyId></Seller></Invoice></TransactionsReport></Report>' > var/ci/cli-context/foreign-report.xml
+foreign_hash=$(sha256sum var/ci/cli-context/foreign-report.xml | cut -d ' ' -f 1)
+printf '{"inputSha256":"%s","byGroup":{"0":{"seller":{"country":"DE","legalName":"Example GmbH"}}}}' "$foreign_hash" > var/ci/cli-context/foreign-context.json
+status=0
+output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-transaction-reporting-1.5-composite var/ci/cli-context/foreign-report.xml --control-date=2026-12-11 --seller-declaration --foreign-context=var/ci/cli-context/foreign-context.json 2>/dev/null) || status=$?
+if [ "$status" -ne 2 ]; then
+    echo "Expected foreign identity rule rejection, got $status" >&2
+    exit 1
+fi
+printf '%s' "$output" | python3 -c 'import json,sys; assert any(i.get("Rule") == "FR-PPF-G2-19" and "supplied country" in i.get("Message", "") for i in json.load(sys.stdin)["Issues"])'
+printf '{"inputSha256":"%s","byGroup":{"0":{"seller":{"country":"DE","country":"FR","legalName":"Example"}}}}' "$foreign_hash" > var/ci/cli-context/foreign-context.json
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-transaction-reporting-1.5-composite var/ci/cli-context/foreign-report.xml --control-date=2026-12-11 --seller-declaration --foreign-context=var/ci/cli-context/foreign-context.json >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 3 ]; then
+    echo "Expected duplicate foreign identity facts to fail with exit 3, got $status" >&2
+    exit 1
+fi

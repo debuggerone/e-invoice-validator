@@ -468,3 +468,5 @@ The transaction reporting composite checks present seller, buyer and delivery co
 G1.52 also checks the required taxable-entity wording for TXD invoice notes. Environmental-note meaning still requires independent business context.
 
 The SDK reporting composite accepts `FrenchReportingForeignEvidence`, keyed by group and bound to the report SHA-256, to check that scheme 0227 identifiers contain the authenticated source country and first 16 legal-name characters (G2.19). Without source facts the relevant check remains incomplete. The caller authenticates the facts; the SDK does not query a registry.
+
+The transaction CLI accepts foreign party evidence with `--foreign-context=PATH`, for example `{"inputSha256":"<report-sha256>","byGroup":{"0":{"seller":{"country":"DE","legalName":"Example GmbH"}}}}`. Each group may contain `seller` and/or `buyer`; each supplied party requires both a two-letter uppercase `country` and a `legalName`. The caller authenticates the source facts.
