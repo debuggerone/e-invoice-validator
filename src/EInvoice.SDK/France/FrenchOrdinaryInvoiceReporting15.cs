@@ -55,6 +55,7 @@ public static class FrenchOrdinaryInvoiceReporting15
             }
             var root = PrepareReportingLines(snapshot);
             ValidateCiiVatDueCodes(root);
+            NormalizeUblDatesForReporting(root);
             var selectedInput = FrenchReporting15DocumentBuilder.SerializeBounded(root, new XmlInputLimits());
             var parsed = InvoiceXml.Read(selectedInput);
             if (!parsed.Succeeded || parsed.Document is null || parsed.UnsupportedPaths.Any(path => !IsUblMappedLinePath(path, root)) || parsed.Document.Extensions.Any(extension => !IsMappedLineExtension(extension)))
@@ -140,6 +141,24 @@ public static class FrenchOrdinaryInvoiceReporting15
         catch (Exception ex) when (ex is XmlException or InvalidDataException or FormatException or OverflowException or ArgumentException or InvalidOperationException)
         {
             return Incomplete("The source invoice or supplied reporting context could not be mapped: " + ex.Message);
+        }
+    }
+
+    // The general invoice reader accepts calendar dates without offsets. The
+    // reporting mapping uses the calendar date written in an XML Schema date.
+    private static void NormalizeUblDatesForReporting(XElement root)
+    {
+        if (root.Name == Cii + "CrossIndustryInvoice") return;
+        var names = new HashSet<XName>
+        {
+            Cbc + "IssueDate", Cbc + "TaxPointDate", Cbc + "DueDate", Cbc + "PaymentDueDate",
+            Cbc + "ActualDeliveryDate", Cbc + "StartDate", Cbc + "EndDate"
+        };
+        foreach (var field in root.Descendants().Where(element => names.Contains(element.Name)))
+        {
+            if (!FrenchInvoice15DateSupplement.TryReadUblDate(field, out var date))
+                throw new InvalidDataException("Invalid UBL date.");
+            field.Value = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         }
     }
 
@@ -234,9 +253,9 @@ public static class FrenchOrdinaryInvoiceReporting15
         reference = One(billing, Cac + "InvoiceDocumentReference") ?? throw new InvalidDataException("A line invoice reference is missing.");
         EnsureOnly(reference, [Cbc + "ID", Cbc + "IssueDate"]);
         var invoiceId = Simple(reference, Cbc + "ID");
-        var dateText = Simple(reference, Cbc + "IssueDate");
-        if (dateText is null) return (invoiceId, null);
-        if (!DateOnly.TryParseExact(dateText, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var dateValue))
+        var dateField = One(reference, Cbc + "IssueDate");
+        if (dateField is null) return (invoiceId, null);
+        if (dateField.Attributes().Any(a => !a.IsNamespaceDeclaration) || !FrenchInvoice15DateSupplement.TryReadUblDate(dateField, out var dateValue))
             throw new InvalidDataException("Invalid line reference date.");
         return (invoiceId, dateValue);
     }
