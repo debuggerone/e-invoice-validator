@@ -219,6 +219,8 @@ public static class FrenchBidirectional15CiiReader
                     throw new InvalidDataException("Invalid CII detail-line prior invoice date.");
                 details.Add(new(Text(lineDocument, Ram + "LineID"), lineSeller, lineInvoiceId, price, net, charges.AsReadOnly(), allowances.AsReadOnly())
                 {
+                    Notes = Array.AsReadOnly(lineDocument.Elements(Ram + "IncludedNote")
+                        .Select(note => new FrenchReportingNote(Optional(note, Ram + "SubjectCode"), Text(note, Ram + "Content"))).ToArray()),
                     Quantity = Number(quantity.Value), QuantityUnit = (string?)quantity.Attribute("unitCode"),
                     PriceBaseQuantity = priceBase is null ? null : Number(priceBase.Value), PriceBaseUnit = (string?)priceBase?.Attribute("unitCode"),
                     GrossUnitPrice = grossPrice is null ? checked(price + FrenchReporting15Mapping.MapItemPriceAdjustment(allowances, charges)) : Number(grossPrice),

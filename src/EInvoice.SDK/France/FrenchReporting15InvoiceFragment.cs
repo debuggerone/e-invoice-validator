@@ -119,7 +119,19 @@ public static class FrenchReporting15InvoiceFragment
                 throw new InvalidDataException("A reporting line has missing or unsupported fields.");
             if (!FitsNumber(detail.Quantity.Value, 4)) throw new InvalidDataException("The reporting line quantity exceeds its precision or length (G1.15).");
             var priceBase = detail.PriceBaseQuantity ?? 1m;
-            var line = new XElement("Line", new XElement("BilledQuantity", new XAttribute("UnitCode", detail.QuantityUnit), Number(detail.Quantity.Value)));
+            var line = new XElement("Line");
+            if (detail.Notes is null || detail.Notes.Count > 10_000)
+                throw new InvalidDataException("Invalid or excessive reporting line notes.");
+            foreach (var note in detail.Notes)
+            {
+                if (note is null || note.Content is null || (note.SubjectCode is not null && note.SubjectCode.Length != 3))
+                    throw new InvalidDataException("Invalid reporting line note.");
+                var element = new XElement("Note");
+                if (note.SubjectCode is not null) element.Add(new XElement("Code", note.SubjectCode));
+                element.Add(new XElement("Comment", FrenchReporting15Mapping.TruncateReportingText(note.Content)));
+                line.Add(element);
+            }
+            line.Add(new XElement("BilledQuantity", new XAttribute("UnitCode", detail.QuantityUnit), Number(detail.Quantity.Value)));
             if (detail.PreviousInvoiceId is not null || detail.PreviousInvoiceDate is not null)
             {
                 if (detail.PreviousInvoiceId is not null && !FrenchPaymentReporting15Validator.ValidInvoiceId(detail.PreviousInvoiceId))

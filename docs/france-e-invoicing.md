@@ -420,3 +420,5 @@ For Factur-X 1.10 / ZUGFeRD 2.6, `scripts/prepare-facturx-110-package.py` prepar
 python3 scripts/prepare-facturx-110-package.py /path/to/ZUGFeRD_2.6.0_DE.zip var/facturx-1.10
 python3 scripts/prepare-france-15-composite-package.py var/facturx-1.10 /path/to/fnfe-1.4.0.04.zip var/france-1.5
 ```
+
+Flow 10.1 reporting views retain individual CII and UBL detail-line notes and optional subject codes. The invoice fragment writes each note separately, truncating its text to 1,024 characters; trusted code-list validation and full reporting conformance remain separate.

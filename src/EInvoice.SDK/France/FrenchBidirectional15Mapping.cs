@@ -27,6 +27,8 @@ public sealed record FrenchReportingGroup15(string SellerId, string InvoiceId, s
 public sealed record FrenchReportingDetail15(string Id, string SellerId, string InvoiceId, decimal UnitPrice,
     decimal NetAmount, IReadOnlyList<decimal> Charges, IReadOnlyList<decimal> Allowances)
 {
+    /// <summary>Individual line notes and their optional subject codes.</summary>
+    public IReadOnlyList<FrenchReportingNote> Notes { get; init; } = Array.Empty<FrenchReportingNote>();
     public decimal? Quantity { get; init; }
     public string? QuantityUnit { get; init; }
     public decimal? PriceBaseQuantity { get; init; }

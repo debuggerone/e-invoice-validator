@@ -1523,6 +1523,15 @@ try
             Details = [splitViews.Inverse.Details[0] with { PriceBaseQuantity = 1m, LineCharges = [], LineAllowances = [] }]
         };
         var reportingFragment = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView);
+        var lineNotesFragment = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with
+        {
+            Details = [fragmentView.Details[0] with { Notes = [new("BLU", "Eco contribution"), new(null, "Additional line note")] }]
+        });
+        var lineNotes = lineNotesFragment.Descendants("Line").Single().Elements("Note").ToArray();
+        CheckFrench(lineNotes.Length == 2 && (string?)lineNotes[0].Element("Code") == "BLU" &&
+            (string?)lineNotes[0].Element("Comment") == "Eco contribution" &&
+            lineNotes[1].Element("Code") is null && (string?)lineNotes[1].Element("Comment") == "Additional line note",
+            "French reporting retains individual line notes and subject codes");
         var lineReferenceFragment = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with
         {
             Details = [fragmentView.Details[0] with { PreviousInvoiceId = "OLD-1", PreviousInvoiceDate = new DateOnly(2026, 11, 1) }]

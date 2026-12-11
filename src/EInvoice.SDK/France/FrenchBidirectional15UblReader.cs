@@ -246,6 +246,14 @@ public static class FrenchBidirectional15UblReader
                     throw new InvalidDataException("Invalid UBL detail-line prior invoice date.");
                 details.Add(new(lineId, lineSeller, lineInvoiceId, price, net, charges.AsReadOnly(), allowances.AsReadOnly())
                 {
+                    Notes = Array.AsReadOnly(line.Elements(Cbc + "Note").Select(note =>
+                    {
+                        if (note.HasElements) throw new InvalidDataException("Mixed content in invoice line note.");
+                        var value = note.Value;
+                        return value.Length >= 5 && value[0] == '#' && value[4] == '#'
+                            ? new FrenchReportingNote(value.Substring(1, 3), value[5..])
+                            : new FrenchReportingNote(null, value);
+                    }).ToArray()),
                     Quantity = Number(quantity.Value), QuantityUnit = (string?)quantity.Attribute("unitCode"),
                     PriceBaseQuantity = priceBase is null ? null : Number(priceBase.Value), PriceBaseUnit = (string?)priceBase?.Attribute("unitCode"),
                     GrossUnitPrice = checked(price + FrenchReporting15Mapping.MapItemPriceAdjustment(allowances, charges)),
