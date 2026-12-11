@@ -50,6 +50,8 @@ public sealed record FrenchInvoice15VatInclusiveTotalEvidence(string InputSha256
     public IReadOnlyDictionary<int, string>? CiiLogisticsAmounts { get; init; }
     /// <summary>Caller-authenticated completeness of assignment of all invoice amounts to VAT breakdowns.</summary>
     public bool? AllAmountsAssignedToVatBreakdowns { get; init; }
+    /// <summary>Caller-authenticated exactly-once assignment of every contributing amount.</summary>
+    public bool? EveryContributorAssignedExactlyOnce { get; init; }
 }
 
 /// <summary>VAT-inclusive calculation method and VAT treatment for one document adjustment.</summary>
