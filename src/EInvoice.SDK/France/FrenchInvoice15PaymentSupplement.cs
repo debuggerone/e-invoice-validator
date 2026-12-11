@@ -53,7 +53,11 @@ public static class FrenchInvoice15PaymentSupplement
                 var monetaryGroups = root.Elements(cac + "LegalMonetaryTotal").Take(2).ToArray();
                 ambiguousPayableGroup = monetaryGroups.Length != 1;
                 payable = monetaryGroups.Elements(cbc + "PayableAmount").Take(2).ToArray();
-                dates = root.Elements(cbc + "DueDate").Concat(payments.Elements(cbc + "PaymentDueDate")).Take(2).ToArray();
+                // AFNOR 1.5 maps BT-9 to different UBL locations for invoices
+                // and credit notes; an unrelated due date cannot satisfy it.
+                dates = root.Name.LocalName == "Invoice"
+                    ? root.Elements(cbc + "DueDate").Take(2).ToArray()
+                    : payments.Elements(cbc + "PaymentDueDate").Take(2).ToArray();
                 dateContainers = [];
                 terms = root.Elements(cac + "PaymentTerms").Elements(cbc + "Note").Take(10001).ToArray();
                 code = cbc + "PaymentMeansCode";

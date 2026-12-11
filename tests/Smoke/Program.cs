@@ -2653,6 +2653,16 @@ try
               !duplicatedDueResult.Issues.Any(i => i.Rule == "BR-CO-25") && !invalidTermsResult.Complete &&
               !ciiDuplicateDueResult.Complete && !ciiEmptyDueResult.Complete,
               "French payment terms retain independent violations and leave duplicate or malformed dates incomplete");
+        var paymentDueOnly = payableInvoice.Replace("<cac:LegalMonetaryTotal>", "<cac:PaymentMeans><cbc:PaymentMeansCode>48</cbc:PaymentMeansCode><cbc:PaymentDueDate>2026-12-10</cbc:PaymentDueDate></cac:PaymentMeans><cac:LegalMonetaryTotal>");
+        var invoicePaymentDueOnly = EInvoice.SDK.France.FrenchInvoice15PaymentSupplement.Check(Encoding.UTF8.GetBytes(paymentDueOnly));
+        var invoiceMappedDue = EInvoice.SDK.France.FrenchInvoice15PaymentSupplement.Check(Encoding.UTF8.GetBytes(paymentDueOnly.Replace("<cac:LegalMonetaryTotal>", "<cbc:DueDate>2026-12-11</cbc:DueDate><cac:LegalMonetaryTotal>")));
+        var creditPaymentDue = paymentDueOnly.Replace("<Invoice ", "<CreditNote ").Replace("</Invoice>", "</CreditNote>").Replace("schema:xsd:Invoice-2", "schema:xsd:CreditNote-2");
+        var creditMappedDue = EInvoice.SDK.France.FrenchInvoice15PaymentSupplement.Check(Encoding.UTF8.GetBytes(creditPaymentDue));
+        var creditWrongDue = EInvoice.SDK.France.FrenchInvoice15PaymentSupplement.Check(Encoding.UTF8.GetBytes(creditPaymentDue.Replace("<cbc:PaymentDueDate>2026-12-10</cbc:PaymentDueDate>", "").Replace("<cac:LegalMonetaryTotal>", "<cbc:DueDate>2026-12-10</cbc:DueDate><cac:LegalMonetaryTotal>")));
+        CheckFrench(invoicePaymentDueOnly.Issues.Any(i => i.Rule == "BR-CO-25") && invoiceMappedDue.Complete &&
+              !invoiceMappedDue.Issues.Any(i => i.Rule == "BR-CO-25") && creditMappedDue.Complete &&
+              !creditMappedDue.Issues.Any(i => i.Rule == "BR-CO-25") && creditWrongDue.Issues.Any(i => i.Rule == "BR-CO-25"),
+              "French payment terms use the AFNOR BT-9 location for each UBL document syntax");
         var missingAccount = payableInvoice.Replace("<cac:LegalMonetaryTotal>", "<cac:PaymentMeans><cbc:PaymentMeansCode>30</cbc:PaymentMeansCode></cac:PaymentMeans><cac:LegalMonetaryTotal>");
         var emptyAccount = missingAccount.Replace("</cac:PaymentMeans>", "<cac:PayeeFinancialAccount/></cac:PaymentMeans>");
         var ciiAccount = ciiPayable.Replace("<a:SpecifiedTradeSettlementHeaderMonetarySummation>", "<a:SpecifiedTradeSettlementPaymentMeans><a:TypeCode>58</a:TypeCode><a:PayeePartyCreditorFinancialAccount><a:ProprietaryID>ACCOUNT-1</a:ProprietaryID></a:PayeePartyCreditorFinancialAccount></a:SpecifiedTradeSettlementPaymentMeans><a:SpecifiedTradeSettlementHeaderMonetarySummation>");
