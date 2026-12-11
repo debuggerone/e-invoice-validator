@@ -38,11 +38,15 @@ def main():
     parser.add_argument('archive', type=Path)
     parser.add_argument('expected_sha256', help='Independently trusted SHA-256 of the supplied ZIP')
     parser.add_argument('output', type=Path)
+    parser.add_argument('--currency-precision-output', type=Path, help='Also write a separate minor-unit descriptor under var/')
     args = parser.parse_args()
     var = (ROOT / 'var').resolve()
     output = args.output.resolve()
     if not output.is_relative_to(var) or output == var or output.exists():
         raise ValueError('Output must be a new file below project-local var/')
+    precision_output = args.currency_precision_output.resolve() if args.currency_precision_output else None
+    if precision_output is not None and (not precision_output.is_relative_to(var) or precision_output == var or precision_output == output or precision_output.exists()):
+        raise ValueError('Currency precision output must be a distinct new file below project-local var/')
     if not re.fullmatch('[a-fA-F0-9]{64}', args.expected_sha256) or args.archive.is_symlink() or not args.archive.is_file() or args.archive.stat().st_size > 200_000_000:
         raise ValueError('Invalid source archive or SHA-256')
     snapshot = args.archive.read_bytes()
@@ -65,6 +69,31 @@ def main():
         shared = ET.fromstring(member(workbook, 'xl/sharedStrings.xml', 60_000_000))
         strings = [''.join(t.text or '' for t in item.iter(NS + 't')) for item in shared]
         sheet = ET.fromstring(member(workbook, 'xl/worksheets/sheet7.xml', 80_000_000))
+        minor_units = {}
+        if precision_output is not None:
+            for row in sheet.iter(NS + 'row'):
+                cells = {}
+                for cell in row.iter(NS + 'c'):
+                    match = re.fullmatch(r'([A-Z]+)([0-9]+)', cell.get('r', ''))
+                    value = cell.find(NS + 'v')
+                    if match is None or int(match[2]) < 6 or match[1] not in ('AF', 'AH') or value is None or value.text is None:
+                        continue
+                    cells[match[1]] = (strings[int(value.text)] if cell.get('t') == 's' else value.text).strip()
+                code = cells.get('AF')
+                if not code:
+                    continue
+                if not re.fullmatch(r'[A-Z]{3}', code):
+                    raise ValueError('Unexpected currency code in minor-unit table')
+                unit = cells.get('AH')
+                if unit not in ('N.A.', '0', '1', '2', '3', '4', '5', '6'):
+                    raise ValueError('Missing or invalid currency minor unit')
+                digits = None if unit == 'N.A.' else int(unit)
+                if code in minor_units and minor_units[code] != digits:
+                    raise ValueError('Conflicting currency minor units')
+                minor_units[code] = digits
+            minor_units = {code: digits for code, digits in minor_units.items() if digits is not None}
+            if not minor_units:
+                raise ValueError('Empty currency minor-unit table')
         lists = {name: set() for name in COLUMNS}
         lists.update({'taxDueDateTypeCii': set(), 'taxDueDateTypeUbl': set()})
         by_column = {col: name for name, col in COLUMNS.items()}
@@ -122,6 +151,14 @@ def main():
     with output.open('xb') as stream:
         stream.write(raw)
     print('Prepared private code lists. Independently protect descriptor SHA-256:', hashlib.sha256(raw).hexdigest())
+    if precision_output is not None:
+        precision = {'schemaVersion': 1, 'standard': 'afnor-xp-z12-012-currency-precision', 'version': '1.5',
+                     'sourceArchiveSha256': digest, 'minorUnits': dict(sorted(minor_units.items()))}
+        precision_raw = (json.dumps(precision, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+        precision_output.parent.mkdir(parents=True, exist_ok=True)
+        with precision_output.open('xb') as stream:
+            stream.write(precision_raw)
+        print('Prepared private currency precision. Independently protect descriptor SHA-256:', hashlib.sha256(precision_raw).hexdigest())
 
 
 if __name__ == '__main__':
