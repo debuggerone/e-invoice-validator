@@ -215,6 +215,7 @@ public static class FrenchInvoice15Flow1Builder
                 foreach (var address in party.Elements(Ram + "PostalTradeAddress")) Address(address, true);
             foreach (var line in transaction.Elements(Ram + "IncludedSupplyChainTradeLineItem"))
             {
+                foreach (var country in line.Elements(Ram + "SpecifiedTradeProduct").Elements(Ram + "OriginTradeCountry")) Limit(country, Ram + "ID", 255);
                 foreach (var note in line.Elements(Ram + "AssociatedDocumentLineDocument").Elements(Ram + "IncludedNote")) Limit(note, Ram + "Content", 1024);
                 foreach (var party in line.Elements(Ram + "SpecifiedLineTradeDelivery").Elements(Ram + "ShipToTradeParty"))
                 {
@@ -229,6 +230,7 @@ public static class FrenchInvoice15Flow1Builder
             var lineName = root.Name.LocalName == "Invoice" ? Cac + "InvoiceLine" : Cac + "CreditNoteLine";
             foreach (var line in root.Elements(lineName))
             {
+                foreach (var country in line.Elements(Cac + "Item").Elements(Cac + "OriginCountry")) Limit(country, Cbc + "IdentificationCode", 255);
                 foreach (var note in line.Elements(Cbc + "Note"))
                 {
                     if (note.HasElements) throw new InvalidDataException("A flow 1 line note is ambiguous.");
