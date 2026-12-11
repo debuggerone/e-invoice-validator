@@ -55,8 +55,9 @@ public static class FrenchDeliveryDate15
             bool DateValue(XElement field, out DateOnly date)
             {
                 date = default;
-                return !field.HasElements && (!isCii || (string?)field.Attribute("format") == "102") &&
-                    DateOnly.TryParseExact(field.Value, isCii ? "yyyyMMdd" : "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
+                if (!isCii) return FrenchInvoice15DateSupplement.TryReadUblDate(field, out date);
+                return !field.HasElements && (string?)field.Attribute("format") == "102" &&
+                    DateOnly.TryParseExact(field.Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
             }
             var header = new List<DateOnly>();
             var lines = new Dictionary<string, List<DateOnly>>(StringComparer.Ordinal);

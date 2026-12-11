@@ -1,7 +1,6 @@
 // Extracts the global-rebate reference mapping shared by French flows 1 and 10.1.
 
 using System.Globalization;
-using System.Xml;
 using System.Xml.Linq;
 
 namespace EInvoice.SDK.France;
@@ -57,9 +56,8 @@ public static class FrenchGlobalRebate15Mapping
         }
         else
         {
-            if (!FrenchInvoice15DateSupplement.TryReadYear(start, false, out _))
+            if (!FrenchInvoice15DateSupplement.TryReadUblDate(start, out date))
                 throw new InvalidDataException("The billing-period start is missing or invalid.");
-            date = DateOnly.FromDateTime(XmlConvert.ToDateTimeOffset(start.Value).DateTime);
         }
         return Map(Text(type), Text(contract), date);
     }
