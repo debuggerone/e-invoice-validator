@@ -351,14 +351,13 @@ public static class FrenchOrdinaryInvoiceReporting15
 
     private static FrenchReportingParty15 Party(InvoiceParty? party, string? suppliedScheme)
     {
-        if (party is null || string.IsNullOrWhiteSpace(party.CompanyId) || string.IsNullOrWhiteSpace(party.Name))
-            throw new InvalidDataException("A party name and legal identifier are required.");
+        if (party is null || string.IsNullOrWhiteSpace(party.Name))
+            throw new InvalidDataException("A party name is required.");
         if (party.CompanyScheme is not null && suppliedScheme is not null && party.CompanyScheme != suppliedScheme)
             throw new InvalidDataException("A supplied party scheme conflicts with the invoice.");
         var scheme = party.CompanyScheme ?? suppliedScheme;
-        if (!FrenchReporting15Mapping.IsValidReportingPartyIdentifier(scheme, party.CompanyId))
-            throw new InvalidDataException("A supported party identifier scheme is required for the exact source identifier.");
-        return new(party.CompanyId, party.Name) { IdScheme = scheme, Country = party.CountryCode, PostCode = party.PostalCode, VatId = party.VatId };
+        var identifier = FrenchReporting15Mapping.MapReportingPartyIdentifier(scheme, party.CompanyId, party.VatId, party.CountryCode, party.PostalCode, party.Name);
+        return new(identifier, party.Name) { IdScheme = scheme, Country = party.CountryCode, PostCode = party.PostalCode, VatId = party.VatId };
     }
 
     private static (IReadOnlyList<decimal> Charges, IReadOnlyList<decimal> Allowances) PriceAdjustments(XElement line, bool cii)

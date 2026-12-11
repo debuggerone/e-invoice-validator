@@ -35,6 +35,30 @@ public static class FrenchReporting15Mapping
         };
     }
 
+    /// <summary>Derives a flow 10 party identifier from its selected scheme and source party facts (MAP-16).</summary>
+    /// <remarks>The caller authenticates the scheme and source identity; no directory lookup is performed.</remarks>
+    public static string MapReportingPartyIdentifier(string? scheme, string? legalIdentifier, string? vatIdentifier,
+        string? country, string? postcode, string? legalName)
+    {
+        string? mapped = scheme switch
+        {
+            "0223" => vatIdentifier,
+            "0227" => ForeignIdentifier(country, postcode, legalName),
+            _ => legalIdentifier
+        };
+        if (!IsValidReportingPartyIdentifier(scheme, mapped))
+            throw new InvalidDataException("The selected party identifier cannot be derived for its reporting scheme (MAP-16).");
+        return mapped!;
+    }
+
+    private static string ForeignIdentifier(string? country, string? postcode, string? legalName)
+    {
+        var mappedCountry = MapCountry(country, postcode);
+        if (mappedCountry is null || mappedCountry.Length != 2 || mappedCountry.Any(c => c is < 'A' or > 'Z') || string.IsNullOrWhiteSpace(legalName))
+            throw new InvalidDataException("A country code and legal name are required for an outside-EU reporting identifier (MAP-16).");
+        return mappedCountry + TruncateReportingText(legalName, 16);
+    }
+
     /// <summary>Maps franchise and VAT exemption fields for the French reporting flows.</summary>
     public static FrenchReportingVatExemption MapVatExemption(string category, string? code, string? reason,
         IReadOnlyDictionary<string, string>? verifiedDescriptions = null)
