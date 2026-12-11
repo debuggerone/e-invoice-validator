@@ -233,7 +233,8 @@ public static class FrenchBidirectional15UblReader
                     lineAddress is null ? null : Optional(lineAddress, Cbc + "CityName"),
                     lineAddress is null ? null : Optional(lineAddress, Cbc + "PostalZone"),
                     lineAddress?.Element(Cac + "Country") is XElement lineCountry ? Optional(lineCountry, Cbc + "IdentificationCode") : null)
-                    { CountrySubdivision = lineAddress is null ? null : Optional(lineAddress, Cbc + "CountrySubentity") };
+                    { CountrySubdivision = lineAddress is null ? null : Optional(lineAddress, Cbc + "CountrySubentity"),
+                      ThirdAddressLine = lineAddress?.Elements(Cac + "AddressLine").SingleOrDefault() is XElement thirdLine ? Optional(thirdLine, Cbc + "Line") : null };
                 foreach (var adjustment in line.Elements(Cac + "AllowanceCharge"))
                 {
                     var indicator = Text(adjustment, Cbc + "ChargeIndicator");

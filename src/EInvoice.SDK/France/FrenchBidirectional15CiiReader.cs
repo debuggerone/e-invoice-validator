@@ -187,8 +187,9 @@ public static class FrenchBidirectional15CiiReader
                     else if (indicator is "false" or "0") allowances.Add(value);
                     else throw new InvalidDataException("Invalid adjustment indicator.");
                 }
-                var grossPrice = lineAgreement.Element(Ram + "GrossPriceProductTradePrice") is XElement grossPriceElement
-                    ? Optional(grossPriceElement, Ram + "ChargeAmount") : null;
+                var grossPriceElement = lineAgreement.Elements(Ram + "GrossPriceProductTradePrice").SingleOrDefault();
+                var grossPrice = grossPriceElement is null ? null : Optional(grossPriceElement, Ram + "ChargeAmount");
+                var grossBase = grossPriceElement?.Elements(Ram + "BasisQuantity").SingleOrDefault();
                 var quantity = One(One(line, Ram + "SpecifiedLineTradeDelivery"), Ram + "BilledQuantity");
                 var lineTax = lineSettlement.Elements(Ram + "ApplicableTradeTax").Where(t => Optional(t, Ram + "TypeCode") == "VAT").SingleOrDefault();
                 var lineRate = lineTax is null ? null : Optional(lineTax, Ram + "RateApplicablePercent");
@@ -202,7 +203,8 @@ public static class FrenchBidirectional15CiiReader
                     lineAddress is null ? null : Optional(lineAddress, Ram + "LineOne"), lineAddress is null ? null : Optional(lineAddress, Ram + "LineTwo"),
                     lineAddress is null ? null : Optional(lineAddress, Ram + "CityName"), lineAddress is null ? null : Optional(lineAddress, Ram + "PostcodeCode"),
                     lineAddress is null ? null : Optional(lineAddress, Ram + "CountryID"))
-                    { CountrySubdivision = lineAddress is null ? null : Optional(lineAddress, Ram + "CountrySubDivisionName") };
+                    { CountrySubdivision = lineAddress is null ? null : Optional(lineAddress, Ram + "CountrySubDivisionName"),
+                      ThirdAddressLine = lineAddress is null ? null : Optional(lineAddress, Ram + "LineThree") };
                 foreach (var adjustment in lineSettlement.Elements(Ram + "SpecifiedTradeAllowanceCharge"))
                 {
                     var indicator = Text(One(adjustment, Ram + "ChargeIndicator"), Udt + "Indicator");
@@ -225,6 +227,8 @@ public static class FrenchBidirectional15CiiReader
                     Quantity = Number(quantity.Value), QuantityUnit = (string?)quantity.Attribute("unitCode"),
                     PriceBaseQuantity = priceBase is null ? null : Number(priceBase.Value), PriceBaseUnit = (string?)priceBase?.Attribute("unitCode"),
                     GrossUnitPrice = grossPrice is null ? null : Number(grossPrice),
+                    GrossPriceBaseQuantity = grossPriceElement is null ? null : grossBase is null ? 1m : Number(grossBase.Value),
+                    GrossPriceBaseUnit = (string?)grossBase?.Attribute("unitCode"),
                     ParentId = Optional(lineDocument, Ram + "ParentLineID"),
                     PreviousInvoiceId = previous is null ? null : Optional(previous, Ram + "IssuerAssignedID"),
                     PreviousInvoiceDate = previousDates.Length == 0 ? null : DateOnly.ParseExact(previousDates[0].Value, "yyyyMMdd", CultureInfo.InvariantCulture),
