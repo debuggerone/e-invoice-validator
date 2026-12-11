@@ -7,10 +7,14 @@ using indice.Edi;
 namespace EInvoice.SDK.Edifact;
 
 /// <summary>Exchange identifiers are supplied by the trading partners, not inferred from invoice parties.</summary>
-public enum EdifactDirectory { Unspecified, D96A, D22A }
+public enum EdifactDirectory { Unspecified, D96A, D22A, D01B }
 
 public sealed record EdifactEnvelope(string Sender, string Recipient, DateTime PreparationTime,
-    string InterchangeReference, string MessageReference, EdifactDirectory Directory = EdifactDirectory.Unspecified);
+    string InterchangeReference, string MessageReference, EdifactDirectory Directory = EdifactDirectory.Unspecified)
+{
+    /// <summary>UNH association code for D01B raw messages. It is not inferred from a partner or document.</summary>
+    public string? AssociationCode { get; init; }
+}
 
 public sealed record EdifactReadResult(InvoiceDocument? Document, EdifactEnvelope? Envelope,
     IReadOnlyList<string> Losses, IReadOnlyList<Issue> Issues)
@@ -236,6 +240,7 @@ public static class EdifactInvoic
         try
         {
             if (envelope.Directory is not (EdifactDirectory.D96A or EdifactDirectory.D22A)) throw new FormatException("Unsupported INVOIC directory.");
+            if (envelope.AssociationCode is not null) throw new FormatException("Typed INVOIC generation does not support an association code.");
             if (document.TypeCode is not ("380" or "381")) throw new FormatException("Document type code 380 or 381 is required.");
             if (document.IssueDate is null || document.Id is null || document.CurrencyCode is null || document.Seller is null || document.Buyer is null || document.Lines is null || document.Lines.Count == 0 || document.Totals?.PayableAmount is null)
                 throw new FormatException("Invoice ID, issue date, currency, seller, buyer, lines and payable amount are required.");

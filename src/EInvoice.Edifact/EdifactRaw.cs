@@ -37,7 +37,13 @@ public static class EdifactRaw
             var type = unh.Required(2, 0);
             if (type is not ("INVOIC" or "ORDERS")) throw new FormatException("Only INVOIC and ORDERS messages are supported.");
             unh.Expect(2, 1, "D"); unh.Expect(2, 3, "UN");
-            var version = unh.Required(2, 2) switch { "96A" => EdifactDirectory.D96A, "22A" => EdifactDirectory.D22A, _ => throw new FormatException("Unsupported directory.") };
+            var version = unh.Required(2, 2) switch { "96A" => EdifactDirectory.D96A, "22A" => EdifactDirectory.D22A, "01B" => EdifactDirectory.D01B, _ => throw new FormatException("Unsupported directory.") };
+            string? association = null;
+            if (version == EdifactDirectory.D01B)
+            {
+                association = unh.Required(2, 4);
+                if (association != "EAN010") throw new FormatException("Unsupported D01B association code.");
+            }
             var messageRef = unh.Required(1, 0); var interchangeRef = unb.Required(5, 0);
             if (segments.Count < 4 || segments[^2].Tag != "UNT" || segments[^1].Tag != "UNZ") throw new FormatException("Expected UNT and UNZ trailers.");
             if (segments.Skip(2).Take(segments.Count - 4).Any(s => s.Tag is "UNB" or "UNH" or "UNT" or "UNZ" or "UNG" or "UNE"))
@@ -49,7 +55,7 @@ public static class EdifactRaw
             var advice = data.Length >= 9 && data[0] == 'U' && data[1] == 'N' && data[2] == 'A';
             var separators = advice ? new EdifactSeparators((char)data[3], (char)data[4], (char)data[5], (char)data[6], (char)data[8], true)
                 : new EdifactSeparators(':', '+', '.', '?', '\'', false);
-            var envelope = new EdifactEnvelope(unb.Required(2, 0), unb.Required(3, 0), prepared, interchangeRef, messageRef, version);
+            var envelope = new EdifactEnvelope(unb.Required(2, 0), unb.Required(3, 0), prepared, interchangeRef, messageRef, version) { AssociationCode = association };
             var raw = segments.Select(s => new EdifactSegment(s.Tag, s.Values.Skip(1).Select(e => (IReadOnlyList<string>)e.ToArray()).ToArray())).ToArray();
             return new(new EdifactMessage(type, envelope, separators, raw), Array.Empty<Issue>());
         }

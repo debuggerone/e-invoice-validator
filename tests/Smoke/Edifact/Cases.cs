@@ -41,6 +41,29 @@ internal static class Cases
         check(qualifiedAgain?.Message?.Segments[0].Elements[1] is ["SENDER", "14"] && qualifiedAgain!.Message!.Segments[1].Elements[1] is ["INVOIC", "D", "22A", "UN", "PROFILE"] &&
             !EdifactInvoic.Read(Bytes(qualifiedEnvelope)).Succeeded, "Raw EDIFACT preserves envelope qualifiers outside the typed agreement");
         check(!EdifactRaw.Read(Bytes(genericInput.Replace("UNT+26+M1", "UNT+26+OTHER", StringComparison.Ordinal))).Succeeded, "EDIFACT generic reader rejects mismatched envelope references");
+        foreach (var (messageType, documentType) in new[] { ("INVOIC", "380"), ("INVOIC", "381"), ("ORDERS", "220") })
+        {
+            // Invented envelope and segments exercise syntax only; this is not a profile example.
+            var input = "UNA:+.? 'UNB+UNOC:3+SENDER:14+RECEIVER:14+261211:1030+I1'" +
+                "UNH+M1+" + messageType + ":D:01B:UN:EAN010'BGM+" + documentType + "+DOC?+1+9'FTX+AAI+++unmapped'UNT+4+M1'UNZ+1+I1'";
+            var ean = EdifactRaw.Read(Bytes(input));
+            var output = ean.Succeeded ? EdifactRaw.Write(ean.Message!) : null;
+            var reread = output?.Succeeded == true ? EdifactRaw.Read(output.Data!) : null;
+            check(ean.Message?.Envelope is { Directory: EdifactDirectory.D01B, AssociationCode: "EAN010" } &&
+                reread?.Message is { } roundTrip && roundTrip.Segments[2].Elements[1][0] == "DOC+1" && roundTrip.Segments[3].Elements[3][0] == "unmapped",
+                "D01B EAN010 raw invoice, credit note and order retain escaped values and unmapped segments");
+            check(!EdifactRaw.Read(Bytes(input.Replace(":UN:EAN010", ":UN:EAN011", StringComparison.Ordinal))).Succeeded &&
+                !EdifactRaw.Read(Bytes(input.Replace(":UN:EAN010", ":UN", StringComparison.Ordinal))).Succeeded &&
+                !EdifactRaw.Read(Bytes(input.Replace("UNT+4+M1", "UNT+4+OTHER", StringComparison.Ordinal))).Succeeded,
+                "D01B raw processing requires the selected association and matching control references");
+            check(ean.Message is not null && !EdifactRaw.Write(ean.Message with { Envelope = ean.Message.Envelope with { AssociationCode = "OTHER" } }).Succeeded &&
+                (messageType == "INVOIC" ? !EdifactInvoic.Read(Bytes(input)).Succeeded : !EdifactOrders.Read(Bytes(input)).Succeeded),
+                "D01B raw metadata cannot silently change identity or enter a bilateral typed mapping");
+        }
+        check(EdifactProfiles.Supported.Count(x => x.Directory == EdifactDirectory.D01B && x.AssociationCode == "EAN010" && x.PartnerScope == "raw-only-unverified") == 2,
+            "Profile discovery identifies D01B raw-only scope");
+        check(!EdifactInvoic.Write(read.Document!, read.Envelope! with { AssociationCode = "EAN010" }).Succeeded,
+            "Bilateral generation refuses to drop an association code");
         var addressed = read.Document! with { Seller = read.Document!.Seller! with { AdditionalStreet = "Floor 2", ThirdAddressLine = "Rear", Region = "Berlin" } };
         var addressWrite = EdifactInvoic.Write(addressed, read.Envelope!);
         var addressRead = EdifactInvoic.Read(addressWrite.Data!);
@@ -335,6 +358,8 @@ internal static class Cases
         var orderLoss = EdifactOrders.Write(extraParty, read.Envelope!);
         var orderAllowed = EdifactOrders.Write(extraParty, read.Envelope!, true);
         check(!orderLoss.Succeeded && orderLoss.Losses.Any(x => x.Contains("/TradingName", StringComparison.Ordinal)) && orderAllowed.Succeeded, "EDIFACT ORDERS reports losses");
+        check(!EdifactOrders.Write(order, read.Envelope! with { AssociationCode = "EAN010" }).Succeeded,
+            "Bilateral order generation refuses to drop an association code");
         var rulesCount = DirectoryCases.Run(check);
         var d22Path = Environment.GetEnvironmentVariable("EINVOICE_TEST_EDIFACT_D22A_ARCHIVE");
         if (d22Path is not null)
@@ -377,6 +402,6 @@ internal static class Cases
             check(extendedCheck is { StructureMatches: true } && !extendedCheck.Issues.Any(x => x.Severity == "error"), "D96A directory checks mapped payment and adjustment groups");
             check(!rules.Validate(Bytes(Invoice)).StructureMatches, "Pinned directory rejects a different release");
         }
-        return 69 + rulesCount;
+        return 81 + rulesCount;
     }
 }
