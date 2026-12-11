@@ -46,6 +46,18 @@ var hybridIndexSetting = Environment.GetEnvironmentVariable("EINVOICE_MAX_HYBRID
 var hybridIndexBytes = 8_000_000;
 if (hybridIndexSetting is not null && (!int.TryParse(hybridIndexSetting, out hybridIndexBytes) || hybridIndexBytes is < 1 or > 100_000_000))
     throw new InvalidOperationException("EINVOICE_MAX_HYBRID_INDEX_BYTES must be between 1 and 100000000.");
+var hybridTimeoutSetting = Environment.GetEnvironmentVariable("EINVOICE_HYBRID_TIMEOUT_SECONDS");
+var hybridTimeoutSeconds = 120;
+if (hybridTimeoutSetting is not null && (!int.TryParse(hybridTimeoutSetting, out hybridTimeoutSeconds) || hybridTimeoutSeconds is < 1 or > 3600))
+    throw new InvalidOperationException("EINVOICE_HYBRID_TIMEOUT_SECONDS must be between 1 and 3600.");
+var hybridTimeout = TimeSpan.FromSeconds(hybridTimeoutSeconds);
+HybridPdfLimits CreateHybridReadLimits() => hybridInputBytes > ApiLimits.MaxRequestBytes
+    ? new HybridPdfLimits(hybridInputBytes, hybridAttachmentCount, hybridInputBytes, hybridInputBytes)
+    {
+        MaxIndexBytes = hybridIndexBytes,
+        InvoiceXmlLimits = new InvoiceReadLimits(hybridInputBytes, hybridInputBytes, hybridInputBytes, hybridInputBytes)
+    }
+    : new HybridPdfLimits(MaxAttachments: hybridAttachmentCount) { MaxIndexBytes = hybridIndexBytes };
 var publicKeyPath = Environment.GetEnvironmentVariable("EINVOICE_RULE_PUBLIC_KEY_PATH");
 var signaturePath = Environment.GetEnvironmentVariable("EINVOICE_RULE_SIGNATURE_PATH");
 SignedRuleTrust? ruleTrust = null;
@@ -492,11 +504,12 @@ invoices.MapPost("/hybrid/compare", async (HttpRequest request, string? culture,
     HybridInvoiceReadOptions selection;
     try { selection = HybridInvoiceReadOptions.Resolve(level, jurisdiction); }
     catch (ArgumentException) { return Results.Problem(statusCode: 400, title: "Unknown PDF/A level or jurisdiction."); }
-    var input = await ReadBoundedAsync(request, cancellationToken);
+    var input = await ReadBoundedAsync(request, cancellationToken, hybridInputBytes);
     if (input.Error is not null) return ProblemFor(input.Error);
-    var reader = new HybridInvoiceReader(new QpdfHybridBackend(qpdfPath, Path.Combine(hybridWorkPath, "qpdf")),
-        new VeraPdfValidator(veraPdfPath, Path.Combine(hybridWorkPath, "verapdf"), level: selection.Level), null, selection.Jurisdiction);
-    var extractor = new PdftotextInvoiceExtractor(pdfTextPath, Path.Combine(hybridWorkPath, "pdf-text"), locale);
+    var limits = CreateHybridReadLimits();
+    var reader = new HybridInvoiceReader(new QpdfHybridBackend(qpdfPath, Path.Combine(hybridWorkPath, "qpdf"), hybridTimeout),
+        new VeraPdfValidator(veraPdfPath, Path.Combine(hybridWorkPath, "verapdf"), hybridTimeout, selection.Level, Math.Max(50_000_000, hybridInputBytes)), limits, selection.Jurisdiction);
+    var extractor = new PdftotextInvoiceExtractor(pdfTextPath, Path.Combine(hybridWorkPath, "pdf-text"), locale, limits, hybridTimeout);
     var comparison = new HybridInvoiceComparer(reader, extractor).Compare(input.Bytes!);
     return Results.Ok(comparison);
 });
@@ -564,14 +577,14 @@ invoices.MapPost("/render-html", async (HttpRequest request, string? culture, st
     catch (ArgumentException) { return Results.Problem(statusCode: 400, title: "Unknown rendering culture or PDF option."); }
     if (pdf && (qpdfPath is null || veraPdfPath is null || hybridWorkPath is null))
         return Results.Problem(statusCode: 503, title: "Hybrid rendering is not configured.");
-    var input = await ReadBoundedAsync(request, cancellationToken);
+    var input = await ReadBoundedAsync(request, cancellationToken, pdf ? hybridInputBytes : ApiLimits.MaxRequestBytes);
     if (input.Error is not null) return ProblemFor(input.Error);
     InvoiceHtmlResult rendered;
     if (!pdf) rendered = InvoiceHtmlRenderer.RenderXml(input.Bytes!, selectedCulture);
     else
     {
-        var reader = new HybridInvoiceReader(new QpdfHybridBackend(qpdfPath!, Path.Combine(hybridWorkPath!, "qpdf")),
-            new VeraPdfValidator(veraPdfPath!, Path.Combine(hybridWorkPath!, "verapdf"), level: selection.Level), null, selection.Jurisdiction);
+        var reader = new HybridInvoiceReader(new QpdfHybridBackend(qpdfPath!, Path.Combine(hybridWorkPath!, "qpdf"), hybridTimeout),
+            new VeraPdfValidator(veraPdfPath!, Path.Combine(hybridWorkPath!, "verapdf"), hybridTimeout, selection.Level, Math.Max(50_000_000, hybridInputBytes)), CreateHybridReadLimits(), selection.Jurisdiction);
         rendered = InvoiceHtmlRenderer.RenderHybrid(input.Bytes!, reader, selectedCulture);
     }
     if (!rendered.Succeeded) return Results.UnprocessableEntity(new { rendered.Issues, rendered.Omissions });
@@ -595,15 +608,9 @@ invoices.MapPost("/hybrid/extract", async (HttpRequest request, string? level, s
         return ProblemFor(input.Error);
     var work = Path.Combine(hybridWorkPath, "qpdf");
     var validatorWork = Path.Combine(hybridWorkPath, "verapdf");
-    var hybridLimits = hybridInputBytes > ApiLimits.MaxRequestBytes
-        ? new HybridPdfLimits(hybridInputBytes, hybridAttachmentCount, hybridInputBytes, hybridInputBytes)
-        {
-            MaxIndexBytes = hybridIndexBytes,
-            InvoiceXmlLimits = new InvoiceReadLimits(hybridInputBytes, hybridInputBytes, hybridInputBytes, hybridInputBytes)
-        }
-        : new HybridPdfLimits(MaxAttachments: hybridAttachmentCount) { MaxIndexBytes = hybridIndexBytes };
-    var hybrid = new HybridInvoiceReader(new QpdfHybridBackend(qpdfPath, work),
-        new VeraPdfValidator(veraPdfPath, validatorWork, null, selection.Level, Math.Max(50_000_000, hybridInputBytes)), hybridLimits, selection.Jurisdiction);
+    var hybridLimits = CreateHybridReadLimits();
+    var hybrid = new HybridInvoiceReader(new QpdfHybridBackend(qpdfPath, work, hybridTimeout),
+        new VeraPdfValidator(veraPdfPath, validatorWork, hybridTimeout, selection.Level, Math.Max(50_000_000, hybridInputBytes)), hybridLimits, selection.Jurisdiction);
     var result = hybrid.Read(input.Bytes!);
     if (!result.Succeeded)
         return Results.UnprocessableEntity(new
