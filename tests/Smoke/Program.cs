@@ -2027,6 +2027,12 @@ try
         var groupedMismatch = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(grouped.Remove(amountIndex, 5).Insert(amountIndex, "12.49")));
         var groupedBad = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(grouped.Replace("12.50", "12.501")));
         CheckFrench(groupedOk.Complete && !groupedOk.Issues.Any(i => i.Rule == "BR-FR-MV-05") && groupedMismatch.Issues.Any(i => i.Rule == "BR-FR-MV-05") && !groupedBad.Complete, "French multi-seller totals are compared exactly");
+        var groupedCycle = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(grouped.Replace("<a:LineID>1</a:LineID><a:LineStatusReasonCode>GROUP", "<a:LineID>1</a:LineID><a:ParentLineID>2</a:ParentLineID><a:LineStatusReasonCode>GROUP")));
+        var groupedDuplicateNet = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(grouped.Replace("<a:LineTotalAmount>12.50</a:LineTotalAmount>", "<a:LineTotalAmount>12.50</a:LineTotalAmount><a:LineTotalAmount>99.00</a:LineTotalAmount>")));
+        var groupedDuplicateSettlement = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(grouped.Replace("</a:SpecifiedLineTradeSettlement>", "</a:SpecifiedLineTradeSettlement><a:SpecifiedLineTradeSettlement/>")));
+        CheckFrench(!groupedCycle.Complete && !groupedCycle.Issues.Any(i => i.Rule is "BR-FR-MV-05" or "BR-FR-MV-10") &&
+              !groupedDuplicateNet.Complete && !groupedDuplicateNet.Issues.Any(i => i.Rule == "BR-FR-MV-05") && !groupedDuplicateSettlement.Complete,
+              "French group calculations reject cycles and duplicate CII amount wrappers");
         var detailed = grouped.Replace("<a:ParentLineID>1</a:ParentLineID>", "<a:ParentLineID>1</a:ParentLineID><a:LineStatusReasonCode>DETAIL</a:LineStatusReasonCode>");
         var groupEnd = detailed.IndexOf("</a:SpecifiedTradeSettlementLineMonetarySummation>", StringComparison.Ordinal);
         var grossGroup = detailed.Insert(groupEnd, "<a:TaxTotalAmount>2.50</a:TaxTotalAmount><a:GrandTotalAmount>15.01</a:GrandTotalAmount>");
@@ -2039,10 +2045,17 @@ try
         CheckFrench(referencesOk.Complete && !referencesOk.Issues.Any(i => i.Rule is "BR-FR-MV-07" or "BR-FR-MV-08" or "BR-FR-MV-12") && referencesBad.Issues.Any(i => i.Rule == "BR-FR-MV-08") && referencesBad.Issues.Any(i => i.Rule == "BR-FR-MV-12"), "French multi-seller invoice references and exemption notes are checked");
         var referencedGroupEnd = referenced.IndexOf("</a:SpecifiedTradeSettlementLineMonetarySummation>", StringComparison.Ordinal);
         var taxGroup = referenced.Insert(referencedGroupEnd, "<a:TaxTotalAmount>2.50</a:TaxTotalAmount>")
-            .Replace("</r:SupplyChainTradeTransaction>", "<a:ApplicableHeaderTradeSettlement><a:ApplicableTradeTax><a:CalculatedAmount>2.50</a:CalculatedAmount><a:ExemptionReason>#F123#</a:ExemptionReason></a:ApplicableTradeTax></a:ApplicableHeaderTradeSettlement></r:SupplyChainTradeTransaction>");
+            .Replace("</r:SupplyChainTradeTransaction>", "<a:ApplicableHeaderTradeSettlement><a:ApplicableTradeTax><a:TypeCode>VAT</a:TypeCode><a:CalculatedAmount>2.50</a:CalculatedAmount><a:ExemptionReason>#F123#</a:ExemptionReason></a:ApplicableTradeTax></a:ApplicableHeaderTradeSettlement></r:SupplyChainTradeTransaction>");
         var taxOk = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(taxGroup));
         var taxBad = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(taxGroup.Replace("<a:CalculatedAmount>2.50", "<a:CalculatedAmount>2.49")));
         CheckFrench(taxOk.Complete && !taxOk.Issues.Any(i => i.Rule == "BR-FR-MV-09") && taxBad.Issues.Any(i => i.Rule == "BR-FR-MV-09"), "French grouped tax amounts match the linked tax breakdowns");
+        var unknownGroupTax = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(taxGroup.Replace("<a:TypeCode>VAT</a:TypeCode>", "").Replace("<a:CalculatedAmount>2.50", "<a:CalculatedAmount>9.99")));
+        var nonVatGroupTax = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(taxGroup.Replace("</a:ApplicableHeaderTradeSettlement>", "<a:ApplicableTradeTax><a:TypeCode>OTH</a:TypeCode><a:CalculatedAmount>9.99</a:CalculatedAmount><a:ExemptionReason>#F123#</a:ExemptionReason></a:ApplicableTradeTax></a:ApplicableHeaderTradeSettlement>")));
+        var duplicateTaxReason = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(taxGroup.Replace("<a:ExemptionReason>#F123#</a:ExemptionReason></a:ApplicableTradeTax></a:ApplicableHeaderTradeSettlement>", "<a:ExemptionReason>#F123#</a:ExemptionReason><a:ExemptionReason>#F999#</a:ExemptionReason></a:ApplicableTradeTax></a:ApplicableHeaderTradeSettlement>")));
+        CheckFrench(!unknownGroupTax.Complete && !unknownGroupTax.Issues.Any(i => i.Rule == "BR-FR-MV-09" && i.Severity == "error") &&
+              nonVatGroupTax.Complete && !nonVatGroupTax.Issues.Any(i => i.Rule == "BR-FR-MV-09") &&
+              !duplicateTaxReason.Complete && !duplicateTaxReason.Issues.Any(i => i.Rule == "BR-FR-MV-09" && i.Severity == "error"),
+              "French group VAT totals exclude other taxes and retain ambiguous breakdowns as incomplete");
         var sellerDetails = taxGroup.Replace("<a:ItemSellerTradeParty>", "<a:ItemSellerTradeParty><a:Name>Seller</a:Name><a:PostalTradeAddress><a:CountryID>FR</a:CountryID></a:PostalTradeAddress>")
             .Replace("</a:ReferenceTypeCode></a:AdditionalReferencedDocument>", "</a:ReferenceTypeCode></a:AdditionalReferencedDocument><a:AdditionalReferencedDocument><a:IssuerAssignedID>S1</a:IssuerAssignedID><a:TypeCode>130</a:TypeCode><a:ReferenceTypeCode>AVV</a:ReferenceTypeCode></a:AdditionalReferencedDocument>")
             .Replace("<a:TaxTotalAmount>2.50</a:TaxTotalAmount>", "<a:TaxTotalAmount>2.50</a:TaxTotalAmount><a:GrandTotalAmount>15.00</a:GrandTotalAmount>");
@@ -2053,7 +2066,16 @@ try
             .Replace("<a:GrandTotalAmount>15.00", "<a:GrandTotalAmount currencyID=\"EUR\">15.00");
         var groupCurrencyOk = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(groupCurrency));
         var groupCurrencyBad = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(groupCurrency.Replace("currencyID=\"EUR\"", "currencyID=\"USD\"")));
+        var groupCurrencyBadGross = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(groupCurrency.Replace("currencyID=\"EUR\">15.00", "currencyID=\"USD\">99.00")));
         CheckFrench(!groupCurrencyOk.Issues.Any(i => i.Rule == "BR-FR-MV-03") && groupCurrencyBad.Issues.Any(i => i.Rule == "BR-FR-MV-03"), "French grouped gross amounts use the invoice currency");
+        CheckFrench(!groupCurrencyBadGross.Complete && groupCurrencyBadGross.Issues.Any(i => i.Rule == "BR-FR-MV-03") &&
+              !groupCurrencyBadGross.Issues.Any(i => i.Rule == "BR-FR-MV-10" && i.Severity == "error"),
+              "A foreign-currency group gross amount is not used for net and VAT arithmetic");
+        var ciiForeignGroupNet = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(groupCurrency.Replace("<a:LineTotalAmount>12.50", "<a:LineTotalAmount currencyID=\"USD\">12.50")));
+        var ciiDuplicateGross = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(groupCurrency.Replace("</a:GrandTotalAmount>", "</a:GrandTotalAmount><a:GrandTotalAmount>999.00</a:GrandTotalAmount>")));
+        CheckFrench(!ciiForeignGroupNet.Complete && !ciiForeignGroupNet.Issues.Any(i => i.Rule is "BR-FR-MV-05" or "BR-FR-MV-10") &&
+              !ciiDuplicateGross.Complete && !ciiDuplicateGross.Issues.Any(i => i.Rule == "BR-FR-MV-10"),
+              "French CII group calculations reject foreign-currency net amounts and duplicate gross amounts");
         var multipleTaxCurrencies = groupCurrency.Replace("<a:TaxTotalAmount>2.50</a:TaxTotalAmount>", "<a:TaxTotalAmount currencyID=\"USD\">9.99</a:TaxTotalAmount><a:TaxTotalAmount currencyID=\"EUR\">2.50</a:TaxTotalAmount>");
         var selectedTaxCurrency = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(multipleTaxCurrencies));
         var ambiguousTaxCurrency = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(multipleTaxCurrencies.Replace("currencyID=\"USD\"", "currencyID=\"EUR\"")));
@@ -2082,6 +2104,30 @@ try
         var ublWithUnknownGross = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublQualified), new Dictionary<string, string> { ["unknown"] = "10.00" });
         CheckFrench(ublWithGross.Complete && !ublWithGross.Issues.Any(i => i.Rule == "BR-FR-MV-10") &&
               ublWithBadGross.Issues.Any(i => i.Rule == "BR-FR-MV-10") && !ublWithUnknownGross.Complete, "French UBL group gross context is explicit and matched to line IDs");
+        var ublForeignChild = ublQualified.Replace("<cbc:ProfileID>S8</cbc:ProfileID>", "<cbc:ProfileID>S8</cbc:ProfileID><cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>")
+            .Replace("<cbc:ID>2</cbc:ID><cbc:LineExtensionAmount>10.00", "<cbc:ID>2</cbc:ID><cbc:LineExtensionAmount currencyID=\"USD\">99.00");
+        var ublForeignChildResult = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublForeignChild), new Dictionary<string, string> { ["1"] = "10.00" });
+        var ublForeignChildBadGross = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublForeignChild), new Dictionary<string, string> { ["1"] = "10.02" });
+        var ublDuplicateProfile = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublQualified.Replace("<cbc:ProfileID>S8</cbc:ProfileID>", "<cbc:ProfileID>S1</cbc:ProfileID><cbc:ProfileID>S8</cbc:ProfileID>")));
+        var ublOtherProfile = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublQualified.Replace("<cbc:ProfileID>S8</cbc:ProfileID>", "<cbc:ProfileID>S1</cbc:ProfileID>")));
+        var ublUnknownProfile = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublQualified.Replace("<cbc:ProfileID>S8</cbc:ProfileID>", "<cbc:ProfileID>unknown</cbc:ProfileID>")));
+        var ublAbsentProfile = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublQualified.Replace("<cbc:ProfileID>S8</cbc:ProfileID>", "")));
+        CheckFrench(!ublForeignChildResult.Complete && !ublForeignChildResult.Issues.Any(i => i.Severity == "error" && (i.Rule is "BR-FR-MV-05" or "BR-FR-MV-10")) &&
+              !ublForeignChildBadGross.Complete && ublForeignChildBadGross.Issues.Any(i => i.Rule == "BR-FR-MV-10" && i.Severity == "error") && !ublDuplicateProfile.Complete &&
+              ublOtherProfile.Complete && !ublUnknownProfile.Complete && !ublAbsentProfile.Complete,
+              "French UBL group checks reject foreign-currency net amounts and ambiguous billing frameworks");
+        var ublGroupTaxes = ublQualified.Replace("<cbc:ProfileID>S8</cbc:ProfileID>", "<cbc:ProfileID>S8</cbc:ProfileID><cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>")
+            .Replace("<cbc:TaxAmount>0.00</cbc:TaxAmount>", "<cbc:TaxAmount>2.50</cbc:TaxAmount>")
+            .Replace("</Invoice>", """<cac:TaxTotal><cac:TaxSubtotal><cbc:TaxAmount currencyID="EUR">2.50</cbc:TaxAmount><cac:TaxCategory><cbc:TaxExemptionReason>#F1#</cbc:TaxExemptionReason><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal><cac:TaxSubtotal><cbc:TaxAmount currencyID="EUR">7.00</cbc:TaxAmount><cac:TaxCategory><cbc:TaxExemptionReason>#F1#</cbc:TaxExemptionReason><cac:TaxScheme><cbc:ID>OTH</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal></Invoice>""");
+        var ublGroupTaxOk = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublGroupTaxes), new Dictionary<string, string> { ["1"] = "12.50" });
+        var ublGroupTaxUnknown = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublGroupTaxes.Replace("<cbc:ID>OTH</cbc:ID>", "")), new Dictionary<string, string> { ["1"] = "12.52" });
+        var ublGroupTaxWrongCurrency = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublGroupTaxes.Replace("currencyID=\"EUR\">2.50", "currencyID=\"USD\">2.50")), new Dictionary<string, string> { ["1"] = "12.52" });
+        var ublGroupTaxMissingCurrency = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublGroupTaxes.Replace(" currencyID=\"EUR\">2.50", ">2.50")), new Dictionary<string, string> { ["1"] = "12.50" });
+        CheckFrench(ublGroupTaxOk.Complete && !ublGroupTaxOk.Issues.Any(i => i.Rule == "BR-FR-MV-09") &&
+              !ublGroupTaxUnknown.Complete && !ublGroupTaxUnknown.Issues.Any(i => i.Rule == "BR-FR-MV-09" && i.Severity == "error") && ublGroupTaxUnknown.Issues.Any(i => i.Rule == "BR-FR-MV-10" && i.Severity == "error") &&
+              !ublGroupTaxWrongCurrency.Complete && !ublGroupTaxWrongCurrency.Issues.Any(i => i.Rule == "BR-FR-MV-09" && i.Severity == "error") && ublGroupTaxWrongCurrency.Issues.Any(i => i.Rule == "BR-FR-MV-10" && i.Severity == "error") &&
+              !ublGroupTaxMissingCurrency.Complete && !ublGroupTaxMissingCurrency.Issues.Any(i => i.Rule == "BR-FR-MV-09" && i.Severity == "error"),
+              "French UBL group VAT compares only classified invoice-currency VAT while retaining independent gross findings");
         var longGroupGross = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublQualified), new Dictionary<string, string> { ["1"] = "123456789012345678.00" });
         var preciseGroupGross = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublQualified), new Dictionary<string, string> { ["1"] = "10.001" });
         CheckFrench(longGroupGross.Issues.Any(i => i.Rule == "BR-FR-DEC-01") && preciseGroupGross.Issues.Any(i => i.Rule == "BR-FR-DEC-01"),
