@@ -40,6 +40,13 @@ internal static class FrenchVatIdentifiersCases
         check(Check(Cii(Fx, "AE", 3, ciiFiscal + buyerLegal)) is { Complete: true, Issues.Count: 0 } && Check(Cii(Ctc, "K", 3, ciiFiscal + buyerLegal)).Issues.Any(i => i.Rule == "BR-IC-03"), "Reverse charge permits fiscal and buyer legal IDs; intra-community supply requires VAT IDs");
         check(Check(Cii(BasicWl, "S", 3, "")).Issues.Any(i => i.Rule == "BR-S-03"), "Document adjustment checks apply to BASIC-WL");
         check(!Check(Cii(BasicWl, "L", 3, "")).Issues.Any(i => i.Rule == "BR-IG-03") && Check(Cii(Ctc, "L", 3, "")).Issues.Any(i => i.Rule == "BR-IG-03"), "Island-tax identifier rules follow the profile matrix");
+        const string en = "urn:cen.eu:en16931:2017";
+        foreach (var position in new[] { 3, 4 })
+        {
+            var rule = "BR-O-0" + position;
+            check(Check(Cii(en, "O", position, ciiParties)).Issues.Any(i => i.Rule == rule) && Check(Cii(en, "O", position, "")) is { Complete: true, Issues.Count: 0 } &&
+                !Check(Cii(Ctc, "O", position, ciiParties)).Issues.Any(i => i.Rule == rule), "Out-of-scope document VAT identifier prohibitions follow the profile matrix");
+        }
         var unknown = Cii(Ctc, "S", 2, ciiFiscal.Replace(" schemeID=\"FC\"", ""));
         check(!Check(unknown).Complete && !Check(unknown).Issues.Any(i => i.Rule == "BR-S-02"), "An unclassified registration leaves the requirement incomplete");
     }

@@ -106,7 +106,8 @@ public static class FrenchInvoice15VatIdentifiersSupplement
                     var categories = tax.Elements(isCii ? ram + "CategoryCode" : cbc + "ID").Take(2).ToArray();
                     if (categories.Length != 1 || categories[0].HasElements || string.IsNullOrWhiteSpace(categories[0].Value)) { complete = false; continue; }
                     if (categories[0].Value is "S" or "Z" or "E" or "AE" or "K" or "G" ||
-                        (profile != BasicWl && categories[0].Value is ("L" or "M"))) triggers.Add((categories[0].Value, position));
+                        (profile != BasicWl && categories[0].Value is ("L" or "M")) ||
+                        (categories[0].Value == "O" && position is (3 or 4) && profile is (BasicWl or Basic or En))) triggers.Add((categories[0].Value, position));
                 }
             }
             if (profile != BasicWl)
@@ -126,6 +127,13 @@ public static class FrenchInvoice15VatIdentifiersSupplement
             var issues = new List<Issue>();
             foreach (var (category, position) in triggers)
             {
+                if (category == "O")
+                {
+                    var forbidden = Or(sellerVat, repVat, buyerVat);
+                    if (forbidden == true) issues.Add(new Issue("france-invoice-1.5", "error", "An out-of-scope document adjustment prohibits seller, representative and buyer VAT identifiers.", "BR-O-0" + position));
+                    else if (forbidden is null) complete = false;
+                    continue;
+                }
                 var sellerRequired = category is "K" or "G" ? Or(sellerVat, repVat) : Or(sellerVat, sellerFiscal, repVat);
                 var buyerRequired = category switch { "AE" => Or(buyerVat, buyerLegal), "K" => buyerVat, _ => true };
                 if (sellerRequired == false || buyerRequired == false)
