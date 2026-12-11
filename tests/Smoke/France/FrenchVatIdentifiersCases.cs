@@ -25,7 +25,7 @@ internal static class FrenchVatIdentifiersCases
         static FrenchInvoice15BusinessResult Check(string value) => FrenchInvoice15VatIdentifiersSupplement.Check(Encoding.UTF8.GetBytes(value));
         const string ciiParties = "<a:SellerTradeParty><a:SpecifiedTaxRegistration><a:ID schemeID=\"VA\">FR123</a:ID></a:SpecifiedTaxRegistration></a:SellerTradeParty><a:BuyerTradeParty><a:SpecifiedTaxRegistration><a:ID schemeID=\"VA\">FR456</a:ID></a:SpecifiedTaxRegistration></a:BuyerTradeParty>";
         const string ublParties = "<cac:AccountingSupplierParty><cac:Party><cac:PartyTaxScheme><cbc:CompanyID>FR123</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme></cac:Party></cac:AccountingSupplierParty><cac:AccountingCustomerParty><cac:Party><cac:PartyTaxScheme><cbc:CompanyID>FR456</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme></cac:Party></cac:AccountingCustomerParty>";
-        foreach (var (category, suffix) in new[] { ("S", "S"), ("Z", "Z"), ("E", "E"), ("AE", "AE"), ("K", "IC"), ("G", "G") })
+        foreach (var (category, suffix) in new[] { ("S", "S"), ("Z", "Z"), ("E", "E"), ("AE", "AE"), ("K", "IC"), ("G", "G"), ("L", "IG"), ("M", "IP") })
         foreach (var position in new[] { 2, 3, 4 })
         foreach (var syntax in new[] { 0, 1 })
         {
@@ -39,6 +39,7 @@ internal static class FrenchVatIdentifiersCases
         const string buyerLegal = "<a:BuyerTradeParty><a:SpecifiedLegalOrganization><a:ID>456</a:ID></a:SpecifiedLegalOrganization></a:BuyerTradeParty>";
         check(Check(Cii(Fx, "AE", 3, ciiFiscal + buyerLegal)) is { Complete: true, Issues.Count: 0 } && Check(Cii(Ctc, "K", 3, ciiFiscal + buyerLegal)).Issues.Any(i => i.Rule == "BR-IC-03"), "Reverse charge permits fiscal and buyer legal IDs; intra-community supply requires VAT IDs");
         check(Check(Cii(BasicWl, "S", 3, "")).Issues.Any(i => i.Rule == "BR-S-03"), "Document adjustment checks apply to BASIC-WL");
+        check(!Check(Cii(BasicWl, "L", 3, "")).Issues.Any(i => i.Rule == "BR-IG-03") && Check(Cii(Ctc, "L", 3, "")).Issues.Any(i => i.Rule == "BR-IG-03"), "Island-tax identifier rules follow the profile matrix");
         var unknown = Cii(Ctc, "S", 2, ciiFiscal.Replace(" schemeID=\"FC\"", ""));
         check(!Check(unknown).Complete && !Check(unknown).Issues.Any(i => i.Rule == "BR-S-02"), "An unclassified registration leaves the requirement incomplete");
     }

@@ -105,7 +105,8 @@ public static class FrenchInvoice15VatIdentifiersSupplement
                     if (!isVat) continue;
                     var categories = tax.Elements(isCii ? ram + "CategoryCode" : cbc + "ID").Take(2).ToArray();
                     if (categories.Length != 1 || categories[0].HasElements || string.IsNullOrWhiteSpace(categories[0].Value)) { complete = false; continue; }
-                    if (categories[0].Value is "S" or "Z" or "E" or "AE" or "K" or "G") triggers.Add((categories[0].Value, position));
+                    if (categories[0].Value is "S" or "Z" or "E" or "AE" or "K" or "G" ||
+                        (profile != BasicWl && categories[0].Value is ("L" or "M"))) triggers.Add((categories[0].Value, position));
                 }
             }
             if (profile != BasicWl)
@@ -129,7 +130,7 @@ public static class FrenchInvoice15VatIdentifiersSupplement
                 var buyerRequired = category switch { "AE" => Or(buyerVat, buyerLegal), "K" => buyerVat, _ => true };
                 if (sellerRequired == false || buyerRequired == false)
                 {
-                    var suffix = category == "K" ? "IC" : category;
+                    var suffix = category switch { "K" => "IC", "L" => "IG", "M" => "IP", _ => category };
                     issues.Add(new Issue("france-invoice-1.5", "error", "This VAT category requires mapped seller and/or buyer tax identifiers.", "BR-" + suffix + "-0" + position));
                 }
                 else if (sellerRequired is null || buyerRequired is null) complete = false;

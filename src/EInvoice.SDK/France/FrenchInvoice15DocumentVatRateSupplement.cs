@@ -58,7 +58,7 @@ public static class FrenchInvoice15DocumentVatRateSupplement
                 var categories = vat[0].Elements(isCii ? ram + "CategoryCode" : cbc + "ID").Take(2).ToArray();
                 if (categories.Length != 1 || categories[0].HasElements || string.IsNullOrWhiteSpace(categories[0].Value)) { complete = false; continue; }
                 var category = categories[0].Value;
-                var prefix = category switch { "S" => "BR-S-", "E" => "BR-E-", "AE" => "BR-AE-", "K" => "BR-IC-", "G" => "BR-G-", "O" => "BR-O-", "Z" => "BR-Z-", _ => null };
+                var prefix = category switch { "S" => "BR-S-", "E" => "BR-E-", "AE" => "BR-AE-", "K" => "BR-IC-", "G" => "BR-G-", "O" => "BR-O-", "Z" => "BR-Z-", "L" when profile != BasicWl => "BR-IG-", "M" when profile != BasicWl => "BR-IP-", _ => null };
                 var rule = prefix is null ? null : prefix + (charge ? "07" : "06");
                 if (rule is null) continue;
                 var rates = vat[0].Elements(isCii ? ram + "RateApplicablePercent" : cbc + "Percent").Take(2).ToArray();
@@ -67,7 +67,7 @@ public static class FrenchInvoice15DocumentVatRateSupplement
                 if (rates.Length == 1 && category != "O")
                 {
                     if (!FrenchInvoice15VatInclusiveSupplement.Number(rates[0], 6, null, out var value)) { complete = false; continue; }
-                    invalid = category == "S" ? value <= 0 : value != 0;
+                    invalid = category == "S" ? value <= 0 : category is ("L" or "M") ? value < 0 : value != 0;
                 }
                 if (!invalid) continue;
                 var position = (IXmlLineInfo)vat[0];

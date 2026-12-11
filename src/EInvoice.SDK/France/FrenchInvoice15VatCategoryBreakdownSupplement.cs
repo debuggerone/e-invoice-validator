@@ -73,9 +73,17 @@ public static class FrenchInvoice15VatCategoryBreakdownSupplement
                 var reasonCodes = categories[0].Elements(isCii ? ram + "ExemptionReasonCode" : cbc + "TaxExemptionReasonCode").Take(2).ToArray();
                 var reasons = categories[0].Elements(isCii ? ram + "ExemptionReason" : cbc + "TaxExemptionReason").Take(2).ToArray();
                 var coreReasonRule = profile is En or Basic or BasicWl;
-                if (category is ("S" or "Z") && coreReasonRule)
+                var prohibitedReasonRule = category switch
                 {
-                    if (reasonCodes.Length > 0 || reasons.Length > 0) Add(breakdown, category == "S" ? "BR-S-10" : "BR-Z-10", "This VAT category must not supply an exemption reason.");
+                    "S" when coreReasonRule => "BR-S-10",
+                    "Z" when coreReasonRule => "BR-Z-10",
+                    "L" when profile is En or Basic => "BR-IG-10",
+                    "M" when profile is En or Basic or Ctc or Fx => "BR-IP-10",
+                    _ => null
+                };
+                if (prohibitedReasonRule is not null)
+                {
+                    if (reasonCodes.Length > 0 || reasons.Length > 0) Add(breakdown, prohibitedReasonRule, "This VAT category must not supply an exemption reason.");
                 }
                 else if (category == "E")
                 {
