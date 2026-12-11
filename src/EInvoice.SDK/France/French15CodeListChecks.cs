@@ -252,7 +252,15 @@ public static class French15CodeListChecks
                 var references = root.Element(Cdar + "AcknowledgementDocument")?.Elements(Ram + "ReferenceReferencedDocument") ?? [];
                 var cdarProfile = (string?)root.Element(Cdar + "ExchangedDocumentContext")?.Element(Ram + "GuidelineSpecifiedDocumentContextParameter")?.Element(Ram + "ID");
                 if (cdarProfile is "urn.cpro.gouv.fr:1p0:CDV:invoice" or "urn.cpro.gouv.fr:1p0:CDV:einvoicingF2")
-                    Add("invoiceType", references.SelectMany(r => r.Elements(Ram + "TypeCode")));
+                    foreach (var reference in references)
+                    {
+                        var types = reference.Elements(Ram + "TypeCode").ToArray();
+                        var statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                        if (types.Length == 0) continue;
+                        if (statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value))
+                            unavailableContexts.Add("referenced document status for invoice type");
+                        else if (statuses[0].Value != "501") Add("invoiceType", types);
+                    }
                 AddAttributes("currency", references.SelectMany(r => r.Elements(Ram + "SpecifiedDocumentStatus"))
                     .SelectMany(s => s.Elements(Ram + "SpecifiedDocumentCharacteristic")).SelectMany(c => c.Elements(Ram + "ValueAmount")).Attributes("currencyID"));
                 var exchangedDocuments = root.Elements(Cdar + "ExchangedDocument").Take(2).ToArray();
