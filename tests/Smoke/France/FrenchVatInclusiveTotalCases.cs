@@ -86,11 +86,25 @@ internal static class FrenchVatInclusiveTotalCases
             var conflicting = Evidence(sourceAssigned) with { EveryContributorAssignedExactlyOnce = false };
             check(!FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(sourceAssigned), conflicting).Complete, "Conflicting source and caller assignment evidence remains incomplete");
         }
+        foreach (var category in new[] { "E", "AE", "G", "K", "O", "L", "M" })
+        {
+            var mappedTax = "<a:TypeCode>VAT</a:TypeCode><a:CategoryCode>" + category + "</a:CategoryCode>" + (category == "O" ? "" : "<a:RateApplicablePercent>0.00</a:RateApplicablePercent>") + "<a:ExemptionReasonCode>VATEX-TEST</a:ExemptionReasonCode><a:ExemptionReason>Same reason</a:ExemptionReason>";
+            var sourceAssigned = Cii(Ctc, "108.00").Replace("<a:SpecifiedTradeSettlementLineMonetarySummation>", "<a:ApplicableTradeTax>" + mappedTax + "</a:ApplicableTradeTax><a:SpecifiedTradeSettlementLineMonetarySummation>")
+                .Replace("<a:SpecifiedTradeAllowanceCharge>", "<a:ApplicableTradeTax>" + mappedTax + "</a:ApplicableTradeTax><a:SpecifiedTradeAllowanceCharge>")
+                .Replace("<a:TypeCode>VAT</a:TypeCode><a:GrandTotalAmount>12.00", mappedTax + "<a:GrandTotalAmount>12.00");
+            check(FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(sourceAssigned), Evidence(sourceAssigned)) is { Complete: true, Issues.Count: 0 }, "Additional VAT categories derive unique assignment including exemption reasons");
+            var differingReason = sourceAssigned.Replace(mappedTax + "<a:GrandTotalAmount>12.00", mappedTax.Replace("Same reason", "Different reason") + "<a:GrandTotalAmount>12.00");
+            check(!FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(differingReason), Evidence(differingReason)).Complete, "Exemption reason mismatch does not infer assignment");
+        }
         var ubl = Ubl("108.00");
         var ublCategory = "<cbc:ID>S</cbc:ID><cbc:Percent>20.00</cbc:Percent><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>";
         var assignedUbl = ubl.Replace("</cac:AllowanceCharge>", "<cac:TaxCategory>" + ublCategory + "</cac:TaxCategory></cac:AllowanceCharge>")
             .Replace("<cac:LegalMonetaryTotal>", "<cac:TaxTotal><cbc:TaxAmount currencyID=\"EUR\">20.00</cbc:TaxAmount><cac:TaxSubtotal><cbc:TaxAmount>20.00</cbc:TaxAmount><cac:TaxCategory>" + ublCategory + "</cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal><cac:LegalMonetaryTotal>")
             .Replace("</cac:InvoiceLine>", "<cac:Item><cac:ClassifiedTaxCategory>" + ublCategory + "</cac:ClassifiedTaxCategory></cac:Item></cac:InvoiceLine>");
+        var exemptCategory = ublCategory.Replace("<cbc:ID>S</cbc:ID>", "<cbc:ID>E</cbc:ID>").Replace("20.00</cbc:Percent>", "0.00</cbc:Percent>") + "<cbc:TaxExemptionReasonCode>VATEX-TEST</cbc:TaxExemptionReasonCode><cbc:TaxExemptionReason>Same reason</cbc:TaxExemptionReason>";
+        var exemptUbl = assignedUbl.Replace(ublCategory, exemptCategory);
+        var exemptEvidence = Evidence(exemptUbl) with { UblLineAmounts = new Dictionary<string, string> { ["L1"] = "120.00" }, UblAdjustmentAmounts = new Dictionary<int, string> { [0] = "12.00" } };
+        check(FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(exemptUbl), exemptEvidence) is { Complete: true, Issues.Count: 0 }, "UBL exemption categories use source reason and code for assignment");
         var assignedUblEvidence = Evidence(assignedUbl) with { UblLineAmounts = new Dictionary<string, string> { ["L1"] = "120.00" }, UblAdjustmentAmounts = new Dictionary<int, string> { [0] = "12.00" } };
         check(FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(assignedUbl), assignedUblEvidence) is { Complete: true, Issues.Count: 0 }, "UBL contributor assignment follows unique source category and rate");
         var taxableUbl = ubl.Replace("<cac:LegalMonetaryTotal>", "<cac:TaxTotal><cbc:TaxAmount currencyID=\"EUR\">20.00</cbc:TaxAmount><cac:TaxSubtotal><cbc:TaxableAmount>100.00</cbc:TaxableAmount><cbc:TaxAmount>20.00</cbc:TaxAmount><cac:TaxCategory><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal><cac:LegalMonetaryTotal><cbc:TaxExclusiveAmount>100.00</cbc:TaxExclusiveAmount>");
