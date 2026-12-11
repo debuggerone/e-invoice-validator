@@ -148,9 +148,9 @@ public static class FrenchBidirectional15UblReader
             var groupReferences = references.Where(IsGroupReference).Take(2).ToArray();
             if (groupReferences.Length > 1) throw new InvalidDataException("Ambiguous UBL group reference.");
             var mainReference = groupReferences.SingleOrDefault();
-            var subtype = (mainReference is null ? null : Optional(mainReference, Cbc + "DocumentStatusCode")) ?? "DETAIL";
+            var subtype = mainReference is null ? null : Optional(mainReference, Cbc + "DocumentStatusCode");
             if (subtype == "INFORMATION") continue;
-            if (subtype is not ("GROUP" or "DETAIL")) throw new InvalidDataException("Unsupported invoice line subtype.");
+            if (subtype is not ("GROUP" or "DETAIL")) throw new InvalidDataException("A grouped invoice line requires a supported explicit subtype (BR-FR-MV-01).");
             var lineSeller = Text(One(One(One(line, Cac + "Item"), Cac + "ManufacturerParty"), Cac + "PartyLegalEntity"), Cbc + "CompanyID");
             var identifiers = line.Elements(Cac + "DocumentReference").Where(reference => Optional(reference, Cbc + "DocumentTypeCode") == "130")
                 .SelectMany(x => x.Elements(Cbc + "ID")).ToArray();

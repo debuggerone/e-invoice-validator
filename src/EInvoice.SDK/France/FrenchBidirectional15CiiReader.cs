@@ -124,9 +124,9 @@ public static class FrenchBidirectional15CiiReader
         foreach (var line in transaction.Elements(Ram + "IncludedSupplyChainTradeLineItem"))
         {
             var lineDocument = One(line, Ram + "AssociatedDocumentLineDocument");
-            var subtype = Optional(lineDocument, Ram + "LineStatusReasonCode") ?? "DETAIL";
+            var subtype = Optional(lineDocument, Ram + "LineStatusReasonCode");
             if (subtype == "INFORMATION") continue;
-            if (subtype is not ("GROUP" or "DETAIL")) throw new InvalidDataException("Unsupported invoice line subtype.");
+            if (subtype is not ("GROUP" or "DETAIL")) throw new InvalidDataException("A grouped invoice line requires a supported explicit subtype (BR-FR-MV-01).");
             var lineAgreement = One(line, Ram + "SpecifiedLineTradeAgreement");
             var lineSettlement = One(line, Ram + "SpecifiedLineTradeSettlement");
             var lineSeller = Text(One(One(lineAgreement, Ram + "ItemSellerTradeParty"), Ram + "SpecifiedLegalOrganization"), Ram + "ID");
