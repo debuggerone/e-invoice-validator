@@ -95,6 +95,7 @@ public static class FrenchInvoice15Flow1Builder
                 if (code.Value == "35") code.Value = "3";
             }
         }
+        if (cii) MapCiiGrossPriceFallback(root);
         MapOutOfScopeVatRates(root, cii);
         var output = FrenchReporting15DocumentBuilder.SerializeBounded(root, limits);
         if (schema is not null)
@@ -105,6 +106,30 @@ public static class FrenchInvoice15Flow1Builder
         return new(output, Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant())
             { SelectedSchemaChecked = schema is not null, SchemaDescriptorSha256 = schema?.DescriptorSha256 };
     }
+    // MAP-21: CII flow 1 uses the net unit price when gross unit price is absent.
+    private static void MapCiiGrossPriceFallback(XElement root)
+    {
+        var lines = root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "IncludedSupplyChainTradeLineItem");
+        foreach (var line in lines)
+        {
+            var agreements = line.Elements(Ram + "SpecifiedLineTradeAgreement").Take(2).ToArray();
+            if (agreements.Length > 1) throw new InvalidDataException("A line price agreement is ambiguous.");
+            if (agreements.Length == 0) continue;
+            var agreement = agreements[0];
+            var net = agreement.Elements(Ram + "NetPriceProductTradePrice").Take(2).ToArray();
+            var gross = agreement.Elements(Ram + "GrossPriceProductTradePrice").Take(2).ToArray();
+            if (net.Length > 1 || gross.Length > 1) throw new InvalidDataException("A line price is ambiguous.");
+            if (gross.Length != 0 || net.Length == 0) continue;
+            var charges = net[0].Elements(Ram + "ChargeAmount").Take(2).ToArray();
+            var bases = net[0].Elements(Ram + "BasisQuantity").Take(2).ToArray();
+            if (charges.Length != 1 || bases.Length > 1 || charges.Any(x => x.HasElements) || bases.Any(x => x.HasElements))
+                throw new InvalidDataException("A net price cannot be copied unambiguously to gross price.");
+            var mapped = new XElement(Ram + "GrossPriceProductTradePrice", new XElement(charges[0]));
+            if (bases.Length == 1) mapped.Add(new XElement(bases[0]));
+            net[0].AddBeforeSelf(mapped);
+        }
+    }
+
     // MAP-12 and MAP-31: absent rates for VAT category O are zero in flow 1.
     private static void MapOutOfScopeVatRates(XElement root, bool cii)
     {
