@@ -30,20 +30,38 @@ internal static class FrenchInvoice15VatAssignment
             breakdowns = subtotals.Elements(cac + "TaxCategory").ToArray();
         }
         if (breakdowns.Length is 0 or > 10000) return false;
-        bool Key(XElement tax, out (string Category, BigInteger Rate) key)
+        bool Key(XElement tax, out (string Category, BigInteger? Rate, string? ReasonCode, string? Reason) key)
         {
             key = default;
             var types = isCii ? tax.Elements(ram + "TypeCode").Take(2).ToArray() : tax.Elements(cac + "TaxScheme").Elements(cbc + "ID").Take(2).ToArray();
             var categories = tax.Elements(isCii ? ram + "CategoryCode" : cbc + "ID").Take(2).ToArray();
             var rates = tax.Elements(isCii ? ram + "RateApplicablePercent" : cbc + "Percent").Take(2).ToArray();
             if (types.Length != 1 || types[0].HasElements || types[0].Value != "VAT" || categories.Length != 1 || categories[0].HasElements ||
-                categories[0].Value is not ("S" or "Z") || rates.Length != 1 ||
-                !FrenchInvoice15VatInclusiveSupplement.Number(rates[0], 6, null, out var rate) || rate < 0 ||
-                (categories[0].Value == "Z" && rate != 0)) return false;
-            key = (categories[0].Value, rate);
+                categories[0].Value is not ("S" or "Z" or "E" or "AE" or "G" or "K" or "O" or "L" or "M") || rates.Length > 1) return false;
+            BigInteger? rate = null;
+            if (rates.Length == 1)
+            {
+                if (!FrenchInvoice15VatInclusiveSupplement.Number(rates[0], 6, null, out var parsed) || parsed < 0) return false;
+                rate = parsed;
+            }
+            var category = categories[0].Value;
+            if ((category is "S" or "Z" or "L" or "M") && rate is null) return false;
+            if ((category is "Z" or "E" or "AE" or "G" or "K") && rate is not null && rate != 0) return false;
+            if (category == "O" && rate is not null) return false;
+            string? reason = null, reasonCode = null;
+            if (category is not ("S" or "Z"))
+            {
+                var reasons = tax.Elements(isCii ? ram + "ExemptionReason" : cbc + "TaxExemptionReason").Take(2).ToArray();
+                var codes = tax.Elements(isCii ? ram + "ExemptionReasonCode" : cbc + "TaxExemptionReasonCode").Take(2).ToArray();
+                if (reasons.Length > 1 || codes.Length > 1 || reasons.Any(e => e.HasElements || string.IsNullOrWhiteSpace(e.Value)) ||
+                    codes.Any(e => e.HasElements || string.IsNullOrWhiteSpace(e.Value))) return false;
+                reason = reasons.SingleOrDefault()?.Value;
+                reasonCode = codes.SingleOrDefault()?.Value;
+            }
+            key = (category, rate, reasonCode, reason);
             return true;
         }
-        var keys = new HashSet<(string Category, BigInteger Rate)>();
+        var keys = new HashSet<(string Category, BigInteger? Rate, string? ReasonCode, string? Reason)>();
         foreach (var tax in breakdowns)
             if (!Key(tax, out var key) || !keys.Add(key)) return false;
         bool Matches(IEnumerable<XElement> candidates)
