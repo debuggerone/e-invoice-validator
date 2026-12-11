@@ -674,10 +674,15 @@ public static class FrenchCdar15Supplement
                 }
                 if (!item.Ambiguous && item.Role is not null && item.Role != "DFH" && !SenderRoles.Contains(item.Role))
                     Add("BR-FR-CDV-CL-04", "The lifecycle recipient role is not permitted.", item.Party);
-                if (!item.Ambiguous && !string.IsNullOrWhiteSpace(item.Role) && item.Role is not ("WK" or "DFH") &&
-                    !(item.Party.Elements(Ram + "URIUniversalCommunication").SelectMany(c => c.Elements(Ram + "URIID"))
-                        .Any(id => !id.HasElements && !string.IsNullOrWhiteSpace(id.Value))))
-                    Add("BR-FR-CDV-08", "This recipient role requires an electronic endpoint identifier.", item.Party);
+                if (!item.Ambiguous && !string.IsNullOrWhiteSpace(item.Role) && item.Role is not ("WK" or "DFH"))
+                {
+                    var endpointIds = item.Party.Elements(Ram + "URIUniversalCommunication")
+                        .SelectMany(c => c.Elements(Ram + "URIID")).ToArray();
+                    if (endpointIds.Any(id => id.HasElements)) complete = false;
+                    if (!endpointIds.Any(id => !id.HasElements && !string.IsNullOrWhiteSpace(id.Value)) &&
+                        !endpointIds.Any(id => id.HasElements))
+                        Add("BR-FR-CDV-08", "This recipient role requires an electronic endpoint identifier.", item.Party);
+                }
             }
             foreach (var party in (exchanged?.Elements() ?? []).Where(p => p.Name == Ram + "SenderTradeParty" || p.Name == Ram + "RecipientTradeParty"))
             {
@@ -687,7 +692,8 @@ public static class FrenchCdar15Supplement
                 if ((role == "DFH") != isPlatformId)
                     Add("FR-PPF-G7-55", "The public platform must use role DFH and identifier 0000 under scheme 0238.", party);
             }
-            if ((messageType == "23" && !issuerIds.Any(id => !string.IsNullOrWhiteSpace(id.Value))) ||
+            if (issuerIds.Any(id => id.HasElements)) complete = false;
+            if ((messageType == "23" && !issuerIds.Any(id => !id.HasElements && !string.IsNullOrWhiteSpace(id.Value)) && !issuerIds.Any(id => id.HasElements)) ||
                 (messageType == "305" && !recipientRoleAmbiguous && !recipientRoles.Any(p => p.Role == "DFH") && issuerIds.Length > 0))
                 Add("BR-FR-CDV-07", "The issuer identifiers do not match the message type and recipient context.", exchanged ?? root);
             var processIds = context?.Elements(Ram + "BusinessProcessSpecifiedDocumentContextParameter")
