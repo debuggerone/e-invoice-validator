@@ -192,7 +192,7 @@ public sealed class French15CompositeValidator
         var correction = FrenchCorrection15Supplement.Check(xml);
         var vat = FrenchVatRate15Supplement.Check(xml, processedAsB2CInternational);
         var vatDebits = FrenchVatDebitOption15Supplement.Check(xml, businessContext?.IsServiceSupply, businessContext?.SellerOptedVatOnDebits);
-        var vatCategory = FrenchVatCategory15Supplement.Check(xml);
+        var vatCategory = FrenchVatCategory15Supplement.CheckWithEvidence(xml, context?.VatCategory);
         var lineVatRates = FrenchInvoice15LineVatRateSupplement.Check(xml);
         var documentVatRates = FrenchInvoice15DocumentVatRateSupplement.Check(xml);
         var vatCategoryBreakdown = FrenchInvoice15VatCategoryBreakdownSupplement.Check(xml);

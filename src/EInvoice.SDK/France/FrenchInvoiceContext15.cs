@@ -34,6 +34,8 @@ public sealed record FrenchInvoiceContext15Evidence(DateOnly? InvoiceDate, DateO
     public FrenchInvoice15VatInclusiveAdjustmentEvidence? VatInclusiveAdjustments { get; init; }
     /// <summary>Authenticated UBL accounting VAT total classification bound to the invoice.</summary>
     public FrenchAccountingVat15Evidence? AccountingVat { get; init; }
+    /// <summary>Caller-authenticated VAT group classifications bound to the invoice.</summary>
+    public FrenchVatCategory15Evidence? VatCategory { get; init; }
     /// <summary>Caller-authenticated VAT-inclusive invoice total calculation context.</summary>
     public FrenchInvoice15VatInclusiveTotalEvidence? VatInclusiveTotal { get; init; }
 }

@@ -249,6 +249,7 @@ using System.Runtime.CompilerServices;
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchTransactionReporting15Composite))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchTransactionReporting15CompositeResult))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchTransactionReporting15Validator))]
+[assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchVatCategory15Evidence))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchVatCategory15Supplement))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchVatDebitOption15Supplement))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchVatRate15Result))]

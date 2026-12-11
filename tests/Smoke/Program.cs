@@ -2469,6 +2469,10 @@ try
             Details = [splitViews.Inverse.Details[0] with { PriceBaseQuantity = 1m, LineCharges = [], LineAllowances = [] }]
         };
         SmokeCases.France.FrenchVatExemptionMappingCases.Run(CheckFrench, fragmentView);
+        SmokeCases.France.FrenchPackageEvidenceCases.Run(CheckFrench);
+        SmokeCases.France.FrenchVatCategoryEvidenceCases.Run(CheckFrench);
+        SmokeCases.France.FrenchReportingSignedZeroCases.Run(CheckFrench);
+        SmokeCases.France.FrenchCdarRefusalListCases.Run(CheckFrench);
         var reportingFragment = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView);
         var lineNotesFragment = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with
         {
