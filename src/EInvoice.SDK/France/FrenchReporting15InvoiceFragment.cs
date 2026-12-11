@@ -60,12 +60,20 @@ public static class FrenchReporting15InvoiceFragment
         }
         invoice.Add(new XElement("BusinessProcess", new XElement("ID", view.Framework),
             new XElement("TypeID", string.IsNullOrWhiteSpace(view.ProfileId) ? "urn.cpro.gouv.fr:1p0:ereporting" : view.ProfileId)));
-        if (referenceId is not null)
+        if (view.AdditionalPreviousInvoiceReferences is null || view.AdditionalPreviousInvoiceReferences.Count > 9999 ||
+            (globalRebate && view.AdditionalPreviousInvoiceReferences.Count != 0))
+            throw new InvalidDataException("Header prior references are invalid or conflict with global-rebate mapping.");
+        var headerReferences = new List<FrenchReportingPriorInvoice15>();
+        if (referenceId is not null || referenceDate is not null) headerReferences.Add(new(referenceId, referenceDate));
+        headerReferences.AddRange(view.AdditionalPreviousInvoiceReferences);
+        foreach (var item in headerReferences)
         {
-            if (!FrenchPaymentReporting15Validator.ValidInvoiceId(referenceId))
-                throw new InvalidDataException("The reporting reference identifier is invalid (G1.05).");
-            var reference = new XElement("ReferencedDocument", new XElement("ID", globalRebate ? referenceId : FrenchReporting15Mapping.MapInvoiceId(referenceId)));
-            if (referenceDate is DateOnly date) reference.Add(new XElement("IssueDate", Date(date)));
+            if (item is null || (item.InvoiceId is null && item.IssueDate is null) ||
+                (item.InvoiceId is not null && !FrenchPaymentReporting15Validator.ValidInvoiceId(item.InvoiceId)))
+                throw new InvalidDataException("A reporting reference identifier is invalid (G1.05).");
+            var reference = new XElement("ReferencedDocument");
+            if (item.InvoiceId is not null) reference.Add(new XElement("ID", globalRebate ? item.InvoiceId : FrenchReporting15Mapping.MapInvoiceId(item.InvoiceId)));
+            if (item.IssueDate is DateOnly date) reference.Add(new XElement("IssueDate", Date(date)));
             invoice.Add(reference);
         }
         invoice.Add(Party("Seller", view.Seller), Party("Buyer", view.Buyer));

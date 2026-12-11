@@ -60,7 +60,7 @@ public static class FrenchOrdinaryInvoiceReporting15
             var invoice = parsed.Document;
             if (invoice.ProcessId is null || invoice.ProcessId is "S8" or "B8" or "M8" or "S9" or "B9" or "M9")
                 return Incomplete("An ordinary invoice framework is required; grouped invoices require their dedicated mapping.");
-            if (invoice.AdditionalInvoiceReferences.Count != 0 || invoice.Lines.Count is 0 or > 10_000 ||
+            if (invoice.Lines.Count is 0 or > 10_000 ||
                 (invoice.AdditionalNoteSubjectCodes.Count != 0 && invoice.AdditionalNotes.Count != invoice.AdditionalNoteSubjectCodes.Count))
                 return Incomplete("Invoice references, notes or lines cannot be mapped unambiguously.");
             var seller = Party(invoice.Seller, context.SellerIdScheme);
@@ -115,6 +115,7 @@ public static class FrenchOrdinaryInvoiceReporting15
                 invoice.Totals.TaxAmount.Value, invoice.TaxAccountingAmount, invoice.Totals.TaxExclusiveAmount.Value, invoice.Totals.TaxInclusiveAmount.Value,
                 invoice.ReferencedInvoiceId, invoice.ReferencedInvoiceDate, details, FrenchInvoice15VatExemptionMapping.ReadBreakdowns(snapshot))
             {
+                AdditionalPreviousInvoiceReferences = invoice.AdditionalInvoiceReferences.Select(reference => new FrenchReportingPriorInvoice15(reference.Id, reference.IssueDate)).ToArray(),
                 IssueDate = invoice.IssueDate, DueDate = invoice.DueDate, InvoiceCurrency = invoice.CurrencyCode,
                 AccountingCurrency = invoice.TaxAccountingCurrencyCode, SourceSyntax = "UBL", Notes = notesHeader,
                 ContractReference = invoice.ContractReference, BillingPeriodStart = invoice.PeriodStart, BillingPeriodEnd = invoice.PeriodEnd,
