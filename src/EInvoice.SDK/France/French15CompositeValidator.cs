@@ -129,7 +129,7 @@ public sealed class French15CompositeValidator
         var lineDetails = FrenchInvoice15LineDetailsSupplement.Check(xml);
         var priceBasis = FrenchInvoice15PriceBasisSupplement.Check(xml);
         var effectivePrices = FrenchInvoice15EffectivePriceSupplement.Check(xml, context?.EffectivePrices);
-        var zeroVatPrices = FrenchInvoice15ZeroVatPriceSupplement.Check(xml);
+        var zeroVatPrices = FrenchInvoice15ZeroVatPriceSupplement.Check(xml, context?.TypedPriceVat);
         var processingDate = context?.ValidationDate ?? businessContext?.ValidationDate;
         var datesConflict = context?.ValidationDate is DateOnly suppliedDate && businessContext is not null && suppliedDate != businessContext.ValidationDate;
         var precisionTable = context?.CurrencyPrecisionTable;

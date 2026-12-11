@@ -512,3 +512,9 @@ if [ "$status" -ne 2 ]; then
     exit 1
 fi
 printf '%s' "$output" | python3 -c 'import json,sys; assert any(i.get("Rule")=="BR-CO-08" and i.get("Severity")=="error" for i in json.load(sys.stdin)["Issues"])'
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice unused unused --other-processing --typed-price-vat-evidence=one --typed-price-vat-evidence=two >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 64 ]; then
+    echo "Expected duplicate typed-price VAT evidence options to fail usage, got $status" >&2
+    exit 1
+fi

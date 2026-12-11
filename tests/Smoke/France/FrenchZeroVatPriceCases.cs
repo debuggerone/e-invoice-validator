@@ -1,6 +1,7 @@
 // Regression cases for zero-VAT price-pair comparisons.
 
 using System.Text;
+using System.Security.Cryptography;
 using EInvoice.SDK.France;
 
 namespace SmokeCases.France;
@@ -10,7 +11,7 @@ internal static class FrenchZeroVatPriceCases
     private const string Ctc = "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr";
     private const string Fx = "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended";
 
-    internal static void Run(Action<bool, string> check)
+    internal static void Run(Action<bool, string> check, French15CompositeValidator composite)
     {
         FrenchInvoice15BusinessResult Check(string document) => FrenchInvoice15ZeroVatPriceSupplement.Check(Encoding.UTF8.GetBytes(document));
         foreach (var profile in new[] { Ctc, Fx })
@@ -50,6 +51,36 @@ internal static class FrenchZeroVatPriceCases
             var partial = Check(mixed);
             check(!partial.Complete && partial.Issues.Any(i => i.Rule == rule), "An independent price mismatch survives an ambiguous adjustment");
         }
+        var fxSource = Document(Fx).Replace("<ram:IncludedSupplyChainTradeLineItem>", "<ram:IncludedSupplyChainTradeLineItem><ram:AssociatedDocumentLineDocument><ram:LineID>L1</ram:LineID></ram:AssociatedDocumentLineDocument>");
+        const string typedNet = "<ram:NetPriceProductTradePrice><ram:TypeCode>AAK</ram:TypeCode><ram:ChargeAmount>10.00</ram:ChargeAmount><ram:IncludedTradeTax><ram:TypeCode>VAT</ram:TypeCode><ram:GrandTotalAmount>12.00</ram:GrandTotalAmount></ram:IncludedTradeTax></ram:NetPriceProductTradePrice>";
+        const string typedGross = "<ram:GrossPriceProductTradePrice><ram:TypeCode>AAL</ram:TypeCode><ram:ChargeAmount>11.00</ram:ChargeAmount><ram:AppliedTradeAllowanceCharge><ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator><ram:ActualAmount>2.00</ram:ActualAmount><ram:CategoryTradeTax><ram:TypeCode>VAT</ram:TypeCode><ram:GrandTotalAmount>2.00</ram:GrandTotalAmount></ram:CategoryTradeTax></ram:AppliedTradeAllowanceCharge><ram:IncludedTradeTax><ram:TypeCode>VAT</ram:TypeCode><ram:GrandTotalAmount>11.00</ram:GrandTotalAmount></ram:IncludedTradeTax></ram:GrossPriceProductTradePrice>";
+        var typedXml = fxSource.Replace("</ram:SpecifiedLineTradeAgreement>", typedNet + typedGross + "</ram:SpecifiedLineTradeAgreement>");
+        FrenchInvoice15TypedPriceVatEvidence Evidence(string document) => new(Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(document))), "EUR",
+            new Dictionary<string, FrenchInvoice15TypedPriceVatLine> { ["L1"] = new(
+                new Dictionary<string, FrenchInvoice15TypedPriceVatTreatment> { ["AAK"] = new("20", "S") },
+                new Dictionary<string, FrenchInvoice15TypedPriceVatTreatment> { ["AAL"] = new("0", "Z") }) });
+        FrenchInvoice15BusinessResult TypedCheck(string document, FrenchInvoice15TypedPriceVatEvidence? evidence) =>
+            FrenchInvoice15ZeroVatPriceSupplement.Check(Encoding.UTF8.GetBytes(document), evidence);
+        var typedValid = TypedCheck(typedXml, Evidence(typedXml));
+        var mismatchXml = typedXml.Replace("<ram:GrandTotalAmount>2.00</ram:GrandTotalAmount></ram:CategoryTradeTax>", "<ram:GrandTotalAmount>9.00</ram:GrandTotalAmount></ram:CategoryTradeTax>");
+        var typedMismatch = TypedCheck(mismatchXml, Evidence(mismatchXml));
+        var nonzeroMismatch = typedXml.Replace("<ram:GrandTotalAmount>12.00</ram:GrandTotalAmount>", "<ram:GrandTotalAmount>12.01</ram:GrandTotalAmount>");
+        check(typedValid.Complete && typedValid.Issues.Count == 0 && !TypedCheck(typedXml, null).Complete &&
+            !TypedCheck(typedXml, Evidence(mismatchXml)).Complete && typedMismatch.Complete &&
+            typedMismatch.Issues.Any(i => i.Rule == "BR-FXEXT-26" && i.Message.Contains("caller-supplied", StringComparison.Ordinal)) &&
+            !TypedCheck(nonzeroMismatch, Evidence(nonzeroMismatch)).Complete,
+            "Typed net and gross price pairs use input-bound treatment without assuming a historical VAT rate or rounding");
+        var typedContext = new FrenchInvoiceContext15Evidence(null, null, null) { TypedPriceVat = Evidence(mismatchXml) };
+        var compositeTyped = composite.CheckInvoice(Encoding.UTF8.GetBytes(mismatchXml), false, null, context: typedContext);
+        check(compositeTyped.Issues.Any(i => i.Rule == "BR-FXEXT-26" && i.Message.Contains("caller-supplied", StringComparison.Ordinal)),
+            "The composite retains independently identified typed-price findings");
+        var duplicateTyped = typedXml.Replace("</ram:SpecifiedLineTradeAgreement>", typedNet + "</ram:SpecifiedLineTradeAgreement>");
+        var unrelatedEvidence = Evidence(typedXml) with { Lines = new Dictionary<string, FrenchInvoice15TypedPriceVatLine> { ["OTHER"] = Evidence(typedXml).Lines["L1"] } };
+        var partialTyped = mismatchXml.Replace("<ram:GrandTotalAmount>10.00</ram:GrandTotalAmount>", "<ram:GrandTotalAmount>9.00</ram:GrandTotalAmount>");
+        var partialResult = TypedCheck(partialTyped, Evidence(partialTyped));
+        check(!TypedCheck(duplicateTyped, Evidence(duplicateTyped)).Complete && !TypedCheck(typedXml, unrelatedEvidence).Complete &&
+            partialResult.Issues.Count(i => i.Rule == "BR-FXEXT-26") >= 2,
+            "Duplicate or unrelated typed facts are incomplete while independent findings remain available");
         var ubl = "<Invoice xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\" xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\"><cbc:CustomizationID>" + Ctc + "</cbc:CustomizationID></Invoice>";
         check(!Check(ubl).Complete, "Unmapped UBL inclusive price fields are not inferred");
     }
