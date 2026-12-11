@@ -2018,9 +2018,16 @@ try
         var chorusBankUnmarked = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorusBankXml.Replace(" schemeID=\"IBAN\"", "")), true, null, chorusDirectory);
         CheckFrench(chorusBank.Issues.Any(i => i.Rule == "BR-FR-CPRO-48") && chorusBank.Issues.Any(i => i.Rule == "BR-FR-CPRO-49") && !chorusBankUnmarked.Complete && !chorusBankUnmarked.Issues.Any(i => i.Rule == "BR-FR-CPRO-48"), "French Chorus Pro checks explicitly identified IBANs without guessing unmarked accounts");
         var shortBranchBic = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorusBankXml.Replace("BIC WITH SPACE", "ABCDDEFF9")), true, null, chorusDirectory);
-        var validBic = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorusBankXml.Replace("BIC WITH SPACE", "ABCDDEFF123")), true, null, chorusDirectory);
+        var bicEvidence = chorusDirectory with { BicCountryCodes = new HashSet<string>(StringComparer.Ordinal) { "DE" }, BicDirectoryMembership = new Dictionary<string, bool> { ["ABCDDEFF123"] = true, ["ABCDZZFF"] = true, ["ABCDDEFF"] = false } };
+        var validBic = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorusBankXml.Replace("BIC WITH SPACE", "ABCDDEFF123")), true, null, bicEvidence);
         CheckFrench(shortBranchBic.Issues.Any(i => i.Rule == "BR-FR-CPRO-49") && !validBic.Issues.Any(i => i.Rule == "BR-FR-CPRO-49"),
             "French Chorus Pro checks the BIC business-party and optional branch structure");
+        var unknownBic = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorusBankXml.Replace("BIC WITH SPACE", "ABCDDEFF123")), true, null, chorusDirectory);
+        var invalidCountryBic = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorusBankXml.Replace("BIC WITH SPACE", "ABCDZZFF")), true, null, bicEvidence);
+        var unregisteredBic = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorusBankXml.Replace("BIC WITH SPACE", "ABCDDEFF")), true, null, bicEvidence);
+        CheckFrench(!unknownBic.Complete && unknownBic.Issues.Any(i => i.Rule == "BR-FR-CPRO-49" && i.Severity == "information") &&
+            invalidCountryBic.Issues.Any(i => i.Rule == "BR-FR-CPRO-49" && i.Severity == "error") &&
+            unregisteredBic.Issues.Any(i => i.Rule == "BR-FR-CPRO-49" && i.Severity == "error"), "BIC country and exact directory membership require authenticated evidence");
         const string ciiProprietaryAccount = """<r:CrossIndustryInvoice xmlns:r="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"><r:ExchangedDocument><a:TypeCode>380</a:TypeCode></r:ExchangedDocument><r:SupplyChainTradeTransaction><a:ApplicableHeaderTradeSettlement><a:SpecifiedTradeSettlementPaymentMeans><a:PayeePartyCreditorFinancialAccount><a:ProprietaryID>1234567890123456789012345678</a:ProprietaryID></a:PayeePartyCreditorFinancialAccount></a:SpecifiedTradeSettlementPaymentMeans></a:ApplicableHeaderTradeSettlement></r:SupplyChainTradeTransaction></r:CrossIndustryInvoice>""";
         var proprietaryAccountFinding = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(ciiProprietaryAccount), true);
         CheckFrench(!proprietaryAccountFinding.Issues.Any(i => i.Rule == "BR-FR-CPRO-39") && EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(ciiProprietaryAccount.Replace("ProprietaryID", "IBANID")), true).Issues.Any(i => i.Rule == "BR-FR-CPRO-39"),
@@ -2090,6 +2097,12 @@ try
             var expectedRule = scheme == "0223" ? "BR-FR-CPRO-04" : "BR-FR-CPRO-05";
             CheckFrench(EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(longSeller), true).Issues.Any(i => i.Rule == expectedRule && i.Severity == "error"), "Seller identifier length 18 is rejected");
         }
+        var sellerVatAmbiguous = chorus.Replace("<cac:AccountingSupplierParty><cac:Party><cac:PartyIdentification><cbc:ID schemeID=\"0009\">12345678900012", "<cac:AccountingSupplierParty><cac:Party><cac:PartyTaxScheme><cbc:CompanyID>FR123</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme><cac:PartyTaxScheme><cbc:CompanyID>FR999</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme><cac:PartyIdentification><cbc:ID schemeID=\"0223\">FR123");
+        var vatMatch = chorusDirectory with { SellerVatIdentifierSelection = new Dictionary<string, string> { ["FR123"] = "FR123" } };
+        var vatMismatch = chorusDirectory with { SellerVatIdentifierSelection = new Dictionary<string, string> { ["FR123"] = "FR999" } };
+        CheckFrench(!EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(sellerVatAmbiguous), true, null, chorusDirectory).Complete &&
+            !EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(sellerVatAmbiguous), true, null, vatMatch).Issues.Any(i => i.Rule == "BR-FR-CPRO-04") &&
+            EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(sellerVatAmbiguous), true, null, vatMismatch).Issues.Any(i => i.Rule == "BR-FR-CPRO-04" && i.Severity == "error"), "Multiple seller VAT values need selection tied to an invoice value");
         var chorusMissingBuyerSiret = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorus.Replace("schemeID=\"0009\"", "schemeID=\"9999\"")), true);
         CheckFrench(chorusLongRefs.Issues.Any(i => i.Rule == "BR-FR-CPRO-14") && chorusLongRefs.Issues.Any(i => i.Rule == "BR-FR-CPRO-15") && chorusMissingBuyerSiret.Issues.Any(i => i.Rule == "BR-FR-CPRO-10"), "French Chorus Pro checks buyer SIRET and B2G reference limits");
         var chorusUnknown = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorus), null);

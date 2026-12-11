@@ -26,6 +26,12 @@ public sealed record FrenchChorusDirectoryEvidence(string BuyerSiret, bool Requi
     public IReadOnlyDictionary<string, bool>? SellerIdentifierPrivacy { get; init; }
     /// <summary>Authenticated IBAN classifications indexed by the exact unmarked UBL account identifier.</summary>
     public IReadOnlyDictionary<string, bool>? AccountIsIban { get; init; }
+    /// <summary>Caller-authenticated BIC country codes, including any permitted exceptional codes.</summary>
+    public IReadOnlySet<string>? BicCountryCodes { get; init; }
+    /// <summary>Authenticated BIC directory membership, keyed by the exact BIC.</summary>
+    public IReadOnlyDictionary<string, bool>? BicDirectoryMembership { get; init; }
+    /// <summary>Seller VAT identifier selected for each exact 0223 seller identifier when several VAT identifiers occur.</summary>
+    public IReadOnlyDictionary<string, string>? SellerVatIdentifierSelection { get; init; }
     /// <summary>Authenticated registry matches keyed by scheme, colon, and exact seller identifier.</summary>
     public IReadOnlyDictionary<string, bool>? SellerIdentifierRegistryMatches { get; init; }
 }
@@ -224,9 +230,26 @@ public static class FrenchChorusPro15Supplement
             foreach (var (iban, bic) in ibanPayments)
             {
                 if (iban.Length != 27) Add("BR-FR-CPRO-48", "A Chorus Pro IBAN must have 27 characters.");
-                if (bic is not null && (bic.Length is not (8 or 11) || bic.Any(c => !char.IsAsciiLetterOrDigit(c)) ||
-                    bic.Take(6).Any(c => !char.IsAsciiLetter(c))))
+                if (bic is null) continue;
+                if (bic.Length is not (8 or 11) || bic.Any(c => !char.IsAsciiLetterOrDigit(c)) ||
+                    bic.Take(6).Any(c => !char.IsAsciiLetter(c)))
+                {
                     Add("BR-FR-CPRO-49", "A BIC accompanying an IBAN must contain 8 or 11 characters, with letters in the bank and country-code positions.");
+                    continue;
+                }
+                if (directoryEvidence?.BicCountryCodes is null)
+                {
+                    complete = false;
+                    issues.Add(new Issue("france-chorus-pro-1.5", "information", "Authenticated BIC country codes were not supplied.", "BR-FR-CPRO-49"));
+                }
+                else if (!directoryEvidence.BicCountryCodes.Contains(bic.Substring(4, 2)))
+                    Add("BR-FR-CPRO-49", "The BIC country code is not in the supplied country-code list.");
+                if (directoryEvidence?.BicDirectoryMembership is null || !directoryEvidence.BicDirectoryMembership.TryGetValue(bic, out var registered))
+                {
+                    complete = false;
+                    issues.Add(new Issue("france-chorus-pro-1.5", "information", "Authenticated directory evidence for the exact BIC was not supplied.", "BR-FR-CPRO-49"));
+                }
+                else if (!registered) Add("BR-FR-CPRO-49", "The BIC is not present in the authenticated directory.");
             }
             if (ambiguousPaymentAccount)
             {
@@ -331,8 +354,15 @@ public static class FrenchChorusPro15Supplement
                     Add("BR-FR-CPRO-04", "The EU seller private identifier must match the seller VAT identifier.");
                 if (scheme == "0223" && vatIds.Length > 1)
                 {
-                    complete = false;
-                    issues.Add(new Issue("france-chorus-pro-1.5", "information", "The seller VAT identifier is ambiguous.", "BR-FR-CPRO-04"));
+                    if (directoryEvidence?.SellerVatIdentifierSelection is null ||
+                        !directoryEvidence.SellerVatIdentifierSelection.TryGetValue(sellerId.Value, out var selectedVat) ||
+                        !vatIds.Contains(selectedVat, StringComparer.Ordinal))
+                    {
+                        complete = false;
+                        issues.Add(new Issue("france-chorus-pro-1.5", "information", "The seller VAT identifier is ambiguous or its selection is not present in the invoice.", "BR-FR-CPRO-04"));
+                    }
+                    else if (sellerId.Value != selectedVat)
+                        Add("BR-FR-CPRO-04", "The EU seller private identifier must match the selected seller VAT identifier.");
                 }
                 if (scheme == "0227" && length >= 18)
                     Add("BR-FR-CPRO-05", "A non-EU seller private identifier must be shorter than 18 characters.");
