@@ -48,8 +48,10 @@ public static class FrenchInvoice15Flow1Builder
         using var scope = FrenchBoundedXml.UseLimits(limits);
         if (source.Length > limits.MaxBytes) throw new InvalidDataException("Invoice exceeds its input limit.");
         var snapshot = (byte[])source.Clone();
-        if (vatContext is not null && !string.Equals(vatContext.InputSha256, Convert.ToHexString(SHA256.HashData(snapshot)), StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("VAT context is not bound to the captured invoice.");
+        if (vatContext is not null && (!string.Equals(vatContext.InputSha256, Convert.ToHexString(SHA256.HashData(snapshot)), StringComparison.OrdinalIgnoreCase) ||
+            (vatContext.IsServiceSupply != false && vatContext.SellerOptedVatOnDebits != false &&
+             (vatContext.IsServiceSupply is null || vatContext.SellerOptedVatOnDebits is null))))
+            throw new InvalidDataException("VAT context is incomplete or not bound to the captured invoice.");
         var original = FrenchBoundedXml.Load(snapshot);
         if (original.DescendantsAndSelf(Ds + "Signature").Any() || original.Descendants(Cac + "Signature").Any())
             throw new InvalidDataException("A signed invoice cannot be changed into a flow 1 candidate.");
