@@ -69,7 +69,7 @@ public static class FrenchVatCategory15Supplement
                 var unknownScheme = (!isCii && tax.Elements(cac + "TaxScheme").Take(2).Count() != 1) ||
                     schemes.Length != 1 || schemes[0].HasElements || string.IsNullOrWhiteSpace(schemes[0].Value);
                 if (unknownScheme) complete = false;
-                else if (schemes[0].Value != "VAT") continue;
+                else if (schemes[0].Value != "VAT" && !(coreOnlyProfile && coreVatFields.Contains(tax))) continue;
                 var values = tax.Elements(category).Take(2).ToArray();
                 // A missing tax type is still incomplete. In a core-only profile,
                 // a scalar category at the mapped VAT business-term path can
