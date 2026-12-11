@@ -1062,7 +1062,19 @@ try
         CheckFrench(HasRule(noIssuer, "BR-FR-CDV-07") && !HasRule(cdar.Replace("<a:TypeCode>23</a:TypeCode>", "<a:TypeCode>305</a:TypeCode>"), "BR-FR-CDV-07") &&
               HasRule(recipient.Replace("<a:TypeCode>23</a:TypeCode>", "<a:TypeCode>305</a:TypeCode>"), "BR-FR-CDV-07") &&
               HasRule(recipient, "BR-FR-CDV-08") && !HasRule(recipientWithEndpoint, "BR-FR-CDV-08"), "French CDAR issuer and recipient requirements respect message context");
+        var mixedIssuer = cdar.Replace("<a:GlobalID>issuer-1</a:GlobalID>", "<a:GlobalID><a:Value>issuer-1</a:Value></a:GlobalID>");
+        var mixedEndpoint = recipientWithEndpoint.Replace("<a:URIID>buyer</a:URIID>", "<a:URIID><a:Value>buyer</a:Value></a:URIID>");
+        var mixedIssuerResult = Supplement(mixedIssuer, false);
+        var mixedEndpointResult = Supplement(mixedEndpoint, false);
+        CheckFrench(!mixedIssuerResult.Complete && !mixedEndpointResult.Complete &&
+              !mixedIssuerResult.Issues.Any(i => i.Rule == "BR-FR-CDV-07" && i.Severity == "error") &&
+              !mixedEndpointResult.Issues.Any(i => i.Rule == "BR-FR-CDV-08" && i.Severity == "error"),
+              "French CDAR leaves mixed-content issuer and endpoint identifiers incomplete");
         var extraRecipient = cdar.Replace("</r:ExchangedDocument>", "<a:RecipientTradeParty><a:RoleCode>BY</a:RoleCode></a:RecipientTradeParty></r:ExchangedDocument>");
+        var mixedAndMissingEndpoint = extraRecipient.Replace("<a:RoleCode>DFH</a:RoleCode>", "<a:RoleCode>BY</a:RoleCode><a:URIUniversalCommunication><a:URIID><a:Value>ambiguous</a:Value></a:URIID></a:URIUniversalCommunication>");
+        var mixedAndMissingResult = Supplement(mixedAndMissingEndpoint, false);
+        CheckFrench(!mixedAndMissingResult.Complete && mixedAndMissingResult.Issues.Any(i => i.Rule == "BR-FR-CDV-08" && i.Severity == "error"),
+              "French CDAR retains a separate missing-recipient endpoint when another is ambiguous");
         var extraEndpoint = extraRecipient.Replace("<a:RoleCode>BY</a:RoleCode></a:RecipientTradeParty>", "<a:RoleCode>BY</a:RoleCode><a:URIUniversalCommunication><a:URIID>buyer</a:URIID></a:URIUniversalCommunication></a:RecipientTradeParty>");
         CheckFrench(HasRule(extraRecipient, "BR-FR-CDV-08", false) && !HasRule(extraEndpoint, "BR-FR-CDV-08", false) &&
               HasRule(extraRecipient, "FR-PPF-G7-32") && !HasRule(extraRecipient, "FR-PPF-G7-32", false) &&
