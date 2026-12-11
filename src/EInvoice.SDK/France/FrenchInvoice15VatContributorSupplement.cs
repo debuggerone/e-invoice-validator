@@ -72,14 +72,17 @@ public static class FrenchInvoice15VatContributorSupplement
             var mappedLines = isUbl ? French15ExtendedReader.Read(xml).Lines : [];
             if (isUbl && mappedLines.Count != lines.Length) return Incomplete();
             var seenLines = new HashSet<string>(StringComparer.Ordinal);
+            var detailLines = new List<XElement>();
+            var subtypesKnown = true;
             for (var i = 0; i < lines.Length; i++)
             {
                 var docs = isCii ? lines[i].Elements(ram + "AssociatedDocumentLineDocument").Take(2).ToArray() : [];
                 var statuses = isCii ? docs.Elements(ram + "LineStatusReasonCode").Take(2).ToArray() : [];
-                if (docs.Length > 1 || statuses.Length > 1 || statuses.Any(x => x.HasElements)) { complete = false; continue; }
+                if (docs.Length > 1 || statuses.Length > 1 || statuses.Any(x => x.HasElements)) { complete = false; subtypesKnown = false; continue; }
                 var subtype = isCii ? statuses.SingleOrDefault()?.Value : mappedLines[i].LineSubtype;
-                if (subtype is not (null or "DETAIL" or "GROUP" or "INFORMATION")) { complete = false; continue; }
+                if (subtype is not (null or "DETAIL" or "GROUP" or "INFORMATION")) { complete = false; subtypesKnown = false; continue; }
                 if (subtype is "GROUP" or "INFORMATION") continue;
+                detailLines.Add(lines[i]);
                 if (isCii)
                 {
                     var settlements = lines[i].Elements(ram + "SpecifiedLineTradeSettlement").Take(2).ToArray();
@@ -112,8 +115,10 @@ public static class FrenchInvoice15VatContributorSupplement
             }
             if (isUbl && ((evidence.UblLineAmounts?.Keys.Any(id => !seenLines.Contains(id)) ?? false) ||
                 (evidence.UblAdjustmentAmounts?.Keys.Any(index => index < 0 || index >= adjustments.Length) ?? false))) complete = false;
-            if (evidence.EveryContributorAssignedExactlyOnce is null) complete = false;
+            var sourceAssignment = subtypesKnown && FrenchInvoice15VatAssignment.IsUnambiguous(root, isCii, evidence.CurrencyCode, detailLines, adjustments, logistics);
+            if (sourceAssignment && evidence.EveryContributorAssignedExactlyOnce == false) complete = false;
             else if (evidence.EveryContributorAssignedExactlyOnce == false) Missing("Contributing amounts are not each assigned exactly once to a relevant VAT breakdown.");
+            else if (!sourceAssignment && evidence.EveryContributorAssignedExactlyOnce is null) complete = false;
             if (!complete) issues.Add(new Issue("france-invoice-1.5", "information", "Contributor presence or VAT breakdown assignment could not be fully assessed."));
             return new(complete, issues.AsReadOnly());
         }

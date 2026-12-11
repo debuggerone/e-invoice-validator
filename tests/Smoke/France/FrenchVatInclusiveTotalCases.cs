@@ -72,7 +72,27 @@ internal static class FrenchVatInclusiveTotalCases
             var wrongAssignment = FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(contributorInvoice), contributorEvidence with { EveryContributorAssignedExactlyOnce = false });
             check(!noAssignment.Complete && wrongAssignment.Issues.Any(i => i.Rule == rule), "Assignment must be authenticated and exactly once");
         }
+        foreach (var profile in new[] { Ctc, Fx })
+        {
+            var mappedTax = "<a:TypeCode>VAT</a:TypeCode><a:CategoryCode>S</a:CategoryCode><a:RateApplicablePercent>20.00</a:RateApplicablePercent>";
+            var sourceAssigned = Cii(profile, "108.00").Replace("<a:SpecifiedTradeSettlementLineMonetarySummation>", "<a:ApplicableTradeTax>" + mappedTax + "</a:ApplicableTradeTax><a:SpecifiedTradeSettlementLineMonetarySummation>")
+                .Replace("<a:SpecifiedTradeAllowanceCharge>", "<a:ApplicableTradeTax>" + mappedTax + "</a:ApplicableTradeTax><a:SpecifiedTradeAllowanceCharge>")
+                .Replace("<a:TypeCode>VAT</a:TypeCode><a:GrandTotalAmount>12.00", mappedTax + "<a:GrandTotalAmount>12.00");
+            check(FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(sourceAssigned), Evidence(sourceAssigned)) is { Complete: true, Issues.Count: 0 }, "Unique source category and rate assign each contributor without external assignment evidence");
+            var duplicateBreakdown = sourceAssigned.Replace("</a:ApplicableHeaderTradeSettlement>", "<a:ApplicableTradeTax>" + mappedTax + "</a:ApplicableTradeTax></a:ApplicableHeaderTradeSettlement>");
+            check(!FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(duplicateBreakdown), Evidence(duplicateBreakdown)).Complete, "Duplicate breakdown keys leave source assignment ambiguous");
+            var mismatchedRate = sourceAssigned.Replace(mappedTax + "<a:GrandTotalAmount>12.00", mappedTax.Replace("20.00", "10.00") + "<a:GrandTotalAmount>12.00");
+            check(!FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(mismatchedRate), Evidence(mismatchedRate)).Complete, "A contributor without a matching VAT rate requires assignment evidence");
+            var conflicting = Evidence(sourceAssigned) with { EveryContributorAssignedExactlyOnce = false };
+            check(!FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(sourceAssigned), conflicting).Complete, "Conflicting source and caller assignment evidence remains incomplete");
+        }
         var ubl = Ubl("108.00");
+        var ublCategory = "<cbc:ID>S</cbc:ID><cbc:Percent>20.00</cbc:Percent><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>";
+        var assignedUbl = ubl.Replace("</cac:AllowanceCharge>", "<cac:TaxCategory>" + ublCategory + "</cac:TaxCategory></cac:AllowanceCharge>")
+            .Replace("<cac:LegalMonetaryTotal>", "<cac:TaxTotal><cbc:TaxAmount currencyID=\"EUR\">20.00</cbc:TaxAmount><cac:TaxSubtotal><cbc:TaxAmount>20.00</cbc:TaxAmount><cac:TaxCategory>" + ublCategory + "</cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal><cac:LegalMonetaryTotal>")
+            .Replace("</cac:InvoiceLine>", "<cac:Item><cac:ClassifiedTaxCategory>" + ublCategory + "</cac:ClassifiedTaxCategory></cac:Item></cac:InvoiceLine>");
+        var assignedUblEvidence = Evidence(assignedUbl) with { UblLineAmounts = new Dictionary<string, string> { ["L1"] = "120.00" }, UblAdjustmentAmounts = new Dictionary<int, string> { [0] = "12.00" } };
+        check(FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(assignedUbl), assignedUblEvidence) is { Complete: true, Issues.Count: 0 }, "UBL contributor assignment follows unique source category and rate");
         var taxableUbl = ubl.Replace("<cac:LegalMonetaryTotal>", "<cac:TaxTotal><cbc:TaxAmount currencyID=\"EUR\">20.00</cbc:TaxAmount><cac:TaxSubtotal><cbc:TaxableAmount>100.00</cbc:TaxableAmount><cbc:TaxAmount>20.00</cbc:TaxAmount><cac:TaxCategory><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal><cac:LegalMonetaryTotal><cbc:TaxExclusiveAmount>100.00</cbc:TaxExclusiveAmount>");
         var taxableUblEvidence = Evidence(taxableUbl) with { AllAmountsAssignedToVatBreakdowns = true };
         check(FrenchInvoice15VatTaxableTotalSupplement.Check(Encoding.UTF8.GetBytes(taxableUbl), taxableUblEvidence) is { Complete: true, Issues.Count: 0 }, "UBL VAT taxable totals use invoice-currency VAT subtotals");
