@@ -1,15 +1,42 @@
 // Compares the mapped due date with independently established advance-payment evidence.
 
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Xml;
 using System.Xml.Linq;
 using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
 
+/// <summary>Caller-authenticated knowledge of an advance payment for the exact invoice bytes.</summary>
+public sealed record FrenchDepositPayment15Evidence(string InputSha256, bool? IsDetermined, DateOnly? PaymentDate);
+
 /// <summary>Applies BR-FR-CO-06 using an externally established advance-payment date.</summary>
 public static class FrenchInvoice15DepositPaymentSupplement
 {
+    /// <summary>Checks independently authenticated payment facts bound to the exact source invoice.</summary>
+    public static FrenchInvoice15BusinessResult CheckWithEvidence(byte[] xml, FrenchDepositPayment15Evidence evidence,
+        bool? knownAndDifferent = null, DateOnly? legacyPaymentDate = null)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(evidence);
+        if (xml.Length > FrenchBoundedXml.Limits.MaxBytes) return Incomplete();
+        var snapshot = (byte[])xml.Clone();
+        if (!string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(snapshot)), StringComparison.OrdinalIgnoreCase)) return Incomplete();
+        try
+        {
+            var type = FrenchInvoiceContext15.ReadDocumentType(snapshot);
+            if (type is null) return Incomplete();
+            if (type is not ("386" or "500" or "503")) return new(true, []);
+            if (evidence.IsDetermined is null) return Incomplete();
+            if (evidence.IsDetermined == false)
+                return evidence.PaymentDate is null && legacyPaymentDate is null && knownAndDifferent != true ? new(true, []) : Incomplete();
+            if (evidence.PaymentDate is null || legacyPaymentDate is not null && legacyPaymentDate != evidence.PaymentDate) return Incomplete();
+            return Check(snapshot, knownAndDifferent, evidence.PaymentDate);
+        }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }
+    }
+
     public static FrenchInvoice15BusinessResult Check(byte[] xml, bool? knownAndDifferent, DateOnly? paymentDate)
     {
         ArgumentNullException.ThrowIfNull(xml);

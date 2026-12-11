@@ -148,7 +148,9 @@ public sealed class French15CompositeValidator
             : FrenchInvoice15ProfilePeriod.Check(xml, processingDate);
         var payable = FrenchInvoice15PayableSupplement.Check(xml);
         var payment = FrenchInvoice15PaymentSupplement.Check(xml);
-        var depositPayment = FrenchInvoice15DepositPaymentSupplement.Check(xml, businessContext?.DepositDateKnownAndDifferent, businessContext?.DepositPaymentDate);
+        var depositPayment = businessContext?.DepositPaymentEvidence is { } depositEvidence
+            ? FrenchInvoice15DepositPaymentSupplement.CheckWithEvidence(xml, depositEvidence, businessContext.DepositDateKnownAndDifferent, businessContext.DepositPaymentDate)
+            : FrenchInvoice15DepositPaymentSupplement.Check(xml, businessContext?.DepositDateKnownAndDifferent, businessContext?.DepositPaymentDate);
         var processType = FrenchInvoice15ProcessTypeSupplement.Check(xml);
         var dueDate = FrenchInvoice15DueDateSupplement.Check(xml);
         var accountingCurrency = FrenchInvoice15AccountingCurrencySupplement.Check(xml);

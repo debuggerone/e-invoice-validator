@@ -1269,7 +1269,7 @@ static FrenchBusinessContext15Evidence ReadFrenchBusinessContext(string path, by
         OptionalBool(fields, name) ?? throw new InvalidDataException("A required business context flag is missing.");
     var fields = Fields(document.RootElement, "validationDate", "invoiceType", "isGoodsSupply", "deliveryAddressDiffers",
         "deliveryAddressLine1", "deliveryCity", "deliveryPostalCode", "deliveryCountry", "depositDateKnownAndDifferent",
-        "hasPaymentDueDate", "deliveryDateKnownAndDifferent", "hasDeliveryDateOrPeriod", "lineSellers", "isServiceSupply", "sellerOptedVatOnDebits", "deliveryLineId", "depositPaymentDate", "deliveryAddresses", "deliveryDates");
+        "hasPaymentDueDate", "deliveryDateKnownAndDifferent", "hasDeliveryDateOrPeriod", "lineSellers", "isServiceSupply", "sellerOptedVatOnDebits", "deliveryLineId", "depositPaymentDate", "depositPaymentEvidence", "deliveryAddresses", "deliveryDates");
     if (!DateOnly.TryParseExact(OptionalString(fields, "validationDate"), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
         throw new InvalidDataException("Invalid business context date.");
     var lines = new List<FrenchBusinessLineSeller15>();
@@ -1323,6 +1323,20 @@ static FrenchBusinessContext15Evidence ReadFrenchBusinessContext(string path, by
         deliveryDates = new(OptionalString(dateFields, "inputSha256") ?? "", RequiredBool(dateFields, "allDeliveriesProvided"), deliveryFacts)
         { IsPeriodicInvoice = OptionalBool(dateFields, "isPeriodicInvoice"), PeriodStart = OptionalDate(dateFields, "periodStart"), PeriodEnd = OptionalDate(dateFields, "periodEnd") };
     }
+    FrenchDepositPayment15Evidence? depositEvidence = null;
+    if (fields.TryGetValue("depositPaymentEvidence", out var depositJson))
+    {
+        var deposit = Fields(depositJson, "inputSha256", "isDetermined", "paymentDate");
+        var dateText = OptionalString(deposit, "paymentDate");
+        DateOnly? paymentDate = null;
+        if (dateText is not null)
+        {
+            if (!DateOnly.TryParseExact(dateText, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedPaymentDate))
+                throw new InvalidDataException("Invalid deposit payment evidence date.");
+            paymentDate = parsedPaymentDate;
+        }
+        depositEvidence = new(OptionalString(deposit, "inputSha256") ?? "", OptionalBool(deposit, "isDetermined"), paymentDate);
+    }
     var hasPaymentDate = OptionalBool(fields, "hasPaymentDueDate") ?? FrenchInvoiceContext15.HasPaymentDueDate(invoice)
         ?? throw new InvalidDataException("The invoice payment date presence could not be established.");
     var hasDeliveryDate = OptionalBool(fields, "hasDeliveryDateOrPeriod") ?? FrenchInvoiceContext15.HasDeliveryDateOrPeriod(invoice)
@@ -1344,6 +1358,7 @@ static FrenchBusinessContext15Evidence ReadFrenchBusinessContext(string path, by
         SellerOptedVatOnDebits = OptionalBool(fields, "sellerOptedVatOnDebits"),
         DeliveryLineId = OptionalString(fields, "deliveryLineId"),
         DepositPaymentDate = depositDate,
+        DepositPaymentEvidence = depositEvidence,
         DeliveryAddresses = addresses,
         DeliveryDates = deliveryDates
     };

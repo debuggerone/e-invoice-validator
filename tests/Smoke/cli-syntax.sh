@@ -568,3 +568,18 @@ if [ "$status" -ne 64 ]; then
     echo "Expected duplicate VAT-inclusive adjustment evidence options to fail usage, got $status" >&2
     exit 1
 fi
+
+# Bind independently established advance-payment evidence to the exact invoice.
+python3 - <<'PY'
+import hashlib,json
+source='var/ci/cli-context/ordinary-report-source.xml'
+data=open(source,'rb').read().replace(b'<cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>',b'<cbc:InvoiceTypeCode>386</cbc:InvoiceTypeCode>')
+open('var/ci/cli-context/deposit-evidence-invoice.xml','wb').write(data)
+context={'validationDate':'2027-09-01','isGoodsSupply':False,'depositPaymentEvidence':{'inputSha256':hashlib.sha256(data).hexdigest(),'isDetermined':True,'paymentDate':'2026-12-01'}}
+json.dump(context,open('var/ci/cli-context/deposit-evidence-context.json','w'))
+PY
+manifest_hash=$(cat var/ci/cli-context/bounded-invoice/fixture-sha256)
+status=0
+output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice var/ci/cli-context/bounded-invoice var/ci/cli-context/deposit-evidence-invoice.xml --other-processing "--manifest-sha256=$manifest_hash" --business-context=var/ci/cli-context/deposit-evidence-context.json 2>/dev/null) || status=$?
+if [ "$status" -ne 2 ]; then echo "Expected bound advance-payment violation, got $status" >&2; exit 1; fi
+printf '%s' "$output" | python3 -c 'import json,sys; assert any(i.get("Rule")=="BR-FR-CO-06" and i.get("Severity")=="error" for i in json.load(sys.stdin)["Issues"])'

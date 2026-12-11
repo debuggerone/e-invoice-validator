@@ -29,6 +29,8 @@ public sealed record FrenchBusinessContext15Evidence(
     public string? DeliveryLineId { get; init; }
     /// <summary>Independently established advance-payment date, when known.</summary>
     public DateOnly? DepositPaymentDate { get; init; }
+    /// <summary>Independently authenticated payment knowledge bound to the invoice bytes.</summary>
+    public FrenchDepositPayment15Evidence? DepositPaymentEvidence { get; init; }
     /// <summary>Independently authenticated delivery facts, each bound to the exact source bytes.</summary>
     public IReadOnlyList<FrenchDeliveryAddress15Evidence>? DeliveryAddresses { get; init; }
     /// <summary>Source-bound, independently authenticated delivery and billing-period facts.</summary>
@@ -185,15 +187,18 @@ public static class FrenchBusinessContext15
         ArgumentNullException.ThrowIfNull(evidence);
         var delivery = FrenchDeliveryAddress15.Check(xml, evidence);
         var deliveryDates = FrenchDeliveryDate15.Check(xml, evidence);
+        var deposit = evidence.DepositPaymentEvidence is null
+            ? FrenchInvoice15DepositPaymentSupplement.Check(xml, evidence.DepositDateKnownAndDifferent, evidence.DepositPaymentDate)
+            : FrenchInvoice15DepositPaymentSupplement.CheckWithEvidence(xml, evidence.DepositPaymentEvidence, evidence.DepositDateKnownAndDifferent, evidence.DepositPaymentDate);
         try
         {
             var other = CheckWithoutDelivery(BindInvoiceWithoutDelivery(xml, evidence));
-            var combined = delivery.Issues.Concat(deliveryDates.Issues).Concat(other.Issues).ToArray();
-            return new(delivery.Complete && deliveryDates.Complete && other.Complete, Array.AsReadOnly(combined));
+            var combined = delivery.Issues.Concat(deliveryDates.Issues).Concat(deposit.Issues).Concat(other.Issues).ToArray();
+            return new(delivery.Complete && deliveryDates.Complete && deposit.Complete && other.Complete, Array.AsReadOnly(combined));
         }
         catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException)
         {
-            return new(false, delivery.Issues.Concat(deliveryDates.Issues).Concat([new Issue("france-business-context-1.5", "information", "Other business context could not be bound unambiguously.")]).ToArray());
+            return new(false, delivery.Issues.Concat(deliveryDates.Issues).Concat(deposit.Issues).Concat([new Issue("france-business-context-1.5", "information", "Other business context could not be bound unambiguously.")]).ToArray());
         }
     }
 
@@ -223,12 +228,15 @@ public static class FrenchBusinessContext15
                       string.IsNullOrWhiteSpace(evidence.DeliveryPostalCode) || string.IsNullOrWhiteSpace(evidence.DeliveryCountry)))
                 Error("BR-FR-14", "A different goods-delivery address requires street, city, postal code and country.");
         }
-        if (string.IsNullOrWhiteSpace(evidence.InvoiceType)) Missing("BR-FR-CO-06");
-        else if (Deposits.Contains(evidence.InvoiceType))
+        if (!skipDelivery)
         {
-            if (evidence.DepositDateKnownAndDifferent is null) Missing("BR-FR-CO-06");
-            else if (evidence.DepositDateKnownAndDifferent == true && !evidence.HasPaymentDueDate)
-                Error("BR-FR-CO-06", "The known different deposit-payment date must be supplied.");
+            if (string.IsNullOrWhiteSpace(evidence.InvoiceType)) Missing("BR-FR-CO-06");
+            else if (Deposits.Contains(evidence.InvoiceType))
+            {
+                if (evidence.DepositDateKnownAndDifferent is null) Missing("BR-FR-CO-06");
+                else if (evidence.DepositDateKnownAndDifferent == true && !evidence.HasPaymentDueDate)
+                    Error("BR-FR-CO-06", "The known different deposit-payment date must be supplied.");
+            }
         }
         if (!skipDelivery)
         {
