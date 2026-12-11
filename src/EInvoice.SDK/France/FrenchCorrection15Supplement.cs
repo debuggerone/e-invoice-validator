@@ -337,7 +337,7 @@ public static class FrenchCorrection15Supplement
             foreach (var reference in group.PriorInvoiceReferences)
             {
                 if (string.IsNullOrWhiteSpace(reference.Id) || reference.IssueDate is null || (cii && reference.DateFormat != "102") ||
-                    !DateOnly.TryParseExact(reference.IssueDate, cii ? "yyyyMMdd" : "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)) return Incomplete();
+                    !TryReadReferenceDate(reference.IssueDate, cii, out var date)) return Incomplete();
                 references.Add((reference.Id, date));
             }
             var result = CheckTargets(references, groupEvidence.CancellationTargets, gross < 0);
@@ -573,6 +573,10 @@ public static class FrenchCorrection15Supplement
         return new(true, []);
     }
 
+    private static bool TryReadReferenceDate(string value, bool cii, out DateOnly date) => cii
+        ? DateOnly.TryParseExact(value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out date)
+        : FrenchInvoice15DateSupplement.TryReadUblDate(new XElement("Date", value), out date);
+
     internal static HashSet<(string, DateOnly)> ReadReferences(XElement root, XElement? transaction, XElement? settlement, bool cii)
     {
         var references = new List<French15PriorInvoiceReference>();
@@ -610,7 +614,7 @@ public static class FrenchCorrection15Supplement
         foreach (var reference in references)
         {
             if (string.IsNullOrWhiteSpace(reference.Id) || reference.IssueDate is null || (cii && reference.DateFormat != "102") ||
-                !DateOnly.TryParseExact(reference.IssueDate, cii ? "yyyyMMdd" : "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+                !TryReadReferenceDate(reference.IssueDate, cii, out var date))
                 throw new InvalidDataException("An invoice reference cannot be bound to evidence.");
             result.Add((reference.Id, date));
         }
