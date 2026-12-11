@@ -39,8 +39,8 @@ internal static class FrenchVatInclusiveAdjustmentCases
                 "A known document adjustment mismatch survives missing evidence for another adjustment");
             var context = new FrenchInvoiceContext15Evidence(null, null, null) { VatInclusiveAdjustments = Evidence(mismatch, fact) };
             var combined = composite.CheckInvoice(Encoding.UTF8.GetBytes(mismatch), false, null, context: context);
-            check(combined.Issues.Any(i => i.Rule == rule) && !Check(valid, null).Complete &&
-                !Check(valid, Evidence(mismatch, fact)).Complete && !Check(valid, Evidence(valid, fact with { VatCharged = null })).Complete &&
+            check(combined.Issues.Any(i => i.Rule == rule) && Check(valid, null).Complete && !Check(mismatch, null).Complete &&
+                !Check(valid, Evidence(mismatch, fact)).Complete && Check(valid, Evidence(valid, fact with { VatCharged = null })).Complete &&
                 Check(valid, Evidence(valid, fact with { VatCharged = false })).Complete,
                 "VAT adjustment applicability is input-bound and composite diagnostics are preserved");
         }

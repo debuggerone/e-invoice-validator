@@ -60,18 +60,47 @@ public static class FrenchInvoice15VatInclusiveAdjustmentSupplement
             var complete = evidence is null || usable;
             var seen = new HashSet<int>();
             var issues = new List<Issue>();
+            bool SourceConsistent(XElement adjustment)
+            {
+                if (!isCii || currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value)) return false;
+                var containers = adjustment.Elements(ram + "ChargeIndicator").Take(2).ToArray();
+                var flags = containers.Length == 1 ? containers[0].Elements(udt + "Indicator").Take(2).ToArray() : [];
+                var net = adjustment.Elements(ram + "ActualAmount").Take(2).ToArray();
+                var groups = adjustment.Elements(ram + "CategoryTradeTax").Take(10001).ToArray();
+                if (flags.Length != 1 || flags[0].HasElements || flags[0].Value.Trim() is not ("true" or "false" or "1" or "0") ||
+                    groups.Length > 10000 || groups.Any(t => t.Elements(ram + "TypeCode").Take(2).ToArray() is not [var type] || type.HasElements || string.IsNullOrWhiteSpace(type.Value))) return false;
+                var vat = groups.Where(t => (string?)t.Element(ram + "TypeCode") == "VAT").Take(2).ToArray();
+                var rates = vat.Length == 1 ? vat[0].Elements(ram + "RateApplicablePercent").Take(2).ToArray() : [];
+                var gross = vat.Length == 1 ? vat[0].Elements(ram + "GrandTotalAmount").Take(2).ToArray() : [];
+                if (net.Length != 1 || rates.Length != 1 || gross.Length != 1 ||
+                    !FrenchInvoice15VatInclusiveSupplement.Number(net[0], 2, currencies[0].Value, out var netAmount) ||
+                    !FrenchInvoice15VatInclusiveSupplement.Number(rates[0], 2, null, out var rate) || rate < 0 ||
+                    !FrenchInvoice15VatInclusiveSupplement.Number(gross[0], 2, currencies[0].Value, out var inclusive)) return false;
+                return FrenchInvoice15VatInclusiveSupplement.CompareRounded(inclusive * 100 * Scale, (100 * Scale + rate) * 10_000, netAmount / 10_000) == true;
+            }
             for (var index = 0; index < adjustments.Length; index++)
             {
                 var adjustment = adjustments[index];
                 FrenchInvoice15VatInclusiveAdjustmentFact? fact = null;
                 if (usable && evidence!.Adjustments.TryGetValue(index, out fact)) seen.Add(index);
-                if (fact is null) { complete = false; continue; }
+                if (fact is null)
+                {
+                    if (!seen.Contains(index) && SourceConsistent(adjustment)) continue;
+                    complete = false;
+                    continue;
+                }
                 if (!fact.UsesVatInclusiveMethod)
                 {
                     if (fact.UblInclusiveAmount is not null) complete = false;
                     continue;
                 }
-                if (fact.VatCharged is null || (isCii && fact.UblInclusiveAmount is not null)) { complete = false; continue; }
+                if (isCii && fact.UblInclusiveAmount is not null) { complete = false; continue; }
+                if (fact.VatCharged is null)
+                {
+                    if (SourceConsistent(adjustment)) continue;
+                    complete = false;
+                    continue;
+                }
                 if (fact.VatCharged == false) continue;
                 var containers = isCii ? adjustment.Elements(ram + "ChargeIndicator").Take(2).ToArray() : [];
                 var flags = isCii ? (containers.Length == 1 ? containers[0].Elements(udt + "Indicator").Take(2).ToArray() : []) : adjustment.Elements(cbc + "ChargeIndicator").Take(2).ToArray();
