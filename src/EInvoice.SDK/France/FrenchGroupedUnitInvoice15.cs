@@ -48,7 +48,10 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         var output = new List<FrenchGroupedUnitInvoice15>(views.Count);
         foreach (var view in views)
         {
-            if (view.HasUnallocatedSourceHeaderData) throw new InvalidDataException("Source header adjustments or tax representative require explicit allocation.");
+            var hasHeaderAdjustments = cii
+                ? root.Elements(ciiNs + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement").Elements(ram + "SpecifiedTradeAllowanceCharge").Any()
+                : root.Elements(XName.Get("AllowanceCharge", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Any();
+            if (hasHeaderAdjustments) throw new InvalidDataException("Source header adjustments require explicit allocation.");
             if (view.Details.Any(line => line.GrossPriceBaseQuantity is not null &&
                 (line.GrossPriceBaseQuantity != line.PriceBaseQuantity || line.GrossPriceBaseUnit != line.PriceBaseUnit)) && !cii)
                 throw new InvalidDataException("Distinct UBL price bases cannot be represented.");
@@ -93,6 +96,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             var xml = InvoiceXml.Write(document);
             var selectedSource = selection.Single(item => item.InvoiceId == view.InvoiceId);
             xml = RestoreSelectedLineFields(xml, selectedSource.Xml, cii, limits);
+            xml = RestoreSellerTaxRepresentative(xml, snapshot, cii, view.Seller, limits);
             if (xml.Length > limits.MaxBytes) throw new InvalidDataException("The selected unit invoice exceeds its output limit.");
             if (schema is not null)
             {
@@ -102,6 +106,39 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             output.Add(new(view.InvoiceId, sourceHash, xml) { SelectedSchemaChecked = schema is not null, SchemaDescriptorSha256 = schema?.DescriptorSha256 });
         }
         return output.AsReadOnly();
+    }
+
+    // A source seller tax representative follows that seller, not another group seller.
+    private static byte[] RestoreSellerTaxRepresentative(byte[] generated, byte[] source, bool cii, FrenchReportingParty15 seller, XmlInputLimits limits)
+    {
+        XNamespace rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+        XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+        var root = FrenchBoundedXml.Load(source);
+        var agreement = cii ? root.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeAgreement").Single() : null;
+        var representatives = cii ? agreement!.Elements(ram + "SellerTaxRepresentativeTradeParty").Take(2).ToArray() : root.Elements(cac + "TaxRepresentativeParty").Take(2).ToArray();
+        if (representatives.Length > 1) throw new InvalidDataException("The source tax representative is ambiguous.");
+        if (representatives.Length == 0) return generated;
+        var ids = cii ? agreement!.Elements(ram + "SellerTradeParty").Elements(ram + "SpecifiedLegalOrganization").Elements(ram + "ID").Take(2).ToArray() :
+            root.Elements(cac + "AccountingSupplierParty").Elements(cac + "Party").Elements(cac + "PartyLegalEntity").Elements(cbc + "CompanyID").Take(2).ToArray();
+        if (ids.Length != 1 || ids[0].HasElements || string.IsNullOrWhiteSpace(ids[0].Value)) throw new InvalidDataException("The source seller identity is ambiguous.");
+        if (seller.Id != ids[0].Value) return generated;
+        var sourceScheme = (string?)ids[0].Attribute("schemeID");
+        if (sourceScheme != seller.IdScheme) throw new InvalidDataException("The source seller identifier scheme is ambiguous.");
+        var target = FrenchBoundedXml.Load(generated);
+        if (cii)
+        {
+            var targetAgreement = target.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeAgreement").Single();
+            var buyer = targetAgreement.Elements(ram + "BuyerTradeParty").Single();
+            buyer.AddAfterSelf(new XElement(representatives[0]));
+        }
+        else
+        {
+            var before = target.Elements().FirstOrDefault(e => e.Name == cac + "Delivery" || e.Name == cac + "PaymentMeans" || e.Name == cac + "PaymentTerms" || e.Name == cac + "AllowanceCharge" || e.Name == cac + "TaxTotal" || e.Name == cac + "LegalMonetaryTotal" || e.Name == cac + "InvoiceLine" || e.Name == cac + "CreditNoteLine");
+            if (before is null) target.Add(new XElement(representatives[0])); else before.AddBeforeSelf(new XElement(representatives[0]));
+        }
+        return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
     }
 
     // Restore fields that the syntax-neutral invoice model cannot represent.
