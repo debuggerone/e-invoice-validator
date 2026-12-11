@@ -9,6 +9,8 @@ namespace EInvoice.SDK.France;
 /// <summary>Authenticated supply and address facts; a null line index selects invoice-level delivery.</summary>
 public sealed record FrenchReportingDeliveryContext(bool? IsServiceOnly, bool? DeliveryDiffersFromBilling, int? LineIndex)
 {
+    /// <summary>All applicable delivery locations: null selects the header, integers select zero-based lines. Do not combine with LineIndex.</summary>
+    public IReadOnlyList<int?>? LocationLineIndexes { get; init; }
     /// <summary>Whether the independently known delivery or completion date differs from the invoice date.</summary>
     public bool? DeliveryDateKnownAndDifferent { get; init; }
 }
@@ -80,6 +82,7 @@ public static partial class FrenchTransactionReporting15Validator
             if (groups.Length is 0 or > 10000 || evidence?.ByGroup.Keys.Any(key => key < 0 || key >= groups.Length || groups[key].Name != XName.Get("Invoice")) == true)
                 throw new InvalidDataException();
             if (controlDate < new DateOnly(2027, 9, 1)) return new(true, []);
+            var inspectedLocations = 0;
             for (var index = 0; index < groups.Length; index++)
             {
                 if (groups[index].Name != XName.Get("Invoice")) continue;
@@ -87,27 +90,32 @@ public static partial class FrenchTransactionReporting15Validator
                 evidence?.ByGroup.TryGetValue(index, out context);
                 if (context?.IsServiceOnly == true || context?.DeliveryDiffersFromBilling == false) continue;
                 if (context?.IsServiceOnly is null || context.DeliveryDiffersFromBilling is null) { complete = false; continue; }
-                XElement owner = groups[index];
-                if (context.LineIndex is int lineIndex)
+                var selectors = context.LocationLineIndexes ?? new int?[] { context.LineIndex };
+                if (selectors.Count is 0 or > 10000 || (context.LocationLineIndexes is not null && context.LineIndex is not null) ||
+                    selectors.Distinct().Count() != selectors.Count) { complete = false; continue; }
+                var lines = groups[index].Elements("Line").Take(10001).ToArray();
+                if (lines.Length > 10000) { complete = false; continue; }
+                foreach (var lineIndex in selectors)
                 {
-                    var lines = owner.Elements("Line").Take(10001).ToArray();
-                    if (lines.Length > 10000 || lineIndex < 0 || lineIndex >= lines.Length) { complete = false; continue; }
-                    owner = lines[lineIndex];
-                }
-                var deliveries = owner.Elements("Delivery").Take(2).ToArray();
-                var locations = deliveries.Length == 1 ? deliveries[0].Elements("Location").Take(2).ToArray() : Array.Empty<XElement>();
-                if (deliveries.Length > 1 || locations.Length > 1) { complete = false; continue; }
-                var invalid = locations.Length == 0;
-                if (!invalid)
-                {
-                    foreach (var name in new[] { "LineOne", "CityName", "PostalZone", "CountryId" })
+                    if (++inspectedLocations > 10000) throw new InvalidDataException();
+                    if (lineIndex is int selected && (selected < 0 || selected >= lines.Length)) { complete = false; continue; }
+                    var owner = lineIndex is int line ? lines[line] : groups[index];
+                    var deliveries = owner.Elements("Delivery").Take(2).ToArray();
+                    var locations = deliveries.Length == 1 ? deliveries[0].Elements("Location").Take(2).ToArray() : Array.Empty<XElement>();
+                    if (deliveries.Length > 1 || locations.Length > 1) { complete = false; continue; }
+                    var invalid = locations.Length == 0;
+                    if (!invalid)
                     {
-                        var values = locations[0].Elements(name).Take(2).ToArray();
-                        if (values.Length > 1 || values.Any(value => value.HasElements)) { complete = false; invalid = false; break; }
-                        if (values.Length == 0 || string.IsNullOrWhiteSpace(values[0].Value) || values[0].Value.Trim() == "-") invalid = true;
+                        foreach (var name in new[] { "LineOne", "CityName", "PostalZone", "CountryId" })
+                        {
+                            var values = locations[0].Elements(name).Take(2).ToArray();
+                            if (values.Length > 1 || values.Any(value => value.HasElements)) { complete = false; invalid = false; break; }
+                            if (values.Length == 0 || string.IsNullOrWhiteSpace(values[0].Value) || values[0].Value.Trim() == "-") invalid = true;
+                        }
                     }
+                    if (invalid) issues.Add(new Issue("france-reporting-1.5", "error", "A differing goods delivery address requires street, city, postal code and country.", "FR-PPF-G6-30"));
+                    if (issues.Count >= 998) { complete = false; break; }
                 }
-                if (invalid) issues.Add(new Issue("france-reporting-1.5", "error", "A differing goods delivery address requires street, city, postal code and country.", "FR-PPF-G6-30"));
                 if (issues.Count >= 998) { complete = false; break; }
             }
         }

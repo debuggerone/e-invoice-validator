@@ -44,7 +44,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice france-cdar-reporting-periods <message.xml> <periods.json>");
     output.WriteLine("  einvoice france-reporting-1.5-check <report.xml> [--control-date=YYYY-MM-DD]");
     output.WriteLine("  einvoice france-transaction-reporting-1.5-check <report.xml> [--control-date=YYYY-MM-DD]");
-    output.WriteLine("  einvoice france-transaction-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD <--seller-declaration|--other-declaration> [--prior-identities=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--tax-currencies=PATH] [--vat-options=PATH] [--delivery-context=PATH] [--source-profiles=PATH] [--registration-context=PATH] [--schema=DIR --schema-sha256=SHA256]");
+    output.WriteLine("  einvoice france-transaction-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD <--seller-declaration|--other-declaration> [--prior-identities=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--tax-currencies=PATH] [--vat-options=PATH] [--delivery-context=PATH] [--source-profiles=PATH] [--registration-context=PATH] [--invoice-context=PATH] [--schema=DIR --schema-sha256=SHA256]");
     output.WriteLine("  einvoice france-payment-reporting-1.5-check <report.xml> --control-date=YYYY-MM-DD");
     output.WriteLine("  einvoice france-payment-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD [--tax-currencies=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--schema=DIR --schema-sha256=SHA256]");
     output.WriteLine("  einvoice france-invoice-1.5-amounts <invoice.xml>");
@@ -268,6 +268,42 @@ static FrenchReportingRegistrationEvidence ReadReportingRegistration(string path
     return new FrenchReportingRegistrationEvidence(hash, groups);
 }
 
+static FrenchReportingInvoiceContextEvidence ReadReportingInvoiceContext(string path)
+{
+    using var document = JsonDocument.Parse(ReadInput(path, 1_000_000), new JsonDocumentOptions { MaxDepth = 5 });
+    if (document.RootElement.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Invoice context evidence must be an object.");
+    string? hash = null;
+    Dictionary<int, FrenchReportingInvoiceContext>? groups = null;
+    foreach (var field in document.RootElement.EnumerateObject())
+    {
+        if (field.NameEquals("inputSha256") && hash is null && field.Value.ValueKind == JsonValueKind.String) hash = field.Value.GetString();
+        else if (field.NameEquals("byGroup") && groups is null && field.Value.ValueKind == JsonValueKind.Object)
+        {
+            groups = new();
+            foreach (var entry in field.Value.EnumerateObject())
+            {
+                if (groups.Count >= 10000 || !int.TryParse(entry.Name, NumberStyles.None, CultureInfo.InvariantCulture, out var index) || index < 0 || entry.Value.ValueKind != JsonValueKind.Object)
+                    throw new InvalidDataException("Invalid invoice context group.");
+                bool? deposit = null, opted = null, required = null;
+                foreach (var fact in entry.Value.EnumerateObject())
+                {
+                    if (fact.Value.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) throw new InvalidDataException("Invoice context facts must be boolean.");
+                    if (fact.NameEquals("depositDateKnownAndDifferent") && deposit is null) deposit = fact.Value.GetBoolean();
+                    else if (fact.NameEquals("sellerOptedForDebits") && opted is null) opted = fact.Value.GetBoolean();
+                    else if (fact.NameEquals("vatDueDateLegallyRequired") && required is null) required = fact.Value.GetBoolean();
+                    else throw new InvalidDataException("Unknown or duplicate invoice context fact.");
+                }
+                if ((deposit is null && opted is null && required is null) || !groups.TryAdd(index, new FrenchReportingInvoiceContext(deposit, opted, required)))
+                    throw new InvalidDataException("Empty or duplicate invoice context group.");
+            }
+        }
+        else throw new InvalidDataException("Unknown, invalid or duplicate invoice context field.");
+    }
+    if (hash is null || hash.Length != 64 || !hash.All(char.IsAsciiHexDigit) || groups is null)
+        throw new InvalidDataException("Invoice context evidence is incomplete.");
+    return new FrenchReportingInvoiceContextEvidence(hash, groups);
+}
+
 static FrenchReportingVatOptionEvidence ReadVatOptions(string path)
 {
     var bytes = ReadInput(path, 1_000_000);
@@ -323,15 +359,32 @@ static FrenchReportingDeliveryEvidence ReadReportingDelivery(string path)
                     throw new InvalidDataException("Invalid reporting delivery group.");
                 bool? isService = null, differs = null, dateKnown = null;
                 int? lineIndex = null;
+                List<int?>? locationLineIndexes = null;
                 foreach (var fact in entry.Value.EnumerateObject())
                 {
                     if (fact.NameEquals("isServiceOnly") && isService is null && fact.Value.ValueKind is (JsonValueKind.True or JsonValueKind.False)) isService = fact.Value.GetBoolean();
                     else if (fact.NameEquals("deliveryDiffersFromBilling") && differs is null && fact.Value.ValueKind is (JsonValueKind.True or JsonValueKind.False)) differs = fact.Value.GetBoolean();
                     else if (fact.NameEquals("deliveryDateKnownAndDifferent") && dateKnown is null && fact.Value.ValueKind is (JsonValueKind.True or JsonValueKind.False)) dateKnown = fact.Value.GetBoolean();
                     else if (fact.NameEquals("lineIndex") && lineIndex is null && fact.Value.ValueKind == JsonValueKind.Number && fact.Value.TryGetInt32(out var line) && line >= 0) lineIndex = line;
+                    else if (fact.NameEquals("locationLineIndexes") && locationLineIndexes is null && fact.Value.ValueKind == JsonValueKind.Array)
+                    {
+                        locationLineIndexes = new();
+                        foreach (var item in fact.Value.EnumerateArray())
+                        {
+                            int? selected = null;
+                            if (item.ValueKind != JsonValueKind.Null)
+                            {
+                                if (item.ValueKind != JsonValueKind.Number || !item.TryGetInt32(out var selectedLine) || selectedLine < 0) throw new InvalidDataException("Invalid delivery location selector.");
+                                selected = selectedLine;
+                            }
+                            if (locationLineIndexes.Count >= 10000 || locationLineIndexes.Contains(selected)) throw new InvalidDataException("Duplicate or excessive delivery location selectors.");
+                            locationLineIndexes.Add(selected);
+                        }
+                        if (locationLineIndexes.Count == 0) throw new InvalidDataException("Delivery location selectors cannot be empty.");
+                    }
                     else throw new InvalidDataException("Unknown, invalid or duplicate delivery fact.");
                 }
-                if (isService is null && differs is null && dateKnown is null || !groups.TryAdd(index, new FrenchReportingDeliveryContext(isService, differs, lineIndex) { DeliveryDateKnownAndDifferent = dateKnown }))
+                if ((lineIndex is not null && locationLineIndexes is not null) || (isService is null && differs is null && dateKnown is null) || !groups.TryAdd(index, new FrenchReportingDeliveryContext(isService, differs, lineIndex) { DeliveryDateKnownAndDifferent = dateKnown, LocationLineIndexes = locationLineIndexes }))
                     throw new InvalidDataException("Empty or duplicate delivery group.");
             }
         }
@@ -1025,12 +1078,12 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "selected-payment-reporting-fields-only", result.Complete, result.Issues }));
         return result.Issues.Any(i => i.Severity == "error" && i.Rule is not null) ? 2 : result.Complete ? 0 : 3;
     }
-    if (args.Length is >= 4 and <= 14 && args[0] == "france-transaction-reporting-1.5-composite")
+    if (args.Length is >= 4 and <= 15 && args[0] == "france-transaction-reporting-1.5-composite")
     {
         DateOnly? controlDate = null;
         bool? sellerDeclaration = null;
         string? priorPath = null;
-        string? codeListPath = null, codeListHash = null, taxCurrencyPath = null, schemaPath = null, schemaHash = null, vatOptionPath = null, deliveryPath = null, profilePath = null, registrationPath = null;
+        string? codeListPath = null, codeListHash = null, taxCurrencyPath = null, schemaPath = null, schemaHash = null, vatOptionPath = null, deliveryPath = null, profilePath = null, registrationPath = null, invoiceContextPath = null;
         foreach (var option in args.Skip(2))
         {
             if (option.StartsWith("--control-date=", StringComparison.Ordinal) && controlDate is null &&
@@ -1045,6 +1098,7 @@ try
             else if (option.StartsWith("--delivery-context=", StringComparison.Ordinal) && deliveryPath is null && option.Length > 19) deliveryPath = option[19..];
             else if (option.StartsWith("--source-profiles=", StringComparison.Ordinal) && profilePath is null && option.Length > 18) profilePath = option[18..];
             else if (option.StartsWith("--registration-context=", StringComparison.Ordinal) && registrationPath is null && option.Length > 23) registrationPath = option[23..];
+            else if (option.StartsWith("--invoice-context=", StringComparison.Ordinal) && invoiceContextPath is null && option.Length > 18) invoiceContextPath = option[18..];
             else if (option.StartsWith("--schema=", StringComparison.Ordinal) && schemaPath is null && option.Length > 9) schemaPath = option[9..];
             else if (option.StartsWith("--schema-sha256=", StringComparison.Ordinal) && schemaHash is null && option.Length > 16) schemaHash = option[16..];
             else return Usage();
@@ -1058,7 +1112,8 @@ try
         var delivery = deliveryPath is null ? null : ReadReportingDelivery(deliveryPath);
         var profiles = profilePath is null ? null : ReadReportingProfiles(profilePath);
         var registration = registrationPath is null ? null : ReadReportingRegistration(registrationPath);
-        var result = FrenchTransactionReporting15Composite.Check(ReadInput(args[1]), controlDate.Value, sellerDeclaration, prior, null, codeLists, taxCurrency, schema, vatOptions, delivery, profiles, registration);
+        var invoiceContext = invoiceContextPath is null ? null : ReadReportingInvoiceContext(invoiceContextPath);
+        var result = FrenchTransactionReporting15Composite.Check(ReadInput(args[1]), controlDate.Value, sellerDeclaration, prior, null, codeLists, taxCurrency, schema, vatOptions, delivery, profiles, registration, invoiceContext);
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Outcome == "rejected" ? 2 : 3;
     }
