@@ -537,7 +537,7 @@ For flow 10.1, invoice lines are optional. The builder requires seller and buyer
 
 `CheckInvoiceStructure` and the transaction composite check selected flow 10.1 field-table cardinalities, including buyer country, monetary currency, VAT category and fields within a reported line. `FR-REPORTING-10-1-CARDINALITY` is a local diagnostic, not an AFNOR rule number. Ambiguous duplicate structures remain incomplete. This check does not replace schema validation.
 
-The BR-FR-03 date check also covers UBL date elements and CII date-time values outside the previously enumerated invoice fields, including dated references. CII formats 102, 203 and 204 and the schema's native XML date and date-time forms are interpreted; other formats leave the date check incomplete. XML date offsets do not change the year written in the document.
+The BR-FR-03 date check also covers UBL date elements and CII date-time values outside the previously enumerated invoice fields, including dated references. CII formats 102, 203, 204 and the EXTENDED code-list format 205, as well as native XML date and date-time forms, are interpreted for the year check; other formats leave that check incomplete. Format 205 availability for a particular business field still requires its applicable schema and profile. XML date offsets do not change the year written in the document.
 
 The transaction and payment composites check current and previous transmission identifier characters and spacing under G1.104.
 

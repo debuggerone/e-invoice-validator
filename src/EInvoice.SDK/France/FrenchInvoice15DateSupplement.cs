@@ -127,6 +127,16 @@ public static class FrenchInvoice15DateSupplement
             }
             catch (FormatException) { return false; }
         }
+        if ((string?)field.Attribute("format") == "205")
+        {
+            // AFNOR's EXTENDED date-format list defines CCYYMMDDHHMMZHHMM.
+            var value = field.Value;
+            if (!Regex.IsMatch(value, @"^[0-9]{12}[+-][0-9]{4}$", RegexOptions.CultureInvariant)) return false;
+            var normalized = value[..15] + ":" + value[15..];
+            if (!DateTimeOffset.TryParseExact(normalized, "yyyyMMddHHmmzzz", CultureInfo.InvariantCulture, DateTimeStyles.None, out var offsetDate)) return false;
+            year = offsetDate.Year;
+            return true;
+        }
         var format = (string?)field.Attribute("format") switch
         {
             "102" => "yyyyMMdd",
