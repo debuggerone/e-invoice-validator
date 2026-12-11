@@ -80,7 +80,11 @@ public static class FrenchMultiSeller15Mapping
             var selectedTaxes = taxItems.ToArray();
             views.Add(new FrenchReportingView15(group.InvoiceId, invoiceType, group.Framework, sellers[group.SellerId], buyer, group.VatDueDateCode,
                 group.VatAmount, group.AccountingCurrencyVatAmount, group.NetAmount, group.GrossAmount, group.PreviousInvoiceId, group.PreviousInvoiceDate,
-                Array.AsReadOnly(selected), Array.AsReadOnly(selectedTaxes)));
+                Array.AsReadOnly(selected), Array.AsReadOnly(selectedTaxes))
+            {
+                UnitInvoicePrepaidAmount = group.GrossAmount,
+                UnitInvoicePayableAmount = 0m
+            });
         }
         return views.AsReadOnly();
     }

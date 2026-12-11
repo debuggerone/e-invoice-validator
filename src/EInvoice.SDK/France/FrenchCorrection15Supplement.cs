@@ -51,6 +51,8 @@ public sealed record FrenchCorrection15Evidence(string InputSha256, FrenchNegati
     public IReadOnlyList<FrenchCorrectionGroupEvidence> Groups { get; init; } = [];
     /// <summary>Optional caller-verified line correspondence and prior XML for selected amount-sign comparisons.</summary>
     public FrenchCorrectionAmountEvidence15? AmountEvidence { get; init; }
+    /// <summary>Additional prior documents for the same credit or group, with disjoint line correspondences.</summary>
+    public IReadOnlyList<FrenchCorrectionAmountEvidence15> AdditionalAmountEvidence { get; init; } = [];
 }
 
 /// <summary>Checks selected negative-invoice and credit-cancellation cases, not full invoice conformance.</summary>
@@ -131,10 +133,9 @@ public static class FrenchCorrection15Supplement
         try
         {
             var amounts = evidence.AmountEvidence;
-            if (xml.Length > FrenchBoundedXml.Limits.MaxBytes || amounts?.PriorInvoiceXml is null ||
-                amounts.PriorInvoiceXml.Length > FrenchBoundedXml.Limits.MaxBytes) return Incomplete();
+            if (xml.Length > FrenchBoundedXml.Limits.MaxBytes || amounts?.PriorInvoiceXml is null || evidence.AdditionalAmountEvidence is null ||
+                evidence.AdditionalAmountEvidence.Count > 999) return Incomplete();
             var snapshot = (byte[])xml.Clone();
-            var priorSnapshot = (byte[])amounts.PriorInvoiceXml.Clone();
             if (!string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(snapshot)), StringComparison.OrdinalIgnoreCase)) return Incomplete();
             IReadOnlyList<FrenchCorrectionPriorDocument>? targets;
             bool allTargets;
@@ -154,13 +155,28 @@ public static class FrenchCorrection15Supplement
                 isCancellation = group[0].IsCreditCancellation;
                 if (group[0].GrossAmount is decimal expected && amounts.GroupGrossAmount is decimal supplied && expected != supplied) return Incomplete();
             }
-            if (isCancellation == false || !allTargets || targets is null || targets.Count != 1 || targets[0] is null || !targets[0].SellerMatches) return Incomplete();
-            var prior = FrenchCorrectionPriorDocumentReader.Read(priorSnapshot, sellerMatches: amounts.SellerMatches);
-            var target = targets[0];
-            if (!prior.SellerMatches || prior.InvoiceId != target.InvoiceId || prior.IssueDate != target.IssueDate || prior.DocumentType != target.DocumentType ||
-                prior.GrossAmount != target.GrossAmount || (target.SourceSha256 is not null && !string.Equals(target.SourceSha256, prior.SourceSha256, StringComparison.OrdinalIgnoreCase)) ||
-                (target.NegativeLinesOutweighPositiveLines is bool expectedLines && prior.NegativeLinesOutweighPositiveLines is bool actualLines && expectedLines != actualLines)) return Incomplete();
-            return FrenchCorrectionAmountComparison15.Check(snapshot, amounts with { PriorInvoiceXml = priorSnapshot });
+            var inputItems = new[] { amounts }.Concat(evidence.AdditionalAmountEvidence).ToArray();
+            if (isCancellation == false || !allTargets || targets is null || targets.Count != inputItems.Length || targets.Count > 1000) return Incomplete();
+            var targetByKey = new Dictionary<(string, DateOnly), FrenchCorrectionPriorDocument>();
+            foreach (var target in targets)
+                if (target is null || string.IsNullOrWhiteSpace(target.InvoiceId) || !target.SellerMatches || !targetByKey.TryAdd((target.InvoiceId, target.IssueDate), target)) return Incomplete();
+            long priorSize = 0;
+            var bound = new List<FrenchCorrectionAmountEvidence15>(inputItems.Length);
+            var seen = new HashSet<(string, DateOnly)>();
+            foreach (var item in inputItems)
+            {
+                if (item?.PriorInvoiceXml is null || item.GroupLineId != amounts.GroupLineId || item.GroupGrossAmount != amounts.GroupGrossAmount) return Incomplete();
+                priorSize += item.PriorInvoiceXml.Length;
+                if (priorSize > FrenchBoundedXml.Limits.MaxBytes) return Incomplete();
+                var priorSnapshot = (byte[])item.PriorInvoiceXml.Clone();
+                var prior = FrenchCorrectionPriorDocumentReader.Read(priorSnapshot, sellerMatches: item.SellerMatches);
+                if (!seen.Add((prior.InvoiceId, prior.IssueDate)) || !targetByKey.TryGetValue((prior.InvoiceId, prior.IssueDate), out var target) ||
+                    !prior.SellerMatches || prior.DocumentType != target.DocumentType || prior.GrossAmount != target.GrossAmount ||
+                    (target.SourceSha256 is not null && !string.Equals(target.SourceSha256, prior.SourceSha256, StringComparison.OrdinalIgnoreCase)) ||
+                    (target.NegativeLinesOutweighPositiveLines is bool expectedLines && prior.NegativeLinesOutweighPositiveLines is bool actualLines && expectedLines != actualLines)) return Incomplete();
+                bound.Add(item with { PriorInvoiceXml = priorSnapshot });
+            }
+            return FrenchCorrectionAmountComparison15.CheckMany(snapshot, bound);
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException or ArgumentException or OverflowException) { return Incomplete(); }
     }
@@ -168,6 +184,8 @@ public static class FrenchCorrection15Supplement
     private static FrenchInvoice15BusinessResult CheckTargets(HashSet<(string, DateOnly)> references, IReadOnlyList<FrenchCorrectionPriorDocument> targets, bool negativeCredit)
     {
         var seen = new HashSet<(string, DateOnly)>();
+        var positiveTarget = false;
+        var negativeTarget = false;
         foreach (var target in targets)
         {
             if (target is null || string.IsNullOrWhiteSpace(target.InvoiceId) || target.InvoiceId.Length > 256 ||
@@ -184,9 +202,12 @@ public static class FrenchCorrection15Supplement
             else
             {
                 if (CreditTypes.Contains(target.DocumentType) || target.GrossAmount == 0) return Incomplete();
-                if (target.GrossAmount < 0) return Failure("A credit and the invoice it cancels must have the same gross amount sign.");
+                positiveTarget |= target.GrossAmount > 0;
+                negativeTarget |= target.GrossAmount < 0;
             }
         }
+        if (!negativeCredit && negativeTarget)
+            return positiveTarget ? Incomplete() : Failure("A credit and the invoice it cancels must have the same gross amount sign.");
         return new(true, []);
     }
 
@@ -204,6 +225,7 @@ public static class FrenchCorrection15Supplement
         var groupIds = groups.Select(g => g.LineId!).ToHashSet(StringComparer.Ordinal);
         var invoiceCurrency = cii ? Text(One(One(transaction, Ram + "ApplicableHeaderTradeSettlement"), Ram + "InvoiceCurrencyCode")) : Text(One(root, Cbc + "DocumentCurrencyCode"));
         if (rawLines.Length != lines.Count) return Incomplete();
+        var (hasHeaderTax, groupTax) = ReadGroupTaxBreakdowns(root, transaction, cii, groups, invoiceCurrency);
         var lineById = lines.ToDictionary(l => l.LineId!, StringComparer.Ordinal);
         var groupDetails = groups.ToDictionary(g => g.LineId!, _ => new List<(XElement Raw, French15ExtendedLine Mapped)>(), StringComparer.Ordinal);
         for (var i = 0; i < lines.Count; i++)
@@ -246,7 +268,7 @@ public static class FrenchCorrection15Supplement
             {
                 if (gross < 0)
                 {
-                    var negativeGroup = CheckNegativeGroup(root, transaction, cii, group, groupDetails[group.LineId!], groupEvidence, invoiceCurrency);
+                    var negativeGroup = CheckNegativeGroup(root, transaction, cii, group, groupDetails[group.LineId!], groupEvidence, invoiceCurrency, hasHeaderTax, groupTax);
                     if (!negativeGroup.Complete || negativeGroup.Issues.Count > 0) return negativeGroup;
                 }
                 continue;
@@ -272,7 +294,8 @@ public static class FrenchCorrection15Supplement
     }
 
     private static FrenchInvoice15BusinessResult CheckNegativeGroup(XElement root, XElement? transaction, bool cii,
-        French15ExtendedLine group, IReadOnlyList<(XElement Raw, French15ExtendedLine Mapped)> lines, FrenchCorrectionGroupEvidence? evidence, string? currency)
+        French15ExtendedLine group, IReadOnlyList<(XElement Raw, French15ExtendedLine Mapped)> lines, FrenchCorrectionGroupEvidence? evidence, string? currency,
+        bool hasHeaderTax, IReadOnlyDictionary<string, IReadOnlyList<(decimal Basis, decimal Tax)>>? groupTax)
     {
         if (evidence is null || evidence.NegativeInvoicePurpose == FrenchNegativeInvoicePurpose.Unknown || lines.Count == 0) return Incomplete();
         decimal positive = 0m, negative = 0m;
@@ -335,11 +358,45 @@ public static class FrenchCorrection15Supplement
             if ((tax.Currency is not null && tax.Currency != currency) || !decimal.TryParse(tax.Value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var amount) || !FrenchCdar15Supplement.ValidAmount(tax.Value)) return Incomplete();
             if (amount > 0) return Failure("The tax amount of a negative cancellation group is nonpositive.");
         }
-        // Header adjustments and tax breakdowns require allocation to the group.
+        if (hasHeaderTax)
+        {
+            if (groupTax is null || group.AflReferenceIds.Count != 1 || !groupTax.TryGetValue(group.AflReferenceIds[0], out var breakdowns) || breakdowns.Count == 0) return Incomplete();
+            if (breakdowns.Any(t => t.Basis > 0 || t.Tax > 0)) return Failure("VAT bases and amounts in a negative cancellation group are nonpositive.");
+        }
+        // Document-level adjustments require an independently supplied allocation.
         var unallocated = cii ? (settlementHeader?.Elements(Ram + "SpecifiedTradeAllowanceCharge") ?? []).Any() ||
-            (settlementHeader?.Elements(Ram + "SpecifiedLogisticsServiceCharge") ?? []).Any() || (settlementHeader?.Elements(Ram + "ApplicableTradeTax") ?? []).Any() :
-            root.Elements(Cac + "AllowanceCharge").Any() || root.Elements(Cac + "TaxTotal").Any();
+            (settlementHeader?.Elements(Ram + "SpecifiedLogisticsServiceCharge") ?? []).Any() : root.Elements(Cac + "AllowanceCharge").Any();
         return unallocated ? Incomplete() : new(true, []);
+    }
+
+    private static (bool Present, IReadOnlyDictionary<string, IReadOnlyList<(decimal Basis, decimal Tax)>>? Groups) ReadGroupTaxBreakdowns(
+        XElement root, XElement? transaction, bool cii, IReadOnlyList<French15ExtendedLine> groups, string? currency)
+    {
+        var settlement = cii ? One(transaction, Ram + "ApplicableHeaderTradeSettlement") : null;
+        var headers = cii ? (settlement?.Elements(Ram + "ApplicableTradeTax") ?? []).Take(10001).ToArray() :
+            root.Elements(Cac + "TaxTotal").Elements(Cac + "TaxSubtotal").Take(10001).ToArray();
+        var present = cii ? headers.Length > 0 : root.Elements(Cac + "TaxTotal").Any();
+        if (!present) return (false, null);
+        if (headers.Length is 0 or > 10000 || groups.Any(g => g.AflReferenceIds.Count != 1 || string.IsNullOrWhiteSpace(g.AflReferenceIds[0]))) return (true, null);
+        var groupIds = groups.Select(g => g.AflReferenceIds[0]).ToArray();
+        if (groupIds.Distinct(StringComparer.Ordinal).Count() != groupIds.Length) return (true, null);
+        var buckets = groupIds.ToDictionary(id => id, _ => new List<(decimal Basis, decimal Tax)>(), StringComparer.Ordinal);
+        foreach (var entry in headers)
+        {
+            var category = cii ? entry : One(entry, Cac + "TaxCategory");
+            var taxType = cii ? Text(One(category, Ram + "TypeCode")) : Text(One(One(category, Cac + "TaxScheme"), Cbc + "ID"));
+            if (taxType is null) return (true, null);
+            if (taxType != "VAT") continue;
+            var reason = cii ? Text(One(category, Ram + "ExemptionReason")) : Text(One(category, Cbc + "TaxExemptionReason"));
+            if (reason is null || !reason.StartsWith('#')) return (true, null);
+            var end = reason.IndexOf('#', 1);
+            if (end <= 1 || !buckets.TryGetValue(reason[1..end], out var bucket)) return (true, null);
+            var basis = cii ? One(entry, Ram + "BasisAmount") : One(entry, Cbc + "TaxableAmount");
+            var tax = cii ? One(entry, Ram + "CalculatedAmount") : One(entry, Cbc + "TaxAmount");
+            if (!CompatibleCurrency(basis, currency) || !CompatibleCurrency(tax, currency) || !Amount(basis, out var baseAmount) || !Amount(tax, out var taxAmount)) return (true, null);
+            bucket.Add((baseAmount, taxAmount));
+        }
+        return (true, buckets.ToDictionary(item => item.Key, item => (IReadOnlyList<(decimal Basis, decimal Tax)>)item.Value.AsReadOnly(), StringComparer.Ordinal));
     }
 
     internal static void ValidateGroupInputs(XElement root, XElement? transaction, bool cii)

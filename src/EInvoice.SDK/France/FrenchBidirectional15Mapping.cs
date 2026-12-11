@@ -85,6 +85,10 @@ public sealed record FrenchReportingView15(string InvoiceId, string InvoiceType,
     string? PreviousInvoiceId, DateOnly? PreviousInvoiceDate,
     IReadOnlyList<FrenchReportingDetail15> Details, IReadOnlyList<FrenchReportingTax15> TaxBreakdowns)
 {
+    /// <summary>Multi-seller unit-invoice paid amount under BR-FR-MVMAP-01, when mapped.</summary>
+    public decimal? UnitInvoicePrepaidAmount { get; init; }
+    /// <summary>Multi-seller unit-invoice payable amount under BR-FR-MVMAP-01, when mapped.</summary>
+    public decimal? UnitInvoicePayableAmount { get; init; }
     /// <summary>Header adjustments or representative data need allocation before generating this group.</summary>
     public bool HasUnallocatedSourceHeaderData { get; init; }
     /// <summary>Explicit invoice-level allowances and charges; source readers do not populate these yet.</summary>

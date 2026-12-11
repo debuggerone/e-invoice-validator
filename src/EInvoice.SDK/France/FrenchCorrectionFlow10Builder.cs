@@ -49,6 +49,7 @@ public static class FrenchCorrectionFlow10Builder
         var process = processFields[0].Value;
         var type = FrenchInvoiceContext15.ReadDocumentType(snapshot);
         if (type is null || !CorrectionTypes.Contains(type)) throw new InvalidDataException("A supported credit or correction type is required.");
+        var rebate = type == "262" ? FrenchGlobalRebate15Mapping.ReadForFlow(snapshot) : null;
         if (isCii && ublGroupGrossAmounts is not null) throw new InvalidDataException("UBL group gross evidence is not applicable to CII.");
         if (isUbl && ublGroupGrossAmounts is null) throw new InvalidDataException("UBL group gross evidence is required.");
         IReadOnlyList<FrenchReportingView15> views;
@@ -60,7 +61,7 @@ public static class FrenchCorrectionFlow10Builder
             views = [pair.SelfBilled, pair.Inverse];
         }
         else throw new InvalidDataException("A multi-seller or bidirectional billing process is required.");
-        return Build(hash, views, envelopesByInvoice, limits, schema);
+        return Build(hash, views, envelopesByInvoice, limits, schema, rebate);
     }
 
     /// <summary>Builds selected-field flow 10.1 documents from caller-authenticated source-bound views.</summary>
@@ -77,11 +78,13 @@ public static class FrenchCorrectionFlow10Builder
         var snapshot = (byte[])source.Clone();
         var type = FrenchInvoiceContext15.ReadDocumentType(snapshot);
         if (type is null || !CorrectionTypes.Contains(type)) throw new InvalidDataException("A supported credit or correction source is required.");
-        return Build(Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant(), views, envelopesByInvoice, limits, schema);
+        var rebate = type == "262" ? FrenchGlobalRebate15Mapping.ReadForFlow(snapshot) : null;
+        return Build(Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant(), views, envelopesByInvoice, limits, schema, rebate);
     }
 
     private static IReadOnlyList<FrenchCorrectionFlow10Document> Build(string hash, IReadOnlyList<FrenchReportingView15> views,
-        IReadOnlyDictionary<string, FrenchReporting15Envelope> envelopesByInvoice, XmlInputLimits limits, FrenchExchangeSchemaValidator? schema)
+        IReadOnlyDictionary<string, FrenchReporting15Envelope> envelopesByInvoice, XmlInputLimits limits, FrenchExchangeSchemaValidator? schema,
+        FrenchGlobalRebate15Fields? rebate)
     {
         if (views.Count is 0 or > 10000 || envelopesByInvoice.Count is 0 or > 10000)
             throw new InvalidDataException("Correction flow inputs exceed their limits.");
@@ -95,8 +98,14 @@ public static class FrenchCorrectionFlow10Builder
         var result = new List<FrenchCorrectionFlow10Document>(viewSnapshot.Length);
         foreach (var view in viewSnapshot)
         {
+            if ((view.InvoiceType == "262") != (rebate is not null) ||
+                (rebate is not null && ((view.ContractReference is not null && view.ContractReference != rebate.PreviousInvoiceId) ||
+                 (view.BillingPeriodStart is not null && view.BillingPeriodStart != rebate.PreviousInvoiceDate))))
+                throw new InvalidDataException("The global-rebate view conflicts with the source document.");
             // The source guideline identifies flow 2; flow 10.1 uses the reporting profile.
-            var reportingView = view with { ProfileId = "urn.cpro.gouv.fr:1p0:ereporting" };
+            var reportingView = view with { ProfileId = "urn.cpro.gouv.fr:1p0:ereporting",
+                ContractReference = rebate?.PreviousInvoiceId ?? view.ContractReference,
+                BillingPeriodStart = rebate?.PreviousInvoiceDate ?? view.BillingPeriodStart };
             var document = FrenchReporting15DocumentBuilder.Create(envelopes[view.InvoiceId], [reportingView], limits, schema);
             result.Add(new FrenchCorrectionFlow10Document(view.InvoiceId, hash, document));
         }

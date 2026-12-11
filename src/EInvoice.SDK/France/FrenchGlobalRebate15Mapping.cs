@@ -52,6 +52,82 @@ public static class FrenchGlobalRebate15Mapping
         return Map(Text(type), Text(contract), date);
     }
 
+    /// <summary>Reads MAP-02 fields and refuses to discard different preceding-document references.</summary>
+    public static FrenchGlobalRebate15Fields ReadForFlow(byte[] xml)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        if (xml.Length > FrenchBoundedXml.Limits.MaxBytes) throw new InvalidDataException("Invoice input exceeds its limit.");
+        var snapshot = (byte[])xml.Clone();
+        var mapped = Read(snapshot);
+        var root = FrenchBoundedXml.Load(snapshot);
+        XNamespace cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+        XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+        var isCii = root.Name == cii + "CrossIndustryInvoice";
+        var transaction = isCii ? One(root, cii + "SupplyChainTradeTransaction") : null;
+        var settlement = isCii ? One(transaction, ram + "ApplicableHeaderTradeSettlement") : null;
+        EnsureNoUnmappedReferenceContent(root, transaction, settlement, isCii);
+        var references = FrenchCorrection15Supplement.ReadReferences(root, transaction, settlement, isCii);
+        if (references.Any(reference => reference.Item1 != mapped.PreviousInvoiceId || reference.Item2 != mapped.PreviousInvoiceDate))
+            throw new InvalidDataException("Global-rebate mapping would discard a different preceding reference.");
+        return mapped;
+    }
+
+    private static void EnsureNoUnmappedReferenceContent(XElement root, XElement? transaction, XElement? settlement, bool cii)
+    {
+        XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+        XNamespace qdt = "urn:un:unece:uncefact:data:standard:QualifiedDataType:100";
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+        if (cii)
+        {
+            var references = (settlement?.Elements(ram + "InvoiceReferencedDocument") ?? [])
+                .Concat((transaction?.Elements(ram + "IncludedSupplyChainTradeLineItem") ?? [])
+                    .SelectMany(line => One(line, ram + "SpecifiedLineTradeSettlement")?.Elements(ram + "InvoiceReferencedDocument") ?? []));
+            foreach (var reference in references)
+            {
+                if (reference.Attributes().Any(a => !a.IsNamespaceDeclaration) || reference.Elements().Any(e => e.Name != ram + "IssuerAssignedID" && e.Name != ram + "FormattedIssueDateTime"))
+                    throw new InvalidDataException("A source reference contains fields that MAP-02 cannot preserve.");
+                var id = One(reference, ram + "IssuerAssignedID");
+                var dateContainer = One(reference, ram + "FormattedIssueDateTime");
+                var date = One(dateContainer, qdt + "DateTimeString");
+                if (id is null || dateContainer is null || date is null || id.Attributes().Any(a => !a.IsNamespaceDeclaration) ||
+                    dateContainer.Attributes().Any(a => !a.IsNamespaceDeclaration) || dateContainer.Elements().Any(e => e.Name != qdt + "DateTimeString") ||
+                    date.Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "format"))
+                    throw new InvalidDataException("A source reference contains fields that MAP-02 cannot preserve.");
+            }
+        }
+        else
+        {
+            var documentId = (string?)One(root, cbc + "ID");
+            var billings = root.Elements(cac + "BillingReference").Select(b => (Billing: b, Line: false)).Concat(
+                root.Elements().Where(e => e.Name == cac + "InvoiceLine" || e.Name == cac + "CreditNoteLine")
+                    .SelectMany(line => line.Elements(cac + "BillingReference").Select(b => (Billing: b, Line: true))));
+            foreach (var (billing, isLine) in billings)
+            {
+                var reference = One(billing, cac + "InvoiceDocumentReference");
+                var hasGroupMetadata = reference?.Element(cbc + "DocumentStatusCode") is not null || billing.Element(cac + "BillingReferenceLine") is not null;
+                if (isLine && hasGroupMetadata)
+                {
+                    if (reference is null) throw new InvalidDataException("A line reference cannot be distinguished from group metadata.");
+                    var parent = One(billing, cac + "BillingReferenceLine");
+                    if (documentId is null || (string?)One(reference, cbc + "ID") != documentId || reference.Element(cbc + "IssueDate") is not null ||
+                        billing.Attributes().Any(a => !a.IsNamespaceDeclaration) || billing.Elements().Any(e => e.Name != cac + "InvoiceDocumentReference" && e.Name != cac + "BillingReferenceLine") ||
+                        reference.Attributes().Any(a => !a.IsNamespaceDeclaration) || reference.Elements().Any(e => e.Name != cbc + "ID" && e.Name != cbc + "DocumentStatusCode") ||
+                        reference.Elements().Any(e => e.HasElements || e.Attributes().Any(a => !a.IsNamespaceDeclaration)) ||
+                        (parent is not null && (parent.Attributes().Any(a => !a.IsNamespaceDeclaration) || parent.Elements().Any(e => e.Name != cbc + "ID") ||
+                            One(parent, cbc + "ID") is not { } parentId || parentId.HasElements || parentId.Attributes().Any(a => !a.IsNamespaceDeclaration))))
+                        throw new InvalidDataException("A line reference cannot be distinguished from group metadata.");
+                    _ = One(reference, cbc + "DocumentStatusCode");
+                    continue;
+                }
+                if (reference is null || billing.Attributes().Any(a => !a.IsNamespaceDeclaration) || billing.Elements().Any(e => e.Name != cac + "InvoiceDocumentReference") ||
+                    reference.Attributes().Any(a => !a.IsNamespaceDeclaration) || reference.Elements().Any(e => e.Name != cbc + "ID" && e.Name != cbc + "IssueDate") ||
+                    reference.Elements().Any(e => e.Attributes().Any(a => !a.IsNamespaceDeclaration)))
+                    throw new InvalidDataException("A source reference contains fields that MAP-02 cannot preserve.");
+            }
+        }
+    }
+
     private static XElement? One(XElement? parent, XName name)
     {
         var fields = parent?.Elements(name).Take(2).ToArray() ?? [];
