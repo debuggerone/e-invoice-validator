@@ -518,3 +518,28 @@ if [ "$status" -ne 64 ]; then
     echo "Expected duplicate typed-price VAT evidence options to fail usage, got $status" >&2
     exit 1
 fi
+
+# Bind independently supplied BR-FR-14 facts to header and line delivery occurrences.
+python3 - <<'PY'
+import hashlib,json,xml.etree.ElementTree as ET
+p='var/ci/cli-context/ordinary-report-source.xml'
+root=ET.parse(p).getroot()
+cac='{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}'
+cbc='{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}'
+def delivery(parent, street):
+ d=ET.SubElement(parent,cac+'Delivery'); loc=ET.SubElement(d,cac+'DeliveryLocation'); addr=ET.SubElement(loc,cac+'Address')
+ if street: ET.SubElement(addr,cbc+'StreetName').text=street
+ ET.SubElement(addr,cbc+'CityName').text='Paris'; ET.SubElement(addr,cbc+'PostalZone').text='75001'
+ country=ET.SubElement(addr,cac+'Country'); ET.SubElement(country,cbc+'IdentificationCode').text='FR'
+delivery(root,'Main')
+line=root.find(cac+'InvoiceLine'); delivery(line,None)
+data=ET.tostring(root,encoding='utf-8',xml_declaration=True)
+open('var/ci/cli-context/delivery-invoice.xml','wb').write(data)
+hash_value=hashlib.sha256(data).hexdigest()
+context={'validationDate':'2027-09-01','isGoodsSupply':True,'deliveryAddresses':[{'inputSha256':hash_value,'lineId':'1','occurrence':1,'addressDiffers':True,'requiresOwnAddress':True}]}
+json.dump(context,open('var/ci/cli-context/delivery-context-multi.json','w'))
+PY
+status=0
+output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice var/ci/cli-context/bounded-invoice var/ci/cli-context/delivery-invoice.xml --other-processing "--manifest-sha256=$manifest_hash" --business-context=var/ci/cli-context/delivery-context-multi.json 2>/dev/null) || status=$?
+if [ "$status" -ne 2 ]; then echo "Expected independently established delivery violation, got $status" >&2; exit 1; fi
+printf '%s' "$output" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert any(i.get("Rule")=="BR-FR-14" and i.get("Severity")=="error" for i in d["Issues"]) and any(i.get("Rule")=="BR-FR-14" and i.get("Severity")=="information" for i in d["Issues"])'
