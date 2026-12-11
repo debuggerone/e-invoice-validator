@@ -108,7 +108,7 @@ public static class FrenchInvoice15Flow1Builder
             }
         }
         if (rebate is not null) MapGlobalRebate(root, cii, rebate);
-        if (cii) MapCiiGrossPriceFallback(root);
+        if (cii) { MapCiiGrossPriceFallback(root); MapCiiPriceAdjustments(root); }
         else MapUblGrossPriceFallback(root);
         if (vatContext?.IsServiceSupply == true && vatContext.SellerOptedVatOnDebits == true) MapVatOnDebits(root, cii);
         MapOutOfScopeVatRates(root, cii);
@@ -279,6 +279,43 @@ public static class FrenchInvoice15Flow1Builder
             var mapped = new XElement(Ram + "GrossPriceProductTradePrice", new XElement(charges[0]));
             if (bases.Length == 1) mapped.Add(new XElement(bases[0]));
             net[0].AddBeforeSelf(mapped);
+        }
+    }
+
+    // MAP-30 combines plain unit-price allowances and charges into a single allowance.
+    private static void MapCiiPriceAdjustments(XElement root)
+    {
+        XNamespace udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
+        foreach (var gross in root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "IncludedSupplyChainTradeLineItem")
+            .Elements(Ram + "SpecifiedLineTradeAgreement").Elements(Ram + "GrossPriceProductTradePrice"))
+        {
+            var adjustments = gross.Elements(Ram + "AppliedTradeAllowanceCharge").Take(10001).ToArray();
+            if (adjustments.Length == 0) continue;
+            if (adjustments.Length > 10000) throw new InvalidDataException("Too many price adjustments.");
+            decimal total = 0;
+            string? currency = null;
+            foreach (var adjustment in adjustments)
+            {
+                if (adjustment.Attributes().Any(a => !a.IsNamespaceDeclaration) || adjustment.Elements().Any(e => e.Name != Ram + "ChargeIndicator" && e.Name != Ram + "ActualAmount"))
+                    throw new InvalidDataException("A price adjustment contains fields that cannot be combined without loss.");
+                var flags = adjustment.Elements(Ram + "ChargeIndicator").Take(2).ToArray();
+                var indicators = flags.Length == 1 ? flags[0].Elements(udt + "Indicator").Take(2).ToArray() : [];
+                var amounts = adjustment.Elements(Ram + "ActualAmount").Take(2).ToArray();
+                if (indicators.Length != 1 || indicators[0].HasElements || indicators[0].Value.Trim() is not ("true" or "false" or "1" or "0") ||
+                    amounts.Length != 1 || amounts[0].HasElements || amounts[0].Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "currencyID") ||
+                    !decimal.TryParse(amounts[0].Value, System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
+                        System.Globalization.CultureInfo.InvariantCulture, out var amount))
+                    throw new InvalidDataException("A unit-price adjustment is ambiguous.");
+                var declared = (string?)amounts[0].Attribute("currencyID");
+                if (currency is not null && declared is not null && currency != declared) throw new InvalidDataException("Price adjustment currencies differ.");
+                currency ??= declared;
+                total = indicators[0].Value.Trim() is "true" or "1" ? checked(total - amount) : checked(total + amount);
+            }
+            var combinedAmount = new XElement(Ram + "ActualAmount", total.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (currency is not null) combinedAmount.SetAttributeValue("currencyID", currency);
+            var combined = new XElement(Ram + "AppliedTradeAllowanceCharge", new XElement(Ram + "ChargeIndicator", new XElement(udt + "Indicator", "false")), combinedAmount);
+            adjustments[0].AddBeforeSelf(combined);
+            foreach (var adjustment in adjustments) adjustment.Remove();
         }
     }
 
