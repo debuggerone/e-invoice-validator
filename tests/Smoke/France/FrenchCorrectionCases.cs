@@ -167,6 +167,9 @@ internal static class FrenchCorrectionCases
                 "Global rebate flow mapping preserves matching references and rejects unmodeled reference fields");
             if (!cii)
             {
+                var offsetRebate = rebate.Replace("<cbc:StartDate>2026-01-01</cbc:StartDate>", "<cbc:StartDate>2026-01-01+14:00</cbc:StartDate>");
+                check(FrenchGlobalRebate15Mapping.Read(Bytes(offsetRebate)).PreviousInvoiceDate == new DateOnly(2026, 1, 1),
+                    "UBL global rebate mapping preserves the calendar date stated with an offset");
                 var groupedRebate = rebate.Replace("<cbc:CreditNoteTypeCode>", "<cbc:ID>CN</cbc:ID><cbc:CreditNoteTypeCode>")
                     .Replace("</CreditNote>", "<cac:CreditNoteLine><cbc:ID>G1</cbc:ID><cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>CN</cbc:ID><cbc:DocumentStatusCode>GROUP</cbc:DocumentStatusCode></cac:InvoiceDocumentReference></cac:BillingReference></cac:CreditNoteLine></CreditNote>");
                 var extraMetadata = groupedRebate.Replace("</cac:InvoiceDocumentReference>", "<cbc:DocumentType>Unmapped</cbc:DocumentType></cac:InvoiceDocumentReference>");
