@@ -1,5 +1,6 @@
 // Checks selected French Chorus Pro rules with explicit directory evidence.
 
+using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 using EInvoice.Validation;
@@ -19,6 +20,10 @@ public sealed record FrenchChorusDirectoryEvidence(string BuyerSiret, bool Requi
     public IReadOnlyDictionary<string, bool>? AgentSiretActivity { get; init; }
     /// <summary>Private status evidence indexed by the exact seller SIRET.</summary>
     public IReadOnlyDictionary<string, bool>? SellerSiretPrivacy { get; init; }
+    /// <summary>Activity evidence indexed by the exact seller SIRET.</summary>
+    public IReadOnlyDictionary<string, bool>? SellerSiretActivity { get; init; }
+    /// <summary>Private status indexed by scheme, colon, and exact seller identifier.</summary>
+    public IReadOnlyDictionary<string, bool>? SellerIdentifierPrivacy { get; init; }
     /// <summary>Authenticated IBAN classifications indexed by the exact unmarked UBL account identifier.</summary>
     public IReadOnlyDictionary<string, bool>? AccountIsIban { get; init; }
     /// <summary>Authenticated registry matches keyed by scheme, colon, and exact seller identifier.</summary>
@@ -99,10 +104,10 @@ public static class FrenchChorusPro15Supplement
                 LimitAttributes("BR-FR-CPRO-41", additionalReferences.Where(r => (string?)r.Element(Ram + "TypeCode") == "916")
                     .SelectMany(r => r.Elements(Ram + "AttachmentBinaryObject")).Attributes("filename"), 50);
                 Limit("BR-FR-CPRO-37", (settlement?.Elements(Ram + "PayeeTradeParty") ?? []).SelectMany(p => p.Elements(Ram + "Name")), 99);
-                Limit("BR-FR-CPRO-38", (delivery?.Elements(Ram + "ShipToTradeParty") ?? []).SelectMany(p => p.Elements().Where(e => e.Name == Ram + "ID" || e.Name == Ram + "GlobalID")), 20);
+                Limit("BR-FR-CPRO-38", (delivery?.Elements(Ram + "ShipToTradeParty") ?? []).SelectMany(p => p.Elements(Ram + "GlobalID")), 20);
                 Limit("BR-FR-CPRO-39", (settlement?.Elements(Ram + "SpecifiedTradeSettlementPaymentMeans") ?? [])
                     .SelectMany(p => p.Elements(Ram + "PayeePartyCreditorFinancialAccount"))
-                    .SelectMany(a => a.Elements().Where(id => id.Name == Ram + "IBANID" || id.Name == Ram + "ProprietaryID")), 27);
+                    .SelectMany(a => a.Elements(Ram + "IBANID")), 27);
                 Limit("BR-FR-CPRO-40", (transaction?.Elements(Ram + "IncludedSupplyChainTradeLineItem") ?? []).SelectMany(l => l.Elements(Ram + "SpecifiedLineTradeDelivery")).SelectMany(d => d.Elements(Ram + "ShipToTradeParty")).SelectMany(p => p.Elements(Ram + "GlobalID")), 20);
                 paymentTerms = (settlement?.Elements(Ram + "SpecifiedTradePaymentTerms") ?? []).SelectMany(p => p.Elements(Ram + "Description"));
                 Limit("BR-FR-CPRO-29", (settlement?.Elements(Ram + "ApplicableTradeTax") ?? [])
@@ -220,8 +225,8 @@ public static class FrenchChorusPro15Supplement
             {
                 if (iban.Length != 27) Add("BR-FR-CPRO-48", "A Chorus Pro IBAN must have 27 characters.");
                 if (bic is not null && (bic.Length is not (8 or 11) || bic.Any(c => !char.IsAsciiLetterOrDigit(c)) ||
-                    !char.IsAsciiLetter(bic[4]) || !char.IsAsciiLetter(bic[5])))
-                    Add("BR-FR-CPRO-49", "A BIC accompanying an IBAN must contain 8 or 11 characters, with letters in the country-code positions.");
+                    bic.Take(6).Any(c => !char.IsAsciiLetter(c))))
+                    Add("BR-FR-CPRO-49", "A BIC accompanying an IBAN must contain 8 or 11 characters, with letters in the bank and country-code positions.");
             }
             if (ambiguousPaymentAccount)
             {
@@ -231,7 +236,7 @@ public static class FrenchChorusPro15Supplement
             void CheckThirdParty(XElement party, string rule)
             {
                 var ciiParty = root.Name == Cii + "CrossIndustryInvoice";
-                var privateIds = (ciiParty ? party.Elements().Where(e => e.Name == Ram + "ID" || e.Name == Ram + "GlobalID") :
+                var privateIds = (ciiParty ? party.Elements(Ram + "GlobalID") :
                     party.Elements(Cac + "PartyIdentification").SelectMany(p => p.Elements(Cbc + "ID"))).ToArray();
                 var legalIds = (ciiParty ? party.Elements(Ram + "SpecifiedLegalOrganization").SelectMany(o => o.Elements(Ram + "ID")) :
                     party.Elements(Cac + "PartyLegalEntity").SelectMany(o => o.Elements(Cbc + "CompanyID"))).ToArray();
@@ -293,32 +298,34 @@ public static class FrenchChorusPro15Supplement
             var sellerIds = sellerIdentifiers.ToArray();
             if (routing.Contains("FACTURES_PUBLIQUES", StringComparer.Ordinal))
             {
-                var sellerSirets = sellerIds.Where(id => (string?)id.Attribute("schemeID") == "0009" && !string.IsNullOrWhiteSpace(id.Value))
-                    .Select(id => id.Value).Distinct(StringComparer.Ordinal).ToArray();
-                if (sellerSirets.Length != 1 || directoryEvidence?.SellerSiretPrivacy is null ||
-                    !directoryEvidence.SellerSiretPrivacy.TryGetValue(sellerSirets[0], out var isPrivate))
+                var candidates = sellerIds.Where(id => SellerIdentifierSchemes.Contains((string?)id.Attribute("schemeID") ?? "") && !string.IsNullOrWhiteSpace(id.Value))
+                    .Select(id => (Scheme: (string)id.Attribute("schemeID")!, Id: id.Value)).Distinct().ToArray();
+                var privacy = new List<bool>();
+                foreach (var candidate in candidates)
+                {
+                    var value = false;
+                    if (directoryEvidence?.SellerIdentifierPrivacy?.TryGetValue(candidate.Scheme + ":" + candidate.Id, out value) == true ||
+                        (candidate.Scheme == "0009" && directoryEvidence?.SellerSiretPrivacy?.TryGetValue(candidate.Id, out value) == true))
+                        privacy.Add(value);
+                }
+                if (privacy.Contains(true)) Add("BR-FR-CPRO-50", "A private seller cannot use the FACTURES_PUBLIQUES buyer service.");
+                else if (candidates.Length == 0 || privacy.Count != candidates.Length)
                 {
                     complete = false;
-                    issues.Add(new Issue("france-chorus-pro-1.5", "information", "Authenticated private-status evidence for the exact seller SIRET was not supplied.", "BR-FR-CPRO-50"));
+                    issues.Add(new Issue("france-chorus-pro-1.5", "information", "Authenticated private-status evidence for the exact seller identifiers was not supplied.", "BR-FR-CPRO-50"));
                 }
-                else if (isPrivate) Add("BR-FR-CPRO-50", "A private seller cannot use the FACTURES_PUBLIQUES buyer service.");
             }
             var vatIds = sellerVatIds.Where(id => !string.IsNullOrWhiteSpace(id.Value)).Select(id => id.Value).Distinct(StringComparer.Ordinal).ToArray();
             var contractTypeValues = contractTypes.Select(typeCode => typeCode.Value).ToArray();
-            if (contractTypeValues.Any(value => value is not ("CT" or "GC" or "BC")))
+            if (contractTypeValues.Any(value => value is not ("CT" or "GC")))
                 Add("BR-FR-CPRO-01", "A Chorus Pro contract type must be CT or GC.");
-            if (contractTypeValues.Contains("BC", StringComparer.Ordinal))
-            {
-                complete = false;
-                issues.Add(new Issue("france-chorus-pro-1.5", "information", "The contract type BC is ambiguous: the rule and field mapping specify different procurement codes.", "BR-FR-CPRO-01"));
-            }
             if (!sellerIds.Any(id => !string.IsNullOrWhiteSpace(id.Value) && SellerIdentifierSchemes.Contains((string?)id.Attribute("schemeID") ?? "")))
                 Add("BR-FR-CPRO-03", "A seller private identifier with an accepted Chorus Pro scheme is required.");
             foreach (var sellerId in sellerIds)
             {
                 var scheme = (string?)sellerId.Attribute("schemeID");
                 var length = sellerId.Value.Count(c => !char.IsLowSurrogate(c));
-                if (scheme == "0223" && length > 18)
+                if (scheme == "0223" && length >= 18)
                     Add("BR-FR-CPRO-04", "An EU seller private identifier must be shorter than 18 characters.");
                 if (scheme == "0223" && vatIds.Length <= 1 && (vatIds.Length == 0 || sellerId.Value != vatIds[0]))
                     Add("BR-FR-CPRO-04", "The EU seller private identifier must match the seller VAT identifier.");
@@ -327,22 +334,18 @@ public static class FrenchChorusPro15Supplement
                     complete = false;
                     issues.Add(new Issue("france-chorus-pro-1.5", "information", "The seller VAT identifier is ambiguous.", "BR-FR-CPRO-04"));
                 }
-                if (scheme == "0227" && length > 18)
+                if (scheme == "0227" && length >= 18)
                     Add("BR-FR-CPRO-05", "A non-EU seller private identifier must be shorter than 18 characters.");
-                if ((scheme is "0223" or "0227") && length == 18)
-                {
-                    complete = false;
-                    issues.Add(new Issue("france-chorus-pro-1.5", "information", "The published identifier length description and rule differ at 18 characters.", scheme == "0223" ? "BR-FR-CPRO-04" : "BR-FR-CPRO-05"));
-                }
                 if (scheme == "0228" && (length < 9 || length > 10))
                     Add("BR-FR-CPRO-06", "A RIDET seller identifier must contain 9 or 10 characters.");
                 if (scheme == "0229" && (length < 9 || length > 10))
                     Add("BR-FR-CPRO-07", "A TAHITI seller identifier must contain 9 or 10 characters.");
-                if (scheme == "0226" && (length < 10 || length > 80 || sellerId.Value.Take(10).Any(c => c is < '0' or > '9')))
-                    Add("BR-FR-CPRO-08", "An individual seller identifier must start with ten digits and contain at most 80 characters.");
-                if (scheme is "0227" or "0228" or "0229")
+                if (scheme == "0226" && (length < 10 || length > 80 || sellerId.Value.Take(10).Any(c => c is < '0' or > '9') ||
+                    !OnlyLetters(sellerId.Value[10..])))
+                    Add("BR-FR-CPRO-08", "An individual seller identifier must start with ten digits followed by letters and contain at most 80 characters.");
+                if (scheme is "0226" or "0227" or "0228" or "0229")
                 {
-                    var rule = scheme == "0227" ? "BR-FR-CPRO-05" : scheme == "0228" ? "BR-FR-CPRO-06" : "BR-FR-CPRO-07";
+                    var rule = scheme == "0226" ? "BR-FR-CPRO-08" : scheme == "0227" ? "BR-FR-CPRO-05" : scheme == "0228" ? "BR-FR-CPRO-06" : "BR-FR-CPRO-07";
                     var key = scheme + ":" + sellerId.Value;
                     if (directoryEvidence?.SellerIdentifierRegistryMatches is null || !directoryEvidence.SellerIdentifierRegistryMatches.TryGetValue(key, out var matchesRegistry))
                     {
@@ -352,9 +355,21 @@ public static class FrenchChorusPro15Supplement
                     else if (!matchesRegistry) Add(rule, "The seller identifier does not match the authenticated registry evidence.");
                 }
             }
-            if (sellerLegalIdentifiers.Any(id => (string?)id.Attribute("schemeID") == "0002" && !string.IsNullOrWhiteSpace(id.Value)) &&
-                !sellerIds.Any(id => (string?)id.Attribute("schemeID") == "0009" && !string.IsNullOrWhiteSpace(id.Value)))
-                Add("BR-FR-CPRO-09", "A seller with a SIREN must also provide a SIRET private identifier.");
+            if (sellerLegalIdentifiers.Any(id => (string?)id.Attribute("schemeID") == "0002" && !string.IsNullOrWhiteSpace(id.Value)))
+            {
+                var sellerSirets = sellerIds.Where(id => (string?)id.Attribute("schemeID") == "0009" && !string.IsNullOrWhiteSpace(id.Value)).Select(id => id.Value).Distinct(StringComparer.Ordinal).ToArray();
+                if (sellerSirets.Length == 0) Add("BR-FR-CPRO-09", "A seller with a SIREN must also provide a SIRET private identifier.");
+                foreach (var sellerSiret in sellerSirets)
+                {
+                    var active = false;
+                    if (directoryEvidence?.SellerSiretActivity?.TryGetValue(sellerSiret, out active) != true)
+                    {
+                        complete = false;
+                        issues.Add(new Issue("france-chorus-pro-1.5", "information", "Seller SIRET activity evidence was not supplied.", "BR-FR-CPRO-09"));
+                    }
+                    else if (!active) Add("BR-FR-CPRO-09", "The seller's SIRET is not active in Chorus Pro.");
+                }
+            }
             if ((documentId?.Count(c => !char.IsLowSurrogate(c)) ?? 0) > 20 || priorInvoiceIds.Any(id => id.Value.Count(c => !char.IsLowSurrogate(c)) > 20))
                 Add("BR-FR-CPRO-02", "Invoice and preceding invoice identifiers must not exceed 20 characters for Chorus Pro.");
             if (!allIdentifiers.Any(id => (string?)id.Attribute("schemeID") == "0009" && !string.IsNullOrWhiteSpace(id.Value)))
@@ -404,6 +419,13 @@ public static class FrenchChorusPro15Supplement
             return new(complete, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }
+    }
+
+    private static bool OnlyLetters(string value)
+    {
+        foreach (var rune in value.EnumerateRunes())
+            if (!Rune.IsLetter(rune)) return false;
+        return true;
     }
 
     private static FrenchChorusPro15Result Incomplete() => new(false, [new Issue("france-chorus-pro-1.5", "error", "The Chorus Pro checks could not be completed.")]);
