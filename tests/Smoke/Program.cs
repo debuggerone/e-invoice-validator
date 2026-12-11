@@ -2009,6 +2009,9 @@ try
         var ciiOrderDate = ciiHeaderSeller.Replace("</r:SupplyChainTradeTransaction>", "<a:ApplicableHeaderTradeAgreement><a:BuyerOrderReferencedDocument><a:FormattedIssueDateTime><q:DateTimeString xmlns:q=\"urn:un:unece:uncefact:data:standard:QualifiedDataType:100\" format=\"204\">21000101120000</q:DateTimeString></a:FormattedIssueDateTime></a:BuyerOrderReferencedDocument></a:ApplicableHeaderTradeAgreement></r:SupplyChainTradeTransaction>");
         CheckFrench(EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(ciiOrderDate), false).Issues.Any(i => i.Rule == "BR-FR-03"),
               "French CII date checks include dated references and timestamps");
+        var ciiTaxPointDate = ciiHeaderSeller.Replace("</r:SupplyChainTradeTransaction>", "<a:ApplicableHeaderTradeSettlement><a:ApplicableTradeTax><a:TaxPointDate><u:DateString xmlns:u=\"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100\">19991231</u:DateString></a:TaxPointDate></a:ApplicableTradeTax></a:ApplicableHeaderTradeSettlement></r:SupplyChainTradeTransaction>");
+        CheckFrench(EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(ciiTaxPointDate), false).Issues.Any(i => i.Rule == "BR-FR-03"),
+              "French CII tax point DateString observes the minimum year");
         var ciiSelfBillingRoute = ciiHeaderSeller.Replace(">380</a:TypeCode>", ">389</a:TypeCode>").Replace("</a:SellerTradeParty>",
             "<a:SpecifiedLegalOrganization><a:ID schemeID=\"0002\">123456789</a:ID></a:SpecifiedLegalOrganization><a:URIUniversalCommunication><a:URIID schemeID=\"0225\">123456789_DEP</a:URIID></a:URIUniversalCommunication></a:SellerTradeParty>");
         var ciiRoutingOk = EInvoice.SDK.France.FrenchInvoice15RoutingSupplement.Check(Encoding.UTF8.GetBytes(ciiSelfBillingRoute), true);

@@ -39,7 +39,8 @@ public static class FrenchInvoice15DateSupplement
                 // Other mapped dates (for example purchase-order and contract dates)
                 // use the same UN/CEFACT date-time containers. The rule applies to
                 // every date, not just the fields listed above.
-                dates.AddRange(root.Descendants().Where(e => (e.Name == udt + "DateTimeString" || e.Name == qdt + "DateTimeString") &&
+                dates.AddRange(root.Descendants().Where(e => (e.Name == udt + "DateTimeString" || e.Name == qdt + "DateTimeString" ||
+                    e.Name == udt + "DateString" || e.Name == qdt + "DateString") &&
                     (includeIssueDate || !e.Ancestors().Any(a => a.Name == ram + "IssueDateTime" && a.Parent?.Name == cii + "ExchangedDocument"))).Except(dates).ToArray());
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
@@ -62,6 +63,7 @@ public static class FrenchInvoice15DateSupplement
                 var format = ciiDocument ? (string?)field.Attribute("format") switch
                 {
                     "102" => "yyyyMMdd",
+                    null when field.Name == udt + "DateString" || field.Name == qdt + "DateString" => "yyyyMMdd",
                     "203" => "yyyyMMddHHmm",
                     "204" => "yyyyMMddHHmmss",
                     _ => null
