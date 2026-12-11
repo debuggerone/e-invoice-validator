@@ -33,7 +33,11 @@ public static class FrenchInvoice15TotalsSupplement
             if (root.Name == cii + "CrossIndustryInvoice")
             {
                 isCii = true;
-                profiles = root.Elements(cii + "ExchangedDocumentContext").Elements(ram + "GuidelineSpecifiedDocumentContextParameter").Elements(ram + "ID").Take(2).ToArray();
+                var contexts = root.Elements(cii + "ExchangedDocumentContext").Take(2).ToArray();
+                if (contexts.Length != 1) return Incomplete();
+                var guidelines = contexts[0].Elements(ram + "GuidelineSpecifiedDocumentContextParameter").Take(2).ToArray();
+                if (guidelines.Length != 1) return Incomplete();
+                profiles = guidelines[0].Elements(ram + "ID").Take(2).ToArray();
                 var txs = root.Elements(cii + "SupplyChainTradeTransaction").Take(2).ToArray();
                 if (txs.Length != 1) return Incomplete();
                 var settlements = txs[0].Elements(ram + "ApplicableHeaderTradeSettlement").Take(2).ToArray();
@@ -48,9 +52,19 @@ public static class FrenchInvoice15TotalsSupplement
                 taxTotals = parents.Elements(ram + "TaxTotalAmount").Take(10001).ToArray();
                 lineTotal = ram + "LineTotalAmount"; allowanceTotal = ram + "AllowanceTotalAmount"; chargeTotal = ram + "ChargeTotalAmount";
                 netTotal = ram + "TaxBasisTotalAmount"; grossTotal = ram + "GrandTotalAmount";
-                lineAmount = l => l.Elements(ram + "SpecifiedLineTradeSettlement").Elements(ram + "SpecifiedTradeSettlementLineMonetarySummation").Elements(ram + "LineTotalAmount").Take(2).ToArray();
+                lineAmount = l =>
+                {
+                    var lineSettlements = l.Elements(ram + "SpecifiedLineTradeSettlement").Take(2).ToArray();
+                    if (lineSettlements.Length != 1) return [];
+                    var sums = lineSettlements[0].Elements(ram + "SpecifiedTradeSettlementLineMonetarySummation").Take(2).ToArray();
+                    return sums.Length == 1 ? sums[0].Elements(ram + "LineTotalAmount").Take(2).ToArray() : [];
+                };
                 adjustmentAmount = a => a.Elements(ram + "ActualAmount").Take(2).ToArray();
-                indicators = a => a.Elements(ram + "ChargeIndicator").Elements(udt + "Indicator").Take(2).ToArray();
+                indicators = a =>
+                {
+                    var wrappers = a.Elements(ram + "ChargeIndicator").Take(2).ToArray();
+                    return wrappers.Length == 1 ? wrappers[0].Elements(udt + "Indicator").Take(2).ToArray() : [];
+                };
                 taxAmounts = t => t.Elements(ram + "CalculatedAmount").Take(2).ToArray();
                 taxTypes = t => t.Elements(ram + "TypeCode").Take(2).ToArray();
             }
@@ -72,17 +86,23 @@ public static class FrenchInvoice15TotalsSupplement
                 adjustmentAmount = a => a.Elements(cbc + "Amount").Take(2).ToArray();
                 indicators = a => a.Elements(cbc + "ChargeIndicator").Take(2).ToArray();
                 taxAmounts = t => t.Elements(cbc + "TaxAmount").Take(2).ToArray();
-                taxTypes = t => t.Elements(cac + "TaxCategory").Elements(cac + "TaxScheme").Elements(cbc + "ID").Take(2).ToArray();
+                taxTypes = t =>
+                {
+                    var categories = t.Elements(cac + "TaxCategory").Take(2).ToArray();
+                    if (categories.Length != 1) return [];
+                    var schemes = categories[0].Elements(cac + "TaxScheme").Take(2).ToArray();
+                    return schemes.Length == 1 ? schemes[0].Elements(cbc + "ID").Take(2).ToArray() : [];
+                };
             }
             else return Incomplete();
             if (profiles.Length != 1 || profiles[0].HasElements || string.IsNullOrWhiteSpace(profiles[0].Value)) return Incomplete();
             var profile = profiles[0].Value;
             if (profile is not (Standard or Basic or Extended or FacturXExtended)) return Incomplete();
             if (profile == FacturXExtended && !isCii) return Incomplete();
-            if (parents.Length != 1 || currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value) ||
+            if (currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value) ||
                 lines.Length > 10000 || adjustments.Length > 10000 || logistics.Length > 10000 || taxGroups.Length > 10000 || taxTotals.Length > 10000) return Incomplete();
             var currency = currencies[0].Value;
-            var parent = parents[0];
+            var parent = parents.Length == 1 ? parents[0] : null;
             var findings = new List<Issue>();
             var complete = true;
             decimal? Read(IEnumerable<XElement> fields, bool optional = false)
@@ -106,11 +126,11 @@ public static class FrenchInvoice15TotalsSupplement
                 foreach (var item in items) { var value = Read(selector(item)); if (value is null) return null; sum = checked(sum + value.Value); }
                 return sum;
             }
-            var line = Read(parent.Elements(lineTotal));
-            var allowance = Read(parent.Elements(allowanceTotal), true);
-            var charge = Read(parent.Elements(chargeTotal), true);
-            var net = Read(parent.Elements(netTotal));
-            var gross = Read(parent.Elements(grossTotal));
+            decimal? line = parent is null ? null : Read(parent.Elements(lineTotal));
+            decimal? allowance = parent is null ? null : Read(parent.Elements(allowanceTotal), true);
+            decimal? charge = parent is null ? null : Read(parent.Elements(chargeTotal), true);
+            decimal? net = parent is null ? null : Read(parent.Elements(netTotal));
+            decimal? gross = parent is null ? null : Read(parent.Elements(grossTotal));
             if (profile == Standard)
                 Compare(line, lines.Length == 0 ? null : Sum(lines, lineAmount), "BR-CO-10");
             // BASIC-WL omits lines and document adjustment detail; the supplied
@@ -119,13 +139,14 @@ public static class FrenchInvoice15TotalsSupplement
             {
                 decimal? allowances = 0, charges = 0;
                 var allowanceCount = 0; var chargeCount = 0;
+                var knownAllowances = 0; var knownOrdinaryCharges = 0;
                 foreach (var item in adjustments)
                 {
                     var indicator = indicators(item); var value = Read(adjustmentAmount(item));
                     if (indicator.Length != 1 || indicator[0].HasElements || indicator[0].Value is not ("true" or "1" or "false" or "0"))
                     { allowances = charges = null; continue; }
-                    if (indicator[0].Value is "true" or "1") { charges = checked(charges + value); chargeCount++; }
-                    else { allowances = checked(allowances + value); allowanceCount++; }
+                    if (indicator[0].Value is "true" or "1") { charges = checked(charges + value); chargeCount++; if (value is not null) knownOrdinaryCharges++; }
+                    else { allowances = checked(allowances + value); allowanceCount++; if (value is not null) knownAllowances++; }
                 }
                 foreach (var item in logistics)
                 {
@@ -133,13 +154,17 @@ public static class FrenchInvoice15TotalsSupplement
                     if (value is null) { charges = null; break; }
                     charges = checked(charges + value); chargeCount++;
                 }
-                if (allowanceCount > 0 && !parent.Elements(allowanceTotal).Any())
-                    findings.Add(new Issue("france-invoice-1.5", "error", "Document allowances require their corresponding total.", "BR-CO-11"));
-                else Compare(allowance, allowances, "BR-CO-11");
-                if (chargeCount > 0 && !parent.Elements(chargeTotal).Any())
+                if (parent is not null && allowanceCount > 0 && !parent.Elements(allowanceTotal).Any())
                 {
-                    if (isCii && chargeCount == logistics.Length) complete = false;
-                    else findings.Add(new Issue("france-invoice-1.5", "error", "Document charges require their corresponding total.", "BR-CO-12"));
+                    if (knownAllowances > 0) findings.Add(new Issue("france-invoice-1.5", "error", "Document allowances require their corresponding total.", "BR-CO-11"));
+                    if (allowances is null) complete = false;
+                }
+                else Compare(allowance, allowances, "BR-CO-11");
+                if (parent is not null && chargeCount > 0 && !parent.Elements(chargeTotal).Any())
+                {
+                    if (isCii && knownOrdinaryCharges == 0) complete = false;
+                    else if (knownOrdinaryCharges > 0) findings.Add(new Issue("france-invoice-1.5", "error", "Document charges require their corresponding total.", "BR-CO-12"));
+                    if (charges is null) complete = false;
                 }
                 else Compare(charge, charges, "BR-CO-12");
                 Compare(net, line - allowance + charge, "BR-CO-13");
@@ -149,7 +174,7 @@ public static class FrenchInvoice15TotalsSupplement
             if (isCii)
             {
                 var matches = taxTotals.Where(t => (string?)t.Attribute("currencyID") == currency).Take(2).ToArray();
-                selectionKnown = matches.Length <= 1 && !taxTotals.Any(t => string.IsNullOrWhiteSpace((string?)t.Attribute("currencyID")));
+                selectionKnown = parent is not null && matches.Length <= 1 && !taxTotals.Any(t => string.IsNullOrWhiteSpace((string?)t.Attribute("currencyID")));
                 selectedTax = matches.Length == 1 ? matches[0] : null;
             }
             else selectionKnown = FrenchInvoice15UblVatTotal.TrySelect(taxGroups, currency, out selectedTax);

@@ -33,9 +33,13 @@ internal static class FrenchInvoice15UblVatTotal
             var nonVatZero = true;
             foreach (var subtotal in subtotals)
             {
-                var schemes = subtotal.Elements(Cac + "TaxCategory").Elements(Cac + "TaxScheme").Elements(Cbc + "ID").Take(2).ToArray();
-                if (schemes.Length != 1 || schemes[0].HasElements || string.IsNullOrWhiteSpace(schemes[0].Value)) return false;
-                if (schemes[0].Value == "VAT") { vat = true; continue; }
+                var categories = subtotal.Elements(Cac + "TaxCategory").Take(2).ToArray();
+                if (categories.Length != 1) return false;
+                var schemes = categories[0].Elements(Cac + "TaxScheme").Take(2).ToArray();
+                if (schemes.Length != 1) return false;
+                var identifiers = schemes[0].Elements(Cbc + "ID").Take(2).ToArray();
+                if (identifiers.Length != 1 || identifiers[0].HasElements || string.IsNullOrWhiteSpace(identifiers[0].Value)) return false;
+                if (identifiers[0].Value == "VAT") { vat = true; continue; }
                 other = true;
                 var amounts = subtotal.Elements(Cbc + "TaxAmount").Take(2).ToArray();
                 if (amounts.Length != 1 || amounts[0].HasElements ||

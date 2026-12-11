@@ -26,13 +26,19 @@ public static class FrenchInvoice15PayableSupplement
             XName gross, prepaid, rounding, payable;
             if (root.Name == cii + "CrossIndustryInvoice")
             {
-                totals = root.Elements(cii + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement")
-                    .Elements(ram + "SpecifiedTradeSettlementHeaderMonetarySummation").Take(2).ToArray();
-                currencies = root.Elements(cii + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement")
-                    .Elements(ram + "InvoiceCurrencyCode").Take(2).ToArray();
-                profiles = root.Elements(cii + "ExchangedDocumentContext").Elements(ram + "GuidelineSpecifiedDocumentContextParameter").Elements(ram + "ID").Take(2).ToArray();
-                financialAdjustments = root.Elements(cii + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement")
-                    .Elements(ram + "SpecifiedFinancialAdjustment").Take(10001).ToArray();
+                var transactions = root.Elements(cii + "SupplyChainTradeTransaction").Take(2).ToArray();
+                if (transactions.Length != 1) return Incomplete();
+                var settlements = transactions[0].Elements(ram + "ApplicableHeaderTradeSettlement").Take(2).ToArray();
+                if (settlements.Length != 1) return Incomplete();
+                var contexts = root.Elements(cii + "ExchangedDocumentContext").Take(2).ToArray();
+                if (contexts.Length > 1) return Incomplete();
+                var guidelines = contexts.Elements(ram + "GuidelineSpecifiedDocumentContextParameter").Take(2).ToArray();
+                if (guidelines.Length > 1) return Incomplete();
+                var settlement = settlements[0];
+                totals = settlement.Elements(ram + "SpecifiedTradeSettlementHeaderMonetarySummation").Take(2).ToArray();
+                currencies = settlement.Elements(ram + "InvoiceCurrencyCode").Take(2).ToArray();
+                profiles = guidelines.Elements(ram + "ID").Take(2).ToArray();
+                financialAdjustments = settlement.Elements(ram + "SpecifiedFinancialAdjustment").Take(10001).ToArray();
                 gross = ram + "GrandTotalAmount"; prepaid = ram + "TotalPrepaidAmount";
                 rounding = ram + "RoundingAmount"; payable = ram + "DuePayableAmount";
             }
@@ -47,7 +53,8 @@ public static class FrenchInvoice15PayableSupplement
                 rounding = cbc + "PayableRoundingAmount"; payable = cbc + "PayableAmount";
             }
             else return Incomplete();
-            if (totals.Length != 1 || profiles.Length > 1 || profiles.Any(p => p.HasElements) || financialAdjustments.Length > 10000) return Incomplete();
+            if (totals.Length != 1 || profiles.Length > 1 || profiles.Any(p => p.HasElements) || financialAdjustments.Length > 10000 ||
+                currencies.Length > 1 || currencies.Any(c => c.HasElements || string.IsNullOrWhiteSpace(c.Value))) return Incomplete();
             const string facturXExtended = "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended";
             var isFacturXExtended = profiles.Length == 1 && profiles[0].Value == facturXExtended;
             if (isFacturXExtended && root.Name != cii + "CrossIndustryInvoice") return Incomplete();

@@ -39,11 +39,17 @@ public static class FrenchExtendedGroupTotals15Supplement
             Func<XElement, Line> map;
             if (root.Name == cii + "CrossIndustryInvoice")
             {
-                profiles = root.Elements(cii + "ExchangedDocumentContext").Elements(ram + "GuidelineSpecifiedDocumentContextParameter").Elements(ram + "ID").Take(2).ToArray();
+                var contexts = root.Elements(cii + "ExchangedDocumentContext").Take(2).ToArray();
+                if (contexts.Length != 1) return Incomplete();
+                var guidelines = contexts[0].Elements(ram + "GuidelineSpecifiedDocumentContextParameter").Take(2).ToArray();
+                if (guidelines.Length != 1) return Incomplete();
+                profiles = guidelines[0].Elements(ram + "ID").Take(2).ToArray();
                 var transactions = root.Elements(cii + "SupplyChainTradeTransaction").Take(2).ToArray();
                 if (transactions.Length != 1) return Incomplete();
                 var tx = transactions[0];
-                currencies = tx.Elements(ram + "ApplicableHeaderTradeSettlement").Elements(ram + "InvoiceCurrencyCode").Take(2).ToArray();
+                var settlements = tx.Elements(ram + "ApplicableHeaderTradeSettlement").Take(2).ToArray();
+                if (settlements.Length > 1) return Incomplete();
+                currencies = settlements.Elements(ram + "InvoiceCurrencyCode").Take(2).ToArray();
                 rawLines = tx.Elements(ram + "IncludedSupplyChainTradeLineItem").Take(10001).ToArray();
                 map = line =>
                 {
