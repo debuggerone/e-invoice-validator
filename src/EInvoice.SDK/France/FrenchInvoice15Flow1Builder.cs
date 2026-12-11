@@ -1,5 +1,6 @@
 // Builds a same-syntax source-bound flow 1 candidate from selected AFNOR mappings.
 using System.Security.Cryptography;
+using System.Text;
 using System.Xml.Linq;
 using EInvoice.Validation;
 
@@ -13,6 +14,9 @@ public sealed record FrenchInvoice15Flow1Candidate(byte[] Xml, string SourceSha2
     public string? SchemaDescriptorSha256 { get; init; }
 }
 
+/// <summary>Authenticated facts needed to establish whether MAP-03 requires VAT on debits.</summary>
+public sealed record FrenchInvoice15Flow1VatContext(string InputSha256, bool? IsServiceSupply, bool? SellerOptedVatOnDebits);
+
 /// <summary>Composes selected source-derived transformations for an ordinary flow 1 invoice.</summary>
 public static class FrenchInvoice15Flow1Builder
 {
@@ -25,12 +29,19 @@ public static class FrenchInvoice15Flow1Builder
     /// <remarks>The caller authenticates the source, VATEX descriptions and selected schema. Grouped extraction and other flow 1 mappings are not established.</remarks>
     public static FrenchInvoice15Flow1Candidate Create(byte[] source, IReadOnlyDictionary<string, string>? verifiedDescriptions = null,
         XmlInputLimits? inputLimits = null, FrenchExchangeSchemaValidator? schema = null)
+        => CreateWithVatContext(source, null, verifiedDescriptions, inputLimits, schema);
+
+    /// <summary>Creates a selected candidate with source-bound VAT-on-debits facts.</summary>
+    public static FrenchInvoice15Flow1Candidate CreateWithVatContext(byte[] source, FrenchInvoice15Flow1VatContext? vatContext,
+        IReadOnlyDictionary<string, string>? verifiedDescriptions = null, XmlInputLimits? inputLimits = null, FrenchExchangeSchemaValidator? schema = null)
     {
         ArgumentNullException.ThrowIfNull(source);
         var limits = inputLimits ?? new XmlInputLimits();
         using var scope = FrenchBoundedXml.UseLimits(limits);
         if (source.Length > limits.MaxBytes) throw new InvalidDataException("Invoice exceeds its input limit.");
         var snapshot = (byte[])source.Clone();
+        if (vatContext is not null && !string.Equals(vatContext.InputSha256, Convert.ToHexString(SHA256.HashData(snapshot)), StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("VAT context is not bound to the captured invoice.");
         var original = FrenchBoundedXml.Load(snapshot);
         if (original.DescendantsAndSelf(Ds + "Signature").Any() || original.Descendants(Cac + "Signature").Any())
             throw new InvalidDataException("A signed invoice cannot be changed into a flow 1 candidate.");
@@ -97,9 +108,11 @@ public static class FrenchInvoice15Flow1Builder
             }
         }
         if (rebate is not null) MapGlobalRebate(root, cii, rebate);
-        if (cii) MapCiiGrossPriceFallback(root);
+        if (cii) { MapCiiGrossPriceFallback(root); MapCiiPriceAdjustments(root); }
         else MapUblGrossPriceFallback(root);
+        if (vatContext?.IsServiceSupply == true && vatContext.SellerOptedVatOnDebits == true) MapVatOnDebits(root, cii);
         MapOutOfScopeVatRates(root, cii);
+        MapDeliveryTextLimits(root, cii);
         var output = FrenchReporting15DocumentBuilder.SerializeBounded(root, limits);
         if (schema is not null)
         {
@@ -109,6 +122,102 @@ public static class FrenchInvoice15Flow1Builder
         return new(output, Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant())
             { SelectedSchemaChecked = schema is not null, SchemaDescriptorSha256 = schema?.DescriptorSha256 };
     }
+    // MAP-03 requires an independently established service supply and seller election.
+    private static void MapVatOnDebits(XElement root, bool cii)
+    {
+        if (cii)
+        {
+            var taxes = root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "ApplicableHeaderTradeSettlement")
+                .Elements(Ram + "ApplicableTradeTax").Where(t => t.Elements(Ram + "TypeCode").Count() == 1 && (string?)t.Element(Ram + "TypeCode") == "VAT").ToArray();
+            if (taxes.Length == 0) throw new InvalidDataException("A VAT breakdown is required to map VAT on debits.");
+            foreach (var tax in taxes)
+            {
+                var codes = tax.Elements(Ram + "DueDateTypeCode").Take(2).ToArray();
+                if (codes.Length > 1 || codes.Any(x => x.HasElements) || (codes.Length == 1 && codes[0].Value != "5"))
+                    throw new InvalidDataException("A VAT due-date code conflicts with the supplied VAT-on-debits context.");
+                if (codes.Length == 0)
+                {
+                    var code = new XElement(Ram + "DueDateTypeCode", "5");
+                    var next = tax.Element(Ram + "RateApplicablePercent");
+                    if (next is null) tax.Add(code); else next.AddBeforeSelf(code);
+                }
+            }
+        }
+        else
+        {
+            var periods = root.Elements(Cac + "InvoicePeriod").Take(2).ToArray();
+            if (periods.Length > 1) throw new InvalidDataException("The invoice period is ambiguous.");
+            var period = periods.SingleOrDefault();
+            if (period is null)
+            {
+                period = new XElement(Cac + "InvoicePeriod");
+                var next = root.Elements().FirstOrDefault(e => e.Name.Namespace == Cac && e.Name != Cac + "Signature");
+                if (next is null) root.Add(period); else next.AddBeforeSelf(period);
+            }
+            var codes = period.Elements(Cbc + "DescriptionCode").Take(2).ToArray();
+            if (codes.Length > 1 || codes.Any(x => x.HasElements) || (codes.Length == 1 && codes[0].Value != "3"))
+                throw new InvalidDataException("The VAT due-date code conflicts with the supplied VAT-on-debits context.");
+            if (codes.Length == 0)
+            {
+                var code = new XElement(Cbc + "DescriptionCode", "3");
+                var next = period.Elements().FirstOrDefault(e => e.Name == Cbc + "Description");
+                if (next is null) period.Add(code); else next.AddBeforeSelf(code);
+            }
+        }
+    }
+
+    // Selected MAP-17/18/19/20 fields: delivery address, line delivery and line notes.
+    private static void MapDeliveryTextLimits(XElement root, bool cii)
+    {
+        void Limit(XElement parent, XName name, int maximum)
+        {
+            var fields = parent.Elements(name).Take(2).ToArray();
+            if (fields.Length > 1 || fields.Any(field => field.HasElements)) throw new InvalidDataException("A flow 1 text field is ambiguous.");
+            if (fields.Length == 1) fields[0].Value = string.Concat(fields[0].Value.EnumerateRunes().Take(maximum).Select(rune => rune.ToString()));
+        }
+        void Address(XElement address, bool ciiAddress)
+        {
+            foreach (var name in ciiAddress ? new[] { Ram + "LineOne", Ram + "LineTwo", Ram + "LineThree", Ram + "CityName", Ram + "CountrySubDivisionName" } :
+                new[] { Cbc + "StreetName", Cbc + "AdditionalStreetName", Cbc + "CityName", Cbc + "CountrySubentity" }) Limit(address, name, 255);
+            Limit(address, ciiAddress ? Ram + "PostcodeCode" : Cbc + "PostalZone", 10);
+            if (!ciiAddress)
+                foreach (var line in address.Elements(Cac + "AddressLine")) Limit(line, Cbc + "Line", 255);
+        }
+        if (cii)
+        {
+            var transaction = root.Elements(Cii + "SupplyChainTradeTransaction").Single();
+            foreach (var party in transaction.Elements(Ram + "ApplicableHeaderTradeDelivery").Elements(Ram + "ShipToTradeParty"))
+                foreach (var address in party.Elements(Ram + "PostalTradeAddress")) Address(address, true);
+            foreach (var line in transaction.Elements(Ram + "IncludedSupplyChainTradeLineItem"))
+            {
+                foreach (var note in line.Elements(Ram + "AssociatedDocumentLineDocument").Elements(Ram + "IncludedNote")) Limit(note, Ram + "Content", 1024);
+                foreach (var party in line.Elements(Ram + "SpecifiedLineTradeDelivery").Elements(Ram + "ShipToTradeParty"))
+                {
+                    Limit(party, Ram + "Name", 100);
+                    foreach (var address in party.Elements(Ram + "PostalTradeAddress")) Address(address, true);
+                }
+            }
+        }
+        else
+        {
+            foreach (var address in root.Elements(Cac + "Delivery").Elements(Cac + "DeliveryLocation").Elements(Cac + "Address")) Address(address, false);
+            var lineName = root.Name.LocalName == "Invoice" ? Cac + "InvoiceLine" : Cac + "CreditNoteLine";
+            foreach (var line in root.Elements(lineName))
+            {
+                foreach (var note in line.Elements(Cbc + "Note"))
+                {
+                    if (note.HasElements) throw new InvalidDataException("A flow 1 line note is ambiguous.");
+                    note.Value = string.Concat(note.Value.EnumerateRunes().Take(1024).Select(rune => rune.ToString()));
+                }
+                foreach (var delivery in line.Elements(Cac + "Delivery"))
+                {
+                    foreach (var party in delivery.Elements(Cac + "DeliveryParty").Elements(Cac + "PartyName")) Limit(party, Cbc + "Name", 100);
+                    foreach (var address in delivery.Elements(Cac + "DeliveryLocation").Elements(Cac + "Address")) Address(address, false);
+                }
+            }
+        }
+    }
+
     // MAP-02: the source contract and period start become a dated prior reference.
     private static void MapGlobalRebate(XElement root, bool cii, FrenchGlobalRebate15Fields rebate)
     {
@@ -170,6 +279,43 @@ public static class FrenchInvoice15Flow1Builder
             var mapped = new XElement(Ram + "GrossPriceProductTradePrice", new XElement(charges[0]));
             if (bases.Length == 1) mapped.Add(new XElement(bases[0]));
             net[0].AddBeforeSelf(mapped);
+        }
+    }
+
+    // MAP-30 combines plain unit-price allowances and charges into a single allowance.
+    private static void MapCiiPriceAdjustments(XElement root)
+    {
+        XNamespace udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
+        foreach (var gross in root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "IncludedSupplyChainTradeLineItem")
+            .Elements(Ram + "SpecifiedLineTradeAgreement").Elements(Ram + "GrossPriceProductTradePrice"))
+        {
+            var adjustments = gross.Elements(Ram + "AppliedTradeAllowanceCharge").Take(10001).ToArray();
+            if (adjustments.Length == 0) continue;
+            if (adjustments.Length > 10000) throw new InvalidDataException("Too many price adjustments.");
+            decimal total = 0;
+            string? currency = null;
+            foreach (var adjustment in adjustments)
+            {
+                if (adjustment.Attributes().Any(a => !a.IsNamespaceDeclaration) || adjustment.Elements().Any(e => e.Name != Ram + "ChargeIndicator" && e.Name != Ram + "ActualAmount"))
+                    throw new InvalidDataException("A price adjustment contains fields that cannot be combined without loss.");
+                var flags = adjustment.Elements(Ram + "ChargeIndicator").Take(2).ToArray();
+                var indicators = flags.Length == 1 ? flags[0].Elements(udt + "Indicator").Take(2).ToArray() : [];
+                var amounts = adjustment.Elements(Ram + "ActualAmount").Take(2).ToArray();
+                if (indicators.Length != 1 || indicators[0].HasElements || indicators[0].Value.Trim() is not ("true" or "false" or "1" or "0") ||
+                    amounts.Length != 1 || amounts[0].HasElements || amounts[0].Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "currencyID") ||
+                    !decimal.TryParse(amounts[0].Value, System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
+                        System.Globalization.CultureInfo.InvariantCulture, out var amount))
+                    throw new InvalidDataException("A unit-price adjustment is ambiguous.");
+                var declared = (string?)amounts[0].Attribute("currencyID");
+                if (currency is not null && declared is not null && currency != declared) throw new InvalidDataException("Price adjustment currencies differ.");
+                currency ??= declared;
+                total = indicators[0].Value.Trim() is "true" or "1" ? checked(total - amount) : checked(total + amount);
+            }
+            var combinedAmount = new XElement(Ram + "ActualAmount", total.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (currency is not null) combinedAmount.SetAttributeValue("currencyID", currency);
+            var combined = new XElement(Ram + "AppliedTradeAllowanceCharge", new XElement(Ram + "ChargeIndicator", new XElement(udt + "Indicator", "false")), combinedAmount);
+            adjustments[0].AddBeforeSelf(combined);
+            foreach (var adjustment in adjustments) adjustment.Remove();
         }
     }
 
