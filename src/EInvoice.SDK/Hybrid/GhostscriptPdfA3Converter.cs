@@ -82,7 +82,7 @@ public sealed class GhostscriptPdfA3Converter : IPdfA3Converter, IPdfLayoutVerif
                 "[{Catalog} << /OutputIntents [ {OutputIntent_PDFA} ] >> /PUT pdfmark\n";
             WritePrivate(definition, Encoding.ASCII.GetBytes(ps));
             var q = new QpdfAttachmentExtractor(qpdf, work, limits, timeout);
-            var index = JsonNode.Parse(q.Run(["--json", "--json-key=attachments", "--json-key=encrypt", "--json-key=qpdf", source], 8_000_000, HybridPdfProcess.Remaining(clock, timeout)))
+            var index = JsonNode.Parse(q.Run(["--json", "--json-key=attachments", "--json-key=encrypt", "--json-key=qpdf", source], limits.MaxIndexBytes, HybridPdfProcess.Remaining(clock, timeout)))
                 ?? throw new InvalidDataException("Missing source PDF index.");
             var objects = index["qpdf"]?[1] as JsonObject ?? throw new InvalidDataException("Missing PDF objects.");
             var catalogId = objects["trailer"]?["value"]?["/Root"]?.GetValue<string>() ?? throw new InvalidDataException("Missing PDF catalog.");

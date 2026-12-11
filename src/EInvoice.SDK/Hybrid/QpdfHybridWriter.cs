@@ -53,7 +53,7 @@ public sealed class QpdfHybridWriter : IHybridPdfWriter
             WritePrivate(source, sourcePdf);
             WritePrivate(xml, invoiceXml);
             var qpdf = new QpdfAttachmentExtractor(executable, workDirectory, limits, timeout);
-            var initialJson = qpdf.Run(["--json", "--json-key=attachments", "--json-key=encrypt", "--json-key=qpdf", source], 8_000_000, HybridPdfProcess.Remaining(clock, timeout));
+            var initialJson = qpdf.Run(["--json", "--json-key=attachments", "--json-key=encrypt", "--json-key=qpdf", source], limits.MaxIndexBytes, HybridPdfProcess.Remaining(clock, timeout));
             var initial = JsonNode.Parse(initialJson) ?? throw new InvalidDataException("Missing template index.");
             if (initial["encrypt"]?["encrypted"]?.GetValue<bool>() != false)
                 throw new InvalidDataException("Encrypted template is not accepted.");
@@ -75,7 +75,7 @@ public sealed class QpdfHybridWriter : IHybridPdfWriter
             qpdf.Run([source, "--add-attachment", xml, "--key=" + invoiceName, "--filename=" + invoiceName, "--mimetype=text/xml", "--", "--newline-before-endstream", intermediate], 100_000, HybridPdfProcess.Remaining(clock, timeout));
             if (new FileInfo(intermediate).Length > limits.MaxPdfBytes)
                 throw new InvalidDataException("Intermediate PDF exceeds the configured limit.");
-            var json = qpdf.Run(["--json", "--json-key=attachments", "--json-key=encrypt", "--json-key=qpdf", intermediate], 8_000_000, HybridPdfProcess.Remaining(clock, timeout));
+            var json = qpdf.Run(["--json", "--json-key=attachments", "--json-key=encrypt", "--json-key=qpdf", intermediate], limits.MaxIndexBytes, HybridPdfProcess.Remaining(clock, timeout));
             var document = JsonNode.Parse(json) ?? throw new InvalidDataException("Missing qpdf object index.");
             if (document["encrypt"]?["encrypted"]?.GetValue<bool>() != false)
                 throw new InvalidDataException("Encrypted PDF is not accepted.");

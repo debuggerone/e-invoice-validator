@@ -9,6 +9,8 @@ namespace EInvoice.SDK.Hybrid;
 public sealed record HybridPdfLimits(int MaxPdfBytes = 50_000_000, int MaxAttachments = 32,
     int MaxAttachmentBytes = 20_000_000, int MaxTotalAttachmentBytes = 40_000_000)
 {
+    /// <summary>Maximum qpdf JSON index bytes, including nested attachment inspection.</summary>
+    public int MaxIndexBytes { get; init; } = 8_000_000;
     /// <summary>Limits for reading the extracted invoice XML and its supporting documents.</summary>
     public InvoiceReadLimits InvoiceXmlLimits { get; init; } = new();
 }
@@ -71,7 +73,7 @@ public sealed class HybridInvoiceReader
         this.backend = backend ?? throw new ArgumentNullException(nameof(backend));
         this.validator = validator ?? throw new ArgumentNullException(nameof(validator));
         this.limits = limits ?? new();
-        if (this.limits.MaxPdfBytes <= 0 || this.limits.MaxAttachments <= 0 || this.limits.MaxAttachmentBytes <= 0 || this.limits.MaxTotalAttachmentBytes <= 0 || this.limits.InvoiceXmlLimits is null)
+        if (this.limits.MaxPdfBytes <= 0 || this.limits.MaxAttachments <= 0 || this.limits.MaxAttachmentBytes <= 0 || this.limits.MaxTotalAttachmentBytes <= 0 || this.limits.MaxIndexBytes is < 1 or > 100_000_000 || this.limits.InvoiceXmlLimits is null)
             throw new ArgumentOutOfRangeException(nameof(limits));
     }
 

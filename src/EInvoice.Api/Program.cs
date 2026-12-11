@@ -42,6 +42,10 @@ var hybridCountSetting = Environment.GetEnvironmentVariable("EINVOICE_MAX_HYBRID
 var hybridAttachmentCount = 32;
 if (hybridCountSetting is not null && (!int.TryParse(hybridCountSetting, out hybridAttachmentCount) || hybridAttachmentCount is < 1 or > 10_000))
     throw new InvalidOperationException("EINVOICE_MAX_HYBRID_ATTACHMENTS must be between 1 and 10000.");
+var hybridIndexSetting = Environment.GetEnvironmentVariable("EINVOICE_MAX_HYBRID_INDEX_BYTES");
+var hybridIndexBytes = 8_000_000;
+if (hybridIndexSetting is not null && (!int.TryParse(hybridIndexSetting, out hybridIndexBytes) || hybridIndexBytes is < 1 or > 100_000_000))
+    throw new InvalidOperationException("EINVOICE_MAX_HYBRID_INDEX_BYTES must be between 1 and 100000000.");
 var publicKeyPath = Environment.GetEnvironmentVariable("EINVOICE_RULE_PUBLIC_KEY_PATH");
 var signaturePath = Environment.GetEnvironmentVariable("EINVOICE_RULE_SIGNATURE_PATH");
 SignedRuleTrust? ruleTrust = null;
@@ -594,9 +598,10 @@ invoices.MapPost("/hybrid/extract", async (HttpRequest request, string? level, s
     var hybridLimits = hybridInputBytes > ApiLimits.MaxRequestBytes
         ? new HybridPdfLimits(hybridInputBytes, hybridAttachmentCount, hybridInputBytes, hybridInputBytes)
         {
+            MaxIndexBytes = hybridIndexBytes,
             InvoiceXmlLimits = new InvoiceReadLimits(hybridInputBytes, hybridInputBytes, hybridInputBytes, hybridInputBytes)
         }
-        : new HybridPdfLimits(MaxAttachments: hybridAttachmentCount);
+        : new HybridPdfLimits(MaxAttachments: hybridAttachmentCount) { MaxIndexBytes = hybridIndexBytes };
     var hybrid = new HybridInvoiceReader(new QpdfHybridBackend(qpdfPath, work),
         new VeraPdfValidator(veraPdfPath, validatorWork, null, selection.Level, Math.Max(50_000_000, hybridInputBytes)), hybridLimits, selection.Jurisdiction);
     var result = hybrid.Read(input.Bytes!);
