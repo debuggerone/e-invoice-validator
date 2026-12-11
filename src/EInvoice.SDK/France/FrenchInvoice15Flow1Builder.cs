@@ -1,5 +1,6 @@
 // Builds a same-syntax source-bound flow 1 candidate from selected AFNOR mappings.
 using System.Security.Cryptography;
+using System.Text;
 using System.Xml.Linq;
 using EInvoice.Validation;
 
@@ -100,6 +101,7 @@ public static class FrenchInvoice15Flow1Builder
         if (cii) MapCiiGrossPriceFallback(root);
         else MapUblGrossPriceFallback(root);
         MapOutOfScopeVatRates(root, cii);
+        MapDeliveryTextLimits(root, cii);
         var output = FrenchReporting15DocumentBuilder.SerializeBounded(root, limits);
         if (schema is not null)
         {
@@ -109,6 +111,58 @@ public static class FrenchInvoice15Flow1Builder
         return new(output, Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant())
             { SelectedSchemaChecked = schema is not null, SchemaDescriptorSha256 = schema?.DescriptorSha256 };
     }
+    // Selected MAP-17/18/19/20 fields: delivery address, line delivery and line notes.
+    private static void MapDeliveryTextLimits(XElement root, bool cii)
+    {
+        void Limit(XElement parent, XName name, int maximum)
+        {
+            var fields = parent.Elements(name).Take(2).ToArray();
+            if (fields.Length > 1 || fields.Any(field => field.HasElements)) throw new InvalidDataException("A flow 1 text field is ambiguous.");
+            if (fields.Length == 1) fields[0].Value = string.Concat(fields[0].Value.EnumerateRunes().Take(maximum).Select(rune => rune.ToString()));
+        }
+        void Address(XElement address, bool ciiAddress)
+        {
+            foreach (var name in ciiAddress ? new[] { Ram + "LineOne", Ram + "LineTwo", Ram + "LineThree", Ram + "CityName", Ram + "CountrySubDivisionName" } :
+                new[] { Cbc + "StreetName", Cbc + "AdditionalStreetName", Cbc + "CityName", Cbc + "CountrySubentity" }) Limit(address, name, 255);
+            Limit(address, ciiAddress ? Ram + "PostcodeCode" : Cbc + "PostalZone", 10);
+            if (!ciiAddress)
+                foreach (var line in address.Elements(Cac + "AddressLine")) Limit(line, Cbc + "Line", 255);
+        }
+        if (cii)
+        {
+            var transaction = root.Elements(Cii + "SupplyChainTradeTransaction").Single();
+            foreach (var party in transaction.Elements(Ram + "ApplicableHeaderTradeDelivery").Elements(Ram + "ShipToTradeParty"))
+                foreach (var address in party.Elements(Ram + "PostalTradeAddress")) Address(address, true);
+            foreach (var line in transaction.Elements(Ram + "IncludedSupplyChainTradeLineItem"))
+            {
+                foreach (var note in line.Elements(Ram + "AssociatedDocumentLineDocument").Elements(Ram + "IncludedNote")) Limit(note, Ram + "Content", 1024);
+                foreach (var party in line.Elements(Ram + "SpecifiedLineTradeDelivery").Elements(Ram + "ShipToTradeParty"))
+                {
+                    Limit(party, Ram + "Name", 100);
+                    foreach (var address in party.Elements(Ram + "PostalTradeAddress")) Address(address, true);
+                }
+            }
+        }
+        else
+        {
+            foreach (var address in root.Elements(Cac + "Delivery").Elements(Cac + "DeliveryLocation").Elements(Cac + "Address")) Address(address, false);
+            var lineName = root.Name.LocalName == "Invoice" ? Cac + "InvoiceLine" : Cac + "CreditNoteLine";
+            foreach (var line in root.Elements(lineName))
+            {
+                foreach (var note in line.Elements(Cbc + "Note"))
+                {
+                    if (note.HasElements) throw new InvalidDataException("A flow 1 line note is ambiguous.");
+                    note.Value = string.Concat(note.Value.EnumerateRunes().Take(1024).Select(rune => rune.ToString()));
+                }
+                foreach (var delivery in line.Elements(Cac + "Delivery"))
+                {
+                    foreach (var party in delivery.Elements(Cac + "DeliveryParty").Elements(Cac + "PartyName")) Limit(party, Cbc + "Name", 100);
+                    foreach (var address in delivery.Elements(Cac + "DeliveryLocation").Elements(Cac + "Address")) Address(address, false);
+                }
+            }
+        }
+    }
+
     // MAP-02: the source contract and period start become a dated prior reference.
     private static void MapGlobalRebate(XElement root, bool cii, FrenchGlobalRebate15Fields rebate)
     {
