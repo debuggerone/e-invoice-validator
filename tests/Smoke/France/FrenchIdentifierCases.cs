@@ -16,6 +16,20 @@ internal static class FrenchIdentifierCases
                 result.Issues.Any(i => i.Rule == "BR-FR-02" && i.Severity == "error"),
                 "French invoice identifiers retain header and line violations alongside unrelated identity ambiguity");
         }
+        var ublTypes = ubl.Replace("<cbc:ID>bad id</cbc:ID>", "<cbc:ID>GOOD-1</cbc:ID><cbc:DocumentStatusCode>GROUP</cbc:DocumentStatusCode><cbc:DocumentTypeCode>999</cbc:DocumentTypeCode>")
+            .Replace("<cbc:ID>123456789012345678901234567890123456</cbc:ID>", "<cbc:ID>GOOD-1</cbc:ID><cbc:DocumentStatusCode>GROUP</cbc:DocumentStatusCode><cbc:DocumentTypeCode>999</cbc:DocumentTypeCode>");
+        var ublTypesResult = FrenchInvoice15IdentitySupplement.Check(Encoding.UTF8.GetBytes(ublTypes));
+        check(!ublTypesResult.Complete && ublTypesResult.Issues.Count(i => i.Rule == "BR-FR-04" && i.Severity == "error") == 1,
+            "Header preceding document type is checked while self-referential line group metadata is excluded");
+        var ciiTypes = cii.Replace("<a:IssuerAssignedID>bad id</a:IssuerAssignedID>", "<a:IssuerAssignedID>bad id</a:IssuerAssignedID><a:TypeCode>999</a:TypeCode>")
+            .Replace("<a:IssuerAssignedID>123456789012345678901234567890123456</a:IssuerAssignedID>", "<a:IssuerAssignedID>PRIOR</a:IssuerAssignedID><a:TypeCode>998</a:TypeCode>");
+        var ciiTypesResult = FrenchInvoice15IdentitySupplement.Check(Encoding.UTF8.GetBytes(ciiTypes));
+        check(!ciiTypesResult.Complete && ciiTypesResult.Issues.Count(i => i.Rule == "BR-FR-04" && i.Severity == "error") == 2,
+            "CII header and line preceding document type violations survive ambiguous current type");
+        var ambiguousType = ublTypes.Replace("<cbc:DocumentTypeCode>999</cbc:DocumentTypeCode>", "<cbc:DocumentTypeCode>999</cbc:DocumentTypeCode><cbc:DocumentTypeCode>380</cbc:DocumentTypeCode>");
+        var ambiguousTypeResult = FrenchInvoice15DocumentTypeRules.Check(Encoding.UTF8.GetBytes(ambiguousType));
+        check(!ambiguousTypeResult.Complete && !ambiguousTypeResult.Issues.Any(i => i.Rule == "BR-FR-04"),
+            "Duplicate type codes remain incomplete without selecting one");
         var ambiguous = ubl.Replace("<cbc:ID>bad id</cbc:ID>", "<cbc:ID>bad id</cbc:ID><cbc:ID>valid</cbc:ID>");
         var ambiguousResult = FrenchInvoice15IdentifierRules.Check(Encoding.UTF8.GetBytes(ambiguous));
         check(!ambiguousResult.Complete && ambiguousResult.Issues.Any(i => i.Rule == "BR-FR-01") && !ambiguousResult.Issues.Any(i => i.Rule == "BR-FR-02"),
