@@ -62,7 +62,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 return new InvoiceLine(line.Id, line.Description, line.Quantity, line.QuantityUnit, line.UnitPrice, line.NetAmount,
                     line.VatCategory, line.VatRate, line.VatCategory is null ? null : "VAT", adjustments, line.PriceBaseQuantity, line.PriceBaseUnit,
                     line.ItemDescription, line.SellerItemId, line.BuyerItemId, line.StandardItemId, line.StandardItemScheme,
-                    LineNote: line.Notes.SingleOrDefault()?.Content, PeriodStart: line.BillingPeriodStart, PeriodEnd: line.BillingPeriodEnd)
+                    LineNote: line.Notes.FirstOrDefault()?.Content, PeriodStart: line.BillingPeriodStart, PeriodEnd: line.BillingPeriodEnd)
                 {
                     GrossUnitPrice = line.GrossUnitPrice,
                     PriceDiscountAmount = line.GrossUnitPrice is not null || line.Allowances.Count + line.Charges.Count > 0 ? priceDiscount : null,
@@ -323,6 +323,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         foreach (var line in outputLines)
         {
             if (!selected.TryGetValue(Id(line), out var original)) throw new InvalidDataException("A generated line cannot be bound to the source selection.");
+            RestorePriceAndAdjustments(original, line, cii, inverse);
             if (cii)
             {
                 var sourceProduct = original.Elements(ram + "SpecifiedTradeProduct").Take(2).ToArray();
@@ -397,6 +398,59 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             }
         }
         return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
+    }
+
+    // Preserve source price and adjustment metadata; reverse monetary fields for an inverse sale.
+    private static void RestorePriceAndAdjustments(XElement source, XElement target, bool cii, bool inverse)
+    {
+        XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+        void Reverse(XElement copy, HashSet<XName> amountNames)
+        {
+            if (!inverse) return;
+            foreach (var amount in copy.DescendantsAndSelf().Where(element => amountNames.Contains(element.Name)))
+            {
+                if (amount.HasElements || !decimal.TryParse(amount.Value, System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
+                    System.Globalization.CultureInfo.InvariantCulture, out var value))
+                    throw new InvalidDataException("An inverse amount cannot be reversed unambiguously.");
+                amount.Value = checked(-value).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            }
+        }
+        if (cii)
+        {
+            var fromAgreement = source.Elements(ram + "SpecifiedLineTradeAgreement").Single();
+            var toAgreement = target.Elements(ram + "SpecifiedLineTradeAgreement").Single();
+            var priceNames = new HashSet<XName> { ram + "GrossPriceProductTradePrice", ram + "NetPriceProductTradePrice" };
+            var prices = fromAgreement.Elements().Where(e => priceNames.Contains(e.Name)).Select(e => new XElement(e)).ToArray();
+            if (prices.Length == 0) throw new InvalidDataException("A selected line price is missing.");
+            foreach (var price in prices) Reverse(price, new HashSet<XName> { ram + "ChargeAmount", ram + "ActualAmount", ram + "BasisAmount", ram + "GrandTotalAmount", ram + "CalculatedAmount" });
+            var existing = toAgreement.Elements().Where(e => priceNames.Contains(e.Name)).ToArray();
+            var anchor = existing.FirstOrDefault();
+            foreach (var price in prices) if (anchor is null) toAgreement.Add(price); else anchor.AddBeforeSelf(price);
+            foreach (var item in existing) item.Remove();
+            var fromSettlement = source.Elements(ram + "SpecifiedLineTradeSettlement").Single();
+            var toSettlement = target.Elements(ram + "SpecifiedLineTradeSettlement").Single();
+            var adjustments = fromSettlement.Elements(ram + "SpecifiedTradeAllowanceCharge").Select(e => new XElement(e)).ToArray();
+            foreach (var adjustment in adjustments) Reverse(adjustment, new HashSet<XName> { ram + "ActualAmount", ram + "BasisAmount", ram + "GrandTotalAmount", ram + "CalculatedAmount" });
+            toSettlement.Elements(ram + "SpecifiedTradeAllowanceCharge").Remove();
+            var before = toSettlement.Element(ram + "SpecifiedTradeSettlementLineMonetarySummation");
+            foreach (var adjustment in adjustments) if (before is null) toSettlement.Add(adjustment); else before.AddBeforeSelf(adjustment);
+        }
+        else
+        {
+            var prices = source.Elements(cac + "Price").Take(2).ToArray();
+            var targetPrice = target.Elements(cac + "Price").Take(2).ToArray();
+            if (prices.Length != 1 || targetPrice.Length != 1) throw new InvalidDataException("A selected UBL price is ambiguous.");
+            var price = new XElement(prices[0]);
+            Reverse(price, new HashSet<XName> { cbc + "PriceAmount", cbc + "Amount", cbc + "BaseAmount", cbc + "TaxAmount" });
+            targetPrice[0].ReplaceWith(price);
+            var adjustments = source.Elements(cac + "AllowanceCharge").Select(e => new XElement(e)).ToArray();
+            foreach (var adjustment in adjustments) Reverse(adjustment, new HashSet<XName> { cbc + "Amount", cbc + "BaseAmount", cbc + "TaxAmount" });
+            target.Elements(cac + "AllowanceCharge").Remove();
+            var before = target.Elements(cac + "Item").Single();
+            foreach (var adjustment in adjustments) before.AddBeforeSelf(adjustment);
+        }
     }
 
     private static InvoiceParty Party(FrenchReportingParty15 party) => new(party.Name, party.Endpoint, party.EndpointScheme, party.VatId,
