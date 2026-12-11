@@ -30,6 +30,13 @@ internal static class FrenchVatBreakdownCases
             var exact = Document(profile, Tax("10.00"));
             var cent = Document(profile, Tax("10.01"));
             var greater = Document(profile, Tax("10.02"));
+            check(Check(exact, null) is { Complete: true, Issues.Count: 0 } && !Check(cent, null).Complete,
+                "A source-exact inclusive breakdown satisfies every method without applicability evidence");
+            var absentMethodEvidence = Evidence(exact, (0, null, null));
+            var incompleteMethodEvidence = Evidence(exact, (0, null, "tax-first"));
+            check(Check(exact, absentMethodEvidence).Complete && !Check(exact, incompleteMethodEvidence).Complete &&
+                !Check(exact, Evidence(cent, (0, null, null))).Complete,
+                "Unknown applicability is resolved only by exact source amounts and valid evidence binding");
             var exactMethod = Check(exact, Evidence(exact, (0, true, "tax-first")));
             var exactDiscrepancy = Check(cent, Evidence(cent, (0, true, "tax-first")));
             var unknownTolerance = Check(cent, Evidence(cent, (0, true, null)));
