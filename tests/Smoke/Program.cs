@@ -2518,6 +2518,9 @@ try
               "French reporting rejects inconsistent price adjustments and omits absent adjustments");
         var rebateFragment = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with { InvoiceType = "262", PreviousInvoiceId = null, PreviousInvoiceDate = null, ContractReference = "CONTRACT-1", BillingPeriodStart = new DateOnly(2026, 11, 1) });
         CheckFrench((string?)rebateFragment.Element("TypeCode") == "381" && (string?)rebateFragment.Element("ReferencedDocument")?.Element("ID") == "CONTRACT-1" && (string?)rebateFragment.Element("ReferencedDocument")?.Element("IssueDate") == "20261101", "French reporting maps global rebate credit notes to the contract and billing period");
+        var rebateWithExistingReference = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with { InvoiceType = "262", PreviousInvoiceId = "OLD", PreviousInvoiceDate = new DateOnly(2026, 10, 1), ContractReference = "CONTRACT-1", BillingPeriodStart = new DateOnly(2026, 11, 1) });
+        CheckFrench(rebateWithExistingReference.Elements("ReferencedDocument").Select(x => (string?)x.Element("ID")).SequenceEqual(new[] { "CONTRACT-1", "OLD" }),
+              "French reporting retains existing prior references beside a global rebate contract reference");
         var periodFragment = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with { BillingPeriodStart = new DateOnly(2026, 11, 1), BillingPeriodEnd = new DateOnly(2026, 11, 30) });
         CheckFrench((string?)periodFragment.Element("InvoicePeriod")?.Element("StartDate") == "20261101" &&
               (string?)periodFragment.Element("InvoicePeriod")?.Element("EndDate") == "20261130",

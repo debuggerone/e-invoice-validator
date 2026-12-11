@@ -39,10 +39,8 @@ public static class FrenchReporting15InvoiceFragment
             throw new InvalidDataException("The invoice type is not permitted in reporting (G1.01).");
         if (view.Framework is "B4" or "S4" or "M4" && view.InvoiceType is "386" or "500" or "503")
             throw new InvalidDataException("A final invoice framework cannot use an advance invoice type (G1.60).");
-        if (globalRebate && (string.IsNullOrWhiteSpace(view.ContractReference) || view.BillingPeriodStart is null ||
-            (view.PreviousInvoiceId is not null && view.PreviousInvoiceId != view.ContractReference) ||
-            (view.PreviousInvoiceDate is not null && view.PreviousInvoiceDate != view.BillingPeriodStart)))
-            throw new InvalidDataException("A global-rebate credit note requires an unambiguous contract reference and billing-period start.");
+        if (globalRebate && (string.IsNullOrWhiteSpace(view.ContractReference) || view.BillingPeriodStart is null))
+            throw new InvalidDataException("A global-rebate credit note requires a contract reference and billing-period start.");
         var rebate = globalRebate ? FrenchGlobalRebate15Mapping.Map(view.InvoiceType, view.ContractReference, view.BillingPeriodStart) : null;
         var referenceId = rebate?.PreviousInvoiceId ?? view.PreviousInvoiceId;
         var referenceDate = rebate?.PreviousInvoiceDate ?? view.PreviousInvoiceDate;
@@ -60,12 +58,16 @@ public static class FrenchReporting15InvoiceFragment
         }
         invoice.Add(new XElement("BusinessProcess", new XElement("ID", view.Framework),
             new XElement("TypeID", string.IsNullOrWhiteSpace(view.ProfileId) ? "urn.cpro.gouv.fr:1p0:ereporting" : view.ProfileId)));
-        if (view.AdditionalPreviousInvoiceReferences is null || view.AdditionalPreviousInvoiceReferences.Count > 9999 ||
-            (globalRebate && view.AdditionalPreviousInvoiceReferences.Count != 0))
-            throw new InvalidDataException("Header prior references are invalid or conflict with global-rebate mapping.");
+        if (view.AdditionalPreviousInvoiceReferences is null || view.AdditionalPreviousInvoiceReferences.Count > 9999)
+            throw new InvalidDataException("Header prior references are invalid or excessive.");
         var headerReferences = new List<FrenchReportingPriorInvoice15>();
         if (referenceId is not null || referenceDate is not null) headerReferences.Add(new(referenceId, referenceDate));
-        headerReferences.AddRange(view.AdditionalPreviousInvoiceReferences);
+        if (globalRebate && (view.PreviousInvoiceId is not null || view.PreviousInvoiceDate is not null) &&
+            (view.PreviousInvoiceId != referenceId || view.PreviousInvoiceDate != referenceDate))
+            headerReferences.Add(new(view.PreviousInvoiceId, view.PreviousInvoiceDate));
+        foreach (var existing in view.AdditionalPreviousInvoiceReferences)
+            if (!globalRebate || existing is null || existing.InvoiceId != referenceId || existing.IssueDate != referenceDate)
+                headerReferences.Add(existing!);
         foreach (var item in headerReferences)
         {
             if (item is null || (item.InvoiceId is null && item.IssueDate is null) ||

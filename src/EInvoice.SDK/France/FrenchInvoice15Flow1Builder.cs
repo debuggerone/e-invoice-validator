@@ -263,29 +263,39 @@ public static class FrenchInvoice15Flow1Builder
             var settlements = root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "ApplicableHeaderTradeSettlement").Take(2).ToArray();
             if (settlements.Length != 1) throw new InvalidDataException("The global rebate settlement is ambiguous.");
             var settlement = settlements[0];
-            var references = settlement.Elements(Ram + "InvoiceReferencedDocument").Take(2).ToArray();
-            if (references.Length > 1) throw new InvalidDataException("Multiple source references cannot be projected as one.");
-            if (references.Length == 0)
+            var references = settlement.Elements(Ram + "InvoiceReferencedDocument").Take(10001).ToArray();
+            if (references.Length > 10000) throw new InvalidDataException("Too many source invoice references.");
+            var matching = references.Any(reference =>
+                (string?)reference.Element(Ram + "IssuerAssignedID") == rebate.PreviousInvoiceId &&
+                reference.Element(Ram + "FormattedIssueDateTime")?.Element(qdt + "DateTimeString") is XElement date &&
+                (string?)date.Attribute("format") == "102" && date.Value == rebate.PreviousInvoiceDate.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture));
+            if (!matching)
             {
                 var reference = new XElement(Ram + "InvoiceReferencedDocument", new XElement(Ram + "IssuerAssignedID", rebate.PreviousInvoiceId),
                     new XElement(Ram + "FormattedIssueDateTime", new XElement(qdt + "DateTimeString", new XAttribute("format", "102"), rebate.PreviousInvoiceDate.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture))));
                 var following = new HashSet<string>(StringComparer.Ordinal) { "ProFormaInvoiceReferencedDocument", "LetterOfCreditReferencedDocument", "FactoringAgreementReferencedDocument", "FactoringListReferencedDocument", "PayableSpecifiedTradeAccountingAccount", "ReceivableSpecifiedTradeAccountingAccount", "PurchaseSpecifiedTradeAccountingAccount", "SalesSpecifiedTradeAccountingAccount", "SpecifiedTradeSettlementFinancialCard", "SpecifiedAdvancePayment", "UltimatePayeeTradeParty" };
                 var next = settlement.Elements().FirstOrDefault(e => e.Name.Namespace == Ram && following.Contains(e.Name.LocalName));
-                if (next is null) settlement.Add(reference); else next.AddBeforeSelf(reference);
+                if (references.Length != 0) references[^1].AddAfterSelf(reference);
+                else if (next is null) settlement.Add(reference); else next.AddBeforeSelf(reference);
             }
         }
         else
         {
-            var references = root.Elements(Cac + "BillingReference").Take(2).ToArray();
-            if (references.Length > 1) throw new InvalidDataException("Multiple source references cannot be projected as one.");
-            if (references.Length == 0)
+            var references = root.Elements(Cac + "BillingReference").Take(10001).ToArray();
+            if (references.Length > 10000) throw new InvalidDataException("Too many source invoice references.");
+            var matching = references.SelectMany(reference => reference.Elements(Cac + "InvoiceDocumentReference")).Any(reference =>
+                (string?)reference.Element(Cbc + "ID") == rebate.PreviousInvoiceId &&
+                reference.Element(Cbc + "IssueDate") is XElement date &&
+                FrenchInvoice15DateSupplement.TryReadUblDate(date, out var parsed) && parsed == rebate.PreviousInvoiceDate);
+            if (!matching)
             {
                 var reference = new XElement(Cac + "BillingReference", new XElement(Cac + "InvoiceDocumentReference",
                     new XElement(Cbc + "ID", rebate.PreviousInvoiceId), new XElement(Cbc + "IssueDate", rebate.PreviousInvoiceDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))));
                 var following = new HashSet<string>(StringComparer.Ordinal) { "DespatchDocumentReference", "ReceiptDocumentReference", "OriginatorDocumentReference", "ContractDocumentReference", "AdditionalDocumentReference", "ProjectReference", "Signature", "AccountingSupplierParty", "AccountingCustomerParty", "PayeeParty", "TaxRepresentativeParty", "Delivery", "PaymentMeans", "TaxTotal", "LegalMonetaryTotal", "InvoiceLine", "CreditNoteLine" };
                 var next = root.Elements().FirstOrDefault(e => e.Name.Namespace == Cac && following.Contains(e.Name.LocalName));
-                if (next is null) throw new InvalidDataException("The source has no insertion point for a prior reference.");
-                next.AddBeforeSelf(reference);
+                if (references.Length != 0) references[^1].AddAfterSelf(reference);
+                else if (next is null) throw new InvalidDataException("The source has no insertion point for a prior reference.");
+                else next.AddBeforeSelf(reference);
             }
         }
     }
