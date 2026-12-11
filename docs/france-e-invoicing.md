@@ -541,7 +541,7 @@ For CPRO-04, `SellerVatIdentifierSelection` (CLI `sellerVatIdentifierSelection`)
 
 G1.42 numbering conditions can be assessed with `CheckNumbering` and transaction-composite `FrenchReportingNumberingEvidence`. Each invoice group supplies the mandate status, the agent-specific prefix when mandated, and a caller-authenticated determination of statutory numbering compliance. This does not independently establish the legal determination or the agent's exclusive use of the root. The CLI accepts `--numbering-context=PATH`, for example `{"inputSha256":"<report-sha256>","byGroup":{"0":{"isMandated":true,"agentRoot":"AGENT-","statutoryNumberingCompliant":true}}}`. Historical uniqueness still requires authenticated complete prior identities and atomic submission.
 
-BR-FR-15 category checks leave tax entries with missing or ambiguous tax schemes incomplete; they do not infer that such entries are VAT or silently skip them as known non-VAT taxes.
+BR-FR-15 leaves missing or ambiguous tax schemes incomplete. At mapped VAT business-term paths in EN 16931 and Factur-X BASIC-WL/BASIC, it independently reports a present, disallowed category even if the tax type is missing or ambiguous; extended profiles retain incomplete classification when tax type is unknown.
 
 The flow 10 composites accept `FrenchReportingTimestampEvidence`, bound to the exact report hash and timestamp, to establish whether its creation timestamp uses Paris time (G7.53). An absent or mismatched fact leaves the time-basis check incomplete.
 

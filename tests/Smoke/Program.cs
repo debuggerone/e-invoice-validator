@@ -1912,6 +1912,19 @@ try
         CheckFrench(vatCategoryGood.Complete && vatCategoryGood.Issues.Count == 0 && vatCategoryBad.Issues.Any(i => i.Rule == "BR-FR-15") && otherTax.Issues.Count == 0,
               "French VAT categories are restricted without treating other taxes as VAT");
         CheckFrench(!unknownTax.Complete && !ambiguousTax.Complete, "French VAT category checks leave missing or ambiguous tax schemes incomplete");
+        var coreUnknownTax = vatCategoryInvoice.Replace("<cbc:InvoiceTypeCode>", "<cbc:CustomizationID>urn:cen.eu:en16931:2017</cbc:CustomizationID><cbc:InvoiceTypeCode>")
+            .Replace("<cbc:ID>S</cbc:ID>", "<cbc:ID>L</cbc:ID>").Replace("<cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>", "");
+        var coreUnknownResult = EInvoice.SDK.France.FrenchVatCategory15Supplement.Check(Encoding.UTF8.GetBytes(coreUnknownTax));
+        var extendedUnknownResult = EInvoice.SDK.France.FrenchVatCategory15Supplement.Check(Encoding.UTF8.GetBytes(coreUnknownTax.Replace("urn:cen.eu:en16931:2017", "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr")));
+        var coreCreditResult = EInvoice.SDK.France.FrenchVatCategory15Supplement.Check(Encoding.UTF8.GetBytes(coreUnknownTax.Replace("urn:oasis:names:specification:ubl:schema:xsd:Invoice-2", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2").Replace("<Invoice ", "<CreditNote ").Replace("</Invoice>", "</CreditNote>")));
+        CheckFrench(!coreUnknownResult.Complete && coreUnknownResult.Issues.Any(i => i.Rule == "BR-FR-15" && i.Severity == "error") &&
+              !coreCreditResult.Complete && coreCreditResult.Issues.Any(i => i.Rule == "BR-FR-15" && i.Severity == "error") &&
+              !extendedUnknownResult.Complete && !extendedUnknownResult.Issues.Any(i => i.Rule == "BR-FR-15" && i.Severity == "error"),
+              "French core UBL invoice and credit-note VAT categories remain decidable when the tax scheme is missing");
+        const string ciiCoreMissingTax = """<r:CrossIndustryInvoice xmlns:r="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"><r:ExchangedDocumentContext><a:GuidelineSpecifiedDocumentContextParameter><a:ID>urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic</a:ID></a:GuidelineSpecifiedDocumentContextParameter></r:ExchangedDocumentContext><r:SupplyChainTradeTransaction><a:ApplicableHeaderTradeSettlement><a:ApplicableTradeTax><a:CategoryCode>L</a:CategoryCode></a:ApplicableTradeTax></a:ApplicableHeaderTradeSettlement></r:SupplyChainTradeTransaction></r:CrossIndustryInvoice>""";
+        var ciiCoreResult = EInvoice.SDK.France.FrenchVatCategory15Supplement.Check(Encoding.UTF8.GetBytes(ciiCoreMissingTax));
+        CheckFrench(!ciiCoreResult.Complete && ciiCoreResult.Issues.Any(i => i.Rule == "BR-FR-15" && i.Severity == "error"),
+              "French Factur-X BASIC mapped VAT category remains decidable when its type is missing");
         var lineAdjustmentTax = routingAndNote.Replace("</Invoice>", "<cac:InvoiceLine><cac:AllowanceCharge><cac:TaxCategory><cbc:ID>L</cbc:ID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:AllowanceCharge></cac:InvoiceLine></Invoice>");
         CheckFrench(EInvoice.SDK.France.FrenchVatCategory15Supplement.Check(Encoding.UTF8.GetBytes(lineAdjustmentTax)).Issues.Any(i => i.Rule == "BR-FR-15"),
               "French VAT category checks include line-level adjustment taxes");
