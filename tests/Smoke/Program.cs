@@ -2247,6 +2247,7 @@ try
         var reportManifest = new RuleAssetManifest("fixture", "https://example.org", "fixture", [new RuleAsset("report.xsd", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(reportSchemaBytes)))]);
         var reportSchema = new EInvoice.SDK.France.FrenchExchangeSchemaValidator(root, reportManifest, "report.xsd", "Report", "");
         SmokeCases.France.FrenchOrdinaryReportingCases.Run(CheckFrench, reportingEnvelope, validator, reportSchema);
+        SmokeCases.France.FrenchGroupedReportingCases.Run(CheckFrench, fragmentView, reportingEnvelope, validator, reportSchema);
         var reportDefinition = new EInvoice.SDK.France.FrenchSchemaPackageDefinition(reportManifest, "report.xsd", "Report", "", [], []);
         var reportDescriptorBytes = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(reportDefinition);
         var reportDescriptorHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(reportDescriptorBytes)).ToLowerInvariant();

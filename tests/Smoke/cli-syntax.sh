@@ -381,3 +381,11 @@ printf '%s' "$output" | python3 -c 'import json,sys; d=json.load(sys.stdin); ass
 status=0
 dotnet run --project src/EInvoice.Cli --no-build -- france-invoice-to-report-1.5 var/ci/cli-context/ordinary-report-source.xml var/ci/cli-context/ordinary-report-context.json --source-schema=var/ci/cli-context/ordinary-source-schema "--source-schema-sha256=$source_hash" >/dev/null 2>&1 || status=$?
 if [ "$status" -ne 3 ]; then echo "Expected missing schema assessment date to leave conversion incomplete, got $status" >&2; exit 1; fi
+
+printf '%s' '{"sourceSha256":"0000000000000000000000000000000000000000000000000000000000000000","envelopesByInvoice":{}}' > var/ci/cli-context/grouped-report-context.json
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-grouped-invoice-to-report-1.5 var/ci/cli-context/ordinary-report-source.xml var/ci/cli-context/grouped-report-context.json >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 3 ]; then
+    echo "Expected grouped reporting to reject mismatched source context as incomplete, got $status" >&2
+    exit 1
+fi

@@ -67,6 +67,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice france-bidirectional-1.5-view <invoice.xml> [--group-gross=PATH] [--large-input]");
     output.WriteLine("  einvoice france-invoice-1.5-check <invoice.xml> <--b2c-international|--other-processing> [--seller-listed|--seller-not-listed]");
     output.WriteLine("  einvoice france-multiseller-1.5-check <invoice.xml> [--group-gross=PATH]");
+    output.WriteLine("  einvoice france-grouped-invoice-to-report-1.5 <invoice.xml> <context.json> [--source-schema=DIR --source-schema-sha256=SHA256] [--target-schema=DIR --target-schema-sha256=SHA256]");
     output.WriteLine("  einvoice france-invoice-to-report-1.5 <invoice.xml> <context.json> [--source-schema=DIR --source-schema-sha256=SHA256] [--target-schema=DIR --target-schema-sha256=SHA256]");
     output.WriteLine("  einvoice france-chorus-pro-1.5-check <invoice.xml> <--directory-listed|--directory-not-listed|--directory-unknown> [--large-input]");
     output.WriteLine("  einvoice france-multiseller-1.5-view <invoice.xml> [--group-gross=PATH] [--large-input]");
@@ -331,6 +332,30 @@ static FrenchOrdinaryInvoiceReporting15Context ReadOrdinaryReportingContext(stri
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow, RespectRequiredConstructorParameters = true,
         RespectNullableAnnotations = true, MaxDepth = 8 };
     return JsonSerializer.Deserialize<FrenchOrdinaryInvoiceReporting15Context>(bytes, options) ?? throw new InvalidDataException("Missing reporting context.");
+}
+
+static FrenchGroupedInvoiceReporting15Context ReadGroupedReportingContext(string path)
+{
+    var bytes = ReadInput(path, 1_000_000);
+    using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 16 });
+    void CheckDuplicates(JsonElement value)
+    {
+        if (value.ValueKind == JsonValueKind.Object)
+        {
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var item in value.EnumerateObject())
+            {
+                if (!names.Add(item.Name)) throw new InvalidDataException("Duplicate grouped reporting context field.");
+                CheckDuplicates(item.Value);
+            }
+        }
+        else if (value.ValueKind == JsonValueKind.Array) foreach (var item in value.EnumerateArray()) CheckDuplicates(item);
+    }
+    CheckDuplicates(document.RootElement);
+    var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow, RespectRequiredConstructorParameters = true,
+        RespectNullableAnnotations = true, MaxDepth = 16 };
+    return JsonSerializer.Deserialize<FrenchGroupedInvoiceReporting15Context>(bytes, options) ?? throw new InvalidDataException("Missing grouped reporting context.");
 }
 
 static IReadOnlyCollection<FrenchInvoiceIdentity> ReadPriorInvoiceIdentities(string path)
@@ -1719,6 +1744,25 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = controlDate is null ? "selected-reporting-fields-only" : "selected-reporting-fields-and-timing", Complete = complete, Issues = issues }));
         return !complete ? 3 : issues.Length > 0 ? 2 : 0;
     }
+    if (args.Length is >= 3 and <= 7 && args[0] == "france-grouped-invoice-to-report-1.5")
+    {
+        string? sourcePath = null, sourceHash = null, targetPath = null, targetHash = null;
+        foreach (var option in args.Skip(3))
+        {
+            if (option.StartsWith("--source-schema=", StringComparison.Ordinal) && sourcePath is null) sourcePath = option[16..];
+            else if (option.StartsWith("--source-schema-sha256=", StringComparison.Ordinal) && sourceHash is null) sourceHash = option[23..];
+            else if (option.StartsWith("--target-schema=", StringComparison.Ordinal) && targetPath is null) targetPath = option[16..];
+            else if (option.StartsWith("--target-schema-sha256=", StringComparison.Ordinal) && targetHash is null) targetHash = option[23..];
+            else return Usage();
+        }
+        if ((sourcePath is null) != (sourceHash is null) || (targetPath is null) != (targetHash is null)) return Usage();
+        var sourceSchema = sourcePath is null ? null : FrenchExchangeSchemaValidator.Load(sourcePath, ReadInput(Path.Combine(sourcePath, "schema-definition.json")), sourceHash!);
+        var targetSchema = targetPath is null ? null : FrenchExchangeSchemaValidator.Load(targetPath, ReadInput(Path.Combine(targetPath, "schema-definition.json")), targetHash!);
+        var result = FrenchGroupedInvoiceReporting15.Create(ReadInput(args[1]), ReadGroupedReportingContext(args[2]), sourceSchema, targetSchema);
+        Console.WriteLine(JsonSerializer.Serialize(new { scope = "selected-grouped-flow-10.1", result.Complete, result.FullCoverageEstablished, result.SourceSchemaChecked, result.SourceSchemaDescriptorSha256,
+            Documents = result.Documents.Select(d => new { d.InvoiceId, d.SourceSha256, d.Document.SelectedSchemaChecked, d.Document.SchemaDescriptorSha256, Xml = System.Text.Encoding.UTF8.GetString(d.Document.Xml) }), result.Issues }));
+        return result.Complete ? 0 : 3;
+    }
     if (args.Length is >= 3 and <= 7 && args[0] == "france-invoice-to-report-1.5")
     {
         string? sourcePath = null, sourceHash = null, targetPath = null, targetHash = null;
@@ -2353,7 +2397,7 @@ catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex
         Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = ex.GetType().Name, message = ex.Message }));
         return 3;
     }
-    if (args.Length > 0 && (args[0] is "validate" or "validate-signed" or "compare-rules" or "france-cdar-1.5-check" or "france-cdar-reporting-periods" or "france-reporting-1.5-check" or "france-transaction-reporting-1.5-check" or "france-transaction-reporting-1.5-composite" or "france-payment-reporting-1.5-check" or "france-payment-reporting-1.5-composite" or "france-bidirectional-1.5-view" or "france-multiseller-1.5-view" or "france-invoice-1.5-amounts" or "france-invoice-1.5-identity" or "france-invoice-1.5-identity-key" or "france-invoice-1.5-extensions" or "france-invoice-1.5-dates" or "france-invoice-1.5-notes" or "france-invoice-1.5-text-limits" or "france-invoice-1.5-cardinality" or "france-invoice-1.5-payable" or "france-invoice-1.5-extended-totals" or "france-invoice-1.5-group-totals" or "france-invoice-1.5-credit-reference" or "france-invoice-1.5-correction" or "france-invoice-1.5-group-structure" or "france-invoice-1.5-check" or "france-multiseller-1.5-check" or "france-chorus-pro-1.5-check" or "france-1.5-invoice" or "france-1.5-cdar" or "france-schema-check" or "france-codelist-check" or "france-invoice-to-report-1.5"))
+    if (args.Length > 0 && (args[0] is "validate" or "validate-signed" or "compare-rules" or "france-cdar-1.5-check" or "france-cdar-reporting-periods" or "france-reporting-1.5-check" or "france-transaction-reporting-1.5-check" or "france-transaction-reporting-1.5-composite" or "france-payment-reporting-1.5-check" or "france-payment-reporting-1.5-composite" or "france-bidirectional-1.5-view" or "france-multiseller-1.5-view" or "france-invoice-1.5-amounts" or "france-invoice-1.5-identity" or "france-invoice-1.5-identity-key" or "france-invoice-1.5-extensions" or "france-invoice-1.5-dates" or "france-invoice-1.5-notes" or "france-invoice-1.5-text-limits" or "france-invoice-1.5-cardinality" or "france-invoice-1.5-payable" or "france-invoice-1.5-extended-totals" or "france-invoice-1.5-group-totals" or "france-invoice-1.5-credit-reference" or "france-invoice-1.5-correction" or "france-invoice-1.5-group-structure" or "france-invoice-1.5-check" or "france-multiseller-1.5-check" or "france-chorus-pro-1.5-check" or "france-1.5-invoice" or "france-1.5-cdar" or "france-schema-check" or "france-codelist-check" or "france-invoice-to-report-1.5" or "france-grouped-invoice-to-report-1.5"))
     {
         Console.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = ex.GetType().Name }));
         Console.Error.WriteLine(ex.Message);

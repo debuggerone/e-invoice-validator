@@ -1,0 +1,166 @@
+// Builds selected reporting documents from grouped French invoices and authenticated allocation context.
+using System.Security.Cryptography;
+using System.Xml;
+using System.Xml.Linq;
+using EInvoice.Validation;
+
+namespace EInvoice.SDK.France;
+
+/// <summary>Caller-authenticated header allocation for one derived invoice.</summary>
+public sealed record FrenchGroupedInvoiceAllocation15(bool HeaderAllocationComplete,
+    IReadOnlyList<FrenchReportingAdjustment15> DocumentAdjustments, FrenchReportingTaxRepresentative15? SellerTaxRepresentative = null);
+
+/// <summary>Reporting envelopes and source-bound facts for the exact grouped invoice bytes.</summary>
+public sealed record FrenchGroupedInvoiceReporting15Context(string SourceSha256,
+    IReadOnlyDictionary<string, FrenchReporting15Envelope> EnvelopesByInvoice,
+    IReadOnlyDictionary<string, string>? UblGroupGrossAmounts = null,
+    IReadOnlyDictionary<string, FrenchGroupedInvoiceAllocation15>? AllocationsByInvoice = null,
+    IReadOnlyDictionary<string, string>? VatExemptionDescriptions = null);
+
+/// <summary>Selected-field flow 10.1 document for one source invoice group.</summary>
+public sealed record FrenchGroupedInvoiceFlow10Document(string InvoiceId, string SourceSha256, FrenchReporting15Document Document);
+
+/// <summary>One selected-field output per invoice group, or an incomplete outcome without output.</summary>
+public sealed record FrenchGroupedInvoiceReporting15Result(bool Complete, IReadOnlyList<FrenchGroupedInvoiceFlow10Document> Documents, IReadOnlyList<Issue> Issues)
+{
+    public bool SourceSchemaChecked { get; init; }
+    public string? SourceSchemaDescriptorSha256 { get; init; }
+    public bool FullCoverageEstablished => false;
+}
+
+/// <summary>Converts selected multi-seller or bidirectional source fields into flow 10.1 documents.</summary>
+public static class FrenchGroupedInvoiceReporting15
+{
+    private static readonly XNamespace Cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+    private static readonly XNamespace Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+    private static readonly XNamespace Cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+
+    public static FrenchGroupedInvoiceReporting15Result Create(byte[] xml, FrenchGroupedInvoiceReporting15Context? context,
+        FrenchExchangeSchemaValidator? sourceSchema = null, FrenchExchangeSchemaValidator? targetSchema = null)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        if (context is null) return Incomplete("Source-bound group reporting context is required.");
+        if (xml.Length > new XmlInputLimits().MaxBytes) return Incomplete("The invoice exceeds the input limit.");
+        var snapshot = (byte[])xml.Clone();
+        try
+        {
+            var hash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
+            if (!string.Equals(context.SourceSha256, hash, StringComparison.OrdinalIgnoreCase)) return Incomplete("The reporting context does not identify the exact source invoice.");
+            if (sourceSchema is not null)
+            {
+                var check = sourceSchema.Check(snapshot);
+                if (!check.Complete || !check.SchemaConformant)
+                    return new(false, [], check.Issues) { SourceSchemaChecked = check.Complete, SourceSchemaDescriptorSha256 = sourceSchema.DescriptorSha256 };
+            }
+            var root = FrenchBoundedXml.Load(snapshot);
+            var cii = root.Name == Cii + "CrossIndustryInvoice";
+            var ubl = root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
+                root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2");
+            if (!cii && !ubl) return Incomplete("A UBL or CII invoice is required.");
+            var processFields = cii ? root.Elements(Cii + "ExchangedDocumentContext").Elements(Ram + "BusinessProcessSpecifiedDocumentContextParameter").Elements(Ram + "ID").Take(2).ToArray()
+                : root.Elements(Cbc + "ProfileID").Take(2).ToArray();
+            if (processFields.Length != 1 || processFields[0].HasElements) return Incomplete("The grouped invoice process is missing or ambiguous.");
+            var process = processFields[0].Value;
+            if (cii && context.UblGroupGrossAmounts is not null || ubl && context.UblGroupGrossAmounts is null)
+                return Incomplete("UBL group gross evidence is required only for UBL source invoices.");
+            IReadOnlyList<FrenchReportingView15> views;
+            if (process is "S8" or "B8" or "M8")
+                views = cii ? FrenchBidirectional15CiiReader.ReadMultiSeller(snapshot) : FrenchBidirectional15UblReader.ReadMultiSeller(snapshot, context.UblGroupGrossAmounts!);
+            else if (process is "S9" or "B9" or "M9")
+            {
+                var pair = cii ? FrenchBidirectional15CiiReader.Read(snapshot) : FrenchBidirectional15UblReader.Read(snapshot, context.UblGroupGrossAmounts!);
+                views = [pair.SelfBilled, pair.Inverse];
+            }
+            else return Incomplete("A multi-seller or bidirectional invoice process is required.");
+            return Build(hash, views, context, sourceSchema, targetSchema);
+        }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException or FormatException or OverflowException or ArgumentException or InvalidOperationException)
+        {
+            return Incomplete("The grouped invoice could not be mapped: " + ex.Message);
+        }
+    }
+
+    /// <summary>Builds from caller-authenticated, source-bound group views; the caller must authenticate their content.</summary>
+    public static FrenchGroupedInvoiceReporting15Result CreateFromViews(byte[] xml, IReadOnlyList<FrenchReportingView15> views,
+        FrenchGroupedInvoiceReporting15Context? context, FrenchExchangeSchemaValidator? sourceSchema = null, FrenchExchangeSchemaValidator? targetSchema = null)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(views);
+        if (context is null || xml.Length > new XmlInputLimits().MaxBytes) return Incomplete("Source-bound group reporting context is required within input limits.");
+        var snapshot = (byte[])xml.Clone();
+        try
+        {
+            var hash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
+            if (!string.Equals(context.SourceSha256, hash, StringComparison.OrdinalIgnoreCase)) return Incomplete("The reporting context does not identify the exact source invoice.");
+            var root = FrenchBoundedXml.Load(snapshot);
+            var cii = root.Name == Cii + "CrossIndustryInvoice";
+            var ubl = root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
+                root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2");
+            if (!cii && !ubl) return Incomplete("A UBL or CII invoice is required.");
+            var processFields = cii
+                ? root.Elements(Cii + "ExchangedDocumentContext").Elements(Ram + "BusinessProcessSpecifiedDocumentContextParameter").Elements(Ram + "ID").Take(2).ToArray()
+                : root.Elements(Cbc + "ProfileID").Take(2).ToArray();
+            if (processFields.Length != 1 || processFields[0].HasElements || processFields[0].Value is not ("S8" or "B8" or "M8" or "S9" or "B9" or "M9"))
+                return Incomplete("The source does not identify a unique grouped invoice process.");
+            if (sourceSchema is not null)
+            {
+                var check = sourceSchema.Check(snapshot);
+                if (!check.Complete || !check.SchemaConformant)
+                    return new(false, [], check.Issues) { SourceSchemaChecked = check.Complete, SourceSchemaDescriptorSha256 = sourceSchema.DescriptorSha256 };
+            }
+            return Build(hash, views, context, sourceSchema, targetSchema);
+        }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException or FormatException or OverflowException or ArgumentException or InvalidOperationException)
+        {
+            return Incomplete("The grouped invoice could not be mapped: " + ex.Message);
+        }
+    }
+
+    private static FrenchGroupedInvoiceReporting15Result Build(string hash, IReadOnlyList<FrenchReportingView15> views,
+        FrenchGroupedInvoiceReporting15Context context, FrenchExchangeSchemaValidator? sourceSchema, FrenchExchangeSchemaValidator? targetSchema)
+    {
+        if (views.Count is 0 or > 10000 || context.EnvelopesByInvoice is null || context.EnvelopesByInvoice.Count != views.Count ||
+            views.Any(v => v is null || string.IsNullOrWhiteSpace(v.InvoiceId) || !string.Equals(v.SourceSha256, hash, StringComparison.OrdinalIgnoreCase)) ||
+            views.Select(v => v.InvoiceId).Distinct(StringComparer.Ordinal).Count() != views.Count)
+            return Incomplete("Every invoice group must be uniquely bound to the exact source and its own envelope.");
+        if (context.AllocationsByInvoice is not null && context.AllocationsByInvoice.Keys.Any(key => !views.Any(v => v.InvoiceId == key)))
+            return Incomplete("An allocation refers to an unknown invoice group.");
+        var documents = new List<FrenchGroupedInvoiceFlow10Document>();
+        var transmissionIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var view in views)
+        {
+            if (!context.EnvelopesByInvoice.TryGetValue(view.InvoiceId, out var envelope) || envelope is null || !transmissionIds.Add(envelope.TransmissionId))
+                return Incomplete("Each invoice group requires a distinct reporting envelope.");
+            FrenchGroupedInvoiceAllocation15? allocation = null;
+            context.AllocationsByInvoice?.TryGetValue(view.InvoiceId, out allocation);
+            if (view.HasUnallocatedSourceHeaderData && (allocation is null || !allocation.HeaderAllocationComplete))
+                return Incomplete("Header adjustments or tax representative data need authenticated allocation for every group.");
+            if (allocation is not null && (!allocation.HeaderAllocationComplete || allocation.DocumentAdjustments is null))
+                return Incomplete("Group header allocation is incomplete.");
+            if (!view.HasUnallocatedSourceHeaderData && allocation is not null &&
+                (allocation.DocumentAdjustments.Count != 0 || allocation.SellerTaxRepresentative is not null))
+                return Incomplete("An allocation was supplied without corresponding unallocated source header data.");
+            var selected = view with
+            {
+                ProfileId = "urn.cpro.gouv.fr:1p0:ereporting", HasUnallocatedSourceHeaderData = false,
+                DocumentAdjustments = allocation?.DocumentAdjustments ?? view.DocumentAdjustments,
+                SellerTaxRepresentative = allocation?.SellerTaxRepresentative ?? view.SellerTaxRepresentative,
+                VatExemptionDescriptions = context.VatExemptionDescriptions
+            };
+            var document = FrenchReporting15DocumentBuilder.Create(envelope, [selected]);
+            if (targetSchema is not null)
+            {
+                var check = targetSchema.Check(document.Xml);
+                if (!check.Complete || !check.SchemaConformant)
+                    return new(false, [], check.Issues) { SourceSchemaChecked = sourceSchema is not null, SourceSchemaDescriptorSha256 = sourceSchema?.DescriptorSha256 };
+                document = document with { SelectedSchemaChecked = true, SchemaDescriptorSha256 = targetSchema.DescriptorSha256 };
+            }
+            documents.Add(new(view.InvoiceId, hash, document));
+        }
+        return new(true, documents.AsReadOnly(), [new Issue("france-invoice-reporting-1.5", "information", "Selected grouped source fields were mapped; full source and reporting coverage is not established.")])
+        { SourceSchemaChecked = sourceSchema is not null, SourceSchemaDescriptorSha256 = sourceSchema?.DescriptorSha256 };
+    }
+
+    private static FrenchGroupedInvoiceReporting15Result Incomplete(string message) =>
+        new(false, [], [new Issue("france-invoice-reporting-1.5", "information", message)]);
+}
