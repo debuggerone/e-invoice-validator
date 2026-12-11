@@ -437,6 +437,12 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             foreach (var item in existing) item.Remove();
             var fromSettlement = source.Elements(ram + "SpecifiedLineTradeSettlement").Single();
             var toSettlement = target.Elements(ram + "SpecifiedLineTradeSettlement").Single();
+            var taxes = fromSettlement.Elements(ram + "ApplicableTradeTax").Select(e => new XElement(e)).ToArray();
+            foreach (var tax in taxes) Reverse(tax, new HashSet<XName> { ram + "BasisAmount", ram + "CalculatedAmount", ram + "GrandTotalAmount" });
+            var generatedTaxes = toSettlement.Elements(ram + "ApplicableTradeTax").ToArray();
+            var taxAnchor = generatedTaxes.FirstOrDefault() ?? toSettlement.Elements().FirstOrDefault();
+            foreach (var tax in taxes) if (taxAnchor is null) toSettlement.Add(tax); else taxAnchor.AddBeforeSelf(tax);
+            foreach (var generatedTax in generatedTaxes) generatedTax.Remove();
             var adjustments = fromSettlement.Elements(ram + "SpecifiedTradeAllowanceCharge").Select(e => new XElement(e)).ToArray();
             foreach (var adjustment in adjustments) Reverse(adjustment, new HashSet<XName> { ram + "ActualAmount", ram + "BasisAmount", ram + "GrandTotalAmount", ram + "CalculatedAmount" });
             toSettlement.Elements(ram + "SpecifiedTradeAllowanceCharge").Remove();
