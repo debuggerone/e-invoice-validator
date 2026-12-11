@@ -46,8 +46,10 @@ internal static class FrenchVatInclusiveAdjustmentCases
         }
         var ubl = Ubl("true", "10.00");
         var ublFact = fact with { UblInclusiveAmount = "12.00" };
+        var duplicateScheme = ubl.Replace("</cac:TaxScheme>", "</cac:TaxScheme><cac:TaxScheme/>");
         check(Check(ubl, Evidence(ubl, ublFact)).Complete && !Check(ubl, Evidence(ubl, fact)).Complete &&
-            !Check(ubl, Evidence(ubl, ublFact) with { CurrencyCode = "USD" }).Complete,
+            !Check(ubl, Evidence(ubl, ublFact) with { CurrencyCode = "USD" }).Complete &&
+            !Check(duplicateScheme, Evidence(duplicateScheme, ublFact)).Complete,
             "UBL requires a caller-supplied inclusive amount bound to the exact input and currency");
         var mismatchUbl = Ubl("false", "10.01");
         check(Check(mismatchUbl, Evidence(mismatchUbl, ublFact)).Issues.Any(i => i.Rule == "BR-FREXT-20"),
