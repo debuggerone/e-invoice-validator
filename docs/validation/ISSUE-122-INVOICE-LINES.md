@@ -1,0 +1,18 @@
+# French invoice lines: remaining work
+
+This is a partial implementation, not a completed rule inventory or a conformance claim. The source reviewed was XP Z12-012:2026 and its supplied 1.5 Annex A, especially the invoice model, syntax mappings and EN 16931/extended rule matrix. Private source files are not included here.
+
+Text extraction from the supplied PDF reported compressed-stream errors. The extracted text and the workbook were usable for the checks above, but the errors must be resolved or the affected pages inspected independently before considering the source audit complete.
+
+The current supplement checks the presence of line allowance and charge amounts and reasons (BR-41, BR-42, BR-43 and BR-44 or the applicable extended replacement). It applies to CII BASIC, EN 16931, EXTENDED-CTC-FR and Factur-X EXTENDED, and UBL EN 16931 and EXTENDED-CTC-FR. Extended charge reasons include the non-VAT tax code at the same mapped XML location. It does not validate reason-code membership, value syntax, cardinality or semantic agreement between reason and code. An unknown profile or ambiguous indicator yields an incomplete result. The composite retains independently established violations even when another adjustment is ambiguous.
+
+The existing cardinality supplement now exempts identified GROUP and INFORMATION lines in extended profiles from mandatory quantity, line net amount and net price; DETAIL and untyped lines retain those requirements. An ambiguous extended subtype makes the cardinality check incomplete. These checks do not establish overall profile or schema validity.
+
+Remaining work before completing the issue item includes:
+
+- Finish a field-by-field and rule-by-rule inventory of BG-25 through BG-32 and all applicable extended fields, profile exceptions and CII/UBL invoice and credit-note mappings, including dated profile and code-list binding. The inventory is not yet complete, so further gaps may exist.
+- Implement and verify the remaining line and price rules, including line periods, identifiers and schemes, item attributes, parent/subline relationships, VAT classification and the distinctions between applied and typed prices. Reconcile existing cardinality and decimal checks against every profile and syntax, including BASIC and extended-price variants.
+- Implement and verify adjustment cardinalities, values, reason-code lists and reason/code consistency; distinguish document, line and unit-price adjustments, multiple extended price adjustments and non-VAT tax codes. Audit all applicable calculation, base-quantity and unit relationships and negative-price exceptions for S9/M9/B9.
+- Resolve calculation guidance against executable assets and currency precision. The prose says the line-net calculation is not currently a Schematron rejection; Annex A also lists BR-FREXT-CO-32 and BR-FXEXT-CO-32 as SHOULD checks with a currency-dependent tolerance. Implement those at the appropriate severity rather than treating an unrounded formula as a universal fatal rule. Also cover VAT-inclusive calculations and their documented recommendations.
+- Check the interaction of current rules with older baseline diagnostics and all SDK/CLI entry points, including missing or ambiguous context, malformed or duplicate values, subtype references, arithmetic boundaries, zero-decimal currencies and signed amounts.
+- Run the prepared regression cases and build and integration checks when authorized, then add and run positive and negative witnesses for every applicable rule, syntax, profile, transition and external-context case. No builds, tests or CI were run for this change.
