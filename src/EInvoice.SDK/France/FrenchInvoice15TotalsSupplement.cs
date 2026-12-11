@@ -144,12 +144,18 @@ public static class FrenchInvoice15TotalsSupplement
                 else Compare(charge, charges, "BR-CO-12");
                 Compare(net, line - allowance + charge, "BR-CO-13");
             }
-            var matchingTax = taxTotals.Where(t => (string?)t.Attribute("currencyID") == currency).Take(2).ToArray();
-            var unknownTaxCurrency = taxTotals.Any(t => t.Attribute("currencyID") is null);
-            var ambiguousTaxGroup = !isCii && matchingTax.Length == 1 && matchingTax[0].Parent!.Elements(cbc + "TaxAmount").Take(2).Count() != 1;
-            decimal? vat = matchingTax.Length == 1 && !unknownTaxCurrency && !ambiguousTaxGroup ? Read(matchingTax) : null;
+            XElement? selectedTax;
+            bool selectionKnown;
+            if (isCii)
+            {
+                var matches = taxTotals.Where(t => (string?)t.Attribute("currencyID") == currency).Take(2).ToArray();
+                selectionKnown = matches.Length <= 1 && !taxTotals.Any(t => string.IsNullOrWhiteSpace((string?)t.Attribute("currencyID")));
+                selectedTax = matches.Length == 1 ? matches[0] : null;
+            }
+            else selectionKnown = FrenchInvoice15UblVatTotal.TrySelect(taxGroups, currency, out selectedTax);
+            decimal? vat = selectionKnown && selectedTax is not null ? Read([selectedTax]) : null;
             if (profile is Standard or Basic) Compare(gross, net + vat, "BR-CO-15");
-            IEnumerable<XElement> breakdowns = isCii ? taxGroups : matchingTax.Length == 1 ? matchingTax[0].Parent!.Elements(cac + "TaxSubtotal") : [];
+            IEnumerable<XElement> breakdowns = isCii ? taxGroups : selectedTax is not null ? selectedTax.Parent!.Elements(cac + "TaxSubtotal") : [];
             var groups = breakdowns.Take(10001).ToArray();
             decimal? sumTax = groups.Length is 0 or > 10000 ? null : 0m;
             var vatCount = 0;
@@ -159,9 +165,8 @@ public static class FrenchInvoice15TotalsSupplement
                 if (types.Length != 1 || types[0].HasElements || string.IsNullOrWhiteSpace(types[0].Value)) { sumTax = null; break; }
                 if (types[0].Value != "VAT")
                 {
-                    // A UBL TaxTotal may combine different tax schemes; it cannot
-                    // safely be attributed to VAT alone in that case.
-                    if (!isCii) { sumTax = null; break; }
+                    // The UBL selector permits mixed totals only when all other
+                    // tax subtotals are known to be zero.
                     continue;
                 }
                 vatCount++;
@@ -170,7 +175,8 @@ public static class FrenchInvoice15TotalsSupplement
                 sumTax = checked(sumTax + value);
             }
             if (vatCount == 0) sumTax = null;
-            Compare(vat, sumTax, "BR-CO-14");
+            if (!selectionKnown) complete = false;
+            else if (selectedTax is not null) Compare(vat, sumTax, "BR-CO-14");
             if (!complete) findings.Add(new Issue("france-invoice-1.5", "information", "Some invoice total calculations could not be assessed unambiguously."));
             return new(complete, findings.AsReadOnly());
         }

@@ -72,7 +72,7 @@ public static class FrenchExtendedAdjustmentTotals15Supplement
                 if (indicator[0].Value is "true" or "1") { charges = valid ? checked(charges + value) : null; chargeCount++; ordinaryChargeCount++; }
                 else { allowances = valid ? checked(allowances + value) : null; allowanceCount++; }
             }
-            foreach (var item in logistics)
+            foreach (var item in profiles[0].Value == FacturXProfile ? logistics : Array.Empty<XElement>())
             {
                 var amounts = item.Elements(ram + "AppliedAmount").Take(2).ToArray();
                 if (amounts.Length != 1 || !Read(amounts[0], currency, out var value)) charges = null;

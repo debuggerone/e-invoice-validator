@@ -24,6 +24,7 @@ public static class FrenchExtendedLineTotals15Supplement
             XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
             XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
             XElement[] lines, totals, currencies, taxableTotals, grossTotals, vatTotals, adjustments, logistics;
+            XElement[] ublTaxGroups = [];
             Func<XElement, string?> subtype;
             Func<XElement, XElement[]> lineAmounts;
             Func<XElement, XElement[]> adjustmentAmounts;
@@ -76,7 +77,8 @@ public static class FrenchExtendedLineTotals15Supplement
                 currencies = root.Elements(cbc + "DocumentCurrencyCode").Take(2).ToArray();
                 taxableTotals = root.Elements(cac + "LegalMonetaryTotal").Elements(cbc + "TaxExclusiveAmount").Take(2).ToArray();
                 grossTotals = root.Elements(cac + "LegalMonetaryTotal").Elements(cbc + "TaxInclusiveAmount").Take(2).ToArray();
-                vatTotals = root.Elements(cac + "TaxTotal").Elements(cbc + "TaxAmount").Take(10001).ToArray();
+                ublTaxGroups = root.Elements(cac + "TaxTotal").Take(10001).ToArray();
+                vatTotals = ublTaxGroups.Elements(cbc + "TaxAmount").Take(10001).ToArray();
                 adjustments = root.Elements(cac + "AllowanceCharge").Take(10001).ToArray();
                 logistics = [];
                 adjustmentIndicators = item => item.Elements(cbc + "ChargeIndicator").Take(2).ToArray();
@@ -100,7 +102,9 @@ public static class FrenchExtendedLineTotals15Supplement
             var rulePrefix = profile == FacturXExtendedProfile ? "BR-FXEXT-CO-" : "BR-FREXT-CO-";
             if (currencies.Length > 1 || currencies.Any(currency => currency.HasElements || string.IsNullOrWhiteSpace(currency.Value))) return Incomplete();
             var currency = currencies.SingleOrDefault()?.Value;
-            if (lines.Length is 0 or > 10000 || totals.Length != 1 || !ReadAmount(totals[0], currency, out var total)) return Incomplete();
+            if (lines.Length is 0 or > 10000) return Incomplete();
+            decimal total = 0;
+            var lineTotalComplete = totals.Length == 1 && ReadAmount(totals[0], currency, out total);
             decimal sum = 0;
             var detailCount = 0;
             foreach (var line in lines)
@@ -113,14 +117,10 @@ public static class FrenchExtendedLineTotals15Supplement
                 sum = checked(sum + amount);
                 detailCount++;
             }
-            if (detailCount == 0) return Incomplete();
-            // The supplied historical implementations differ on whether grouped lines
-            // count toward tolerance. The larger bound avoids a false rejection.
-            var tolerance = lines.Length * 0.01m;
+            // AFNOR 1.5 counts only DETAIL and untyped line amounts.
+            var tolerance = detailCount * 0.01m;
             var issues = new List<Issue>();
-            var difference = Math.Abs(total - sum);
-            var ambiguousTolerance = difference > detailCount * 0.01m && difference <= tolerance;
-            if (difference > tolerance)
+            if (lineTotalComplete && Math.Abs(total - sum) > tolerance)
                 issues.Add(new Issue("france-invoice-1.5", "error", "The line net total differs from the sum of detail lines beyond the allowed tolerance.", rulePrefix + "10"));
             var complete = taxableTotals.Length == 1 && adjustments.Length <= 10000 && logistics.Length <= 10000 &&
                 ReadAmount(taxableTotals[0], currency, out _);
@@ -137,40 +137,46 @@ public static class FrenchExtendedLineTotals15Supplement
                     expectedNet = checked(expectedNet + (indicators[0].Value is "true" or "1" ? adjustmentValue : -adjustmentValue));
                 }
             }
-            if (complete)
-            {
-                foreach (var charge in logistics)
-                {
-                    var amounts = charge.Elements(ram + "AppliedAmount").Take(2).ToArray();
-                    if (amounts.Length != 1 || !ReadAmount(amounts[0], currency, out var value)) { complete = false; break; }
-                    expectedNet = checked(expectedNet + value);
-                }
-            }
             if (complete && ReadAmount(taxableTotals[0], currency, out var taxable))
             {
                 var netDifference = Math.Abs(taxable - expectedNet);
-                if (netDifference > (lines.Length + adjustments.Length + logistics.Length) * 0.01m)
+                if (netDifference > (detailCount + adjustments.Length) * 0.01m)
                     issues.Add(new Issue("france-invoice-1.5", "error", "The invoice net total differs from detail lines and document adjustments beyond the allowed tolerance.", rulePrefix + "13"));
-                else if (netDifference > (detailCount + adjustments.Length + logistics.Length) * 0.01m) ambiguousTolerance = true;
             }
             var grossComplete = false;
-            if (currency is not null && grossTotals.Length == 1 && vatTotals.Length <= 10000 && taxableTotals.Length == 1)
+            if (currency is not null && grossTotals.Length == 1 && vatTotals.Length <= 10000 && ublTaxGroups.Length <= 10000 && taxableTotals.Length == 1)
             {
-                var matchingVat = vatTotals.Where(amount => (string?)amount.Attribute("currencyID") == currency).Take(2).ToArray();
-                if (matchingVat.Length == 1 && ReadAmount(grossTotals[0], currency, out var gross) &&
-                    ReadAmount(matchingVat[0], currency, out var vat) && ReadAmount(taxableTotals[0], currency, out var taxableForGross))
+                XElement? selectedVat;
+                bool selectionKnown;
+                if (root.Name == cii + "CrossIndustryInvoice")
                 {
-                    grossComplete = true;
-                    var grossDifference = Math.Abs(gross - taxableForGross - vat);
-                    if (grossDifference > (lines.Length + adjustments.Length + logistics.Length) * 0.01m)
-                        issues.Add(new Issue("france-invoice-1.5", "error", "The gross total differs from the net total and VAT beyond the allowed tolerance.", rulePrefix + "15"));
-                    else if (grossDifference > (detailCount + adjustments.Length + logistics.Length) * 0.01m) ambiguousTolerance = true;
+                    var matches = vatTotals.Where(amount => (string?)amount.Attribute("currencyID") == currency).Take(2).ToArray();
+                    selectionKnown = matches.Length <= 1 && !vatTotals.Any(amount => string.IsNullOrWhiteSpace((string?)amount.Attribute("currencyID")));
+                    selectedVat = matches.Length == 1 ? matches[0] : null;
+                }
+                else selectionKnown = FrenchInvoice15UblVatTotal.TrySelect(ublTaxGroups, currency, out selectedVat);
+                if (selectionKnown && ReadAmount(grossTotals[0], currency, out var gross) && ReadAmount(taxableTotals[0], currency, out var taxableForGross))
+                {
+                    if (selectedVat is null)
+                    {
+                        grossComplete = true;
+                        if (gross != taxableForGross)
+                            issues.Add(new Issue("france-invoice-1.5", "error", "Without an invoice-currency VAT total, the gross and net totals must be equal.", rulePrefix + "15"));
+                    }
+                    else if (ReadAmount(selectedVat, currency, out var vat))
+                    {
+                        grossComplete = true;
+                        var grossDifference = Math.Abs(gross - taxableForGross - vat);
+                        var logisticsCount = profile == FacturXExtendedProfile ? logistics.Length : 0;
+                        if (grossDifference > (detailCount + adjustments.Length + logisticsCount) * 0.01m)
+                            issues.Add(new Issue("france-invoice-1.5", "error", "The gross total differs from the net total and VAT beyond the allowed tolerance.", rulePrefix + "15"));
+                    }
                 }
             }
             if (!complete) issues.Add(new Issue("france-invoice-1.5", "information", "Extended-profile invoice net total could not be calculated unambiguously."));
             if (!grossComplete) issues.Add(new Issue("france-invoice-1.5", "information", "Extended-profile gross total could not be calculated unambiguously."));
-            if (ambiguousTolerance) issues.Add(new Issue("france-invoice-1.5", "information", "The extended-profile result depends on whether grouped lines count toward tolerance."));
-            return new(complete && grossComplete && !ambiguousTolerance, issues.AsReadOnly());
+            if (!lineTotalComplete) issues.Add(new Issue("france-invoice-1.5", "information", "Extended-profile line net total could not be calculated unambiguously."));
+            return new(complete && grossComplete && lineTotalComplete, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException or OverflowException) { return Incomplete(); }
     }
