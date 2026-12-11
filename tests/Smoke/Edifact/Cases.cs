@@ -28,6 +28,30 @@ internal static class Cases
         var d96Text = Invoice.Replace("INVOIC:D:22A:UN", "INVOIC:D:96A:UN", StringComparison.Ordinal).Replace("MOA+389:21'", "", StringComparison.Ordinal).Replace("MOA+388:24.99'", "", StringComparison.Ordinal).Replace("UNT+25+M1", "UNT+23+M1", StringComparison.Ordinal);
         var d96 = EdifactInvoic.Read(Bytes(d96Text));
         check(d96.Succeeded && d96.Envelope?.Directory == EdifactDirectory.D96A && EdifactInvoic.Write(d96.Document!, d96.Envelope!).Succeeded, "EDIFACT D96A invoice round trip");
+        foreach (var fixture in new[] { Invoice, d96Text, d96Text.Replace("INVOIC:D:96A:UN", "INVOIC:D:01B:UN:EAN010", StringComparison.Ordinal) })
+        {
+            var datedReferences = fixture.Replace("RFF+ON:PO?+1'", "RFF+ON:PO?+1'DTM+171:20261201:102'", StringComparison.Ordinal)
+                .Replace("PRI+AAA:10.5'", "PRI+AAA:10.5'RFF+ON:PO?+1:42'DTM+171:20261202:102'", StringComparison.Ordinal)
+                .Replace(fixture == Invoice ? "UNT+25+M1" : "UNT+23+M1", fixture == Invoice ? "UNT+28+M1" : "UNT+26+M1", StringComparison.Ordinal);
+            var datedRead = EdifactInvoic.Read(Bytes(datedReferences));
+            check(datedRead.Succeeded && datedRead.Document?.Lines[0].PurchaseOrderLineId == "42" &&
+                datedRead.Losses.Any(x => x.Contains("/RFF[ON]/DTM/171", StringComparison.Ordinal)) &&
+                datedRead.Losses.Any(x => x.Contains("/RFF/ON/DTM/171", StringComparison.Ordinal)),
+                "INVOIC reports unmapped header and line order reference dates");
+            var withNotes = fixture.Replace("DTM+137:20261211:102'", "DTM+137:20261211:102'FTX+AAI+++plain'FTX+AAI+++#AAI#literal'FTX+AAI+++#ZZZ#literal'", StringComparison.Ordinal)
+                .Replace(fixture == Invoice ? "UNT+25+M1" : "UNT+23+M1", fixture == Invoice ? "UNT+28+M1" : "UNT+26+M1", StringComparison.Ordinal);
+            var noteSource = EdifactInvoic.Read(Bytes(withNotes));
+            foreach (var syntax in new[] { InvoiceSyntax.UblInvoice, InvoiceSyntax.CrossIndustryInvoice })
+            {
+                var noteXml = EdifactConversion.ToXml(Bytes(withNotes), syntax, true);
+                var noteEdi = noteXml.Succeeded ? EdifactConversion.FromXml(noteXml.Xml!, noteSource.Envelope!, true) : null;
+                var noteAgain = noteEdi?.Succeeded == true ? EdifactInvoic.Read(noteEdi.Data!) : null;
+                check(noteAgain?.Document is { Note: "plain", NoteSubjectCode: "AAI", AdditionalNotes: ["#AAI#literal", "#ZZZ#literal"] },
+                    "INVOIC and XML preserve qualified note subjects and literal prefix-shaped text");
+            }
+        }
+        var mismatch = EdifactConversion.ToXml(Bytes(Invoice), InvoiceSyntax.UblCreditNote, true);
+        check(mismatch.Losses.Any(x => x.StartsWith("/UNB", StringComparison.Ordinal)), "Failed XML conversion still reports the envelope loss");
         var genericInput = Invoice.Replace("LIN+1", "FTX+AAI+++unmapped'LIN+1", StringComparison.Ordinal).Replace("UNT+25+M1", "UNT+26+M1", StringComparison.Ordinal);
         var generic = EdifactRaw.Read(Bytes(genericInput));
         var genericWrite = EdifactRaw.Write(generic.Message!);
@@ -302,6 +326,11 @@ internal static class Cases
                 var parsedBank = xmlBank.Succeeded ? InvoiceXml.Read(xmlBank.Xml!) : null;
                 check(xmlBank.Losses.Any(x => x.Contains("scheme", StringComparison.Ordinal)) && parsedBank?.Document is { Payment: { AccountId: "ACCOUNT+1", FinancialInstitutionId: "TESTDE01XXX" }, PaymentAccountIsProprietary: true },
                     "INVOIC to CII retains the account and reports missing scheme information");
+                var ublBank = EdifactConversion.ToXml(bankWrite.Data!, InvoiceSyntax.UblInvoice, true);
+                var parsedUblBank = ublBank.Succeeded ? InvoiceXml.Read(ublBank.Xml!) : null;
+                check(ublBank.Succeeded && ublBank.Losses.Any(x => x.Contains("proprietary-account", StringComparison.Ordinal)) &&
+                    parsedUblBank?.Document?.Payment?.AccountId == "ACCOUNT+1" && !EdifactConversion.ToXml(bankWrite.Data!, InvoiceSyntax.UblInvoice).Succeeded,
+                    "INVOIC to UBL reports the lost account distinction and allows explicit lossy conversion");
             }
             var bicOnly = enriched with { Payment = new InvoicePayment("30", null, "TESTDE01") };
             var bicOnlyWrite = EdifactInvoic.Write(bicOnly, periodSource.Envelope!);

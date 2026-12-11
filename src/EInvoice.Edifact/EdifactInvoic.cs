@@ -182,7 +182,7 @@ public static class EdifactInvoic
                 {
                     if (qualifier is not ("ON" or "VN" or "CT" or "AAK" or "AEP" or "ALO" or "PQ") || !references.TryAdd(qualifier, reference))
                         throw new FormatException("Unsupported or duplicate header reference.");
-                    if (directory == EdifactDirectory.D01B && cursor.Is("DTM"))
+                    if (cursor.Is("DTM"))
                     {
                         _ = ReadDate(cursor.Take("DTM"), "171");
                         losses.Add("/RFF[" + qualifier + "]/DTM/171 (reference date is not represented in the invoice model)");
@@ -300,7 +300,7 @@ public static class EdifactInvoic
                         losses.Add("/Lines/" + lines.Count.ToString(Invariant) + "/RFF/ON (line order and line references cannot be represented independently of the header order)");
                     }
                     else orderLine = lineReference;
-                    if (directory == EdifactDirectory.D01B && cursor.Is("DTM"))
+                    if (cursor.Is("DTM"))
                     {
                         _ = ReadDate(cursor.Take("DTM"), "171");
                         losses.Add("/Lines/" + lines.Count.ToString(Invariant) + "/RFF/ON/DTM/171 (reference date is not represented in the invoice model)");
