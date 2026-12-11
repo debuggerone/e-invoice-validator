@@ -31,6 +31,10 @@ internal static class FrenchVatCategoryBreakdownCases
             var rule = category == "S" ? "BR-S-10" : "BR-Z-10";
             check(Check(Cii(En, category, "0.00", "Reason")).Issues.Any(i => i.Rule == rule) && !Check(Cii(Ctc, category, "0.00", "Reason")).Issues.Any(i => i.Rule == rule), "Reason prohibitions follow the profile matrix");
         }
+        check(Check(Cii(En, "L", "0.00", "Reason")).Issues.Any(i => i.Rule == "BR-IG-10") &&
+            !Check(Cii(Ctc, "L", "0.00", "Reason")).Issues.Any(i => i.Rule == "BR-IG-10") &&
+            Check(Cii(Ctc, "M", "0.00", "Reason")).Issues.Any(i => i.Rule == "BR-IP-10") &&
+            !Check(Cii(BasicWl, "M", "0.00", "Reason")).Issues.Any(i => i.Rule == "BR-IP-10"), "Island-tax exemption-reason prohibitions follow profile applicability");
         check(Check(Ubl("Invoice", Ctc, "E", "0.00", null)).Issues.Any(i => i.Rule == "BR-E-10") &&
             !Check(Ubl("Invoice", Ctc, "E", "0.00", "Exempt")).Issues.Any(i => i.Rule == "BR-E-10") &&
             !Check(Cii(Ctc, "G", "invalid", null)).Complete && Check(Cii(Ctc, "G", "1.00", null).Replace("<a:TypeCode>VAT</a:TypeCode>", "<a:TypeCode>AAA</a:TypeCode>")).Issues.Count == 0,
