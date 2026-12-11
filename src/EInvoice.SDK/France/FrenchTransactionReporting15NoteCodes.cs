@@ -29,7 +29,10 @@ public static partial class FrenchTransactionReporting15Validator
                 var subjects = note.Elements(subjectName).Take(2).ToArray();
                 if (subjects.Length > 1)
                 {
-                    issues.Add(new Issue("france-reporting-1.5", "error", "A reporting note cannot contain multiple subject codes.", "FR-PPF-G1-51"));
+                    if (subjectName == "Subject")
+                        issues.Add(new Issue("france-reporting-1.5", "error", "An invoice note cannot contain multiple subject codes.", "FR-PPF-G1-51"));
+                    else
+                        complete = false;
                     if (issues.Count >= 998) { complete = false; break; }
                     continue;
                 }
