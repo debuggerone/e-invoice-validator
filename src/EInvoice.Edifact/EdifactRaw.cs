@@ -26,13 +26,14 @@ public static class EdifactRaw
             var scanned = Tokenize(data);
             var segments = scanned.Segments;
             var cursor = new Cursor(scanned);
-            var unb = cursor.Take("UNB"); unb.Shape((1, 0), (1, 1), (2, 0), (3, 0), (4, 0), (4, 1), (5, 0));
+            // Additional envelope components remain available in Segments and are not interpreted here.
+            var unb = cursor.Take("UNB");
             unb.Expect(1, 0, "UNOC"); unb.Expect(1, 1, "3");
             var date = unb.Required(4, 0); var time = unb.Required(4, 1);
             if (date.Length != 6 || time.Length != 4 || !int.TryParse(date.AsSpan(0, 2), NumberStyles.None, CultureInfo.InvariantCulture, out var year) ||
                 !DateTime.TryParseExact((year >= 50 ? "19" : "20") + date + time, "yyyyMMddHHmm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var prepared))
                 throw new FormatException("Invalid UNB preparation date or time.");
-            var unh = cursor.Take("UNH"); unh.Shape((1, 0), (2, 0), (2, 1), (2, 2), (2, 3));
+            var unh = cursor.Take("UNH");
             var type = unh.Required(2, 0);
             if (type is not ("INVOIC" or "ORDERS")) throw new FormatException("Only INVOIC and ORDERS messages are supported.");
             unh.Expect(2, 1, "D"); unh.Expect(2, 3, "UN");

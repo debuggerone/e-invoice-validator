@@ -84,7 +84,17 @@ public static class EdifactInvoic
                 paymentMeans = pai.Required(1, 2); CheckLength(paymentMeans, 3, "Payment means code");
             }
             var notes = new List<(string Subject, string Text)>();
-            while (cursor.Is("FTX")) notes.Add(ReadNote(cursor.Take("FTX"), directory));
+            string? paymentTerms = null;
+            while (cursor.Is("FTX"))
+            {
+                var note = ReadNote(cursor.Take("FTX"), directory);
+                if (note.Subject == "PMT")
+                {
+                    if (paymentTerms is not null) throw new FormatException("Duplicate payment information.");
+                    paymentTerms = note.Text;
+                }
+                else notes.Add(note);
+            }
             var references = new Dictionary<string, string>(StringComparer.Ordinal);
             var invoices = new List<InvoiceReference>();
             while (cursor.Is("RFF"))
@@ -101,8 +111,19 @@ public static class EdifactInvoic
                     throw new FormatException("Unsupported or duplicate header reference.");
             }
             var seller = ReadParty(cursor.Take("NAD"), "SU", directory);
-            var bank = cursor.Is("FII") ? ReadBankAccount(cursor.Take("FII"), directory) : (Account: (string?)null, Name: (string?)null, Bic: (string?)null, Losses: (IReadOnlyList<string>)Array.Empty<string>());
+            var bank = cursor.Is("FII") ? ReadBankAccount(cursor.Take("FII"), directory) : EmptyBank;
+            seller = ReadPartyDetails(cursor, seller, directory);
             var buyer = ReadParty(cursor.Take("NAD"), "BY", directory);
+            buyer = ReadPartyDetails(cursor, buyer, directory);
+            InvoicePayee? payee = null;
+            if (cursor.IsParty("PE"))
+            {
+                payee = ReadPayee(cursor.Take("NAD"), directory);
+                if (bank.Account is not null || bank.Name is not null || bank.AdditionalName is not null || bank.Currency is not null || bank.Bic is not null || bank.Details is not null)
+                    throw new FormatException("A seller bank account cannot be attributed to a separate payee.");
+                if (cursor.Is("FII")) bank = ReadBankAccount(cursor.Take("FII"), directory);
+            }
+            var delivery = cursor.IsParty("DP") ? ReadDelivery(cursor, directory) : null;
             var cux = cursor.Take("CUX"); cux.Shape((1, 0), (1, 1), (1, 2));
             cux.Expect(1, 0, "2"); cux.Expect(1, 2, "4"); var currency = cux.Required(1, 1);
             var adjustments = ReadAdjustments(cursor, 9999);
@@ -114,6 +135,7 @@ public static class EdifactInvoic
                 var imd = cursor.Take("IMD"); imd.Shape((1, 0), (3, 3)); imd.Expect(1, 0, "F"); var description = imd.Required(3, 3); CheckLength(description, directory == EdifactDirectory.D96A ? 35 : 256, "Item description");
                 var qty = cursor.Take("QTY"); qty.Shape((1, 0), (1, 1), (1, 2)); qty.Expect(1, 0, "47");
                 var quantity = Number(qty.Required(1, 1), cursor.DecimalMark); var unit = qty.Required(1, 2);
+                var origin = cursor.Is("ALI") ? ReadOrigin(cursor.Take("ALI")) : null;
                 DateOnly? linePeriodStart = null, linePeriodEnd = null;
                 while (cursor.Is("DTM"))
                 {
@@ -156,7 +178,7 @@ public static class EdifactInvoic
                     taxType = tax.Required(2, 0); if (taxType != "VAT") throw new FormatException("Only VAT is supported in this bilateral subset."); rate = Number(tax.Required(5, 3), cursor.DecimalMark); category = tax.Required(6, 0);
                 }
                 var lineAdjustments = ReadAdjustments(cursor, directory == EdifactDirectory.D96A ? 15 : 30);
-                lines.Add(new InvoiceLine(lineId, description, quantity, unit, price, amount, category, rate, taxType, Adjustments: lineAdjustments, PriceBaseQuantity: priceBase, PriceBaseUnitCode: pri.Optional(1, 5), SellerItemId: sellerItem, BuyerItemId: buyerItem, StandardItemId: standardItem, StandardItemScheme: standardItem is null ? null : "0160", PurchaseOrderLineId: orderLine, LineNote: lineNote, PeriodStart: linePeriodStart, PeriodEnd: linePeriodEnd));
+                lines.Add(new InvoiceLine(lineId, description, quantity, unit, price, amount, category, rate, taxType, Adjustments: lineAdjustments, PriceBaseQuantity: priceBase, PriceBaseUnitCode: pri.Optional(1, 5), SellerItemId: sellerItem, BuyerItemId: buyerItem, StandardItemId: standardItem, StandardItemScheme: standardItem is null ? null : "0160", PurchaseOrderLineId: orderLine, LineNote: lineNote, OriginCountryCode: origin, PeriodStart: linePeriodStart, PeriodEnd: linePeriodEnd));
             }
             if (lines.Count == 0) throw new FormatException("At least one invoice line is required.");
             var uns = cursor.Take("UNS"); uns.Shape((1, 0)); uns.Expect(1, 0, "S");
@@ -188,11 +210,11 @@ public static class EdifactInvoic
             var document = new InvoiceDocument
             {
                 Syntax = InvoiceSyntax.EdifactInvoic, TypeCode = type, Id = id, IssueDate = issueDate,
-                DueDate = dueDate, DeliveryDate = deliveryDate, PeriodStart = periodStart, PeriodEnd = periodEnd, CurrencyCode = currency, Seller = seller, Buyer = buyer,
+                DueDate = dueDate, DeliveryDate = deliveryDate, PeriodStart = periodStart, PeriodEnd = periodEnd, CurrencyCode = currency, Seller = seller, Buyer = buyer, Payee = payee, Delivery = delivery,
                 Note = notes.Count == 0 ? null : notes[0].Text, NoteSubjectCode = notes.Count == 0 ? null : notes[0].Subject,
                 AdditionalNotes = notes.Skip(1).Select(n => n.Text).ToArray(), AdditionalNoteSubjectCodes = notes.Skip(1).Select(n => (string?)n.Subject).ToArray(),
                 PurchaseOrderReference = R("ON"), SalesOrderReference = R("VN"), ContractReference = R("CT"),
-                DespatchAdviceReference = R("AAK"), ReceivingAdviceReference = R("ALO"), ProjectReference = R("AEP"), PaymentReference = R("PQ"),
+                DespatchAdviceReference = R("AAK"), ReceivingAdviceReference = R("ALO"), ProjectReference = R("AEP"), PaymentReference = R("PQ"), PaymentTerms = paymentTerms,
                 Payment = paymentMeans is null && bank.Account is null && bank.Bic is null ? null : new InvoicePayment(paymentMeans, bank.Account, bank.Bic),
                 PaymentAccountName = bank.Name, PaymentAccountIsProprietary = bank.Account is not null, ReferencedInvoiceId = invoices.Count == 0 ? null : invoices[0].Id,
                 ReferencedInvoiceDate = invoices.Count == 0 ? null : invoices[0].IssueDate, AdditionalInvoiceReferences = invoices.Skip(1).ToArray(),
@@ -250,9 +272,12 @@ public static class EdifactInvoic
                 CheckLength(paymentMeans, 3, "Payment means code");
                 Add("PAI+::" + E(Required(paymentMeans)));
             }
-            if (document.Note is not null) Add(FormatNote(document.NoteSubjectCode ?? "AAI", document.Note, envelope.Directory));
+            void HeaderNote(string subject, string note) { if (subject != "PMT") Add(FormatNote(subject, note, envelope.Directory)); }
+            if (document.Note is not null) HeaderNote(document.NoteSubjectCode ?? "AAI", document.Note);
             for (var i = 0; i < document.AdditionalNotes.Count; i++)
-                Add(FormatNote(document.AdditionalNoteSubjectCodes.Count == 0 ? "AAI" : document.AdditionalNoteSubjectCodes[i] ?? "AAI", document.AdditionalNotes[i], envelope.Directory));
+                HeaderNote(document.AdditionalNoteSubjectCodes.Count == 0 ? "AAI" : document.AdditionalNoteSubjectCodes[i] ?? "AAI", document.AdditionalNotes[i]);
+            var paymentTerms = document.PaymentTerms;
+            if (!string.IsNullOrWhiteSpace(paymentTerms) && paymentTerms.Length <= (envelope.Directory == EdifactDirectory.D96A ? 70 : 512)) Add(FormatNote("PMT", paymentTerms, envelope.Directory));
             Reference("ON", document.PurchaseOrderReference); Reference("VN", document.SalesOrderReference); Reference("CT", document.ContractReference); Reference("AAK", document.DespatchAdviceReference); Reference("ALO", document.ReceivingAdviceReference); Reference("AEP", document.ProjectReference); Reference("PQ", document.PaymentReference);
             Reference("IV", document.ReferencedInvoiceId);
             if (document.ReferencedInvoiceDate is { } referenced) Date("171", referenced);
@@ -263,8 +288,16 @@ public static class EdifactInvoic
             }
             void Party(string code, InvoiceParty party) => Add(FormatParty(code, party, envelope.Directory));
             Party("SU", document.Seller);
-            if (document.Payee is null && FormatBankAccount(document.Payment?.AccountId, document.PaymentAccountName, document.Payment?.FinancialInstitutionId) is { } bank) Add(bank);
+            if (document.Payee is null && FormatBankAccount(document.Payment?.AccountId, document.PaymentAccountName, null, null, document.Payment?.FinancialInstitutionId, null, envelope.Directory) is { } bank) Add(bank);
+            WritePartyDetails(document.Seller, envelope.Directory, Add);
             Party("BY", document.Buyer);
+            WritePartyDetails(document.Buyer, envelope.Directory, Add);
+            if (document.Payee is { } payee && FormatPayee(payee, envelope.Directory) is { } payeeSegment)
+            {
+                Add(payeeSegment);
+                if (FormatBankAccount(document.Payment?.AccountId, document.PaymentAccountName, null, null, document.Payment?.FinancialInstitutionId, null, envelope.Directory) is { } payeeBank) Add(payeeBank);
+            }
+            if (document.Delivery is { } deliveryInfo) WriteDelivery(deliveryInfo, envelope.Directory, Add);
             Add("CUX+2:" + E(Required(document.CurrencyCode)) + ":4");
             WriteAdjustments(document.Adjustments, 9999, Add);
             foreach (var line in document.Lines)
@@ -277,6 +310,7 @@ public static class EdifactInvoic
                 foreach (var itemSegment in FormatItemIdentifiers(line.SellerItemId, line.BuyerItemId, line.StandardItemId, line.StandardItemScheme, envelope.Directory)) Add(itemSegment);
                 Add("IMD+F++:::" + E(Required(line.Description)));
                 Add("QTY+47:" + N(line.Quantity.Value) + ":" + E(Required(line.UnitCode)));
+                if (line.OriginCountryCode is { } origin) { CheckLength(origin, 3, "Origin country"); Add("ALI+" + E(Required(origin))); }
                 if (line.PeriodStart is { } linePeriodStart) Date("194", linePeriodStart);
                 if (line.PeriodEnd is { } linePeriodEnd) Date("206", linePeriodEnd);
                 if (line.LineNote is not null) Add(FormatNote("AAI", line.LineNote, envelope.Directory));
@@ -383,18 +417,32 @@ public static class EdifactInvoic
         segment.Shape((1, 0), (1, 1)); segment.Expect(1, 0, qualifier);
         return Number(segment.Required(1, 1), mark);
     }
-    internal static (string? Account, string? Name, string? Bic, IReadOnlyList<string> Losses) ReadBankAccount(Segment segment, EdifactDirectory directory)
+    internal static string ReadOrigin(Segment segment)
     {
-        segment.Shape((1, 0), (2, 0), (2, 1), (3, 0), (3, 1), (3, 2)); segment.Expect(1, 0, "RB");
+        segment.Shape((1, 0)); var value = segment.Required(1, 0); CheckLength(value, 3, "Origin country"); return value;
+    }
+    internal sealed record BankAccountData(string? Account, string? Name, string? AdditionalName, string? Currency, string? Bic, EdifactInstitution? Details, IReadOnlyList<string> Losses);
+    internal static BankAccountData EmptyBank { get; } = new(null, null, null, null, null, null, Array.Empty<string>());
+    internal static BankAccountData ReadBankAccount(Segment segment, EdifactDirectory directory)
+    {
+        segment.Shape((1, 0), (2, 0), (2, 1), (2, 2), (2, 3), (3, 0), (3, 1), (3, 2), (3, 3), (3, 4), (3, 5), (3, 6), (3, 7), (4, 0)); segment.Expect(1, 0, "RB");
         var account = segment.Optional(2, 0); var name = segment.Optional(2, 1);
+        var additionalName = segment.Optional(2, 2); var accountCurrency = segment.Optional(2, 3);
         var institution = segment.Optional(3, 0); var list = segment.Optional(3, 1); var agency = segment.Optional(3, 2);
-        if (account is null && name is null && institution is null) throw new FormatException("FII requires an account or institution identifier or holder name.");
+        var branch = segment.Optional(3, 3); var branchList = segment.Optional(3, 4); var branchAgency = segment.Optional(3, 5);
+        var institutionName = segment.Optional(3, 6); var location = segment.Optional(3, 7); var country = segment.Optional(4, 0);
+        if (account is null && name is null && additionalName is null && accountCurrency is null && institution is null && branch is null && institutionName is null && location is null && country is null) throw new FormatException("FII requires account or institution details.");
         if (account is not null) { Required(account); CheckLength(account, 35, "Account identifier"); }
         if (name is not null) { Required(name); CheckLength(name, 35, "Account holder name"); }
+        CheckLength(additionalName, 35, "Additional account holder name"); CheckLength(accountCurrency, 3, "Account currency");
         if (institution is null && (list is not null || agency is not null)) throw new FormatException("Institution qualifiers require an identifier.");
+        if (branch is null && (branchList is not null || branchAgency is not null)) throw new FormatException("Branch qualifiers require an identifier.");
         if (institution is not null) { Required(institution); CheckLength(institution, 11, "Institution identifier"); }
         CheckLength(list, directory == EdifactDirectory.D96A ? 3 : 17, "Institution code list"); CheckLength(agency, 3, "Institution agency");
+        CheckLength(branch, 17, "Branch identifier"); CheckLength(branchList, directory == EdifactDirectory.D96A ? 3 : 17, "Branch code list"); CheckLength(branchAgency, 3, "Branch agency");
+        CheckLength(institutionName, 70, "Institution name"); CheckLength(location, 70, "Institution branch location"); CheckLength(country, 3, "Institution country");
         var losses = new List<string>(); string? bic = null;
+        if (additionalName is not null || accountCurrency is not null) losses.Add("/FII/C078 (additional holder name or account currency is not represented in the invoice model)");
         if (institution is not null)
         {
             if (agency == "17" && IsBic(institution) && (list is null || directory == EdifactDirectory.D96A && list == "25"))
@@ -404,20 +452,43 @@ public static class EdifactInvoic
             }
             else losses.Add("/FII/C088 (institution identifier or qualifiers are not mapped to a BIC)");
         }
-        return (account, name, bic, losses);
+        var hasExtra = branch is not null || branchList is not null || branchAgency is not null || institutionName is not null || location is not null || country is not null;
+        if (hasExtra) losses.Add("/FII/C088 or /FII/3207 (institution details are not represented in the invoice model)");
+        var details = institution is null && !hasExtra ? null :
+            bic is not null && list is null && !hasExtra ? null : new EdifactInstitution(institution, list, agency, branch, branchList, branchAgency, institutionName, location, country);
+        return new BankAccountData(account, name, additionalName, accountCurrency, bic, details, losses);
     }
     internal static bool IsBic(string value)
     {
         if (value.Length is not (8 or 11)) return false;
         return value.Take(6).All(c => c is >= 'A' and <= 'Z') && value.Skip(6).All(c => c is >= 'A' and <= 'Z' or >= '0' and <= '9');
     }
-    internal static string? FormatBankAccount(string? account, string? name, string? bic)
+    internal static string? FormatBankAccount(string? account, string? name, string? additionalName, string? currency, string? bic, EdifactInstitution? details, EdifactDirectory directory)
     {
         var mappedAccount = !string.IsNullOrWhiteSpace(account) && account.Length <= 35 ? account : null;
         var mappedName = !string.IsNullOrWhiteSpace(name) && name.Length <= 35 ? name : null;
+        CheckLength(additionalName, 35, "Additional account holder name"); CheckLength(currency, 3, "Account currency");
         var mappedBic = bic is not null && IsBic(bic) ? bic : null;
-        if (mappedAccount is null && mappedName is null && mappedBic is null) return null;
-        return "FII+RB+" + Escape(mappedAccount) + (mappedName is null ? "" : ":" + Escape(mappedName)) + (mappedBic is null ? "" : "+" + mappedBic + "::17");
+        if (details is not null)
+        {
+            if (details.Identifier is null && (details.CodeList is not null || details.Agency is not null) || details.BranchIdentifier is null && (details.BranchCodeList is not null || details.BranchAgency is not null))
+                throw new FormatException("Institution and branch qualifiers require their identifiers.");
+            CheckLength(details.Identifier, 11, "Institution identifier"); CheckLength(details.CodeList, directory == EdifactDirectory.D96A ? 3 : 17, "Institution code list"); CheckLength(details.Agency, 3, "Institution agency");
+            CheckLength(details.BranchIdentifier, 17, "Branch identifier"); CheckLength(details.BranchCodeList, directory == EdifactDirectory.D96A ? 3 : 17, "Branch code list"); CheckLength(details.BranchAgency, 3, "Branch agency");
+            CheckLength(details.Name, 70, "Institution name"); CheckLength(details.BranchLocation, 70, "Institution branch location"); CheckLength(details.CountryCode, 3, "Institution country");
+        }
+        if (mappedAccount is null && mappedName is null && additionalName is null && currency is null && mappedBic is null && details is null) return null;
+        var accountComponents = new[] { mappedAccount, mappedName, additionalName, currency };
+        var lastAccountComponent = Array.FindLastIndex(accountComponents, value => value is not null);
+        var result = "FII+RB+" + string.Join(":", accountComponents.Take(lastAccountComponent + 1).Select(Escape));
+        if (details is null) return result + (mappedBic is null ? "" : "+" + mappedBic + "::17");
+        var components = new[] { details.Identifier, details.CodeList, details.Agency, details.BranchIdentifier, details.BranchCodeList, details.BranchAgency, details.Name, details.BranchLocation };
+        var last = Array.FindLastIndex(components, value => value is not null);
+        if (last < 0 && details.CountryCode is null)
+            return mappedAccount is null && mappedName is null && additionalName is null && currency is null && mappedBic is null ? null : result + (mappedBic is null ? "" : "+" + mappedBic + "::17");
+        if (last >= 0 || details.CountryCode is not null) result += "+" + string.Join(":", components.Take(last + 1).Select(Escape));
+        if (details.CountryCode is not null) result += "+" + Escape(details.CountryCode);
+        return result;
     }
     internal static IReadOnlyList<InvoiceAdjustment> ReadAdjustments(Cursor cursor, int maximum)
     {
@@ -494,7 +565,7 @@ public static class EdifactInvoic
                 add("TAX+7+VAT+++:::" + NumberText(adjustment.TaxPercent.Value) + "+" + Escape(Required(adjustment.TaxCategoryCode)));
         }
     }
-    internal static InvoiceParty ReadParty(Segment segment, string qualifier, EdifactDirectory directory)
+    internal static InvoiceParty ReadParty(Segment segment, string qualifier, EdifactDirectory directory, bool requireName = true)
     {
         if (directory == EdifactDirectory.D96A)
             segment.Shape((1, 0), (2, 0), (2, 2), (4, 0), (5, 0), (5, 1), (5, 2), (6, 0), (7, 0), (8, 0), (9, 0));
@@ -508,13 +579,119 @@ public static class EdifactInvoic
             throw new FormatException("D96A subdivision identifiers cannot be mapped to a region name without an agreement.");
         if (segment.Optional(5, 0) is null && (segment.Optional(5, 1) is not null || segment.Optional(5, 2) is not null))
             throw new FormatException("Additional address lines require the first street line.");
-        var party = new InvoiceParty(segment.Required(4, 0), CountryCode: segment.Optional(9, 0), Street: segment.Optional(5, 0),
+        var party = new InvoiceParty(requireName ? segment.Required(4, 0) : segment.Optional(4, 0), CountryCode: segment.Optional(9, 0), Street: segment.Optional(5, 0),
             AdditionalStreet: segment.Optional(5, 1), ThirdAddressLine: segment.Optional(5, 2), City: segment.Optional(6, 0),
             Region: directory == EdifactDirectory.D22A ? segment.Optional(7, 3) : null, PostalCode: segment.Optional(8, 0),
             PartyGlobalId: agency == "9" ? identifier : null, PartyGlobalScheme: agency == "9" ? "0088" : null,
             PartyLocalId: agency is null ? identifier : null);
         ValidatePartyLengths(party, directory);
         return party;
+    }
+
+    internal static InvoiceDelivery ReadDelivery(Cursor cursor, EdifactDirectory directory)
+    {
+        var party = ReadParty(cursor.Take("NAD"), "DP", directory, requireName: false);
+        if (party.Name is not null) Required(party.Name);
+        if (party.PartyGlobalId is not null || party.PartyLocalId is not null)
+            throw new FormatException("A delivery party identifier cannot be mapped as a location identifier.");
+        var address = party.Street is null && party.AdditionalStreet is null && party.ThirdAddressLine is null && party.City is null && party.PostalCode is null && party.Region is null && party.CountryCode is null
+            ? null : new InvoicePostalAddress(party.Street, party.AdditionalStreet, party.ThirdAddressLine, party.City, party.PostalCode, party.Region, party.CountryCode);
+        string? id = null, scheme = null;
+        if (cursor.Is("LOC"))
+        {
+            var loc = cursor.Take("LOC"); loc.Shape((1, 0), (2, 0), (2, 2)); loc.Expect(1, 0, "7");
+            id = loc.Required(2, 0); CheckLength(id, directory == EdifactDirectory.D96A ? 25 : 35, "Delivery location identifier");
+            var agency = loc.Optional(2, 2);
+            if (agency is not (null or "9")) throw new FormatException("Unsupported delivery location identifier agency.");
+            scheme = agency == "9" ? "0088" : null;
+        }
+        if (party.Name is null && id is null && address is null) throw new FormatException("Delivery party requires a name, identifier or address.");
+        return new InvoiceDelivery(party.Name, id, scheme, address);
+    }
+    internal static void WriteDelivery(InvoiceDelivery delivery, EdifactDirectory directory, Action<string> add)
+    {
+        var address = delivery.Address;
+        var name = delivery.Name; var id = delivery.LocationId;
+        name = !string.IsNullOrWhiteSpace(name) && name.Length <= (directory == EdifactDirectory.D96A ? 35 : 70) ? name : null;
+        id = !string.IsNullOrWhiteSpace(id) && id.Length <= (directory == EdifactDirectory.D96A ? 25 : 35) && (delivery.LocationScheme is null or "0088") ? id : null;
+        var hasAddress = address is not null && (!string.IsNullOrWhiteSpace(address.Street) || !string.IsNullOrWhiteSpace(address.City) ||
+            !string.IsNullOrWhiteSpace(address.PostalCode) || !string.IsNullOrWhiteSpace(address.CountryCode) || directory == EdifactDirectory.D22A && !string.IsNullOrWhiteSpace(address.Region));
+        if (name is null && id is null && !hasAddress) return;
+        var party = new InvoiceParty(name, CountryCode: address?.CountryCode, Street: address?.Street, AdditionalStreet: address?.AdditionalStreet,
+            ThirdAddressLine: address?.ThirdAddressLine, City: address?.City, Region: address?.Region, PostalCode: address?.PostalCode);
+        add(FormatParty("DP", party, directory, requireName: false));
+        if (id is not null) add("LOC+7+" + Escape(id) + (delivery.LocationScheme == "0088" ? "::9" : ""));
+    }
+
+    private static InvoicePayee ReadPayee(Segment segment, EdifactDirectory directory)
+    {
+        segment.Shape((1, 0), (2, 0), (2, 2), (4, 0)); segment.Expect(1, 0, "PE");
+        var id = segment.Optional(2, 0); var agency = segment.Optional(2, 2); var name = segment.Optional(4, 0);
+        if (name is null && id is null) throw new FormatException("Payee requires a name or identifier.");
+        if (agency is not (null or "9") || agency is not null && id is null) throw new FormatException("Unsupported payee identifier agency.");
+        if (id is not null) { Required(id); CheckLength(id, 35, "Payee identifier"); }
+        if (name is not null) { Required(name); CheckLength(name, directory == EdifactDirectory.D96A ? 35 : 70, "Payee name"); }
+        return new InvoicePayee(name, id, agency == "9" ? "0088" : null, null, null);
+    }
+
+    private static string? FormatPayee(InvoicePayee payee, EdifactDirectory directory)
+    {
+        var name = payee.Name; var id = payee.Id;
+        name = !string.IsNullOrWhiteSpace(name) && name.Length <= (directory == EdifactDirectory.D96A ? 35 : 70) ? name : null;
+        id = !string.IsNullOrWhiteSpace(id) && id.Length <= 35 && (payee.IdScheme is null or "0088") ? id : null;
+        if (name is null && id is null) return null;
+        return "NAD+PE+" + Escape(id) + (id is not null && payee.IdScheme == "0088" ? "::9" : "") + "++" + Escape(name);
+    }
+
+    internal static InvoiceParty ReadPartyDetails(Cursor cursor, InvoiceParty party, EdifactDirectory directory)
+    {
+        string? vat = null, fiscal = null;
+        while (cursor.Is("RFF"))
+        {
+            var rff = cursor.Take("RFF"); rff.Shape((1, 0), (1, 1));
+            var qualifier = rff.Required(1, 0); var value = rff.Required(1, 1);
+            CheckLength(value, directory == EdifactDirectory.D96A ? 35 : 70, "Party tax reference");
+            if (qualifier == "VA" && vat is null) vat = value;
+            else if (qualifier == "FC" && fiscal is null) fiscal = value;
+            else throw new FormatException("Unsupported or duplicate party tax reference.");
+        }
+        string? contact = null, telephone = null, email = null;
+        if (cursor.Is("CTA"))
+        {
+            var cta = cursor.Take("CTA"); cta.Shape((1, 0), (2, 1)); cta.Expect(1, 0, "IC");
+            contact = cta.Optional(2, 1);
+            if (contact is not null) { Required(contact); CheckLength(contact, directory == EdifactDirectory.D96A ? 35 : 256, "Contact name"); }
+            var count = 0;
+            while (cursor.Is("COM"))
+            {
+                if (++count > 5) throw new FormatException("Too many contact communication segments.");
+                var com = cursor.Take("COM"); com.Shape((1, 0), (1, 1));
+                var value = com.Required(1, 0); CheckLength(value, 512, "Contact communication");
+                var qualifier = com.Required(1, 1);
+                if (qualifier == "TE" && telephone is null) telephone = value;
+                else if (qualifier == "EM" && email is null) email = value;
+                else throw new FormatException("Unsupported or duplicate contact communication qualifier.");
+            }
+            if (contact is null && telephone is null && email is null) throw new FormatException("An empty information contact cannot be mapped.");
+        }
+        return party with { VatId = vat, TaxRegistrationId = fiscal, TaxRegistrationScheme = fiscal is null ? null : "FC", ContactName = contact, ContactTelephone = telephone, ContactEmail = email };
+    }
+
+    internal static void WritePartyDetails(InvoiceParty party, EdifactDirectory directory, Action<string> add)
+    {
+        var referenceLimit = directory == EdifactDirectory.D96A ? 35 : 70;
+        var vat = party.VatId; var fiscal = party.TaxRegistrationId;
+        if (!string.IsNullOrWhiteSpace(vat) && vat.Length <= referenceLimit) add("RFF+VA:" + Escape(vat));
+        if ((party.TaxRegistrationScheme is null or "FC") && !string.IsNullOrWhiteSpace(fiscal) && fiscal.Length <= referenceLimit)
+            add("RFF+FC:" + Escape(fiscal));
+        var name = party.ContactName; var telephone = party.ContactTelephone; var email = party.ContactEmail;
+        name = !string.IsNullOrWhiteSpace(name) && name.Length <= (directory == EdifactDirectory.D96A ? 35 : 256) ? name : null;
+        telephone = !string.IsNullOrWhiteSpace(telephone) && telephone.Length <= 512 ? telephone : null;
+        email = !string.IsNullOrWhiteSpace(email) && email.Length <= 512 ? email : null;
+        if (name is null && telephone is null && email is null) return;
+        add("CTA+IC" + (name is null ? "" : "+:" + Escape(name)));
+        if (telephone is not null) add("COM+" + Escape(telephone) + ":TE");
+        if (email is not null) add("COM+" + Escape(email) + ":EM");
     }
 
     internal static void CheckLength(string? value, int maximum, string field)
@@ -622,7 +799,7 @@ public static class EdifactInvoic
             throw new FormatException("Note text is empty or exceeds the directory component limit.");
     }
 
-    internal static string FormatParty(string qualifier, InvoiceParty party, EdifactDirectory directory)
+    internal static string FormatParty(string qualifier, InvoiceParty party, EdifactDirectory directory, bool requireName = true)
     {
         ValidatePartyLengths(party, directory);
         string id = "";
@@ -632,7 +809,7 @@ public static class EdifactInvoic
         if (party.Street is not null && (party.AdditionalStreet is not null || party.ThirdAddressLine is not null))
             street += ":" + Escape(party.AdditionalStreet) + (party.ThirdAddressLine is null ? "" : ":" + Escape(party.ThirdAddressLine));
         var region = directory == EdifactDirectory.D22A && party.Region is not null ? ":::" + Escape(party.Region) : "";
-        return "NAD+" + qualifier + "+" + id + "++" + Escape(Required(party.Name)) + "+" + street + "+" + Escape(party.City) + "+" + region + "+" + Escape(party.PostalCode) + "+" + Escape(party.CountryCode);
+        return "NAD+" + qualifier + "+" + id + "++" + Escape(requireName ? Required(party.Name) : party.Name) + "+" + street + "+" + Escape(party.City) + "+" + region + "+" + Escape(party.PostalCode) + "+" + Escape(party.CountryCode);
     }
 
     internal sealed class Segment(List<List<string>> values)
@@ -660,6 +837,7 @@ public static class EdifactInvoic
         public int Position { get; private set; }
         public char DecimalMark => input.DecimalMark;
         public bool Is(string tag) => Position < input.Segments.Count && input.Segments[Position].Tag == tag;
+        public bool IsParty(string qualifier) => Is("NAD") && input.Segments[Position].Get(1, 0) == qualifier;
         public Segment Take(string tag)
         {
             if (!Is(tag)) throw new FormatException("Expected " + tag + " at segment " + (Position + 1).ToString(Invariant) + "; unsupported or missing segment.");

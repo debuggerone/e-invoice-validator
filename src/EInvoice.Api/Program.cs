@@ -420,6 +420,32 @@ if ((!string.IsNullOrEmpty(edifact96Path) && !Path.IsPathFullyQualified(edifact9
     throw new InvalidOperationException("EDIFACT directory archive paths must be absolute.");
 var edifact96 = string.IsNullOrEmpty(edifact96Path) ? null : EdifactDirectoryRules.Load(edifact96Path, EdifactDirectory.D96A);
 var edifact22 = string.IsNullOrEmpty(edifact22Path) ? null : EdifactDirectoryRules.Load(edifact22Path, EdifactDirectory.D22A);
+// Operator configuration is loaded once at startup; request data never selects server files or hashes.
+static EdifactExternalCodeList[] LoadEdifactCodeLists(string variable, EdifactDirectory directory)
+{
+    var configuration = Environment.GetEnvironmentVariable(variable);
+    if (string.IsNullOrEmpty(configuration)) return [];
+    if (configuration.Length > 32768) throw new InvalidOperationException("EDIFACT external code-list configuration is too large.");
+    using var json = JsonDocument.Parse(configuration, new JsonDocumentOptions { MaxDepth = 4 });
+    if (json.RootElement.ValueKind != JsonValueKind.Array || json.RootElement.GetArrayLength() > 256)
+        throw new InvalidOperationException("EDIFACT external code-list configuration must be an array of [absolute path, trusted SHA-256] pairs.");
+    var lists = new List<EdifactExternalCodeList>();
+    foreach (var pair in json.RootElement.EnumerateArray())
+    {
+        if (pair.ValueKind != JsonValueKind.Array || pair.GetArrayLength() != 2 ||
+            pair[0].ValueKind != JsonValueKind.String || pair[1].ValueKind != JsonValueKind.String ||
+            pair[0].GetString() is not { Length: > 0 } path || !Path.IsPathFullyQualified(path) ||
+            pair[1].GetString() is not { Length: > 0 } hash)
+            throw new InvalidOperationException("Invalid EDIFACT external code-list path or hash configuration.");
+        var list = EdifactExternalCodeList.Load(path, hash);
+        if (list.Directory != directory || lists.Any(x => x.ElementId == list.ElementId && x.CodeList == list.CodeList && x.Agency == list.Agency))
+            throw new InvalidOperationException("EDIFACT external code-list identities must be unique and match the configured directory.");
+        lists.Add(list);
+    }
+    return lists.ToArray();
+}
+var edifact96Lists = LoadEdifactCodeLists("EINVOICE_EDIFACT_D96A_CODE_LISTS", EdifactDirectory.D96A);
+var edifact22Lists = LoadEdifactCodeLists("EINVOICE_EDIFACT_D22A_CODE_LISTS", EdifactDirectory.D22A);
 
 invoices.MapPost("/edifact/directory-check", async (HttpRequest request, string directory, CancellationToken cancellationToken) =>
 {
@@ -430,7 +456,7 @@ invoices.MapPost("/edifact/directory-check", async (HttpRequest request, string 
     if (rules is null) return Results.Problem(statusCode: 503, title: "Directory archive is not configured.");
     var input = await ReadBoundedAsync(request, cancellationToken);
     if (input.Error is not null) return ProblemFor(input.Error);
-    var result = rules.Validate(input.Bytes!);
+    var result = rules.Validate(input.Bytes!, selected == EdifactDirectory.D96A ? edifact96Lists : edifact22Lists);
     return result.Issues.Any(x => x.Severity == "error") ? Results.UnprocessableEntity(result) : Results.Ok(result);
 });
 
