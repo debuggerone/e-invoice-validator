@@ -44,6 +44,7 @@ public static class FrenchCorrectionFlow1ReferenceWriter
         if (sourceType is null || !CorrectionTypes.Contains(sourceType) || !CorrectionTypes.Contains(view.InvoiceType) ||
             !string.Equals(view.SourceSha256, sourceHash, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("The correction view is not bound to a supported source document.");
+        FrenchCorrectionFlowType15.Verify(sourceSnapshot, sourceType, view);
         if ((sourceType == "262") != (view.InvoiceType == "262"))
             throw new InvalidDataException("The global-rebate view does not match the source document type.");
         var rebate = sourceType == "262" ? FrenchGlobalRebate15Mapping.ReadForFlow(sourceSnapshot) : null;
