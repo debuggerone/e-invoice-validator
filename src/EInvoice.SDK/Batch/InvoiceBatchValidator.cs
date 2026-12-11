@@ -39,7 +39,7 @@ public sealed record BatchValidationOptions
 /// <summary>Optional bounded streaming orchestration for the existing synchronous validation API.</summary>
 public sealed class InvoiceBatchValidator
 {
-    private readonly Func<BatchValidationDocument, Result> validate;
+    private readonly Func<BatchValidationDocument, CancellationToken, Task<Result>> validate;
     private readonly BatchValidationOptions options;
     private readonly int workerLimit;
     private readonly SemaphoreSlim enumerationGate = new(1, 1);
@@ -51,6 +51,15 @@ public sealed class InvoiceBatchValidator
     }
 
     internal InvoiceBatchValidator(Func<BatchValidationDocument, Result> validate, BatchValidationOptions? options = null)
+        : this(Adapt(validate), options) { }
+
+    private static Func<BatchValidationDocument, CancellationToken, Task<Result>> Adapt(Func<BatchValidationDocument, Result> validate)
+    {
+        ArgumentNullException.ThrowIfNull(validate);
+        return (document, _) => Task.FromResult(validate(document));
+    }
+
+    internal InvoiceBatchValidator(Func<BatchValidationDocument, CancellationToken, Task<Result>> validate, BatchValidationOptions? options = null)
     {
         this.validate = validate ?? throw new ArgumentNullException(nameof(validate));
         this.options = options ?? new BatchValidationOptions();
@@ -144,7 +153,7 @@ public sealed class InvoiceBatchValidator
                     else
                         queues.Remove(tenant);
                     activePerTenant[tenant] = activePerTenant.GetValueOrDefault(tenant) + 1;
-                    active.Add((tenant, Task.Run(() => Execute(item))));
+                    active.Add((tenant, Task.Run(() => ExecuteAsync(item, token))));
                     attempts = tenantOrder.Count;
                 }
                 var ready = active.FindIndex(x => x.Task.IsCompleted);
@@ -215,8 +224,8 @@ public sealed class InvoiceBatchValidator
         catch (Exception ex) { output.TryComplete(ex); }
         finally
         {
-            // Validator.Validate is synchronous and cannot be interrupted. Never abandon
-            // or reuse a slot while it is still running, even if the caller cancels.
+            // Synchronous validators and callbacks that ignore cancellation may keep running.
+            // Never abandon or reuse their slots while they are still active.
             if (read is not null)
             {
                 try
@@ -241,12 +250,12 @@ public sealed class InvoiceBatchValidator
         }
     }
 
-    private BatchValidationResult Execute(Pending pending)
+    private async Task<BatchValidationResult> ExecuteAsync(Pending pending, CancellationToken token)
     {
         var watch = Stopwatch.StartNew();
         try
         {
-            var result = validate(pending.Document);
+            var result = await validate(pending.Document, token).ConfigureAwait(false);
             if (result is null)
                 return new(pending.Index, pending.Document.CorrelationId, pending.Document.TenantId, BatchDocumentStatus.Failed, null, "Validator returned no result.");
             if (options.DocumentTimeout is { } timeout && watch.Elapsed > timeout)

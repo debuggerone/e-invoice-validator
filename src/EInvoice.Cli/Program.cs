@@ -5,6 +5,10 @@ using System.Globalization;
 using System.Security.Cryptography;
 using EInvoice.SDK;
 using EInvoice.SDK.Invoices;
+using EInvoice.SDK.Hybrid;
+using EInvoice.SDK.Batch;
+using EInvoice.SDK.Provisioning;
+using EInvoice.SDK.Persistence;
 using EInvoice.SDK.RuleUpdates;
 using EInvoice.SDK.France;
 using EInvoice.Validation;
@@ -16,6 +20,15 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice inspect <invoice.xml>");
     output.WriteLine("  einvoice convert <UblInvoice|UblCreditNote|CrossIndustryInvoice> <source.xml> <output.xml> [--allow-lossy]");
     output.WriteLine("  einvoice validate <rule-package-root> <rule-version> <invoice.xml>");
+    output.WriteLine("  einvoice issue-xml <rule-package-root> <rule-version> <invoice.json|-> <output.xml|->");
+    output.WriteLine("  einvoice issue-pdf <rule-package-root> <rule-version> <invoice.json|-> <output.pdf|-> <profile> <icc> <font> <qpdf> <verapdf> <work-directory> [--culture=NAME] [--design=Classic|Modern|Compact]");
+    output.WriteLine("  einvoice issue-existing-pdf <rule-package-root> <rule-version> <invoice.json|-> <source.pdf> <output.pdf|-> <profile> <icc> <ghostscript> <qpdf> <verapdf> <pdftotext> <work-directory>");
+    output.WriteLine("  einvoice embed-pdf <rule-package-root> <rule-version> <invoice.json|-> <template.pdf> <output.pdf|-> <profile> <qpdf> <verapdf> <work-directory>");
+    output.WriteLine("  einvoice issue-xml-batch <rule-package-root> <rule-version> <batch.json|-> <output.json|->");
+    output.WriteLine("  einvoice compare-pdf <invoice.pdf|-> <culture> <qpdf> <verapdf> <pdftotext> <work-directory> [3a|3b|3u] [factur-x|germany]");
+    output.WriteLine("  einvoice extract-pdf <invoice.pdf|-> <invoice.xml|-> <qpdf> <verapdf> <work-directory> [3a|3b|3u] [factur-x|germany]");
+    output.WriteLine("  einvoice doctor <rule-package-root>");
+    output.WriteLine("  einvoice provision-offline <bundle.zip> <sha256> <new-destination>");
     output.WriteLine("  einvoice compare-rules <old-package-root> <new-package-root> [--human] <invoice.xml> [more invoices...]");
     output.WriteLine("  einvoice validate-signed <rule-package-root> <rule-version> <invoice.xml> <public-key.pem> <signature-file>");
     output.WriteLine("  einvoice france-cdar-1.5-check <message.xml> <--public-platform|--other-recipient>");
@@ -75,6 +88,25 @@ static byte[] ReadInput(string path)
         output.Write(buffer, 0, read);
     }
     return output.ToArray();
+}
+
+static async Task<byte[]> ReadStandardInputAsync(int maximum)
+{
+    var configured = Environment.GetEnvironmentVariable("EINVOICE_STDIN_TIMEOUT_SECONDS");
+    var seconds = 30;
+    if (configured is not null && (!int.TryParse(configured, NumberStyles.None, CultureInfo.InvariantCulture, out seconds) || seconds is < 1 or > 300))
+        throw new InvalidDataException("EINVOICE_STDIN_TIMEOUT_SECONDS must be between 1 and 300.");
+    using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(seconds));
+    using var input = Console.OpenStandardInput();
+    using var buffer = new MemoryStream();
+    var chunk = new byte[65536];
+    int count;
+    while ((count = await input.ReadAsync(chunk.AsMemory(), deadline.Token).AsTask().WaitAsync(deadline.Token)) != 0)
+    {
+        if (buffer.Length + count > maximum) throw new InvalidDataException("Input exceeds its byte limit.");
+        buffer.Write(chunk, 0, count);
+    }
+    return buffer.ToArray();
 }
 
 static IReadOnlyDictionary<string, string> ReadGroupGross(string path, string description = "Group gross")
@@ -242,13 +274,303 @@ static async Task WriteOutputAsync(string path, byte[] content)
 }
 
 static string SafeText(string? value) => new((value ?? "-").Select(c => char.IsControl(c) ? ' ' : c).ToArray());
+static string? ValidationWorker()
+{
+    var configured = Environment.GetEnvironmentVariable("EINVOICE_VALIDATION_WORKER");
+    if (configured is not null) return configured;
+    var name = OperatingSystem.IsWindows() ? "EInvoice.Validation.Worker.exe" : "EInvoice.Validation.Worker";
+    var bundled = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "worker", name));
+    return File.Exists(bundled) ? bundled : null;
+}
+static bool ConfiguredFile(string name)
+{
+    var path = Environment.GetEnvironmentVariable(name);
+    return !string.IsNullOrWhiteSpace(path) && Path.IsPathFullyQualified(path) && File.Exists(path);
+}
+static bool ConfiguredDirectory(string name)
+{
+    var path = Environment.GetEnvironmentVariable(name);
+    return !string.IsNullOrWhiteSpace(path) && Path.IsPathFullyQualified(path) && Directory.Exists(path);
+}
+static (string? PublicKey, string? Signature) IssuanceTrust(string packageRoot)
+{
+    var publicKeyPath = Environment.GetEnvironmentVariable("EINVOICE_RULE_PUBLIC_KEY_PATH");
+    var signaturePath = Environment.GetEnvironmentVariable("EINVOICE_RULE_SIGNATURE_PATH");
+    if (publicKeyPath is null && signaturePath is null) return (null, null);
+    if (string.IsNullOrWhiteSpace(publicKeyPath) || string.IsNullOrWhiteSpace(signaturePath) ||
+        !Path.IsPathFullyQualified(publicKeyPath) || !Path.IsPathFullyQualified(signaturePath))
+        throw new InvalidDataException("Both absolute rule public key and signature paths are required.");
+    var relative = Path.GetRelativePath(Path.GetFullPath(packageRoot), Path.GetFullPath(publicKeyPath));
+    if (!Path.IsPathRooted(relative) && relative != ".." && !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+        throw new InvalidDataException("The rule trust key must be outside the package directory.");
+    var pem = new System.Text.UTF8Encoding(false, true).GetString(SignedRuleTrust.ReadProtectedFile(publicKeyPath, 16384));
+    if (pem.Contains("PRIVATE KEY", StringComparison.Ordinal)) throw new InvalidDataException("Expected a public key PEM.");
+    using var key = RSA.Create();
+    key.ImportFromPem(pem);
+    if (key.KeySize < 2048) throw new InvalidDataException("The rule trust key is too small.");
+    var proof = SignedRuleTrust.ReadProtectedFile(signaturePath, 8192);
+    return (Convert.ToBase64String(key.ExportSubjectPublicKeyInfo()), Convert.ToBase64String(proof));
+}
+static (SharedIssuanceContext Context, ActiveRuleSnapshot? Active) CliSharedCapture(string packageRoot, string version)
+{
+    var trust = IssuanceTrust(packageRoot);
+    var key = trust.PublicKey is null ? null : Convert.FromBase64String(trust.PublicKey);
+    return CliSharedRules.Capture(packageRoot, version, key, trust.Signature is null ? null : Convert.FromBase64String(trust.Signature));
+}
+static SharedIssuanceContext CliSharedContext(string packageRoot, string version) => CliSharedCapture(packageRoot, version).Context;
+static HybridInvoicePresentation CliPresentation(string[] args)
+{
+    string? culture = null, design = null;
+    foreach (var option in args.Skip(11))
+    {
+        if (option.StartsWith("--culture=", StringComparison.Ordinal) && culture is null) culture = option[10..];
+        else if (option.StartsWith("--design=", StringComparison.Ordinal) && design is null) design = option[9..];
+        else throw new ArgumentException("Unknown or duplicate presentation option.");
+    }
+    return HybridInvoicePresentation.Resolve(culture, design);
+}
+static IsolatedValidator IssuanceValidator(string worker, string packageRoot, SharedIssuanceContext? context = null)
+{
+    var trust = IssuanceTrust(packageRoot);
+    if (context is not null)
+    {
+        var keyHash = trust.PublicKey is null ? "unsigned" : Convert.ToHexString(SHA256.HashData(Convert.FromBase64String(trust.PublicKey))).ToLowerInvariant();
+        if (context.TrustKeySha256 != keyHash) throw new InvalidOperationException("Shared rule trust changed.");
+    }
+    return new IsolatedValidator(new ValidationWorkerOptions(worker, [], TimeSpan.FromSeconds(30), 1_000_000_000, 512_000_000)
+    { RuleTrustPublicKey = trust.PublicKey, RuleTrustSignature = trust.Signature,
+      ExpectedManifestSha256 = context?.ManifestSha256, ExpectedEngineIdentity = context?.EngineIdentity });
+}
+static async Task<Result> CliValidateIssuanceAsync(string worker, string packageRoot, string version, byte[] xml,
+    SharedIssuanceContext? context, CancellationToken token = default)
+{
+    if (context is not null && context.ActivationAuthorizationSha256.Length != 0)
+    {
+        var captured = CliSharedCapture(packageRoot, version);
+        if (captured.Context != context || captured.Active is null) throw new InvalidOperationException("Shared activation changed.");
+        var pinned = captured.Active.CreateIsolated(new ValidationWorkerOptions(worker, [], TimeSpan.FromSeconds(30), 1_000_000_000, 512_000_000)
+        { ExpectedManifestSha256 = context.ManifestSha256, ExpectedEngineIdentity = context.EngineIdentity });
+        return await pinned.ValidateAsync(xml, token);
+    }
+    return await IssuanceValidator(worker, packageRoot, context).ValidateAsync(xml, Path.GetFullPath(packageRoot), version, token);
+}
 static string Outcome(Result result) => result.Outcome;
 static int ValidationExit(Result result) => result.Outcome switch { "valid" => 0, "rejected" => 2, _ => 3 };
+
+if (args.Length > 0 && args[0] == CliIsolation.WorkerFlag)
+{
+    if (Environment.GetEnvironmentVariable("EINVOICE_CLI_WORKER") != "1") return 64;
+    args = args[1..];
+}
+else if (CliIsolation.Applies(args))
+    return await CliIsolation.RunAsync(args);
 
 try
 {
     if (args.Length == 1 && (args[0] == "--help" || args[0] == "-h"))
         return Usage(0);
+    if (args.Length == 4 && args[0] == "provision-offline")
+    {
+        var installed = OfflineAssetInstaller.Install(args[1], args[2], args[3]);
+        Console.WriteLine(JsonSerializer.Serialize(new { outcome = "installed", destination = installed.Destination, fileCount = installed.FileCount, rulePackages = installed.RulePackages }));
+        return 0;
+    }
+    if (args.Length == 2 && args[0] == "doctor")
+    {
+        var trust = IssuanceTrust(args[1]);
+        var sdk = trust.PublicKey is null ? EInvoiceSdk.FromRulePackage(args[1]) :
+            new EInvoiceSdk(new SignedRuleTrust(Convert.FromBase64String(trust.PublicKey), Convert.FromBase64String(trust.Signature!)).Load(args[1]));
+        var worker = ValidationWorker();
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            jsonContractVersions = new[] { "1" },
+            xmlSyntaxes = new[] { "UblInvoice", "UblCreditNote", "CrossIndustryInvoice" },
+            profiles = sdk.AvailableProfileRegistrations.Select(p => new { syntax = p.Identity.Syntax.ToString(), specificationId = p.Identity.SpecificationId,
+                processId = p.Identity.ProcessId, version = p.Version, ignoreProcessId = p.IgnoreProcessId }),
+            validationWorkerConfigured = !string.IsNullOrWhiteSpace(worker) && Path.IsPathFullyQualified(worker) && File.Exists(worker),
+            signedRuleTrustConfigured = trust.PublicKey is not null,
+            hybridIssuanceRequiresCallerAssets = true,
+            existingPdfConversionRequiresCallerTools = true,
+            existingPdfEmbeddingRequiresCallerTools = true,
+            pdfA3Levels = sdk.GetCapabilities().PdfA3Levels,
+            hybridJurisdictions = sdk.GetCapabilities().HybridJurisdictions,
+            pdfTools = new
+            {
+                qpdf = ConfiguredFile("EINVOICE_QPDF_PATH"),
+                veraPdf = ConfiguredFile("EINVOICE_VERAPDF_PATH"),
+                ghostscript = ConfiguredFile("EINVOICE_GHOSTSCRIPT_PATH"),
+                pdfText = ConfiguredFile("EINVOICE_PDFTOTEXT_PATH"),
+                icc = ConfiguredFile("EINVOICE_HYBRID_ICC_PATH"),
+                font = ConfiguredFile("EINVOICE_HYBRID_FONT_PATH"),
+                workDirectory = ConfiguredDirectory("EINVOICE_HYBRID_WORK_PATH")
+            },
+            probesExecuted = false,
+            batchXmlIssuance = true,
+            sharedIdempotencyAvailable = true,
+            offlineAssetProvisioning = true,
+            supervisedErpCommands = true,
+            transport = Array.Empty<string>()
+        }));
+        return 0;
+    }
+    if (args.Length is >= 7 and <= 9 && args[0] == "compare-pdf")
+    {
+        if (args.Skip(3).Take(4).Any(path => !Path.IsPathFullyQualified(path))) throw new ArgumentException("Tool and work paths must be absolute.");
+        var selection = HybridInvoiceReadOptions.Resolve(args.Length >= 8 ? args[7] : null, args.Length >= 9 ? args[8] : null);
+        var reader = new HybridInvoiceReader(new QpdfHybridBackend(args[3], Path.Combine(args[6], "qpdf")),
+            new VeraPdfValidator(args[4], Path.Combine(args[6], "verapdf"), level: selection.Level), null, selection.Jurisdiction);
+        var extractor = new PdftotextInvoiceExtractor(args[5], Path.Combine(args[6], "pdf-text"), CultureInfo.GetCultureInfo(args[2]));
+        var input = args[1] == "-" ? await ReadStandardInputAsync(40_000_000) : ReadInput(args[1]);
+        var comparison = new HybridInvoiceComparer(reader, extractor).Compare(input);
+        Console.WriteLine(JsonSerializer.Serialize(comparison));
+        return comparison.HasDifferences ? 2 : comparison.HasInconclusiveFields || comparison.Fields.Count == 0 ? 3 : 0;
+    }
+    if (args.Length is >= 6 and <= 8 && args[0] == "extract-pdf")
+    {
+        if (!Path.IsPathFullyQualified(args[3]) || !Path.IsPathFullyQualified(args[4]) || !Path.IsPathFullyQualified(args[5]))
+            throw new ArgumentException("Tool and work paths must be absolute.");
+        var selection = HybridInvoiceReadOptions.Resolve(args.Length >= 7 ? args[6] : null, args.Length >= 8 ? args[7] : null);
+        var input = args[1] == "-" ? await ReadStandardInputAsync(40_000_000) : ReadInput(args[1]);
+        var reader = new HybridInvoiceReader(new QpdfHybridBackend(args[3], Path.Combine(args[5], "qpdf")),
+            new VeraPdfValidator(args[4], Path.Combine(args[5], "verapdf"), level: selection.Level), null, selection.Jurisdiction);
+        var extracted = reader.Read(input);
+        if (!extracted.Succeeded)
+        {
+            Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", extracted.Issues, extracted.PdfA }));
+            return 3;
+        }
+        if (args[2] == "-") await Console.OpenStandardOutput().WriteAsync(extracted.Xml!);
+        else await WriteOutputAsync(args[2], extracted.Xml!);
+        Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "valid" }));
+        return 0;
+    }
+    if (args.Length == 5 && args[0] == "issue-xml-batch")
+    {
+        var batch = args[3] == "-" ? await ReadStandardInputAsync(40_000_000) : ReadInput(args[3]);
+        var shared = CliIdempotency.SharedEnabled();
+        var context = shared ? CliSharedContext(args[1], args[2]) : null;
+        var fingerprint = shared ? SharedIssuanceIdempotency.Fingerprint(context!, "issue-xml-batch", [], batch) : CliIdempotency.Fingerprint(args, 4, batch);
+        var issued = await CliIdempotency.ExecuteAsync(fingerprint, async () =>
+        {
+            var worker = ValidationWorker();
+            if (string.IsNullOrWhiteSpace(worker) || !Path.IsPathFullyQualified(worker) || !File.Exists(worker))
+                throw new InvalidDataException("EINVOICE_VALIDATION_WORKER must identify an available absolute worker executable.");
+            var validator = context?.ActivationAuthorizationSha256.Length > 0 ? null : IssuanceValidator(worker, args[1], context);
+            var results = await JsonInvoiceBatch.IssueAsync(batch, (xml, token) => validator is null
+                ? CliValidateIssuanceAsync(worker, args[1], args[2], xml, context, token)
+                : validator.ValidateAsync(xml, Path.GetFullPath(args[1]), args[2], token));
+            var output = JsonSerializer.SerializeToUtf8Bytes(new { documents = results }, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+            var outcome = results.Any(x => x.Outcome == "incomplete") ? "incomplete" : results.Any(x => x.Outcome == "rejected") ? "rejected" : "valid";
+            return new CliIssueArtifact(output, JsonSerializer.Serialize(new { outcome, count = results.Count }), outcome == "valid" ? 0 : outcome == "rejected" ? 2 : 3);
+        }, cachePartialBatch: true, shared: shared, checkContext: shared ? () =>
+        {
+            if (CliSharedContext(args[1], args[2]) != context) throw new InvalidOperationException("Shared validation context changed.");
+        } : null);
+        if (args[4] == "-") await Console.OpenStandardOutput().WriteAsync(issued.Output!);
+        else await WriteOutputAsync(args[4], issued.Output!);
+        Console.Error.WriteLine(issued.Diagnostic);
+        return issued.ExitCode;
+    }
+    if ((args.Length == 5 && args[0] == "issue-xml") || (args.Length is >= 11 and <= 13 && args[0] == "issue-pdf") ||
+        (args.Length == 13 && args[0] == "issue-existing-pdf") || (args.Length == 10 && args[0] == "embed-pdf"))
+    {
+        var json = args[3] == "-" ? await ReadStandardInputAsync(InvoiceJson.MaximumBytes) : ReadInput(args[3]);
+        byte[]? sourcePdf = args[0] is "issue-existing-pdf" or "embed-pdf" ? ReadInput(args[4]) : null;
+        byte[]? icc = args[0] == "issue-pdf" ? ReadInput(args[6]) : args[0] == "issue-existing-pdf" ? ReadInput(args[7]) : null;
+        byte[]? font = args[0] == "issue-pdf" ? ReadInput(args[7]) : null;
+        var outputPath = args[0] is "issue-existing-pdf" or "embed-pdf" ? args[5] : args[4];
+        var outputIndex = args[0] is "issue-existing-pdf" or "embed-pdf" ? 5 : 4;
+        var assets = new[] { sourcePdf, icc, font }.OfType<byte[]>().ToArray();
+        var shared = CliIdempotency.SharedEnabled();
+        var context = shared ? CliSharedContext(args[1], args[2]) : null;
+        byte[] fingerprint;
+        if (!shared) fingerprint = CliIdempotency.Fingerprint(args, outputIndex, json, assets);
+        else if (args[0] == "issue-xml") fingerprint = SharedIssuanceIdempotency.Fingerprint(context!, "issue-xml", [], json);
+        else if (args[0] == "issue-pdf")
+        {
+            var selection = CliPresentation(args);
+            fingerprint = SharedIssuanceIdempotency.Fingerprint(context!, "issue-pdf", [args[5], selection.Culture.Name, selection.Design.ToString()], json, icc!, font!);
+        }
+        else
+        {
+            if (sourcePdf is null || sourcePdf.Length is 0 or > 20_000_000) throw new InvalidDataException("Shared PDF input exceeds the HTTP envelope limit.");
+            fingerprint = args[0] == "issue-existing-pdf"
+                ? SharedIssuanceIdempotency.Fingerprint(context!, "issue-existing-pdf", [args[6], "convert"], json, sourcePdf, icc!)
+                : SharedIssuanceIdempotency.Fingerprint(context!, "issue-existing-pdf", [args[6], "template"], json, sourcePdf);
+        }
+        var issued = await CliIdempotency.ExecuteAsync(fingerprint, async () =>
+        {
+        var worker = ValidationWorker();
+        if (string.IsNullOrWhiteSpace(worker) || !Path.IsPathFullyQualified(worker) || !File.Exists(worker))
+            throw new InvalidDataException("EINVOICE_VALIDATION_WORKER must identify an available absolute worker executable.");
+        var xml = InvoiceJson.PrepareXml(InvoiceJson.Read(json));
+        var result = await CliValidateIssuanceAsync(worker, args[1], args[2], xml, context);
+        if (!result.IsValid)
+        {
+            return new CliIssueArtifact(null, JsonSerializer.Serialize(new { outcome = result.Outcome, result.Complete, result.Issues }), ValidationExit(result));
+        }
+        byte[] output = xml;
+        if (args[0] == "issue-pdf")
+        {
+            var presentation = CliPresentation(args);
+            if (!Path.IsPathFullyQualified(args[8]) || !Path.IsPathFullyQualified(args[9]) || !Path.IsPathFullyQualified(args[10]))
+                throw new ArgumentException("Hybrid executables and working directory must be absolute paths.");
+            var qpdfWork = Path.Combine(args[10], "qpdf");
+            var writer = new HybridInvoiceWriter(new QpdfHybridWriter(args[8], qpdfWork), new QpdfHybridBackend(args[8], qpdfWork),
+                new VeraPdfValidator(args[9], Path.Combine(args[10], "verapdf")),
+                candidate => candidate.AsSpan().SequenceEqual(xml) ? result : new Result([new Issue("validation", "error", "Invoice bytes changed.")], false));
+            var generated = InvoiceIssuer.IssueValidated(xml, result, new HybridInvoiceGenerator(writer), args[5], icc!, font!,
+                presentation.Culture, presentation.Design);
+            if (!generated.Succeeded)
+            {
+                return new CliIssueArtifact(null, JsonSerializer.Serialize(new { outcome = "incomplete", generated.Issues }), 3);
+            }
+            output = generated.Pdf!;
+        }
+        if (args[0] == "issue-existing-pdf")
+        {
+            if (args.Skip(8).Any(path => !Path.IsPathFullyQualified(path)))
+                throw new ArgumentException("Hybrid executables and working directory must be absolute paths.");
+            var work = Path.Combine(args[12], "qpdf");
+            var pdfA = new VeraPdfValidator(args[10], Path.Combine(args[12], "verapdf"));
+            var writer = new HybridInvoiceWriter(new QpdfHybridWriter(args[9], work), new QpdfHybridBackend(args[9], work), pdfA,
+                candidate => candidate.AsSpan().SequenceEqual(xml) ? result : new Result([new Issue("validation", "error", "Invoice bytes changed.")], false));
+            var converter = new GhostscriptPdfA3Converter(args[8], args[9], args[11], Path.Combine(args[12], "convert"), icc!, pdfA);
+            var generated = new ExistingPdfHybridIssuer(converter, writer).Issue(sourcePdf!, xml, args[6]);
+            if (!generated.Succeeded)
+            {
+                return new CliIssueArtifact(null, JsonSerializer.Serialize(new { outcome = "incomplete", generated.Issues }), 3);
+            }
+            output = generated.Pdf!;
+        }
+        if (args[0] == "embed-pdf")
+        {
+            if (args.Skip(7).Any(path => !Path.IsPathFullyQualified(path)))
+                throw new ArgumentException("Hybrid executables and working directory must be absolute paths.");
+            var work = Path.Combine(args[9], "qpdf");
+            var writer = new HybridInvoiceWriter(new QpdfHybridWriter(args[7], work), new QpdfHybridBackend(args[7], work),
+                new VeraPdfValidator(args[8], Path.Combine(args[9], "verapdf")),
+                candidate => candidate.AsSpan().SequenceEqual(xml) ? result : new Result([new Issue("validation", "error", "Invoice bytes changed.")], false));
+            var embedded = writer.Write(sourcePdf!, xml, args[6]);
+            if (!embedded.Succeeded)
+            {
+                return new CliIssueArtifact(null, JsonSerializer.Serialize(new { outcome = "incomplete", embedded.Issues }), 3);
+            }
+            output = embedded.Pdf!;
+        }
+        return new CliIssueArtifact(output, JsonSerializer.Serialize(new { outcome = result.Outcome, result.Complete, result.Issues }), 0);
+        }, shared: shared, checkContext: shared ? () =>
+        {
+            if (CliSharedContext(args[1], args[2]) != context) throw new InvalidOperationException("Shared validation context changed.");
+        } : null);
+        if (issued.Output is not null)
+        {
+            if (outputPath == "-") await Console.OpenStandardOutput().WriteAsync(issued.Output);
+            else await WriteOutputAsync(outputPath, issued.Output);
+        }
+        Console.Error.WriteLine(issued.Diagnostic);
+        return issued.ExitCode;
+    }
     if (args.Length == 2 && args[0] == "france-invoice-1.5-identity-key")
     {
         var identity = FrenchInvoiceContext15.ReadIdentity(ReadInput(args[1]));
@@ -654,8 +976,18 @@ try
 
     return Usage();
 }
-catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is CryptographicException || ex is JsonException || ex is System.Xml.XmlException || ex is System.Xml.Schema.XmlSchemaException)
+catch (EInvoice.SDK.Persistence.IdempotencyConflictException)
 {
+    Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "rejected", error = "idempotency-conflict" }));
+    return 2;
+}
+catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is CryptographicException || ex is JsonException || ex is System.Xml.XmlException || ex is System.Xml.Schema.XmlSchemaException || (args.Length > 0 && (args[0] is "issue-xml" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf" or "issue-xml-batch" or "compare-pdf" or "extract-pdf" or "provision-offline") && (ex is InvalidOperationException or OverflowException or NullReferenceException or OperationCanceledException)))
+{
+    if (args.Length > 0 && (args[0] is "issue-xml" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf" or "issue-xml-batch" or "compare-pdf" or "extract-pdf" or "provision-offline"))
+    {
+        Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = ex.GetType().Name, message = ex.Message }));
+        return 3;
+    }
     if (args.Length > 0 && (args[0] is "validate" or "validate-signed" or "compare-rules" or "france-cdar-1.5-check" or "france-cdar-reporting-periods" or "france-reporting-1.5-check" or "france-bidirectional-1.5-view" or "france-invoice-1.5-amounts" or "france-invoice-1.5-identity" or "france-invoice-1.5-identity-key" or "france-invoice-1.5-extensions" or "france-invoice-1.5-dates" or "france-invoice-1.5-notes" or "france-invoice-1.5-text-limits" or "france-invoice-1.5-credit-reference" or "france-invoice-1.5-group-structure" or "france-invoice-1.5-check" or "france-multiseller-1.5-check" or "france-chorus-pro-1.5-check" or "france-1.5-invoice" or "france-1.5-cdar" or "france-schema-check" or "france-codelist-check"))
     {
         Console.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = ex.GetType().Name }));

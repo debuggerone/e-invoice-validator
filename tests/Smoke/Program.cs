@@ -30,10 +30,25 @@ AppDomain.CurrentDomain.UnhandledException += (_, e) =>
     Console.Error.WriteLine("Unhandled smoke test exception: " + e.ExceptionObject);
     Console.Error.Flush();
 };
+if (args.Length == 3 && args[0] == "--export-erp-json")
+{
+    var source = EInvoice.SDK.Invoices.InvoiceXml.Read(File.ReadAllBytes(args[1]));
+    if (!source.Succeeded || source.Document is null || source.UnsupportedPaths.Count != 0)
+        throw new InvalidDataException("The test invoice is not fully represented by the invoice model.");
+    var input = new EInvoice.SDK.Invoices.InvoiceJsonInput("1", source.Document);
+    _ = EInvoice.SDK.Invoices.InvoiceJson.PrepareXml(input);
+    File.WriteAllBytes(args[2], EInvoice.SDK.Invoices.InvoiceJson.Write(input));
+    return;
+}
 if (args.Length >= 2 && args[0] == "--windows-worker-test")
 {
     if (args[1] == "sleep")
     {
+        if (args.Length >= 3)
+        {
+            using var current = System.Diagnostics.Process.GetCurrentProcess();
+            File.WriteAllText(args[2], System.Text.Json.JsonSerializer.Serialize(new { pid = current.Id, start = current.StartTime.ToUniversalTime().Ticks }));
+        }
         await Task.Delay(TimeSpan.FromSeconds(30));
         return;
     }
@@ -311,6 +326,7 @@ if (args.Length == 3 && args[0] == "--compare-xrechnung")
     return;
 }
 SmokeCases.Amounts.ArithmeticProperties.Run();
+OfflineAssetCases.Run();
 await SmokeCases.Batch.Cases.Run();
 var workerOptionsTypes = new[] { typeof(string), typeof(IReadOnlyList<string>), typeof(TimeSpan), typeof(long), typeof(long), typeof(string) };
 Check(typeof(ValidationWorkerOptions).GetConstructor(workerOptionsTypes) is not null &&
@@ -327,6 +343,11 @@ if (OperatingSystem.IsLinux())
       "test \"$EINVOICE_PREWARM_RULES\" = true || exit 1; /usr/bin/cat >/dev/null; printf '%s' '{\"Result\":{\"Issues\":[],\"Complete\":true},\"Error\":null}'"],
       TimeSpan.FromSeconds(5), 128_000_000, 64_000_000) { PrewarmRules = true });
     Check((await prewarmProbe.ValidateAsync([], ".", "v1")).Complete, "Worker prewarming opt-in survives environment isolation");
+    var unversionedWorker = new IsolatedValidator(new ValidationWorkerOptions("/bin/sh", ["-c",
+      "/usr/bin/cat >/dev/null; printf '%s' '{\"Result\":{\"Issues\":[],\"Complete\":true},\"Error\":null}'"],
+      TimeSpan.FromSeconds(5), 128_000_000, 64_000_000));
+    Check(!(await unversionedWorker.ValidateWithExpectedContextAsync([], ".", "v1", new string('a', 64), ValidationEngineIdentity.Current)).Complete,
+        "Shared validation rejects an older worker that does not confirm its rule and engine identities");
     var worker = new IsolatedValidator(new ValidationWorkerOptions("/bin/sh", ["-c", "exec /bin/sleep 10"],
      TimeSpan.FromMilliseconds(500), 128_000_000, 64_000_000, MaxConcurrency: 1, MaxQueued: 0));
     var pending = worker.ValidateAsync([], ".", "v1");
@@ -677,6 +698,7 @@ try
     var assets = TraceSuite("Profiles.AssetCases", () => SmokeCases.Profiles.AssetCases.Run(Check, folder.FullName));
     var schemaCases = TraceSuite("Profiles.SchemaCases", () => SmokeCases.Profiles.SchemaCases.Run(Check, folder.FullName));
     var documents = TraceSuite("Documents.Cases", () => SmokeCases.Documents.Cases.Run(Check));
+    TraceSuite("Documents.JsonCases", () => SmokeCases.Documents.JsonCases.Run(Check));
     var peppol = TraceSuite("Peppol.Cases", () => SmokeCases.Peppol.Cases.Run(Check));
     var france = TraceSuite("France.LifecycleStatus", () =>
     {

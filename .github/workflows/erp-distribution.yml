@@ -1,0 +1,118 @@
+name: ERP distribution validation
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  distribution:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, rid: linux-x64 }
+          - { os: windows-latest, rid: win-x64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
+      DOTNET_CLI_HOME: ${{ github.workspace }}/var/ci/dotnet-home
+      ERP_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - name: Build the integration fixture and reviewed dependency inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$ERP_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]]
+          mkdir -p var/ci/security var/ci/dotnet-home
+          dotnet restore EInvoice.slnx --locked-mode /p:Version="$ERP_VERSION"
+          dotnet build EInvoice.slnx -c Release --no-restore /p:Version="$ERP_VERSION" /p:SourceRevisionId="$GITHUB_SHA"
+          python scripts/build-dependency-sbom.py --output var/ci/security/dependency-sbom.cdx.json
+          dotnet tests/Smoke/bin/Release/net10.0/Smoke.dll --export-erp-json tests/Conformance/generated/xrechnung-ubl-invoice/positive-complete.xml var/ci/erp-invoice.json
+          python scripts/fetch-rule-packages.py
+          python scripts/extract-rule-packages.py
+          python scripts/prepare-xrechnung-package.py var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31
+      - name: Build self-contained portable distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/build-erp-distribution.py '${{ matrix.rid }}' 'var/ci/erp-distribution/${{ matrix.rid }}' --sbom var/ci/security/dependency-sbom.cdx.json --version "$ERP_VERSION" --source-commit "$GITHUB_SHA"
+      - name: Test portable issuance and HTTP parity
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$GITHUB_WORKSPACE/var/ci/erp-distribution/linux-x64"
+          unzip -q "$root/einvoice-erp-linux-x64.zip" -d "$root/extracted"
+          rules="$GITHUB_WORKSPACE/var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31"
+          "$root/extracted/einvoice" doctor "$rules"
+          "$root/extracted/einvoice" issue-xml "$rules" 2026-08-31 "$GITHUB_WORKSPACE/var/ci/erp-invoice.json" "$root/issued.xml"
+          tests/Smoke/erp-issuance-integration.sh "$GITHUB_WORKSPACE/src/EInvoice.Cli/bin/Release/net10.0/EInvoice.Cli.dll" "$GITHUB_WORKSPACE/src/EInvoice.Api/bin/Release/net10.0/EInvoice.Api.dll" "$root/extracted/worker/EInvoice.Validation.Worker" "$rules" 2026-08-31 "$GITHUB_WORKSPACE/var/ci/erp-invoice.json" 15849
+          python scripts/verify-erp-distribution.py "$root" linux-x64 "$ERP_VERSION" "$GITHUB_SHA"
+      - name: Verify CLI supervision and offline provisioning on Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cli="$GITHUB_WORKSPACE/src/EInvoice.Cli/bin/Release/net10.0/EInvoice.Cli.dll"
+          fixture="$GITHUB_WORKSPACE/var/ci/erp-invoice.json"
+          python tests/Smoke/erp-cli-isolation.py "$cli" "$fixture"
+          python tests/Smoke/erp-cli-parent-death.py "$cli" "$fixture"
+          python tests/Smoke/erp-offline-cli.py "$cli"
+          python tests/security/test_erp_distribution.py
+          python tests/security/test_erp_openapi.py
+      - name: Compile and test the silent Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:GITHUB_WORKSPACE 'var/ci/erp-distribution/win-x64'
+          $stage = Join-Path $root 'portable'
+          $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6/ISCC.exe'
+          if (-not (Test-Path -LiteralPath $compiler)) { throw 'Inno Setup 6 compiler is required.' }
+          $numericVersion = ($env:ERP_VERSION -split '-', 2)[0] + '.0'
+          & $compiler "/DStage=$stage" "/DAppVersion=$env:ERP_VERSION" "/DAppNumericVersion=$numericVersion" installer/einvoice.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed.' }
+          $installer = Join-Path $root 'einvoice-cli-setup-win-x64.exe'
+          Copy-Item -LiteralPath (Join-Path $root 'installer-output/einvoice-cli-setup.exe') -Destination $installer
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $installer).Hash.ToLowerInvariant()
+          Add-Content -LiteralPath (Join-Path $root 'SHA256SUMS') -Value "$hash  einvoice-cli-setup-win-x64.exe" -Encoding ascii
+          $rules = Join-Path $env:GITHUB_WORKSPACE 'var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31'
+          & ./tests/Smoke/erp-distribution-windows.ps1 -Installer $installer -RulePackage $rules -RuleVersion '2026-08-31' -InvoiceJson (Join-Path $env:GITHUB_WORKSPACE 'var/ci/erp-invoice.json')
+          if ($LASTEXITCODE -ne 0) { throw 'Windows installation probe failed.' }
+          python scripts/verify-erp-distribution.py $root win-x64 $env:ERP_VERSION $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw 'Windows distribution verification failed.' }
+      - name: Verify Windows supervision and offline provisioning
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:GITHUB_WORKSPACE 'var/ci/erp-distribution/win-x64/portable'
+          $env:EINVOICE_HYBRID_LIMITER = Join-Path $root 'hybrid-limiter/EInvoice.Hybrid.Limiter.exe'
+          $dotnet = (Get-Command dotnet).Source
+          $cli = Join-Path $env:GITHUB_WORKSPACE 'src/EInvoice.Cli/bin/Release/net10.0/EInvoice.Cli.dll'
+          $smoke = Join-Path $env:GITHUB_WORKSPACE 'tests/Smoke/bin/Release/net10.0/Smoke.dll'
+          & ./tests/Smoke/erp-limiter-parent-death.ps1 -Limiter $env:EINVOICE_HYBRID_LIMITER -Dotnet $dotnet -Smoke $smoke
+          python tests/Smoke/erp-offline-cli.py $cli
+          if ($LASTEXITCODE -ne 0) { throw 'Offline CLI provisioning probe failed.' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: erp-distribution-${{ matrix.rid }}
+          path: |
+            var/ci/erp-distribution/${{ matrix.rid }}/einvoice-erp-${{ matrix.rid }}.zip
+            var/ci/erp-distribution/${{ matrix.rid }}/einvoice-cli-setup-win-x64.exe
+            var/ci/erp-distribution/${{ matrix.rid }}/SHA256SUMS
+          if-no-files-found: error

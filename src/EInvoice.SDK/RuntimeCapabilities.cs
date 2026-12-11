@@ -1,0 +1,19 @@
+// Describes SDK integrations and the exact registered rule profiles.
+
+using EInvoice.Validation;
+
+namespace EInvoice.SDK;
+
+public sealed record RuntimeCapabilities(
+    IReadOnlyList<string> JsonContractVersions,
+    IReadOnlyList<string> InvoiceSyntaxes,
+    IReadOnlyList<ProfileRuleRegistration> Profiles,
+    IReadOnlyList<string> PdfAdapters,
+    IReadOnlyList<string> TransportAdapters)
+{
+    public IReadOnlyList<string> ProvisioningAdapters { get; init; } = ["OfflineAssetInstaller"];
+    /// <summary>PDF/A levels available through configured extraction and comparison adapters.</summary>
+    public IReadOnlyList<string> PdfA3Levels { get; init; } = ["3a", "3b", "3u"];
+    /// <summary>Available associated-file relationship policies.</summary>
+    public IReadOnlyList<string> HybridJurisdictions { get; init; } = ["factur-x", "germany"];
+}

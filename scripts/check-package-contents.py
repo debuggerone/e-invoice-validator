@@ -32,6 +32,21 @@ for package in packages:
             raise SystemExit(f"Packaged readme differs from the published documentation in {package.name}")
         if root.findtext("{*}metadata/{*}authors") != "jochenschultz":
             raise SystemExit(f"Incorrect NuGet author in {package.name}")
+        if root.findtext("{*}metadata/{*}id") == "EInvoice.Validator.SDK":
+            for filename in ("invoice-input-v1.schema.json", "invoice-batch-v1.schema.json", "existing-pdf-input-v1.schema.json", "offline-assets-v1.schema.json"):
+                schema = Path(__file__).resolve().parents[1] / "schemas" / filename
+                if not schema.is_file() or schema.is_symlink():
+                    raise SystemExit(f"Missing source JSON integration schema: {filename}")
+                name = "schemas/" + schema.name
+                if names.count(name) != 1 or archive.read(name) != schema.read_bytes():
+                    raise SystemExit(f"JSON integration schema missing or changed in {package.name}: {name}")
+            api_spec = Path(__file__).resolve().parents[1] / "docs" / "openapi-erp-v1.yaml"
+            if not api_spec.is_file() or api_spec.is_symlink() or names.count("docs/openapi-erp-v1.yaml") != 1 or archive.read("docs/openapi-erp-v1.yaml") != api_spec.read_bytes():
+                raise SystemExit(f"OpenAPI specification missing or changed in {package.name}")
+            project_url = root.findtext("{*}metadata/{*}projectUrl")
+            repository = root.find("{*}metadata/{*}repository")
+            if project_url != "https://github.com/debuggerone/e-invoice-validator" or repository is None or repository.get("type") != "git" or repository.get("url") != project_url:
+                raise SystemExit(f"Incorrect SDK repository metadata in {package.name}")
         licenses = [e for e in root.iter() if e.tag.rsplit("}", 1)[-1] == "license"]
         if len(licenses) != 1 or licenses[0].get("type") != "expression" or (licenses[0].text or "").strip() != "AGPL-3.0-only":
             raise SystemExit(f"Incorrect project license metadata in {package.name}")

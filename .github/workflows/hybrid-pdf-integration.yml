@@ -155,6 +155,35 @@ jobs:
             "$GITHUB_WORKSPACE/var/dependencies/hybrid/downloads/srgb.icc" "$font" "$rules" \
             "$GITHUB_WORKSPACE/tests/Conformance/generated/xrechnung-cii/positive-complete.xml" \
             "$GITHUB_WORKSPACE/var/runtime/hybrid"
+      - name: Exercise JSON issuance and existing-PDF conversion
+        if: ${{ !inputs.bundle_url }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v gs >/dev/null || ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ghostscript poppler-utils
+          fi
+          ghostscript="$(command -v gs)"
+          pdftext="$(command -v pdftotext)"
+          "$ghostscript" --version
+          "$pdftext" -v 2>&1 | head -1
+          sha256sum "$ghostscript" "$pdftext"
+          export JAVA_HOME="$GITHUB_WORKSPACE/var/dependencies/hybrid/jre"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          rules="$GITHUB_WORKSPACE/var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31"
+          qpdf="$GITHUB_WORKSPACE/var/dependencies/hybrid/qpdf/bin/qpdf"
+          verapdf="$GITHUB_WORKSPACE/var/dependencies/hybrid/verapdf/verapdf"
+          icc="$GITHUB_WORKSPACE/var/dependencies/hybrid/downloads/srgb.icc"
+          work="$GITHUB_WORKSPACE/var/runtime/hybrid"
+          dotnet build EInvoice.slnx -c Release -p:RestoreLockedMode=true
+          dotnet tests/Smoke/bin/Release/net10.0/Smoke.dll --export-erp-json tests/Conformance/generated/xrechnung-cii/positive-complete.xml "$work/invoice.json"
+          worker="$GITHUB_WORKSPACE/src/EInvoice.Validation.Worker/bin/Release/net10.0/EInvoice.Validation.Worker"
+          cli="$GITHUB_WORKSPACE/src/EInvoice.Cli/bin/Release/net10.0/EInvoice.Cli.dll"
+          EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-pdf "$rules" 2026-08-31 "$work/invoice.json" "$work/issued.pdf" XRECHNUNG "$icc" /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf "$qpdf" "$verapdf" "$work/generated"
+          python3 scripts/hybrid/derive-template.py "$qpdf" "$work/issued.pdf" "$work/existing.pdf"
+          tests/Smoke/erp-existing-pdf-integration.sh "$cli" "$worker" "$rules" 2026-08-31 "$work/invoice.json" "$work/existing.pdf" XRECHNUNG "$icc" "$ghostscript" "$qpdf" "$verapdf" "$pdftext" "$GITHUB_WORKSPACE/src/EInvoice.Api/bin/Release/net10.0/EInvoice.Api.dll" 15851
+          tests/Smoke/erp-pdf-parity.sh "$cli" "$GITHUB_WORKSPACE/src/EInvoice.Api/bin/Release/net10.0/EInvoice.Api.dll" "$worker" "$rules" 2026-08-31 "$work/invoice.json" "$qpdf" "$verapdf" "$icc" /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
       - name: Save reviewed public dependencies
         if: ${{ always() && steps.public_dependencies.outcome == 'success' }}
         uses: ./.github/actions/save-public-dependencies

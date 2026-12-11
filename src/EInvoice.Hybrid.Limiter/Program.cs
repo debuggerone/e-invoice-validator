@@ -7,26 +7,52 @@ using System.Runtime.InteropServices;
 
 if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("The hybrid Job Object launcher requires Windows.");
 if (args.Length < 4 || !long.TryParse(args[0], NumberStyles.None, CultureInfo.InvariantCulture, out var seconds) || seconds is < 1 or > 3600 ||
-    !long.TryParse(args[1], NumberStyles.None, CultureInfo.InvariantCulture, out var memory) || memory is < 134217728 or > 17179869184 ||
-    args[2] != "--" || !Path.IsPathFullyQualified(args[3]))
+    !long.TryParse(args[1], NumberStyles.None, CultureInfo.InvariantCulture, out var memory) || memory is < 134217728 or > 17179869184)
     throw new ArgumentException("Expected CPU seconds, memory bytes, --, and an absolute executable path.");
 
-var job = Job.Create(seconds, memory);
-var start = new ProcessStartInfo(args[3])
+Process? parent = null;
+var separator = 2;
+if (args[2] == "--parent")
+{
+    if (args.Length < 7 || !int.TryParse(args[3], NumberStyles.None, CultureInfo.InvariantCulture, out var pid) || pid <= 0 ||
+        !long.TryParse(args[4], NumberStyles.None, CultureInfo.InvariantCulture, out var ticks))
+        throw new ArgumentException("Invalid supervisor identity.");
+    parent = Process.GetProcessById(pid);
+    if (parent.HasExited || parent.StartTime.ToUniversalTime().Ticks != ticks)
+        throw new InvalidOperationException("Supervisor is unavailable or has changed.");
+    separator = 5;
+}
+using var parentProcess = parent;
+if (args.Length <= separator + 1 || args[separator] != "--" || !Path.IsPathFullyQualified(args[separator + 1]))
+    throw new ArgumentException("Expected CPU seconds, memory bytes, --, and an absolute executable path.");
+using var job = Job.Create(seconds, memory);
+var start = new ProcessStartInfo(args[separator + 1])
 {
     UseShellExecute = false,
     CreateNoWindow = true,
     RedirectStandardOutput = true,
     RedirectStandardError = true
 };
-foreach (var argument in args.Skip(4)) start.ArgumentList.Add(argument);
+foreach (var argument in args.Skip(separator + 2)) start.ArgumentList.Add(argument);
 using var child = Process.Start(start) ?? throw new InvalidOperationException("Unable to start the PDF tool.");
 var stdout = child.StandardOutput.BaseStream.CopyToAsync(Console.OpenStandardOutput());
 var stderr = child.StandardError.BaseStream.CopyToAsync(Console.OpenStandardError());
-await child.WaitForExitAsync();
+var exit = child.WaitForExitAsync();
+if (parentProcess is not null)
+{
+    var supervisorExit = parentProcess.WaitForExitAsync();
+    if (await Task.WhenAny(exit, supervisorExit) == supervisorExit && !exit.IsCompleted)
+    {
+        job.Dispose();
+        try { if (!child.HasExited) child.Kill(entireProcessTree: true); }
+        catch (Exception ex) when (ex is InvalidOperationException or Win32Exception) { }
+        await exit;
+        return 3;
+    }
+}
+await exit;
 await Task.WhenAll(stdout, stderr);
 var exitCode = child.ExitCode;
-GC.KeepAlive(job);
 Environment.Exit(exitCode);
 return exitCode;
 

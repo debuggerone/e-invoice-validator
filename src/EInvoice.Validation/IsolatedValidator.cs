@@ -17,6 +17,11 @@ public sealed record ValidationWorkerOptions(string Executable, IReadOnlyList<st
     /// <summary>Precompile verified rules in each worker before its validation.</summary>
     public bool PrewarmRules { get; init; }
 
+    /// <summary>When set, the worker must validate with this exact SHA-256 manifest identity.</summary>
+    public string? ExpectedManifestSha256 { get; init; }
+    /// <summary>When set, the worker must confirm the requested validation engine identity.</summary>
+    public string? ExpectedEngineIdentity { get; init; }
+
     /// <summary>Trusted AppContainer supervisor and pre-provisioned package SID. Both require Windows job limits.</summary>
     /// <summary>Externally trusted RSA SubjectPublicKeyInfo and detached signature, encoded as base64.</summary>
     public string? RuleTrustPublicKey
@@ -64,8 +69,37 @@ public sealed record ValidationWorkerOptions(string Executable, IReadOnlyList<st
 }
 
 /// <summary>Worker protocol metadata; the XML bytes follow as a separate framed payload.</summary>
-public sealed record ValidationWorkerRequest(string PackageRoot, string Version, int XmlLength);
-public sealed record ValidationWorkerResponse(Result? Result, string? Error);
+public sealed record ValidationWorkerRequest(string PackageRoot, string Version, int XmlLength)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? ExpectedManifestSha256 { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? ExpectedEngineIdentity { get; init; }
+}
+public sealed record ValidationWorkerResponse(Result? Result, string? Error)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? ManifestSha256 { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? EngineIdentity { get; init; }
+}
+
+/// <summary>Identifies validation assemblies and runtime environment used by this process.</summary>
+public static class ValidationEngineIdentity
+{
+    public static string Current
+    {
+        get
+        {
+            var material = string.Join("\n", typeof(Validator).Assembly.ManifestModule.ModuleVersionId.ToString("D"),
+                typeof(Saxon.Api.Processor).Assembly.ManifestModule.ModuleVersionId.ToString("D"),
+                System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription,
+                OperatingSystem.IsLinux() ? "linux" : OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsMacOS() ? "macos" : "other",
+                System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture.ToString());
+            return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(material))).ToLowerInvariant();
+        }
+    }
+}
 
 /// <summary>One-time, host-provisioned AppContainer identity and private ACL root for a single job.</summary>
 public sealed record WindowsAppContainerJob(string Sid, string ScratchRoot);
@@ -95,6 +129,8 @@ public sealed class IsolatedValidator
            options.MaxConcurrency is < 1 or > 128 || options.MaxQueued is < 0 or > 10000 ||
            options.LinuxMaxProcesses is < 1 or > 4096 || options.LinuxCpuQuotaPercent is < 1 or > 10000 ||
            (options.RuleTrustPublicKey is null) != (options.RuleTrustSignature is null) ||
+           options.ExpectedManifestSha256 is not null && (options.ExpectedManifestSha256.Length != 64 || options.ExpectedManifestSha256.Any(c => !char.IsAsciiHexDigit(c))) ||
+           options.ExpectedEngineIdentity is { Length: > 128 } || options.ExpectedEngineIdentity == "" ||
            options.RuleTrustPublicKey is not null && (options.RuleTrustPublicKey.Length is 0 or > 11000 || options.RuleTrustSignature!.Length is 0 or > 11000) ||
            options.WindowsCpuSeconds is < 1 or > 3600 || options.WindowsMaxProcesses is < 1 or > 4096 ||
            options.WindowsJobLimits && (!OperatingSystem.IsWindows() || !Path.IsPathFullyQualified(options.Executable)) ||
@@ -118,6 +154,17 @@ public sealed class IsolatedValidator
 
     public Task<Result> ValidateAsync(byte[] xml, string packageRoot, string version, CancellationToken cancellationToken = default) =>
      ValidateCoreAsync(xml, packageRoot, version, options, cancellationToken);
+
+    /// <summary>Runs within the same admission limits and requires the worker to confirm its rules and engine.</summary>
+    public Task<Result> ValidateWithExpectedContextAsync(byte[] xml, string packageRoot, string version,
+        string manifestSha256, string engineIdentity, CancellationToken cancellationToken = default)
+    {
+        if (manifestSha256 is null || manifestSha256.Length != 64 || manifestSha256.Any(c => !char.IsAsciiHexDigit(c)) ||
+            string.IsNullOrEmpty(engineIdentity) || engineIdentity.Length > 128)
+            throw new ArgumentException("Invalid expected validation context.");
+        return ValidateCoreAsync(xml, packageRoot, version, options with
+        { ExpectedManifestSha256 = manifestSha256, ExpectedEngineIdentity = engineIdentity }, cancellationToken);
+    }
 
     /// <summary>Run one job using a distinct host-provisioned profile and private ACL root.
     /// The host must create a fresh profile and exclusive root, grant runtime and rule access,
@@ -192,7 +239,8 @@ public sealed class IsolatedValidator
             return Failure("Validation package root cannot be the filesystem root");
         if (xml.Length > MaxXml)
             return Failure("XML input exceeds byte limit");
-        var metadata = JsonSerializer.SerializeToUtf8Bytes(new ValidationWorkerRequest(Path.GetFullPath(packageRoot), version, xml.Length));
+        var metadata = JsonSerializer.SerializeToUtf8Bytes(new ValidationWorkerRequest(Path.GetFullPath(packageRoot), version, xml.Length)
+        { ExpectedManifestSha256 = options.ExpectedManifestSha256, ExpectedEngineIdentity = options.ExpectedEngineIdentity });
         if (metadata.Length > MaxMetadata)
             return Failure("Worker request metadata exceeds limit");
         var cgroup = options.LinuxCgroupRoot is null ? null : Path.Combine(options.LinuxCgroupRoot, "einvoice-" + Guid.NewGuid().ToString("N"));
@@ -357,6 +405,11 @@ public sealed class IsolatedValidator
             var reply = JsonSerializer.Deserialize<ValidationWorkerResponse>(await stdout);
             if (reply?.Result is null || reply.Error is not null)
                 return Failure("Validation worker returned an incomplete response");
+            if (options.ExpectedManifestSha256 is not null &&
+                !string.Equals(options.ExpectedManifestSha256, reply.ManifestSha256, StringComparison.OrdinalIgnoreCase))
+                return Failure("Validation worker did not confirm the expected rule manifest");
+            if (options.ExpectedEngineIdentity is not null && reply.EngineIdentity != options.ExpectedEngineIdentity)
+                return Failure("Validation worker did not confirm the expected engine identity");
             return reply.Result;
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) { return Failure("Validation worker exceeded time limit"); }

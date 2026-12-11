@@ -8,6 +8,9 @@ using EInvoice.SDK.Invoices;
 using EInvoice.Validation;
 using EInvoice.SDK.Webhooks;
 using EInvoice.SDK.Hybrid;
+using EInvoice.SDK.Persistence;
+using EInvoice.SDK.Batch;
+using System.Text.Json;
 
 var apiKey = Environment.GetEnvironmentVariable("EINVOICE_API_KEY");
 var packageRoot = Environment.GetEnvironmentVariable("EINVOICE_RULE_PACKAGE_PATH");
@@ -45,7 +48,8 @@ if (mode == "production")
 }
 else if (publicKeyPath is not null || signaturePath is not null)
     throw new InvalidOperationException("Rule trust paths require production mode.");
-var sdk = ruleTrust is null ? EInvoiceSdk.FromRulePackage(packageRoot) : new EInvoiceSdk(ruleTrust.Load(packageRoot));
+var initialPackage = ruleTrust is null ? PortableRulePackage.LoadWithIdentity(packageRoot) : ruleTrust.LoadWithIdentity(packageRoot);
+var sdk = new EInvoiceSdk(initialPackage.Registry);
 var cgroupRoot = Environment.GetEnvironmentVariable("EINVOICE_VALIDATION_CGROUP_ROOT");
 if (string.IsNullOrWhiteSpace(cgroupRoot)) cgroupRoot = null;
 var bubblewrap = Environment.GetEnvironmentVariable("EINVOICE_VALIDATION_BWRAP");
@@ -94,6 +98,8 @@ var updateRoot = Environment.GetEnvironmentVariable("EINVOICE_ACTIVATION_UPDATE_
 IsolatedRuleActivationValidator? activatedValidator = null;
 RuleActivationManager? activationManager = null;
 byte[]? activationSmoke = null;
+string? activationAuthoritySha256 = null;
+FileRuleActivationState? activationState = null;
 if (new[] { activationScope, activationMetadataPath, activationSignaturePath, activationKeyPath, activationStatePath, activationSmokePath }.Any(value => value is not null))
 {
     if (mode != "production" || isolatedOptions is null || workerPublicKey is null || workerSignature is null ||
@@ -113,9 +119,11 @@ if (new[] { activationScope, activationMetadataPath, activationSignaturePath, ac
         !activationPem.StartsWith("-----BEGIN RSA PUBLIC KEY-----", StringComparison.Ordinal))
         throw new InvalidDataException("Expected a PEM RSA activation public key.");
     activationKey.ImportFromPem(activationPem);
+    activationAuthoritySha256 = Convert.ToHexString(SHA256.HashData(activationKey.ExportSubjectPublicKeyInfo())).ToLowerInvariant();
     var packageKey = RSA.Create();
     packageKey.ImportSubjectPublicKeyInfo(Convert.FromBase64String(workerPublicKey), out _);
-    var manager = new RuleActivationManager(activationScope!, new FileRuleActivationState(activationStatePath!, activationScope!), activationKey, packageKey, prewarmInProcess: false);
+    activationState = new FileRuleActivationState(activationStatePath!, activationScope!);
+    var manager = new RuleActivationManager(activationScope!, activationState, activationKey, packageKey, prewarmInProcess: false);
     var smoke = SignedRuleTrust.ReadProtectedFile(activationSmokePath!, 16384);
     activationSmoke = smoke;
     try
@@ -140,12 +148,27 @@ var expectedKey = Encoding.UTF8.GetBytes(apiKey);
 var qpdfPath = Environment.GetEnvironmentVariable("EINVOICE_QPDF_PATH");
 var veraPdfPath = Environment.GetEnvironmentVariable("EINVOICE_VERAPDF_PATH");
 var hybridWorkPath = Environment.GetEnvironmentVariable("EINVOICE_HYBRID_WORK_PATH");
+var hybridIccPath = Environment.GetEnvironmentVariable("EINVOICE_HYBRID_ICC_PATH");
+var hybridFontPath = Environment.GetEnvironmentVariable("EINVOICE_HYBRID_FONT_PATH");
+var ghostscriptPath = Environment.GetEnvironmentVariable("EINVOICE_GHOSTSCRIPT_PATH");
+var pdfTextPath = Environment.GetEnvironmentVariable("EINVOICE_PDFTOTEXT_PATH");
 if (qpdfPath is not null || veraPdfPath is not null || hybridWorkPath is not null)
 {
     if (string.IsNullOrWhiteSpace(qpdfPath) || string.IsNullOrWhiteSpace(veraPdfPath) || string.IsNullOrWhiteSpace(hybridWorkPath) ||
         !Path.IsPathFullyQualified(qpdfPath) || !Path.IsPathFullyQualified(veraPdfPath) || !Path.IsPathFullyQualified(hybridWorkPath))
         throw new InvalidOperationException("EINVOICE_QPDF_PATH, EINVOICE_VERAPDF_PATH and EINVOICE_HYBRID_WORK_PATH must all be absolute paths.");
 }
+if (hybridFontPath is not null && hybridIccPath is null ||
+    hybridIccPath is not null && (qpdfPath is null || !Path.IsPathFullyQualified(hybridIccPath)) ||
+    hybridFontPath is not null && !Path.IsPathFullyQualified(hybridFontPath))
+    throw new InvalidOperationException("Hybrid assets require absolute paths, an ICC profile and the configured hybrid tools.");
+var hybridIcc = hybridIccPath is null ? null : ReadTrustedAsset(hybridIccPath, 4_000_000);
+var hybridFont = hybridFontPath is null ? null : ReadTrustedAsset(hybridFontPath, 20_000_000);
+if (pdfTextPath is not null && (qpdfPath is null || !Path.IsPathFullyQualified(pdfTextPath)) ||
+    ghostscriptPath is not null && (hybridIcc is null || pdfTextPath is null || !Path.IsPathFullyQualified(ghostscriptPath)))
+    throw new InvalidOperationException("PDF comparison requires an absolute pdftotext path and hybrid tools; conversion also requires an ICC profile and absolute Ghostscript path.");
+var idempotencyPath = Environment.GetEnvironmentVariable("EINVOICE_IDEMPOTENCY_PATH");
+var idempotency = idempotencyPath is null ? null : new FileIssuanceIdempotency(idempotencyPath);
 var builder = WebApplication.CreateBuilder(args);
 if (updatePath is not null || updateRoot is not null)
 {
@@ -270,7 +293,246 @@ var invoices = app.MapGroup("/v1/invoices").AddEndpointFilter(async (context, ne
     return await next(context);
 });
 
+SharedIssuanceContext CaptureSharedContext()
+{
+    if (activationManager is not null)
+    {
+        var active = activationManager.Capture();
+        var state = activationState!.Read(activationScope!);
+        if (state.Sequence != active.Authorization.Sequence || state.AuthorizationSha256 is null)
+            throw new InvalidOperationException("The active validation authorization changed.");
+        var key = Convert.FromBase64String(active.RuleTrustPublicKey);
+        var activePackage = new SignedRuleTrust(key, Convert.FromBase64String(active.RuleTrustSignature)).LoadWithIdentity(active.PackageRoot);
+        if (!string.Equals(activePackage.ManifestSha256, active.Package.ManifestSha256, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("The active validation package changed.");
+        return SharedIssuanceContext.Create(activePackage, active.Authorization.Version, key) with
+        { ActivationAuthorizationSha256 = state.AuthorizationSha256, ActivationAuthoritySha256 = activationAuthoritySha256! };
+    }
+    var package = ruleTrust is null ? PortableRulePackage.LoadWithIdentity(packageRoot) : ruleTrust.LoadWithIdentity(packageRoot);
+    if (isolatedValidator is null && !string.Equals(package.ManifestSha256, initialPackage.ManifestSha256, StringComparison.OrdinalIgnoreCase))
+        throw new InvalidOperationException("The in-process rule snapshot differs from the installed package.");
+    return SharedIssuanceContext.Create(package, ruleVersion, workerPublicKey is null ? null : Convert.FromBase64String(workerPublicKey));
+}
+
+async Task<Result> ValidateIssuanceAsync(byte[] xml, HttpRequest request, CancellationToken token)
+{
+    var context = request.HttpContext.Items["shared-issuance-context"] as SharedIssuanceContext;
+    if (context is not null)
+    {
+        if (activatedValidator is not null)
+        {
+            var active = activationManager!.Capture();
+            if (CaptureSharedContext() != context) throw new InvalidOperationException("The active validation context changed.");
+            return (await activatedValidator.ValidateWithExpectedContextAsync(xml, active.Authorization, context.EngineIdentity, token)).Result;
+        }
+        return isolatedValidator is null ? sdk.Validate(xml, ruleVersion) :
+            await isolatedValidator.ValidateWithExpectedContextAsync(xml, packageRoot, ruleVersion, context.ManifestSha256, context.EngineIdentity, token);
+    }
+    return activatedValidator is not null ? (await activatedValidator.ValidateWithContextAsync(xml, token)).Result :
+        isolatedValidator is null ? sdk.Validate(xml, ruleVersion) : await isolatedValidator.ValidateAsync(xml, packageRoot, ruleVersion, token);
+}
+
 invoices.MapGet("/metrics", () => Results.Text(metrics.Render(), "text/plain; version=0.0.4; charset=utf-8"));
+
+invoices.MapGet("/capabilities", () =>
+{
+    RuleActivationAuthorization? active;
+    try { active = activationManager?.Capture().Authorization; }
+    catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException or OperationCanceledException))
+    { return Results.Problem(statusCode: 503, title: "Authorized rule snapshot is unavailable."); }
+    var profiles = active is null ? sdk.AvailableProfileRegistrations :
+        new[] { new ProfileRuleRegistration(active.Profile, active.Version, false) };
+    return Results.Ok(new
+    {
+    jsonContractVersions = new[] { "1" },
+    xmlSyntaxes = new[] { "UblInvoice", "UblCreditNote", "CrossIndustryInvoice" },
+    profiles = profiles.Select(p => new { syntax = p.Identity.Syntax.ToString(), specificationId = p.Identity.SpecificationId,
+        processId = p.Identity.ProcessId, p.Version, p.IgnoreProcessId }),
+    profileSnapshot = active is null ? "startup" : "authorized-active",
+    ruleManifestSha256 = active?.ManifestSha256,
+    ruleActivationSequence = active?.Sequence,
+    hybridExtractionConfigured = qpdfPath is not null && veraPdfPath is not null && hybridWorkPath is not null,
+    existingPdfEmbeddingConfigured = qpdfPath is not null && veraPdfPath is not null && hybridWorkPath is not null,
+    hybridIssuanceConfigured = hybridIcc is not null && hybridFont is not null,
+    existingPdfConversionConfigured = ghostscriptPath is not null && pdfTextPath is not null,
+    hybridComparisonConfigured = qpdfPath is not null && veraPdfPath is not null && hybridWorkPath is not null && pdfTextPath is not null,
+    pdfA3Levels = sdk.GetCapabilities().PdfA3Levels,
+    hybridJurisdictions = sdk.GetCapabilities().HybridJurisdictions,
+    durableIdempotencyConfigured = idempotency is not null,
+    sharedIdempotencyConfigured = idempotency is not null,
+    batchXmlIssuance = true,
+    offlineAssetProvisioning = false,
+    transport = Array.Empty<string>()
+    });
+});
+
+invoices.MapPost("/issue-xml", async (HttpRequest request, CancellationToken cancellationToken) =>
+{
+    if (!string.Equals(request.ContentType?.Split(';', 2)[0].Trim(), "application/json", StringComparison.OrdinalIgnoreCase))
+        return Results.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, title: "Expected an application/json invoice input.");
+    var input = await ReadBoundedAsync(request, cancellationToken);
+    if (input.Error is not null) return ProblemFor(input.Error);
+    return await ExecuteIssuanceAsync(request, input.Bytes!, "issue-xml", "application/xml", "invoice.xml", idempotency, async () =>
+    {
+        byte[] xml;
+        try { xml = InvoiceJson.PrepareXml(InvoiceJson.Read(input.Bytes!)); }
+        catch (Exception ex) when (ex is JsonException or ArgumentException or InvalidOperationException or OverflowException or System.Xml.XmlException or NullReferenceException)
+        { return (null, Results.Problem(statusCode: 400, title: "Invoice input could not be prepared.")); }
+        Result result;
+        try
+        {
+            result = await ValidateIssuanceAsync(xml, request, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException or OperationCanceledException))
+        { return (null, Results.Problem(statusCode: 503, title: "Invoice validation is unavailable.")); }
+        if (!result.IsValid)
+            return (null, Results.Json(new { outcome = result.Outcome, result.Complete, result.Issues },
+                statusCode: result.Outcome == "rejected" ? 422 : 503));
+        request.HttpContext.Items["shared-issuance-diagnostic"] = JsonSerializer.Serialize(new { outcome = result.Outcome, result.Complete, result.Issues });
+        return (xml, null);
+    }, cancellationToken, CaptureSharedContext);
+});
+
+invoices.MapPost("/issue-existing-pdf", async (HttpRequest request, string profile, bool? convert, CancellationToken cancellationToken) =>
+{
+    var convertPdf = convert ?? true;
+    if (qpdfPath is null || veraPdfPath is null || hybridWorkPath is null ||
+        convertPdf && (hybridIcc is null || ghostscriptPath is null || pdfTextPath is null))
+        return Results.Problem(statusCode: 503, title: "Existing PDF issuance is not configured.");
+    if (!string.Equals(request.ContentType?.Split(';', 2)[0].Trim(), "application/json", StringComparison.OrdinalIgnoreCase))
+        return Results.Problem(statusCode: 415, title: "Expected an application/json request.");
+    if (string.IsNullOrWhiteSpace(profile) || profile.Length > 128)
+        return Results.Problem(statusCode: 400, title: "A bounded hybrid profile is required.");
+    var input = await ReadBoundedAsync(request, cancellationToken);
+    if (input.Error is not null) return ProblemFor(input.Error);
+    return await ExecuteIssuanceAsync(request, input.Bytes!, "issue-existing-pdf/" + (convertPdf ? "convert/" : "template/") + profile, "application/pdf", "invoice.pdf", idempotency, async () =>
+    {
+        ExistingPdfJsonInput envelope;
+        byte[] xml;
+        try
+        {
+            envelope = ExistingPdfJson.Read(input.Bytes!);
+            xml = InvoiceJson.PrepareXml(InvoiceJson.Read(envelope.InvoiceJson));
+        }
+        catch (Exception ex) when (ex is JsonException or ArgumentException or InvalidOperationException or OverflowException or System.Xml.XmlException or NullReferenceException)
+        { return (null, Results.Problem(statusCode: 400, title: "Invoice input could not be prepared.")); }
+        Result validation;
+        try
+        {
+            validation = await ValidateIssuanceAsync(xml, request, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException or OperationCanceledException))
+        { return (null, Results.Problem(statusCode: 503, title: "Invoice validation is unavailable.")); }
+        if (!validation.IsValid)
+            return (null, Results.Json(new { outcome = validation.Outcome, validation.Complete, validation.Issues },
+                statusCode: validation.Outcome == "rejected" ? 422 : 503));
+        request.HttpContext.Items["shared-issuance-diagnostic"] = JsonSerializer.Serialize(new { outcome = validation.Outcome, validation.Complete, validation.Issues });
+        var work = Path.Combine(hybridWorkPath, "qpdf");
+        var pdfA = new VeraPdfValidator(veraPdfPath, Path.Combine(hybridWorkPath, "verapdf"));
+        var writer = new HybridInvoiceWriter(new QpdfHybridWriter(qpdfPath, work), new QpdfHybridBackend(qpdfPath, work), pdfA,
+            candidate => candidate.AsSpan().SequenceEqual(xml) ? validation : new Result([new Issue("validation", "error", "Invoice bytes changed.")], false));
+        var result = convertPdf
+            ? new ExistingPdfHybridIssuer(new GhostscriptPdfA3Converter(ghostscriptPath!, qpdfPath, pdfTextPath!, Path.Combine(hybridWorkPath, "convert"), hybridIcc!, pdfA), writer).Issue(envelope.Pdf, xml, profile)
+            : writer.Write(envelope.Pdf, xml, profile);
+        if (!result.Succeeded) return (null, Results.UnprocessableEntity(new { result.Issues }));
+        return (result.Pdf!, null);
+    }, cancellationToken, CaptureSharedContext, context =>
+    {
+        var envelope = ExistingPdfJson.Read(input.Bytes!);
+        return convertPdf
+            ? SharedIssuanceIdempotency.Fingerprint(context, "issue-existing-pdf", [profile, "convert"], envelope.InvoiceJson, envelope.Pdf, hybridIcc!)
+            : SharedIssuanceIdempotency.Fingerprint(context, "issue-existing-pdf", [profile, "template"], envelope.InvoiceJson, envelope.Pdf);
+    });
+});
+
+invoices.MapPost("/issue-xml-batch", async (HttpRequest request, CancellationToken cancellationToken) =>
+{
+    if (!string.Equals(request.ContentType?.Split(';', 2)[0].Trim(), "application/json", StringComparison.OrdinalIgnoreCase))
+        return Results.Problem(statusCode: 415, title: "Expected an application/json batch.");
+    var input = await ReadBoundedAsync(request, cancellationToken);
+    if (input.Error is not null) return ProblemFor(input.Error);
+    return await ExecuteIssuanceAsync(request, input.Bytes!, "issue-xml-batch", "application/json", "batch.json", idempotency, async () =>
+    {
+        try
+        {
+            var results = await JsonInvoiceBatch.IssueAsync(input.Bytes!, (xml, token) => ValidateIssuanceAsync(xml, request, token),
+                cancellationToken: cancellationToken);
+            var outcome = results.Any(x => x.Outcome == "incomplete") ? "incomplete" : results.Any(x => x.Outcome == "rejected") ? "rejected" : "valid";
+            request.HttpContext.Items["shared-issuance-diagnostic"] = JsonSerializer.Serialize(new { outcome, count = results.Count });
+            request.HttpContext.Items["shared-issuance-exit"] = outcome == "valid" ? 0 : outcome == "rejected" ? 2 : 3;
+            return (JsonSerializer.SerializeToUtf8Bytes(new { documents = results }, new JsonSerializerOptions(JsonSerializerDefaults.Web)), null);
+        }
+        catch (Exception ex) when (ex is JsonException or ArgumentException)
+        { return (null, Results.Problem(statusCode: 400, title: "Invalid invoice batch.")); }
+    }, cancellationToken, CaptureSharedContext);
+});
+
+invoices.MapPost("/hybrid/compare", async (HttpRequest request, string? culture, string? level, string? jurisdiction, CancellationToken cancellationToken) =>
+{
+    if (qpdfPath is null || veraPdfPath is null || hybridWorkPath is null || pdfTextPath is null)
+        return Results.Problem(statusCode: 503, title: "PDF comparison is not configured.");
+    if (!string.Equals(request.ContentType?.Split(';', 2)[0].Trim(), "application/pdf", StringComparison.OrdinalIgnoreCase))
+        return Results.Problem(statusCode: 415, title: "Expected a PDF document.");
+    System.Globalization.CultureInfo locale;
+    try { locale = System.Globalization.CultureInfo.GetCultureInfo(culture ?? "en-US"); }
+    catch (System.Globalization.CultureNotFoundException) { return Results.Problem(statusCode: 400, title: "Unknown comparison culture."); }
+    HybridInvoiceReadOptions selection;
+    try { selection = HybridInvoiceReadOptions.Resolve(level, jurisdiction); }
+    catch (ArgumentException) { return Results.Problem(statusCode: 400, title: "Unknown PDF/A level or jurisdiction."); }
+    var input = await ReadBoundedAsync(request, cancellationToken);
+    if (input.Error is not null) return ProblemFor(input.Error);
+    var reader = new HybridInvoiceReader(new QpdfHybridBackend(qpdfPath, Path.Combine(hybridWorkPath, "qpdf")),
+        new VeraPdfValidator(veraPdfPath, Path.Combine(hybridWorkPath, "verapdf"), level: selection.Level), null, selection.Jurisdiction);
+    var extractor = new PdftotextInvoiceExtractor(pdfTextPath, Path.Combine(hybridWorkPath, "pdf-text"), locale);
+    var comparison = new HybridInvoiceComparer(reader, extractor).Compare(input.Bytes!);
+    return Results.Ok(comparison);
+});
+
+invoices.MapPost("/issue-pdf", async (HttpRequest request, string profile, string? culture, string? design, CancellationToken cancellationToken) =>
+{
+    if (qpdfPath is null || veraPdfPath is null || hybridWorkPath is null || hybridIcc is null || hybridFont is null)
+        return Results.Problem(statusCode: StatusCodes.Status503ServiceUnavailable, title: "Hybrid invoice issuance is not configured.");
+    if (!string.Equals(request.ContentType?.Split(';', 2)[0].Trim(), "application/json", StringComparison.OrdinalIgnoreCase))
+        return Results.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, title: "Expected an application/json invoice input.");
+    var input = await ReadBoundedAsync(request, cancellationToken);
+    if (input.Error is not null) return ProblemFor(input.Error);
+    if (string.IsNullOrWhiteSpace(profile) || profile.Length > 128)
+        return Results.Problem(statusCode: 400, title: "A bounded hybrid profile is required.");
+    HybridInvoicePresentation presentation;
+    try { presentation = HybridInvoicePresentation.Resolve(culture, design); }
+    catch (ArgumentException) { return Results.Problem(statusCode: 400, title: "Unknown presentation culture or design."); }
+    return await ExecuteIssuanceAsync(request, input.Bytes!, "issue-pdf/" + profile + "/" + presentation.Culture.Name + "/" + presentation.Design, "application/pdf", "invoice.pdf", idempotency, async () =>
+    {
+    byte[] xml;
+    try { xml = InvoiceJson.PrepareXml(InvoiceJson.Read(input.Bytes!)); }
+    catch (Exception ex) when (ex is JsonException or ArgumentException or InvalidOperationException or OverflowException or System.Xml.XmlException or NullReferenceException)
+    {
+        return (null, Results.Problem(statusCode: StatusCodes.Status400BadRequest, title: "Invoice input could not be prepared."));
+    }
+    Result validation;
+    try
+    {
+        validation = await ValidateIssuanceAsync(xml, request, cancellationToken);
+    }
+    catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException or OperationCanceledException))
+    {
+        return (null, Results.Problem(statusCode: StatusCodes.Status503ServiceUnavailable, title: "Invoice validation is unavailable."));
+    }
+    if (!validation.IsValid)
+        return (null, Results.Json(new { outcome = validation.Outcome, validation.Complete, validation.Issues },
+            statusCode: validation.Outcome == "rejected" ? StatusCodes.Status422UnprocessableEntity : StatusCodes.Status503ServiceUnavailable));
+    request.HttpContext.Items["shared-issuance-diagnostic"] = JsonSerializer.Serialize(new { outcome = validation.Outcome, validation.Complete, validation.Issues });
+    var work = Path.Combine(hybridWorkPath, "qpdf");
+    var writer = new HybridInvoiceWriter(new QpdfHybridWriter(qpdfPath, work), new QpdfHybridBackend(qpdfPath, work),
+        new VeraPdfValidator(veraPdfPath, Path.Combine(hybridWorkPath, "verapdf")),
+        candidate => candidate.AsSpan().SequenceEqual(xml) ? validation : new Result([new Issue("validation", "error", "Invoice bytes changed.")], false));
+    var generated = InvoiceIssuer.IssueValidated(xml, validation, new HybridInvoiceGenerator(writer), profile, hybridIcc, hybridFont,
+        presentation.Culture, presentation.Design);
+    if (!generated.Succeeded) return (null, Results.UnprocessableEntity(new { generated.Issues }));
+    return (generated.Pdf!, null);
+    }, cancellationToken, CaptureSharedContext, context =>
+        SharedIssuanceIdempotency.Fingerprint(context, "issue-pdf", [profile, presentation.Culture.Name, presentation.Design.ToString()], input.Bytes!, hybridIcc!, hybridFont!));
+});
 
 invoices.MapPost("/hybrid/extract", async (HttpRequest request, string? level, string? jurisdiction, CancellationToken cancellationToken) =>
 {
@@ -278,28 +540,16 @@ invoices.MapPost("/hybrid/extract", async (HttpRequest request, string? level, s
         return Results.Problem(statusCode: StatusCodes.Status503ServiceUnavailable, title: "Hybrid invoice processing is not configured.");
     if (!string.Equals(request.ContentType?.Split(';', 2)[0].Trim(), "application/pdf", StringComparison.OrdinalIgnoreCase))
         return Results.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, title: "Expected a PDF document.");
-    var selectedLevel = (level ?? "3b").ToLowerInvariant() switch
-    {
-        "3a" => PdfA3Level.A,
-        "3b" => PdfA3Level.B,
-        "3u" => PdfA3Level.U,
-        _ => (PdfA3Level?)null
-    };
-    var selectedJurisdiction = (jurisdiction ?? "factur-x").ToLowerInvariant() switch
-    {
-        "factur-x" => HybridInvoiceJurisdiction.FacturX,
-        "germany" => HybridInvoiceJurisdiction.Germany,
-        _ => (HybridInvoiceJurisdiction?)null
-    };
-    if (selectedLevel is null || selectedJurisdiction is null)
-        return Results.Problem(statusCode: StatusCodes.Status400BadRequest, title: "Unknown PDF/A level or jurisdiction.");
+    HybridInvoiceReadOptions selection;
+    try { selection = HybridInvoiceReadOptions.Resolve(level, jurisdiction); }
+    catch (ArgumentException) { return Results.Problem(statusCode: StatusCodes.Status400BadRequest, title: "Unknown PDF/A level or jurisdiction."); }
     var input = await ReadBoundedAsync(request, cancellationToken);
     if (input.Error is not null)
         return ProblemFor(input.Error);
     var work = Path.Combine(hybridWorkPath, "qpdf");
     var validatorWork = Path.Combine(hybridWorkPath, "verapdf");
     var hybrid = new HybridInvoiceReader(new QpdfHybridBackend(qpdfPath, work),
-        new VeraPdfValidator(veraPdfPath, validatorWork, level: selectedLevel.Value), null, selectedJurisdiction.Value);
+        new VeraPdfValidator(veraPdfPath, validatorWork, level: selection.Level), null, selection.Jurisdiction);
     var result = hybrid.Read(input.Bytes!);
     if (!result.Succeeded)
         return Results.UnprocessableEntity(new
@@ -444,6 +694,82 @@ static async Task<(byte[]? Bytes, string? Error)> ReadBoundedAsync(HttpRequest r
 }
 
 static IResult ProblemFor(string message) => Results.Problem(statusCode: StatusCodes.Status413PayloadTooLarge, title: "Request body is too large.", detail: message);
+
+static async Task<IResult> ExecuteIssuanceAsync(HttpRequest request, byte[] input, string operation, string contentType,
+    string filename, FileIssuanceIdempotency? store, Func<Task<(byte[]? Content, IResult? Error)>> issue, CancellationToken cancellationToken,
+    Func<SharedIssuanceContext>? captureSharedContext = null, Func<SharedIssuanceContext, byte[]>? sharedFingerprint = null)
+{
+    var hasMode = request.Headers.TryGetValue("Idempotency-Mode", out var modes);
+    if (hasMode && (modes.Count != 1 || modes[0] != "shared-v1" || !request.Headers.ContainsKey("Idempotency-Key")))
+        return Results.Problem(statusCode: 400, title: "Shared idempotency requires one key and mode shared-v1.");
+    if (!request.Headers.TryGetValue("Idempotency-Key", out var keys))
+    {
+        var direct = await issue();
+        return direct.Error ?? Results.File(direct.Content!, contentType, filename);
+    }
+    if (keys.Count != 1 || string.IsNullOrEmpty(keys[0]))
+        return Results.Problem(statusCode: 400, title: "Exactly one idempotency key is required.");
+    if (store is null) return Results.Problem(statusCode: 503, title: "Idempotency storage is not configured.");
+    IResult? failure = null;
+    try
+    {
+        if (hasMode)
+        {
+            if (captureSharedContext is null) return Results.Problem(statusCode: 503, title: "Shared idempotency is unavailable for this operation.");
+            SharedIssuanceContext Capture()
+            {
+                try { return captureSharedContext!(); }
+                catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException or OperationCanceledException))
+                { throw new InvalidOperationException("Shared validation context is unavailable.", ex); }
+            }
+            var context = Capture();
+            request.HttpContext.Items["shared-issuance-context"] = context;
+            var fingerprint = sharedFingerprint is null ? SharedIssuanceIdempotency.Fingerprint(context, operation, [], input) : sharedFingerprint(context);
+            var shared = await SharedIssuanceIdempotency.ExecuteAsync(store, keys[0]!, fingerprint, async _ =>
+            {
+                var generated = await issue();
+                failure = generated.Error;
+                if (generated.Content is null) return null;
+                var diagnostic = request.HttpContext.Items["shared-issuance-diagnostic"] as string ?? throw new InvalidDataException("Missing shared issuance diagnostic.");
+                var exit = request.HttpContext.Items["shared-issuance-exit"] is int code ? code : 0;
+                return new SharedIssuanceArtifact(generated.Content, diagnostic, exit);
+            }, _ =>
+            {
+                if (Capture() != context) throw new InvalidOperationException("Shared validation context changed.");
+                return Task.CompletedTask;
+            }, cancellationToken);
+            if (failure is not null) return failure;
+            if (shared.Artifact is null) return Results.Problem(statusCode: 503, title: "Invoice issuance did not produce output.");
+            request.HttpContext.Response.Headers["Idempotency-Replayed"] = shared.Replayed ? "true" : "false";
+            return Results.File(shared.Artifact.Content, contentType, filename);
+        }
+        var outcome = await store.ExecuteAsync(keys[0]!, operation, input, async _ =>
+        {
+            var generated = await issue();
+            failure = generated.Error;
+            return generated.Content;
+        }, cancellationToken);
+        if (failure is not null) return failure;
+        if (outcome.Content is null) return Results.Problem(statusCode: 503, title: "Invoice issuance did not produce output.");
+        request.HttpContext.Response.Headers["Idempotency-Replayed"] = outcome.Replayed ? "true" : "false";
+        return Results.File(outcome.Content, contentType, filename);
+    }
+    catch (IdempotencyConflictException) { return Results.Problem(statusCode: 409, title: "The idempotency key was used for a different request."); }
+    catch (ArgumentException) { return Results.Problem(statusCode: 400, title: "Invalid idempotency key or request."); }
+    catch (JsonException) { return Results.Problem(statusCode: 400, title: "Invalid shared issuance input."); }
+    catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or InvalidOperationException or CryptographicException)
+    { return Results.Problem(statusCode: 503, title: "Idempotency storage or validation context is unavailable."); }
+}
+
+static byte[] ReadTrustedAsset(string path, int maximum)
+{
+    using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+    if (stream.Length <= 0 || stream.Length > maximum) throw new InvalidDataException("Hybrid asset exceeds its size limit or is empty.");
+    var data = new byte[checked((int)stream.Length)];
+    stream.ReadExactly(data);
+    if (stream.ReadByte() != -1) throw new InvalidDataException("Hybrid asset changed while reading.");
+    return data;
+}
 
 public partial class Program
 {

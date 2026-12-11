@@ -14,9 +14,18 @@ public sealed partial record ProfileRuleBundle(ProfileIdentity Identity, string 
     }
 }
 
+public sealed record ProfileRuleRegistration(ProfileIdentity Identity, string Version, bool IgnoreProcessId);
+
 public sealed class ProfileRuleRegistry
 {
     private readonly Dictionary<(ProfileIdentity Identity, string Version), ProfileRuleBundle> bundles = new();
+
+    /// <summary>Identities and versions registered in this immutable registry snapshot.</summary>
+    public IReadOnlyList<(ProfileIdentity Identity, string Version)> Registrations =>
+        bundles.Keys.Select(key => (key.Identity, key.Version)).ToArray();
+
+    public IReadOnlyList<ProfileRuleRegistration> RegistrationDetails =>
+        bundles.Values.Select(bundle => new ProfileRuleRegistration(bundle.Identity, bundle.Version, bundle.IgnoreProcessId)).ToArray();
 
     /// <summary>Compile registered verified stylesheets before accepting requests.</summary>
     public void Prewarm(SaxonSchematron engine)

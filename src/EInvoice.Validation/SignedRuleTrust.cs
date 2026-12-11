@@ -39,9 +39,13 @@ public sealed class SignedRuleTrust
         return bytes;
     }
     public ProfileRuleRegistry Load(string packageRoot)
+        => LoadWithIdentity(packageRoot).Registry;
+
+    /// <summary>Authenticates the package and returns the identity of its exact verified manifest.</summary>
+    public LoadedRulePackage LoadWithIdentity(string packageRoot)
     {
         using var key = RSA.Create();
         key.ImportSubjectPublicKeyInfo(publicKey, out _);
-        return PortableRulePackage.LoadSigned(packageRoot, key, signature);
+        return PortableRulePackage.LoadSignedWithIdentity(packageRoot, key, signature);
     }
 }

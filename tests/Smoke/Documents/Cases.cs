@@ -174,6 +174,11 @@ internal static class Cases
         var ciiRead = InvoiceXml.Read(Bytes(cii));
         check(ciiRead.Succeeded && ciiRead.Document is { Id: "CII-1", Lines: [{ NetAmount: 20m }] },
             "Invoice model reads CII amounts and lines");
+        var ciiCredit = ciiRead.Document! with { TypeCode = "381" };
+        var ciiCreditXml = InvoiceJson.PrepareXml(InvoiceJson.Read(JsonCases.Input(ciiCredit)));
+        check(InvoiceXml.Read(ciiCreditXml).Document is { Syntax: InvoiceSyntax.CrossIndustryInvoice, TypeCode: "381",
+                Lines: [{ NetAmount: 20m }], Totals.PayableAmount: 23.80m },
+            "JSON preparation preserves the credit note type and booked amounts in CII XML");
         var preciseCii = cii.Replace("<ram:RateApplicablePercent>19</ram:RateApplicablePercent>",
             "<ram:RateApplicablePercent>19.00000000000000000000000000001</ram:RateApplicablePercent>", StringComparison.Ordinal);
         var preciseCiiRead = InvoiceXml.Read(Bytes(preciseCii));
@@ -209,18 +214,41 @@ internal static class Cases
             "Conversion detects modeled values omitted by target serialization");
         var attachment = new PdfAttachment("factur-x.xml", "text/xml", "Alternative", Bytes(cii));
         var metadata = new HybridPdfMetadata("factur-x.xml", "EN 16931", "1.0", "INVOICE");
+        var presentation = HybridInvoicePresentation.Resolve("de-DE", "compact");
+        check(presentation.Culture.Name == "de-DE" && presentation.Design == HybridInvoiceDesign.Compact,
+            "Hybrid presentation accepts a named culture and design");
+        var readOptions = HybridInvoiceReadOptions.Resolve("3U", "GERMANY");
+        check(readOptions.Level == PdfA3Level.U && readOptions.Jurisdiction == HybridInvoiceJurisdiction.Germany &&
+            HybridInvoiceReadOptions.Resolve() == new HybridInvoiceReadOptions(PdfA3Level.B, HybridInvoiceJurisdiction.FacturX),
+            "Hybrid reading and comparison share explicit selections and backward-compatible defaults");
+        var badReadOptions = false;
+        try { _ = HybridInvoiceReadOptions.Resolve("3b", "unknown"); }
+        catch (ArgumentException) { badReadOptions = true; }
+        check(badReadOptions, "Hybrid read options reject an unknown jurisdiction");
+        var badDesign = false;
+        try { _ = HybridInvoicePresentation.Resolve(null, "1"); }
+        catch (ArgumentException) { badDesign = true; }
+        check(badDesign, "Hybrid presentation rejects numeric enum values");
         var pdf = Bytes("%PDF-test");
         var hybrid = new HybridInvoiceReader(new FakeBackend(new([attachment], metadata)), new FakePdfA(true));
         check(hybrid.Read(pdf).Succeeded, "Hybrid reader accepts a single XML with matching metadata and verified PDF/A");
         var hybridWriter = new HybridInvoiceWriter(new FakeWriter(), new FakeBackend(new([attachment], metadata)), new FakePdfA(true),
             _ => new Result(Array.Empty<Issue>(), true));
         check(hybridWriter.Write(pdf, Bytes(cii), "EN 16931").Succeeded, "Hybrid writer requires and rechecks validated CII");
+        check(new ExistingPdfHybridIssuer(new FakeConverter(false), hybridWriter).Issue(pdf, Bytes(cii), "EN 16931").Succeeded,
+            "Existing PDF issuer passes converted PDF through the hybrid writer");
+        check(!new ExistingPdfHybridIssuer(new FakeConverter(true), hybridWriter).Issue(pdf, Bytes(cii), "EN 16931").Succeeded,
+            "Existing PDF issuer rejects failed conversion");
         var profileMismatch = new HybridInvoiceWriter(new FakeWriter(), new FakeBackend(new([attachment], metadata)), new FakePdfA(true),
             _ => new Result(Array.Empty<Issue>(), true));
         check(!profileMismatch.Write(pdf, Bytes(cii), "BASIC").Succeeded, "Hybrid writer rejects mismatched profile metadata");
         var failedRules = new HybridInvoiceWriter(new FakeWriter(), new FakeBackend(new([attachment], metadata)), new FakePdfA(true),
             _ => new Result([new Issue("rules", "error", "invalid")], true));
         check(!failedRules.Write(pdf, Bytes(cii), "EN 16931").Succeeded, "Hybrid writer rejects failed invoice rules");
+        var unvalidatedIssue = InvoiceIssuer.IssueValidated(Bytes(cii), new Result([new Issue("rules", "error", "invalid")], true),
+            new HybridInvoiceGenerator(hybridWriter), "EN 16931", [], [], System.Globalization.CultureInfo.InvariantCulture, HybridInvoiceDesign.Classic);
+        check(!unvalidatedIssue.Succeeded && unvalidatedIssue.Issues.Any(issue => issue.Stage == "rules"),
+            "Issuer refuses externally rejected XML before rendering");
         const string veraReport = "<report><jobs><job><validationReport profileName=\"PDF/A-3b validation profile\" isCompliant=\"true\"/></job></jobs><batchSummary totalJobs=\"1\" failedToParse=\"0\" encrypted=\"0\" outOfMemory=\"0\" veraExceptions=\"0\"><validationReports compliant=\"1\" nonCompliant=\"0\" failedJobs=\"0\">1</validationReports></batchSummary></report>";
         check(VeraPdfValidator.ParseReport(veraReport) is { Complete: true, IsConformant: true }, "veraPDF adapter accepts complete PDF/A-3b report");
         check(VeraPdfValidator.ParseReport(veraReport.Replace("PDF/A-3b", "PDF/A-3B", StringComparison.Ordinal)) is { Complete: true, IsConformant: true }, "veraPDF adapter accepts historic uppercase profile labels");
@@ -346,6 +374,16 @@ internal static class Cases
         var calculatedCredit = InvoiceCalculator.Calculate(calculated with { TypeCode = "381" });
         check(calculatedCredit.Totals?.PayableAmount == 279.60m,
             "Credit note calculation preserves the caller's amount sign convention");
+        var issuer = new InvoiceIssuer(new EInvoice.SDK.EInvoiceSdk(new ProfileRuleRegistry([])), new HybridInvoiceGenerator(hybridWriter));
+        var refusedBookedAmount = false;
+        try
+        {
+            issuer.Issue(calculated with { Syntax = InvoiceSyntax.CrossIndustryInvoice, TypeCode = "380", Lines =
+                [calculated.Lines[0] with { NetAmount = 199m }, calculated.Lines[1]] }, "version", "EN 16931", [], [],
+                System.Globalization.CultureInfo.InvariantCulture, HybridInvoiceDesign.Classic);
+        }
+        catch (ArgumentException) { refusedBookedAmount = true; }
+        check(refusedBookedAmount, "Issuer refuses to replace a supplied booked line amount");
         var changedTotal = document with
         {
             Totals = document.Totals! with
@@ -363,7 +401,7 @@ internal static class Cases
         var unsafeXml = "<!DOCTYPE Invoice [<!ENTITY x SYSTEM 'file:///etc/passwd'>]>" + UblInvoice;
         check(!InvoiceXml.Read(Bytes(unsafeXml)).Succeeded, "Invoice model rejects DTD and external entity input");
         check(!InvoiceXml.Read(Bytes(new string(' ', 40_000_001))).Succeeded, "Invoice model enforces byte limit");
-        return 57;
+        return 60;
     }
 
     private sealed class FakeBackend(HybridPdfContents contents) : IHybridPdfBackend
@@ -379,5 +417,9 @@ internal static class Cases
     private sealed class FakePdfA(bool valid) : IPdfAValidator
     {
         public PdfAValidationResult Validate(byte[] pdf) => new(true, valid, Array.Empty<string>());
+    }
+    private sealed class FakeConverter(bool fail) : IPdfA3Converter
+    {
+        public byte[] Convert(byte[] sourcePdf) => fail ? throw new InvalidDataException() : sourcePdf;
     }
 }

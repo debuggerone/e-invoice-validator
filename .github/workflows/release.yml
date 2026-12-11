@@ -118,6 +118,20 @@ jobs:
               cp "$directory/einvoice-native-$rid-$framework.zip" "$GITHUB_WORKSPACE/var/ci/release-output/"
             done
           done
+      - name: Retrieve validated ERP distributions
+        shell: bash
+        run: |
+          set -euo pipefail
+          for rid in linux-x64 win-x64; do
+            directory="$GITHUB_WORKSPACE/var/ci/release-erp/$rid"
+            mkdir -p "$directory"
+            gh run download "$RELEASE_RUN" --name "erp-distribution-$rid" --dir "$directory"
+            python3 scripts/verify-erp-distribution.py "$directory" "$rid" "$RELEASE_VERSION" "$GITHUB_SHA"
+            cp "$directory/einvoice-erp-$rid.zip" "$GITHUB_WORKSPACE/var/ci/release-output/"
+            if [ "$rid" = win-x64 ]; then
+              cp "$directory/einvoice-cli-setup-win-x64.exe" "$GITHUB_WORKSPACE/var/ci/release-output/"
+            fi
+          done
       - name: Sign validated packages
         if: ${{ inputs.release_mode == 'author-signature' }}
         shell: bash
@@ -169,6 +183,7 @@ jobs:
             echo "All five NuGet packages target .NET 10 and .NET 11. Symbol packages and SHA-256 checksums are included."
             echo
             echo "This release includes international PINT package definitions, French profile and lifecycle checks, and NativeAOT CLI frontends with separate managed validation workers. Consult the release documentation and validation report for supported versions and platform limits."
+            echo "The ERP portable distributions and Windows installer require separately provisioned invoice rules and optional PDF tools."
             echo
             if [[ "$RELEASE_MODE" == github-attestation ]]; then
               echo 'Verify a release asset with `gh attestation verify ASSET --repo debuggerone/e-invoice-validator`.'
