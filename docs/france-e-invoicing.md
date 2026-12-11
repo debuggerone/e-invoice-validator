@@ -504,3 +504,7 @@ G1.42 numbering conditions can be assessed with `CheckNumbering` and transaction
 BR-FR-15 category checks leave tax entries with missing or ambiguous tax schemes incomplete; they do not infer that such entries are VAT or silently skip them as known non-VAT taxes.
 
 The flow 10 composites accept `FrenchReportingTimestampEvidence`, bound to the exact report hash and timestamp, to establish whether its creation timestamp uses Paris time (G7.53). An absent or mismatched fact leaves the time-basis check incomplete.
+
+`FrenchInvoice15AddressMapping.Map` applies the MAP-10, MAP-11 and MAP-14 address transformations directly to a bounded UBL or CII source invoice, returning a same-syntax XML element. It fills missing delivery street, city and postcode when a country is present, maps the specified overseas country codes for seller, buyer and delivery addresses, and excludes the line delivery global location identifier when mapping that address. Other source fields are retained. The result is a partial flow 1 mapping, not a complete flow 1 extract or a validated filing; the remaining flow 1 rules and target schema still require processing. Repeated mapped address fields are rejected as ambiguous.
+
+For MAP-22, the grouped UBL and CII readers retain an absent source gross price as absent, allowing the 10.1 fragment to apply the net-price fallback. UBL gross price is read from the price allowance base amount when present. If the fallback conflicts with supplied price adjustments, the fragment rejects the result rather than emitting inconsistent values.

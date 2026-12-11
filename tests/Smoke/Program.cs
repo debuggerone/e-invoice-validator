@@ -2644,6 +2644,7 @@ try
         FrenchReporting10InvoiceTests.Run();
         SmokeCases.France.FrenchAttachmentClassificationCases.Run(CheckFrench);
         SmokeCases.France.FrenchLineAdjustmentCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
+        SmokeCases.France.FrenchAddressMappingCases.Run(CheckFrench);
         SmokeCases.France.FrenchLineDetailsCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         SmokeCases.France.FrenchLineCalculationCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         SmokeCases.France.FrenchCorrectionCases.Run(CheckFrench);
