@@ -457,10 +457,12 @@ public static class FrenchInvoice15Flow1Builder
     private static void MapOutOfScopeVatRates(XElement root, bool cii)
     {
         var categories = cii
-            ? root.Descendants().Where(x => (x.Name == Ram + "ApplicableTradeTax" || x.Name == Ram + "CategoryTradeTax") &&
-                x.Parent?.Name is { } parent && (parent == Ram + "ApplicableHeaderTradeSettlement" || parent == Ram + "SpecifiedLineTradeSettlement" || parent == Ram + "SpecifiedTradeAllowanceCharge"))
-            : root.Descendants().Where(x => (x.Name == Cac + "TaxCategory" && x.Parent?.Name is { } parent &&
-                    (parent == Cac + "TaxSubtotal" || parent == Cac + "AllowanceCharge")) ||
+            ? root.Descendants().Where(x =>
+                (x.Name == Ram + "ApplicableTradeTax" && (x.Parent?.Name == Ram + "ApplicableHeaderTradeSettlement" || x.Parent?.Name == Ram + "SpecifiedLineTradeSettlement")) ||
+                (x.Name == Ram + "CategoryTradeTax" && x.Parent?.Name == Ram + "SpecifiedTradeAllowanceCharge" && x.Parent.Parent?.Name == Ram + "ApplicableHeaderTradeSettlement"))
+            : root.Descendants().Where(x =>
+                (x.Name == Cac + "TaxCategory" && x.Parent?.Name == Cac + "TaxSubtotal" && x.Parent.Parent?.Name == Cac + "TaxTotal" && x.Parent.Parent.Parent == root) ||
+                (x.Name == Cac + "TaxCategory" && x.Parent?.Name == Cac + "AllowanceCharge" && x.Parent.Parent == root) ||
                 (x.Name == Cac + "ClassifiedTaxCategory" && x.Parent?.Name == Cac + "Item"));
         foreach (var category in categories)
         {
@@ -471,7 +473,16 @@ public static class FrenchInvoice15Flow1Builder
             if (code.Length > 1 || rates.Length > 1 || schemes.Length > 1 ||
                 code.Any(x => x.HasElements) || rates.Any(x => x.HasElements) || schemes.Any(x => x.HasElements))
                 throw new InvalidDataException("A mapped VAT category, scheme or rate is ambiguous.");
-            if (code.SingleOrDefault()?.Value != "O" || schemes.SingleOrDefault()?.Value != "VAT" || rates.Length != 0) continue;
+            if (schemes.SingleOrDefault()?.Value != "VAT") continue;
+            if (rates.Length == 1)
+            {
+                if (!decimal.TryParse(rates[0].Value, System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
+                    System.Globalization.CultureInfo.InvariantCulture, out var suppliedRate) || !FrenchReporting15Mapping.IsAllowedReportingVatRate(suppliedRate))
+                    throw new InvalidDataException("A VAT rate cannot be mapped to an allowed flow 1 value (MAP-12).");
+                rates[0].Value = suppliedRate.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+                continue;
+            }
+            if (code.SingleOrDefault()?.Value != "O") continue;
             var rate = new XElement(cii ? Ram + "RateApplicablePercent" : Cbc + "Percent", "0");
             if (cii) category.Add(rate);
             else
