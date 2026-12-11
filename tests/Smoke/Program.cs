@@ -1052,6 +1052,36 @@ try
             "French VAT exemption text limit excludes explicitly non-VAT taxes");
         var exemptionAllowed = EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(exemption.Replace(">380<", ">381<")));
         CheckFrench(exemptionBad.Complete && exemptionBad.Issues.Any(i => i.Rule == "BR-FR-CO-18") && exemptionAllowed.Issues.Count == 0, "French VAT credit-note exemption is restricted by document type");
+        var ublExemptionFields = new[]
+        {
+            "<cac:TaxTotal><cac:TaxSubtotal><cac:TaxCategory><cbc:TaxExemptionReasonCode>VATEX-FR-CNWVAT</cbc:TaxExemptionReasonCode></cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal>",
+            "<cac:AllowanceCharge><cac:TaxCategory><cbc:TaxExemptionReasonCode>VATEX-FR-CNWVAT</cbc:TaxExemptionReasonCode></cac:TaxCategory></cac:AllowanceCharge>",
+            "<cac:InvoiceLine><cac:Item><cac:ClassifiedTaxCategory><cbc:TaxExemptionReasonCode>VATEX-FR-CNWVAT</cbc:TaxExemptionReasonCode></cac:ClassifiedTaxCategory></cac:Item></cac:InvoiceLine>"
+        };
+        var ciiExemptionFields = new[]
+        {
+            "<a:ApplicableHeaderTradeSettlement><a:ApplicableTradeTax><a:ExemptionReasonCode>VATEX-FR-CNWVAT</a:ExemptionReasonCode></a:ApplicableTradeTax></a:ApplicableHeaderTradeSettlement>",
+            "<a:ApplicableHeaderTradeSettlement><a:SpecifiedTradeAllowanceCharge><a:CategoryTradeTax><a:ExemptionReasonCode>VATEX-FR-CNWVAT</a:ExemptionReasonCode></a:CategoryTradeTax></a:SpecifiedTradeAllowanceCharge></a:ApplicableHeaderTradeSettlement>",
+            "<a:IncludedSupplyChainTradeLineItem><a:SpecifiedLineTradeSettlement><a:ApplicableTradeTax><a:ExemptionReasonCode>VATEX-FR-CNWVAT</a:ExemptionReasonCode></a:ApplicableTradeTax></a:SpecifiedLineTradeSettlement></a:IncludedSupplyChainTradeLineItem>"
+        };
+        foreach (var field in ublExemptionFields)
+        {
+            var document = "<Invoice xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\" xmlns:cac=\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\" xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\"><cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>" + field + "</Invoice>";
+            CheckFrench(EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(document)).Issues.Any(i => i.Rule == "BR-FR-CO-18") &&
+                !EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(document.Replace(">380<", ">262<"))).Issues.Any(i => i.Rule == "BR-FR-CO-18"),
+                "The UBL credit exemption restriction covers each mapped tax context");
+        }
+        foreach (var field in ciiExemptionFields)
+        {
+            var document = "<r:CrossIndustryInvoice xmlns:r=\"urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100\" xmlns:a=\"urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100\"><r:ExchangedDocument><a:TypeCode>380</a:TypeCode></r:ExchangedDocument><r:SupplyChainTradeTransaction>" + field + "</r:SupplyChainTradeTransaction></r:CrossIndustryInvoice>";
+            CheckFrench(EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(document)).Issues.Any(i => i.Rule == "BR-FR-CO-18") &&
+                !EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(document.Replace(">380<", ">503<"))).Issues.Any(i => i.Rule == "BR-FR-CO-18"),
+                "The CII credit exemption restriction covers each mapped tax context");
+        }
+        var ambiguousExemptionType = exemption.Replace("<cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>", "<cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode><cbc:InvoiceTypeCode>381</cbc:InvoiceTypeCode>");
+        CheckFrench(!EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(ambiguousExemptionType)).Complete &&
+            !EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(ambiguousExemptionType)).Issues.Any(i => i.Rule == "BR-FR-CO-18"),
+            "An ambiguous document type cannot establish the credit exemption restriction");
         var unknownFranchise = EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(exemption), requireFranchiseContext: true);
         var knownNonFranchise = EInvoice.SDK.France.FrenchInvoice15BusinessSupplement.Check(Encoding.UTF8.GetBytes(exemption), sellerInFranchise: false, requireFranchiseContext: true);
         CheckFrench(!unknownFranchise.Complete && unknownFranchise.Issues.Any(i => i.Rule == "BR-FR-CO-18") && knownNonFranchise.Complete,
@@ -1450,6 +1480,54 @@ try
               "French CII context detects mapped payment dates and billing periods");
         CheckFrench(ciiCreditOk.Complete && ciiCreditOk.Issues.Count == 0 && ciiCreditBad.Issues.Any(i => i.Rule == "BR-FR-CO-05"),
               "French CII credit references require a date on each relevant detail line");
+        foreach (var typeCode in new[] { "384", "471", "472", "473" })
+        {
+            var document = corrective.Replace(">384<", ">" + typeCode + "<");
+            var reference = "<cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>OLD</cbc:ID><cbc:IssueDate>2026-01-01</cbc:IssueDate></cac:InvoiceDocumentReference></cac:BillingReference>";
+            var multiple = document.Replace(reference, reference + reference);
+            CheckFrench(EInvoice.SDK.France.FrenchInvoice15CreditReference.Check(Encoding.UTF8.GetBytes(document)).Complete &&
+                EInvoice.SDK.France.FrenchInvoice15CreditReference.Check(Encoding.UTF8.GetBytes(multiple)).Issues.Any(i => i.Rule == "BR-FR-CO-04"),
+                "Each corrective type requires exactly one header reference");
+            var ciiDocument = ciiCorrection.Replace(">384<", ">" + typeCode + "<");
+            var ciiReference = "<a:InvoiceReferencedDocument><a:IssuerAssignedID>OLD</a:IssuerAssignedID><a:FormattedIssueDateTime><q:DateTimeString format=\"102\">20260101</q:DateTimeString></a:FormattedIssueDateTime></a:InvoiceReferencedDocument>";
+            CheckFrench(!EInvoice.SDK.France.FrenchInvoice15CreditReference.Check(Encoding.UTF8.GetBytes(ciiDocument)).Issues.Any(i => i.Rule == "BR-FR-CO-04") &&
+                EInvoice.SDK.France.FrenchInvoice15CreditReference.Check(Encoding.UTF8.GetBytes(ciiDocument.Replace(ciiReference, ciiReference + ciiReference))).Issues.Any(i => i.Rule == "BR-FR-CO-04"),
+                "Each CII corrective type requires exactly one header reference");
+        }
+        foreach (var typeCode in new[] { "261", "381", "396", "502", "503" })
+        {
+            var ubl = creditWithLineReference.Replace(">381<", ">" + typeCode + "<");
+            var cii = ciiCreditWithLineReference.Replace(">381<", ">" + typeCode + "<");
+            CheckFrench(EInvoice.SDK.France.FrenchInvoice15CreditReference.Check(Encoding.UTF8.GetBytes(ubl)).Complete &&
+                EInvoice.SDK.France.FrenchInvoice15CreditReference.Check(Encoding.UTF8.GetBytes(ubl.Replace("<cbc:IssueDate>2026-01-01</cbc:IssueDate>", ""))).Issues.Any(i => i.Rule == "BR-FR-CO-05") &&
+                EInvoice.SDK.France.FrenchInvoice15CreditReference.Check(Encoding.UTF8.GetBytes(cii)).Complete &&
+                EInvoice.SDK.France.FrenchInvoice15CreditReference.Check(Encoding.UTF8.GetBytes(cii.Replace("<a:IssuerAssignedID>OLD</a:IssuerAssignedID>", ""))).Issues.Any(i => i.Rule == "BR-FR-CO-05"),
+                "Each credit type requires a dated reference in both syntaxes");
+        }
+        var missingSecondDetail = creditWithLineReference.Replace("<cbc:DocumentStatusCode>GROUP</cbc:DocumentStatusCode>", "<cbc:DocumentStatusCode>DETAIL</cbc:DocumentStatusCode>");
+        var informationLine = creditWithLineReference.Replace("<cbc:DocumentStatusCode>GROUP</cbc:DocumentStatusCode>", "<cbc:DocumentStatusCode>INFORMATION</cbc:DocumentStatusCode>");
+        CheckFrench(EInvoice.SDK.France.FrenchInvoice15CreditReference.Check(Encoding.UTF8.GetBytes(missingSecondDetail)).Issues.Any(i => i.Rule == "BR-FR-CO-05") &&
+            EInvoice.SDK.France.FrenchInvoice15CreditReference.Check(Encoding.UTF8.GetBytes(informationLine)).Complete,
+            "Credit references cover every detail line but exclude information lines");
+        var ambiguousType = corrective.Replace("<cbc:InvoiceTypeCode>384</cbc:InvoiceTypeCode>", "<cbc:InvoiceTypeCode>384</cbc:InvoiceTypeCode><cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>");
+        var ambiguousLine = creditWithLineReference.Replace("<cbc:DocumentStatusCode>GROUP</cbc:DocumentStatusCode>", "<cbc:DocumentStatusCode>GROUP</cbc:DocumentStatusCode><cbc:DocumentStatusCode>DETAIL</cbc:DocumentStatusCode>");
+        var headerWithAmbiguousLine = creditHeader.Replace("<cbc:DocumentStatusCode>GROUP</cbc:DocumentStatusCode>", "<cbc:DocumentStatusCode>GROUP</cbc:DocumentStatusCode><cbc:DocumentStatusCode>DETAIL</cbc:DocumentStatusCode>");
+        var ciiAmbiguousSubtype = ciiCreditWithLineReference.Replace("<a:LineStatusReasonCode>GROUP</a:LineStatusReasonCode>", "<a:LineStatusReasonCode>GROUP</a:LineStatusReasonCode><a:LineStatusReasonCode>DETAIL</a:LineStatusReasonCode>");
+        var ciiHeaderCredit = ciiCorrection.Replace(">384<", ">381<").Replace("</r:SupplyChainTradeTransaction>",
+            "<a:IncludedSupplyChainTradeLineItem><a:AssociatedDocumentLineDocument><a:LineStatusReasonCode>DETAIL</a:LineStatusReasonCode></a:AssociatedDocumentLineDocument></a:IncludedSupplyChainTradeLineItem></r:SupplyChainTradeTransaction>");
+        CheckFrench(!EInvoice.SDK.France.FrenchInvoice15CreditReference.Check(Encoding.UTF8.GetBytes(ambiguousType)).Complete &&
+            !EInvoice.SDK.France.FrenchInvoice15CreditReference.Check(Encoding.UTF8.GetBytes(ambiguousLine)).Complete &&
+            !EInvoice.SDK.France.FrenchInvoice15CreditReference.Check(Encoding.UTF8.GetBytes(ciiAmbiguousSubtype)).Complete &&
+            EInvoice.SDK.France.FrenchInvoice15CreditReference.Check(Encoding.UTF8.GetBytes(headerWithAmbiguousLine)).Complete &&
+            EInvoice.SDK.France.FrenchInvoice15CreditReference.Check(Encoding.UTF8.GetBytes(ciiHeaderCredit)).Complete,
+            "Ambiguous dependent fields remain incomplete while a dated header independently satisfies the reference rule");
+        var creditAsInvoice = creditWithLineReference.Replace("CreditNote-2", "Invoice-2").Replace("CreditNote", "Invoice");
+        CheckFrench(EInvoice.SDK.France.FrenchInvoice15CreditReference.Check(Encoding.UTF8.GetBytes(creditAsInvoice)).Complete &&
+            EInvoice.SDK.France.FrenchInvoice15CreditReference.Check(Encoding.UTF8.GetBytes(creditAsInvoice.Replace("<cbc:IssueDate>2026-01-01</cbc:IssueDate>", ""))).Issues.Any(i => i.Rule == "BR-FR-CO-05"),
+            "UBL invoice and credit-note roots both apply credit reference rules by document type");
+        var nestedPeriod = ciiRebate.Replace("<u:DateTimeString xmlns:u=\"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100\" format=\"102\">20260101</u:DateTimeString>", "<a:Unrelated>20260101</a:Unrelated>");
+        CheckFrench(EInvoice.SDK.France.FrenchInvoice15CreditReference.Check(Encoding.UTF8.GetBytes(nestedPeriod)).Issues.Any(i => i.Rule == "BR-FR-CO-03"),
+            "Unmapped CII content does not satisfy the global rebate billing period");
         var sellerBad = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(multiSeller.Replace("<a:ID>123456789</a:ID></a:SpecifiedLegalOrganization></a:ItemSellerTradeParty></a:SpecifiedLineTradeAgreement></a:IncludedSupplyChainTradeLineItem></r:SupplyChainTradeTransaction>", "<a:ID>999999999</a:ID></a:SpecifiedLegalOrganization></a:ItemSellerTradeParty></a:SpecifiedLineTradeAgreement></a:IncludedSupplyChainTradeLineItem></r:SupplyChainTradeTransaction>")));
         CheckFrench(sellerOk.Complete && !sellerOk.Issues.Any(i => i.Rule == "BR-FR-MV-06") && sellerBad.Issues.Any(i => i.Rule == "BR-FR-MV-06"), "French multi-seller lines inherit their parent seller identity");
         var grouped = multiSeller.Replace("<a:LineID>1</a:LineID>", "<a:LineID>1</a:LineID><a:LineStatusReasonCode>GROUP</a:LineStatusReasonCode>")

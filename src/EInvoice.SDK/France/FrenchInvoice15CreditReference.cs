@@ -10,6 +10,12 @@ namespace EInvoice.SDK.France;
 public static class FrenchInvoice15CreditReference
 {
     private static readonly HashSet<string> CreditTypes = new(StringComparer.Ordinal) { "261", "381", "396", "502", "503" };
+    private static readonly XNamespace Cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+    private static readonly XNamespace Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+    private static readonly XNamespace Qdt = "urn:un:unece:uncefact:data:standard:QualifiedDataType:100";
+    private static readonly XNamespace Udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
+    private static readonly XNamespace Cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+    private static readonly XNamespace Cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
 
     public static FrenchInvoice15BusinessResult Check(byte[] xml)
     {
@@ -17,73 +23,100 @@ public static class FrenchInvoice15CreditReference
         try
         {
             var root = FrenchBoundedXml.Load(xml);
-            XNamespace cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
-            XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
-            XNamespace qdt = "urn:un:unece:uncefact:data:standard:QualifiedDataType:100";
-            XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
-            XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
-            string? type;
-            bool headerReference;
-            int headerReferenceCount;
-            bool contractPresent;
-            bool billingPeriodPresent;
-            (string? Subtype, bool HasReference)[] lines;
-            if (root.Name == cii + "CrossIndustryInvoice")
+            bool cii = root.Name == Cii + "CrossIndustryInvoice";
+            bool invoice = root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2");
+            bool credit = root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2");
+            if (!cii && !invoice && !credit) return Incomplete();
+            var type = cii ? Value(One(One(root, Cii + "ExchangedDocument"), Ram + "TypeCode")) :
+                Value(One(root, Cbc + (invoice ? "InvoiceTypeCode" : "CreditNoteTypeCode")));
+            if (type is null) return Incomplete();
+            if (type != "262" && type is not ("384" or "471" or "472" or "473") && !CreditTypes.Contains(type)) return new(true, []);
+
+            var transaction = cii ? One(root, Cii + "SupplyChainTradeTransaction") : null;
+            var settlement = cii ? One(transaction, Ram + "ApplicableHeaderTradeSettlement") : null;
+            if (type == "262")
             {
-                type = (string?)root.Element(cii + "ExchangedDocument")?.Element(ram + "TypeCode");
-                var transaction = root.Element(cii + "SupplyChainTradeTransaction");
-                bool HasReference(XElement reference) => !string.IsNullOrWhiteSpace((string?)reference.Element(ram + "IssuerAssignedID")) &&
-                    !string.IsNullOrWhiteSpace((string?)reference.Element(ram + "FormattedIssueDateTime")?.Element(qdt + "DateTimeString"));
-                var settlement = transaction?.Element(ram + "ApplicableHeaderTradeSettlement");
-                var references = (settlement?.Elements(ram + "InvoiceReferencedDocument") ?? []).ToArray();
-                headerReferenceCount = references.Length;
-                headerReference = references.Any(HasReference);
-                contractPresent = !string.IsNullOrWhiteSpace((string?)transaction?.Element(ram + "ApplicableHeaderTradeAgreement")?.Element(ram + "ContractReferencedDocument")?.Element(ram + "IssuerAssignedID"));
-                billingPeriodPresent = (settlement?.Elements(ram + "BillingSpecifiedPeriod") ?? []).Any(p => p.Elements().Any(e =>
-                    (e.Name == ram + "StartDateTime" || e.Name == ram + "EndDateTime") && !string.IsNullOrWhiteSpace(e.Value)));
-                lines = (transaction?.Elements(ram + "IncludedSupplyChainTradeLineItem") ?? []).Select(line =>
-                    ((string?)line.Element(ram + "AssociatedDocumentLineDocument")?.Element(ram + "LineStatusReasonCode"),
-                     (line.Element(ram + "SpecifiedLineTradeSettlement")?.Elements(ram + "InvoiceReferencedDocument") ?? []).Any(HasReference))).ToArray();
+                var agreement = cii ? One(transaction, Ram + "ApplicableHeaderTradeAgreement") : null;
+                var contract = cii
+                    ? Value(One(One(agreement, Ram + "ContractReferencedDocument"), Ram + "IssuerAssignedID")) is not null
+                    : root.Elements(Cac + "ContractDocumentReference").Any(r => Value(One(r, Cbc + "ID")) is not null);
+                var period = cii
+                    ? (settlement?.Elements(Ram + "BillingSpecifiedPeriod") ?? []).Any(p =>
+                        p.Elements().Where(e => e.Name == Ram + "StartDateTime" || e.Name == Ram + "EndDateTime")
+                            .Any(e => Value(One(e, Udt + "DateTimeString")) is not null))
+                    : root.Elements(Cac + "InvoicePeriod").Any(p => p.Elements().Any(e =>
+                        (e.Name == Cbc + "StartDate" || e.Name == Cbc + "EndDate") && Value(e) is not null));
+                return contract && period ? new(true, []) : Failure("BR-FR-CO-03", "A global rebate credit requires a contract reference and billing period.");
             }
-            else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
+
+            bool HasReference(XElement reference) => cii
+                ? Value(One(reference, Ram + "IssuerAssignedID")) is not null &&
+                  Value(One(One(reference, Ram + "FormattedIssueDateTime"), Qdt + "DateTimeString")) is not null
+                : Value(One(reference, Cbc + "ID")) is not null && Value(One(reference, Cbc + "IssueDate")) is not null;
+            var references = cii ? (settlement?.Elements(Ram + "InvoiceReferencedDocument") ?? []).ToArray() :
+                root.Elements(Cac + "BillingReference").SelectMany(r => r.Elements(Cac + "InvoiceDocumentReference")).ToArray();
+            if (type is "384" or "471" or "472" or "473")
+                return references.Length == 1 && HasReference(references[0]) ? new(true, []) :
+                    Failure("BR-FR-CO-04", "A corrective invoice requires exactly one dated preceding invoice reference.");
+            if (references.Any(HasReference)) return new(true, []);
+
+            var documentId = cii ? null : Value(One(root, Cbc + "ID"));
+            var lines = cii ? (transaction?.Elements(Ram + "IncludedSupplyChainTradeLineItem") ?? []).ToArray() :
+                root.Elements().Where(e => e.Name == Cac + "InvoiceLine" || e.Name == Cac + "CreditNoteLine").ToArray();
+            int relevant = 0;
+            foreach (var line in lines)
             {
-                type = (string?)root.Element(cbc + (root.Name.LocalName == "Invoice" ? "InvoiceTypeCode" : "CreditNoteTypeCode"));
-                var documentId = (string?)root.Element(cbc + "ID");
-                bool HasReference(XElement reference) => !string.IsNullOrWhiteSpace((string?)reference.Element(cbc + "ID")) &&
-                    !string.IsNullOrWhiteSpace((string?)reference.Element(cbc + "IssueDate"));
-                var references = root.Elements(cac + "BillingReference").SelectMany(r => r.Elements(cac + "InvoiceDocumentReference")).ToArray();
-                headerReferenceCount = references.Length;
-                headerReference = references.Any(HasReference);
-                if (type is not null && CreditTypes.Contains(type) && !headerReference && string.IsNullOrWhiteSpace(documentId)) return Incomplete();
-                contractPresent = root.Elements(cac + "ContractDocumentReference").Any(r => !string.IsNullOrWhiteSpace((string?)r.Element(cbc + "ID")));
-                billingPeriodPresent = root.Elements(cac + "InvoicePeriod").Any(p => p.Elements().Any(e =>
-                    (e.Name == cbc + "StartDate" || e.Name == cbc + "EndDate") && !string.IsNullOrWhiteSpace(e.Value)));
-                lines = root.Elements().Where(e => e.Name == cac + "InvoiceLine" || e.Name == cac + "CreditNoteLine").Select(line =>
+                string? subtype;
+                XElement[] prior;
+                if (cii)
                 {
-                    var refs = line.Elements(cac + "BillingReference").SelectMany(r => r.Elements(cac + "InvoiceDocumentReference")).ToArray();
-                    bool IsGroupReference(XElement reference) => (string?)reference.Element(cbc + "ID") == documentId &&
-                        (reference.Element(cbc + "DocumentStatusCode") is not null ||
-                         reference.Parent?.Element(cac + "BillingReferenceLine")?.Element(cbc + "ID") is not null);
-                    var subtype = refs.Where(IsGroupReference)
-                        .SelectMany(r => r.Elements(cbc + "DocumentStatusCode")).Take(2).ToArray();
-                    if (subtype.Length > 1) throw new InvalidDataException("Ambiguous line subtype.");
-                    return ((string?)subtype.SingleOrDefault(), refs.Where(r => !IsGroupReference(r)).Any(HasReference));
-                }).ToArray();
+                    subtype = Value(One(One(line, Ram + "AssociatedDocumentLineDocument"), Ram + "LineStatusReasonCode"));
+                    prior = (One(line, Ram + "SpecifiedLineTradeSettlement")?.Elements(Ram + "InvoiceReferencedDocument") ?? []).ToArray();
+                }
+                else
+                {
+                    var billing = line.Elements(Cac + "BillingReference").ToArray();
+                    var grouped = new List<XElement>();
+                    var other = new List<XElement>();
+                    foreach (var b in billing)
+                    {
+                        var reference = One(b, Cac + "InvoiceDocumentReference");
+                        var hasMetadata = reference?.Element(Cbc + "DocumentStatusCode") is not null || b.Element(Cac + "BillingReferenceLine") is not null;
+                        if (hasMetadata)
+                        {
+                            if (documentId is null || Value(One(reference, Cbc + "ID")) != documentId) throw new InvalidDataException("Ambiguous line group reference.");
+                            grouped.Add(reference!);
+                        }
+                        else if (reference is not null) other.Add(reference);
+                    }
+                    if (grouped.Count > 1) throw new InvalidDataException("Ambiguous line group reference.");
+                    subtype = Value(One(grouped.SingleOrDefault(), Cbc + "DocumentStatusCode"));
+                    prior = other.ToArray();
+                }
+                if (subtype is not null && subtype != "DETAIL") continue;
+                relevant++;
+                if (!prior.Any(HasReference)) return Failure("BR-FR-CO-05", "A credit document needs a dated preceding invoice at header level or on each relevant detail line.");
             }
-            else return Incomplete();
-            if (string.IsNullOrWhiteSpace(type)) return Incomplete();
-            if (type == "262" && (!contractPresent || !billingPeriodPresent)) return new(true,
-                [new Issue("france-invoice-1.5", "error", "A global rebate credit requires a contract reference and billing period.", "BR-FR-CO-03")]);
-            if (type is "384" or "471" or "472" or "473") return headerReferenceCount == 1 && headerReference ? new(true, []) : new(true,
-                [new Issue("france-invoice-1.5", "error", "A corrective invoice requires exactly one dated preceding invoice reference.", "BR-FR-CO-04")]);
-            if (!CreditTypes.Contains(type) || headerReference) return new(true, []);
-            var relevant = lines.Where(l => string.IsNullOrWhiteSpace(l.Subtype) || l.Subtype == "DETAIL").ToArray();
-            if (relevant.Length == 0) return Incomplete();
-            return relevant.All(l => l.HasReference) ? new(true, []) : new(true,
-                [new Issue("france-invoice-1.5", "error", "A credit document needs a dated preceding invoice at header level or on each relevant detail line.", "BR-FR-CO-05")]);
+            return relevant == 0 ? Incomplete() : new(true, []);
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }
     }
+
+    private static XElement? One(XElement? parent, XName name)
+    {
+        var elements = parent?.Elements(name).Take(2).ToArray() ?? [];
+        if (elements.Length > 1) throw new InvalidDataException("Ambiguous invoice field.");
+        return elements.SingleOrDefault();
+    }
+
+    private static string? Value(XElement? element)
+    {
+        if (element?.HasElements == true) throw new InvalidDataException("An invoice field contains nested elements.");
+        return element is null || string.IsNullOrWhiteSpace(element.Value) ? null : element.Value;
+    }
+
+    private static FrenchInvoice15BusinessResult Failure(string rule, string message) =>
+        new(true, [new Issue("france-invoice-1.5", "error", message, rule)]);
 
     private static FrenchInvoice15BusinessResult Incomplete() => new(false, [new Issue("france-invoice-1.5", "information", "Credit references could not be established unambiguously.")]);
 }
