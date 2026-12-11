@@ -47,6 +47,12 @@ internal static class FrenchReporting10InvoiceTests
         var vatContext = new FrenchInvoice15Flow1VatContext(Convert.ToHexString(SHA256.HashData(flow1Source)), true, true);
         var mappedDebits = Encoding.UTF8.GetString(FrenchInvoice15Flow1Builder.CreateWithVatContext(flow1Source, vatContext).Xml);
         Assert(mappedDebits.Contains(">3</cbc:DescriptionCode>"));
+        Assert(FrenchVatDebitOption15Supplement.Check(flow1Source, true, true).Issues.Count == 0);
+        var ciiDeliveryDebit = Encoding.UTF8.GetBytes("""<r:CrossIndustryInvoice xmlns:r="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"><r:SupplyChainTradeTransaction><a:ApplicableHeaderTradeSettlement><a:ApplicableTradeTax><a:TypeCode>VAT</a:TypeCode><a:CategoryCode>S</a:CategoryCode><a:DueDateTypeCode>29</a:DueDateTypeCode></a:ApplicableTradeTax></a:ApplicableHeaderTradeSettlement></r:SupplyChainTradeTransaction></r:CrossIndustryInvoice>""");
+        Assert(FrenchVatDebitOption15Supplement.Check(ciiDeliveryDebit, true, true).Issues.Count == 0);
+        var ciiDebitContext = new FrenchInvoice15Flow1VatContext(Convert.ToHexString(SHA256.HashData(ciiDeliveryDebit)), true, true);
+        Assert(Encoding.UTF8.GetString(FrenchInvoice15Flow1Builder.CreateWithVatContext(ciiDeliveryDebit, ciiDebitContext).Xml).Contains(">5</a:DueDateTypeCode>"));
+
         var unboundVatRejected = false;
         try { FrenchInvoice15Flow1Builder.CreateWithVatContext(flow1Source, vatContext with { InputSha256 = new string('0', 64) }); }
         catch (InvalidDataException) { unboundVatRejected = true; }
