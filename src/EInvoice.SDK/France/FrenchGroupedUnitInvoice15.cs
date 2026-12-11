@@ -226,6 +226,19 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         }
         else
         {
+            // BT-7 and BT-19 are shared source fields for these non-inverted units.
+            foreach (var name in new[] { cbc + "TaxPointDate", cbc + "AccountingCost" })
+            {
+                var fields = original.Elements(name).Take(2).ToArray();
+                if (fields.Length > 1 || fields.Any(field => field.HasElements)) throw new InvalidDataException("A shared source header field is ambiguous.");
+                target.Elements(name).Remove();
+                if (fields.Length == 0) continue;
+                var following = name == cbc + "TaxPointDate"
+                    ? new HashSet<XName> { cbc + "DocumentCurrencyCode", cbc + "TaxCurrencyCode", cbc + "AccountingCost", cbc + "BuyerReference" }
+                    : new HashSet<XName> { cbc + "BuyerReference" };
+                var next = target.Elements().FirstOrDefault(element => following.Contains(element.Name) || element.Name.Namespace == cac);
+                if (next is null) target.Add(new XElement(fields[0])); else next.AddBeforeSelf(new XElement(fields[0]));
+            }
             var copies = original.Elements(cbc + "CopyIndicator").Take(2).ToArray();
             if (copies.Length > 1) throw new InvalidDataException("The source copy indicator is ambiguous.");
             target.Elements(cbc + "CopyIndicator").Remove();
