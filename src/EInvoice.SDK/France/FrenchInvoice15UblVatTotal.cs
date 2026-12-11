@@ -11,7 +11,10 @@ internal static class FrenchInvoice15UblVatTotal
     private static readonly XNamespace Cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
 
     // False means the VAT total cannot be selected; true with null means it is absent.
-    internal static bool TrySelect(IReadOnlyList<XElement> groups, string currency, out XElement? result)
+    internal static bool TrySelect(IReadOnlyList<XElement> groups, string currency, out XElement? result) =>
+        TrySelect(groups, currency, true, out result);
+
+    internal static bool TrySelect(IReadOnlyList<XElement> groups, string currency, bool allowUnidentified, out XElement? result)
     {
         result = null;
         if (groups.Count > 10000) return false;
@@ -54,7 +57,7 @@ internal static class FrenchInvoice15UblVatTotal
         }
         if (unidentified.Count > 0)
         {
-            if (matchingGroups != 1 || unidentified.Count != 1 || result is not null) return false;
+            if (!allowUnidentified || matchingGroups != 1 || unidentified.Count != 1 || result is not null) return false;
             result = unidentified[0];
         }
         return true;

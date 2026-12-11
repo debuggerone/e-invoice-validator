@@ -4068,12 +4068,20 @@ try
         CheckFrench(noPrepaidZeroTotal.Issues.Any(i => i.Rule == "BR-FR-CO-09" && i.Severity == "error"),
               "French already-paid invoices require an explicit prepaid amount even when the total is zero");
         var foreignCurrencyXml = identityXml.Replace("<cbc:ID>INV-1</cbc:ID>", "<cbc:DocumentCurrencyCode>USD</cbc:DocumentCurrencyCode><cbc:TaxCurrencyCode>EUR</cbc:TaxCurrencyCode><cac:TaxTotal><cbc:TaxAmount currencyID=\"EUR\">10.00</cbc:TaxAmount></cac:TaxTotal><cbc:ID>INV-1</cbc:ID>");
+        foreignCurrencyXml = foreignCurrencyXml.Replace("<cbc:DocumentCurrencyCode>", "<cbc:CustomizationID>urn:cen.eu:en16931:2017</cbc:CustomizationID><cbc:DocumentCurrencyCode>");
+        var extendedUnknownVat = EInvoice.SDK.France.FrenchInvoice15AccountingCurrencySupplement.Check(Encoding.UTF8.GetBytes(foreignCurrencyXml.Replace("urn:cen.eu:en16931:2017", "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr")));
+        var unknownProfileVat = EInvoice.SDK.France.FrenchInvoice15AccountingCurrencySupplement.Check(Encoding.UTF8.GetBytes(foreignCurrencyXml.Replace("<cbc:CustomizationID>urn:cen.eu:en16931:2017</cbc:CustomizationID>", "")));
+        CheckFrench(!extendedUnknownVat.Complete && !unknownProfileVat.Complete &&
+              !extendedUnknownVat.Issues.Any(i => i.Rule == "BR-FR-CO-12" && i.Severity == "error"),
+              "An unidentified EUR tax total is not inferred to be VAT in extended or unknown profiles");
         var foreignCurrencyValid = EInvoice.SDK.France.FrenchInvoice15AccountingCurrencySupplement.Check(Encoding.UTF8.GetBytes(foreignCurrencyXml));
         var foreignCurrencyMissing = EInvoice.SDK.France.FrenchInvoice15AccountingCurrencySupplement.Check(Encoding.UTF8.GetBytes(foreignCurrencyXml.Replace("<cbc:TaxCurrencyCode>EUR</cbc:TaxCurrencyCode>", "").Replace("currencyID=\"EUR\"", "currencyID=\"USD\"")));
         CheckFrench(foreignCurrencyValid.Complete && foreignCurrencyValid.Issues.Count == 0 && foreignCurrencyMissing.Issues.Count(i => i.Rule == "BR-FR-CO-12") == 2,
               "French foreign-currency invoices require EUR accounting and VAT total");
         var nonVatSubtotal = "<cac:TaxSubtotal><cbc:TaxAmount currencyID=\"EUR\">10.00</cbc:TaxAmount><cac:TaxCategory><cac:TaxScheme><cbc:ID>OTH</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal>";
         var vatSubtotal = "<cac:TaxSubtotal><cbc:TaxAmount currencyID=\"EUR\">1.00</cbc:TaxAmount><cac:TaxCategory><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal>";
+        var extendedKnownVat = EInvoice.SDK.France.FrenchInvoice15AccountingCurrencySupplement.Check(Encoding.UTF8.GetBytes(foreignCurrencyXml.Replace("urn:cen.eu:en16931:2017", "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr").Replace("</cac:TaxTotal>", vatSubtotal + "</cac:TaxTotal>")));
+        CheckFrench(extendedKnownVat.Complete && extendedKnownVat.Issues.Count == 0, "An explicitly identified extended-profile EUR VAT total remains assessable");
         var otherTaxOnly = foreignCurrencyXml.Replace("</cac:TaxTotal>", nonVatSubtotal + "</cac:TaxTotal>");
         var mixedTax = foreignCurrencyXml.Replace("</cac:TaxTotal>", nonVatSubtotal + vatSubtotal + "</cac:TaxTotal>");
         var otherOnlyResult = EInvoice.SDK.France.FrenchInvoice15AccountingCurrencySupplement.Check(Encoding.UTF8.GetBytes(otherTaxOnly));
