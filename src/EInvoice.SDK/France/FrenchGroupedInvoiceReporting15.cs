@@ -22,6 +22,8 @@ public sealed record FrenchGroupedInvoiceReporting15Context(string SourceSha256,
 {
     /// <summary>Optional source-bound reporting schemes keyed by group invoice identifier.</summary>
     public IReadOnlyDictionary<string, FrenchGroupedReportingPartySchemes15>? PartySchemesByInvoice { get; init; }
+    /// <summary>Authenticated VAT-on-debits facts keyed by group and bound to the captured source.</summary>
+    public IReadOnlyDictionary<string, FrenchInvoice15Flow1VatContext>? VatOnDebitsByInvoice { get; init; }
     /// <summary>Caller-supplied assessment dates for source and target schema applicability.</summary>
     public DateOnly? SourceSchemaAssessmentDate { get; init; }
     public DateOnly? TargetSchemaAssessmentDate { get; init; }
@@ -146,6 +148,9 @@ public static class FrenchGroupedInvoiceReporting15
         if (context.PartySchemesByInvoice is not null && (context.PartySchemesByInvoice.Count > 10000 ||
             context.PartySchemesByInvoice.Any(item => item.Value is null || !views.Any(v => v.InvoiceId == item.Key))))
             return Incomplete("A party scheme refers to an unknown invoice group.");
+        if (context.VatOnDebitsByInvoice is not null && (context.VatOnDebitsByInvoice.Count > 10000 ||
+            context.VatOnDebitsByInvoice.Any(item => item.Value is null || !views.Any(v => v.InvoiceId == item.Key))))
+            return Incomplete("A VAT-on-debits context refers to an unknown invoice group.");
         var documents = new List<FrenchGroupedInvoiceFlow10Document>();
         var transmissionIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var view in views)
@@ -163,8 +168,11 @@ public static class FrenchGroupedInvoiceReporting15
                 return Incomplete("An allocation was supplied without corresponding unallocated source header data.");
             FrenchGroupedReportingPartySchemes15? schemes = null;
             context.PartySchemesByInvoice?.TryGetValue(view.InvoiceId, out schemes);
+            FrenchInvoice15Flow1VatContext? vatFacts = null;
+            context.VatOnDebitsByInvoice?.TryGetValue(view.InvoiceId, out vatFacts);
             var selected = view with
             {
+                VatDueDateCode = ReportingVatDueCode(view, vatFacts, hash),
                 Seller = SelectReportingParty(view.Seller, schemes?.SellerIdScheme),
                 Buyer = SelectReportingParty(view.Buyer, schemes?.BuyerIdScheme),
                 ProfileId = "urn.cpro.gouv.fr:1p0:ereporting", HasUnallocatedSourceHeaderData = false,
@@ -184,6 +192,24 @@ public static class FrenchGroupedInvoiceReporting15
         }
         return new(true, documents.AsReadOnly(), [new Issue("france-invoice-reporting-1.5", "information", "Selected grouped source fields were mapped; full source and reporting coverage is not established.")])
         { SourceSchemaChecked = sourceSchema is not null, SourceSchemaDescriptorSha256 = sourceSchema?.DescriptorSha256 };
+    }
+
+    private static string? ReportingVatDueCode(FrenchReportingView15 view, FrenchInvoice15Flow1VatContext? facts, string sourceHash)
+    {
+        if (facts is null) return view.VatDueDateCode;
+        if (!string.Equals(facts.InputSha256, sourceHash, StringComparison.OrdinalIgnoreCase) ||
+            (facts.IsServiceSupply != false && facts.SellerOptedVatOnDebits != false &&
+             (facts.IsServiceSupply is null || facts.SellerOptedVatOnDebits is null)))
+            throw new InvalidDataException("The VAT-on-debits context is missing or not bound to the source invoice.");
+        if (facts.IsServiceSupply != true || facts.SellerOptedVatOnDebits != true) return view.VatDueDateCode;
+        var (allowed, debitCode) = view.SourceSyntax switch
+        {
+            "CII" => (view.VatDueDateCode is null or "5" or "29", "5"),
+            "UBL" => (view.VatDueDateCode is null or "3" or "35", "3"),
+            _ => throw new InvalidDataException("The source syntax is required for VAT-on-debits mapping.")
+        };
+        if (!allowed) throw new InvalidDataException("The group VAT due-date code conflicts with the authenticated VAT-on-debits context.");
+        return debitCode;
     }
 
     private static FrenchReportingParty15 SelectReportingParty(FrenchReportingParty15 party, string? suppliedScheme)
