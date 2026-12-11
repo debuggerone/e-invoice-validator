@@ -107,6 +107,12 @@ internal static class FrenchVatInclusiveTotalCases
             check(FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(sourceAssigned), Evidence(sourceAssigned)) is { Complete: true, Issues.Count: 0 }, "Additional VAT categories derive unique assignment including exemption reasons");
             var differingReason = sourceAssigned.Replace(mappedTax + "<a:GrandTotalAmount>12.00", mappedTax.Replace("Same reason", "Different reason") + "<a:GrandTotalAmount>12.00");
             check(!FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(differingReason), Evidence(differingReason)).Complete, "Exemption reason mismatch does not infer assignment");
+            var noReason = mappedTax.Replace("<a:ExemptionReasonCode>VATEX-TEST</a:ExemptionReasonCode><a:ExemptionReason>Same reason</a:ExemptionReason>", "");
+            var partialReason = sourceAssigned.Replace("<a:ApplicableTradeTax>" + mappedTax + "</a:ApplicableTradeTax><a:SpecifiedTradeSettlementLineMonetarySummation>", "<a:ApplicableTradeTax>" + noReason + "</a:ApplicableTradeTax><a:SpecifiedTradeSettlementLineMonetarySummation>");
+            check(FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(partialReason), Evidence(partialReason)) is { Complete: true, Issues.Count: 0 }, "Omitted line reason selects the sole compatible VAT breakdown");
+            var ambiguousReason = partialReason.Replace("</a:ApplicableHeaderTradeSettlement>", "<a:ApplicableTradeTax>" + mappedTax.Replace("VATEX-TEST", "VATEX-OTHER").Replace("Same reason", "Other reason") + "</a:ApplicableTradeTax></a:ApplicableHeaderTradeSettlement>");
+            check(!FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(ambiguousReason), Evidence(ambiguousReason)).Complete, "Omitted reason cannot choose between compatible breakdowns");
+
         }
         var ubl = Ubl("108.00");
         var ublCategory = "<cbc:ID>S</cbc:ID><cbc:Percent>20.00</cbc:Percent><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>";

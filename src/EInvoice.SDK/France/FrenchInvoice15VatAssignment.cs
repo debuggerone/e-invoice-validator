@@ -69,13 +69,24 @@ internal static class FrenchInvoice15VatAssignment
             key = (category, rate, reasonCode, reason);
             return true;
         }
-        var keys = new Dictionary<(string Category, BigInteger? Rate, string? ReasonCode, string? Reason), XElement>();
+        var exact = new HashSet<(string Category, BigInteger? Rate, string? ReasonCode, string? Reason)>();
+        var candidatesByKey = new Dictionary<(string Category, BigInteger? Rate, string? ReasonCode, string? Reason), XElement?>();
+        void Index((string Category, BigInteger? Rate, string? ReasonCode, string? Reason) key, XElement tax)
+        {
+            if (!candidatesByKey.TryAdd(key, tax)) candidatesByKey[key] = null;
+        }
         foreach (var tax in breakdowns)
-            if (!Key(tax, out var key) || !keys.TryAdd(key, tax)) return false;
+        {
+            if (!Key(tax, out var key) || !exact.Add(key)) return false;
+            Index((key.Category, key.Rate, null, null), tax);
+            if (key.ReasonCode is not null) Index((key.Category, key.Rate, key.ReasonCode, null), tax);
+            if (key.Reason is not null) Index((key.Category, key.Rate, null, key.Reason), tax);
+            if (key.ReasonCode is not null && key.Reason is not null) Index(key, tax);
+        }
         bool Matches(XElement contributor, IEnumerable<XElement> candidates)
         {
             var taxes = candidates.Take(2).ToArray();
-            if (taxes.Length != 1 || !Key(taxes[0], out var key) || !keys.TryGetValue(key, out var breakdown)) return false;
+            if (taxes.Length != 1 || !Key(taxes[0], out var key) || !candidatesByKey.TryGetValue(key, out var breakdown) || breakdown is null) return false;
             result.Add(contributor, breakdown);
             return true;
         }
