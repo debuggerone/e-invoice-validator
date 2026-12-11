@@ -54,6 +54,11 @@ public sealed class French15CodeLists
                 values.Any(v => string.IsNullOrWhiteSpace(v) || v.Length > 128) || values.Distinct(StringComparer.Ordinal).Count() != values.Length)
                 throw new InvalidDataException("Invalid French code-list values.");
         }
+        if (descriptor.Lists.TryGetValue("cdarReason213", out var allRejected) &&
+            descriptor.Lists.TryGetValue("cdarReason213Emission", out var emitted) &&
+            descriptor.Lists.TryGetValue("cdarReason213Reception", out var received) &&
+            !allRejected.ToHashSet(StringComparer.Ordinal).SetEquals(emitted.Concat(received)))
+            throw new InvalidDataException("Inconsistent rejected-status reason lists.");
         return new(descriptor, Convert.ToHexString(digest).ToLowerInvariant());
     }
 

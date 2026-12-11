@@ -31,7 +31,10 @@ output = work / 'lists.json'
 importer = root / 'scripts/prepare-france-afnor15-codelists.py'
 subprocess.run([sys.executable, str(importer), str(archive), digest, str(output)], check=True, timeout=30)
 descriptor = json.loads(output.read_text(encoding='utf-8'))
-if len(descriptor['lists']) != len(columns) + 2 + 11 or any(values != ['TEST'] for values in descriptor['lists'].values()):
+expected_statuses = ['200', '206', '207', '208', '210', '213', '221', '501']
+if (len(descriptor['lists']) != len(columns) + 2 + 12 or
+        descriptor['lists'].get('cdarReasonStatuses') != expected_statuses or
+        any(values != ['TEST'] for name, values in descriptor['lists'].items() if name != 'cdarReasonStatuses')):
     raise RuntimeError('Synthetic workbook extraction did not preserve the intended code values')
 bad = subprocess.run([sys.executable, str(importer), str(archive), '0' * 64, str(work / 'bad.json')], capture_output=True, timeout=30)
 if bad.returncode == 0 or (work / 'bad.json').exists():
