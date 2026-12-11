@@ -38,6 +38,20 @@ internal static class FrenchOrdinaryReportingCases
             var foreignId = foreignReport?.Descendants("Seller").SingleOrDefault()?.Element("CompanyId");
             check(foreignMapped.Complete && (string?)foreignId == "DE123456789" && (string?)foreignId?.Attribute("schemeId") == "0223",
                 "A selected EU VAT reporting identifier is independent of the source legal identifier scheme");
+            var debitFacts = new FrenchInvoice15Flow1VatContext(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)), true, true);
+            var debitResult = FrenchOrdinaryInvoiceReporting15.Create(bytes, context with { VatOnDebits = debitFacts });
+            var debitXml = debitResult.Document is null ? null : XDocument.Parse(Encoding.UTF8.GetString(debitResult.Document.Xml));
+            var unboundDebit = FrenchOrdinaryInvoiceReporting15.Create(bytes, context with { VatOnDebits = debitFacts with { InputSha256 = new string('0', 64) } });
+            var unknownDebit = FrenchOrdinaryInvoiceReporting15.Create(bytes, context with { VatOnDebits = debitFacts with { SellerOptedVatOnDebits = null } });
+            var notService = FrenchOrdinaryInvoiceReporting15.Create(bytes, context with { VatOnDebits = debitFacts with { IsServiceSupply = false, SellerOptedVatOnDebits = null } });
+            var conflictingDebitBytes = InvoiceXml.Write(invoice with { TaxPointDateCode = "432" });
+            var conflictingDebit = FrenchOrdinaryInvoiceReporting15.Create(conflictingDebitBytes, context with
+            {
+                VatOnDebits = debitFacts with { InputSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(conflictingDebitBytes)) }
+            });
+            check(debitResult.Complete && (string?)debitXml?.Descendants("TaxDueDateTypeCode").SingleOrDefault() == "3" &&
+                !unboundDebit.Complete && !unknownDebit.Complete && !conflictingDebit.Complete && notService.Complete,
+                "Ordinary flow 10.1 maps authenticated source-bound service and debit-election facts");
             var withDelivery = invoice with
             {
                 TaxRepresentative = new InvoiceTaxRepresentative("Representative", "FRREP", null),

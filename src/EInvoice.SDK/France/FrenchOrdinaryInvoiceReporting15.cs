@@ -1,5 +1,6 @@
 // Converts a supported ordinary UBL/CII invoice into a selected flow 10.1 document.
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Xml;
 using System.Xml.Linq;
 using EInvoice.SDK.Invoices;
@@ -12,6 +13,8 @@ public sealed record FrenchOrdinaryInvoiceReporting15Context(FrenchReporting15En
     string? SellerIdScheme = null, string? BuyerIdScheme = null,
     IReadOnlyDictionary<string, string>? VatExemptionDescriptions = null)
 {
+    /// <summary>Authenticated service and debit-election facts bound to the exact source invoice.</summary>
+    public FrenchInvoice15Flow1VatContext? VatOnDebits { get; init; }
     /// <summary>Caller-supplied dates used only for the respective selected schema's applicability interval.</summary>
     public DateOnly? SourceSchemaAssessmentDate { get; init; }
     public DateOnly? TargetSchemaAssessmentDate { get; init; }
@@ -66,6 +69,20 @@ public static class FrenchOrdinaryInvoiceReporting15
             if (invoice.Lines.Count > 10_000 ||
                 (invoice.AdditionalNoteSubjectCodes.Count != 0 && invoice.AdditionalNotes.Count != invoice.AdditionalNoteSubjectCodes.Count))
                 return Incomplete("Invoice references, notes or lines cannot be mapped unambiguously.");
+            var vatDueCode = invoice.TaxPointDateCode;
+            if (context.VatOnDebits is { } vatFacts)
+            {
+                if (!string.Equals(vatFacts.InputSha256, Convert.ToHexString(SHA256.HashData(snapshot)), StringComparison.OrdinalIgnoreCase) ||
+                    (vatFacts.IsServiceSupply != false && vatFacts.SellerOptedVatOnDebits != false &&
+                        (vatFacts.IsServiceSupply is null || vatFacts.SellerOptedVatOnDebits is null)))
+                    return Incomplete("The VAT-on-debits context is missing or not bound to the source invoice.");
+                if (vatFacts.IsServiceSupply == true && vatFacts.SellerOptedVatOnDebits == true)
+                {
+                    if (vatDueCode is not (null or "3" or "35"))
+                        return Incomplete("The source VAT due-date code conflicts with the authenticated VAT-on-debits context.");
+                    vatDueCode = "3";
+                }
+            }
             var seller = Party(invoice.Seller, context.SellerIdScheme);
             var buyer = Party(invoice.Buyer, context.BuyerIdScheme);
             var rawLines = root.Name == Cii + "CrossIndustryInvoice"
@@ -114,7 +131,7 @@ public static class FrenchOrdinaryInvoiceReporting15
                 return Incomplete("Invoice identity, type or totals are missing.");
             var delivery = invoice.Delivery;
             var representative = TaxRepresentative(root, invoice.TaxRepresentative);
-            var view = new FrenchReportingView15(invoice.Id, invoice.TypeCode, invoice.ProcessId, seller, buyer, invoice.TaxPointDateCode,
+            var view = new FrenchReportingView15(invoice.Id, invoice.TypeCode, invoice.ProcessId, seller, buyer, vatDueCode,
                 invoice.Totals.TaxAmount.Value, invoice.TaxAccountingAmount, invoice.Totals.TaxExclusiveAmount.Value, invoice.Totals.TaxInclusiveAmount.Value,
                 invoice.ReferencedInvoiceId, invoice.ReferencedInvoiceDate, details, FrenchInvoice15VatExemptionMapping.ReadBreakdowns(snapshot))
             {
