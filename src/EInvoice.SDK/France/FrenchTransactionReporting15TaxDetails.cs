@@ -9,7 +9,7 @@ public static partial class FrenchTransactionReporting15Validator
 {
     internal static bool IsReportingVatCategory(string? code) => code is "S" or "E" or "AE" or "K" or "G" or "O" or "Z";
 
-    /// <summary>Checks G2.31, G6.18 and G1.102 for individual invoice reports.</summary>
+    /// <summary>Checks G2.31, G6.18, G6.19, G6.21 and G1.102 for individual invoice reports.</summary>
     public static FrenchReporting15Result CheckTaxDetails(byte[] xml)
     {
         ArgumentNullException.ThrowIfNull(xml);
@@ -36,6 +36,15 @@ public static partial class FrenchTransactionReporting15Validator
                     if (!IsReportingVatCategory(codes[0].Value))
                         issues.Add(new Issue("france-reporting-1.5", "error", "The invoice VAT category is not permitted.", "FR-PPF-G2-31"));
                     if (codes[0].Value == "E") exempt = true;
+                    var reasons = categories[0].Elements("TaxExemptionReasonCode").Take(2).ToArray();
+                    if (reasons.Length > 1 || reasons.Any(x => x.HasElements)) { complete = false; continue; }
+                    if (reasons.Length == 1 && reasons[0].Value == "VATEX-FR-CNWVAT")
+                    {
+                        var types = invoice.Elements("TypeCode").Take(2).ToArray();
+                        if (types.Length != 1 || types[0].HasElements || string.IsNullOrWhiteSpace(types[0].Value)) complete = false;
+                        else if (!ReportingCredits.Contains(types[0].Value))
+                            issues.Add(new Issue("france-reporting-1.5", "error", "VATEX-FR-CNWVAT requires a credit invoice type.", "FR-PPF-G6-21"));
+                    }
                 }
                 foreach (var adjustment in invoice.Elements("AllowanceCharge"))
                 {
@@ -50,6 +59,8 @@ public static partial class FrenchTransactionReporting15Validator
                         issues.Add(new Issue("france-reporting-1.5", "error", "The document adjustment VAT category is not permitted.", "FR-PPF-G2-31"));
                     if (indicator is "false" or "0" && codes[0].Value != "O" && (rates.Length == 0 || string.IsNullOrWhiteSpace(rates[0].Value)))
                         issues.Add(new Issue("france-reporting-1.5", "error", "A document allowance requires a VAT rate.", "FR-PPF-G6-18"));
+                    if (indicator is "true" or "1" && codes[0].Value != "O" && (rates.Length == 0 || string.IsNullOrWhiteSpace(rates[0].Value)))
+                        issues.Add(new Issue("france-reporting-1.5", "error", "A document charge requires a VAT rate.", "FR-PPF-G6-19"));
                 }
                 if (exempt)
                 {

@@ -58,6 +58,12 @@ public static partial class FrenchTransactionReporting15Validator
                         if (examined > 10000 || issues.Count >= 998) { complete = false; break; }
                         CheckDate(period, "StartDate", false, mustNotBeFuture: false);
                         CheckDate(period, "EndDate", false, mustNotBeFuture: false);
+                        var starts = period.Elements("StartDate").Take(2).ToArray();
+                        var ends = period.Elements("EndDate").Take(2).ToArray();
+                        if (starts.Length == 1 && ends.Length == 1 && !starts[0].HasElements && !ends[0].HasElements &&
+                            DateOnly.TryParseExact(starts[0].Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var start) &&
+                            DateOnly.TryParseExact(ends[0].Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var end) && end < start)
+                            issues.Add(new Issue("france-reporting-1.5", "error", "An invoice period end cannot precede its start.", "FR-PPF-G6-20"));
                     }
                     foreach (var reference in group.Elements("ReferencedDocument").Concat(group.Elements("Line").Elements("ReferencedDocument")))
                     {

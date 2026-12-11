@@ -76,8 +76,8 @@ public static class FrenchPaymentReporting15Validator
                 if (issues.Count >= 1000) throw new InvalidDataException();
                 issues.Add(new Issue("france-reporting-1.5", "error", message, rule));
             }
-            if (root.Elements("TransactionsReport").Elements("Transactions").Any() && paymentReport.Elements("Transactions").Any())
-                Add("FR-PPF-G6-29", "Aggregated transactions and payments must be transmitted separately.");
+            if (root.Elements("TransactionsReport").Any())
+                Add("FR-PPF-G6-29", "Transaction and payment reports must be transmitted separately.");
 
             var groups = paymentReport.Elements().Where(e => e.Name == XName.Get("Invoice") || e.Name == XName.Get("Transactions")).Take(10001).ToArray();
             if (groups.Length is 0 or > 10000 || currencyEvidence?.CurrencyByGroup.Keys.Any(key => key < 0 || key >= groups.Length) == true) throw new InvalidDataException();
