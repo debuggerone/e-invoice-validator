@@ -83,6 +83,14 @@ public static class FrenchInvoice15DateSupplement
             return new(false, [new Issue("france-invoice-1.5", "error", "Mapped invoice dates could not be checked.")]);
         }
     }
+    internal static bool TryReadUblDate(XElement field, out DateOnly date)
+    {
+        date = default;
+        if (!TryReadYear(field, false, out _)) return false;
+        date = DateOnly.FromDateTime(XmlConvert.ToDateTimeOffset(field.Value).DateTime);
+        return true;
+    }
+
     // Native XML date values preserve the year written in the document even
     // when an offset would move the instant across a year boundary.
     internal static bool TryReadYear(XElement field, bool ciiDocument, out int year)

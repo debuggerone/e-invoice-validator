@@ -241,7 +241,7 @@ public static class FrenchInvoiceContext15
                  root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
         {
             field = UniqueChild(root, Cbc + "IssueDate");
-            format = "yyyy-MM-dd";
+            return field is not null && FrenchInvoice15DateSupplement.TryReadUblDate(field, out var ublDate) ? ublDate : null;
         }
         else return null;
         return field is not null && !field.HasElements && DateOnly.TryParseExact(field.Value, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out var result)

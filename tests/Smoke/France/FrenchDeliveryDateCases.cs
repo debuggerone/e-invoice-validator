@@ -27,6 +27,13 @@ internal static class FrenchDeliveryDateCases
                 composite.Outcome == "rejected" && composite.Issues.Any(i => i.Rule == "BR-FR-CO-17" && i.Severity == "error"),
                 "French multiple delivery dates are source-bound and preserve independently established mismatches");
         }
+        var offsetXml = ubl.Replace("2027-09-10", "2027-09-10+14:00").Replace("2027-09-08", "2027-09-08+14:00").Replace("2027-09-09", "2027-09-09-12:00");
+        var offsetBytes = Encoding.UTF8.GetBytes(offsetXml);
+        var offsetFacts = new FrenchDeliveryDates15Evidence(Convert.ToHexString(SHA256.HashData(offsetBytes)), true,
+            [new("L1", new DateOnly(2027, 9, 8)), new("L2", new DateOnly(2027, 9, 9))]);
+        var offsetContext = new FrenchBusinessContext15Evidence(new DateOnly(2027, 9, 10), "380", false, null, null, null, null, null, null, false, null, true, []) { DeliveryDates = offsetFacts };
+        var offsetResult = FrenchDeliveryDate15.Check(offsetBytes, offsetContext);
+        check(offsetResult.Complete && offsetResult.Issues.Count == 0, "UBL delivery comparisons preserve the dates written with XML timezone offsets");
         var periodXml = ubl.Replace("<cac:InvoiceLine>", "<cac:InvoicePeriod><cbc:StartDate>2027-09-01</cbc:StartDate><cbc:EndDate>2027-09-09</cbc:EndDate></cac:InvoicePeriod><cac:InvoiceLine>")
             .Replace("<cac:InvoicePeriod><cbc:StartDate>2027-09-01</cbc:StartDate><cbc:EndDate>2027-09-09</cbc:EndDate></cac:InvoicePeriod><cac:InvoiceLine><cbc:ID>L2", "<cac:InvoiceLine><cbc:ID>L2")
             .Replace("<cac:Delivery><cbc:ActualDeliveryDate>2027-09-08</cbc:ActualDeliveryDate></cac:Delivery>", "")
