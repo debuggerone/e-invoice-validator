@@ -1,4 +1,4 @@
-// Checks selected VAT-inclusive line calculations with caller-supplied method evidence.
+// Checks selected VAT-inclusive line calculations using source data and method evidence.
 
 using System.Globalization;
 using System.Numerics;
@@ -8,7 +8,7 @@ using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
 
-/// <summary>Checks VAT-inclusive line recommendations when their business context is supplied.</summary>
+/// <summary>Checks VAT-inclusive line recommendations and source-consistent calculations.</summary>
 public static class FrenchInvoice15VatInclusiveSupplement
 {
     private const string Ctc = "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr";
@@ -18,8 +18,8 @@ public static class FrenchInvoice15VatInclusiveSupplement
     public static FrenchInvoice15BusinessResult Check(byte[] xml, IReadOnlyDictionary<string, FrenchInvoice15VatInclusiveLine>? lineEvidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
-        if (lineEvidence is null || lineEvidence.Count > 10000) return Incomplete();
-        var supplied = new Dictionary<string, FrenchInvoice15VatInclusiveLine>(lineEvidence, StringComparer.Ordinal);
+        if (lineEvidence?.Count > 10000) return Incomplete();
+        var supplied = lineEvidence is null ? new Dictionary<string, FrenchInvoice15VatInclusiveLine>(StringComparer.Ordinal) : new Dictionary<string, FrenchInvoice15VatInclusiveLine>(lineEvidence, StringComparer.Ordinal);
         if (supplied.Any(entry => string.IsNullOrWhiteSpace(entry.Key) || entry.Value is null)) return Incomplete();
         xml = (byte[])xml.Clone();
         try
@@ -30,7 +30,7 @@ public static class FrenchInvoice15VatInclusiveSupplement
             XNamespace udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
             // UBL 2.1 has no assigned XML mappings for these amounts; only explicitly
             // supplied, input-bound amounts can be used in that syntax.
-            if (root.Name != cii + "CrossIndustryInvoice") return FrenchInvoice15UblVatInclusiveSupplement.Check(root, xml, supplied);
+            if (root.Name != cii + "CrossIndustryInvoice") return lineEvidence is null ? Incomplete() : FrenchInvoice15UblVatInclusiveSupplement.Check(root, xml, supplied);
             if (supplied.Values.Any(value => value.UblAmounts is not null)) return Incomplete();
             var profiles = root.Elements(cii + "ExchangedDocumentContext").Elements(ram + "GuidelineSpecifiedDocumentContextParameter").Elements(ram + "ID").Take(2).ToArray();
             if (profiles.Length != 1 || profiles[0].HasElements || profiles[0].Value is not (Ctc or Fx)) return Incomplete();
@@ -60,8 +60,8 @@ public static class FrenchInvoice15VatInclusiveSupplement
             foreach (var (lineId, entry) in indexed)
             {
                 if (entry.Subtype is "GROUP" or "INFORMATION") continue;
-                if (!supplied.TryGetValue(lineId, out var evidence)) { complete = false; continue; }
-                if (!evidence.UsesVatInclusiveMethod) continue;
+                supplied.TryGetValue(lineId, out var evidence);
+                if (evidence is { UsesVatInclusiveMethod: false }) continue;
                 var line = entry.Line;
                 var agreements = line.Elements(ram + "SpecifiedLineTradeAgreement").Take(2).ToArray();
                 var deliveries = line.Elements(ram + "SpecifiedLineTradeDelivery").Take(2).ToArray();
@@ -118,12 +118,15 @@ public static class FrenchInvoice15VatInclusiveSupplement
                 {
                     var rounded = CompareRounded(price * quantity + adjustmentSum * basis, basis * 10_000, gross / 10_000);
                     if (rounded is null) complete = false;
-                    else if (rounded == false) Warn(rule18, "The VAT-inclusive line total differs from the rounded price, quantity and adjustments.");
+                    else if (rounded == false)
+                    {
+                        if (evidence is { UsesVatInclusiveMethod: true }) Warn(rule18, "The VAT-inclusive line total differs from the rounded price, quantity and adjustments.");
+                        else complete = false;
+                    }
                 }
                 else complete = false;
 
-                if (evidence.VatCharged is null) { complete = false; continue; }
-                if (evidence.VatCharged == false) continue;
+                if (evidence?.VatCharged == false) continue;
                 var taxGroups = settlements[0].Elements(ram + "ApplicableTradeTax").Take(10001).ToArray();
                 if (taxGroups.Length > 10000 || taxGroups.Any(t => t.Elements(ram + "TypeCode").Take(2).ToArray() is not [var type] ||
                     type.HasElements || string.IsNullOrWhiteSpace(type.Value))) { complete = false; continue; }
@@ -133,7 +136,11 @@ public static class FrenchInvoice15VatInclusiveSupplement
                     rates.Length != 1 || !Number(rates[0], 2, null, out var rate) || rate < 0) { complete = false; continue; }
                 var match = CompareRounded(gross * 100 * Scale, (100 * Scale + rate) * 10_000, net / 10_000);
                 if (match is null) complete = false;
-                else if (match == false) Warn(rule19, "The line net amount differs from the rounded VAT-inclusive amount divided by the VAT factor.");
+                else if (match == false)
+                {
+                    if (evidence is { UsesVatInclusiveMethod: true, VatCharged: true }) Warn(rule19, "The line net amount differs from the rounded VAT-inclusive amount divided by the VAT factor.");
+                    else complete = false;
+                }
             }
             if (!complete) issues.Add(new Issue("france-invoice-1.5", "information", "At least one VAT-inclusive line calculation requires unambiguous inputs or context."));
             return new(complete, issues.AsReadOnly());
