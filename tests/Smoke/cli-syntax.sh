@@ -349,3 +349,35 @@ if [ "$status" -ne 64 ]; then
     echo "Expected target schema selection to require its trusted identity, got $status" >&2
     exit 1
 fi
+
+# Synthetic descriptors exercise CLI source/target schema selection and temporal binding.
+python3 - <<'PY'
+import hashlib, json
+from pathlib import Path
+base = Path('var/ci/cli-context')
+source = base / 'ordinary-report-source.xml'
+source.write_text(source.read_text().replace('<cbc:ProfileID>S1</cbc:ProfileID>', '<cbc:CustomizationID>urn:cen.eu:en16931:2017</cbc:CustomizationID><cbc:ProfileID>S1</cbc:ProfileID>'))
+context = json.loads((base / 'ordinary-report-context.json').read_text())
+context['sourceSchemaAssessmentDate'] = '2026-12-05'
+context['targetSchemaAssessmentDate'] = '2026-12-05'
+(base / 'ordinary-bound-context.json').write_text(json.dumps(context))
+for folder, name, ns in [('ordinary-source-schema', 'Invoice', 'urn:oasis:names:specification:ubl:schema:xsd:Invoice-2'), ('ordinary-target-schema', 'Report', '')]:
+    root = base / folder
+    root.mkdir(exist_ok=True)
+    target_ns = f' targetNamespace="{ns}"' if ns else ''
+    xsd = f'<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"{target_ns}><xs:element name="{name}" type="xs:anyType"/></xs:schema>'.encode()
+    (root / 'schema.xsd').write_bytes(xsd)
+    descriptor = {'Manifest': {'Version': 'fixture', 'Source': 'https://example.org', 'License': 'fixture', 'Assets': [{'Path': 'schema.xsd', 'Sha256': hashlib.sha256(xsd).hexdigest()}]}, 'Entry': 'schema.xsd', 'RootName': name, 'RootNamespace': ns, 'PreloadedSchemas': [], 'TrustedInternalDtdSchemas': [], 'ValidFrom': '2026-01-01', 'ValidThrough': '2026-12-31'}
+    if name == 'Invoice':
+        descriptor.update(DocumentIdentifiers=['urn:cen.eu:en16931:2017'], ProcessIdentifiers=['S1'])
+    data = json.dumps(descriptor).encode()
+    (root / 'schema-definition.json').write_bytes(data)
+    (root / 'fixture-sha256').write_text(hashlib.sha256(data).hexdigest())
+PY
+source_hash=$(cat var/ci/cli-context/ordinary-source-schema/fixture-sha256)
+target_hash=$(cat var/ci/cli-context/ordinary-target-schema/fixture-sha256)
+output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-invoice-to-report-1.5 var/ci/cli-context/ordinary-report-source.xml var/ci/cli-context/ordinary-bound-context.json --source-schema=var/ci/cli-context/ordinary-source-schema "--source-schema-sha256=$source_hash" --target-schema=var/ci/cli-context/ordinary-target-schema "--target-schema-sha256=$target_hash")
+printf '%s' "$output" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["Complete"] and d["SourceSchemaChecked"] and d["TargetSchemaChecked"]'
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-invoice-to-report-1.5 var/ci/cli-context/ordinary-report-source.xml var/ci/cli-context/ordinary-report-context.json --source-schema=var/ci/cli-context/ordinary-source-schema "--source-schema-sha256=$source_hash" >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 3 ]; then echo "Expected missing schema assessment date to leave conversion incomplete, got $status" >&2; exit 1; fi
