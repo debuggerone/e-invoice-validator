@@ -68,6 +68,7 @@ public static class FrenchInvoice15Flow1Builder
         if (lines.Length != sourceLines.Count) throw new InvalidDataException("Source invoice lines are ambiguous.");
         for (var index = 0; index < lines.Length; index++)
             if (sourceLines[index].LineSubtype == "INFORMATION") lines[index].Remove();
+        ValidateLineReferenceCardinality(root, cii);
         var addressBytes = FrenchReporting15DocumentBuilder.SerializeBounded(root, limits);
         root = FrenchInvoice15VatExemptionMapping.MapFlow1(addressBytes, verifiedDescriptions);
         if (cii)
@@ -122,6 +123,21 @@ public static class FrenchInvoice15Flow1Builder
         return new(output, Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant())
             { SelectedSchemaChecked = schema is not null, SchemaDescriptorSha256 = schema?.DescriptorSha256 };
     }
+    // Annex A flow 1 EXT-FR-FE-BG-06 permits at most one prior invoice reference per line.
+    private static void ValidateLineReferenceCardinality(XElement root, bool cii)
+    {
+        var lines = cii ? root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "IncludedSupplyChainTradeLineItem") :
+            root.Elements(root.Name.LocalName == "Invoice" ? Cac + "InvoiceLine" : Cac + "CreditNoteLine");
+        foreach (var line in lines)
+        {
+            var references = cii ? line.Elements(Ram + "SpecifiedLineTradeSettlement").Elements(Ram + "InvoiceReferencedDocument").Take(2).ToArray() :
+                line.Elements(Cac + "BillingReference").Where(billing => !billing.Elements(Cac + "BillingReferenceLine").Any())
+                    .SelectMany(billing => billing.Elements(Cac + "InvoiceDocumentReference"))
+                    .Where(reference => !reference.Elements(Cbc + "DocumentStatusCode").Any()).Take(2).ToArray();
+            if (references.Length > 1) throw new InvalidDataException("Flow 1 permits at most one prior invoice reference per line (EXT-FR-FE-BG-06).");
+        }
+    }
+
     // MAP-03 requires an independently established service supply and seller election.
     private static void MapVatOnDebits(XElement root, bool cii)
     {
