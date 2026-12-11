@@ -104,6 +104,12 @@ if [ "$status" -ne 64 ]; then
     echo "Expected a CDAR schema without a trusted hash to fail with exit 64, got $status" >&2
     exit 1
 fi
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-cdar unused unused --public-platform --reference-context=unused >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 64 ]; then
+    echo "Expected CDAR reference context without a subject to fail with exit 64, got $status" >&2
+    exit 1
+fi
 printf '%s' '{"inputSha256":"0000000000000000000000000000000000000000000000000000000000000000","byGroup":{"0":{"sellerOptedForDebits":true,"sellerOptedForDebits":false}}}' > var/ci/cli-context/vat-options.json
 status=0
 dotnet run --project src/EInvoice.Cli --no-build -- france-transaction-reporting-1.5-composite var/ci/cli-context/report.xml --control-date=2026-12-11 --seller-declaration --vat-options=var/ci/cli-context/vat-options.json >/dev/null 2>&1 || status=$?

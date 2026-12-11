@@ -78,6 +78,10 @@ if (platform.returncode not in (2, 3) or platform_result.get('Full15CoverageEsta
     raise RuntimeError('The public-platform CDAR profile was not selected explicitly')
 report.append({'case': 'platform-profile-selection', 'exit': platform.returncode})
 reporting_document = ET.parse(positive)
+reporting_guideline = reporting_document.getroot().find('.//' + ram + 'GuidelineSpecifiedDocumentContextParameter/' + ram + 'ID')
+if reporting_guideline is None:
+    raise ValueError('Historical CDAR example has no guideline identifier')
+reporting_guideline.text = 'urn.cpro.gouv.fr:1p0:CDV:ereportingF10'
 acknowledgement = next(element for element in reporting_document.getroot() if element.tag.endswith('}AcknowledgementDocument'))
 references = acknowledgement.findall(ram + 'ReferenceReferencedDocument')
 if not references:
@@ -85,6 +89,10 @@ if not references:
 for reference in references[1:]:
     acknowledgement.remove(reference)
 reference = references[0]
+for tag, value in (('TypeCode', '304'), ('ProcessConditionCode', '300')):
+    for old in reference.findall(ram + tag):
+        reference.remove(old)
+    ET.SubElement(reference, ram + tag).text = value
 identifier = reference.find(ram + 'IssuerAssignedID')
 if identifier is None:
     identifier = ET.SubElement(reference, ram + 'IssuerAssignedID')
@@ -96,22 +104,44 @@ reporting_document.write(reporting_path, encoding='utf-8', xml_declaration=True)
 periods_path = work / 'reporting-periods.json'
 periods_path.write_text(json.dumps({'reporting-transmission-1': {'start': '2026-01-01', 'end': '2026-01-31'}}), encoding='utf-8')
 reporting = run_cli(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(reporting_path), '--other-recipient',
-                            '--reporting-periods=' + str(periods_path)], capture_output=True, timeout=90)
+                            '--status-subject=reporting-in', '--reporting-periods=' + str(periods_path)], capture_output=True, timeout=90)
 reporting_result = json.loads(reporting.stdout)
 if reporting.returncode != 2 or not any(issue.get('Rule') == 'FR-PPF-G7-35' for issue in reporting_result.get('Issues', [])):
     raise RuntimeError('The CDAR composite did not apply supplied reporting-period context')
 report.append({'case': 'reporting-period-context', 'exit': reporting.returncode})
+reference_context_path = work / 'cdar-reference-context.json'
+reference_context = {'inputSha256': hashlib.sha256(reporting_path.read_bytes()).hexdigest(), 'subject': 'EReportingIn',
+                     'references': {'1': {'identifier': 'other-transmission', 'referencedDate': '2026-01-01',
+                                          'reportingPeriod': {'start': '2026-01-01', 'end': '2026-01-31'}}}}
+reference_context_path.write_text(json.dumps(reference_context), encoding='utf-8')
+context_result = run_cli(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(reporting_path), '--other-recipient',
+                          '--status-subject=reporting-in', '--reference-context=' + str(reference_context_path)], capture_output=True, timeout=90)
+context_payload = json.loads(context_result.stdout)
+if context_result.returncode != 2 or not any(issue.get('Rule') == 'FR-PPF-G7-23' and issue.get('Severity') == 'error' for issue in context_payload.get('Issues', [])):
+    raise RuntimeError('The CDAR CLI did not bind the referenced transmission evidence')
+report.append({'case': 'reporting-reference-context', 'exit': context_result.returncode})
+reference_context_path.write_text(json.dumps(reference_context).replace('"identifier": "other-transmission"', '"identifier": "one", "identifier": "two"'), encoding='utf-8')
+duplicate_context = run_cli(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(reporting_path), '--other-recipient',
+                             '--status-subject=reporting-in', '--reference-context=' + str(reference_context_path)], capture_output=True, timeout=90)
+if duplicate_context.returncode != 3:
+    raise RuntimeError('Duplicate CDAR reference evidence must be rejected as a technical failure')
 ambiguous = ET.SubElement(acknowledgement, ram + 'ReferenceReferencedDocument')
-ET.SubElement(ambiguous, ram + 'ProcessConditionCode').text = '200'
+ET.SubElement(ambiguous, ram + 'TypeCode').text = '304'
+ET.SubElement(ambiguous, ram + 'ProcessConditionCode').text = '300'
 reporting_document.write(reporting_path, encoding='utf-8', xml_declaration=True)
 partial = run_cli(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(reporting_path), '--other-recipient',
-                          '--reporting-periods=' + str(periods_path)], capture_output=True, timeout=90)
+                          '--status-subject=reporting-in', '--reporting-periods=' + str(periods_path)], capture_output=True, timeout=90)
 partial_result = json.loads(partial.stdout)
 if partial.returncode != 2 or not any(issue.get('Rule') == 'FR-PPF-G7-35' and issue.get('Severity') == 'error' for issue in partial_result.get('Issues', [])):
     raise RuntimeError('A definite reporting-period violation was lost when another reference was ambiguous')
 report.append({'case': 'reporting-period-partial-context', 'exit': partial.returncode})
 for issue_date in reference.findall(ram + 'FormattedIssueDateTime'):
     reference.remove(issue_date)
+reporting_guideline.text = 'urn.cpro.gouv.fr:1p0:CDV:invoice'
+reference.find(ram + 'TypeCode').text = '380'
+reference.find(ram + 'ProcessConditionCode').text = '200'
+ambiguous.find(ram + 'TypeCode').text = '380'
+ambiguous.find(ram + 'ProcessConditionCode').text = '200'
 reporting_document.write(reporting_path, encoding='utf-8', xml_declaration=True)
 dates_path = work / 'invoice-dates.json'
 sellers_path = work / 'seller-ids.json'
