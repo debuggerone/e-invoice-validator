@@ -51,7 +51,12 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             ? FrenchBidirectional15CiiReader.ReadForUnit(snapshot, multi, limits)
             : FrenchBidirectional15UblReader.ReadForUnit(snapshot, grossSnapshot, multi, limits);
         var sourceHash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
-        if (views.Count != selection.Count || views.Any(view => !selection.Any(item => item.InvoiceId == view.InvoiceId && item.SourceSha256 == sourceHash && item.GroupGrossEvidenceSha256 == view.GroupGrossEvidenceSha256)))
+        var selectionsByInvoice = new Dictionary<string, FrenchGroupedFlow1Selection15>(StringComparer.Ordinal);
+        foreach (var item in selection)
+            if (string.IsNullOrWhiteSpace(item.InvoiceId) || !selectionsByInvoice.TryAdd(item.InvoiceId, item))
+                throw new InvalidDataException("Grouped selections are ambiguous.");
+        if (views.Count != selectionsByInvoice.Count || views.Any(view => !selectionsByInvoice.TryGetValue(view.InvoiceId, out var item) ||
+            item.SourceSha256 != sourceHash || item.GroupGrossEvidenceSha256 != view.GroupGrossEvidenceSha256))
             throw new InvalidDataException("Grouped views do not match selected source lines.");
         if (referenceContext is not null && (referenceContext.ByInvoice is null || referenceContext.ByInvoice.Count > 10000 ||
             !string.Equals(referenceContext.InputSha256, sourceHash, StringComparison.OrdinalIgnoreCase)))
@@ -109,7 +114,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 AdditionalNotes = notes.Skip(1).Select(note => note.Content).ToArray(), AdditionalNoteSubjectCodes = notes.Skip(1).Select(note => note.SubjectCode).ToArray()
             };
             var xml = InvoiceXml.Write(document);
-            var selectedSource = selection.Single(item => item.InvoiceId == view.InvoiceId);
+            var selectedSource = selectionsByInvoice[view.InvoiceId];
             xml = RestoreGroupParties(xml, snapshot, view, multi, cii, limits);
             xml = RestoreSharedHeaderReferences(xml, snapshot, view, multi, cii, limits);
             if (referenceFacts is not null && referenceFacts.TryGetValue(view.InvoiceId, out var applies) && applies)
