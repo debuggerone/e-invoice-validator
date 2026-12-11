@@ -3504,6 +3504,7 @@ try
         SmokeCases.France.FrenchPriceChangeCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         SmokeCases.France.FrenchVatInclusiveAdjustmentCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         SmokeCases.France.FrenchVatInclusiveTotalCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
+        SmokeCases.France.FrenchChorusScopeCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         SmokeCases.France.FrenchVatBreakdownCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         SmokeCases.France.FrenchZeroVatPriceCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         SmokeCases.France.FrenchEffectivePriceCases.Run(CheckFrench);

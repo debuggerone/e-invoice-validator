@@ -108,12 +108,14 @@ public sealed class French15CompositeValidator
         var attachmentClassification = FrenchAttachmentClassification.Extract(xml);
         if (processedAsB2CInternational && processedAsB2B == true)
             throw new ArgumentException("B2B and international B2C processing contexts cannot both be asserted.");
+        var chorusNoteScope = addressedToChorusPro ? true : FrenchChorusScope15.IsB2gIndicated(xml);
+        var useChorus = addressedToChorusPro || chorusNoteScope == true;
         var baseline = package.Registry.Validate(xml, package.Version, validator);
         // This composite uses the current Factur-X 1.10 XSD; a schema rejection
         // from that explicitly selected package is a current-format rejection.
         if (baseline.RejectedDuringSchema && package.Version == "1.5-partial-facturx-1.10.0")
         {
-            var independentChorus = addressedToChorusPro ? FrenchChorusPro15Supplement.Check(xml, buyerEndpointListedInDirectory, chorusBuyerSiren, chorusDirectoryEvidence) : null;
+            var independentChorus = useChorus ? FrenchChorusPro15Supplement.Check(xml, buyerEndpointListedInDirectory, chorusBuyerSiren, chorusDirectoryEvidence) : null;
             var findings = (independentChorus?.Issues ?? []).Concat(baseline.Issues).Take(1000).ToArray();
             return new("rejected", package.ManifestSha256, findings) { CodeListDescriptorSha256 = codeLists?.DescriptorSha256, InputSha256 = inputSha256, AttachmentClassification = attachmentClassification };
         }
@@ -186,7 +188,7 @@ public sealed class French15CompositeValidator
         var vatCategory = FrenchVatCategory15Supplement.Check(xml);
         var entity = FrenchSingleTaxableEntity15Supplement.Check(xml, sellerSirenListedInDirectory);
         var codes = codeLists is null ? null : French15CodeListChecks.Check(xml, codeLists);
-        var chorus = addressedToChorusPro ? FrenchChorusPro15Supplement.Check(xml, buyerEndpointListedInDirectory, chorusBuyerSiren, chorusDirectoryEvidence) : null;
+        var chorus = useChorus ? FrenchChorusPro15Supplement.Check(xml, buyerEndpointListedInDirectory, chorusBuyerSiren, chorusDirectoryEvidence) : null;
         FrenchInvoiceContext15Result? contextResult = null;
         if (context is not null)
         {
@@ -232,10 +234,11 @@ public sealed class French15CompositeValidator
         // These rules changed in 1.5. Their historical assertions are replaced by the
         // current supplemental implementations, including explicit directory context.
         var historical = baseline.Issues.Where(i => !IsReplacedInvoiceRule(i.Rule) &&
-            !(addressedToChorusPro && MatchesRule(i.Rule, "BR-FR-CPRO-19")));
+            !(useChorus && MatchesRule(i.Rule, "BR-FR-CPRO-19")));
         var result = Combine(historical, [(amount.Issues, amount.Complete), (business.Issues, business.Complete), (requiredNotes.Issues, requiredNotes.Complete), (cardinality.Issues, cardinality.Complete), (lineAdjustments.Issues, lineAdjustments.Complete), (adjustmentMeanings.Issues, adjustmentMeanings.Complete), (lineDetails.Issues, lineDetails.Complete), (priceBasis.Issues, priceBasis.Complete), (effectivePrices.Issues, effectivePrices.Complete), (zeroVatPrices.Issues, zeroVatPrices.Complete), (vatBreakdowns.Issues, vatBreakdowns.Complete), (vatInclusiveAdjustments.Issues, vatInclusiveAdjustments.Complete), (vatInclusiveTotal.Issues, vatInclusiveTotal.Complete), (vatTaxableTotal.Issues, vatTaxableTotal.Complete), (vatContributors.Issues, vatContributors.Complete), (vatAllocation.Issues, vatAllocation.Complete), (lineCalculation.Issues, lineCalculation.Complete), (vatInclusiveLines?.Issues ?? [], vatInclusiveLines?.Complete ?? false), (priceChanges.Issues, priceChanges.Complete), (profilePeriod.Issues, profilePeriod.Complete), (payable.Issues, payable.Complete), (payment.Issues, payment.Complete), (depositPayment.Issues, depositPayment.Complete), (processType.Issues, processType.Complete), (dueDate.Issues, dueDate.Complete), (accountingCurrency.Issues, accountingCurrency.Complete), (accountingVatPresence.Issues, accountingVatPresence.Complete), (paidProcess.Issues, paidProcess.Complete), (lineTotals.Issues, lineTotals.Complete), (groupTotals.Issues, groupTotals.Complete), (adjustmentTotals.Issues, adjustmentTotals.Complete), (totals.Issues, totals.Complete), (textLimits.Issues, textLimits.Complete), (requiredNoteReview?.Issues ?? [], requiredNoteReview?.Complete ?? false), (identity.Issues, identity.Complete), (parties.Issues, parties.Complete), (dates.Issues, dates.Complete), (routing.Issues, routing.Complete), (lifecycleAddresses.Issues, lifecycleAddresses.Complete), (sellerDirectory.Issues, sellerDirectory.Complete), (buyerDirectory.Issues, buyerDirectory.Complete),
             (multiSeller.Issues, multiSeller.Complete), (multiStructure.Issues, multiStructure.Complete), (creditReference.Issues, creditReference.Complete), (correction.Issues, correction.Complete), (vat.Issues, vat.Complete), (vatDebits.Issues, vatDebits.Complete), (vatCategory.Issues, vatCategory.Complete), (entity.Issues, entity.Complete),
             (codes?.Issues ?? [], codes?.Complete ?? false), (chorus?.Issues ?? [], chorus?.Complete ?? false),
+            (chorusNoteScope is null ? [new Issue("france-invoice-1.5", "information", "Chorus Pro applicability could not be determined from the invoice notes.")] : [], chorusNoteScope is not null),
             (contextResult?.Issues ?? [], contextResult?.Complete ?? false), (deliveryAddressResult.Issues, deliveryAddressResult.Complete), (deliveryDateResult.Issues, deliveryDateResult.Complete), (businessContextResult?.Issues ?? [], businessContextResult?.Complete ?? false),
             (noteResult?.Issues ?? [], noteResult?.Complete ?? false)]) with
         {
