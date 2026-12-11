@@ -512,15 +512,30 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 targetProduct[0].ReplaceWith(product);
                 var originalDocument = original.Elements(ram + "AssociatedDocumentLineDocument").Single();
                 var generatedDocument = line.Elements(ram + "AssociatedDocumentLineDocument").Single();
-                generatedDocument.Elements(ram + "IncludedNote").Remove();
-                foreach (var note in originalDocument.Elements(ram + "IncludedNote")) generatedDocument.Add(new XElement(note));
-                var originalDelivery = original.Elements(ram + "SpecifiedLineTradeDelivery").SingleOrDefault();
-                var generatedDelivery = line.Elements(ram + "SpecifiedLineTradeDelivery").Single();
-                var shipTo = originalDelivery?.Elements(ram + "ShipToTradeParty").Take(2).ToArray() ?? [];
-                if (shipTo.Length > 1) throw new InvalidDataException("A source line delivery is ambiguous.");
-                if (shipTo.Length == 1) generatedDelivery.AddFirst(new XElement(shipTo[0]));
+                var document = new XElement(originalDocument);
+                document.Elements(ram + "ParentLineID").Remove();
+                document.Elements(ram + "LineStatusReasonCode").Remove();
+                generatedDocument.ReplaceWith(document);
+                var originalDelivery = original.Elements(ram + "SpecifiedLineTradeDelivery").Take(2).ToArray();
+                var generatedDelivery = line.Elements(ram + "SpecifiedLineTradeDelivery").Take(2).ToArray();
+                if (originalDelivery.Length > 1 || generatedDelivery.Length != 1)
+                    throw new InvalidDataException("A source line delivery is ambiguous.");
+                if (originalDelivery.Length == 1) generatedDelivery[0].ReplaceWith(new XElement(originalDelivery[0]));
                 var originalSettlement = original.Elements(ram + "SpecifiedLineTradeSettlement").SingleOrDefault();
                 var generatedSettlement = line.Elements(ram + "SpecifiedLineTradeSettlement").Single();
+                var periods = originalSettlement?.Elements(ram + "BillingSpecifiedPeriod").Take(2).ToArray() ?? [];
+                if (periods.Length > 1) throw new InvalidDataException("A selected line billing period is ambiguous.");
+                if (periods.Length == 1)
+                {
+                    var existing = generatedSettlement.Elements(ram + "BillingSpecifiedPeriod").Take(2).ToArray();
+                    if (existing.Length > 1) throw new InvalidDataException("The generated line billing period is ambiguous.");
+                    if (existing.Length == 1) existing[0].ReplaceWith(new XElement(periods[0]));
+                    else
+                    {
+                        var next = generatedSettlement.Elements().FirstOrDefault(e => e.Name == ram + "SpecifiedTradeAllowanceCharge" || e.Name == ram + "SpecifiedTradeSettlementLineMonetarySummation");
+                        if (next is null) generatedSettlement.Add(new XElement(periods[0])); else next.AddBeforeSelf(new XElement(periods[0]));
+                    }
+                }
                 var before = generatedSettlement.Element(ram + "SpecifiedTradeSettlementLineMonetarySummation");
                 foreach (var reference in originalSettlement?.Elements(ram + "InvoiceReferencedDocument") ?? [])
                     if (before is null) generatedSettlement.Add(new XElement(reference)); else before.AddBeforeSelf(new XElement(reference));
@@ -568,6 +583,19 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                     foreach (var item in newBuyer.Concat(newSeller)) if (next is null) product.Add(item); else next.AddBeforeSelf(item);
                 }
                 targetItem[0].ReplaceWith(product);
+                var periods = original.Elements(cac + "InvoicePeriod").Take(2).ToArray();
+                if (periods.Length > 1) throw new InvalidDataException("A selected line billing period is ambiguous.");
+                if (periods.Length == 1)
+                {
+                    var existing = line.Elements(cac + "InvoicePeriod").Take(2).ToArray();
+                    if (existing.Length == 1) existing[0].ReplaceWith(new XElement(periods[0]));
+                    else if (existing.Length == 0)
+                    {
+                        var before = line.Elements().FirstOrDefault(e => e.Name == cac + "OrderLineReference" || e.Name == cac + "BillingReference" || e.Name == cac + "DocumentReference" || e.Name == cac + "Delivery" || e.Name == cac + "AllowanceCharge" || e.Name == cac + "Item" || e.Name == cac + "Price");
+                        if (before is null) line.Add(new XElement(periods[0])); else before.AddBeforeSelf(new XElement(periods[0]));
+                    }
+                    else throw new InvalidDataException("The generated line billing period is ambiguous.");
+                }
                 line.Elements(cbc + "Note").Remove();
                 var id = line.Elements(cbc + "ID").Single();
                 foreach (var note in original.Elements(cbc + "Note").Reverse()) id.AddAfterSelf(new XElement(note));
