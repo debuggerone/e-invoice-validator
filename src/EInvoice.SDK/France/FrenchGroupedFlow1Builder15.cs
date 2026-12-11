@@ -37,8 +37,9 @@ public static class FrenchGroupedFlow1Builder15
         var snapshot = (byte[])source.Clone();
         var sourceHash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
         var units = FrenchGroupedUnitInvoiceBuilder15.Create(snapshot, ublGroupGrossAmounts, limits);
-        if (vatContextsByInvoice is not null && (vatContextsByInvoice.Count > 10000 ||
-            vatContextsByInvoice.Any(item => string.IsNullOrWhiteSpace(item.Key) || item.Value is null || !units.Any(unit => unit.InvoiceId == item.Key))))
+        var unitIds = units.Select(unit => unit.InvoiceId).ToHashSet(StringComparer.Ordinal);
+        if (unitIds.Count != units.Count || (vatContextsByInvoice is not null && (vatContextsByInvoice.Count > 10000 ||
+            vatContextsByInvoice.Any(item => string.IsNullOrWhiteSpace(item.Key) || item.Value is null || !unitIds.Contains(item.Key)))))
             throw new InvalidDataException("A VAT context does not match a generated unit invoice.");
         var results = new List<FrenchGroupedFlow1Document15>(units.Count);
         foreach (var unit in units)
