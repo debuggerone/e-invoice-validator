@@ -25,6 +25,17 @@ internal static class FrenchVatInclusiveTotalCases
             var context = new FrenchInvoiceContext15Evidence(null, null, null) { VatInclusiveTotal = Evidence(wrong) };
             check(composite.CheckInvoice(Encoding.UTF8.GetBytes(wrong), false, null, context: context).Issues.Any(i => i.Rule == rule), "Composite preserves VAT-inclusive total findings");
         }
+        var logisticsTax = "<a:AppliedTradeTax><a:TypeCode>VAT</a:TypeCode><a:GrandTotalAmount>6.00</a:GrandTotalAmount></a:AppliedTradeTax>";
+        var logistics = Cii(Fx, "114.00").Replace("<a:SpecifiedTradeSettlementHeaderMonetarySummation>", "<a:SpecifiedLogisticsServiceCharge>" + logisticsTax + "</a:SpecifiedLogisticsServiceCharge><a:SpecifiedTradeSettlementHeaderMonetarySummation>");
+        check(Check(logistics, Evidence(logistics)) is { Complete: true, Issues.Count: 0 }, "Factur-X logistics inclusive amounts contribute to the total");
+        var ambiguous = logistics.Replace(logisticsTax, logisticsTax + "<a:AppliedTradeTax><a:TypeCode>AAA</a:TypeCode></a:AppliedTradeTax>");
+        var authenticated = Evidence(ambiguous) with { CiiLogisticsAmounts = new Dictionary<int, string> { [0] = "6.00" } };
+        check(!Check(ambiguous, Evidence(ambiguous)).Complete && Check(ambiguous, authenticated) is { Complete: true, Issues.Count: 0 } &&
+            !Check(ambiguous, authenticated with { InputSha256 = Evidence(logistics).InputSha256 }).Complete &&
+            !Check(ambiguous, authenticated with { CiiLogisticsAmounts = new Dictionary<int, string> { [1] = "6.00" } }).Complete,
+            "Ambiguous logistics amounts require evidence bound to the exact input and charge position");
+        var wrongLogistics = authenticated with { CiiLogisticsAmounts = new Dictionary<int, string> { [0] = "5.99" } };
+        check(Check(ambiguous, wrongLogistics).Issues.Any(i => i.Rule == "BR-FXEXT-23"), "Authenticated logistics totals participate in the Factur-X equation");
         var ubl = Ubl("108.00");
         var ublEvidence = Evidence(ubl) with { UblLineAmounts = new Dictionary<string, string> { ["L1"] = "120.00" }, UblAdjustmentAmounts = new Dictionary<int, string> { [0] = "12.00" } };
         check(Check(ubl, ublEvidence) is { Complete: true, Issues.Count: 0 } && !Check(ubl, ublEvidence with { UblAdjustmentAmounts = null }).Complete && !Check(ubl, ublEvidence with { UblLineAmounts = new Dictionary<string, string> { ["L1"] = "120.00", ["extra"] = "1.00" } }).Complete, "UBL inclusive total requires exactly the supplied contributor amounts");
