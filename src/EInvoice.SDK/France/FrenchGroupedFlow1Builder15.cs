@@ -20,6 +20,15 @@ public static class FrenchGroupedFlow1Builder15
         IReadOnlyDictionary<string, string>? ublGroupGrossAmounts = null,
         IReadOnlyDictionary<string, string>? verifiedDescriptions = null,
         XmlInputLimits? inputLimits = null, FrenchExchangeSchemaValidator? schema = null)
+        => CreateWithVatContexts(source, null, ublGroupGrossAmounts, verifiedDescriptions, inputLimits, schema);
+
+    /// <summary>Builds selected flow candidates with authenticated VAT context keyed by unit invoice ID.</summary>
+    /// <remarks>Each context must bind the exact generated unit invoice hash, obtainable from the unit-invoice builder.</remarks>
+    public static IReadOnlyList<FrenchGroupedFlow1Document15> CreateWithVatContexts(byte[] source,
+        IReadOnlyDictionary<string, FrenchInvoice15Flow1VatContext>? vatContextsByInvoice,
+        IReadOnlyDictionary<string, string>? ublGroupGrossAmounts = null,
+        IReadOnlyDictionary<string, string>? verifiedDescriptions = null,
+        XmlInputLimits? inputLimits = null, FrenchExchangeSchemaValidator? schema = null)
     {
         ArgumentNullException.ThrowIfNull(source);
         var limits = inputLimits ?? new XmlInputLimits();
@@ -28,12 +37,17 @@ public static class FrenchGroupedFlow1Builder15
         var snapshot = (byte[])source.Clone();
         var sourceHash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
         var units = FrenchGroupedUnitInvoiceBuilder15.Create(snapshot, ublGroupGrossAmounts, limits);
+        if (vatContextsByInvoice is not null && (vatContextsByInvoice.Count > 10000 ||
+            vatContextsByInvoice.Any(item => string.IsNullOrWhiteSpace(item.Key) || item.Value is null || !units.Any(unit => unit.InvoiceId == item.Key))))
+            throw new InvalidDataException("A VAT context does not match a generated unit invoice.");
         var results = new List<FrenchGroupedFlow1Document15>(units.Count);
         foreach (var unit in units)
         {
             if (!string.Equals(unit.SourceSha256, sourceHash, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("The selected unit invoice is not bound to the captured source.");
-            var mapped = FrenchInvoice15Flow1Builder.Create(unit.Xml, verifiedDescriptions, limits, schema);
+            FrenchInvoice15Flow1VatContext? vatContext = null;
+            if (vatContextsByInvoice is not null) vatContextsByInvoice.TryGetValue(unit.InvoiceId, out vatContext);
+            var mapped = FrenchInvoice15Flow1Builder.CreateWithVatContext(unit.Xml, vatContext, verifiedDescriptions, limits, schema);
             results.Add(new(unit.InvoiceId, sourceHash, mapped.SourceSha256, mapped.Xml)
             {
                 SelectedSchemaChecked = mapped.SelectedSchemaChecked,
