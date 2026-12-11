@@ -37,7 +37,13 @@ public static partial class FrenchTransactionReporting15Validator
                 throw new InvalidDataException();
             for (var i = 0; i < groups.Length; i++)
             {
-                if (groups[i].Name != XName.Get("Invoice")) continue;
+                if (groups[i].Name != XName.Get("Invoice"))
+                {
+                    // Aggregated B2C transactions also have a registration obligation
+                    // (G1.69). Its declarant binding is not established by this check.
+                    complete = false;
+                    continue;
+                }
                 FrenchReportingRegistrationContext? context = null;
                 evidence?.ByGroup.TryGetValue(i, out context);
                 CheckParty(groups[i], "Seller", context?.Seller, "FR-PPF-G1-65");
