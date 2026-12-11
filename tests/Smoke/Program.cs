@@ -4005,7 +4005,22 @@ try
         var mixedCurrencyComposite = new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage).CheckInvoice(Encoding.UTF8.GetBytes(mixedTax.Replace("<cbc:TaxCurrencyCode>EUR</cbc:TaxCurrencyCode>", "")), false, null);
         CheckFrench(mixedCurrencyComposite.Outcome == "rejected" && mixedCurrencyComposite.Issues.Any(i => i.Rule == "BR-FR-CO-12" && i.Severity == "error"),
               "French composite retains a definite accounting-currency violation with ambiguous VAT selection");
+        var unrelatedUsdTax = "<cac:TaxTotal><cbc:TaxAmount currencyID=\"USD\"><cbc:ID>malformed</cbc:ID></cbc:TaxAmount></cac:TaxTotal>";
+        var ublOtherMalformed = foreignCurrencyXml.Replace("</cac:TaxTotal>", "</cac:TaxTotal>" + unrelatedUsdTax);
+        var ublOtherMissingEuro = ublOtherMalformed.Replace("<cac:TaxTotal><cbc:TaxAmount currencyID=\"EUR\">10.00</cbc:TaxAmount></cac:TaxTotal>", "");
+        var ublIndependentEuro = EInvoice.SDK.France.FrenchInvoice15AccountingCurrencySupplement.Check(Encoding.UTF8.GetBytes(ublOtherMalformed));
+        var ublMissingEuro = EInvoice.SDK.France.FrenchInvoice15AccountingCurrencySupplement.Check(Encoding.UTF8.GetBytes(ublOtherMissingEuro));
+        var ublUnknownCurrency = EInvoice.SDK.France.FrenchInvoice15AccountingCurrencySupplement.Check(Encoding.UTF8.GetBytes(ublOtherMissingEuro.Replace(" currencyID=\"USD\"", "")));
+        CheckFrench(ublIndependentEuro.Complete && ublIndependentEuro.Issues.Count == 0 && ublMissingEuro.Complete &&
+              ublMissingEuro.Issues.Any(i => i.Rule == "BR-FR-CO-12" && i.Severity == "error") && !ublUnknownCurrency.Complete &&
+              !ublUnknownCurrency.Issues.Any(i => i.Rule == "BR-FR-CO-12" && i.Severity == "error"),
+              "French accounting-currency checks isolate EUR totals from other-currency values without assuming unknown currencies");
         const string ciiAccounting = """<r:CrossIndustryInvoice xmlns:r="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"><r:SupplyChainTradeTransaction><a:ApplicableHeaderTradeSettlement><a:InvoiceCurrencyCode>USD</a:InvoiceCurrencyCode><a:SpecifiedTradeSettlementHeaderMonetarySummation><a:TaxTotalAmount currencyID="EUR">1.00</a:TaxTotalAmount><a:TaxTotalAmount currencyID="EUR">2.00</a:TaxTotalAmount></a:SpecifiedTradeSettlementHeaderMonetarySummation></a:ApplicableHeaderTradeSettlement></r:SupplyChainTradeTransaction></r:CrossIndustryInvoice>""";
+        var ciiOtherMalformed = ciiAccounting.Replace("<a:SpecifiedTradeSettlementHeaderMonetarySummation>", "<a:TaxCurrencyCode>EUR</a:TaxCurrencyCode><a:SpecifiedTradeSettlementHeaderMonetarySummation>")
+            .Replace("<a:TaxTotalAmount currencyID=\"EUR\">2.00</a:TaxTotalAmount>", "<a:TaxTotalAmount currencyID=\"USD\"><a:ID>malformed</a:ID></a:TaxTotalAmount>");
+        var ciiOtherIndependent = EInvoice.SDK.France.FrenchInvoice15AccountingCurrencySupplement.Check(Encoding.UTF8.GetBytes(ciiOtherMalformed));
+        CheckFrench(ciiOtherIndependent.Complete && ciiOtherIndependent.Issues.Count == 0,
+              "CII accounting-currency VAT is independent of malformed other-currency values");
         var ciiDuplicateEuro = EInvoice.SDK.France.FrenchInvoice15AccountingCurrencySupplement.Check(Encoding.UTF8.GetBytes(ciiAccounting));
         CheckFrench(!ciiDuplicateEuro.Complete && ciiDuplicateEuro.Issues.Any(i => i.Rule == "BR-FR-CO-12" && i.Severity == "error"),
               "Ambiguous CII EUR VAT totals do not hide a missing accounting currency");
