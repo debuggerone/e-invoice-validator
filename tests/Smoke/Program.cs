@@ -2092,6 +2092,13 @@ try
               EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(ciiNativeTimestamp), false).Issues.Any(i => i.Rule == "BR-FR-03") &&
               EInvoice.SDK.France.FrenchInvoice15IdentitySupplement.Check(Encoding.UTF8.GetBytes(ciiNativeIssue)).Issues.Any(i => i.Rule == "BR-FR-03"),
               "French CII native date and date-time forms observe the expressed year");
+        var ciiOffsetDate = ciiDueDate.Replace("format=\"102\">19991231", "format=\"205\">199912312359-1200");
+        var ciiOffsetBadYear = EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(ciiOffsetDate), false);
+        var ciiOffsetBoundary = EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(ciiOffsetDate.Replace("199912312359-1200", "200001010000+1400")), false);
+        var ciiOffsetInvalid = EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(ciiOffsetDate.Replace("199912312359-1200", "200001010000+1500")), false);
+        CheckFrench(ciiOffsetBadYear.Issues.Any(i => i.Rule == "BR-FR-03" && i.Severity == "error") && ciiOffsetBoundary.Complete &&
+              !ciiOffsetBoundary.Issues.Any(i => i.Rule == "BR-FR-03") && !ciiOffsetInvalid.Complete,
+              "French CII format 205 validates the stated year and timezone offset");
         var ciiSelfBillingRoute = ciiHeaderSeller.Replace(">380</a:TypeCode>", ">389</a:TypeCode>").Replace("</a:SellerTradeParty>",
             "<a:SpecifiedLegalOrganization><a:ID schemeID=\"0002\">123456789</a:ID></a:SpecifiedLegalOrganization><a:URIUniversalCommunication><a:URIID schemeID=\"0225\">123456789_DEP</a:URIID></a:URIUniversalCommunication></a:SellerTradeParty>");
         var ciiRoutingOk = EInvoice.SDK.France.FrenchInvoice15RoutingSupplement.Check(Encoding.UTF8.GetBytes(ciiSelfBillingRoute), true);

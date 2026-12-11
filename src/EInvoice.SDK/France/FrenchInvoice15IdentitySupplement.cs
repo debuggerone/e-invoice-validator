@@ -71,13 +71,13 @@ public static class FrenchInvoice15IdentitySupplement
             if (dateValues.Length == 1 && !string.IsNullOrWhiteSpace(dateValues[0].Value))
             {
                 var ciiDate = root.Name == cii + "CrossIndustryInvoice";
-                if ((ciiDate && dateValues[0].Name.LocalName == "DateTimeString" && (string?)dateValues[0].Attribute("format") != "102") ||
-                    !FrenchInvoice15DateSupplement.TryReadYear(dateValues[0], ciiDate, out var year))
+                var readable = FrenchInvoice15DateSupplement.TryReadYear(dateValues[0], ciiDate, out var year);
+                if (!readable || (ciiDate && dateValues[0].Name.LocalName == "DateTimeString" && (string?)dateValues[0].Attribute("format") != "102"))
                 {
                     complete = false;
-                    issues.Add(new Issue("france-invoice-1.5", "information", "Invoice date cannot be checked."));
+                    issues.Add(new Issue("france-invoice-1.5", "information", "Invoice date cannot be checked completely."));
                 }
-                else if (year is < 2000 or > 2099)
+                if (readable && year is (< 2000 or > 2099))
                     issues.Add(new Issue("france-invoice-1.5", "error", "Invoice issue year must be between 2000 and 2099.", "BR-FR-03"));
             }
             if (processValues.Length != 1 || !Frameworks.Contains(processValues[0].Value))
