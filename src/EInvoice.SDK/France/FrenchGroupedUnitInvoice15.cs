@@ -514,11 +514,11 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 var generatedDocument = line.Elements(ram + "AssociatedDocumentLineDocument").Single();
                 generatedDocument.Elements(ram + "IncludedNote").Remove();
                 foreach (var note in originalDocument.Elements(ram + "IncludedNote")) generatedDocument.Add(new XElement(note));
-                var originalDelivery = original.Elements(ram + "SpecifiedLineTradeDelivery").SingleOrDefault();
-                var generatedDelivery = line.Elements(ram + "SpecifiedLineTradeDelivery").Single();
-                var shipTo = originalDelivery?.Elements(ram + "ShipToTradeParty").Take(2).ToArray() ?? [];
-                if (shipTo.Length > 1) throw new InvalidDataException("A source line delivery is ambiguous.");
-                if (shipTo.Length == 1) generatedDelivery.AddFirst(new XElement(shipTo[0]));
+                var originalDelivery = original.Elements(ram + "SpecifiedLineTradeDelivery").Take(2).ToArray();
+                var generatedDelivery = line.Elements(ram + "SpecifiedLineTradeDelivery").Take(2).ToArray();
+                if (originalDelivery.Length > 1 || generatedDelivery.Length != 1)
+                    throw new InvalidDataException("A source line delivery is ambiguous.");
+                if (originalDelivery.Length == 1) generatedDelivery[0].ReplaceWith(new XElement(originalDelivery[0]));
                 var originalSettlement = original.Elements(ram + "SpecifiedLineTradeSettlement").SingleOrDefault();
                 var generatedSettlement = line.Elements(ram + "SpecifiedLineTradeSettlement").Single();
                 var before = generatedSettlement.Element(ram + "SpecifiedTradeSettlementLineMonetarySummation");
