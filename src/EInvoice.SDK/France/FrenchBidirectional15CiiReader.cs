@@ -175,7 +175,7 @@ public static class FrenchBidirectional15CiiReader
                 else if (deriveMissingGross && totals.Any(total => total.Attribute("currencyID") is null))
                     throw new InvalidDataException("A group tax amount has an ambiguous currency.");
                 var vat = Number(invoiceTax.Single().Value);
-                var accountingTotals = accountingCurrency is null ? [] : totals.Where(x => (string?)x.Attribute("currencyID") == accountingCurrency).Take(2).ToArray();
+                XElement[] accountingTotals = accountingCurrency is null ? [] : totals.Where(x => (string?)x.Attribute("currencyID") == accountingCurrency).Take(2).ToArray();
                 if (accountingTotals.Length > 1 || (accountingCurrency is not null && accountingTotals.Length == 0 && !(deriveMissingGross && multiSeller)))
                     throw new InvalidDataException("The group accounting-currency VAT amount is missing or ambiguous.");
                 decimal? accounting = accountingTotals.Length == 0 ? null : Number(accountingTotals[0].Value);

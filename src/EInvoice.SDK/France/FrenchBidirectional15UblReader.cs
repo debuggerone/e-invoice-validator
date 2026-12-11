@@ -195,7 +195,7 @@ public static class FrenchBidirectional15UblReader
                 if (hasSuppliedGross && !usedGross.Add(lineId)) throw new InvalidDataException("Duplicate GROUP line identifier.");
                 var totals = line.Elements(Cac + "TaxTotal").SelectMany(x => x.Elements(Cbc + "TaxAmount")).ToArray();
                 var vat = Number(totals.Where(x => (string?)x.Attribute("currencyID") == currency).Single().Value);
-                var accountingTotals = accountingCurrency is null ? [] : totals.Where(x => (string?)x.Attribute("currencyID") == accountingCurrency).Take(2).ToArray();
+                XElement[] accountingTotals = accountingCurrency is null ? [] : totals.Where(x => (string?)x.Attribute("currencyID") == accountingCurrency).Take(2).ToArray();
                 if (accountingTotals.Length > 1 || (accountingCurrency is not null && accountingTotals.Length == 0 && !(deriveMissingGross && multiSeller)))
                     throw new InvalidDataException("The group accounting-currency VAT amount is missing or ambiguous.");
                 decimal? accounting = accountingTotals.Length == 0 ? null : Number(accountingTotals[0].Value);
