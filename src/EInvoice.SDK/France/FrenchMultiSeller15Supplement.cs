@@ -152,8 +152,12 @@ public static class FrenchMultiSeller15Supplement
             var groupMissingPrior = lines.Any(l => l.Subtype == "GROUP" && string.IsNullOrWhiteSpace(l.ParentId) && !l.HasPriorInvoice);
             if (groupMissingPrior && process is ("S8" or "B8" or "M8") && type is ("384" or "472" or "381" or "396" or "503"))
                 issues.Add(new Issue("france-invoice-1.5", "error", "Each grouped correction or credit requires a prior invoice identifier and date.", "BR-FR-MV-14"));
-            if (groupMissingPrior && process is ("S9" or "B9" or "M9") && type is ("261" or "502" or "471" or "473"))
-                issues.Add(new Issue("france-invoice-1.5", "error", "Each grouped self-billed correction or credit requires a prior invoice identifier and date.", "BR-FR-BD-14"));
+            // The French text identifies S9/B9/M9; its English counterpart and Annex A
+            // list S8/B8/M8 for the same self-billed types. Neither interpretation
+            // can establish a rejection without resolving that conflict.
+            var conflictingBd14 = groupMissingPrior && process is ("S8" or "B8" or "M8" or "S9" or "B9" or "M9") && type is ("261" or "502" or "471" or "473");
+            if (conflictingBd14)
+                issues.Add(new Issue("france-invoice-1.5", "information", "BD-14 has conflicting framework codes in the specification text and Annex A.", "BR-FR-BD-14"));
             var children = lines.Where(l => !string.IsNullOrWhiteSpace(l.ParentId)).ToLookup(l => l.ParentId!, StringComparer.Ordinal);
             var taxesByInvoice = taxBreakdowns.Where(t => t.Reason is not null && t.Reason.StartsWith('#') && t.Reason.IndexOf('#', 1) > 1)
                 .ToLookup(t => t.Reason![1..t.Reason!.IndexOf('#', 1)], StringComparer.Ordinal);
@@ -241,7 +245,7 @@ public static class FrenchMultiSeller15Supplement
             // A caller may provide it explicitly, without asserting its provenance here.
             if (ambiguousGrossTolerance)
                 issues.Add(new Issue("france-invoice-1.5", "information", "The grouped gross tolerance depends on how nested detail lines are counted.", "BR-FR-MV-10"));
-            var complete = !ambiguousGrossTolerance && (root.Name == Cii + "CrossIndustryInvoice" || !lines.Any(l => l.Subtype == "GROUP" && string.IsNullOrWhiteSpace(l.ParentId) && string.IsNullOrWhiteSpace(l.GrossAmount)));
+            var complete = !ambiguousGrossTolerance && !conflictingBd14 && (root.Name == Cii + "CrossIndustryInvoice" || !lines.Any(l => l.Subtype == "GROUP" && string.IsNullOrWhiteSpace(l.ParentId) && string.IsNullOrWhiteSpace(l.GrossAmount)));
             return new(complete, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }

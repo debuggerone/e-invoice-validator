@@ -145,6 +145,7 @@ public sealed class French15CompositeValidator
         var multiSeller = FrenchMultiSeller15Supplement.Check(xml, groupGrossAmounts);
         var multiStructure = FrenchMultiSeller15Structure.Check(xml);
         var creditReference = FrenchInvoice15CreditReference.Check(xml);
+        var correction = FrenchCorrection15Supplement.Check(xml);
         var vat = FrenchVatRate15Supplement.Check(xml, processedAsB2CInternational);
         var vatDebits = FrenchVatDebitOption15Supplement.Check(xml, businessContext?.IsServiceSupply, businessContext?.SellerOptedVatOnDebits);
         var vatCategory = FrenchVatCategory15Supplement.Check(xml);
@@ -194,7 +195,7 @@ public sealed class French15CompositeValidator
         var historical = baseline.Issues.Where(i => !IsReplacedInvoiceRule(i.Rule) &&
             !(addressedToChorusPro && MatchesRule(i.Rule, "BR-FR-CPRO-19")));
         var result = Combine(historical, [(amount.Issues, amount.Complete), (business.Issues, business.Complete), (requiredNotes.Issues, requiredNotes.Complete), (cardinality.Issues, cardinality.Complete), (lineAdjustments.Issues, lineAdjustments.Complete), (lineDetails.Issues, lineDetails.Complete), (lineCalculation.Issues, lineCalculation.Complete), (profilePeriod.Issues, profilePeriod.Complete), (payable.Issues, payable.Complete), (payment.Issues, payment.Complete), (depositPayment.Issues, depositPayment.Complete), (processType.Issues, processType.Complete), (dueDate.Issues, dueDate.Complete), (accountingCurrency.Issues, accountingCurrency.Complete), (paidProcess.Issues, paidProcess.Complete), (lineTotals.Issues, lineTotals.Complete), (adjustmentTotals.Issues, adjustmentTotals.Complete), (totals.Issues, totals.Complete), (textLimits.Issues, textLimits.Complete), (requiredNoteReview?.Issues ?? [], requiredNoteReview?.Complete ?? false), (identity.Issues, identity.Complete), (parties.Issues, parties.Complete), (dates.Issues, dates.Complete), (routing.Issues, routing.Complete), (lifecycleAddresses.Issues, lifecycleAddresses.Complete), (sellerDirectory.Issues, sellerDirectory.Complete), (buyerDirectory.Issues, buyerDirectory.Complete),
-            (multiSeller.Issues, multiSeller.Complete), (multiStructure.Issues, multiStructure.Complete), (creditReference.Issues, creditReference.Complete), (vat.Issues, vat.Complete), (vatDebits.Issues, vatDebits.Complete), (vatCategory.Issues, vatCategory.Complete), (entity.Issues, entity.Complete),
+            (multiSeller.Issues, multiSeller.Complete), (multiStructure.Issues, multiStructure.Complete), (creditReference.Issues, creditReference.Complete), (correction.Issues, correction.Complete), (vat.Issues, vat.Complete), (vatDebits.Issues, vatDebits.Complete), (vatCategory.Issues, vatCategory.Complete), (entity.Issues, entity.Complete),
             (codes?.Issues ?? [], codes?.Complete ?? false), (chorus?.Issues ?? [], chorus?.Complete ?? false),
             (contextResult?.Issues ?? [], contextResult?.Complete ?? false), (businessContextResult?.Issues ?? [], businessContextResult?.Complete ?? false),
             (noteResult?.Issues ?? [], noteResult?.Complete ?? false)]) with
@@ -203,6 +204,41 @@ public sealed class French15CompositeValidator
             InputSha256 = inputSha256
         };
         return invoiceSchema is null ? result : ApplySelectedSchema(result, invoiceSchema.Check(xml, inputLimits), invoiceSchema.DescriptorSha256);
+    }
+
+    /// <summary>Checks an invoice and document-bound negative-correction evidence on the same captured bytes.</summary>
+    /// <remarks>The caller is responsible for authenticating the external cancellation facts.</remarks>
+    public French15CompositeResult CheckInvoiceWithCorrectionEvidence(byte[] xml, bool processedAsB2CInternational, bool? sellerSirenListedInDirectory,
+        FrenchCorrection15Evidence? correctionEvidence, French15CodeLists? codeLists = null, bool addressedToChorusPro = false,
+        bool? buyerEndpointListedInDirectory = null, FrenchInvoiceContext15Evidence? context = null, bool? sellerInFranchise = null,
+        FrenchBusinessContext15Evidence? businessContext = null, IReadOnlyDictionary<string, string>? groupGrossAmounts = null,
+        IReadOnlyDictionary<int, FrenchNoteMeaning>? noteMeanings = null, bool? processedAsB2B = null, bool? expectsLifecycleStatuses = null,
+        bool? sellerDirectoryActive = null, bool? buyerDirectoryActive = null, IReadOnlyDictionary<string, string>? deliverySirens = null,
+        IReadOnlyDictionary<string, bool>? requiredNoteContent = null, string? chorusBuyerSiren = null,
+        FrenchChorusDirectoryEvidence? chorusDirectoryEvidence = null, string? sellerLegalSiren = null, string? buyerLegalSiren = null,
+        DateOnly? actualPaymentDate = null)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        if (xml.Length > inputLimits.MaxBytes)
+            return new("incomplete", package.ManifestSha256, [new Issue("france-1.5", "information", "Invoice exceeds the input byte limit.")]);
+        var snapshot = (byte[])xml.Clone();
+        var result = CheckInvoiceWithChorusDirectory(snapshot, processedAsB2CInternational, sellerSirenListedInDirectory, codeLists,
+            addressedToChorusPro, buyerEndpointListedInDirectory, context, sellerInFranchise, businessContext, groupGrossAmounts,
+            noteMeanings, processedAsB2B, expectsLifecycleStatuses, sellerDirectoryActive, buyerDirectoryActive, deliverySirens,
+            requiredNoteContent, chorusBuyerSiren, chorusDirectoryEvidence, sellerLegalSiren, buyerLegalSiren, actualPaymentDate);
+        using var limitScope = FrenchBoundedXml.UseLimits(inputLimits);
+        var correction = FrenchCorrection15Supplement.Check(snapshot, correctionEvidence);
+        var decisive = correction.Complete && correction.Issues.Any(i => i.Severity == "error");
+        var combined = correction.Issues.Concat(result.Issues.Where(i => i.Rule != "AFNOR-1.5-4.4.4" || i.Stage != "france-invoice-1.5")).Take(1001).ToArray();
+        if (combined.Length > 1000)
+        {
+            var retained = combined.Take(999).ToList();
+            var existingError = result.Outcome == "rejected" ? result.Issues.FirstOrDefault(i => i.Severity == "error") : null;
+            if (existingError is not null && !retained.Contains(existingError)) retained[^1] = existingError;
+            retained.Add(new Issue("france-1.5", "information", "Combined diagnostics were truncated at 1000 entries."));
+            combined = retained.ToArray();
+        }
+        return result with { Outcome = decisive ? "rejected" : result.Outcome, Issues = Array.AsReadOnly(combined) };
     }
 
     /// <summary>Checks CDAR and an explicitly selected trusted exchange schema on the same captured bytes.</summary>

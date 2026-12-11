@@ -43,11 +43,12 @@ public static class FrenchReporting15InvoiceFragment
             (view.PreviousInvoiceId is not null && view.PreviousInvoiceId != view.ContractReference) ||
             (view.PreviousInvoiceDate is not null && view.PreviousInvoiceDate != view.BillingPeriodStart)))
             throw new InvalidDataException("A global-rebate credit note requires an unambiguous contract reference and billing-period start.");
-        var referenceId = globalRebate ? view.ContractReference : view.PreviousInvoiceId;
-        var referenceDate = globalRebate ? view.BillingPeriodStart : view.PreviousInvoiceDate;
+        var rebate = globalRebate ? FrenchGlobalRebate15Mapping.Map(view.InvoiceType, view.ContractReference, view.BillingPeriodStart) : null;
+        var referenceId = rebate?.PreviousInvoiceId ?? view.PreviousInvoiceId;
+        var referenceDate = rebate?.PreviousInvoiceDate ?? view.PreviousInvoiceDate;
         var invoice = new XElement("Invoice",
             new XElement("ID", FrenchReporting15Mapping.MapInvoiceId(view.InvoiceId)), new XElement("IssueDate", Date(view.IssueDate.Value)),
-            new XElement("TypeCode", globalRebate ? "381" : view.InvoiceType), new XElement("CurrencyCode", view.InvoiceCurrency));
+            new XElement("TypeCode", rebate?.InvoiceType ?? view.InvoiceType), new XElement("CurrencyCode", view.InvoiceCurrency));
         if (view.DueDate is DateOnly due) invoice.Add(new XElement("DueDate", Date(due)));
         if (view.VatDueDateCode is not null) invoice.Add(new XElement("TaxDueDateTypeCode", FrenchReporting15Mapping.MapVatDueDateCode(view.VatDueDateCode, view.SourceSyntax)));
         foreach (var note in FrenchReporting15Mapping.MapNotes(view.Notes, includeOtherNotes: true))
