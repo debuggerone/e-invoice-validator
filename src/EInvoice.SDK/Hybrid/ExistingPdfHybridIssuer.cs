@@ -20,8 +20,18 @@ public sealed class ExistingPdfHybridIssuer
     {
         ArgumentNullException.ThrowIfNull(sourcePdf);
         ArgumentNullException.ThrowIfNull(invoiceXml);
-        try { return writer.Write(converter.Convert(sourcePdf), invoiceXml, profile); }
+        if (!writer.WithinInputLimits(sourcePdf.Length, invoiceXml.Length))
+            return new(null, [new Issue("hybrid-pdf", "error", "Input exceeds configured size limits.")]);
+        var source = (byte[])sourcePdf.Clone();
+        var xml = (byte[])invoiceXml.Clone();
+        try
+        {
+            var result = writer.Write(converter.Convert((byte[])source.Clone()), xml, profile);
+            if (result.Succeeded && result.Pdf is not null && converter is IPdfLayoutVerifier layout)
+                layout.VerifyPreservedLayout(source, (byte[])result.Pdf.Clone());
+            return result;
+        }
         catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException or OperationCanceledException))
-        { return new(null, [new Issue("hybrid-pdf", "error", "Existing PDF conversion failed (" + ex.GetType().Name + ").")]); }
+        { return new(null, [new Issue("hybrid-pdf", "error", "Existing PDF conversion, embedding or layout check failed (" + ex.GetType().Name + ").")]); }
     }
 }

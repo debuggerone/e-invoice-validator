@@ -233,6 +233,11 @@ internal static class Cases
         var pdf = Bytes("%PDF-test");
         var hybrid = new HybridInvoiceReader(new FakeBackend(new([attachment], metadata)), new FakePdfA(true));
         check(hybrid.Read(pdf).Succeeded, "Hybrid reader accepts a single XML with matching metadata and verified PDF/A");
+        var originalPdf = (byte[])pdf.Clone();
+        var guardedPdfA = new MatchingPdfA(originalPdf);
+        var mutatingReader = new HybridInvoiceReader(new MutatingBackend(new([attachment], metadata)), guardedPdfA);
+        check(mutatingReader.Read(pdf).Succeeded && pdf.AsSpan().SequenceEqual(originalPdf) && guardedPdfA.Matched,
+            "Hybrid reader validates the original PDF snapshot when a backend mutates its input");
         var german = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
         var html = InvoiceHtmlRenderer.RenderXml(Bytes(UblInvoice), german);
         check(html.Succeeded && html.Html!.Contains("23,80", StringComparison.Ordinal) &&
@@ -277,10 +282,43 @@ internal static class Cases
         var hybridWriter = new HybridInvoiceWriter(new FakeWriter(), new FakeBackend(new([attachment], metadata)), new FakePdfA(true),
             _ => new Result(Array.Empty<Issue>(), true));
         check(hybridWriter.Write(pdf, Bytes(cii), "EN 16931").Succeeded, "Hybrid writer requires and rechecks validated CII");
+        var mutableValidation = new HybridInvoiceWriter(new FakeWriter(), new FakeBackend(new([attachment], metadata)), new FakePdfA(true),
+            candidate => { candidate[0] ^= 1; return new Result(Array.Empty<Issue>(), true); });
+        check(!mutableValidation.Write(pdf, Bytes(cii), "EN 16931").Succeeded,
+            "Hybrid writer rejects a validator that changes the XML it was given");
+        var mutableEmbedding = new HybridInvoiceWriter(new MutatingWriter(), new FakeBackend(new([attachment], metadata)), new FakePdfA(true),
+            _ => new Result(Array.Empty<Issue>(), true));
+        check(!mutableEmbedding.Write(pdf, Bytes(cii), "EN 16931").Succeeded,
+            "Hybrid writer rejects an embedding adapter that changes the invoice bytes");
+        var comparison = new HybridInvoiceComparer(hybrid, new HybridInvoiceTextExtractor(_ => "Invoice number: CII-1", System.Globalization.CultureInfo.InvariantCulture)).Compare(pdf);
+        check(comparison.PdfSha256 == Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(pdf)).ToLowerInvariant() &&
+            comparison.XmlSha256 == Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Bytes(cii))).ToLowerInvariant() &&
+            comparison.Fields.Any(x => x.Field == "invoice.id" && x.Status == HybridFieldComparisonStatus.Match),
+            "Hybrid comparison binds its field evidence to the exact PDF and extracted XML");
+        var failedComparison = new HybridInvoiceComparer(new HybridInvoiceReader(new FakeBackend(new([attachment], metadata)), new FakePdfA(false)),
+            new HybridInvoiceTextExtractor(_ => "Invoice number: CII-1", System.Globalization.CultureInfo.InvariantCulture)).Compare(pdf);
+        check(failedComparison.HasInconclusiveFields && failedComparison.PdfSha256 == comparison.PdfSha256 && failedComparison.XmlSha256 is null,
+            "Hybrid comparison retains only PDF identity if independent PDF/A validation fails");
+        check(HybridInvoiceComparer.CompareFields(new InvoiceDocument(), new Dictionary<string, IReadOnlyList<string>>()).HasInconclusiveFields,
+            "An empty field comparison is inconclusive");
+        var proprietary = ciiRead.Document! with { Payment = new InvoicePayment("30", "Ab 12", null), PaymentAccountIsProprietary = true };
+        var proprietaryComparison = HybridInvoiceComparer.CompareFields(proprietary,
+            new Dictionary<string, IReadOnlyList<string>> { ["payment.account"] = ["ab12"] });
+        check(proprietaryComparison.Fields.Single(x => x.Field == "payment.account").Status == HybridFieldComparisonStatus.Mismatch,
+            "Proprietary account identifiers do not receive IBAN case and whitespace normalization");
         check(new ExistingPdfHybridIssuer(new FakeConverter(false), hybridWriter).Issue(pdf, Bytes(cii), "EN 16931").Succeeded,
             "Existing PDF issuer passes converted PDF through the hybrid writer");
         check(!new ExistingPdfHybridIssuer(new FakeConverter(true), hybridWriter).Issue(pdf, Bytes(cii), "EN 16931").Succeeded,
             "Existing PDF issuer rejects failed conversion");
+        var checkedConverter = new FakeLayoutConverter(false);
+        check(new ExistingPdfHybridIssuer(checkedConverter, hybridWriter).Issue(pdf, Bytes(cii), "EN 16931").Succeeded && checkedConverter.Called,
+            "Existing PDF issuance verifies the final embedded PDF layout evidence");
+        check(!new ExistingPdfHybridIssuer(new FakeLayoutConverter(true), hybridWriter).Issue(pdf, Bytes(cii), "EN 16931").Succeeded,
+            "Existing PDF issuance withholds output when final layout evidence fails");
+        var boundedWriter = new HybridInvoiceWriter(new FakeWriter(), new FakeBackend(new([attachment], metadata)), new FakePdfA(true),
+            _ => new Result(Array.Empty<Issue>(), true), new HybridPdfLimits { InvoiceXmlLimits = new InvoiceReadLimits(MaxBytes: 16) });
+        check(!boundedWriter.Write(pdf, Bytes(cii), "EN 16931").Succeeded,
+            "Hybrid writer applies the configured invoice parsing limit before validation");
         var profileMismatch = new HybridInvoiceWriter(new FakeWriter(), new FakeBackend(new([attachment], metadata)), new FakePdfA(true),
             _ => new Result(Array.Empty<Issue>(), true));
         check(!profileMismatch.Write(pdf, Bytes(cii), "BASIC").Succeeded, "Hybrid writer rejects mismatched profile metadata");
@@ -303,6 +341,13 @@ internal static class Cases
         check(QpdfHybridBackend.ReadMetadata(validXmp) == metadata, "qpdf backend reads Factur-X XMP attributes");
         var updatedXmp = QpdfHybridWriter.UpdateMetadata(validXmp, "BASIC");
         check(QpdfHybridBackend.ReadMetadata(updatedXmp) == new HybridPdfMetadata("factur-x.xml", "BASIC", "1.0", "INVOICE"), "qpdf writer updates template XMP profile");
+        foreach (var profile in new[] { "MINIMUM", "BASIC WL", "BASIC", "EN 16931", "EXTENDED", "XRECHNUNG" })
+        {
+            var expectedName = profile == "XRECHNUNG" ? "xrechnung.xml" : "factur-x.xml";
+            var expectedVersion = profile == "XRECHNUNG" ? "3p0" : "1.0";
+            check(QpdfHybridBackend.ReadMetadata(QpdfHybridWriter.UpdateMetadata(validXmp, profile)) ==
+                new HybridPdfMetadata(expectedName, profile, expectedVersion, "INVOICE"), "Hybrid XMP selection: " + profile);
+        }
         var duplicateXmp = Bytes(System.Text.Encoding.UTF8.GetString(validXmp).Replace("</rdf:RDF>", "<rdf:Description fx:Version=\"1.0\"/></rdf:RDF>", StringComparison.Ordinal));
         var rejectedDuplicateXmp = false;
         try
@@ -451,9 +496,37 @@ internal static class Cases
         public HybridPdfContents Read(byte[] pdf, HybridPdfLimits limits) => contents;
     }
 
+    private sealed class MutatingBackend(HybridPdfContents contents) : IHybridPdfBackend
+    {
+        public HybridPdfContents Read(byte[] pdf, HybridPdfLimits limits)
+        {
+            pdf[0] ^= 1;
+            return contents;
+        }
+    }
+
+    private sealed class MatchingPdfA(byte[] expected) : IPdfAValidator
+    {
+        public bool Matched { get; private set; }
+        public PdfAValidationResult Validate(byte[] pdf)
+        {
+            Matched = pdf.AsSpan().SequenceEqual(expected);
+            return new(true, Matched, Array.Empty<string>());
+        }
+    }
+
     private sealed class FakeWriter : IHybridPdfWriter
     {
         public byte[] Embed(byte[] sourcePdf, byte[] invoiceXml, string conformanceLevel, HybridPdfLimits limits) => sourcePdf;
+    }
+
+    private sealed class MutatingWriter : IHybridPdfWriter
+    {
+        public byte[] Embed(byte[] sourcePdf, byte[] invoiceXml, string conformanceLevel, HybridPdfLimits limits)
+        {
+            invoiceXml[0] ^= 1;
+            return sourcePdf;
+        }
     }
 
     private sealed class FakePdfA(bool valid) : IPdfAValidator
@@ -463,5 +536,16 @@ internal static class Cases
     private sealed class FakeConverter(bool fail) : IPdfA3Converter
     {
         public byte[] Convert(byte[] sourcePdf) => fail ? throw new InvalidDataException() : sourcePdf;
+    }
+
+    private sealed class FakeLayoutConverter(bool fail) : IPdfA3Converter, IPdfLayoutVerifier
+    {
+        public bool Called { get; private set; }
+        public byte[] Convert(byte[] sourcePdf) => sourcePdf;
+        public void VerifyPreservedLayout(byte[] sourcePdf, byte[] resultPdf)
+        {
+            Called = true;
+            if (fail) throw new InvalidDataException("Layout differs.");
+        }
     }
 }

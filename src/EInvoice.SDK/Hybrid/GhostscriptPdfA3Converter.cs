@@ -16,7 +16,13 @@ public interface IPdfA3Converter
     byte[] Convert(byte[] sourcePdf);
 }
 
-public sealed class GhostscriptPdfA3Converter : IPdfA3Converter
+/// <summary>Checks a source and final PDF for preserved layout evidence; this does not prove visual identity.</summary>
+public interface IPdfLayoutVerifier
+{
+    void VerifyPreservedLayout(byte[] sourcePdf, byte[] resultPdf);
+}
+
+public sealed class GhostscriptPdfA3Converter : IPdfA3Converter, IPdfLayoutVerifier
 {
     private readonly string ghostscript, qpdf, pdfText, directory;
     private readonly byte[] icc;
@@ -102,6 +108,41 @@ public sealed class GhostscriptPdfA3Converter : IPdfA3Converter
             var checkedPdf = validator.Validate(result);
             if (!checkedPdf.Complete || !checkedPdf.IsConformant) throw new InvalidDataException("Converted PDF failed independent PDF/A-3 validation.");
             return result;
+        }
+        finally { try { Directory.Delete(work, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+    }
+
+    /// <summary>Requires matching page counts and extracted text layout after final embedding.</summary>
+    public void VerifyPreservedLayout(byte[] sourcePdf, byte[] resultPdf)
+    {
+        ArgumentNullException.ThrowIfNull(sourcePdf);
+        ArgumentNullException.ThrowIfNull(resultPdf);
+        if (sourcePdf.Length is 0 || resultPdf.Length is 0 || sourcePdf.Length > limits.MaxPdfBytes || resultPdf.Length > limits.MaxPdfBytes)
+            throw new InvalidDataException("PDF exceeds the layout-check limit or is empty.");
+        if (OperatingSystem.IsWindows()) Directory.CreateDirectory(directory);
+        else
+        {
+            Directory.CreateDirectory(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            var shared = UnixFileMode.GroupRead | UnixFileMode.GroupWrite | UnixFileMode.GroupExecute | UnixFileMode.OtherRead | UnixFileMode.OtherWrite | UnixFileMode.OtherExecute;
+            if ((File.GetUnixFileMode(directory) & shared) != 0) throw new InvalidOperationException("PDF conversion directory must be private.");
+        }
+        var work = Path.Combine(directory, Guid.NewGuid().ToString("N"));
+        if (OperatingSystem.IsWindows()) Directory.CreateDirectory(work);
+        else Directory.CreateDirectory(work, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        try
+        {
+            var source = Path.Combine(work, "source.pdf");
+            var target = Path.Combine(work, "final.pdf");
+            WritePrivate(source, sourcePdf);
+            WritePrivate(target, resultPdf);
+            var clock = Stopwatch.StartNew();
+            byte[] Run(string executable, string[] arguments, int max) => new QpdfAttachmentExtractor(executable, work, limits, timeout)
+                .Run(arguments, max, HybridPdfProcess.Remaining(clock, timeout));
+            var sourceText = Run(pdfText, ["-enc", "UTF-8", "-layout", source, "-"], 10_000_000);
+            if (sourceText.All(b => b is 9 or 10 or 12 or 13 or 32) ||
+                !sourceText.AsSpan().SequenceEqual(Run(pdfText, ["-enc", "UTF-8", "-layout", target, "-"], 10_000_000)) ||
+                !Run(qpdf, ["--show-npages", source], 128).AsSpan().SequenceEqual(Run(qpdf, ["--show-npages", target], 128)))
+                throw new InvalidDataException("Final PDF page count or extracted text layout changed.");
         }
         finally { try { Directory.Delete(work, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
     }
