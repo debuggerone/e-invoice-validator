@@ -1,6 +1,7 @@
 // Extracts the global-rebate reference mapping shared by French flows 1 and 10.1.
 
 using System.Globalization;
+using System.Xml;
 using System.Xml.Linq;
 
 namespace EInvoice.SDK.France;
@@ -46,9 +47,20 @@ public static class FrenchGlobalRebate15Mapping
             start = One(One(root, cac + "InvoicePeriod"), cbc + "StartDate");
         }
         else throw new InvalidDataException("Expected a CII or UBL invoice.");
-        if (start is null || start.HasElements || (isCii && (string?)start.Attribute("format") != "102") ||
-            !DateOnly.TryParseExact(start.Value, isCii ? "yyyyMMdd" : "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
-            throw new InvalidDataException("The billing-period start is missing or invalid.");
+        if (start is null || start.HasElements) throw new InvalidDataException("The billing-period start is missing or invalid.");
+        DateOnly date;
+        if (isCii)
+        {
+            if ((string?)start.Attribute("format") != "102" ||
+                !DateOnly.TryParseExact(start.Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out date))
+                throw new InvalidDataException("The billing-period start is missing or invalid.");
+        }
+        else
+        {
+            if (!FrenchInvoice15DateSupplement.TryReadYear(start, false, out _))
+                throw new InvalidDataException("The billing-period start is missing or invalid.");
+            date = DateOnly.FromDateTime(XmlConvert.ToDateTimeOffset(start.Value).DateTime);
+        }
         return Map(Text(type), Text(contract), date);
     }
 
