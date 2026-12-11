@@ -881,10 +881,10 @@ public static class FrenchCdar15Supplement
                 var collected = currentDetails.SelectMany(s => s.Elements(Ram + "SpecifiedDocumentCharacteristic"))
                     .Where(IsMen).ToArray();
                 var allCollected = characteristics.Where(IsMen).ToArray();
-                if (status == "212" && allCollected.Length > collected.Length)
+                if (addressedToPublicPlatform && status == "212" && allCollected.Length > collected.Length)
                 {
                     complete = false;
-                    Emit(new Issue("france-cdar-1.5", "information", "The rules do not clarify whether MEN groups belonging to historical details count for the current collected status.", "BR-FR-CDV-19"));
+                    Emit(new Issue("france-cdar-1.5", "information", "The public-platform collection checks cannot bind historical or unbound MEN groups to the current status.", "FR-PPF-G7-36"));
                 }
                 if (status == "212" && (!ambiguousDetails || collected.Length > 0) && (collected.Length > 0 || (allCollected.Length == 0 && !ambiguousCharacteristicTypes))) CheckPublicCollection(collected, reference);
                 bool? MissingAmountOrRate(XElement characteristic)
@@ -905,13 +905,8 @@ public static class FrenchCdar15Supplement
                     complete = false;
                     Emit(new Issue("france-cdar-1.5", "information", "A MEN amount or rate has ambiguous content or cardinality.", "BR-FR-CDV-14"));
                 }
-                if (status == "212" && ((allCollected.Length == 0 && !ambiguousCharacteristicTypes) || collected.Any(c => MissingAmountOrRate(c) == true)))
+                if (status == "212" && ((allCollected.Length == 0 && !ambiguousCharacteristicTypes) || allCollected.Any(c => MissingAmountOrRate(c) == true)))
                     Add("BR-FR-CDV-14", "A collected-payment status requires MEN details with amount and VAT rate.", reference);
-                else if (status == "212" && allCollected.Any(c => MissingAmountOrRate(c) == true))
-                {
-                    complete = false;
-                    Emit(new Issue("france-cdar-1.5", "information", "A historical or unbound MEN group lacks amount or rate; its relationship to the current status is unclear.", "BR-FR-CDV-14"));
-                }
                 if (status == "212" && allCollected.Length == 0 && !ambiguousCharacteristicTypes)
                     Add("BR-FR-CDV-19", "A collected-payment status requires a MEN detail.", reference);
                 foreach (var characteristic in characteristics)
