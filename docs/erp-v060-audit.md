@@ -62,7 +62,7 @@ This audit covers section 3 of the assignment and the source in this worktree. â
 
 | Requirement | Source and remaining work |
 | --- | --- |
-| Available profiles, rule versions and formats | `EInvoiceSdk.GetCapabilities`, API `capabilities` and CLI `doctor` expose registered identities, versions, syntaxes and process-independent registrations; activated API and CLI discovery report the current authorized profile. Behavior after dynamic changes and profile-specific issuance parity require tests. |
+| Available profiles, rule versions and formats | `EInvoiceSdk.GetCapabilities` and CLI `doctor` expose registered identities, versions, syntaxes and process-independent registrations. API discovery filters startup registrations to its selected version; activated API and CLI discovery report the exact current authorized profile. Format lists describe operations across each interface, not every conversion or complete mapping. |
 | Available PDF functions and transport | SDK capabilities list adapters requiring host configuration. API reports configured hybrid features and no API transport; CLI reports configured PDF asset existence and no CLI transport. These are configuration/inventory reports, not executable, service or network health probes. The SDK Peppol adapter requires independent host configuration and is not an API/CLI sending endpoint. |
 | CLI `doctor` | The command reads trusted rule registration and reports worker and configured tool-file presence. It does not execute the worker or PDF tools, validate licenses or establish usability. |
 

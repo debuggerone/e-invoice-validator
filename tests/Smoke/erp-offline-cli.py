@@ -74,6 +74,27 @@ with tempfile.TemporaryDirectory(prefix='erp-offline-', dir=scratch_root) as tem
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environment, timeout=45, check=False)
     if result.returncode != 0 or not json.loads(result.stdout)['pdfTools']['qpdf']:
         raise SystemExit('Offline runtime profile failed: ' + result.stderr.decode('utf-8', 'replace'))
+    # File existence and absolute configuration are separate facts; none of the values may be echoed.
+    marker = 'private-capability-marker'
+    missing = str(scratch / marker)
+    doctor_env = dict(environment, EINVOICE_VALIDATION_WORKER=missing,
+                      EINVOICE_API_KEY=marker, EINVOICE_IDEMPOTENCY_KEY=marker,
+                      EINVOICE_QPDF_PATH=str(installed / 'tools/example'),
+                      EINVOICE_VERAPDF_PATH=missing, EINVOICE_HYBRID_WORK_PATH=str(scratch / 'missing-work'))
+    doctor = subprocess.run(['dotnet', sys.argv[1], 'doctor', str(installed / 'rules/example')],
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=doctor_env, timeout=45, check=False)
+    if doctor.returncode != 0:
+        raise SystemExit('Doctor failed with partial configuration: ' + doctor.stderr.decode('utf-8', 'replace'))
+    report = json.loads(doctor.stdout)
+    if (report['validationWorkerConfigured'] or not report['pdfTools']['qpdf'] or report['pdfTools']['veraPdf'] or
+            report['pdfTools']['workDirectory'] or not report['hybridHtmlRenderingConfigured'] or report['transport'] or
+            report['probesExecuted'] or marker.encode() in doctor.stdout or str(scratch).encode() in doctor.stdout):
+        raise SystemExit('Doctor misreported partial configuration or disclosed a path or secret')
+    doctor_env['EINVOICE_VERAPDF_PATH'] = 'relative-tool'
+    doctor = subprocess.run(['dotnet', sys.argv[1], 'doctor', str(installed / 'rules/example')],
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=doctor_env, timeout=45, check=False)
+    if doctor.returncode != 0 or json.loads(doctor.stdout)['hybridHtmlRenderingConfigured']:
+        raise SystemExit('Doctor accepted a relative hybrid tool configuration')
     bad_usage = subprocess.run(['dotnet', sys.argv[1], 'offline', str(installed), 'profiles/runtime.json', str(scratch / 'work'), 'unknown'],
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environment, timeout=45, check=False)
     if bad_usage.returncode != 64 or bad_usage.stdout:

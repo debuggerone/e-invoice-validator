@@ -105,7 +105,7 @@ paths:
       security: [{ bearerAuth: [] }]
       responses:
         '200':
-          description: Configuration and rule inventory; no executable or service probes
+          description: Selected rule and configuration inventory; no executable or service probes
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Capabilities' }
@@ -510,10 +510,12 @@ components:
               status: { type: integer, enum: [0, 1, 2], description: '0 match, 1 mismatch, 2 inconclusive.' }
     Capabilities:
       type: object
-      required: [jsonContractVersions, xmlSyntaxes, profiles, profileSnapshot, hybridExtractionConfigured, existingPdfEmbeddingConfigured, hybridIssuanceConfigured, existingPdfConversionConfigured, hybridComparisonConfigured, pdfA3Levels, hybridJurisdictions, durableIdempotencyConfigured, sharedIdempotencyConfigured, batchXmlIssuance, offlineAssetProvisioning, offlineRuntimeProfiles, htmlRendering, hybridHtmlRenderingConfigured, transport]
+      required: [jsonContractVersions, xmlSyntaxes, inputFormats, outputFormats, profiles, profileSnapshot, ruleVersion, hybridExtractionConfigured, existingPdfEmbeddingConfigured, hybridIssuanceConfigured, existingPdfConversionConfigured, hybridComparisonConfigured, pdfA3Levels, hybridJurisdictions, edifactDirectoriesConfigured, durableIdempotencyConfigured, sharedIdempotencyConfigured, batchXmlIssuance, offlineAssetProvisioning, offlineRuntimeProfiles, htmlRendering, hybridHtmlRenderingConfigured, transport]
       properties:
         jsonContractVersions: { type: array, items: { type: string } }
         xmlSyntaxes: { type: array, items: { type: string } }
+        inputFormats: { type: array, description: 'Formats accepted by at least one operation; not every conversion is supported.', items: { type: string } }
+        outputFormats: { type: array, description: 'Formats produced by at least one operation; availability may depend on configuration.', items: { type: string } }
         profiles:
           type: array
           items:
@@ -526,6 +528,7 @@ components:
               version: { type: string }
               ignoreProcessId: { type: boolean }
         profileSnapshot: { type: string, enum: [startup, authorized-active] }
+        ruleVersion: { type: string, description: 'Selected version; the profile list may be empty when it is not registered.' }
         ruleManifestSha256: { type: [string, 'null'] }
         ruleActivationSequence: { type: [integer, 'null'], format: int64 }
         hybridExtractionConfigured: { type: boolean }
@@ -535,6 +538,7 @@ components:
         hybridComparisonConfigured: { type: boolean }
         pdfA3Levels: { type: array, items: { type: string, enum: ['3a', '3b', '3u'] } }
         hybridJurisdictions: { type: array, items: { type: string, enum: [factur-x, germany] } }
+        edifactDirectoriesConfigured: { type: array, description: 'Loaded directory archives; directory checks remain incomplete.', items: { type: string, enum: [D96A, D22A] } }
         durableIdempotencyConfigured: { type: boolean }
         sharedIdempotencyConfigured: { type: boolean }
         batchXmlIssuance: { type: boolean }

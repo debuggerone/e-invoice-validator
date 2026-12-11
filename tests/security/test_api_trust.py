@@ -156,6 +156,12 @@ class ProductionRuleTrust(unittest.TestCase):
     self.assertTrue(doctor_report['activationAuthorized']);self.assertEqual(doctor_report['profileSnapshot'],'authorized-active')
     self.assertEqual(doctor_report['ruleActivationSequence'],1);self.assertEqual(len(doctor_report['profiles']),1)
     self.assertEqual(doctor_report['profiles'][0]['specificationId'],'test')
+    def capabilities():
+     request=urllib.request.Request(url+'/v1/invoices/capabilities',headers={'Authorization':'Bearer synthetic-key'})
+     with urllib.request.urlopen(request,timeout=30) as response: return json.load(response)
+    active_caps=capabilities()
+    self.assertEqual(active_caps['profileSnapshot'],'authorized-active');self.assertEqual(active_caps['ruleVersion'],'test')
+    self.assertEqual(active_caps['profiles'],doctor_report['profiles']);self.assertFalse(active_caps['profiles'][0]['ignoreProcessId'])
     legacy_env=ordinary_env.copy();legacy_env['EINVOICE_IDEMPOTENCY_KEY']='unsafe-legacy'
     legacy_output=root/'unsafe-legacy.xml'
     refused=subprocess.run([dotnet,str(cli_dll),'issue-xml',str(package),'test',str(erp_input),str(legacy_output)],cwd=ROOT,env=legacy_env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=90)
@@ -195,6 +201,9 @@ class ProductionRuleTrust(unittest.TestCase):
      for request in ongoing:
       pinned=request.result(timeout=30);self.assertTrue(pinned['isValid']);self.assertIn(pinned['ruleActivationSequence'],(1,2))
     self.assertTrue(result['isValid']);self.assertEqual(result['ruleVersion'],'test2')
+    updated_caps=capabilities()
+    self.assertEqual(updated_caps['ruleVersion'],'test2');self.assertEqual(updated_caps['ruleActivationSequence'],2)
+    self.assertEqual([profile['version'] for profile in updated_caps['profiles']],['test2'])
     with self.assertRaises(urllib.error.HTTPError) as changed_context: urllib.request.urlopen(shared_request('activated-share'),timeout=60)
     self.assertEqual(changed_context.exception.code,409);changed_context.exception.close()
     stale=root/'stale.xml'
@@ -216,6 +225,8 @@ class ProductionRuleTrust(unittest.TestCase):
     with self.assertRaises(urllib.error.HTTPError) as raised: validate()
     self.assertEqual(raised.exception.code,503)
     raised.exception.close()
+    with self.assertRaises(urllib.error.HTTPError) as unavailable: capabilities()
+    self.assertEqual(unavailable.exception.code,503);unavailable.exception.close()
    finally:
     if active.poll() is None: active.terminate();active.wait(timeout=15)
    rejects(active_env)

@@ -564,6 +564,11 @@ static bool ConfiguredDirectory(string name)
     var path = Environment.GetEnvironmentVariable(name);
     return !string.IsNullOrWhiteSpace(path) && Path.IsPathFullyQualified(path) && Directory.Exists(path);
 }
+static bool ConfiguredAbsolutePath(string name)
+{
+    var path = Environment.GetEnvironmentVariable(name);
+    return !string.IsNullOrWhiteSpace(path) && Path.IsPathFullyQualified(path);
+}
 static (string? PublicKey, string? Signature) IssuanceTrust(string packageRoot)
 {
     var publicKeyPath = Environment.GetEnvironmentVariable("EINVOICE_RULE_PUBLIC_KEY_PATH");
@@ -670,10 +675,13 @@ try
         var profiles = active is null ? sdk.AvailableProfileRegistrations :
             new[] { new ProfileRuleRegistration(active.Authorization.Profile, active.Authorization.Version, false) };
         var worker = ValidationWorker();
+        var capabilities = sdk.GetCapabilities();
         Console.WriteLine(JsonSerializer.Serialize(new
         {
-            jsonContractVersions = new[] { "1" },
-            xmlSyntaxes = new[] { "UblInvoice", "UblCreditNote", "CrossIndustryInvoice" },
+            jsonContractVersions = capabilities.JsonContractVersions,
+            xmlSyntaxes = capabilities.InvoiceSyntaxes,
+            inputFormats = capabilities.InputFormats.Append("edifact"),
+            outputFormats = capabilities.OutputFormats.Append("edifact"),
             profiles = profiles.Select(p => new { syntax = p.Identity.Syntax.ToString(), specificationId = p.Identity.SpecificationId,
                 processId = p.Identity.ProcessId, version = p.Version, ignoreProcessId = p.IgnoreProcessId }),
             profileSnapshot = active is null ? "startup" : "authorized-active",
@@ -685,8 +693,10 @@ try
             hybridIssuanceRequiresCallerAssets = true,
             existingPdfConversionRequiresCallerTools = true,
             existingPdfEmbeddingRequiresCallerTools = true,
-            pdfA3Levels = sdk.GetCapabilities().PdfA3Levels,
-            hybridJurisdictions = sdk.GetCapabilities().HybridJurisdictions,
+            pdfA3Levels = capabilities.PdfA3Levels,
+            hybridJurisdictions = capabilities.HybridJurisdictions,
+            hybridHtmlRenderingConfigured = ConfiguredAbsolutePath("EINVOICE_QPDF_PATH") &&
+                ConfiguredAbsolutePath("EINVOICE_VERAPDF_PATH") && ConfiguredAbsolutePath("EINVOICE_HYBRID_WORK_PATH"),
             pdfTools = new
             {
                 qpdf = ConfiguredFile("EINVOICE_QPDF_PATH"),
