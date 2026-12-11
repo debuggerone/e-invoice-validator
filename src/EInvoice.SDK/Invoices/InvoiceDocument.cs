@@ -8,7 +8,7 @@ namespace EInvoice.SDK.Invoices;
 
 /// <summary>
 /// A deliberately syntax-neutral subset of an invoice. Values that the model does not
-/// represent are reported by <see cref="InvoiceXml.Read"/> and must not be silently
+/// represent are reported by the XML reader and must not be silently
 /// discarded by a conversion.
 /// </summary>
 public sealed record InvoiceDocument

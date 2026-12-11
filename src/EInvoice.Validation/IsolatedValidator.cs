@@ -95,7 +95,10 @@ public static class ValidationEngineIdentity
     {
         get
         {
-            var material = string.Join("\n", typeof(Validator).Assembly.ManifestModule.ModuleVersionId.ToString("D"),
+            var material = string.Join("\n", typeof(ProfileRuleRegistry).Assembly.ManifestModule.ModuleVersionId.ToString("D"),
+                typeof(Issue).Assembly.ManifestModule.ModuleVersionId.ToString("D"),
+                typeof(Validator).Assembly.ManifestModule.ModuleVersionId.ToString("D"),
+                typeof(SaxonSchematron).Assembly.ManifestModule.ModuleVersionId.ToString("D"),
                 typeof(Saxon.Api.Processor).Assembly.ManifestModule.ModuleVersionId.ToString("D"),
                 System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription,
                 OperatingSystem.IsLinux() ? "linux" : OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsMacOS() ? "macos" : "other",

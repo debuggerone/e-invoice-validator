@@ -237,10 +237,28 @@
         "resolved": "6.1.1",
         "contentHash": "LVm6vUUWhghUATpbB4iYKgepkV86fDF6V6qHQKG/rnrvsMX0aUMse97lvNmGDEtq9BSp710xtJ3lTaAV44moXg=="
       },
+      "einvoice.schematron": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Validation.Abstractions": "[1.0.0, )",
+          "SaxonCS-HE": "[13.1.0, )"
+        }
+      },
       "einvoice.validation": {
         "type": "Project",
         "dependencies": {
-          "SaxonCS-HE": "[13.1.0, )"
+          "EInvoice.Schematron": "[1.0.0, )",
+          "EInvoice.Validation.Abstractions": "[1.0.0, )",
+          "EInvoice.Validation.Engine": "[1.0.0, )"
+        }
+      },
+      "einvoice.validation.abstractions": {
+        "type": "Project"
+      },
+      "einvoice.validation.engine": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Validation.Abstractions": "[1.0.0, )"
         }
       }
     }

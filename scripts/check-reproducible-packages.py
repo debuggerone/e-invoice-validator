@@ -10,8 +10,8 @@ def inventory(folder):
    names=archive.namelist()
    if len(names)!=len(set(names)): raise ValueError('Duplicate ZIP member: '+path.name)
    out[path.name]={name:hashlib.sha256(archive.read(name)).hexdigest() for name in sorted(names)}
- if len(out)!=6: raise ValueError('Expected exactly six SDK NuGet packages')
+ if len(out)!=17: raise ValueError('Expected exactly seventeen SDK NuGet packages')
  return out
 first,second=map(inventory,sys.argv[1:])
 if first!=second: raise SystemExit('Clean build package members differ')
-print('All six clean build packages have identical member names and contents; ZIP metadata not compared')
+print('All seventeen clean build packages have identical member names and contents; ZIP metadata not compared')

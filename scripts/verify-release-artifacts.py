@@ -16,7 +16,7 @@ try:
 except ValueError as exc:
     raise SystemExit('Invalid release version') from exc
 if core >= (0, 6, 0):
-    expected.add('einvoice.edifact')
+    expected.update({'einvoice.edifact', 'einvoice.core', 'einvoice.pdf', 'einvoice.countries.france', 'einvoice.countries.france.pdf', 'einvoice.validation.abstractions', 'einvoice.validation.engine', 'einvoice.schematron', 'einvoice.formats.xml', 'einvoice.erp', 'einvoice.profiles', 'einvoice.testing'})
 found = set()
 for package in root.glob('*.nupkg'):
     with zipfile.ZipFile(package) as archive:

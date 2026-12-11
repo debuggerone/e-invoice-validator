@@ -329,15 +329,84 @@
         "resolved": "6.1.1",
         "contentHash": "LVm6vUUWhghUATpbB4iYKgepkV86fDF6V6qHQKG/rnrvsMX0aUMse97lvNmGDEtq9BSp710xtJ3lTaAV44moXg=="
       },
+      "einvoice.core": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Validation.Abstractions": "[1.0.0, )"
+        }
+      },
+      "einvoice.countries.france": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Formats.Xml": "[1.0.0, )",
+          "EInvoice.Validation": "[1.0.0, )"
+        }
+      },
+      "einvoice.countries.france.pdf": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Countries.France": "[1.0.0, )",
+          "EInvoice.Pdf": "[1.0.0, )"
+        }
+      },
+      "einvoice.erp": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Formats.Xml": "[1.0.0, )"
+        }
+      },
+      "einvoice.formats.xml": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Core": "[1.0.0, )"
+        }
+      },
+      "einvoice.pdf": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Formats.Xml": "[1.0.0, )"
+        }
+      },
+      "einvoice.profiles": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Validation": "[1.0.0, )"
+        }
+      },
+      "einvoice.schematron": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Validation.Abstractions": "[1.0.0, )",
+          "SaxonCS-HE": "[13.1.0, )"
+        }
+      },
       "einvoice.validation": {
         "type": "Project",
         "dependencies": {
-          "SaxonCS-HE": "[13.1.0, )"
+          "EInvoice.Schematron": "[1.0.0, )",
+          "EInvoice.Validation.Abstractions": "[1.0.0, )",
+          "EInvoice.Validation.Engine": "[1.0.0, )"
+        }
+      },
+      "einvoice.validation.abstractions": {
+        "type": "Project"
+      },
+      "einvoice.validation.engine": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Validation.Abstractions": "[1.0.0, )"
         }
       },
       "EInvoice.Validator.SDK": {
         "type": "Project",
         "dependencies": {
+          "EInvoice.Core": "[1.0.0, )",
+          "EInvoice.Countries.France": "[1.0.0, )",
+          "EInvoice.Countries.France.Pdf": "[1.0.0, )",
+          "EInvoice.Erp": "[1.0.0, )",
+          "EInvoice.Formats.Xml": "[1.0.0, )",
+          "EInvoice.Pdf": "[1.0.0, )",
+          "EInvoice.Profiles": "[1.0.0, )",
           "EInvoice.Validation": "[1.0.0, )",
           "Peppol.Client": "[1.0.0, )",
           "Peppol.Discovery": "[1.0.0, )"

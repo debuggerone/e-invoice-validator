@@ -1,5 +1,78 @@
 # Architecture and acceptance gates
 Independent .NET SDK. Modules must be separately testable. Implement document models/serialization, UBL/CII conversion, PDF embedding/extraction and PDF/A checks; native XSD validation and SaxonCS-HE Schematron; official versioned rules and conformance fixtures; Peppol discovery, signed SMP metadata, SML registration, SBDH, AS4/ebMS3/WS-Security, PKI, receipts, retry, deduplication, storage, reporting, API and CLI.
+
+## v0.6.0 package boundaries
+
+These project boundaries are in development. Their builds, package contents, binary compatibility and independent installation have not yet been verified. `EInvoice.Validator.SDK` remains the umbrella; existing namespaces stay the same and its assembly declares type forwards for types moved out of it. When merging public API changes in those directories, update the forwards with `python3 scripts/manage-sdk-type-forwards.py --write` and `python3 scripts/manage-validation-type-forwards.py --write`. Consumers should use matching package versions. Type forwarding, serialization with assembly-qualified type names, trimming and mixed-version upgrades require the compatibility checks tracked in #129 before release.
+
+```mermaid
+graph TD
+    SDK[EInvoice.Validator.SDK] --> CORE[EInvoice.Core]
+    SDK --> ERP[EInvoice.Erp]
+    SDK --> PROFILES[EInvoice.Profiles]
+    SDK --> PDF[EInvoice.Pdf]
+    SDK --> FR[EInvoice.Countries.France]
+    SDK --> FRPDF[EInvoice.Countries.France.Pdf]
+    SDK --> PC[Peppol.Client]
+    FRPDF --> FR
+    FRPDF --> PDF
+    FR --> XML[EInvoice.Formats.Xml]
+    FR --> V[EInvoice.Validation]
+    ERP --> XML
+    PDF --> XML
+    EDI[EInvoice.Edifact] --> XML
+    XML --> CORE
+    CORE --> A[EInvoice.Validation.Abstractions]
+    PROFILES --> V
+    V --> ENGINE[EInvoice.Validation.Engine]
+    V --> SCH[EInvoice.Schematron]
+    ENGINE --> A
+    SCH --> A
+    TEST[EInvoice.Testing] --> A
+    PC --> PD[Peppol.Discovery]
+    PC --> V
+    PC --> PK[Peppol.Core]
+    PD --> PK
+```
+
+| Owner | Code and direct dependencies |
+| --- | --- |
+| `EInvoice.Validation.Abstractions` | Shared `InvoiceSyntax`, diagnostics, bounded input limits and Schematron provider contracts; no third-party dependencies. |
+| `EInvoice.Validation.Engine` | Bounded XSD-only validation and SVRL diagnostics with a caller-provided Schematron implementation; references Abstractions, with no Saxon or Peppol dependency. `SchemaOnlyValidator` reports schema conformance only. |
+| `EInvoice.Schematron` | The existing bounded SaxonCS-HE executor; references Abstractions and SaxonCS-HE. |
+| `EInvoice.Validation` | Compatibility package for profile detection, registration, trusted rule loading and worker execution; references Abstractions, Engine and Schematron. It forwards the public types moved to those assemblies. |
+| `EInvoice.Core` | Shared invoice records, calculation and format adapter contracts; references Abstractions only. |
+| `EInvoice.Formats.Xml` | Existing bounded UBL invoice, UBL credit note and CII reader, writer and loss-aware conversion; references Core. |
+| `EInvoice.Erp` | Versioned invoice JSON and existing-PDF request contracts; references Formats.Xml and includes their JSON schemas. |
+| `EInvoice.Profiles` | Explicit caller-labelled standard, country, format and rule-version selection over trusted, separately provisioned packages; references Validation. |
+| `EInvoice.Testing` | Bounded runner for caller-supplied validation cases and expected outcomes; references Abstractions and contains no normative fixtures. |
+| `EInvoice.Pdf` | Hybrid PDF readers, writers, presentation and external tool adapters; references Formats.Xml. PDF/A still needs separately configured validation. |
+| `EInvoice.Countries.France` | French invoice, CDAR and reporting checks, evidence and document builders; references Formats.Xml and Validation. Current AFNOR coverage is partial. |
+| `EInvoice.Countries.France.Pdf` | French readable and hybrid PDF integration; references France and Pdf. |
+| `EInvoice.Edifact` | Existing bounded EDIFACT INVOIC/ORDERS subsets and conversion; references Formats.Xml and EDI.Net, not the SDK umbrella. Directory and external code-list assets remain separately provisioned. |
+| `EInvoice.Validator.SDK` | Existing `EInvoiceSdk`, validated issuance, batches, HTML rendering, persistence, rule updates, provisioning and webhooks; references Core, Formats.Xml, Erp, Profiles, Pdf, France, France.Pdf, Validation and existing Peppol packages. Existing schemas remain in the umbrella. |
+| `Peppol.Core`, `Peppol.Discovery`, `Peppol.Client` | Existing Peppol identifiers, discovery and client/transport boundaries; client references Discovery, Core and Validation. |
+
+The implementation files remain in their existing source directories and are compiled once by their owning projects. UBL and CII share the partial `InvoiceXml` implementation and conversion loss analysis, so Formats.Xml owns both; separate UBL and CII packages would either duplicate that implementation or require a further refactor. CDAR shares French lifecycle and evidence logic and stays in France. The compatibility Validation package intentionally still brings Saxon; use Engine with an independently supplied executor for validation without that dependency. The split changes the validation worker's engine identity to include each participating assembly, so mixed old/new workers fail the existing identity comparison.
+
+`InvoiceFormatRegistry` provides explicit application-owned adapter registration, with an `XmlInvoiceFormatAdapter` for the existing UBL and CII implementations. Unknown or duplicate identifiers do not fall back. EDIFACT needs its envelope and remains accessible through its existing API; it can be adapted by the caller. `ProfileCatalog` binds caller-assigned standard, country, profile and rule-version labels to one exact `ProfileRuleRegistry` registration; an explicitly selected process-independent registration cannot be replaced by a more specific registration. Callers authenticate the assets and the labels. Software package versions do not select rule versions. These registries do not imply a complete jurisdiction implementation.
+
+### Country package decisions
+
+| Proposed country | Decision and existing functionality |
+| --- | --- |
+| Germany | XRechnung and ZUGFeRD use separately prepared rule bundles with Validation; hybrid PDF code is in Pdf. No Germany NuGet wrapper is introduced until it owns distinct implementation. |
+| France | `EInvoice.Countries.France` and its optional Pdf integration own the existing selected checks and builders; full French compliance is not established. |
+| Japan | Existing separately provisioned PINT-JP bundle and Validation registry; no country NuGet wrapper. |
+| Australia | Existing separately provisioned PINT A-NZ bundle and Validation registry; no country NuGet wrapper. |
+| New Zealand | The same A-NZ bundle; no duplicate or independent national rule claim. |
+| Singapore | Existing separately provisioned PINT-SG bundle and Validation registry; no country NuGet wrapper. |
+| Malaysia | Existing separately provisioned PINT-MY bundle and Validation registry; no country NuGet wrapper. |
+| United Arab Emirates | Existing separately provisioned PINT-AE billing and self-billing bundles; no country NuGet wrapper. |
+| Oman | Existing separately provisioned PINT-OM billing and self-billing bundles; no country NuGet wrapper. |
+
+PINT scope and versions are listed in [PINT profiles](pint-profiles.md); these bundles are not a general national compliance claim. Third-party rule assets are obtained separately under their own terms and are not packaged with the SDK. Both-framework lock files were regenerated by restore and still require review. The release owner must configure trusted publishing for the new IDs and complete the integration and compatibility gates before publication.
+
 The implementation includes native XSD validation, SaxonCS Schematron execution, SVRL diagnostics, secure XML parsing with DTD rejection, UBL/CII profile identity detection and explicit profile/version selection. Registered exact process identities take priority; packages that explicitly select by syntax and specification alone can delegate process checks to their rule steps. Rule asset manifests verify declared file hashes against trusted metadata; they do not authenticate the metadata itself or establish that all dependencies are listed. The caller must provide trusted local stylesheets and schema sets; do not accept them from invoice senders. Peppol discovery and AS4 transport are implemented; their security and interoperability boundaries are described in [AS4 security](peppol/as4-security-status.md). Never treat incomplete validation as success.
 Compare results against official KoSIT fixtures before comparison with competing .NET libraries.
 

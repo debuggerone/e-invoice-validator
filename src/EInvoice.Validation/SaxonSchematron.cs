@@ -7,7 +7,7 @@ using Saxon.Api;
 namespace EInvoice.Validation;
 
 /// <summary>Executes precompiled Schematron XSLT from trusted local rule assets only.</summary>
-public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron
+public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron, IBoundedSchematron
 {
     private sealed class BoundedOutput : MemoryStream
     {
@@ -431,6 +431,12 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron
 
     internal XDocument EvaluateForValidationSnapshot(byte[] xml, string stylesheet, IReadOnlyDictionary<string, byte[]> assets,
         int findingLimit) => EvaluateCore(xml, stylesheet, null, findingLimit, PrepareOwnedSnapshot(stylesheet, assets));
+
+    XDocument IBoundedSchematron.EvaluateForValidation(byte[] xml, string stylesheet, IReadOnlyDictionary<string, string>? assets, int findingLimit) =>
+        EvaluateForValidation(xml, stylesheet, assets, findingLimit);
+
+    XDocument IBoundedSchematron.EvaluateForValidationSnapshot(byte[] xml, string stylesheet, IReadOnlyDictionary<string, byte[]> assets, int findingLimit) =>
+        EvaluateForValidationSnapshot(xml, stylesheet, assets, findingLimit);
 
     private XDocument EvaluateCore(byte[] xml, string trustedStylesheet,
         IReadOnlyDictionary<string, string>? verifiedAssets, int? findingLimit = null, Prepared? snapshot = null)

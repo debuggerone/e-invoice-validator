@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><Description>Bounded XML schema validation and SVRL diagnostics with caller-selected Schematron execution.</Description></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../EInvoice.Validation.Abstractions/EInvoice.Validation.Abstractions.csproj" />
+    <Compile Include="../EInvoice.Validation/Validator.cs;../EInvoice.Validation/ValidationTelemetry.cs" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

@@ -4,7 +4,7 @@ import argparse, base64, json
 from pathlib import Path
 from urllib.parse import quote
 
-PROJECTS=['EInvoice.Validation','EInvoice.SDK','EInvoice.Edifact','EInvoice.Api','EInvoice.Cli','EInvoice.Hybrid.Limiter','EInvoice.Validation.Worker','Peppol.Core','Peppol.Discovery','Peppol.Client']
+PROJECTS=['EInvoice.Validation','EInvoice.Validation.Abstractions','EInvoice.Validation.Engine','EInvoice.Schematron','EInvoice.Formats.Xml','EInvoice.Erp','EInvoice.Profiles','EInvoice.Testing','EInvoice.Core','EInvoice.Pdf','EInvoice.Countries.France','EInvoice.Countries.France.Pdf','EInvoice.SDK','EInvoice.Edifact','EInvoice.Api','EInvoice.Cli','EInvoice.Hybrid.Limiter','EInvoice.Validation.Worker','Peppol.Core','Peppol.Discovery','Peppol.Client']
 def build(root):
     components={}; edges={}
     for project in PROJECTS:

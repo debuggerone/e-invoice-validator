@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><Description>Bounded reusable validation case runner without bundled conformance fixtures.</Description></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../EInvoice.Validation.Abstractions/EInvoice.Validation.Abstractions.csproj" /></ItemGroup>
+</Project>
