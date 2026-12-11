@@ -274,6 +274,8 @@ Grouped 10.1 reporting accepts `vatOnDebitsByInvoice`, keyed by each derived inv
 
 AFNOR MAP-29 explicitly permits the delivery-date codes CII `29` and UBL `35` for VAT on debits and maps them to CII `5` and UBL `3` in reporting flows; MAP-03 must be read with that instruction. CII VAT breakdowns using both `5` and `29` are consequently compatible; an unidentifiable tax type remains incomplete.
 
+Ordinary CII-to-10.1 conversion normalizes mapped native XML date-time values to their stated calendar date for invoice issue, due, delivery and billing-period fields before reading the invoice model. Ambiguous wrappers remain incomplete.
+
 The ordinary 10.1 reporting context accepts `vatOnDebits` with `inputSha256`, `isServiceSupply` and `sellerOptedVatOnDebits`. When both independently authenticated facts are true, it maps TT-24 to `3`; unbound facts, unknown applicability and conflicting source codes leave conversion incomplete. A known false trigger makes the other fact unnecessary. The caller must authenticate the facts.
 
 The ordinary 10.1 mapping treats an authenticated `0223` or `0227` reporting qualifier separately from a source legal-identifier scheme: it derives those identifiers from VAT or country and legal name respectively. Schemes that use the legal identifier must still agree with its supplied scheme.
