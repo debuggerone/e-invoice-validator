@@ -251,7 +251,28 @@ public static class FrenchCorrection15Supplement
                     !supplied.TryAdd(item.LineId, item)) return Incomplete();
             if (supplied.Keys.Any(id => !groupIds.Contains(id))) return Incomplete();
         }
+        // An unknown group must not hide a violation established for another group.
+        var findings = new List<Issue>();
+        var complete = true;
         foreach (var group in groups)
+        {
+            FrenchInvoice15BusinessResult result;
+            try { result = CheckGroup(group); }
+            catch (Exception ex) when (ex is XmlException or InvalidDataException or ArgumentException or OverflowException) { result = Incomplete(); }
+            complete &= result.Complete;
+            foreach (var issue in result.Issues)
+            {
+                if (findings.Count < 999) findings.Add(issue);
+                else
+                {
+                    complete = false;
+                    if (issue.Severity == "error" && !findings.Any(i => i.Severity == "error")) findings[998] = issue;
+                }
+            }
+        }
+        return new(complete, findings.AsReadOnly());
+
+        FrenchInvoice15BusinessResult CheckGroup(French15ExtendedLine group)
         {
             supplied.TryGetValue(group.LineId!, out var groupEvidence);
             decimal gross;
@@ -269,14 +290,14 @@ public static class FrenchCorrection15Supplement
                 if (gross < 0)
                 {
                     var negativeGroup = CheckNegativeGroup(root, transaction, cii, group, groupDetails[group.LineId!], groupEvidence, invoiceCurrency, hasHeaderTax, groupTax);
-                    if (!negativeGroup.Complete || negativeGroup.Issues.Count > 0) return negativeGroup;
+                    return negativeGroup;
                 }
-                continue;
+                return new(true, []);
             }
             if (gross >= 0)
             {
                 if (groupEvidence?.IsCreditCancellation is null) return Incomplete();
-                if (groupEvidence.IsCreditCancellation == false) continue;
+                if (groupEvidence.IsCreditCancellation == false) return new(true, []);
                 if (gross == 0) return Incomplete();
             }
             if (groupEvidence is null || !groupEvidence.AllCancellationTargetsProvided || groupEvidence.CancellationTargets.Count == 0) return Incomplete();
@@ -288,9 +309,8 @@ public static class FrenchCorrection15Supplement
                 references.Add((reference.Id, date));
             }
             var result = CheckTargets(references, groupEvidence.CancellationTargets, gross < 0);
-            if (!result.Complete || result.Issues.Count > 0) return result;
+            return result;
         }
-        return new(true, []);
     }
 
     private static FrenchInvoice15BusinessResult CheckNegativeGroup(XElement root, XElement? transaction, bool cii,

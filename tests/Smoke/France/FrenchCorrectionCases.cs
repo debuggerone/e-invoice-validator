@@ -108,6 +108,18 @@ internal static class FrenchCorrectionCases
             check(HasError(groupedCredit, groupedFacts with { Groups = [groupEvidence with { CancellationTargets = [prior with { DocumentType = "381", GrossAmount = 10m }] }] }) &&
                   !FrenchCorrection15Supplement.Check(Bytes(groupedCredit), groupedFacts with { Groups = [groupEvidence with { CancellationTargets = [prior with { InvoiceId = "OTHER" }] }] }).Complete,
                 "Grouped cancellation targets cannot be substituted across invoices");
+            // The first group lacks evidence; the second has an independently invalid target.
+            var lineStart = cii ? "<a:IncludedSupplyChainTradeLineItem>" : "<cac:CreditNoteLine>";
+            var lineEnd = cii ? "</a:IncludedSupplyChainTradeLineItem>" : "</cac:CreditNoteLine>";
+            var firstLineStart = groupedCredit.IndexOf(lineStart, StringComparison.Ordinal);
+            var firstLineEnd = groupedCredit.IndexOf(lineEnd, firstLineStart, StringComparison.Ordinal) + lineEnd.Length;
+            var secondGroupLine = groupedCredit[firstLineStart..firstLineEnd].Replace(">G1<", ">G2<");
+            var twoGroups = groupedCredit.Insert(firstLineEnd, secondGroupLine);
+            var secondFacts = groupEvidence with { LineId = "G2", CancellationTargets = [prior with { DocumentType = "381", GrossAmount = 10m }] };
+            var incompleteWithError = FrenchCorrection15Supplement.Check(Bytes(twoGroups),
+                Evidence(twoGroups, FrenchNegativeInvoicePurpose.Unknown) with { Groups = [secondFacts] });
+            check(!incompleteWithError.Complete && incompleteWithError.Issues.Any(i => i.Severity == "error"),
+                "An unknown correction group does not hide an independently invalid group");
             var groupedInvoice = GroupedNegativeInvoice(cii);
             var negativeGroup = new FrenchCorrectionGroupEvidence("G1", cii ? null : -10m, false, []) { NegativeInvoicePurpose = FrenchNegativeInvoicePurpose.Cancellation };
             var groupedInvoiceEvidence = Evidence(groupedInvoice, FrenchNegativeInvoicePurpose.Unknown) with { Groups = [negativeGroup] };
