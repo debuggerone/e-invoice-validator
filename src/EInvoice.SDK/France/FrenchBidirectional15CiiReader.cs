@@ -168,7 +168,13 @@ public static class FrenchBidirectional15CiiReader
                 }
                 if (lineDocument.Element(Ram + "ParentLineID") is not null) throw new InvalidDataException("GROUP line cannot have a parent.");
                 var totals = monetary.Elements(Ram + "TaxTotalAmount").ToArray();
-                var vat = Number(totals.Where(x => (string?)x.Attribute("currencyID") == invoiceCurrency).Single().Value);
+                if (totals.Any(total => total.HasElements)) throw new InvalidDataException("A group tax amount is ambiguous.");
+                var invoiceTax = totals.Where(x => (string?)x.Attribute("currencyID") == invoiceCurrency).ToArray();
+                if (deriveMissingGross && accountingCurrency is null && totals.Length == 1 && totals[0].Attribute("currencyID") is null)
+                    invoiceTax = totals;
+                else if (deriveMissingGross && totals.Any(total => total.Attribute("currencyID") is null))
+                    throw new InvalidDataException("A group tax amount has an ambiguous currency.");
+                var vat = Number(invoiceTax.Single().Value);
                 decimal? accounting = accountingCurrency is null ? null : Number(totals.Where(x => (string?)x.Attribute("currencyID") == accountingCurrency).Single().Value);
                 var previous = lineSettlement.Elements(Ram + "InvoiceReferencedDocument").SingleOrDefault();
                 var previousDate = previous?.Element(Ram + "FormattedIssueDateTime")?.Element(Qdt + "DateTimeString");
