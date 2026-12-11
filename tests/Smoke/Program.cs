@@ -2919,6 +2919,12 @@ try
         CheckFrench(invalidLineReportReference.Issues.Any(i => i.Rule == "FR-PPF-G1-05"), "French reporting validates prior invoice identifiers on lines");
         CheckFrench(invalidReportReference.Issues.Any(i => i.Rule == "FR-PPF-G1-05"), "French reporting validates invoice reference identifiers");
         CheckFrench(invalidReportParty.Issues.Any(i => i.Rule == "FR-PPF-G2-19"), "French reporting validates seller and buyer identifier schemes and lengths");
+        var foreignVatReport = transactionTotalsXml.Replace("schemeId=\"0002\">987654321", "schemeId=\"0223\">DE123456789")
+            .Replace("qualifyingId=\"VAT\">FR987", "qualifyingId=\"VAT\">DE123456789");
+        var equalForeignVat = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(foreignVatReport));
+        var differentForeignVat = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(foreignVatReport.Replace("qualifyingId=\"VAT\">DE123456789", "qualifyingId=\"VAT\">DE999999999")));
+        CheckFrench(!equalForeignVat.Issues.Any(i => i.Rule == "FR-PPF-G2-19") && differentForeignVat.Issues.Any(i => i.Rule == "FR-PPF-G2-19"),
+              "French reporting checks EU party identifiers against their VAT identifiers");
         CheckFrench(missingReportBuyer.Issues.Any(i => i.Rule == "FR-PPF-G6-28"), "French invoice reporting requires a buyer identifier");
         var pricedReport = transactionTotalsXml.Replace("</MonetaryTotal>", "</MonetaryTotal><Line><Price><PriceAmount>9.000000</PriceAmount><AllowanceChargeAmount>1</AllowanceChargeAmount><AllowanceChargeBaseAmount>10</AllowanceChargeBaseAmount></Price></Line>");
         var validReportPrice = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(pricedReport));

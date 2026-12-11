@@ -239,6 +239,8 @@ public static class FrenchReporting15InvoiceFragment
             throw new InvalidDataException("A reporting party identifier must match an allowed scheme and length.");
         if (party.IdScheme is "0002" or "0223" && string.IsNullOrWhiteSpace(party.VatId))
             throw new InvalidDataException("A reporting party with this identifier scheme requires a VAT identifier (G2.33).");
+        if (party.IdScheme == "0223" && party.Id != party.VatId)
+            throw new InvalidDataException("An EU reporting party identifier must match its VAT identifier (G2.19).");
         var result = new XElement(name, new XElement("CompanyId", new XAttribute("schemeId", party.IdScheme), party.Id));
         if (!string.IsNullOrWhiteSpace(party.VatId)) result.Add(new XElement("TaxRegistrationId", new XAttribute("qualifyingId", "VAT"), party.VatId));
         if (!string.IsNullOrWhiteSpace(party.Country)) result.Add(new XElement("PostalAddress", new XElement("CountryId", FrenchReporting15Mapping.MapCountry(party.Country, party.PostCode))));

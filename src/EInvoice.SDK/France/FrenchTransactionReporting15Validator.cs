@@ -209,6 +209,8 @@ public static partial class FrenchTransactionReporting15Validator
                 if (registrations.Length == 0 || string.IsNullOrWhiteSpace(registrations[0].Value) ||
                     (string?)registrations[0].Attribute("qualifyingId") != "VAT")
                     issues.Add(new Issue("france-reporting-1.5", "error", $"The {name.ToLowerInvariant()} requires a VAT-qualified tax identifier.", "FR-PPF-G2-33"));
+                else if (scheme == "0223" && id.Value != registrations[0].Value)
+                    issues.Add(new Issue("france-reporting-1.5", "error", $"The {name.ToLowerInvariant()} EU identifier must match its VAT identifier.", "FR-PPF-G2-19"));
             }
         }
         return complete;
