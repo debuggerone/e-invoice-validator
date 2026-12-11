@@ -55,12 +55,17 @@ public static class FrenchInvoice15AccountingCurrencySupplement
 
             // BT-111 is VAT in the accounting currency, not an arbitrary EUR
             // total for another tax. Assess it independently of BT-6.
-            if (ambiguousCiiTotals || taxAmounts.Length > 10000 || ublTaxGroups is { Length: > 10000 } || taxAmounts.Any(e => e.HasElements) ||
+            if (ambiguousCiiTotals || taxAmounts.Length > 10000 || ublTaxGroups is { Length: > 10000 } ||
                 taxAmounts.Any(e => string.IsNullOrWhiteSpace((string?)e.Attribute("currencyID"))))
                 complete = false;
             else if (ublTaxGroups is not null)
             {
-                if (!FrenchInvoice15UblVatTotal.TrySelect(ublTaxGroups, "EUR", out var vat)) complete = false;
+                // Other-currency totals cannot be BT-111. Their value syntax is
+                // checked elsewhere and must not hide an independently identified
+                // EUR VAT total or a missing EUR VAT total.
+                var euroGroups = ublTaxGroups.Where(group => group.Elements(cbc + "TaxAmount")
+                    .Any(amount => (string?)amount.Attribute("currencyID") == "EUR")).ToArray();
+                if (!FrenchInvoice15UblVatTotal.TrySelect(euroGroups, "EUR", out var vat)) complete = false;
                 else if (vat is null)
                     errors.Add(new Issue("france-invoice-1.5", "error", "A non-euro invoice requires a VAT total expressed in EUR.", "BR-FR-CO-12"));
                 else if (!FrenchCdar15Supplement.ValidAmount(vat.Value)) complete = false;
@@ -70,7 +75,7 @@ public static class FrenchInvoice15AccountingCurrencySupplement
                 var euros = taxAmounts.Where(e => (string?)e.Attribute("currencyID") == "EUR").ToArray();
                 if (euros.Length == 0)
                     errors.Add(new Issue("france-invoice-1.5", "error", "A non-euro invoice requires a VAT total expressed in EUR.", "BR-FR-CO-12"));
-                else if (euros.Length > 1 || !FrenchCdar15Supplement.ValidAmount(euros[0].Value)) complete = false;
+                else if (euros.Length > 1 || euros[0].HasElements || !FrenchCdar15Supplement.ValidAmount(euros[0].Value)) complete = false;
             }
             if (!complete) errors.Add(new Issue("france-invoice-1.5", "information", "The accounting currency or EUR VAT total could not be established unambiguously."));
             return new(complete, errors.AsReadOnly());
