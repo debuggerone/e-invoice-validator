@@ -36,6 +36,17 @@ internal static class FrenchVatInclusiveTotalCases
             "Ambiguous logistics amounts require evidence bound to the exact input and charge position");
         var wrongLogistics = authenticated with { CiiLogisticsAmounts = new Dictionary<int, string> { [0] = "5.99" } };
         check(Check(ambiguous, wrongLogistics).Issues.Any(i => i.Rule == "BR-FXEXT-23"), "Authenticated logistics totals participate in the Factur-X equation");
+        var ctcLogistics = Cii(Ctc, "108.00").Replace("<a:SpecifiedTradeSettlementHeaderMonetarySummation>", "<a:SpecifiedLogisticsServiceCharge>" + logisticsTax + "</a:SpecifiedLogisticsServiceCharge><a:SpecifiedTradeSettlementHeaderMonetarySummation>");
+        check(Check(ctcLogistics, Evidence(ctcLogistics)) is { Complete: true, Issues.Count: 0 }, "CTC total equation does not include Factur-X-only logistics amounts");
+        foreach (var profile in new[] { Ctc, Fx })
+        {
+            var nonVatAdjustment = Cii(profile, "108.00").Replace("<a:TypeCode>VAT</a:TypeCode>", "<a:TypeCode>AAA</a:TypeCode>");
+            check(Check(nonVatAdjustment, Evidence(nonVatAdjustment)) is { Complete: true, Issues.Count: 0 }, "A single non-VAT adjustment tax group provides the mapped inclusive amount");
+            var multipleAmounts = nonVatAdjustment.Replace("</a:CategoryTradeTax>", "</a:CategoryTradeTax><a:CategoryTradeTax><a:TypeCode>VAT</a:TypeCode><a:GrandTotalAmount>1.00</a:GrandTotalAmount></a:CategoryTradeTax>");
+            check(!Check(multipleAmounts, Evidence(multipleAmounts)).Complete, "Multiple adjustment totals remain ambiguous");
+        }
+        var nonVatLogistics = logistics.Replace(logisticsTax, logisticsTax.Replace("<a:TypeCode>VAT</a:TypeCode>", "<a:TypeCode>AAA</a:TypeCode>"));
+        check(Check(nonVatLogistics, Evidence(nonVatLogistics)) is { Complete: true, Issues.Count: 0 }, "A single logistics tax group provides its mapped inclusive amount");
         var ubl = Ubl("108.00");
         var ublEvidence = Evidence(ubl) with { UblLineAmounts = new Dictionary<string, string> { ["L1"] = "120.00" }, UblAdjustmentAmounts = new Dictionary<int, string> { [0] = "12.00" } };
         check(Check(ubl, ublEvidence) is { Complete: true, Issues.Count: 0 } && !Check(ubl, ublEvidence with { UblAdjustmentAmounts = null }).Complete && !Check(ubl, ublEvidence with { UblLineAmounts = new Dictionary<string, string> { ["L1"] = "120.00", ["extra"] = "1.00" } }).Complete, "UBL inclusive total requires exactly the supplied contributor amounts");

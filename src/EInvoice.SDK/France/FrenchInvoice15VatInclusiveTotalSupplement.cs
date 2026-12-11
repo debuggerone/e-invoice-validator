@@ -51,7 +51,7 @@ public static class FrenchInvoice15VatInclusiveTotalSupplement
                 if (transactions.Length != 1 || settlements.Length != 1) return Incomplete();
                 lines = transactions[0].Elements(ram + "IncludedSupplyChainTradeLineItem").Take(10001).ToArray();
                 adjustments = settlements[0].Elements(ram + "SpecifiedTradeAllowanceCharge").Take(10001).ToArray();
-                logistics = settlements[0].Elements(ram + "SpecifiedLogisticsServiceCharge").Take(10001).ToArray();
+                logistics = profile == FacturX ? settlements[0].Elements(ram + "SpecifiedLogisticsServiceCharge").Take(10001).ToArray() : [];
                 currencies = settlements[0].Elements(ram + "InvoiceCurrencyCode").Take(2).ToArray();
                 var monetary = settlements[0].Elements(ram + "SpecifiedTradeSettlementHeaderMonetarySummation").Take(2).ToArray();
                 totals = monetary.Length == 1 ? monetary[0].Elements(ram + "GrandTotalAmount").Take(2).ToArray() : [];
@@ -68,7 +68,7 @@ public static class FrenchInvoice15VatInclusiveTotalSupplement
             if (currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value) || currencies[0].Value != evidence.CurrencyCode) return Incomplete();
             if (evidence.UsesVatInclusiveTotalMethod == false)
                 return evidence.UblLineAmounts is null && evidence.UblAdjustmentAmounts is null && evidence.CiiLogisticsAmounts is null ? new(true, []) : Incomplete();
-            if (lines.Length > 10000 || adjustments.Length > 10000 || logistics.Length > 10000 || (profile == Ctc && logistics.Length != 0) ||
+            if (lines.Length > 10000 || adjustments.Length > 10000 || logistics.Length > 10000 ||
                 totals.Length != 1 || !FrenchInvoice15VatInclusiveSupplement.Number(totals[0], 2, currencies[0].Value, out var total)) return Incomplete();
             var ublLines = isUbl ? French15ExtendedReader.Read(xml).Lines : [];
             if (isUbl && ublLines.Count != lines.Length) return Incomplete();
@@ -126,9 +126,10 @@ public static class FrenchInvoice15VatInclusiveTotalSupplement
                 {
                     var groups = adjustment.Elements(ram + "CategoryTradeTax").Take(10001).ToArray();
                     if (groups.Length > 10000 || groups.Any(g => g.Elements(ram + "TypeCode").Take(2).ToArray() is not [var type] || type.HasElements || string.IsNullOrWhiteSpace(type.Value))) return Incomplete();
-                    if (groups.Any(g => (string?)g.Element(ram + "TypeCode") != "VAT" && g.Elements(ram + "GrandTotalAmount").Any())) return Incomplete();
-                    var vat = groups.Where(g => (string?)g.Element(ram + "TypeCode") == "VAT").Take(2).ToArray();
-                    var values = vat.Length == 1 ? vat[0].Elements(ram + "GrandTotalAmount").Take(2).ToArray() : [];
+                    // The mapped amount belongs to the adjustment, including non-VAT charges.
+                    // Multiple amount-bearing tax groups cannot establish one adjustment amount.
+                    var groupsWithAmounts = groups.Where(g => g.Elements(ram + "GrandTotalAmount").Any()).Take(2).ToArray();
+                    var values = groupsWithAmounts.Length == 1 ? groupsWithAmounts[0].Elements(ram + "GrandTotalAmount").Take(2).ToArray() : [];
                     if (values.Length != 1 || !FrenchInvoice15VatInclusiveSupplement.Number(values[0], 2, evidence.CurrencyCode, out amount)) return Incomplete();
                 }
                 else
@@ -147,9 +148,8 @@ public static class FrenchInvoice15VatInclusiveTotalSupplement
                 var taxes = charge.Elements(ram + "AppliedTradeTax").Take(10001).ToArray();
                 if (taxes.Length > 10000 || taxes.Any(tax => tax.Elements(ram + "TypeCode").Take(2).ToArray() is not [var type] ||
                     type.HasElements || string.IsNullOrWhiteSpace(type.Value))) return Incomplete();
-                var vat = taxes.Where(tax => (string?)tax.Element(ram + "TypeCode") == "VAT").Take(2).ToArray();
-                var values = vat.Length == 1 ? vat[0].Elements(ram + "GrandTotalAmount").Take(2).ToArray() : [];
-                var unambiguous = taxes.Length == 1 && vat.Length == 1 && values.Length == 1;
+                var values = taxes.Length == 1 ? taxes[0].Elements(ram + "GrandTotalAmount").Take(2).ToArray() : [];
+                var unambiguous = taxes.Length == 1 && values.Length == 1;
                 BigInteger amount;
                 if (unambiguous)
                 {
