@@ -1968,6 +1968,7 @@ try
         var reportingEnvelope = new EInvoice.SDK.France.FrenchReporting15Envelope("REPORT-1", "IN", new DateTime(2026, 12, 9),
             "123456789", "0002", "Sender", "SE", "123456789", "Issuer", "SE",
             new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 8), new DateOnly(2026, 12, 10));
+        SmokeCases.France.FrenchOrdinaryReportingCases.Run(CheckFrench, reportingEnvelope);
         var paymentReportDocument = EInvoice.SDK.France.FrenchPaymentReporting15DocumentBuilder.Create(reportingEnvelope,
             [new EInvoice.SDK.France.FrenchInvoicePayment15("INV-1", new DateOnly(2026, 11, 30), new DateOnly(2026, 12, 5), [new(20.000000m, 12.345600m)])],
             [new EInvoice.SDK.France.FrenchTransactionPayment15(new DateOnly(2026, 12, 6), [new(5.5m, 4m)])]);
