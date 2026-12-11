@@ -61,8 +61,8 @@ internal static class Cases
                 "D01B raw metadata cannot silently change identity or enter a bilateral typed mapping");
         }
         check(EdifactProfiles.Supported.Any(x => x.Directory == EdifactDirectory.D01B && x.MessageType == "INVOIC" && x.AssociationCode == "EAN010" && x.PartnerScope == "eancom-2002-s3-invoic-subset-unverified") &&
-            EdifactProfiles.Supported.Any(x => x.Directory == EdifactDirectory.D01B && x.MessageType == "ORDERS" && x.PartnerScope == "raw-only-unverified"),
-            "Profile discovery distinguishes D01B invoice mapping from raw-only orders");
+            EdifactProfiles.Supported.Any(x => x.Directory == EdifactDirectory.D01B && x.MessageType == "ORDERS" && x.PartnerScope == "eancom-2002-s3-orders-subset-unverified"),
+            "Profile discovery identifies the bounded D01B invoice and order mappings");
         check(!EdifactInvoic.Write(read.Document!, read.Envelope! with { AssociationCode = "EAN010" }).Succeeded,
             "Bilateral generation refuses to drop an association code");
         var eanInvoice = d96Text.Replace("INVOIC:D:96A:UN'", "INVOIC:D:01B:UN:EAN010'", StringComparison.Ordinal)
@@ -486,6 +486,40 @@ internal static class Cases
                 "ORDERS reports account identifiers and adjustment descriptions exceeding directory limits");
             var altered = Encoding.Latin1.GetString(orderWrite.Data!).Replace("CNT+2:1", "CNT+2:2", StringComparison.Ordinal);
             check(!EdifactOrders.Read(Bytes(altered)).Succeeded, "EDIFACT ORDERS rejects incorrect line count");
+        }
+        // Synthetic bounded example; it is not the GS1 guide's complete textile message.
+        var eanOrder = "UNA:+.? 'UNB+UNOC:3+4006381333931:14:ROUTE+4006381333931:14+261211:1030+I1++APP++++1'" +
+            "UNH+M1+ORDERS:D:01B:UN:EAN010+COMMON+1:F'BGM+220:::FM200+PO-1+9'DTM+137:20261211:102'" +
+            "RFF+CT:CONTRACT'DTM+171:20261201:102'NAD+SU+4006381333931::9'NAD+BY+4006381333931::9'" +
+            "CUX+2:EUR:9'LIN+1++4006381333931:SRV'PIA+1+SELL:SA::91+BUY:IN::92'QTY+21:20'PRI+AAA:10::LIU'UNS+S'UNT+14+M1'UNZ+1+I1'";
+        var eanOrderRead = EdifactOrders.Read(Bytes(eanOrder));
+        check(eanOrderRead.Succeeded && eanOrderRead.Envelope is { AssociationCode: "EAN010", SenderRoutingAddress: "ROUTE", CommonAccessReference: "COMMON", TransferSequence: "1", TransferIndicator: "F", TestIndicator: "1" } &&
+            eanOrderRead.Order is { ContractReference: "CONTRACT", ContractReferenceDate: not null, CurrencyCode: "EUR", Lines: [{ StandardItemId: "4006381333931", SellerItemId: "SELL", BuyerItemId: "BUY", Quantity: 20m, UnitCode: null, Description: null }] } &&
+            eanOrderRead.Losses.Any(x => x.Contains("/BGM/", StringComparison.Ordinal)) && eanOrderRead.Losses.Any(x => x.Contains("/LIN/", StringComparison.Ordinal)) && eanOrderRead.Losses.Any(x => x.Contains("/PIA/", StringComparison.Ordinal)) && eanOrderRead.Losses.Any(x => x.Contains("/PRI/", StringComparison.Ordinal)),
+            "D01B orders map sparse GS1 values, reference dates and service metadata with explicit source losses");
+        var eanOrderWrite = eanOrderRead.Succeeded ? EdifactOrders.Write(eanOrderRead.Order!, eanOrderRead.Envelope!) : null;
+        var eanOrderAgain = eanOrderWrite?.Succeeded == true ? EdifactOrders.Read(eanOrderWrite.Data!) : null;
+        check(eanOrderAgain?.Envelope == eanOrderRead.Envelope && eanOrderAgain?.Order?.ContractReferenceDate == new DateOnly(2026, 12, 1) && eanOrderAgain?.Order?.Lines[0].BuyerItemId == "BUY" &&
+            EdifactOrders.ValidateEancom(Bytes(eanOrder)).SubsetMatches && !EdifactOrders.ValidateEancom(Bytes(eanOrder)).Complete,
+            "D01B order generation retains reference dates and envelope and reports incomplete validation");
+        check(!EdifactOrders.Read(Bytes(eanOrder.Replace("EAN010", "EAN011", StringComparison.Ordinal))).Succeeded &&
+            !EdifactOrders.Read(Bytes(eanOrder.Replace("UNT+14+M1", "UNT+13+M1", StringComparison.Ordinal))).Succeeded &&
+            !EdifactOrders.Read(Bytes(eanOrder.Replace("LIN+1++4006381333931:SRV", "LIN+1++4006381333932:SRV", StringComparison.Ordinal))).Succeeded &&
+            !EdifactOrders.Read(Bytes(eanOrder.Replace("UNS+S", "ZZZ+UNKNOWN'UNS+S", StringComparison.Ordinal).Replace("UNT+14+M1", "UNT+15+M1", StringComparison.Ordinal))).Succeeded &&
+            !EdifactOrders.Read(new byte[2_000_001]).Succeeded,
+            "D01B orders reject wrong association, controls, GTINs, unsupported segments and oversized input");
+        var eanWithCount = eanOrder.Replace("UNS+S'", "UNS+S'CNT+2:1'", StringComparison.Ordinal).Replace("UNT+14+M1", "UNT+15+M1", StringComparison.Ordinal);
+        check(EdifactOrders.Read(Bytes(eanWithCount)).Losses.Any(x => x.Contains("/CNT/2", StringComparison.Ordinal)) &&
+            !EdifactOrders.Read(Bytes(eanWithCount.Replace("CNT+2:1", "CNT+2:2", StringComparison.Ordinal))).Succeeded,
+            "D01B order count is checked and its unretained source presence is reported");
+        if (eanOrderRead.Succeeded)
+        {
+            var eanLossOrder = eanOrderRead.Order! with { Seller = eanOrderRead.Order!.Seller! with { TradingName = "not mapped" } };
+            check(!EdifactOrders.Write(eanLossOrder, eanOrderRead.Envelope!).Succeeded && EdifactOrders.Write(eanLossOrder, eanOrderRead.Envelope!, true).Losses.Any(x => x.Contains("TradingName", StringComparison.Ordinal)) &&
+                !EdifactOrders.Write(eanOrderRead.Order!, eanOrderRead.Envelope! with { AssociationCode = null }).Succeeded,
+                "D01B order generation requires explicit identity and gates model losses");
+            var bilateralDate = order with { ContractReferenceDate = new DateOnly(2026, 12, 1) };
+            check(EdifactOrders.Write(bilateralDate, read.Envelope!).Losses.Any(x => x.Contains("ContractReferenceDate", StringComparison.Ordinal)), "Bilateral order generation reports unsupported reference dates");
         }
         var extraParty = order with { Seller = order.Seller! with { TradingName = "unmapped" } };
         var orderLoss = EdifactOrders.Write(extraParty, read.Envelope!);

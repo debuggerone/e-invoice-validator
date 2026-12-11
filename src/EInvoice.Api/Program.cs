@@ -782,7 +782,8 @@ invoices.MapPost("/edifact/directory-check", async (HttpRequest request, string 
     {
         var eancomInput = await ReadBoundedAsync(request, cancellationToken);
         if (eancomInput.Error is not null) return ProblemFor(eancomInput.Error);
-        var eancom = EdifactInvoic.ValidateEancom(eancomInput.Bytes!);
+        var rawEancom = EdifactRaw.Read(eancomInput.Bytes!);
+        var eancom = rawEancom.Message?.MessageType == "ORDERS" ? EdifactOrders.ValidateEancom(eancomInput.Bytes!) : EdifactInvoic.ValidateEancom(eancomInput.Bytes!);
         return eancom.SubsetMatches ? Results.Ok(eancom) : Results.UnprocessableEntity(eancom);
     }
     var rules = selected == EdifactDirectory.D96A ? edifact96 : edifact22;

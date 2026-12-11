@@ -1296,7 +1296,9 @@ try
     }
     if (args.Length == 2 && args[0] == "edifact-eancom-check")
     {
-        var result = EdifactInvoic.ValidateEancom(ReadInput(args[1]));
+        var data = ReadInput(args[1]);
+        var raw = EdifactRaw.Read(data);
+        var result = raw.Message?.MessageType == "ORDERS" ? EdifactOrders.ValidateEancom(data) : EdifactInvoic.ValidateEancom(data);
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.SubsetMatches ? 3 : 2;
     }

@@ -560,14 +560,14 @@ public static class EdifactInvoic
     }
 
     internal static string Required(string? value) => !string.IsNullOrWhiteSpace(value) ? value : throw new FormatException("A required EDIFACT value is empty.");
-    private static void CheckInterchangeQualifier(string value, string? qualifier)
+    internal static void CheckInterchangeQualifier(string value, string? qualifier)
     {
         CheckLength(Required(value), 35, "Interchange identifier");
         if (qualifier is not (null or "14")) throw new FormatException("Only unqualified or qualifier 14 interchange identifiers are supported.");
         if (qualifier == "14" && (value.Length != 13 || !IsGtin(value))) throw new FormatException("Qualifier 14 requires a valid 13-digit GLN check digit.");
     }
 
-    private static void CheckEancomParty(InvoiceParty party)
+    internal static void CheckEancomParty(InvoiceParty party)
     {
         if (party.PartyGlobalId is not null && party.PartyGlobalScheme == "0088" && (party.PartyGlobalId.Length != 13 || !IsGtin(party.PartyGlobalId)))
             throw new FormatException("A GS1 party identifier must be a 13-digit GLN with a valid check digit.");

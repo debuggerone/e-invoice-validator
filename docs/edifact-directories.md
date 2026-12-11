@@ -22,7 +22,7 @@ var result = rules.Validate(interchangeBytes);
 
 `Complete` is always false because directory provenance, external code lists, service syntax rules and partner business rules are not exhaustively validated. `StructureMatches` alone is not a conformance result. Unrecognized or unparseable directory segment definitions and discrepancies between directory tables are warnings; invalid parsed constraints and unqualified values outside loaded UNCL code lists are errors. Where a component has adjacent code-list or agency qualifiers, or the directory refers to an external standard, missing trusted data is reported as unverified instead of assuming UNCL is authoritative. References are extracted from directory text by pattern and may not detect every external dependency; the general incomplete warning still applies. Codes marked for deletion remain in the applicable directory list. The typed model is a smaller bilateral subset documented in [INVOIC and ORDERS](edifact-invoic.md); missing mappings remain limitations even when the raw message is structurally accepted.
 
-D01B with association `EAN010` supports a limited typed INVOIC subset and raw interchange access. No D01B archive or EANCOM rule package is pinned or loaded. The D01B HTTP check runs subset checks only and reports an incomplete result, not directory conformance.
+D01B with association `EAN010` supports limited typed INVOIC and ORDERS subsets and raw interchange access. No D01B archive or EANCOM rule package is pinned or loaded. The D01B HTTP check runs subset checks only and reports an incomplete result, not directory conformance.
 
 ## Independently provisioned code lists
 

@@ -20,7 +20,7 @@ public static class EdifactProfiles
         new EdifactProfile(EdifactDirectory.D96A, "ORDERS", "UNOC:3", "bilateral-subset"),
         new EdifactProfile(EdifactDirectory.D22A, "ORDERS", "UNOC:3", "bilateral-subset"),
         new EdifactProfile(EdifactDirectory.D01B, "INVOIC", "UNOC:3", "eancom-2002-s3-invoic-subset-unverified") { AssociationCode = "EAN010" },
-        new EdifactProfile(EdifactDirectory.D01B, "ORDERS", "UNOC:3", "raw-only-unverified") { AssociationCode = "EAN010" }
+        new EdifactProfile(EdifactDirectory.D01B, "ORDERS", "UNOC:3", "eancom-2002-s3-orders-subset-unverified") { AssociationCode = "EAN010" }
     });
     public static IReadOnlyList<EdifactProfile> Supported => profiles;
 }
