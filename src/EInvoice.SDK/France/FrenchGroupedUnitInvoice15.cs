@@ -96,6 +96,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             xml = RestoreSelectedLineFields(xml, selectedSource.Xml, !multi && view.InvoiceId != SourceInvoiceId(root, cii), cii, limits);
             xml = RestoreSelectedTaxBreakdowns(xml, selectedSource.Xml, view, !multi && view.InvoiceId != SourceInvoiceId(root, cii), cii, limits);
             xml = RestoreSellerTaxRepresentative(xml, snapshot, cii, view.Seller, limits);
+            xml = RestoreSharedPaymentFields(xml, snapshot, view, multi, cii, limits);
             if (principal) xml = RestorePrincipalAdjustments(xml, allocation!.Elements, cii, limits);
             if (xml.Length > limits.MaxBytes) throw new InvalidDataException("The selected unit invoice exceeds its output limit.");
             if (schema is not null)
@@ -303,6 +304,69 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         {
             var before = target.Elements().FirstOrDefault(e => e.Name == cac + "Delivery" || e.Name == cac + "PaymentMeans" || e.Name == cac + "PaymentTerms" || e.Name == cac + "AllowanceCharge" || e.Name == cac + "TaxTotal" || e.Name == cac + "LegalMonetaryTotal" || e.Name == cac + "InvoiceLine" || e.Name == cac + "CreditNoteLine");
             if (before is null) target.Add(new XElement(representatives[0])); else before.AddBeforeSelf(new XElement(representatives[0]));
+        }
+        return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
+    }
+
+    // Preserve intermediary payment and payee fields when the source roles are not inverted.
+    private static byte[] RestoreSharedPaymentFields(byte[] generated, byte[] source, FrenchReportingView15 view, bool multi, bool cii, XmlInputLimits limits)
+    {
+        XNamespace rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+        XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        var original = FrenchBoundedXml.Load(source);
+        if (!multi && SourceInvoiceId(original, cii) != view.InvoiceId) return generated;
+        var target = FrenchBoundedXml.Load(generated);
+        if (cii)
+        {
+            var from = original.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement").Single();
+            var to = target.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement").Single();
+            foreach (var name in new[] { ram + "CreditorReferenceID", ram + "PaymentReference" })
+            {
+                var fields = from.Elements(name).Take(2).ToArray();
+                if (fields.Length > 1 || fields.Any(field => field.HasElements)) throw new InvalidDataException("A shared payment reference is ambiguous.");
+                to.Elements(name).Remove();
+                if (fields.Length == 1)
+                {
+                    var before = name == ram + "CreditorReferenceID" ? to.Elements().FirstOrDefault() :
+                        to.Elements().FirstOrDefault(element => element.Name != ram + "CreditorReferenceID");
+                    if (before is null) to.Add(new XElement(fields[0])); else before.AddBeforeSelf(new XElement(fields[0]));
+                }
+            }
+            var paymentNames = new HashSet<XName> { ram + "PayeeTradeParty", ram + "SpecifiedTradeSettlementPaymentMeans" };
+            var payments = from.Elements().Where(element => paymentNames.Contains(element.Name)).ToArray();
+            if (payments.Count(element => element.Name == ram + "PayeeTradeParty") > 1) throw new InvalidDataException("The source payee is ambiguous.");
+            to.Elements().Where(element => paymentNames.Contains(element.Name)).Remove();
+            var next = to.Elements().FirstOrDefault(element => element.Name == ram + "ApplicableTradeTax" || element.Name == ram + "BillingSpecifiedPeriod" || element.Name == ram + "SpecifiedTradeAllowanceCharge" || element.Name == ram + "SpecifiedTradePaymentTerms" || element.Name == ram + "SpecifiedTradeSettlementHeaderMonetarySummation");
+            foreach (var payment in payments) if (next is null) to.Add(new XElement(payment)); else next.AddBeforeSelf(new XElement(payment));
+            var terms = from.Elements(ram + "SpecifiedTradePaymentTerms").ToArray();
+            if (terms.Length > 0)
+            {
+                to.Elements(ram + "SpecifiedTradePaymentTerms").Remove();
+                var before = to.Element(ram + "SpecifiedTradeSettlementHeaderMonetarySummation");
+                foreach (var term in terms) if (before is null) to.Add(new XElement(term)); else before.AddBeforeSelf(new XElement(term));
+            }
+        }
+        else
+        {
+            var payees = original.Elements(cac + "PayeeParty").Take(2).ToArray();
+            if (payees.Length > 1) throw new InvalidDataException("The source payee is ambiguous.");
+            if (payees.Length == 1)
+            {
+                target.Elements(cac + "PayeeParty").Remove();
+                target.Elements(cac + "AccountingCustomerParty").Single().AddAfterSelf(new XElement(payees[0]));
+            }
+            foreach (var name in new[] { cac + "PaymentMeans", cac + "PaymentTerms" })
+            {
+                var fields = original.Elements(name).ToArray();
+                if (fields.Length == 0) continue;
+                target.Elements(name).Remove();
+                var following = name == cac + "PaymentMeans"
+                    ? new HashSet<XName> { cac + "PaymentTerms", cac + "AllowanceCharge", cac + "TaxTotal", cac + "LegalMonetaryTotal", cac + "InvoiceLine", cac + "CreditNoteLine" }
+                    : new HashSet<XName> { cac + "AllowanceCharge", cac + "TaxTotal", cac + "LegalMonetaryTotal", cac + "InvoiceLine", cac + "CreditNoteLine" };
+                var before = target.Elements().FirstOrDefault(element => following.Contains(element.Name));
+                foreach (var field in fields) if (before is null) target.Add(new XElement(field)); else before.AddBeforeSelf(new XElement(field));
+            }
         }
         return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
     }
