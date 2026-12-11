@@ -60,7 +60,16 @@ public static class FrenchBidirectional15UblReader
         return ReadMultiSeller(xml, groupGrossAmounts);
     }
 
-    private static IReadOnlyList<FrenchReportingView15> ReadCore(byte[] xml, IReadOnlyDictionary<string, string> groupGrossAmounts, bool multiSeller)
+    internal static IReadOnlyList<FrenchReportingView15> ReadForUnit(byte[] xml, IReadOnlyDictionary<string, string>? groupGrossAmounts, bool multiSeller, XmlInputLimits inputLimits)
+    {
+        using var limitScope = FrenchBoundedXml.UseLimits(inputLimits);
+        if (xml.Length > inputLimits.MaxBytes) throw new InvalidDataException("XML input exceeds the byte limit.");
+        var gross = groupGrossAmounts is null ? new Dictionary<string, string>(StringComparer.Ordinal) : new Dictionary<string, string>(groupGrossAmounts, StringComparer.Ordinal);
+        try { return ReadCore((byte[])xml.Clone(), gross, multiSeller, true); }
+        catch (Exception ex) when (ex is InvalidOperationException or OverflowException) { throw new InvalidDataException("Grouped UBL data is incomplete or ambiguous.", ex); }
+    }
+
+    private static IReadOnlyList<FrenchReportingView15> ReadCore(byte[] xml, IReadOnlyDictionary<string, string> groupGrossAmounts, bool multiSeller, bool deriveMissingGross = false)
     {
         if (groupGrossAmounts.Count > 10_000) throw new InvalidDataException("Too many supplied group amounts.");
         var root = FrenchBoundedXml.Load(xml);
@@ -182,11 +191,19 @@ public static class FrenchBidirectional15UblReader
                 }
                 if (parentId is not null)
                     throw new InvalidDataException("GROUP line cannot have a parent.");
-                if (!groupGrossAmounts.TryGetValue(lineId, out var gross)) throw new InvalidDataException("Missing externally supplied group gross amount.");
-                if (!usedGross.Add(lineId)) throw new InvalidDataException("Duplicate GROUP line identifier.");
+                var hasSuppliedGross = groupGrossAmounts.TryGetValue(lineId, out var gross);
+                if (hasSuppliedGross && !usedGross.Add(lineId)) throw new InvalidDataException("Duplicate GROUP line identifier.");
                 var totals = line.Elements(Cac + "TaxTotal").SelectMany(x => x.Elements(Cbc + "TaxAmount")).ToArray();
                 var vat = Number(totals.Where(x => (string?)x.Attribute("currencyID") == currency).Single().Value);
                 decimal? accounting = accountingCurrency is null ? null : Number(totals.Where(x => (string?)x.Attribute("currencyID") == accountingCurrency).Single().Value);
+                decimal grossAmount;
+                if (hasSuppliedGross) grossAmount = Number(gross!);
+                else
+                {
+                    if (!deriveMissingGross || (lineInvoiceId == invoiceId && root.Elements(Cac + "AllowanceCharge").Any()))
+                        throw new InvalidDataException("A group gross amount or unambiguous principal adjustment context is required.");
+                    grossAmount = checked(net + vat);
+                }
                 var previousReferences = references.Where(r => !IsGroupReference(r)).Take(2).ToArray();
                 if (previousReferences.Length > 1) throw new InvalidDataException("Ambiguous UBL prior invoice reference.");
                 var previous = previousReferences.SingleOrDefault();
@@ -195,7 +212,7 @@ public static class FrenchBidirectional15UblReader
                     throw new InvalidDataException("Invalid previous invoice date.");
                 groups.Add(new(lineSeller, lineInvoiceId, Reference("AVV"),
                     line.Elements(Cac + "InvoicePeriod").SelectMany(p => p.Elements(Cbc + "DescriptionCode")).Select(x => x.Value).Distinct(StringComparer.Ordinal).SingleOrDefault(),
-                    vat, accounting, net, Number(gross), previous is null ? null : Optional(previous, Cbc + "ID"),
+                    vat, accounting, net, grossAmount, previous is null ? null : Optional(previous, Cbc + "ID"),
                     previousDate is null ? null : DateOnly.ParseExact(previousDate, "yyyy-MM-dd", CultureInfo.InvariantCulture)) { LineId = lineId });
             }
             else

@@ -58,7 +58,15 @@ public static class FrenchBidirectional15CiiReader
         return ReadMultiSeller(xml);
     }
 
-    private static IReadOnlyList<FrenchReportingView15> ReadCore(byte[] xml, bool multiSeller)
+    internal static IReadOnlyList<FrenchReportingView15> ReadForUnit(byte[] xml, bool multiSeller, XmlInputLimits inputLimits)
+    {
+        using var limitScope = FrenchBoundedXml.UseLimits(inputLimits);
+        if (xml.Length > inputLimits.MaxBytes) throw new InvalidDataException("XML input exceeds the byte limit.");
+        try { return ReadCore((byte[])xml.Clone(), multiSeller, true); }
+        catch (Exception ex) when (ex is InvalidOperationException or OverflowException) { throw new InvalidDataException("Grouped CII data is incomplete or ambiguous.", ex); }
+    }
+
+    private static IReadOnlyList<FrenchReportingView15> ReadCore(byte[] xml, bool multiSeller, bool deriveMissingGross = false)
     {
         var root = FrenchBoundedXml.Load(xml);
         if (root.Name != Cii + "CrossIndustryInvoice") throw new InvalidDataException("A CII invoice is required.");
@@ -166,9 +174,20 @@ public static class FrenchBidirectional15CiiReader
                 var previousDate = previous?.Element(Ram + "FormattedIssueDateTime")?.Element(Qdt + "DateTimeString");
                 if (previousDate is not null && ((string?)previousDate.Attribute("format") != "102" || !DateOnly.TryParseExact(previousDate.Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)))
                     throw new InvalidDataException("Invalid previous invoice date.");
+                var grossFields = monetary.Elements(Ram + "GrandTotalAmount").Take(2).ToArray();
+                if (grossFields.Length > 1 || grossFields.Any(field => field.HasElements || ((string?)field.Attribute("currencyID") is string declared && declared != invoiceCurrency)))
+                    throw new InvalidDataException("The group gross amount is ambiguous or has another currency.");
+                decimal gross;
+                if (grossFields.Length == 1) gross = Number(grossFields[0].Value);
+                else
+                {
+                    if (!deriveMissingGross || (lineInvoiceId == invoiceId && settlement.Elements(Ram + "SpecifiedTradeAllowanceCharge").Any()))
+                        throw new InvalidDataException("A group gross amount or unambiguous principal adjustment context is required.");
+                    gross = checked(net + vat);
+                }
                 groups.Add(new(lineSeller, lineInvoiceId, Reference("AVV"),
                     lineSettlement.Elements(Ram + "ApplicableTradeTax").Select(t => Optional(t, Ram + "DueDateTypeCode")).Where(x => x is not null).Distinct(StringComparer.Ordinal).SingleOrDefault(),
-                    vat, accounting, net, Number(Text(monetary, Ram + "GrandTotalAmount")), previous is null ? null : Optional(previous, Ram + "IssuerAssignedID"),
+                    vat, accounting, net, gross, previous is null ? null : Optional(previous, Ram + "IssuerAssignedID"),
                     previousDate is null ? null : DateOnly.ParseExact(previousDate.Value, "yyyyMMdd", CultureInfo.InvariantCulture))
                 { LineId = Text(lineDocument, Ram + "LineID") });
             }

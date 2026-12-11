@@ -35,13 +35,9 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         var cii = root.Name == ciiNs + "CrossIndustryInvoice";
         var process = cii ? root.Elements(ciiNs + "ExchangedDocumentContext").Elements(ram + "BusinessProcessSpecifiedDocumentContextParameter").Elements(ram + "ID").Single().Value : root.Elements(cbc + "ProfileID").Single().Value;
         var multi = process is "S8" or "B8" or "M8";
-        IReadOnlyList<FrenchReportingView15> views;
-        if (multi) views = cii ? FrenchBidirectional15CiiReader.ReadMultiSeller(snapshot, limits) : FrenchBidirectional15UblReader.ReadMultiSeller(snapshot, ublGroupGrossAmounts!, limits);
-        else
-        {
-            var pair = cii ? FrenchBidirectional15CiiReader.Read(snapshot, limits) : FrenchBidirectional15UblReader.Read(snapshot, ublGroupGrossAmounts!, limits);
-            views = [pair.SelfBilled, pair.Inverse];
-        }
+        IReadOnlyList<FrenchReportingView15> views = cii
+            ? FrenchBidirectional15CiiReader.ReadForUnit(snapshot, multi, limits)
+            : FrenchBidirectional15UblReader.ReadForUnit(snapshot, ublGroupGrossAmounts, multi, limits);
         var sourceHash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
         if (views.Count != selection.Count || views.Any(view => !selection.Any(item => item.InvoiceId == view.InvoiceId && item.SourceSha256 == sourceHash)))
             throw new InvalidDataException("Grouped views do not match selected source lines.");
