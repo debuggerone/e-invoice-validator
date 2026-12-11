@@ -96,6 +96,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             var xml = InvoiceXml.Write(document);
             var selectedSource = selection.Single(item => item.InvoiceId == view.InvoiceId);
             xml = RestoreGroupParties(xml, snapshot, view, multi, cii, limits);
+            xml = RestoreSharedHeaderReferences(xml, snapshot, view, multi, cii, limits);
             xml = RestoreSelectedLineFields(xml, selectedSource.Xml, cii, limits);
             xml = RestoreSellerTaxRepresentative(xml, snapshot, cii, view.Seller, limits);
             if (principal) xml = RestorePrincipalAdjustments(xml, allocation!.Elements, cii, limits);
@@ -108,6 +109,54 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             output.Add(new(view.InvoiceId, sourceHash, xml) { SelectedSchemaChecked = schema is not null, SchemaDescriptorSha256 = schema?.DescriptorSha256 });
         }
         return output.AsReadOnly();
+    }
+
+    // Copy shared header references for multi-seller and the non-inverted bidirectional unit.
+    private static byte[] RestoreSharedHeaderReferences(byte[] generated, byte[] source, FrenchReportingView15 view, bool multi, bool cii, XmlInputLimits limits)
+    {
+        XNamespace rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+        XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+        var original = FrenchBoundedXml.Load(source);
+        var sourceIds = cii ? original.Elements(rsm + "ExchangedDocument").Elements(ram + "ID").Take(2).ToArray() : original.Elements(cbc + "ID").Take(2).ToArray();
+        if (sourceIds.Length != 1 || sourceIds[0].HasElements || string.IsNullOrWhiteSpace(sourceIds[0].Value)) throw new InvalidDataException("The source invoice identity is ambiguous.");
+        if (!multi && sourceIds[0].Value != view.InvoiceId) return generated;
+        var target = FrenchBoundedXml.Load(generated);
+        if (cii)
+        {
+            var from = original.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeAgreement").Single();
+            var to = target.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeAgreement").Single();
+            var buyerReference = from.Elements(ram + "BuyerReference").Take(2).ToArray();
+            if (buyerReference.Length > 1) throw new InvalidDataException("The source buyer reference is ambiguous.");
+            to.Elements(ram + "BuyerReference").Remove();
+            if (buyerReference.Length == 1) to.AddFirst(new XElement(buyerReference[0]));
+            var names = new HashSet<XName> { ram + "SellerOrderReferencedDocument", ram + "BuyerOrderReferencedDocument", ram + "ContractReferencedDocument", ram + "AdditionalReferencedDocument", ram + "SpecifiedProcuringProject" };
+            var references = from.Elements().Where(e => names.Contains(e.Name)).ToArray();
+            to.Elements().Where(e => names.Contains(e.Name)).Remove();
+            foreach (var reference in references) to.Add(new XElement(reference));
+        }
+        else
+        {
+            var buyerReference = original.Elements(cbc + "BuyerReference").Take(2).ToArray();
+            if (buyerReference.Length > 1) throw new InvalidDataException("The source buyer reference is ambiguous.");
+            target.Elements(cbc + "BuyerReference").Remove();
+            if (buyerReference.Length == 1)
+            {
+                var before = target.Elements().FirstOrDefault(e => e.Name.Namespace == cac);
+                if (before is null) target.Add(new XElement(buyerReference[0])); else before.AddBeforeSelf(new XElement(buyerReference[0]));
+            }
+            var names = new HashSet<XName> { cac + "OrderReference", cac + "DespatchDocumentReference", cac + "ReceiptDocumentReference", cac + "OriginatorDocumentReference", cac + "ContractDocumentReference", cac + "AdditionalDocumentReference", cac + "ProjectReference" };
+            var references = original.Elements().Where(e => names.Contains(e.Name)).ToArray();
+            target.Elements().Where(e => names.Contains(e.Name)).Remove();
+            var anchor = target.Elements(cac + "AccountingSupplierParty").Single();
+            foreach (var reference in references)
+            {
+                var before = reference.Name == cac + "OrderReference" ? target.Elements(cac + "BillingReference").FirstOrDefault() ?? anchor : anchor;
+                before.AddBeforeSelf(new XElement(reference));
+            }
+        }
+        return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
     }
 
     // Preserve source party data rather than rebuilding the selected identity subset.
