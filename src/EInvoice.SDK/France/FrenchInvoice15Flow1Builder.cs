@@ -49,6 +49,7 @@ public static class FrenchInvoice15Flow1Builder
         var sourceLines = French15ExtendedReader.Read(snapshot).Lines;
         if (sourceLines.Any(line => line.LineSubtype is not (null or "DETAIL" or "INFORMATION")))
             throw new InvalidDataException("Grouped or unrecognized source lines need separate flow allocation.");
+        var rebate = FrenchInvoiceContext15.ReadDocumentType(snapshot) == "262" ? FrenchGlobalRebate15Mapping.ReadForFlow(snapshot) : null;
         var root = FrenchInvoice15AddressMapping.Map(snapshot);
         var lines = cii
             ? root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "IncludedSupplyChainTradeLineItem").ToArray()
@@ -95,6 +96,7 @@ public static class FrenchInvoice15Flow1Builder
                 if (code.Value == "35") code.Value = "3";
             }
         }
+        if (rebate is not null) MapGlobalRebate(root, cii, rebate);
         if (cii) MapCiiGrossPriceFallback(root);
         else MapUblGrossPriceFallback(root);
         MapOutOfScopeVatRates(root, cii);
@@ -107,6 +109,46 @@ public static class FrenchInvoice15Flow1Builder
         return new(output, Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant())
             { SelectedSchemaChecked = schema is not null, SchemaDescriptorSha256 = schema?.DescriptorSha256 };
     }
+    // MAP-02: the source contract and period start become a dated prior reference.
+    private static void MapGlobalRebate(XElement root, bool cii, FrenchGlobalRebate15Fields rebate)
+    {
+        XNamespace qdt = "urn:un:unece:uncefact:data:standard:QualifiedDataType:100";
+        var types = cii ? root.Elements(Cii + "ExchangedDocument").Elements(Ram + "TypeCode").Take(2).ToArray() :
+            root.Elements(root.Name.LocalName == "Invoice" ? Cbc + "InvoiceTypeCode" : Cbc + "CreditNoteTypeCode").Take(2).ToArray();
+        if (types.Length != 1 || types[0].HasElements || types[0].Value != "262") throw new InvalidDataException("The global rebate type is ambiguous.");
+        types[0].Value = rebate.InvoiceType;
+        if (cii)
+        {
+            var settlements = root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "ApplicableHeaderTradeSettlement").Take(2).ToArray();
+            if (settlements.Length != 1) throw new InvalidDataException("The global rebate settlement is ambiguous.");
+            var settlement = settlements[0];
+            var references = settlement.Elements(Ram + "InvoiceReferencedDocument").Take(2).ToArray();
+            if (references.Length > 1) throw new InvalidDataException("Multiple source references cannot be projected as one.");
+            if (references.Length == 0)
+            {
+                var reference = new XElement(Ram + "InvoiceReferencedDocument", new XElement(Ram + "IssuerAssignedID", rebate.PreviousInvoiceId),
+                    new XElement(Ram + "FormattedIssueDateTime", new XElement(qdt + "DateTimeString", new XAttribute("format", "102"), rebate.PreviousInvoiceDate.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture))));
+                var following = new HashSet<string>(StringComparer.Ordinal) { "ProFormaInvoiceReferencedDocument", "LetterOfCreditReferencedDocument", "FactoringAgreementReferencedDocument", "FactoringListReferencedDocument", "PayableSpecifiedTradeAccountingAccount", "ReceivableSpecifiedTradeAccountingAccount", "PurchaseSpecifiedTradeAccountingAccount", "SalesSpecifiedTradeAccountingAccount", "SpecifiedTradeSettlementFinancialCard", "SpecifiedAdvancePayment", "UltimatePayeeTradeParty" };
+                var next = settlement.Elements().FirstOrDefault(e => e.Name.Namespace == Ram && following.Contains(e.Name.LocalName));
+                if (next is null) settlement.Add(reference); else next.AddBeforeSelf(reference);
+            }
+        }
+        else
+        {
+            var references = root.Elements(Cac + "BillingReference").Take(2).ToArray();
+            if (references.Length > 1) throw new InvalidDataException("Multiple source references cannot be projected as one.");
+            if (references.Length == 0)
+            {
+                var reference = new XElement(Cac + "BillingReference", new XElement(Cac + "InvoiceDocumentReference",
+                    new XElement(Cbc + "ID", rebate.PreviousInvoiceId), new XElement(Cbc + "IssueDate", rebate.PreviousInvoiceDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))));
+                var following = new HashSet<string>(StringComparer.Ordinal) { "DespatchDocumentReference", "ReceiptDocumentReference", "OriginatorDocumentReference", "ContractDocumentReference", "AdditionalDocumentReference", "ProjectReference", "Signature", "AccountingSupplierParty", "AccountingCustomerParty", "PayeeParty", "TaxRepresentativeParty", "Delivery", "PaymentMeans", "TaxTotal", "LegalMonetaryTotal", "InvoiceLine", "CreditNoteLine" };
+                var next = root.Elements().FirstOrDefault(e => e.Name.Namespace == Cac && following.Contains(e.Name.LocalName));
+                if (next is null) throw new InvalidDataException("The source has no insertion point for a prior reference.");
+                next.AddBeforeSelf(reference);
+            }
+        }
+    }
+
     // MAP-21: CII flow 1 uses the net unit price when gross unit price is absent.
     private static void MapCiiGrossPriceFallback(XElement root)
     {
