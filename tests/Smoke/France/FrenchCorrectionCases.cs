@@ -96,7 +96,7 @@ internal static class FrenchCorrectionCases
         var creditForComposite = NegativeCredit(false);
         var priorForComposite = new FrenchCorrectionPriorDocument("OLD", new DateOnly(2025, 12, 31), true, "381", 10m, true);
         var context = Evidence(creditForComposite, FrenchNegativeInvoicePurpose.Unknown, priorForComposite) with { AllCancellationTargetsProvided = true };
-        var package = new LoadedRulePackage(new ProfileRuleRegistry([]), "france-invoice", "1.4.0.04", new string('0', 64));
+        var package = FrenchTestPackage.Create();
         var composite = new French15CompositeValidator(package);
         var outcome = composite.CheckInvoiceWithCorrectionEvidence(Bytes(creditForComposite), false, null, context);
         check(outcome.Outcome == "rejected" && outcome.InputSha256 == context.InputSha256.ToLowerInvariant() &&

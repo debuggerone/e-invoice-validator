@@ -47,6 +47,21 @@ internal static class PortableCases
         try { _ = PortableRulePackage.LoadWithIdentity(root); }
         catch (InvalidDataException) { fakePartialRejected = true; }
         check(fakePartialRejected, "A self-declared partial French 1.5 manifest is rejected");
+        manifest["version"] = "1.4.0.04";
+        Save();
+        var unauthenticatedRejected = false;
+        try { _ = PortableRulePackage.LoadWithIdentity(root); }
+        catch (InvalidDataException) { unauthenticatedRejected = true; }
+        check(unauthenticatedRejected, "Historical French packages reject self-declared unsigned manifests");
+        var wrongHashRejected = false;
+        try { _ = PortableRulePackage.LoadWithTrustedManifestHash(root, new string('0', 64)); }
+        catch (InvalidDataException) { wrongHashRejected = true; }
+        check(wrongHashRejected, "Historical French packages reject a wrong trusted digest");
+        var hash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(root, "manifest.json"))));
+        var incompleteRejected = false;
+        try { _ = PortableRulePackage.LoadWithTrustedManifestHash(root, hash); }
+        catch (InvalidDataException) { incompleteRejected = true; }
+        check(incompleteRejected, "Historical French invoice package rejects a missing rule layer even with an authenticated manifest");
         manifest["standard"] = "zugferd";
         manifest["version"] = "2.5.2";
         Save();

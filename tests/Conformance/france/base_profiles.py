@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise the published French EN 16931 CII and UBL rule packages."""
 from pathlib import Path
+from trusted_packages import run_cli
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -35,13 +36,13 @@ with zipfile.ZipFile(archive) as source:
         invalid = work / f'base-{syntax}-missing-id.xml'
         ET.ElementTree(root).write(invalid, encoding='utf-8', xml_declaration=True)
         for document, expected in ((invoice, 0), (invalid, 2)):
-            result = subprocess.run(
+            result = run_cli(
                 ['dotnet', str(cli), 'validate', str(work / f'base-{syntax}'), '1.4.0.04', str(document)],
                 capture_output=True, timeout=90)
             if result.returncode != expected:
                 failures.append(f'{syntax} {document.name}: expected {expected}, got {result.returncode}: '
                                 f'{result.stderr.decode(errors="replace")[:1000]}')
-        result = subprocess.run(
+        result = run_cli(
             ['dotnet', str(cli), 'validate', str(work / f'base-{syntax}'), '1.4.0.04', str(invalid_process)],
             capture_output=True, timeout=90)
         if result.returncode != 2 or b'BR-FR-08' not in result.stdout:

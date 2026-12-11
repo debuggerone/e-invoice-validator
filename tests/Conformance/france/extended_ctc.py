@@ -3,6 +3,7 @@
 import json
 import hashlib
 from pathlib import Path
+from trusted_packages import run_cli
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -31,13 +32,13 @@ with zipfile.ZipFile(archive) as source:
             continue
         for path, expected, label in ((invoice, 0, 'valid'), (invalid, 2, 'missing-id')):
             try:
-                result = subprocess.run(['dotnet', str(cli), 'validate', str(work / ('ctc-' + syntax)), '1.4.0.04', str(path)], capture_output=True, timeout=90)
+                result = run_cli(['dotnet', str(cli), 'validate', str(work / ('ctc-' + syntax)), '1.4.0.04', str(path)], capture_output=True, timeout=90)
                 if result.returncode != expected:
                     failures.append(f'{syntax} {label}: expected exit {expected}, got {result.returncode}')
             except (OSError, subprocess.SubprocessError) as error:
                 failures.append(f'{syntax} {label}: {type(error).__name__}')
         try:
-            composite = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / ('ctc-' + syntax)), str(invoice), '--other-processing'], capture_output=True, timeout=90)
+            composite = run_cli(['dotnet', str(cli), 'france-1.5-invoice', str(work / ('ctc-' + syntax)), str(invoice), '--other-processing'], capture_output=True, timeout=90)
             payload = json.loads(composite.stdout)
             if (composite.returncode not in (2, 3) or payload.get('Full15CoverageEstablished') is not False or
                     payload.get('Outcome') not in ('rejected', 'incomplete') or len(payload.get('BaselineManifestSha256', '')) != 64 or
@@ -61,12 +62,12 @@ with zipfile.ZipFile(archive) as source:
                 precision_hash = hashlib.sha256(precision.read_bytes()).hexdigest()
                 command = ['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-cii'), str(invoice), '--other-processing',
                            '--vat-inclusive-lines=' + str(evidence), '--currency-precision-list=' + str(precision), '--currency-precision-sha256=' + precision_hash]
-                result = subprocess.run(command, capture_output=True, timeout=90)
+                result = run_cli(command, capture_output=True, timeout=90)
                 payload = json.loads(result.stdout)
                 if payload.get('CurrencyPrecisionDescriptorSha256') != precision_hash or any('VAT-inclusive line calculations require bound method evidence' in (i.get('Message') or '') for i in payload.get('Issues', [])):
                     failures.append('cii composite: precision descriptor or line method evidence was not applied')
                 evidence.write_text('{"L1":{"usesVatInclusiveMethod":true,"usesVatInclusiveMethod":false}}', encoding='utf-8')
-                duplicate = subprocess.run(command, capture_output=True, timeout=90)
+                duplicate = run_cli(command, capture_output=True, timeout=90)
                 if duplicate.returncode != 3:
                     failures.append('cii composite: duplicate VAT-inclusive context field was not rejected')
             except (OSError, ValueError, AttributeError, subprocess.SubprocessError) as error:
@@ -83,7 +84,7 @@ with zipfile.ZipFile(archive) as source:
                 identifier.text = 'a' * 101
                 invalid_routing = work / 'ctc-ubl-invalid-routing.xml'
                 ET.ElementTree(document).write(invalid_routing, encoding='utf-8', xml_declaration=True)
-                result = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(invalid_routing), '--other-processing'], capture_output=True, timeout=90)
+                result = run_cli(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(invalid_routing), '--other-processing'], capture_output=True, timeout=90)
                 payload = json.loads(result.stdout)
                 if result.returncode != 2 or payload.get('Outcome') != 'rejected' or not any(i.get('Rule') == 'BR-FR-26' for i in payload.get('Issues', [])):
                     failures.append('ubl composite: a completed routing violation was lost beside an incomplete group check')
@@ -92,7 +93,7 @@ with zipfile.ZipFile(archive) as source:
                 ET.SubElement(document, '{urn:example:unsupported}Unknown')
                 old_schema_failure = work / 'ctc-ubl-old-schema-failure.xml'
                 ET.ElementTree(document).write(old_schema_failure, encoding='utf-8', xml_declaration=True)
-                result = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(old_schema_failure), '--other-processing'], capture_output=True, timeout=90)
+                result = run_cli(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(old_schema_failure), '--other-processing'], capture_output=True, timeout=90)
                 payload = json.loads(result.stdout)
                 if (result.returncode != 2 or payload.get('Outcome') != 'rejected' or
                         not any(i.get('Rule') == 'BR-FR-26' for i in payload.get('Issues', [])) or
@@ -107,7 +108,7 @@ with zipfile.ZipFile(archive) as source:
                 ET.ElementTree(document).write(classified_invoice, encoding='utf-8', xml_declaration=True)
                 classifications = work / 'ctc-ubl-note-meanings.json'
                 classifications.write_text(json.dumps({'0': 'LegalInformation'}), encoding='utf-8')
-                result = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(classified_invoice),
+                result = run_cli(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(classified_invoice),
                                          '--other-processing', '--note-meanings=' + str(classifications)], capture_output=True, timeout=90)
                 payload = json.loads(result.stdout)
                 if result.returncode != 2 or not any(i.get('Rule') == 'BR-FR-07' and i.get('Severity') == 'error' for i in payload.get('Issues', [])):
@@ -123,12 +124,12 @@ with zipfile.ZipFile(archive) as source:
                 note_evidence.write_text(json.dumps({'PMT': True}), encoding='utf-8')
                 command = ['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(reviewed_invoice),
                            '--other-processing', '--required-note-content=' + str(note_evidence)]
-                result = subprocess.run(command, capture_output=True, timeout=90)
+                result = run_cli(command, capture_output=True, timeout=90)
                 payload = json.loads(result.stdout)
                 if not any('review is missing or ambiguous' in (i.get('Message') or '') for i in payload.get('Issues', [])):
                     failures.append('ubl composite: missing note review was not reported as incomplete')
                 note_evidence.write_text(json.dumps({'PMT': True, 'PMD': False, 'AAB': True}), encoding='utf-8')
-                result = subprocess.run(command, capture_output=True, timeout=90)
+                result = run_cli(command, capture_output=True, timeout=90)
                 payload = json.loads(result.stdout)
                 if result.returncode != 2 or not any(i.get('Rule') == 'BR-FR-05' and 'reviewed invoice note' in (i.get('Message') or '') for i in payload.get('Issues', [])):
                     failures.append('ubl composite: negative mandatory-note review was not reported')
@@ -136,7 +137,7 @@ with zipfile.ZipFile(archive) as source:
                 document.findall(cbc + 'Note')[0].text = '#PMT#' + ('A' * 1025)
                 long_note_invoice = work / 'ctc-ubl-overlong-note.xml'
                 ET.ElementTree(document).write(long_note_invoice, encoding='utf-8', xml_declaration=True)
-                result = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(long_note_invoice), '--other-processing'], capture_output=True, timeout=90)
+                result = run_cli(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(long_note_invoice), '--other-processing'], capture_output=True, timeout=90)
                 payload = json.loads(result.stdout)
                 if result.returncode != 2 or not any(i.get('Rule') == 'AFNOR-1.5-LENGTH-BT-22' for i in payload.get('Issues', [])):
                     failures.append('ubl composite: overlong invoice note was not rejected')
@@ -149,7 +150,7 @@ with zipfile.ZipFile(archive) as source:
                 endpoint.text = '123456789_12345678900012'
                 chorus_invoice = work / 'ctc-ubl-chorus-unknown-directory.xml'
                 ET.ElementTree(document).write(chorus_invoice, encoding='utf-8', xml_declaration=True)
-                result = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(chorus_invoice),
+                result = run_cli(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(chorus_invoice),
                                          '--other-processing', '--chorus-pro'], capture_output=True, timeout=90)
                 payload = json.loads(result.stdout)
                 if result.returncode != 2 or not any(i.get('Rule') == 'BR-FR-CPRO-51' and i.get('Severity') == 'error' for i in payload.get('Issues', [])):
@@ -159,7 +160,7 @@ with zipfile.ZipFile(archive) as source:
                 legal = ET.SubElement(buyer, cac + 'PartyLegalEntity')
                 ET.SubElement(legal, cbc + 'CompanyID').text = '123456789'
                 ET.ElementTree(document).write(chorus_invoice, encoding='utf-8', xml_declaration=True)
-                result = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(chorus_invoice),
+                result = run_cli(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(chorus_invoice),
                                          '--other-processing', '--chorus-pro', '--chorus-buyer-siren=123456789'], capture_output=True, timeout=90)
                 payload = json.loads(result.stdout)
                 if (result.returncode != 2 or not any(i.get('Rule') == 'BR-FR-CPRO-51' for i in payload.get('Issues', [])) or
@@ -176,7 +177,7 @@ with zipfile.ZipFile(archive) as source:
                 ET.SubElement(buyer, cbc + 'EndpointID').text = 'second'
                 lifecycle_invoice = work / 'ctc-ubl-ambiguous-lifecycle.xml'
                 ET.ElementTree(document).write(lifecycle_invoice, encoding='utf-8', xml_declaration=True)
-                result = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(lifecycle_invoice),
+                result = run_cli(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(lifecycle_invoice),
                                          '--other-processing', '--expect-statuses'], capture_output=True, timeout=90)
                 payload = json.loads(result.stdout)
                 if (result.returncode != 2 or not any(i.get('Rule') == 'BR-FR-13' and i.get('Severity') == 'error' for i in payload.get('Issues', [])) or
@@ -190,11 +191,11 @@ with zipfile.ZipFile(archive) as source:
                 franchise_invoice = work / 'ctc-ubl-unknown-franchise.xml'
                 ET.ElementTree(document).write(franchise_invoice, encoding='utf-8', xml_declaration=True)
                 command = ['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(franchise_invoice), '--other-processing']
-                result = subprocess.run(command, capture_output=True, timeout=90)
+                result = run_cli(command, capture_output=True, timeout=90)
                 payload = json.loads(result.stdout)
                 if not any('franchise status was not supplied' in (i.get('Message') or '') for i in payload.get('Issues', [])):
                     failures.append('ubl composite: absent franchise context was not reported')
-                result = subprocess.run(command + ['--seller-not-franchise'], capture_output=True, timeout=90)
+                result = run_cli(command + ['--seller-not-franchise'], capture_output=True, timeout=90)
                 payload = json.loads(result.stdout)
                 if any('franchise status was not supplied' in (i.get('Message') or '') for i in payload.get('Issues', [])):
                     failures.append('ubl composite: supplied non-franchise status was not applied')
@@ -208,45 +209,45 @@ with zipfile.ZipFile(archive) as source:
                 has_delivery_date = any((date.text or '').strip() and len(date) == 0 for date in delivery_dates)
                 context.write_text(json.dumps({'validationDate': '2027-09-01', 'isGoodsSupply': True,
                                                'deliveryAddressDiffers': True}), encoding='utf-8')
-                result = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(invoice),
+                result = run_cli(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(invoice),
                                          '--other-processing', '--business-context=' + str(context)], capture_output=True, timeout=90)
                 payload = json.loads(result.stdout)
                 if result.returncode != 2 or not any(i.get('Rule') == 'BR-FR-14' and i.get('Severity') == 'error' for i in payload.get('Issues', [])):
                     failures.append('ubl composite: supplied business-context violation was not reported')
                 context.write_text(json.dumps({'validationDate': '2027-09-01', 'hasPaymentDueDate': not has_due_date,
                                                'hasDeliveryDateOrPeriod': has_delivery_date, 'lineSellers': []}), encoding='utf-8')
-                result = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(invoice),
+                result = run_cli(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(invoice),
                                          '--other-processing', '--business-context=' + str(context)], capture_output=True, timeout=90)
                 if result.returncode != 3:
                     failures.append('ubl composite: conflicting payment due-date context was accepted')
                 context.write_text(json.dumps({'validationDate': '2027-09-01', 'hasPaymentDueDate': has_due_date,
                                                'hasDeliveryDateOrPeriod': not has_delivery_date, 'lineSellers': []}), encoding='utf-8')
-                result = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(invoice),
+                result = run_cli(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(invoice),
                                          '--other-processing', '--business-context=' + str(context)], capture_output=True, timeout=90)
                 if result.returncode != 3:
                     failures.append('ubl composite: conflicting delivery date context was accepted')
                 context.write_text(json.dumps({'validationDate': '2027-09-01', 'invoiceType': '999', 'hasPaymentDueDate': False,
                                                'hasDeliveryDateOrPeriod': False, 'lineSellers': []}), encoding='utf-8')
-                result = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(invoice),
+                result = run_cli(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(invoice),
                                          '--other-processing', '--business-context=' + str(context)], capture_output=True, timeout=90)
                 if result.returncode != 3:
                     failures.append('ubl composite: mismatched business-context document type was accepted')
                 context.write_text('{"validationDate":"2027-09-01","hasPaymentDueDate":false,"hasPaymentDueDate":true,"hasDeliveryDateOrPeriod":false,"lineSellers":[]}', encoding='utf-8')
-                result = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(invoice),
+                result = run_cli(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(invoice),
                                          '--other-processing', '--business-context=' + str(context)], capture_output=True, timeout=90)
                 if result.returncode != 3:
                     failures.append('ubl composite: duplicate business-context fields were accepted')
                 classifications.write_text('{"0":"LegalInformation","0":"Other"}', encoding='utf-8')
-                result = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(invoice),
+                result = run_cli(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(invoice),
                                          '--other-processing', '--note-meanings=' + str(classifications)], capture_output=True, timeout=90)
                 if result.returncode != 3:
                     failures.append('ubl composite: duplicate note classifications were accepted')
-                result = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(invoice),
+                result = run_cli(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(invoice),
                                          '--other-processing', '--duplicate'], capture_output=True, timeout=90)
                 payload = json.loads(result.stdout)
                 if result.returncode != 2 or not any(i.get('Rule') == 'BR-FR-CO-02' and i.get('Severity') == 'error' for i in payload.get('Issues', [])):
                     failures.append('ubl composite: supplied duplicate was lost when date context was missing')
-                result = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(invoice),
+                result = run_cli(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(invoice),
                                          '--other-processing', '--invoice-date=1900-01-01'], capture_output=True, timeout=90)
                 if result.returncode != 3:
                     failures.append('ubl composite: mismatched externally supplied invoice date was accepted')
@@ -265,19 +266,19 @@ with zipfile.ZipFile(archive) as source:
                 bad_identifier.text = 'a' * 101
                 delivery_invoice = work / 'ctc-ubl-delivery-siret.xml'
                 ET.ElementTree(document).write(delivery_invoice, encoding='utf-8', xml_declaration=True)
-                result = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(delivery_invoice), '--other-processing'], capture_output=True, timeout=90)
+                result = run_cli(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(delivery_invoice), '--other-processing'], capture_output=True, timeout=90)
                 payload = json.loads(result.stdout)
                 if result.returncode != 2 or payload.get('Outcome') != 'rejected' or not any(i.get('Rule') == 'BR-FR-26' for i in payload.get('Issues', [])):
                     failures.append('ubl composite: incomplete delivery context suppressed an independent business violation')
                 delivery_sirens = work / 'ctc-ubl-delivery-sirens.json'
                 delivery_sirens.write_text(json.dumps({'12345678900001': '987654321'}), encoding='utf-8')
-                result = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(delivery_invoice),
+                result = run_cli(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(delivery_invoice),
                                          '--other-processing', '--delivery-sirens=' + str(delivery_sirens)], capture_output=True, timeout=90)
                 payload = json.loads(result.stdout)
                 if result.returncode != 2 or not any(i.get('Rule') == 'BR-FR-09' and i.get('Severity') == 'error' for i in payload.get('Issues', [])):
                     failures.append('ubl composite: delivery SIREN mismatch was not reported')
                 delivery_sirens.write_text(json.dumps({'12345678900001': '123456789'}), encoding='utf-8')
-                result = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(delivery_invoice),
+                result = run_cli(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(delivery_invoice),
                                          '--other-processing', '--delivery-sirens=' + str(delivery_sirens)], capture_output=True, timeout=90)
                 payload = json.loads(result.stdout)
                 if result.returncode not in (2, 3) or any(i.get('Rule') == 'BR-FR-09' and i.get('Severity') == 'error' and 'delivery SIRET' in (i.get('Message') or '') for i in payload.get('Issues', [])):

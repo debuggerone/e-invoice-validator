@@ -27,7 +27,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice edifact-from-xml <source.xml> <envelope.json> <output.edi> [--allow-lossy]");
     output.WriteLine("  einvoice edifact-to-xml <UblInvoice|UblCreditNote|CrossIndustryInvoice> <source.edi> <output.xml> [--allow-lossy]");
     output.WriteLine("  einvoice convert <UblInvoice|UblCreditNote|CrossIndustryInvoice> <source.xml> <output.xml> [--allow-lossy]");
-    output.WriteLine("  einvoice validate <rule-package-root> <rule-version> <invoice.xml> [--large-input]");
+    output.WriteLine("  einvoice validate <rule-package-root> <rule-version> <invoice.xml> [--large-input] [--manifest-sha256=SHA256]");
     output.WriteLine("  einvoice issue-xml <rule-package-root> <rule-version> <invoice.json|-> <output.xml|->");
     output.WriteLine("  einvoice issue-pdf <rule-package-root> <rule-version> <invoice.json|-> <output.pdf|-> <profile> <icc> <font> <qpdf> <verapdf> <work-directory> [--culture=NAME] [--design=Classic|Modern|Compact]");
     output.WriteLine("  einvoice issue-existing-pdf <rule-package-root> <rule-version> <invoice.json|-> <source.pdf> <output.pdf|-> <profile> <icc> <ghostscript> <qpdf> <verapdf> <pdftotext> <work-directory>");
@@ -68,8 +68,8 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice france-multiseller-1.5-check <invoice.xml> [--group-gross=PATH]");
     output.WriteLine("  einvoice france-chorus-pro-1.5-check <invoice.xml> <--directory-listed|--directory-not-listed|--directory-unknown> [--large-input]");
     output.WriteLine("  einvoice france-multiseller-1.5-view <invoice.xml> [--group-gross=PATH] [--large-input]");
-    output.WriteLine("  einvoice france-1.5-invoice <package> <invoice.xml> <--b2c-international|--other-processing> [--large-input] [--b2b|--not-b2b] [--expect-statuses|--no-statuses] [--seller-siren-active|--seller-siren-inactive] [--buyer-siren-active|--buyer-siren-inactive] [--seller-listed|--seller-not-listed] [--seller-franchise|--seller-not-franchise] [--chorus-pro [--buyer-listed|--buyer-not-listed] [--chorus-buyer-siren=SIREN] [--chorus-directory=PATH]] [--codelists=PATH --codelists-sha256=SHA256] [--group-gross=PATH] [--note-meanings=PATH] [--required-note-content=PATH] [--business-context=PATH] [--delivery-sirens=PATH] [--currency-precision=CODE:DIGITS] [--currency-precision-list=PATH --currency-precision-sha256=SHA256] [--vat-inclusive-lines=PATH] [--invoice-date=YYYY-MM-DD] [--validation-date=YYYY-MM-DD] [--actual-payment-date=YYYY-MM-DD] [--duplicate|--not-duplicate] [--public-key=PEM --signature=FILE] [--schema=DIR --schema-sha256=SHA256]");
-    output.WriteLine("  einvoice france-1.5-cdar <historical-package> <message.xml> <--public-platform|--other-recipient> [--large-input] [--file=NAME] [--sbdh=ID] [--transport-evidence=PATH] [--seller-id=ID|--seller-ids=PATH] [--invoice-dates=PATH] [--invoice-evidence=PATH] [--reporting-periods=PATH] [--status-subject=SUBJECT] [--sender-public-platform|--sender-not-public-platform] [--reason-evidence=PATH] [--timestamp-cet|--timestamp-not-cet|--status-time-cet|--status-time-not-cet] [--paris-timestamps=PATH] [--b2g|--not-b2g] [--codelists=PATH --codelists-sha256=SHA256] [--rejected-emission|--rejected-reception] [--public-key=PEM --signature=FILE] [--schema=DIR --schema-sha256=SHA256]");
+    output.WriteLine("  einvoice france-1.5-invoice <package> <invoice.xml> <--b2c-international|--other-processing> [--large-input] [--b2b|--not-b2b] [--expect-statuses|--no-statuses] [--seller-siren-active|--seller-siren-inactive] [--buyer-siren-active|--buyer-siren-inactive] [--seller-listed|--seller-not-listed] [--seller-franchise|--seller-not-franchise] [--chorus-pro [--buyer-listed|--buyer-not-listed] [--chorus-buyer-siren=SIREN] [--chorus-directory=PATH]] [--codelists=PATH --codelists-sha256=SHA256] [--group-gross=PATH] [--note-meanings=PATH] [--required-note-content=PATH] [--business-context=PATH] [--delivery-sirens=PATH] [--currency-precision=CODE:DIGITS] [--currency-precision-list=PATH --currency-precision-sha256=SHA256] [--vat-inclusive-lines=PATH] [--invoice-date=YYYY-MM-DD] [--validation-date=YYYY-MM-DD] [--actual-payment-date=YYYY-MM-DD] [--duplicate|--not-duplicate] [--manifest-sha256=SHA256 | --public-key=PEM --signature=FILE] [--schema=DIR --schema-sha256=SHA256]");
+    output.WriteLine("  einvoice france-1.5-cdar <historical-package> <message.xml> <--public-platform|--other-recipient> [--large-input] [--file=NAME] [--sbdh=ID] [--transport-evidence=PATH] [--seller-id=ID|--seller-ids=PATH] [--invoice-dates=PATH] [--invoice-evidence=PATH] [--reporting-periods=PATH] [--status-subject=SUBJECT] [--sender-public-platform|--sender-not-public-platform] [--reason-evidence=PATH] [--timestamp-cet|--timestamp-not-cet|--status-time-cet|--status-time-not-cet] [--paris-timestamps=PATH] [--b2g|--not-b2g] [--codelists=PATH --codelists-sha256=SHA256] [--rejected-emission|--rejected-reception] [--manifest-sha256=SHA256 | --public-key=PEM --signature=FILE] [--schema=DIR --schema-sha256=SHA256]");
     output.WriteLine("  einvoice france-schema-check <schema-package> <descriptor-sha256> <document.xml> [--large-input]");
     output.WriteLine("  einvoice france-codelist-check <descriptor.json> <descriptor-sha256> <document.xml> [--rejected-emission|--rejected-reception]");
     output.WriteLine("  einvoice rules-sign <rule-package-root> <private-key.pem> <signature-file>");
@@ -124,8 +124,13 @@ static byte[] ReadInput(string path, int limit = 40_000_000)
     return output.ToArray();
 }
 
-static LoadedRulePackage LoadFrenchPackage(string packagePath, string? publicKeyPath, string? signaturePath)
+static LoadedRulePackage LoadFrenchPackage(string packagePath, string? publicKeyPath, string? signaturePath, string? manifestHash)
 {
+    if (manifestHash is not null)
+    {
+        if (publicKeyPath is not null || signaturePath is not null) throw new InvalidDataException("Choose a manifest hash or a signature.");
+        return PortableRulePackage.LoadWithTrustedManifestHash(packagePath, manifestHash);
+    }
     if (publicKeyPath is null && signaturePath is null) return PortableRulePackage.LoadWithIdentity(packagePath);
     if (publicKeyPath is null || signaturePath is null) throw new InvalidDataException("Both a public key and signature are required.");
     var pem = System.Text.Encoding.UTF8.GetString(ReadInput(publicKeyPath, 64_000));
@@ -1652,7 +1657,7 @@ try
         string? vatInclusivePath = null, currencyPrecisionPath = null, currencyPrecisionHash = null;
         var chorus = false;
         var largeInput = false;
-        string? codeListPath = null, codeListHash = null, groupGrossPath = null, noteMeaningsPath = null, businessContextPath = null, deliverySirensPath = null, noteContentPath = null, chorusBuyerSiren = null, chorusDirectoryPath = null, sellerLegalSiren = null, buyerLegalSiren = null, publicKeyPath = null, signaturePath = null, schemaPath = null, schemaHash = null, correctionEvidencePath = null;
+        string? codeListPath = null, codeListHash = null, groupGrossPath = null, noteMeaningsPath = null, businessContextPath = null, deliverySirensPath = null, noteContentPath = null, chorusBuyerSiren = null, chorusDirectoryPath = null, sellerLegalSiren = null, buyerLegalSiren = null, publicKeyPath = null, signaturePath = null, manifestHash = null, schemaPath = null, schemaHash = null, correctionEvidencePath = null;
         foreach (var option in args.Skip(4))
         {
             if (option is "--seller-listed" or "--seller-not-listed")
@@ -1698,6 +1703,7 @@ try
             else if (option.StartsWith("--schema-sha256=", StringComparison.Ordinal) && schemaHash is null && option.Length > 16) schemaHash = option[16..];
             else if (option.StartsWith("--public-key=", StringComparison.Ordinal) && publicKeyPath is null) publicKeyPath = option["--public-key=".Length..];
             else if (option.StartsWith("--signature=", StringComparison.Ordinal) && signaturePath is null) signaturePath = option["--signature=".Length..];
+            else if (option.StartsWith("--manifest-sha256=", StringComparison.Ordinal) && manifestHash is null && option.Length > "--manifest-sha256=".Length) manifestHash = option["--manifest-sha256=".Length..];
             else if (option.StartsWith("--group-gross=", StringComparison.Ordinal) && groupGrossPath is null) groupGrossPath = option[14..];
             else if (option.StartsWith("--correction-evidence=", StringComparison.Ordinal) && correctionEvidencePath is null && option.Length > "--correction-evidence=".Length) correctionEvidencePath = option["--correction-evidence=".Length..];
             else if (option.StartsWith("--note-meanings=", StringComparison.Ordinal) && noteMeaningsPath is null) noteMeaningsPath = option[16..];
@@ -1735,7 +1741,7 @@ try
         var precisionTable = currencyPrecisionPath is null ? null : FrenchInvoice15CurrencyPrecisionTable.Load(ReadInput(currencyPrecisionPath, 1_000_000), currencyPrecisionHash!);
         var inputLimits = largeInput ? new XmlInputLimits(100_000_000, 100_000_000) : new XmlInputLimits();
         var schema = schemaPath is null ? null : FrenchExchangeSchemaValidator.Load(schemaPath, ReadInput(Path.Combine(schemaPath, "schema-definition.json")), schemaHash!);
-        var validator = new French15CompositeValidator(LoadFrenchPackage(args[1], publicKeyPath, signaturePath), null, inputLimits, schema);
+        var validator = new French15CompositeValidator(LoadFrenchPackage(args[1], publicKeyPath, signaturePath, manifestHash), null, inputLimits, schema);
         var invoiceContext = invoiceDate is null && validationDate is null && duplicate is null && currencyPrecision is null && precisionTable is null && vatInclusivePath is null ? null :
             new FrenchInvoiceContext15Evidence(invoiceDate, validationDate, duplicate)
             {
@@ -1760,7 +1766,7 @@ try
     if (args.Length >= 4 && args[0] == "france-1.5-cdar" &&
         (args[3] is "--public-platform" or "--other-recipient"))
     {
-        string? file = null, sbdh = null, sellerId = null, sellerIdsPath = null, invoiceDatesPath = null, codeListPath = null, codeListHash = null, periodsPath = null, publicKeyPath = null, signaturePath = null, schemaPath = null, schemaHash = null, reasonEvidencePath = null, transportPath = null, invoiceEvidencePath = null, parisTimePath = null;
+        string? file = null, sbdh = null, sellerId = null, sellerIdsPath = null, invoiceDatesPath = null, codeListPath = null, codeListHash = null, periodsPath = null, publicKeyPath = null, signaturePath = null, manifestHash = null, schemaPath = null, schemaHash = null, reasonEvidencePath = null, transportPath = null, invoiceEvidencePath = null, parisTimePath = null;
         bool? rejectedAtEmission = null, isB2g = null, timestampIsCet = null, emittedByPublicPlatform = null;
         FrenchStatusSubject? statusSubject = null;
         var largeInput = false;
@@ -1798,6 +1804,7 @@ try
             else if (option.StartsWith("--schema-sha256=", StringComparison.Ordinal) && schemaHash is null && option.Length > 16) schemaHash = option[16..];
             else if (option.StartsWith("--public-key=", StringComparison.Ordinal) && publicKeyPath is null) publicKeyPath = option["--public-key=".Length..];
             else if (option.StartsWith("--signature=", StringComparison.Ordinal) && signaturePath is null) signaturePath = option["--signature=".Length..];
+            else if (option.StartsWith("--manifest-sha256=", StringComparison.Ordinal) && manifestHash is null && option.Length > "--manifest-sha256=".Length) manifestHash = option["--manifest-sha256=".Length..];
             else if (option is "--status-time-cet" or "--status-time-not-cet")
             {
                 if (timestampIsCet is not null) return Usage();
@@ -1828,7 +1835,7 @@ try
         if ((codeListPath is null) != (codeListHash is null) || (publicKeyPath is null) != (signaturePath is null) || (schemaPath is null) != (schemaHash is null) || (rejectedAtEmission is not null && codeListPath is null) || (sellerId is not null && sellerIdsPath is not null) || (transportPath is not null && (file is not null || sbdh is not null)) || (invoiceEvidencePath is not null && (invoiceDatesPath is not null || sellerId is not null || sellerIdsPath is not null))) return Usage();
         var codeLists = codeListPath is null ? null : French15CodeLists.Load(ReadInput(codeListPath), codeListHash!);
         var limits = largeInput ? new XmlInputLimits(100_000_000, 100_000_000) : new XmlInputLimits();
-        var validator = new French15CompositeValidator(LoadFrenchPackage(args[1], publicKeyPath, signaturePath), null, limits);
+        var validator = new French15CompositeValidator(LoadFrenchPackage(args[1], publicKeyPath, signaturePath, manifestHash), null, limits);
         var periods = periodsPath is null ? null : ReadReportingPeriods(periodsPath);
         var xml = ReadInput(args[2], limits.MaxBytes);
         var dates = invoiceDatesPath is null ? null : ReadInvoiceDates(invoiceDatesPath);
@@ -2179,10 +2186,20 @@ try
         return ValidationExit(result);
     }
 
-    if ((args.Length == 4 || args.Length == 5 && args[4] == "--large-input") && args[0] == "validate")
+    if (args.Length >= 4 && args[0] == "validate")
     {
-        var limits = args.Length == 5 ? new XmlInputLimits(100_000_000, 100_000_000) : new XmlInputLimits();
-        var sdk = new EInvoiceSdk(PortableRulePackage.Load(args[1]), new Validator(new SaxonSchematron(40_000_000, limits), null, limits));
+        var large = false;
+        string? trustedHash = null;
+        foreach (var option in args.Skip(4))
+        {
+            if (option == "--large-input" && !large) large = true;
+            else if (option.StartsWith("--manifest-sha256=", StringComparison.Ordinal) && trustedHash is null && option.Length > "--manifest-sha256=".Length)
+                trustedHash = option["--manifest-sha256=".Length..];
+            else return Usage();
+        }
+        var limits = large ? new XmlInputLimits(100_000_000, 100_000_000) : new XmlInputLimits();
+        var registry = trustedHash is null ? PortableRulePackage.Load(args[1]) : PortableRulePackage.LoadWithTrustedManifestHash(args[1], trustedHash).Registry;
+        var sdk = new EInvoiceSdk(registry, new Validator(new SaxonSchematron(40_000_000, limits), null, limits));
         var invoice = ReadInput(args[3], limits.MaxBytes);
         var result = sdk.Validate(invoice, args[2]);
         Console.WriteLine(JsonSerializer.Serialize(new

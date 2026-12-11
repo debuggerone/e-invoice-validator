@@ -766,7 +766,7 @@ try
             """;
         EInvoice.SDK.France.FrenchCdar15SupplementResult Supplement(string input, bool ppf = true) =>
             EInvoice.SDK.France.FrenchCdar15Supplement.Check(Encoding.UTF8.GetBytes(input), ppf);
-        var emptyCdarPackage = new LoadedRulePackage(new ProfileRuleRegistry([]), "france-cdar", "1.4.0.04", new string('0', 64));
+        var emptyCdarPackage = SmokeCases.France.FrenchTestPackage.Create(cdar: true, check: CheckFrench);
         var cdarComposite = new EInvoice.SDK.France.French15CompositeValidator(emptyCdarPackage);
         var cdarWrongSchema = cdarComposite.CheckCdarWithSchema(Encoding.UTF8.GetBytes(cdar), true, validator);
         CheckFrench(cdarWrongSchema.SelectedSchemaChecked && cdarWrongSchema.Outcome == "rejected" && cdarWrongSchema.InputSha256?.Length == 64,
@@ -777,7 +777,11 @@ try
         try { _ = new EInvoice.SDK.France.French15CompositeValidator(forgedPartial); }
         catch (ArgumentException) { forgedPartialRejected = true; }
         CheckFrench(forgedPartialRejected, "French partial composite rejects a forged in-memory package");
-        var emptyInvoicePackage = new LoadedRulePackage(new ProfileRuleRegistry([]), "france-invoice", "1.4.0.04", new string('0', 64));
+        var forgedHistoricalRejected = false;
+        try { _ = new EInvoice.SDK.France.French15CompositeValidator(new LoadedRulePackage(new ProfileRuleRegistry([]), "france-invoice", "1.4.0.04", new string('0', 64))); }
+        catch (ArgumentException) { forgedHistoricalRejected = true; }
+        CheckFrench(forgedHistoricalRejected, "French composite rejects fabricated historical packages");
+        var emptyInvoicePackage = SmokeCases.France.FrenchTestPackage.Create();
         var invoiceSchemaComposite = new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage, null, new XmlInputLimits(), validator);
         var invoiceWrongSchema = invoiceSchemaComposite.CheckInvoice(Encoding.UTF8.GetBytes(cdar), false, null);
         CheckFrench(invoiceWrongSchema.SelectedSchemaChecked && invoiceWrongSchema.Outcome == "rejected" && invoiceWrongSchema.InputSha256?.Length == 64,
