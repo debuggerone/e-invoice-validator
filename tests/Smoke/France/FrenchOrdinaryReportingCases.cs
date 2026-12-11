@@ -31,6 +31,44 @@ internal static class FrenchOrdinaryReportingCases
                 (string?)report?.Descendants("IncludedNote").SingleOrDefault()?.Element("Content") == "Legal note" &&
                 (string?)report?.Descendants("Line").SingleOrDefault()?.Element("Price")?.Element("AllowanceChargeBaseAmount") == "100",
                 "Ordinary UBL and CII invoices map source VATEX, notes and gross fallback into 10.1");
+            var withDelivery = invoice with
+            {
+                TaxRepresentative = new InvoiceTaxRepresentative("Representative", "FRREP", null),
+                Delivery = new InvoiceDelivery(null, null, null, new InvoicePostalAddress("Street", "Second", "Third", "Paris", "75001", null, "FR"))
+            };
+            var mappedDelivery = FrenchOrdinaryInvoiceReporting15.Create(InvoiceXml.Write(withDelivery), context);
+            var deliveryXml = mappedDelivery.Document is null ? null : XDocument.Parse(Encoding.UTF8.GetString(mappedDelivery.Document.Xml));
+            var representative = deliveryXml?.Descendants("SellerTaxRepresentative").SingleOrDefault()?.Element("TaxRegistrationId");
+            check(mappedDelivery.Complete && (string?)representative == "FRREP" &&
+                (string?)representative?.Attribute("schemeId") == (syntax == InvoiceSyntax.CrossIndustryInvoice ? "VA" : "VAT") &&
+                (string?)deliveryXml?.Descendants("Delivery").SingleOrDefault()?.Element("Location")?.Element("LineThree") == "Third",
+                "Tax representative scheme and third delivery address line are preserved");
+            if (syntax == InvoiceSyntax.CrossIndustryInvoice)
+            {
+                var priceLine = new InvoiceLine("1", "Consulting", 2m, "C62", 50m, 100m, "E", 0m, "VAT", PriceBaseQuantity: 1m, PriceBaseUnitCode: "C62")
+                { GrossUnitPrice = 120m, PriceDiscountAmount = 20m, HasSeparateGrossPriceBase = true, GrossPriceBaseQuantity = 2m, GrossPriceBaseUnitCode = "C62" };
+                var priced = FrenchOrdinaryInvoiceReporting15.Create(InvoiceXml.Write(invoice with { Lines = [priceLine] }), context);
+                var price = priced.Document is null ? null : XDocument.Parse(Encoding.UTF8.GetString(priced.Document.Xml)).Descendants("Price").SingleOrDefault();
+                check(priced.Complete && (string?)price?.Element("PriceAmount") == "50" &&
+                    (string?)price?.Element("AllowanceChargeBaseAmount") == "60" && (string?)price?.Element("AllowanceChargeAmount") == "10",
+                    "Separate gross and net price bases are converted to unit prices without precision loss");
+                XNamespace r = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+                XNamespace a = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+                var extended = invoice with { CustomizationId = "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended" };
+                var source = XDocument.Parse(Encoding.UTF8.GetString(InvoiceXml.Write(extended)));
+                var lineDelivery = source.Root!.Element(r + "SupplyChainTradeTransaction")!.Element(a + "IncludedSupplyChainTradeLineItem")!.Element(a + "SpecifiedLineTradeDelivery")!;
+                lineDelivery.Add(new XElement(a + "ShipToTradeParty", new XElement(a + "Name", "Site"),
+                    new XElement(a + "GlobalID", new XAttribute("schemeID", "0088"), "123"),
+                    new XElement(a + "PostalTradeAddress", new XElement(a + "CountryID", "FR"))));
+                var sourceBytes = Encoding.UTF8.GetBytes(source.ToString(SaveOptions.DisableFormatting));
+                var extendedResult = FrenchOrdinaryInvoiceReporting15.Create(sourceBytes, context);
+                var extendedReport = extendedResult.Document is null ? null : XDocument.Parse(Encoding.UTF8.GetString(extendedResult.Document.Xml));
+                check(extendedResult.Complete && (string?)extendedReport?.Descendants("Line").SingleOrDefault()?.Element("Delivery")?.Element("Location")?.Element("LineOne") == "-" &&
+                    !extendedReport!.Descendants("Delivery").Elements("ID").Any(), "Known CII line delivery extension is mapped with placeholders and without the global location ID");
+                lineDelivery.Element(a + "ShipToTradeParty")!.Add(new XElement(a + "UnmappedField", "keep"));
+                var unknownResult = FrenchOrdinaryInvoiceReporting15.Create(Encoding.UTF8.GetBytes(source.ToString(SaveOptions.DisableFormatting)), context);
+                check(!unknownResult.Complete && unknownResult.Document is null, "Unknown line-delivery extension data remains incomplete");
+            }
             var withoutDescriptions = FrenchOrdinaryInvoiceReporting15.Create(bytes, context with { VatExemptionDescriptions = null });
             var withoutContext = FrenchOrdinaryInvoiceReporting15.Create(bytes, null);
             check(!withoutDescriptions.Complete && withoutDescriptions.Document is null && !withoutContext.Complete,

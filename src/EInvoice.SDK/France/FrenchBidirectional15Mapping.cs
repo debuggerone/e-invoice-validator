@@ -34,6 +34,9 @@ public sealed record FrenchReportingDetail15(string Id, string SellerId, string 
     public decimal? PriceBaseQuantity { get; init; }
     public string? PriceBaseUnit { get; init; }
     public decimal? GrossUnitPrice { get; init; }
+    /// <summary>Separate source gross-price base, when explicitly present.</summary>
+    public decimal? GrossPriceBaseQuantity { get; init; }
+    public string? GrossPriceBaseUnit { get; init; }
     public string? Description { get; init; }
     public string? ItemDescription { get; init; }
     public string? SellerItemId { get; init; }
@@ -68,8 +71,9 @@ public sealed record FrenchReportingDelivery15(string? Name, string? LocationId,
     DateOnly? ActualDate, string? Street, string? AdditionalStreet, string? City, string? PostCode, string? Country)
 {
     public string? CountrySubdivision { get; init; }
+    public string? ThirdAddressLine { get; init; }
     internal bool IsEmpty => Name is null && LocationId is null && LocationScheme is null && ActualDate is null && Street is null &&
-        AdditionalStreet is null && City is null && PostCode is null && Country is null && CountrySubdivision is null;
+        AdditionalStreet is null && ThirdAddressLine is null && City is null && PostCode is null && Country is null && CountrySubdivision is null;
 }
 
 /// <summary>A document-level allowance or charge and its VAT category.</summary>

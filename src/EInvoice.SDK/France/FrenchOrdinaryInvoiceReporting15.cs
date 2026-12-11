@@ -34,7 +34,7 @@ public static class FrenchOrdinaryInvoiceReporting15
         {
             var root = FrenchBoundedXml.Load(snapshot);
             var parsed = InvoiceXml.Read(snapshot);
-            if (!parsed.Succeeded || parsed.Document is null || parsed.UnsupportedPaths.Count != 0 || parsed.Document.Extensions.Count != 0)
+            if (!parsed.Succeeded || parsed.Document is null || parsed.UnsupportedPaths.Count != 0 || parsed.Document.Extensions.Any(extension => !IsLineDeliveryExtension(extension)))
                 return Incomplete("Invoice fields could not be read without ambiguity or unsupported source content.");
             var invoice = parsed.Document;
             if (invoice.ProcessId is null || invoice.ProcessId is "S8" or "B8" or "M8" or "S9" or "B9" or "M9")
@@ -52,8 +52,7 @@ public static class FrenchOrdinaryInvoiceReporting15
             for (var index = 0; index < invoice.Lines.Count; index++)
             {
                 var line = invoice.Lines[index];
-                if (line.UnitPrice is null || line.NetAmount is null || line.Id is null || line.HasSeparateGrossPriceBase &&
-                    (line.GrossPriceBaseQuantity != line.PriceBaseQuantity || line.GrossPriceBaseUnitCode != line.PriceBaseUnitCode))
+                if (line.UnitPrice is null || line.NetAmount is null || line.Id is null)
                     return Incomplete("A line price, amount or price base is missing or ambiguous.");
                 var (charges, allowances) = PriceAdjustments(rawLines[index], root.Name == Cii + "CrossIndustryInvoice");
                 var lineCharges = new List<decimal>(); var lineAllowances = new List<decimal>();
@@ -66,8 +65,12 @@ public static class FrenchOrdinaryInvoiceReporting15
                 details.Add(new FrenchReportingDetail15(line.Id, seller.Id, invoice.Id ?? "", line.UnitPrice.Value, line.NetAmount.Value, charges, allowances)
                 {
                     Quantity = line.Quantity, QuantityUnit = line.UnitCode, Description = line.Description,
-                    PriceBaseQuantity = line.PriceBaseQuantity, PriceBaseUnit = line.PriceBaseUnitCode, GrossUnitPrice = line.GrossUnitPrice,
+                    PriceBaseQuantity = line.SuppressNetPriceBase ? null : line.PriceBaseQuantity,
+                    PriceBaseUnit = line.SuppressNetPriceBase ? null : line.PriceBaseUnitCode, GrossUnitPrice = line.GrossUnitPrice,
+                    GrossPriceBaseQuantity = line.HasSeparateGrossPriceBase ? line.GrossPriceBaseQuantity ?? 1m : line.PriceBaseQuantity,
+                    GrossPriceBaseUnit = line.HasSeparateGrossPriceBase ? line.GrossPriceBaseUnitCode : line.PriceBaseUnitCode,
                     BillingPeriodStart = line.PeriodStart, BillingPeriodEnd = line.PeriodEnd, Notes = notes,
+                    Delivery = LineDelivery(rawLines[index], root.Name == Cii + "CrossIndustryInvoice"),
                     LineCharges = lineCharges, LineAllowances = lineAllowances
                 });
             }
@@ -84,8 +87,7 @@ public static class FrenchOrdinaryInvoiceReporting15
             if (invoice.Id is null || invoice.TypeCode is null || invoice.Totals?.TaxExclusiveAmount is null || invoice.Totals.TaxAmount is null || invoice.Totals.TaxInclusiveAmount is null)
                 return Incomplete("Invoice identity, type or totals are missing.");
             var delivery = invoice.Delivery;
-            if (invoice.TaxRepresentative is not null) return Incomplete("The source tax representative scheme requires explicit mapping.");
-            if (delivery?.Address?.ThirdAddressLine is not null) return Incomplete("The third delivery address line cannot be represented in this report.");
+            var representative = TaxRepresentative(root, invoice.TaxRepresentative);
             var view = new FrenchReportingView15(invoice.Id, invoice.TypeCode, invoice.ProcessId, seller, buyer, invoice.TaxPointDateCode,
                 invoice.Totals.TaxAmount.Value, invoice.TaxAccountingAmount, invoice.Totals.TaxExclusiveAmount.Value, invoice.Totals.TaxInclusiveAmount.Value,
                 invoice.ReferencedInvoiceId, invoice.ReferencedInvoiceDate, details, FrenchInvoice15VatExemptionMapping.ReadBreakdowns(snapshot))
@@ -94,9 +96,10 @@ public static class FrenchOrdinaryInvoiceReporting15
                 AccountingCurrency = invoice.TaxAccountingCurrencyCode, SourceSyntax = "UBL", Notes = notesHeader,
                 ContractReference = invoice.ContractReference, BillingPeriodStart = invoice.PeriodStart, BillingPeriodEnd = invoice.PeriodEnd,
                 DocumentAdjustments = adjustments, VatExemptionDescriptions = context.VatExemptionDescriptions,
+                SellerTaxRepresentative = representative,
                 Delivery = delivery is null && invoice.DeliveryDate is null ? null : new FrenchReportingDelivery15(null, null, null, invoice.DeliveryDate,
                     delivery?.Address?.Street, delivery?.Address?.AdditionalStreet, delivery?.Address?.City, delivery?.Address?.PostalCode, delivery?.Address?.CountryCode)
-                    { CountrySubdivision = delivery?.Address?.Region }
+                    { CountrySubdivision = delivery?.Address?.Region, ThirdAddressLine = delivery?.Address?.ThirdAddressLine }
             };
             var document = FrenchReporting15DocumentBuilder.Create(context.Envelope, [view]);
             return new(true, document, []);
@@ -105,6 +108,76 @@ public static class FrenchOrdinaryInvoiceReporting15
         {
             return Incomplete("The source invoice or supplied reporting context could not be mapped: " + ex.Message);
         }
+    }
+
+    private static bool IsLineDeliveryExtension(InvoiceExtension extension) =>
+        extension.Attribute is null && extension.Node is { NamespaceUri: "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100", LocalName: "ShipToTradeParty" } &&
+        extension.ParentPath.Contains("/IncludedSupplyChainTradeLineItem", StringComparison.Ordinal) &&
+        extension.ParentPath.EndsWith("/SpecifiedLineTradeDelivery", StringComparison.Ordinal);
+
+    private static FrenchReportingDelivery15? LineDelivery(XElement line, bool cii)
+    {
+        if (!cii) return null; // UBL line delivery is still reported as unsupported by the invoice reader.
+        var deliveries = line.Elements(Ram + "SpecifiedLineTradeDelivery").Take(2).ToArray();
+        if (deliveries.Length > 1) throw new InvalidDataException("Ambiguous line delivery.");
+        var parties = deliveries.SelectMany(d => d.Elements(Ram + "ShipToTradeParty")).Take(2).ToArray();
+        if (parties.Length == 0) return null;
+        if (parties.Length != 1) throw new InvalidDataException("Ambiguous line delivery party.");
+        var party = parties[0];
+        EnsureOnly(party, [Ram + "Name", Ram + "GlobalID", Ram + "PostalTradeAddress"]);
+        var name = Simple(party, Ram + "Name");
+        var global = One(party, Ram + "GlobalID");
+        if (global is not null && (global.HasElements || global.Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "schemeID")))
+            throw new InvalidDataException("Unsupported line location identifier.");
+        var address = One(party, Ram + "PostalTradeAddress");
+        if (address is not null) EnsureOnly(address, [Ram + "PostcodeCode", Ram + "LineOne", Ram + "LineTwo", Ram + "LineThree", Ram + "CityName", Ram + "CountryID", Ram + "CountrySubDivisionName"]);
+        var result = new FrenchReportingDelivery15(name, null, null, null, Simple(address, Ram + "LineOne"), Simple(address, Ram + "LineTwo"),
+            Simple(address, Ram + "CityName"), Simple(address, Ram + "PostcodeCode"), Simple(address, Ram + "CountryID"))
+        { CountrySubdivision = Simple(address, Ram + "CountrySubDivisionName"), ThirdAddressLine = Simple(address, Ram + "LineThree") };
+        return result.IsEmpty ? null : result;
+    }
+
+    private static void EnsureOnly(XElement parent, XName[] allowed)
+    {
+        if (parent.Attributes().Any(a => !a.IsNamespaceDeclaration) || parent.Elements().Any(e => !allowed.Contains(e.Name)) ||
+            parent.Nodes().OfType<XText>().Any(t => !string.IsNullOrWhiteSpace(t.Value)))
+            throw new InvalidDataException("Unsupported line delivery content.");
+        foreach (var name in allowed) if (parent.Elements(name).Skip(1).Any()) throw new InvalidDataException("Ambiguous line delivery field.");
+    }
+
+    private static XElement? One(XElement? parent, XName name)
+    {
+        var items = parent?.Elements(name).Take(2).ToArray() ?? [];
+        if (items.Length > 1) throw new InvalidDataException("Ambiguous line delivery field.");
+        return items.SingleOrDefault();
+    }
+    private static string? Simple(XElement? parent, XName name)
+    {
+        var value = One(parent, name);
+        if (value is not null && (value.HasElements || value.Attributes().Any(a => !a.IsNamespaceDeclaration)))
+            throw new InvalidDataException("Unsupported line delivery field.");
+        return value?.Value;
+    }
+
+    private static FrenchReportingTaxRepresentative15? TaxRepresentative(XElement root, InvoiceTaxRepresentative? representative)
+    {
+        if (representative is null) return null;
+        if (string.IsNullOrWhiteSpace(representative.VatId)) throw new InvalidDataException("The tax representative VAT identifier is missing.");
+        if (root.Name == Cii + "CrossIndustryInvoice")
+        {
+            var ids = root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "ApplicableHeaderTradeAgreement")
+                .Elements(Ram + "SellerTaxRepresentativeTradeParty").Elements(Ram + "SpecifiedTaxRegistration").Elements(Ram + "ID")
+                .Where(id => (string?)id.Attribute("schemeID") == "VA").Take(2).ToArray();
+            if (ids.Length != 1 || ids[0].HasElements || ids[0].Value != representative.VatId)
+                throw new InvalidDataException("The tax representative VAT scheme or identifier is ambiguous.");
+            return new(representative.VatId, "VA");
+        }
+        var registrations = root.Elements(Cac + "TaxRepresentativeParty").Elements(Cac + "PartyTaxScheme")
+            .Where(s => s.Elements(Cac + "TaxScheme").Elements(Cbc + "ID").Any(id => id.Value == "VAT")).Take(2).ToArray();
+        var ublIds = registrations.SelectMany(r => r.Elements(Cbc + "CompanyID")).Take(2).ToArray();
+        if (registrations.Length != 1 || ublIds.Length != 1 || ublIds[0].HasElements || ublIds[0].Value != representative.VatId)
+            throw new InvalidDataException("The tax representative VAT scheme or identifier is ambiguous.");
+        return new(representative.VatId, "VAT");
     }
 
     private static FrenchReportingNote DecodeNote(string content, string? subject, bool ubl)
