@@ -8,7 +8,7 @@ namespace SmokeCases.France;
 
 internal static class FrenchOrdinaryReportingCases
 {
-    internal static void Run(Action<bool, string> check, FrenchReporting15Envelope envelope)
+    internal static void Run(Action<bool, string> check, FrenchReporting15Envelope envelope, FrenchExchangeSchemaValidator sourceMismatch, FrenchExchangeSchemaValidator targetSchema)
     {
         var seller = new InvoiceParty("Seller", VatId: "FR123", CountryCode: "FR", CompanyId: "123456789", CompanyScheme: "0002");
         var buyer = new InvoiceParty("Buyer", VatId: "FR987", CountryCode: "FR", CompanyId: "987654321", CompanyScheme: "0002");
@@ -60,14 +60,50 @@ internal static class FrenchOrdinaryReportingCases
                 lineDelivery.Add(new XElement(a + "ShipToTradeParty", new XElement(a + "Name", "Site"),
                     new XElement(a + "GlobalID", new XAttribute("schemeID", "0088"), "123"),
                     new XElement(a + "PostalTradeAddress", new XElement(a + "CountryID", "FR"))));
+                XNamespace q = "urn:un:unece:uncefact:data:standard:QualifiedDataType:100";
+                var lineSettlement = source.Root!.Element(r + "SupplyChainTradeTransaction")!.Element(a + "IncludedSupplyChainTradeLineItem")!.Element(a + "SpecifiedLineTradeSettlement")!;
+                lineSettlement.Add(new XElement(a + "InvoiceReferencedDocument", new XElement(a + "IssuerAssignedID", "OLD-1"),
+                    new XElement(a + "FormattedIssueDateTime", new XElement(q + "DateTimeString", new XAttribute("format", "102"), "20261001"))));
                 var sourceBytes = Encoding.UTF8.GetBytes(source.ToString(SaveOptions.DisableFormatting));
                 var extendedResult = FrenchOrdinaryInvoiceReporting15.Create(sourceBytes, context);
                 var extendedReport = extendedResult.Document is null ? null : XDocument.Parse(Encoding.UTF8.GetString(extendedResult.Document.Xml));
                 check(extendedResult.Complete && (string?)extendedReport?.Descendants("Line").SingleOrDefault()?.Element("Delivery")?.Element("Location")?.Element("LineOne") == "-" &&
-                    !extendedReport!.Descendants("Delivery").Elements("ID").Any(), "Known CII line delivery extension is mapped with placeholders and without the global location ID");
+                    !extendedReport!.Descendants("Delivery").Elements("ID").Any() &&
+                    (string?)extendedReport.Descendants("Line").Single().Element("ReferencedDocument")?.Element("ID") == "OLD-1" &&
+                    (string?)extendedReport.Descendants("Line").Single().Element("ReferencedDocument")?.Element("IssueDate") == "20261001",
+                    "Known CII line delivery and invoice reference extensions are mapped without the global location ID");
                 lineDelivery.Element(a + "ShipToTradeParty")!.Add(new XElement(a + "UnmappedField", "keep"));
                 var unknownResult = FrenchOrdinaryInvoiceReporting15.Create(Encoding.UTF8.GetBytes(source.ToString(SaveOptions.DisableFormatting)), context);
                 check(!unknownResult.Complete && unknownResult.Document is null, "Unknown line-delivery extension data remains incomplete");
+            }
+            var schemaMapped = FrenchOrdinaryInvoiceReporting15.Create(bytes, context, null, targetSchema);
+            var schemaRejected = FrenchOrdinaryInvoiceReporting15.Create(bytes, context, sourceMismatch, null);
+            var badTarget = FrenchOrdinaryInvoiceReporting15.Create(bytes, context, null, sourceMismatch);
+            check(schemaMapped.Complete && schemaMapped.Document?.SelectedSchemaChecked == true &&
+                !schemaRejected.Complete && schemaRejected.SourceSchemaChecked && schemaRejected.Document is null &&
+                !badTarget.Complete && badTarget.Document is null,
+                "Selected source and target schemas assess the exact input and output and fail closed");
+            if (syntax == InvoiceSyntax.UblInvoice)
+            {
+                XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+                XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+                var source = XDocument.Parse(Encoding.UTF8.GetString(bytes));
+                var sourceLine = source.Root!.Element(cac + "InvoiceLine")!;
+                sourceLine.Add(new XElement(cac + "Delivery", new XElement(cac + "DeliveryLocation",
+                    new XElement(cbc + "ID", new XAttribute("schemeID", "0088"), "123"),
+                    new XElement(cac + "Address", new XElement(cac + "Country", new XElement(cbc + "IdentificationCode", "FR"))))));
+                sourceLine.Add(new XElement(cac + "BillingReference", new XElement(cac + "InvoiceDocumentReference",
+                    new XElement(cbc + "ID", "OLD-1"), new XElement(cbc + "IssueDate", "2026-10-01"))));
+                var mapped = FrenchOrdinaryInvoiceReporting15.Create(Encoding.UTF8.GetBytes(source.ToString(SaveOptions.DisableFormatting)), context);
+                var mappedXml = mapped.Document is null ? null : XDocument.Parse(Encoding.UTF8.GetString(mapped.Document.Xml));
+                var outputLine = mappedXml?.Descendants("Line").SingleOrDefault();
+                check(mapped.Complete && (string?)outputLine?.Element("Delivery")?.Element("Location")?.Element("LineOne") == "-" &&
+                    (string?)outputLine?.Element("ReferencedDocument")?.Element("ID") == "OLD-1" &&
+                    (string?)outputLine?.Element("ReferencedDocument")?.Element("IssueDate") == "20261001",
+                    "UBL line delivery and prior invoice reference are mapped without the global location ID");
+                sourceLine.Element(cac + "Delivery")!.Add(new XElement(cbc + "ActualDeliveryDate", "2026-12-01"));
+                var unknown = FrenchOrdinaryInvoiceReporting15.Create(Encoding.UTF8.GetBytes(source.ToString(SaveOptions.DisableFormatting)), context);
+                check(!unknown.Complete && unknown.Document is null, "Unmapped UBL line delivery data remains incomplete");
             }
             var withoutDescriptions = FrenchOrdinaryInvoiceReporting15.Create(bytes, context with { VatExemptionDescriptions = null });
             var withoutContext = FrenchOrdinaryInvoiceReporting15.Create(bytes, null);

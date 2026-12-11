@@ -343,3 +343,9 @@ if [ "$status" -ne 0 ]; then
     exit 1
 fi
 printf '%s' "$output" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["Complete"] and not d["FullCoverageEstablished"] and "Verified exemption" in d["Xml"]'
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-invoice-to-report-1.5 var/ci/cli-context/ordinary-report-source.xml var/ci/cli-context/ordinary-report-context.json --target-schema=var/ci/cli-context >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 64 ]; then
+    echo "Expected target schema selection to require its trusted identity, got $status" >&2
+    exit 1
+fi
