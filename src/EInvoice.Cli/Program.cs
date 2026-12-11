@@ -1269,7 +1269,7 @@ static FrenchBusinessContext15Evidence ReadFrenchBusinessContext(string path, by
         OptionalBool(fields, name) ?? throw new InvalidDataException("A required business context flag is missing.");
     var fields = Fields(document.RootElement, "validationDate", "invoiceType", "isGoodsSupply", "deliveryAddressDiffers",
         "deliveryAddressLine1", "deliveryCity", "deliveryPostalCode", "deliveryCountry", "depositDateKnownAndDifferent",
-        "hasPaymentDueDate", "deliveryDateKnownAndDifferent", "hasDeliveryDateOrPeriod", "lineSellers", "isServiceSupply", "sellerOptedVatOnDebits", "deliveryLineId", "depositPaymentDate");
+        "hasPaymentDueDate", "deliveryDateKnownAndDifferent", "hasDeliveryDateOrPeriod", "lineSellers", "isServiceSupply", "sellerOptedVatOnDebits", "deliveryLineId", "depositPaymentDate", "deliveryAddresses");
     if (!DateOnly.TryParseExact(OptionalString(fields, "validationDate"), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
         throw new InvalidDataException("Invalid business context date.");
     var lines = new List<FrenchBusinessLineSeller15>();
@@ -1284,6 +1284,20 @@ static FrenchBusinessContext15Evidence ReadFrenchBusinessContext(string path, by
             if (string.IsNullOrWhiteSpace(lineId)) throw new InvalidDataException("A group seller line ID is required.");
             lines.Add(new(OptionalString(line, "billingProcess"), RequiredBool(line, "isGroupWithoutParent"),
                 OptionalBool(line, "sellerHasVatNumber"), RequiredBool(line, "hasLineVatNumber")) { LineId = lineId });
+        }
+    }
+    List<FrenchDeliveryAddress15Evidence>? addresses = null;
+    if (fields.TryGetValue("deliveryAddresses", out var addressesJson))
+    {
+        if (addressesJson.ValueKind != JsonValueKind.Array || addressesJson.GetArrayLength() > 10000)
+            throw new InvalidDataException("Invalid delivery address evidence.");
+        addresses = [];
+        foreach (var item in addressesJson.EnumerateArray())
+        {
+            var address = Fields(item, "inputSha256", "lineId", "occurrence", "addressDiffers", "requiresOwnAddress");
+            if (!address.TryGetValue("occurrence", out var occurrence) || occurrence.ValueKind != JsonValueKind.Number || !occurrence.TryGetInt32(out var index))
+                throw new InvalidDataException("Invalid delivery address occurrence.");
+            addresses.Add(new(OptionalString(address, "inputSha256") ?? "", OptionalString(address, "lineId"), index, OptionalBool(address, "addressDiffers")) { RequiresOwnAddress = OptionalBool(address, "requiresOwnAddress") });
         }
     }
     var hasPaymentDate = OptionalBool(fields, "hasPaymentDueDate") ?? FrenchInvoiceContext15.HasPaymentDueDate(invoice)
@@ -1306,7 +1320,8 @@ static FrenchBusinessContext15Evidence ReadFrenchBusinessContext(string path, by
         IsServiceSupply = OptionalBool(fields, "isServiceSupply"),
         SellerOptedVatOnDebits = OptionalBool(fields, "sellerOptedVatOnDebits"),
         DeliveryLineId = OptionalString(fields, "deliveryLineId"),
-        DepositPaymentDate = depositDate
+        DepositPaymentDate = depositDate,
+        DeliveryAddresses = addresses
     };
 }
 

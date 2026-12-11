@@ -839,6 +839,7 @@ try
               !boundedInvoiceSchema.CheckInvoice(ciiProfile, new XmlInputLimits()).Complete &&
               !boundedInvoiceSchema.WithAssessmentDate(new DateOnly(2026, 1, 1)).CheckInvoice(ciiProfile, new XmlInputLimits(), null).Complete,
               "French invoice composite uses an isolated schema date and explicit null never falls back");
+        SmokeCases.France.FrenchDeliveryAddressCases.Run(CheckFrench, emptyInvoicePackage);
         var invoiceSchemaComposite = new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage, null, new XmlInputLimits(), validator);
         var invoiceWrongSchema = invoiceSchemaComposite.CheckInvoice(Encoding.UTF8.GetBytes(cdar), false, null);
         CheckFrench(!invoiceWrongSchema.SelectedSchemaChecked && invoiceWrongSchema.Issues.Any(i => i.Stage == "schema-selection") && invoiceWrongSchema.InputSha256?.Length == 64,
