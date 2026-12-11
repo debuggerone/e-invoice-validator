@@ -23,6 +23,72 @@ internal static class FrenchReporting10InvoiceTests
             new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 8), new DateOnly(2026, 12, 10));
         var document = FrenchReporting15DocumentBuilder.Create(envelope, [view]);
         Assert(!document.FullCoverageEstablished && Encoding.UTF8.GetString(document.Xml).Contains("<SellerTaxRepresentative>"));
+        var correctionSource = Encoding.UTF8.GetBytes("<CreditNote xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2\" xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\"><cbc:CreditNoteTypeCode>381</cbc:CreditNoteTypeCode></CreditNote>");
+        var correctionHash = Convert.ToHexString(SHA256.HashData(correctionSource)).ToLowerInvariant();
+        var correctionView = view with { InvoiceType = "381", PreviousInvoiceId = "OLD-1", PreviousInvoiceDate = new DateOnly(2026, 10, 1), SourceSha256 = correctionHash };
+        var correctionEnvelopes = new Dictionary<string, FrenchReporting15Envelope> { [correctionView.InvoiceId] = envelope };
+        var correctionFlow = FrenchCorrectionFlow10Builder.CreateFromViews(correctionSource, [correctionView], correctionEnvelopes);
+        Assert(correctionFlow.Count == 1 && !correctionFlow[0].FullCoverageEstablished && correctionFlow[0].SourceSha256 == correctionHash &&
+            Encoding.UTF8.GetString(correctionFlow[0].Document.Xml).Contains("<ID>OLD-1</ID>") &&
+            FrenchTransactionReporting15Validator.CheckReferences(correctionFlow[0].Document.Xml) is { Complete: true, Issues.Count: 0 });
+        var secondCorrection = correctionView with { InvoiceId = "INV-2", PreviousInvoiceId = "OLD-2" };
+        var twoEnvelopes = new Dictionary<string, FrenchReporting15Envelope>
+        {
+            [correctionView.InvoiceId] = envelope,
+            [secondCorrection.InvoiceId] = envelope with { TransmissionId = "REPORT-2" }
+        };
+        var twoFlows = FrenchCorrectionFlow10Builder.CreateFromViews(correctionSource, [correctionView, secondCorrection], twoEnvelopes);
+        Assert(twoFlows.Count == 2 && Encoding.UTF8.GetString(twoFlows[0].Document.Xml).Contains("<ID>OLD-1</ID>") &&
+            Encoding.UTF8.GetString(twoFlows[1].Document.Xml).Contains("<ID>OLD-2</ID>") &&
+            !Encoding.UTF8.GetString(twoFlows[1].Document.Xml).Contains("<ID>OLD-1</ID>"));
+        var unmatchedSourceRejected = false;
+        try { FrenchCorrectionFlow10Builder.CreateFromViews(correctionSource, [correctionView with { SourceSha256 = new string('0', 64) }], correctionEnvelopes); }
+        catch (InvalidDataException) { unmatchedSourceRejected = true; }
+        Assert(unmatchedSourceRejected);
+        var missingReferenceRejected = false;
+        try { FrenchCorrectionFlow10Builder.CreateFromViews(correctionSource, [correctionView with { PreviousInvoiceId = null, PreviousInvoiceDate = null }], correctionEnvelopes); }
+        catch (InvalidDataException) { missingReferenceRejected = true; }
+        Assert(missingReferenceRejected);
+        var ublTemplate = Encoding.UTF8.GetBytes("<CreditNote xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2\" xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\" xmlns:cac=\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\"><cbc:ID>INV-1</cbc:ID><cbc:ProfileID>B1</cbc:ProfileID><cbc:CreditNoteTypeCode>381</cbc:CreditNoteTypeCode><cac:AccountingSupplierParty/></CreditNote>");
+        var ciiTemplate = Encoding.UTF8.GetBytes("<r:CrossIndustryInvoice xmlns:r=\"urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100\" xmlns:a=\"urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100\"><r:ExchangedDocumentContext><a:BusinessProcessSpecifiedDocumentContextParameter><a:ID>B1</a:ID></a:BusinessProcessSpecifiedDocumentContextParameter></r:ExchangedDocumentContext><r:ExchangedDocument><a:ID>INV-1</a:ID><a:TypeCode>381</a:TypeCode></r:ExchangedDocument><r:SupplyChainTradeTransaction><a:ApplicableHeaderTradeSettlement><a:ReceivableSpecifiedTradeAccountingAccount/></a:ApplicableHeaderTradeSettlement></r:SupplyChainTradeTransaction></r:CrossIndustryInvoice>");
+        foreach (var template in new[] { ublTemplate, ciiTemplate })
+        {
+            var flow1 = FrenchCorrectionFlow1ReferenceWriter.Apply(correctionSource, correctionView, template);
+            var projected = Encoding.UTF8.GetString(flow1.Xml);
+            Assert(!flow1.FullCoverageEstablished && flow1.SourceSha256 == correctionHash && projected.Contains("OLD-1") &&
+                (projected.Contains("2026-10-01") || projected.Contains("20261001")));
+            var wrongTargetRejected = false;
+            try { FrenchCorrectionFlow1ReferenceWriter.Apply(correctionSource, correctionView with { InvoiceId = "OTHER" }, template); }
+            catch (InvalidDataException) { wrongTargetRejected = true; }
+            Assert(wrongTargetRejected);
+        }
+        var signedTemplate = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(ublTemplate).Replace("<cac:AccountingSupplierParty/>", "<cac:Signature/><cac:AccountingSupplierParty/>"));
+        var signedRejected = false;
+        try { FrenchCorrectionFlow1ReferenceWriter.Apply(correctionSource, correctionView, signedTemplate); }
+        catch (InvalidDataException) { signedRejected = true; }
+        Assert(signedRejected);
+        var rebateSource = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(correctionSource).Replace(">381<", ">262<"));
+        var rebateView = correctionView with { InvoiceType = "262", SourceSha256 = Convert.ToHexString(SHA256.HashData(rebateSource)),
+            PreviousInvoiceId = null, PreviousInvoiceDate = null, ContractReference = "CONTRACT-1", BillingPeriodStart = new DateOnly(2026, 1, 1) };
+        var rebateTemplate = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(ublTemplate).Replace(">381<", ">262<"));
+        var rebateFlow1 = FrenchCorrectionFlow1ReferenceWriter.Apply(rebateSource, rebateView, rebateTemplate);
+        Assert(Encoding.UTF8.GetString(rebateFlow1.Xml).Contains(">381<") && Encoding.UTF8.GetString(rebateFlow1.Xml).Contains("CONTRACT-1") &&
+            Encoding.UTF8.GetString(rebateFlow1.Xml).Contains("2026-01-01"));
+        var lineView = correctionView with { PreviousInvoiceId = null, PreviousInvoiceDate = null,
+            Details = [new FrenchReportingDetail15("C1", "FRSeller", "INV-1", 1m, 1m, [], []) { PreviousInvoiceId = "OLD-1", PreviousInvoiceDate = new DateOnly(2026, 10, 1) }] };
+        var ublLineTemplate = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(ublTemplate).Replace("</CreditNote>",
+            "<cac:CreditNoteLine><cbc:ID>C1</cbc:ID><cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>OLD-1</cbc:ID><cbc:IssueDate>2026-10-01</cbc:IssueDate></cac:InvoiceDocumentReference></cac:BillingReference></cac:CreditNoteLine></CreditNote>"));
+        var ciiLineTemplate = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(ciiTemplate).Replace("<a:ApplicableHeaderTradeSettlement>",
+            "<a:IncludedSupplyChainTradeLineItem><a:AssociatedDocumentLineDocument><a:LineID>C1</a:LineID></a:AssociatedDocumentLineDocument><a:SpecifiedLineTradeSettlement><a:InvoiceReferencedDocument><a:IssuerAssignedID>OLD-1</a:IssuerAssignedID><a:FormattedIssueDateTime><q:DateTimeString xmlns:q=\"urn:un:unece:uncefact:data:standard:QualifiedDataType:100\" format=\"102\">20261001</q:DateTimeString></a:FormattedIssueDateTime></a:InvoiceReferencedDocument></a:SpecifiedLineTradeSettlement></a:IncludedSupplyChainTradeLineItem><a:ApplicableHeaderTradeSettlement>"));
+        foreach (var template in new[] { ublLineTemplate, ciiLineTemplate })
+        {
+            var lineFlow = FrenchCorrectionFlow1ReferenceWriter.Apply(correctionSource, lineView, template);
+            Assert(Encoding.UTF8.GetString(lineFlow.Xml).Contains("OLD-1"));
+            var unrelatedLineRejected = false;
+            try { FrenchCorrectionFlow1ReferenceWriter.Apply(correctionSource, lineView with { Details = [lineView.Details[0] with { PreviousInvoiceId = "OTHER" }] }, template); }
+            catch (InvalidDataException) { unrelatedLineRejected = true; }
+            Assert(unrelatedLineRejected);
+        }
         Assert(!invoice.Elements("Line").Any());
         Assert((string?)invoice.Element("SellerTaxRepresentative")?.Element("TaxRegistrationId")?.Attribute("schemeId") == "VA");
         var adjustments = invoice.Elements("AllowanceCharge").ToArray();
