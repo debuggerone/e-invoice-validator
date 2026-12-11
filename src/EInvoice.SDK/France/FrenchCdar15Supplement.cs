@@ -331,9 +331,8 @@ public static class FrenchCdar15Supplement
     }
 
     /// <summary>
-    /// Checks CDV-10 against independently supplied transport context for an irreceivable message.
-    /// Pass the original filename and, when an SBDH envelope was used, its instance identifier.
-    /// This does not authenticate either supplied value.
+    /// Checks the required reference identifier. Legacy filename and SBDH arguments do not
+    /// establish whether an envelope was used; use CheckIrreceivableReferences for that check.
     /// </summary>
     public static FrenchCdar15SupplementResult CheckIrreceivableReference(byte[] xml, string? fileName, string? sbdhInstanceId)
     {
@@ -356,24 +355,15 @@ public static class FrenchCdar15Supplement
                 var statusAmbiguous = referenceStatusValues.Length != 1 || referenceStatusValues.Any(s => s.HasElements || string.IsNullOrWhiteSpace(s.Value));
                 if (statusAmbiguous) complete = false;
                 var status = statusAmbiguous ? null : referenceStatusValues.SingleOrDefault()?.Value;
-                if (status == "501" && !string.IsNullOrWhiteSpace(identifier) && string.IsNullOrWhiteSpace(fileName) && string.IsNullOrWhiteSpace(sbdhInstanceId))
-                {
-                    if (issues.Count >= 1000) return Truncated(issues, "The CDAR diagnostic limit was exceeded.");
-                    complete = false;
-                    issues.Add(new Issue("france-cdar-1.5", "information", "The original filename or SBDH instance identifier is required for an irreceivable message.", "BR-FR-CDV-10"));
-                    continue;
-                }
-                if (status == "501" && !string.IsNullOrWhiteSpace(identifier) && references.Length > 1)
-                {
-                    complete = false;
-                    continue;
-                }
                 var valid = !string.IsNullOrWhiteSpace(identifier);
                 if (valid && statusAmbiguous) continue;
                 if (valid && status == "501")
-                    valid = !string.IsNullOrWhiteSpace(sbdhInstanceId)
-                        ? identifier == "SBDHDI_" + sbdhInstanceId
-                        : !string.IsNullOrWhiteSpace(fileName) && identifier == fileName;
+                {
+                    // The legacy arguments do not prove whether this particular reference
+                    // came in an SBDH envelope. The explicit per-reference API does.
+                    complete = false;
+                    continue;
+                }
                 if (!valid)
                 {
                     if (issues.Count >= 1000) return Truncated(issues, "The CDAR diagnostic limit was exceeded.");

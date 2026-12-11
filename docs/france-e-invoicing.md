@@ -452,7 +452,7 @@ For CII multi-seller lines, the selected code-list checks also cover the line se
 
 For either composite CLI, supply both `--codelists=var/path/to/lists.json` and `--codelists-sha256=...`; the output records the descriptor identity. The selected CDAR checks include the referenced invoice type for invoice profiles and currencies on reported amounts. Only supply a hash obtained and protected independently of the document sender.
 
-For CDV-10, `FrenchCdar15Supplement.CheckIrreceivableReference` accepts the separately obtained original filename and/or SBDH instance identifier. It checks the reference against this transport context; without either value it returns an incomplete result. Authenticating the transport context remains the caller's responsibility.
+For CDV-10, the legacy `FrenchCdar15Supplement.CheckIrreceivableReference` checks required identifiers but leaves status 501 transport matching incomplete because its arguments cannot establish whether an SBDH envelope was used. Use `CheckIrreceivableReferences` with authenticated per-reference `hasSbdhEnvelope` and filename or SBDH instance identifier evidence for a definitive comparison. Bind the evidence to the exact input and reference positions.
 
 `FrenchCdarB2gRefusalReasons.Check` adds selected B2G refusal-reason checks, including the required sender identifier and explanatory note. Supply independently established B2G context with `isB2g` in the composite or `--b2g` / `--not-b2g` in the CLI. The five specified exclusive reasons are checked directly. With a trusted B2G reason list, the composite also binds shared codes to the invoice context when the B2G sender and refusal status are identified. Unknown context or an unavailable list leaves the relevant check incomplete.
 

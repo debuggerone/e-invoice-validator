@@ -1247,11 +1247,12 @@ try
         var directIrreceivable = irreceivable.Replace("SBDHDI_abc", "invoice.xml");
         var directReferenceOk = EInvoice.SDK.France.FrenchCdar15Supplement.CheckIrreceivableReference(Encoding.UTF8.GetBytes(directIrreceivable), "invoice.xml", null);
         var directReferenceBad = EInvoice.SDK.France.FrenchCdar15Supplement.CheckIrreceivableReference(Encoding.UTF8.GetBytes(directIrreceivable), "other.xml", null);
-        CheckFrench(directReferenceOk.Complete && directReferenceOk.Issues.Count == 0 && directReferenceBad.Issues.Any(i => i.Rule == "BR-FR-CDV-10"),
-              "French irreceivable CDAR references match the original filename when no SBDH identifier is supplied");
+        CheckFrench(!directReferenceOk.Complete && !directReferenceBad.Complete &&
+              !directReferenceOk.Issues.Any(i => i.Severity == "error") && !directReferenceBad.Issues.Any(i => i.Severity == "error"),
+              "French irreceivable CDAR leaves legacy filename-only transport context incomplete");
         var directWithEnvelope = EInvoice.SDK.France.FrenchCdar15Supplement.CheckIrreceivableReference(Encoding.UTF8.GetBytes(directIrreceivable), "invoice.xml", "abc");
-        CheckFrench(directWithEnvelope.Issues.Any(i => i.Rule == "BR-FR-CDV-10" && i.Severity == "error"),
-              "French irreceivable CDAR uses the SBDH identifier when an envelope is supplied");
+        CheckFrench(!directWithEnvelope.Complete && !directWithEnvelope.Issues.Any(i => i.Severity == "error"),
+              "French irreceivable CDAR requires explicit envelope evidence even with a supplied SBDH identifier");
         var twoIrreceivable = directIrreceivable.Replace("</r:AcknowledgementDocument>", "<a:ReferenceReferencedDocument><a:IssuerAssignedID>other.xml</a:IssuerAssignedID><a:ProcessConditionCode>501</a:ProcessConditionCode></a:ReferenceReferencedDocument></r:AcknowledgementDocument>");
         var unboundTransport = EInvoice.SDK.France.FrenchCdar15Supplement.CheckIrreceivableReference(Encoding.UTF8.GetBytes(twoIrreceivable), "invoice.xml", null);
         CheckFrench(!unboundTransport.Complete && !unboundTransport.Issues.Any(i => i.Severity == "error"),
@@ -1659,8 +1660,9 @@ try
         var multiReferenceResult = EInvoice.SDK.France.FrenchCdar15Supplement.CheckIrreceivableReference(Encoding.UTF8.GetBytes(multiReference), null, null);
         CheckFrench(!multiReferenceResult.Complete && multiReferenceResult.Issues.Any(i => i.Rule == "BR-FR-CDV-10" && i.Severity == "error"),
               "French CDAR reports invalid references even when another reference lacks transport context");
-        CheckFrench(referenceOk.Complete && referenceOk.Issues.Count == 0 && referenceBad.Issues.Any(i => i.Rule == "BR-FR-CDV-10") && !referenceUnknown.Complete,
-            "French CDAR validates the SBDH reference against supplied transport context");
+        CheckFrench(!referenceOk.Complete && !referenceBad.Complete && !referenceUnknown.Complete &&
+              !referenceOk.Issues.Any(i => i.Severity == "error") && !referenceBad.Issues.Any(i => i.Severity == "error"),
+            "French CDAR legacy arguments do not establish whether an SBDH envelope was used");
         const string ublAmount = """<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cac:LegalMonetaryTotal><cbc:PayableAmount>12.50</cbc:PayableAmount></cac:LegalMonetaryTotal></Invoice>""";
         var amountOk = EInvoice.SDK.France.FrenchInvoice15AmountSupplement.Check(Encoding.UTF8.GetBytes(ublAmount));
         var amountBad = EInvoice.SDK.France.FrenchInvoice15AmountSupplement.Check(Encoding.UTF8.GetBytes(ublAmount.Replace("12.50", "12.501")));
