@@ -444,10 +444,15 @@ public static class FrenchInvoice15Flow1Builder
                 if (bases.Length == 1)
                 {
                     var declaredBaseCurrency = (string?)bases[0].Attribute("currencyID");
-                    if (baseValue is not null && (baseValue != bases[0].Value || baseCurrency != declaredBaseCurrency))
+                    if (!decimal.TryParse(bases[0].Value, System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
+                        System.Globalization.CultureInfo.InvariantCulture, out var parsedBase))
+                        throw new InvalidDataException("A unit-price adjustment base is invalid.");
+                    if (baseValue is not null && (decimal.Parse(baseValue, System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
+                            System.Globalization.CultureInfo.InvariantCulture) != parsedBase ||
+                        (baseCurrency is not null && declaredBaseCurrency is not null && baseCurrency != declaredBaseCurrency)))
                         throw new InvalidDataException("Unit-price adjustment bases conflict.");
-                    baseValue = bases[0].Value;
-                    baseCurrency = declaredBaseCurrency;
+                    baseValue ??= bases[0].Value;
+                    baseCurrency ??= declaredBaseCurrency;
                 }
                 total = flags[0].Value.Trim() is "true" or "1" ? checked(total - amount) : checked(total + amount);
             }
