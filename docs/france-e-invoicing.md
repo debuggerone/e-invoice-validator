@@ -394,15 +394,19 @@ For CDV-10, `FrenchCdar15Supplement.CheckIrreceivableReference` accepts the sepa
 
 `FrenchCdarB2gRefusalReasons.Check` adds selected B2G refusal-reason checks, including the required sender identifier and explanatory note. Supply independently established B2G context with `isB2g` in the composite or `--b2g` / `--not-b2g` in the CLI. The five specified exclusive reasons are checked directly. With a trusted B2G reason list, the composite also binds shared codes to the invoice context when the B2G sender and refusal status are identified. Unknown context or an unavailable list leaves the relevant check incomplete.
 
-For these refusal checks, the status can be specified on the referenced document or the individual status entry. Conflicting or ambiguous status values leave the check incomplete.
+For these refusal checks, a detail status identifies its own historical event. A historical refusal remains incomplete when its sender is unknown; duplicate or mixed-content status fields also leave the dependent checks incomplete.
 
-For a status supplied only on a CDAR detail, the lifecycle supplement applies the reason and public-platform refusal-comment requirements to that detail. Conflicting reference and detail status values leave the assessment incomplete.
+For a status supplied only on a CDAR detail, the lifecycle supplement applies the reason and public-platform refusal-comment requirements to that detail. AFNOR also permits status history: a detail with a different status does not supply the current status's reason, comment or collected amount. Reason code lists use the detail status when present. A historical refusal's original sender and a historical rejection's direction cannot be inferred from the current message, so the affected list checks remain incomplete when those facts are needed.
 
 For detail-only collected-payment status `212`, the supplement also applies the MEN amount and VAT-rate requirement and the public-platform explanation requirement for negative amounts.
 
 For public-platform collected-payment status `212`, G7.36 requires a collection date and G7.45 requires allocation by VAT rate in the MEN details. The checks apply to reference-level and detail-only statuses.
 
 Duplicate or mixed-content reference statuses also leave status-dependent checks incomplete, so the first value cannot silently determine whether status-specific exceptions apply.
+
+`FrenchCdar15Supplement.CheckStatusTimestampContext` checks the CET requirement of CDV-18 using independently authenticated evidence about the status timestamp. Pass `true` or `false` only when the time basis is established; pass `null` when unknown. Missing or ambiguous timestamps and unknown evidence produce an incomplete result. The timestamp itself has no offset, and this separate check is not automatically included in the composite or CLI.
+
+The invoice-date, seller and irreceivable-reference comparisons also leave duplicate or mixed-content reference statuses incomplete. A seller identifier is optional for status `501`, but is compared with supplied evidence when present.
 
 Duplicate or mixed-content sender, issuer and recipient role fields similarly leave role-dependent lifecycle checks incomplete; independent findings remain available.
 

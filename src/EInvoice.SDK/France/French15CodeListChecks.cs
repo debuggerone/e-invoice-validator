@@ -257,24 +257,31 @@ public static class French15CodeListChecks
                     {
                         var detailStatus = detail.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
                         var referenceStatus = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
-                        if (detailStatus.Length > 1 || referenceStatus.Length > 1 || detailStatus.Any(s => s.HasElements) || referenceStatus.Any(s => s.HasElements) ||
-                            (detailStatus.Length == 1 && referenceStatus.Length == 1 && detailStatus[0].Value != referenceStatus[0].Value))
+                        if (detailStatus.Length > 1 || detailStatus.Any(s => s.HasElements) ||
+                            (detailStatus.Length == 0 && (referenceStatus.Length > 1 || referenceStatus.Any(s => s.HasElements))))
                         {
                             if (detail.Elements(Ram + "ReasonCode").Any()) unavailableContexts.Add("ambiguous status context");
                             continue;
                         }
                         var status = detailStatus.SingleOrDefault()?.Value ?? referenceStatus.SingleOrDefault()?.Value;
+                        var historical = detailStatus.Length == 1 &&
+                            (referenceStatus.Length > 1 || referenceStatus.Any(s => s.HasElements) ||
+                             (referenceStatus.Length == 1 && referenceStatus[0].Value != status));
                         foreach (var reason in detail.Elements(Ram + "ReasonCode"))
                         {
+                            // A historical refusal may have a different sender from this message.
+                            if (status == "210" && historical)
+                            { unavailableContexts.Add("historical refusal sender context"); continue; }
+                            var rejectionDirection = historical ? null : rejectedAtEmission;
                             var list = status switch
                             {
                                 "200" or "206" or "207" or "208" or "221" or "501" => "cdarReason" + status,
-                                "213" => rejectedAtEmission == true ? "cdarReason213Emission" : rejectedAtEmission == false ? "cdarReason213Reception" : "cdarReason213",
+                                "213" => rejectionDirection == true ? "cdarReason213Emission" : rejectionDirection == false ? "cdarReason213Reception" : "cdarReason213",
                                 "210" => senderCodes.Length == 1 && senderCodes[0] == "9999" ? "cdarReason210B2G" : "cdarReason210B2B",
                                 _ => null
                             };
                             if (list is null || !lists.HasList(list)) { unavailableContexts.Add("status reason list or status context"); continue; }
-                            if (status == "213" && rejectedAtEmission is null && lists.Contains(list, reason.Value))
+                            if (status == "213" && rejectionDirection is null && lists.Contains(list, reason.Value))
                             {
                                 if (!lists.HasList("cdarReason213Emission") || !lists.HasList("cdarReason213Reception") ||
                                     lists.Contains("cdarReason213Emission", reason.Value) != lists.Contains("cdarReason213Reception", reason.Value))
