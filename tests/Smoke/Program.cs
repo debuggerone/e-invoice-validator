@@ -1793,6 +1793,7 @@ try
             Seller = splitViews.Inverse.Seller with { Id = "987654321", IdScheme = "0002", VatId = "FR987" }, Buyer = splitViews.Inverse.Buyer with { Id = "123456789", IdScheme = "0002", VatId = "FR123", Country = "FR" },
             Details = [splitViews.Inverse.Details[0] with { PriceBaseQuantity = 1m, LineCharges = [], LineAllowances = [] }]
         };
+        SmokeCases.France.FrenchVatExemptionMappingCases.Run(CheckFrench, fragmentView);
         var reportingFragment = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView);
         var lineNotesFragment = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView with
         {
