@@ -77,18 +77,14 @@ public static class FrenchReporting15Mapping
         return new(category, code, reason);
     }
 
-    /// <summary>Maps an invoice identifier to the 20-character public reporting limit.</summary>
+    /// <summary>Preserves the invoice identifier under the 35-character reporting limit.</summary>
+    /// <remarks>BR-FR-MAP-01 was deleted in version 1.5; identifiers are not shortened.</remarks>
     public static string MapInvoiceId(string identifier)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(identifier);
-        if (!FrenchBoundedXml.ExceedsCharacterLimit(identifier, 20)) return identifier;
-        var index = identifier.Length;
-        for (var count = 0; count < 19; count++)
-        {
-            index--;
-            if (index > 0 && char.IsLowSurrogate(identifier[index]) && char.IsHighSurrogate(identifier[index - 1])) index--;
-        }
-        return "T" + identifier[index..];
+        if (FrenchBoundedXml.ExceedsCharacterLimit(identifier, 35))
+            throw new InvalidDataException("The reporting invoice identifier exceeds 35 characters.");
+        return identifier;
     }
 
     /// <summary>Maps the overseas territory country codes required by French reporting flows.</summary>
