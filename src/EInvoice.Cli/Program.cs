@@ -363,8 +363,9 @@ static FrenchReportingLegalFieldsEvidence ReadReportingLegalFields(string path)
             foreach (var entry in field.Value.EnumerateObject())
             {
                 if (groups.Count >= 10000 || !int.TryParse(entry.Name, NumberStyles.None, CultureInfo.InvariantCulture, out var index) || index < 0 || entry.Value.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Invalid legal field group.");
-                bool? isB2B = null;
+                bool? isB2B = null, complete2026 = null, complete2027 = null;
                 Dictionary<string, bool>? fields = null;
+                List<FrenchReportingLegalOccurrence>? occurrences = null;
                 foreach (var fact in entry.Value.EnumerateObject())
                 {
                     if (fact.NameEquals("isInternationalB2B") && isB2B is null && fact.Value.ValueKind is (JsonValueKind.True or JsonValueKind.False)) isB2B = fact.Value.GetBoolean();
@@ -374,9 +375,34 @@ static FrenchReportingLegalFieldsEvidence ReadReportingLegalFields(string path)
                         foreach (var requirement in fact.Value.EnumerateObject())
                             if (!allowed.Contains(requirement.Name) || requirement.Value.ValueKind is not (JsonValueKind.True or JsonValueKind.False) || !fields.TryAdd(requirement.Name, requirement.Value.GetBoolean())) throw new InvalidDataException("Unknown, invalid or duplicate legal field obligation.");
                     }
+                    else if (fact.NameEquals("occurrences2026Complete") && complete2026 is null && fact.Value.ValueKind is (JsonValueKind.True or JsonValueKind.False)) complete2026 = fact.Value.GetBoolean();
+                    else if (fact.NameEquals("occurrences2027Complete") && complete2027 is null && fact.Value.ValueKind is (JsonValueKind.True or JsonValueKind.False)) complete2027 = fact.Value.GetBoolean();
+                    else if (fact.NameEquals("requiredOccurrences") && occurrences is null && fact.Value.ValueKind == JsonValueKind.Array)
+                    {
+                        occurrences = new();
+                        foreach (var occurrence in fact.Value.EnumerateArray())
+                        {
+                            if (occurrences.Count >= 10000 || occurrence.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Invalid legal occurrence.");
+                            string? occurrenceField = null;
+                            int? occurrenceIndex = null, subIndex = null;
+                            foreach (var part in occurrence.EnumerateObject())
+                            {
+                                if (part.NameEquals("field") && occurrenceField is null && part.Value.ValueKind == JsonValueKind.String) occurrenceField = part.Value.GetString();
+                                else if (part.NameEquals("index") && occurrenceIndex is null && part.Value.ValueKind == JsonValueKind.Number && part.Value.TryGetInt32(out var n) && n is >= 0 and < 10000) occurrenceIndex = n;
+                                else if (part.NameEquals("subIndex") && subIndex is null && part.Value.ValueKind == JsonValueKind.Number && part.Value.TryGetInt32(out var m) && m is >= 0 and < 10000) subIndex = m;
+                                else throw new InvalidDataException("Unknown, invalid or duplicate occurrence field.");
+                            }
+                            var valid = occurrenceField is "TT-26" or "TT-27" or "TT-30" or "TG-16" or "TG-17" or "TG-18" or "TT-58" or "TT-59" or "TT-31" or "TG-20" or "TG-21" or "TG-24" or "TT-61" or "TT-61-0" or "TT-61-1";
+                            var indexed = occurrenceField is not ("TG-16" or "TG-17" or "TG-18");
+                            var subIndexed = occurrenceField is "TT-61" or "TT-61-0" or "TT-61-1";
+                            var value = new FrenchReportingLegalOccurrence(occurrenceField!, occurrenceIndex, subIndex);
+                            if (!valid || indexed != (occurrenceIndex is not null) || subIndexed != (subIndex is not null) || occurrences.Contains(value)) throw new InvalidDataException("Invalid or duplicate occurrence selector.");
+                            occurrences.Add(value);
+                        }
+                    }
                     else throw new InvalidDataException("Unknown, invalid or duplicate legal field fact.");
                 }
-                if ((isB2B is null && fields is null) || !groups.TryAdd(index, new FrenchReportingLegalFieldsContext(isB2B, fields))) throw new InvalidDataException("Empty or duplicate legal field group.");
+                if ((isB2B is null && fields is null && complete2026 is null && complete2027 is null && occurrences is null) || !groups.TryAdd(index, new FrenchReportingLegalFieldsContext(isB2B, fields) { Occurrences2026Complete = complete2026, Occurrences2027Complete = complete2027, RequiredOccurrences = occurrences })) throw new InvalidDataException("Empty or duplicate legal field group.");
             }
         }
         else throw new InvalidDataException("Unknown, invalid or duplicate legal field evidence.");

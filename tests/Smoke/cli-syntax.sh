@@ -286,3 +286,14 @@ printf '{"inputSha256":"%s","byGroup":{"0":{"isInternationalB2B":true,"requiredF
 status=0
 dotnet run --project src/EInvoice.Cli --no-build -- france-transaction-reporting-1.5-composite var/ci/cli-context/legal-report.xml --control-date=2026-12-11 --seller-declaration --legal-fields-context=var/ci/cli-context/legal-context.json >/dev/null 2>&1 || status=$?
 if [ "$status" -ne 3 ]; then echo "Expected duplicate legal field obligation to fail, got $status" >&2; exit 1; fi
+printf '%s' '<Report><TransactionsReport><Invoice><Line><Note><Code>AAI</Code></Note></Line></Invoice></TransactionsReport></Report>' > var/ci/cli-context/legal-occurrences.xml
+occurrence_hash=$(sha256sum var/ci/cli-context/legal-occurrences.xml | cut -d ' ' -f 1)
+printf '{"inputSha256":"%s","byGroup":{"0":{"isInternationalB2B":true,"occurrences2026Complete":true,"occurrences2027Complete":true,"requiredOccurrences":[{"field":"TT-61-1","index":0,"subIndex":0}]}}}' "$occurrence_hash" > var/ci/cli-context/legal-occurrences.json
+status=0
+output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-transaction-reporting-1.5-composite var/ci/cli-context/legal-occurrences.xml --control-date=2027-09-01 --seller-declaration --legal-fields-context=var/ci/cli-context/legal-occurrences.json 2>/dev/null) || status=$?
+if [ "$status" -ne 2 ]; then echo "Expected required occurrence rejection, got $status" >&2; exit 1; fi
+printf '%s' "$output" | python3 -c 'import json,sys; assert any(i.get("Rule") == "FR-PPF-G6-15" and "TT-61-1" in i.get("Message", "") for i in json.load(sys.stdin)["Issues"])'
+printf '{"inputSha256":"%s","byGroup":{"0":{"isInternationalB2B":true,"requiredOccurrences":[{"field":"TT-61-1","index":0,"index":1,"subIndex":0}]}}}' "$occurrence_hash" > var/ci/cli-context/legal-occurrences.json
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-transaction-reporting-1.5-composite var/ci/cli-context/legal-occurrences.xml --control-date=2027-09-01 --seller-declaration --legal-fields-context=var/ci/cli-context/legal-occurrences.json >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 3 ]; then echo "Expected duplicate occurrence index to fail, got $status" >&2; exit 1; fi

@@ -7,7 +7,17 @@ using EInvoice.Validation;
 namespace EInvoice.SDK.France;
 
 /// <summary>Authenticated international B2B status and legal obligations for selected header fields.</summary>
-public sealed record FrenchReportingLegalFieldsContext(bool? IsInternationalB2B, IReadOnlyDictionary<string, bool>? RequiredFields);
+public sealed record FrenchReportingLegalFieldsContext(bool? IsInternationalB2B, IReadOnlyDictionary<string, bool>? RequiredFields)
+{
+    /// <summary>Whether the listed 2026 occurrence obligations are exhaustive.</summary>
+    public bool? Occurrences2026Complete { get; init; }
+    /// <summary>Whether the listed 2027 occurrence obligations are exhaustive.</summary>
+    public bool? Occurrences2027Complete { get; init; }
+    /// <summary>Individually required occurrences. Indexes are zero-based within their parent.</summary>
+    public IReadOnlyList<FrenchReportingLegalOccurrence>? RequiredOccurrences { get; init; }
+}
+/// <summary>One legally required field or group and its optional zero-based parent indexes.</summary>
+public sealed record FrenchReportingLegalOccurrence(string Field, int? Index = null, int? SubIndex = null);
 /// <summary>Facts indexed by invoice/transaction group order and bound to the exact report.</summary>
 public sealed record FrenchReportingLegalFieldsEvidence(string InputSha256, IReadOnlyDictionary<int, FrenchReportingLegalFieldsContext> ByGroup);
 
