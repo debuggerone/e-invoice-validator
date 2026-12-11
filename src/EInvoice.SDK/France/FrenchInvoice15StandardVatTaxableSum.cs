@@ -5,7 +5,7 @@ using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
 
-/// <summary>Checks the extended standard-rate taxable sum in the source-unambiguous case.</summary>
+/// <summary>Checks extended standard-rate taxable sums where supplied source variants agree.</summary>
 public static class FrenchInvoice15StandardVatTaxableSum
 {
     private const string En = "urn:cen.eu:en16931:2017";
@@ -57,6 +57,10 @@ public static class FrenchInvoice15StandardVatTaxableSum
             if (currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value) || lines.Length > 10000 || adjustments.Length > 10000 || logistics.Length > 10000 || breakdowns.Length > 10000) return Incomplete();
             var currency = currencies[0].Value;
             var totalsByRate = new Dictionary<BigInteger, (BigInteger Sum, int Count)>();
+            var totalsByReason = new Dictionary<(string? Code, string? Text), (BigInteger Sum, int Count)>();
+            var reasonShapes = new HashSet<int>();
+            var broad = (Sum: BigInteger.Zero, Count: 0);
+            var reasonsComplete = true;
             var complete = true;
             void Count(IEnumerable<XElement> candidates, IEnumerable<XElement> amountFields, int sign = 1)
             {
@@ -68,17 +72,27 @@ public static class FrenchInvoice15StandardVatTaxableSum
                 var cats = vat[0].Elements(isCii ? ram + "CategoryCode" : cbc + "ID").Take(2).ToArray();
                 if (cats.Length != 1 || cats[0].HasElements || string.IsNullOrWhiteSpace(cats[0].Value)) { complete = false; return; }
                 if (cats[0].Value != "S") return;
-                var reasons = vat[0].Elements(isCii ? ram + "ExemptionReason" : cbc + "TaxExemptionReason").Take(1).ToArray();
-                var reasonCodes = vat[0].Elements(isCii ? ram + "ExemptionReasonCode" : cbc + "TaxExemptionReasonCode").Take(1).ToArray();
+                var reasons = vat[0].Elements(isCii ? ram + "ExemptionReason" : cbc + "TaxExemptionReason").Take(2).ToArray();
+                var reasonCodes = vat[0].Elements(isCii ? ram + "ExemptionReasonCode" : cbc + "TaxExemptionReasonCode").Take(2).ToArray();
                 var percentages = vat[0].Elements(isCii ? ram + "RateApplicablePercent" : cbc + "Percent").Take(2).ToArray();
                 var amounts = amountFields.Take(2).ToArray();
                 BigInteger amount = 0;
-                if (reasons.Length > 0 || reasonCodes.Length > 0 || percentages.Length != 1 || !FrenchInvoice15VatInclusiveSupplement.Number(percentages[0], 6, null, out var rate) || rate < 0 || amounts.Length > 1 ||
+                if (percentages.Length != 1 || !FrenchInvoice15VatInclusiveSupplement.Number(percentages[0], 6, null, out var rate) || rate < 0 || amounts.Length > 1 ||
                     (amounts.Length == 1 && !FrenchInvoice15VatInclusiveSupplement.Number(amounts[0], 2, currency, out amount))) { complete = false; return; }
                 if (amounts.Length == 1)
                 {
+                    var signed = sign * amount;
                     var current = totalsByRate.GetValueOrDefault(rate);
-                    totalsByRate[rate] = (current.Sum + sign * amount, current.Count + 1);
+                    totalsByRate[rate] = (current.Sum + signed, current.Count + 1);
+                    broad = (broad.Sum + signed, broad.Count + 1);
+                    if (reasons.Length > 1 || reasonCodes.Length > 1 || reasons.Any(x => x.HasElements || string.IsNullOrWhiteSpace(x.Value)) || reasonCodes.Any(x => x.HasElements || string.IsNullOrWhiteSpace(x.Value))) reasonsComplete = false;
+                    else
+                    {
+                        var key = (reasonCodes.SingleOrDefault()?.Value, reasons.SingleOrDefault()?.Value);
+                        reasonShapes.Add((key.Item1 is null ? 0 : 1) | (key.Item2 is null ? 0 : 2));
+                        var reasonTotal = totalsByReason.GetValueOrDefault(key);
+                        totalsByReason[key] = (reasonTotal.Sum + signed, reasonTotal.Count + 1);
+                    }
                 }
             }
             var mappedLines = isUbl ? French15ExtendedReader.Read(xml).Lines : [];
@@ -109,7 +123,7 @@ public static class FrenchInvoice15StandardVatTaxableSum
                 Count(adjustment.Elements(isCii ? ram + "CategoryTradeTax" : cac + "TaxCategory"), adjustment.Elements(isCii ? ram + "ActualAmount" : cbc + "Amount"), flags[0].Value.Trim() is "true" or "1" ? 1 : -1);
             }
             foreach (var charge in logistics) Count(charge.Elements(ram + "AppliedTradeTax"), charge.Elements(ram + "AppliedAmount"));
-            var countsComplete = complete && totalsByRate.Count <= 1;
+            var countsComplete = complete;
             var issues = new List<Issue>();
             foreach (var breakdown in breakdowns)
             {
@@ -120,16 +134,31 @@ public static class FrenchInvoice15StandardVatTaxableSum
                 if (cats.Length != 1 || cats[0].HasElements || string.IsNullOrWhiteSpace(cats[0].Value)) { complete = false; continue; }
                 if (cats[0].Value != "S") continue;
                 var percentages = tax[0].Elements(isCii ? ram + "RateApplicablePercent" : cbc + "Percent").Take(2).ToArray();
-                var reasons = tax[0].Elements(isCii ? ram + "ExemptionReason" : cbc + "TaxExemptionReason").Take(1).ToArray();
-                var reasonCodes = tax[0].Elements(isCii ? ram + "ExemptionReasonCode" : cbc + "TaxExemptionReasonCode").Take(1).ToArray();
+                var reasons = tax[0].Elements(isCii ? ram + "ExemptionReason" : cbc + "TaxExemptionReason").Take(2).ToArray();
+                var reasonCodes = tax[0].Elements(isCii ? ram + "ExemptionReasonCode" : cbc + "TaxExemptionReasonCode").Take(2).ToArray();
                 var basis = breakdown.Elements(isCii ? ram + "BasisAmount" : cbc + "TaxableAmount").Take(2).ToArray();
-                if (percentages.Length != 1 || basis.Length != 1 || reasons.Length > 0 || reasonCodes.Length > 0 ||
+                if (percentages.Length != 1 || basis.Length != 1 ||
                     !FrenchInvoice15VatInclusiveSupplement.Number(percentages[0], 6, null, out var rate) || rate < 0 ||
                     !FrenchInvoice15VatInclusiveSupplement.Number(basis[0], 2, currency, out var taxable)) { complete = false; continue; }
-                if (totalsByRate.Keys.Any(sourceRate => sourceRate != rate)) { complete = false; continue; }
-                var current = totalsByRate.GetValueOrDefault(rate);
-                if (BigInteger.Abs(taxable - current.Sum) <= (BigInteger)current.Count * 10_000) continue;
                 if (!countsComplete) { complete = false; continue; }
+                static bool Pass(BigInteger value, (BigInteger Sum, int Count) total) => BigInteger.Abs(value - total.Sum) <= (BigInteger)total.Count * 10_000;
+                var perRate = totalsByRate.GetValueOrDefault(rate);
+                var ratePass = Pass(taxable, perRate);
+                var broadPass = Pass(taxable, broad);
+                bool? workbookPass = broadPass ? true : null;
+                if (!broadPass && reasonsComplete && reasons.Length <= 1 && reasonCodes.Length <= 1 &&
+                    !reasons.Any(x => x.HasElements || string.IsNullOrWhiteSpace(x.Value)) && !reasonCodes.Any(x => x.HasElements || string.IsNullOrWhiteSpace(x.Value)))
+                {
+                    var key = (Code: reasonCodes.SingleOrDefault()?.Value, Text: reasons.SingleOrDefault()?.Value);
+                    // A missing component on only one side makes the source's "where applicable" matching ambiguous.
+                    var shape = (key.Code is null ? 0 : 1) | (key.Text is null ? 0 : 2);
+                    var ambiguousReasons = reasonShapes.Any(other => other != shape);
+                    if (!ambiguousReasons) workbookPass = Pass(taxable, totalsByReason.GetValueOrDefault(key));
+                }
+                // The technical appendix also supplies a rate-specific variant; conflicting
+                // outcomes do not establish which interpretation applies to this release.
+                if (workbookPass is null || workbookPass != ratePass) { complete = false; continue; }
+                if (workbookPass == true) continue;
                 var position = (IXmlLineInfo)breakdown;
                 issues.Add(new Issue("france-invoice-1.5", "error", "The standard-rate taxable basis differs from its contributing net amounts beyond the source tolerance.", profile == Fx ? "BR-FXEXT-S-08" : "BR-FREXT-S-08")
                 {
