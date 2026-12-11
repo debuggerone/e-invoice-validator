@@ -24,7 +24,15 @@ public sealed record FrenchInvoiceContext15Evidence(DateOnly? InvoiceDate, DateO
 public sealed record FrenchInvoice15CurrencyPrecision(string CurrencyCode, int MinorUnitDigits);
 
 /// <summary>External evidence that a line uses VAT-inclusive pricing and whether VAT is charged.</summary>
-public sealed record FrenchInvoice15VatInclusiveLine(bool UsesVatInclusiveMethod, bool? VatCharged);
+public sealed record FrenchInvoice15VatInclusiveLine(bool UsesVatInclusiveMethod, bool? VatCharged)
+{
+    /// <summary>Optional external amounts for UBL 2.1, which has no assigned AFNOR mappings for these fields.</summary>
+    public FrenchInvoice15UblInclusiveAmounts? UblAmounts { get; init; }
+}
+
+/// <summary>Caller-supplied UBL inclusive amounts bound to the exact invoice bytes and adjustment order.</summary>
+public sealed record FrenchInvoice15UblInclusiveAmounts(string InputSha256, string CurrencyCode,
+    string? LineAmount, string? UnitPrice, IReadOnlyList<string>? AdjustmentAmounts);
 
 /// <summary>Fields used by the caller to look up an existing French invoice.</summary>
 public sealed record FrenchInvoiceIdentity(string InvoiceNumber, int InvoiceYear, string SellerSiren);

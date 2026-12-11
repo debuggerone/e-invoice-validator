@@ -118,14 +118,17 @@ public sealed class French15CompositeValidator
         var cardinality = FrenchInvoice15CardinalitySupplement.Check(xml);
         var lineAdjustments = FrenchInvoice15LineAdjustmentSupplement.Check(xml);
         var lineDetails = FrenchInvoice15LineDetailsSupplement.Check(xml);
+        var processingDate = context?.ValidationDate ?? businessContext?.ValidationDate;
+        var datesConflict = context?.ValidationDate is DateOnly suppliedDate && businessContext is not null && suppliedDate != businessContext.ValidationDate;
         var precisionTable = context?.CurrencyPrecisionTable;
         var lineCalculation = precisionTable is not null && codeLists is not null && !string.Equals(precisionTable.SourceArchiveSha256, codeLists.SourceArchiveSha256, StringComparison.OrdinalIgnoreCase)
             ? new FrenchInvoice15BusinessResult(false, [new Issue("france-invoice-1.5", "information", "Currency precision and code-list source identities do not match.")])
-            : FrenchInvoice15LineCalculationSupplement.Check(xml, context?.CurrencyPrecision, precisionTable);
+            : datesConflict && precisionTable is not null
+                ? new FrenchInvoice15BusinessResult(false, [new Issue("france-invoice-1.5", "information", "The supplied processing dates conflict for currency precision.")])
+                : FrenchInvoice15LineCalculationSupplement.Check(xml, context?.CurrencyPrecision, precisionTable, processingDate);
         var vatInclusiveEvidence = context?.VatInclusiveLines;
         var vatInclusiveLines = vatInclusiveEvidence is null ? null : FrenchInvoice15VatInclusiveSupplement.Check(xml, vatInclusiveEvidence);
-        var processingDate = context?.ValidationDate ?? businessContext?.ValidationDate;
-        var profilePeriod = context?.ValidationDate is DateOnly suppliedDate && businessContext is not null && suppliedDate != businessContext.ValidationDate
+        var profilePeriod = datesConflict
             ? new FrenchInvoice15BusinessResult(false, [new Issue("france-invoice-1.5", "information", "The supplied processing dates conflict.")])
             : FrenchInvoice15ProfilePeriod.Check(xml, processingDate);
         var payable = FrenchInvoice15PayableSupplement.Check(xml);

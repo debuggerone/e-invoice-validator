@@ -8,7 +8,7 @@ using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
 
-/// <summary>Checks CII VAT-inclusive line recommendations when their business context is supplied.</summary>
+/// <summary>Checks VAT-inclusive line recommendations when their business context is supplied.</summary>
 public static class FrenchInvoice15VatInclusiveSupplement
 {
     private const string Ctc = "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr";
@@ -21,14 +21,17 @@ public static class FrenchInvoice15VatInclusiveSupplement
         if (lineEvidence is null || lineEvidence.Count > 10000) return Incomplete();
         var supplied = new Dictionary<string, FrenchInvoice15VatInclusiveLine>(lineEvidence, StringComparer.Ordinal);
         if (supplied.Any(entry => string.IsNullOrWhiteSpace(entry.Key) || entry.Value is null)) return Incomplete();
+        xml = (byte[])xml.Clone();
         try
         {
             var root = FrenchBoundedXml.Load(xml);
             XNamespace cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
             XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
             XNamespace udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
-            // The supplied UBL mappings do not assign these VAT-inclusive fields.
-            if (root.Name != cii + "CrossIndustryInvoice") return Incomplete();
+            // UBL 2.1 has no assigned XML mappings for these amounts; only explicitly
+            // supplied, input-bound amounts can be used in that syntax.
+            if (root.Name != cii + "CrossIndustryInvoice") return FrenchInvoice15UblVatInclusiveSupplement.Check(root, xml, supplied);
+            if (supplied.Values.Any(value => value.UblAmounts is not null)) return Incomplete();
             var profiles = root.Elements(cii + "ExchangedDocumentContext").Elements(ram + "GuidelineSpecifiedDocumentContextParameter").Elements(ram + "ID").Take(2).ToArray();
             if (profiles.Length != 1 || profiles[0].HasElements || profiles[0].Value is not (Ctc or Fx)) return Incomplete();
             var transactions = root.Elements(cii + "SupplyChainTradeTransaction").Take(2).ToArray();
@@ -138,28 +141,33 @@ public static class FrenchInvoice15VatInclusiveSupplement
         catch (Exception ex) when (ex is XmlException or InvalidDataException or OverflowException) { return Incomplete(); }
     }
 
-    // A midpoint is left incomplete because the source does not specify a tie-breaking mode.
-    private static bool? CompareRounded(BigInteger numerator, BigInteger denominator, BigInteger actualCents)
+    // XP Z12-012:2026 section 4.4.6 rounds midpoint ties away from zero.
+    internal static bool? CompareRounded(BigInteger numerator, BigInteger denominator, BigInteger actualCents)
     {
         if (denominator <= 0) return null;
         var quotient = BigInteger.DivRem(numerator, denominator, out var remainder);
         var twiceRemainder = BigInteger.Abs(remainder) * 2;
-        if (twiceRemainder == denominator) return actualCents == quotient || actualCents == quotient + numerator.Sign ? null : false;
-        var rounded = twiceRemainder > denominator ? quotient + numerator.Sign : quotient;
+        var rounded = twiceRemainder >= denominator ? quotient + numerator.Sign : quotient;
         return actualCents == rounded;
     }
 
-    private static bool Number(XElement element, int fractionDigits, string? expectedCurrency, out BigInteger value)
+    internal static bool Number(XElement element, int fractionDigits, string? expectedCurrency, out BigInteger value)
     {
         value = 0;
         var actualCurrency = (string?)element.Attribute("currencyID");
-        if (element.HasElements || (expectedCurrency is not null && actualCurrency is not null && actualCurrency != expectedCurrency) ||
-            !FrenchCdar15Supplement.ValidAmount(element.Value, fractionDigits) ||
-            !decimal.TryParse(element.Value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var amount)) return false;
+        if (element.HasElements || (expectedCurrency is not null && actualCurrency is not null && actualCurrency != expectedCurrency)) return false;
+        return Number(element.Value, fractionDigits, out value);
+    }
+
+    internal static bool Number(string? text, int fractionDigits, out BigInteger value)
+    {
+        value = 0;
+        if (text is null || !FrenchCdar15Supplement.ValidAmount(text, fractionDigits) ||
+            !decimal.TryParse(text, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var amount)) return false;
         value = new BigInteger(amount * 1_000_000m);
         return true;
     }
 
     private static FrenchInvoice15BusinessResult Incomplete() =>
-        new(false, [new Issue("france-invoice-1.5", "information", "VAT-inclusive line calculations require bound method evidence and supported CII mappings.")]);
+        new(false, [new Issue("france-invoice-1.5", "information", "VAT-inclusive line calculations require bound method evidence and unambiguous inputs.")]);
 }

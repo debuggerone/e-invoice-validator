@@ -1,6 +1,7 @@
 // Regression cases for CII VAT-inclusive line recommendations.
 
 using System.Text;
+using System.Security.Cryptography;
 using EInvoice.SDK.France;
 
 namespace SmokeCases.France;
@@ -31,7 +32,20 @@ internal static class FrenchVatInclusiveCases
             var nonEur = Check(good.Replace(">EUR<", ">USD<"), evidence);
             check(nonEur.Complete && nonEur.Issues.Count == 0, "Inclusive-price recommendations use the declared non-EUR currency");
             var midpoint = Check(Document(profile, gross: "10.05", net: "8.38", grossPrice: "10.05", quantity: "1"), evidence);
-            check(!midpoint.Complete && !Has(midpoint, rule19), "Unspecified midpoint rounding remains incomplete");
+            check(midpoint.Complete && !Has(midpoint, rule19), "Positive midpoint rounds away from zero");
+            var negativeMidpoint = Check(Document(profile, gross: "-10.05", net: "-8.38", grossPrice: "10.05", quantity: "-1"), evidence);
+            check(negativeMidpoint.Complete && !Has(negativeMidpoint, rule19), "Negative midpoint rounds away from zero");
+            var incorrectNegativeMidpoint = Check(Document(profile, gross: "-10.05", net: "-8.37", grossPrice: "10.05", quantity: "-1"), evidence);
+            check(incorrectNegativeMidpoint.Complete && Has(incorrectNegativeMidpoint, rule19), "Negative midpoint is not rounded towards zero");
+            var noVat = new Dictionary<string, FrenchInvoice15VatInclusiveLine> { ["L1"] = new(true, false) };
+            var lineMidpoint = Check(Document(profile, gross: "5.03", grossPrice: "5.025", quantity: "1"), noVat);
+            var lineNegativeMidpoint = Check(Document(profile, gross: "-5.03", grossPrice: "5.025", quantity: "-1"), noVat);
+            var lineWrongMidpoint = Check(Document(profile, gross: "-5.02", grossPrice: "5.025", quantity: "-1"), noVat);
+            var negativeZeroMidpoint = Check(Document(profile, gross: "-0.01", grossPrice: "0.005", quantity: "-1"), noVat);
+            check(lineMidpoint.Complete && lineNegativeMidpoint.Complete && lineWrongMidpoint.Complete &&
+                negativeZeroMidpoint.Complete && !Has(negativeZeroMidpoint, rule18) &&
+                !Has(lineMidpoint, rule18) && !Has(lineNegativeMidpoint, rule18) && Has(lineWrongMidpoint, rule18),
+                "Inclusive line amount midpoint rounding is symmetric around zero");
             var noMethod = Check(good, null);
             check(!noMethod.Complete && noMethod.Issues.All(i => i.Severity != "warning"), "Method is not inferred from supplied amounts");
             var noVatStatus = Check(good, new Dictionary<string, FrenchInvoice15VatInclusiveLine> { ["L1"] = new(true, null) });
@@ -57,11 +71,55 @@ internal static class FrenchVatInclusiveCases
         check(compositeResult.Issues.Any(i => i.Rule == "BR-FREXT-18" && i.Severity == "warning"), "The composite applies supplied VAT-inclusive evidence");
         var ubl = "<Invoice xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\"/>";
         check(!Check(ubl, evidence).Complete, "Unassigned UBL inclusive-price mappings remain incomplete");
+        foreach (var syntax in new[] { "Invoice", "CreditNote" })
+        {
+            var ublInvoice = UblDocument(syntax);
+            var ublEvidence = UblEvidence(ublInvoice, "12.00", "6.00", []);
+            var ublValid = Check(ublInvoice, ublEvidence);
+            check(ublValid.Complete && ublValid.Issues.Count == 0, "UBL calculations use input-bound external inclusive amounts");
+            var wrongUnit = Check(ublInvoice, UblEvidence(ublInvoice, "12.00", "6.10", []));
+            check(wrongUnit.Complete && Has(wrongUnit, "BR-FREXT-18") && !Has(wrongUnit, "BR-FREXT-19"), "UBL inclusive unit price is compared with quantity");
+            var wrongGross = Check(ublInvoice, UblEvidence(ublInvoice, "12.02", "6.00", []));
+            check(wrongGross.Complete && Has(wrongGross, "BR-FREXT-18") && Has(wrongGross, "BR-FREXT-19"), "UBL gross amount affects both recommendations");
+            var onlyGross = Check(ublInvoice, UblEvidence(ublInvoice, "12.02", null, []));
+            check(!onlyGross.Complete && !Has(onlyGross, "BR-FREXT-18") && Has(onlyGross, "BR-FREXT-19"), "UBL net calculation remains independent when unit-price evidence is absent");
+            var adjusted = UblDocument(syntax, net: "9.00", adjustments: true);
+            var adjustedResult = Check(adjusted, UblEvidence(adjusted, "10.80", "6.00", ["1.20", "2.40"]));
+            check(adjustedResult.Complete && adjustedResult.Issues.Count == 0, "UBL external adjustments use XML order and indicators");
+            var missingAdjustment = Check(adjusted, UblEvidence(adjusted, "10.80", "6.00", ["1.20"]));
+            check(!missingAdjustment.Complete && !Has(missingAdjustment, "BR-FREXT-18"), "Missing UBL adjustment evidence cannot produce a calculated warning");
+            var tampered = Check(ublInvoice.Replace("<cbc:ID>INV-1", "<cbc:ID>INV-2"), ublEvidence);
+            check(!tampered.Complete && tampered.Issues.All(i => i.Severity != "warning"), "UBL amounts are bound to exact invoice bytes");
+            var currencyConflict = new Dictionary<string, FrenchInvoice15VatInclusiveLine>
+            {
+                ["L1"] = new(true, true) { UblAmounts = new(Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(ublInvoice))), "USD", "12.00", "6.00", []) }
+            };
+            check(!Check(ublInvoice, currencyConflict).Complete, "External UBL amounts must use the invoice currency");
+            var midpointInvoice = UblDocument(syntax, net: "-8.38", quantity: "-1");
+            var midpointResult = Check(midpointInvoice, UblEvidence(midpointInvoice, "-10.05", "10.05", []));
+            check(midpointResult.Complete && midpointResult.Issues.Count == 0, "UBL negative midpoint rounds away from zero");
+        }
     }
 
     private static FrenchInvoice15BusinessResult Check(string xml, IReadOnlyDictionary<string, FrenchInvoice15VatInclusiveLine>? evidence) =>
         FrenchInvoice15VatInclusiveSupplement.Check(Encoding.UTF8.GetBytes(xml), evidence);
     private static bool Has(FrenchInvoice15BusinessResult result, string rule) => result.Issues.Any(i => i.Rule == rule && i.Severity == "warning");
+
+    private static IReadOnlyDictionary<string, FrenchInvoice15VatInclusiveLine> UblEvidence(string xml, string? lineAmount, string? unitPrice, IReadOnlyList<string>? adjustments) =>
+        new Dictionary<string, FrenchInvoice15VatInclusiveLine>
+        {
+            ["L1"] = new(true, true)
+            {
+                UblAmounts = new(Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(xml))), "EUR", lineAmount, unitPrice, adjustments)
+            }
+        };
+
+    private static string UblDocument(string syntax, string net = "10.00", string quantity = "2", bool adjustments = false)
+    {
+        var quantityName = syntax == "Invoice" ? "InvoicedQuantity" : "CreditedQuantity";
+        var adjustmentXml = adjustments ? "<cac:AllowanceCharge><cbc:ChargeIndicator>true</cbc:ChargeIndicator></cac:AllowanceCharge><cac:AllowanceCharge><cbc:ChargeIndicator>false</cbc:ChargeIndicator></cac:AllowanceCharge>" : "";
+        return "<" + syntax + " xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:" + syntax + "-2\" xmlns:cac=\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\" xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\"><cbc:CustomizationID>" + Ctc + "</cbc:CustomizationID><cbc:ID>INV-1</cbc:ID><cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode><cac:" + syntax + "Line><cbc:ID>L1</cbc:ID><cbc:" + quantityName + " unitCode=\"C62\">" + quantity + "</cbc:" + quantityName + "><cbc:LineExtensionAmount currencyID=\"EUR\">" + net + "</cbc:LineExtensionAmount>" + adjustmentXml + "<cac:Item><cac:ClassifiedTaxCategory><cbc:Percent>20</cbc:Percent><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:ClassifiedTaxCategory></cac:Item><cac:Price><cbc:BaseQuantity unitCode=\"C62\">1</cbc:BaseQuantity></cac:Price></cac:" + syntax + "Line></" + syntax + ">";
+    }
 
     private static string Document(string profile, string gross = "12.00", string net = "10.00", string grossPrice = "6.00", string quantity = "2", string basis = "1", string? charge = null, string? allowance = null)
     {
