@@ -193,12 +193,18 @@ public static class FrenchBidirectional15CiiReader
             }
             else
             {
-                var priceElement = One(lineAgreement, Ram + "NetPriceProductTradePrice");
+                var netPrices = lineAgreement.Elements(Ram + "NetPriceProductTradePrice").ToArray();
+                var grossPrices = lineAgreement.Elements(Ram + "GrossPriceProductTradePrice").ToArray();
+                if (deriveMissingGross && netPrices.Concat(grossPrices).Any(p => p.Elements(Ram + "TypeCode").Take(2).Count() > 1 ||
+                    p.Elements(Ram + "TypeCode").Any(t => t.HasElements || string.IsNullOrWhiteSpace(t.Value))))
+                    throw new InvalidDataException("A typed price classification is ambiguous.");
+                var priceElement = deriveMissingGross ? netPrices.Where(p => !p.Elements(Ram + "TypeCode").Any()).Single() : One(lineAgreement, Ram + "NetPriceProductTradePrice");
+                var grossPriceElement = deriveMissingGross ? grossPrices.Where(p => !p.Elements(Ram + "TypeCode").Any()).SingleOrDefault() : grossPrices.SingleOrDefault();
                 var price = Number(Text(priceElement, Ram + "ChargeAmount"));
                 var priceBase = priceElement.Elements(Ram + "BasisQuantity").SingleOrDefault();
                 var charges = new List<decimal>();
                 var allowances = new List<decimal>();
-                foreach (var adjustment in (lineAgreement.Element(Ram + "GrossPriceProductTradePrice")?.Elements(Ram + "AppliedTradeAllowanceCharge") ?? []))
+                foreach (var adjustment in (grossPriceElement?.Elements(Ram + "AppliedTradeAllowanceCharge") ?? []))
                 {
                     var indicator = Text(One(adjustment, Ram + "ChargeIndicator"), XName.Get("Indicator", "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100"));
                     var value = Number(Text(adjustment, Ram + "ActualAmount"));
@@ -206,7 +212,6 @@ public static class FrenchBidirectional15CiiReader
                     else if (indicator is "false" or "0") allowances.Add(value);
                     else throw new InvalidDataException("Invalid adjustment indicator.");
                 }
-                var grossPriceElement = lineAgreement.Elements(Ram + "GrossPriceProductTradePrice").SingleOrDefault();
                 var grossPrice = grossPriceElement is null ? null : Optional(grossPriceElement, Ram + "ChargeAmount");
                 var grossBase = grossPriceElement?.Elements(Ram + "BasisQuantity").SingleOrDefault();
                 var quantity = One(One(line, Ram + "SpecifiedLineTradeDelivery"), Ram + "BilledQuantity");
