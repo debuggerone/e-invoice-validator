@@ -3475,6 +3475,7 @@ try
         SmokeCases.France.FrenchAdjustmentCodeCases.Run(CheckFrench);
         SmokeCases.France.FrenchAdjustmentMeaningCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         SmokeCases.France.FrenchPriceChangeCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
+        SmokeCases.France.FrenchVatBreakdownCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         SmokeCases.France.FrenchZeroVatPriceCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         SmokeCases.France.FrenchEffectivePriceCases.Run(CheckFrench);
         SmokeCases.France.FrenchAddressMappingCases.Run(CheckFrench);

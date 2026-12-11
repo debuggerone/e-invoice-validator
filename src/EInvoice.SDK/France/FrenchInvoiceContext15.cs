@@ -28,10 +28,18 @@ public sealed record FrenchInvoiceContext15Evidence(DateOnly? InvoiceDate, DateO
     public FrenchInvoice15EffectivePriceEvidence? EffectivePrices { get; init; }
     /// <summary>Caller-authenticated VAT treatment of typed price groups, bound to the exact invoice.</summary>
     public FrenchInvoice15TypedPriceVatEvidence? TypedPriceVat { get; init; }
+    /// <summary>Caller-authenticated VAT-inclusive breakdown applicability and calculation methods.</summary>
+    public FrenchInvoice15VatBreakdownEvidence? VatBreakdowns { get; init; }
 }
 
 /// <summary>Duplicate lookup result bound to the source bytes and the invoice number, year and seller SIREN.</summary>
 public sealed record FrenchInvoice15DuplicateEvidence(string InputSha256, FrenchInvoiceIdentity Identity, bool IsDuplicate);
+
+/// <summary>Whether a VAT breakdown is part of an inclusive calculation and its caller-authenticated method.</summary>
+public sealed record FrenchInvoice15VatBreakdownFact(bool? PartOfVatInclusiveCalculation, string? Method);
+
+/// <summary>VAT breakdown facts keyed by zero-based header tax position and bound to the exact invoice bytes.</summary>
+public sealed record FrenchInvoice15VatBreakdownEvidence(string InputSha256, IReadOnlyDictionary<int, FrenchInvoice15VatBreakdownFact> Breakdowns);
 
 /// <summary>VAT rate and category established for an exact typed price group.</summary>
 public sealed record FrenchInvoice15TypedPriceVatTreatment(string Rate, string CategoryCode);

@@ -543,3 +543,9 @@ status=0
 output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice var/ci/cli-context/bounded-invoice var/ci/cli-context/delivery-invoice.xml --other-processing "--manifest-sha256=$manifest_hash" --business-context=var/ci/cli-context/delivery-context-multi.json 2>/dev/null) || status=$?
 if [ "$status" -ne 2 ]; then echo "Expected independently established delivery violation, got $status" >&2; exit 1; fi
 printf '%s' "$output" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert any(i.get("Rule")=="BR-FR-14" and i.get("Severity")=="error" for i in d["Issues"]) and any(i.get("Rule")=="BR-FR-14" and i.get("Severity")=="information" for i in d["Issues"])'
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice unused unused --other-processing --vat-breakdown-evidence=one --vat-breakdown-evidence=two >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 64 ]; then
+    echo "Expected duplicate VAT breakdown evidence options to fail usage, got $status" >&2
+    exit 1
+fi
