@@ -48,6 +48,12 @@ cmp "$scratch/api-first.pdf" "$scratch/cli-replay.pdf"
 dotnet "$cli" extract-pdf "$scratch/cli.pdf" "$scratch/cli.xml" "$qpdf" "$vera" "$scratch/work"
 dotnet "$cli" extract-pdf "$scratch/api.pdf" "$scratch/api.xml" "$qpdf" "$vera" "$scratch/work"
 cmp "$scratch/cli.xml" "$scratch/api.xml"
+EINVOICE_QPDF_PATH="$qpdf" EINVOICE_VERAPDF_PATH="$vera" EINVOICE_HYBRID_WORK_PATH="$scratch/work" dotnet "$cli" render-html pdf "$scratch/cli.pdf" "$scratch/hybrid.html" de-DE 3b factur-x
+dotnet "$cli" render-html xml "$scratch/cli.xml" "$scratch/xml.html" de-DE
+cmp "$scratch/hybrid.html" "$scratch/xml.html"
+status=$(curl -sS -o "$scratch/api-hybrid.html" -w '%{http_code}' -H 'Authorization: Bearer synthetic-test' -H 'Content-Type: application/pdf' --data-binary "@$scratch/cli.pdf" 'http://127.0.0.1:15850/v1/invoices/render-html?culture=de-DE&level=3b&jurisdiction=factur-x')
+[ "$status" = 200 ]
+cmp "$scratch/hybrid.html" "$scratch/api-hybrid.html"
 pdftotext -enc UTF-8 -layout "$scratch/cli.pdf" "$scratch/cli.txt"
 pdftotext -enc UTF-8 -layout "$scratch/api.pdf" "$scratch/api.txt"
 cmp "$scratch/cli.txt" "$scratch/api.txt"
@@ -88,7 +94,7 @@ curl -fsS -o "$scratch/compare-only-capabilities.json" -H 'Authorization: Bearer
 python3 - "$scratch/compare-only-capabilities.json" <<'PY'
 import json, sys
 with open(sys.argv[1], encoding='utf-8') as f: caps = json.load(f)
-if not caps['hybridComparisonConfigured'] or caps['existingPdfConversionConfigured'] or caps['hybridIssuanceConfigured']:
+if not caps['hybridComparisonConfigured'] or not caps['hybridHtmlRenderingConfigured'] or caps['existingPdfConversionConfigured'] or caps['hybridIssuanceConfigured']:
     raise SystemExit('Comparison-only capabilities are incorrect')
 PY
 status=$(curl -sS -o "$scratch/compare-only.json" -w '%{http_code}' -H 'Authorization: Bearer synthetic-test' -H 'Content-Type: application/pdf' --data-binary "@$scratch/cli.pdf" 'http://127.0.0.1:15850/v1/invoices/hybrid/compare?culture=de-DE&level=3b&jurisdiction=germany')

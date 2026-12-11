@@ -2,6 +2,9 @@
 
 using EInvoice.SDK.Invoices;
 using EInvoice.SDK.Batch;
+using EInvoice.SDK.Rendering;
+using EInvoice.SDK.Hybrid;
+using System.Globalization;
 using EInvoice.Validation;
 using System.Security.Cryptography;
 
@@ -39,6 +42,12 @@ public sealed class EInvoiceSdk
     public InvoiceReadResult Read(byte[] xml) => InvoiceXml.Read(xml);
 
     public byte[] Write(InvoiceDocument document) => InvoiceXml.Write(document);
+
+    /// <summary>Renders invoice XML for reading and printing; this does not validate business rules.</summary>
+    public InvoiceHtmlResult RenderHtml(byte[] xml, CultureInfo? culture = null) => InvoiceHtmlRenderer.RenderXml(xml, culture);
+
+    /// <summary>Renders the XML extracted by a configured hybrid reader, without evaluating invoice business rules.</summary>
+    public InvoiceHtmlResult RenderHybridHtml(byte[] pdf, HybridInvoiceReader reader, CultureInfo? culture = null) => InvoiceHtmlRenderer.RenderHybrid(pdf, reader, culture);
 
     public InvoiceConversionResult Convert(byte[] xml, InvoiceSyntax targetSyntax, bool allowLossy = false) =>
         InvoiceConverter.Convert(xml, targetSyntax, allowLossy);

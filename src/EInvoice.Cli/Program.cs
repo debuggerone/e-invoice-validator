@@ -10,6 +10,7 @@ using EInvoice.SDK.Hybrid;
 using EInvoice.SDK.Batch;
 using EInvoice.SDK.Provisioning;
 using EInvoice.SDK.Persistence;
+using EInvoice.SDK.Rendering;
 using EInvoice.SDK.RuleUpdates;
 using EInvoice.SDK.France;
 using EInvoice.Validation;
@@ -33,6 +34,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice issue-xml-batch <rule-package-root> <rule-version> <batch.json|-> <output.json|->");
     output.WriteLine("  einvoice compare-pdf <invoice.pdf|-> <culture> <qpdf> <verapdf> <pdftotext> <work-directory> [3a|3b|3u] [factur-x|germany]");
     output.WriteLine("  einvoice extract-pdf <invoice.pdf|-> <invoice.xml|-> <qpdf> <verapdf> <work-directory> [3a|3b|3u] [factur-x|germany]");
+    output.WriteLine("  einvoice render-html <xml|pdf> <input|-> <output.html|-> [culture] [3a|3b|3u] [factur-x|germany]");
     output.WriteLine("  einvoice doctor <rule-package-root>");
     output.WriteLine("  einvoice provision-offline <bundle.zip> <sha256> <new-destination>");
     output.WriteLine("  einvoice offline <installed-assets> <profile-relative-path> <work-directory> <command> [arguments...]");
@@ -455,14 +457,17 @@ static FrenchBusinessContext15Evidence ReadFrenchBusinessContext(string path, by
     };
 }
 
-static async Task WriteOutputAsync(string path, byte[] content)
+static async Task WriteOutputAsync(string path, byte[] content, bool privateFile = false)
 {
     var destination = Path.GetFullPath(path);
     var directory = Path.GetDirectoryName(destination)!;
     var temporary = Path.Combine(directory, ".einvoice-" + Guid.NewGuid().ToString("N") + ".tmp");
     try
     {
-        await using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536, FileOptions.Asynchronous | FileOptions.WriteThrough))
+        var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.None,
+            BufferSize = 65536, Options = FileOptions.Asynchronous | FileOptions.WriteThrough };
+        if (privateFile && !OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        await using (var stream = new FileStream(temporary, options))
         {
             await stream.WriteAsync(content);
             await stream.FlushAsync();
@@ -630,9 +635,42 @@ try
             sharedIdempotencyAvailable = true,
             offlineAssetProvisioning = true,
             offlineRuntimeProfiles = true,
+            htmlRendering = true,
             supervisedErpCommands = true,
             transport = Array.Empty<string>()
         }));
+        return 0;
+    }
+    if (args.Length is >= 4 and <= 7 && args[0] == "render-html")
+    {
+        if (args[1] is not ("xml" or "pdf") || args[1] == "xml" && args.Length > 5)
+            throw new ArgumentException("Select xml or pdf and applicable rendering options.");
+        var culture = args.Length >= 5 ? CultureInfo.GetCultureInfo(args[4]) : CultureInfo.InvariantCulture;
+        var input = args[2] == "-" ? await ReadStandardInputAsync(40_000_000) : ReadInput(args[2]);
+        InvoiceHtmlResult rendered;
+        if (args[1] == "xml") rendered = InvoiceHtmlRenderer.RenderXml(input, culture);
+        else
+        {
+            var qpdf = Environment.GetEnvironmentVariable("EINVOICE_QPDF_PATH");
+            var vera = Environment.GetEnvironmentVariable("EINVOICE_VERAPDF_PATH");
+            var work = Environment.GetEnvironmentVariable("EINVOICE_HYBRID_WORK_PATH");
+            if (string.IsNullOrWhiteSpace(qpdf) || string.IsNullOrWhiteSpace(vera) || string.IsNullOrWhiteSpace(work) ||
+                !Path.IsPathFullyQualified(qpdf) || !Path.IsPathFullyQualified(vera) || !Path.IsPathFullyQualified(work))
+                throw new ArgumentException("Hybrid rendering requires absolute qpdf, veraPDF and work-directory paths.");
+            var selection = HybridInvoiceReadOptions.Resolve(args.Length >= 6 ? args[5] : null, args.Length >= 7 ? args[6] : null);
+            var reader = new HybridInvoiceReader(new QpdfHybridBackend(qpdf, Path.Combine(work, "qpdf")),
+                new VeraPdfValidator(vera, Path.Combine(work, "verapdf"), level: selection.Level), null, selection.Jurisdiction);
+            rendered = InvoiceHtmlRenderer.RenderHybrid(input, reader, culture);
+        }
+        if (!rendered.Succeeded)
+        {
+            Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", rendered.Issues }));
+            return 3;
+        }
+        var html = System.Text.Encoding.UTF8.GetBytes(rendered.Html!);
+        if (args[3] == "-") await Console.OpenStandardOutput().WriteAsync(html);
+        else await WriteOutputAsync(args[3], html, privateFile: true);
+        Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "rendered", rendered.Omissions }));
         return 0;
     }
     if (args.Length is >= 7 and <= 9 && args[0] == "compare-pdf")
@@ -1429,9 +1467,9 @@ catch (EInvoice.SDK.Persistence.IdempotencyConflictException)
     Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "rejected", error = "idempotency-conflict" }));
     return 2;
 }
-catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is CryptographicException || ex is JsonException || ex is System.Xml.XmlException || ex is System.Xml.Schema.XmlSchemaException || (args.Length > 0 && (args[0] is "issue-xml" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf" or "issue-xml-batch" or "compare-pdf" or "extract-pdf" or "provision-offline" or "offline" or "doctor") && (ex is InvalidOperationException or OverflowException or NullReferenceException or OperationCanceledException)))
+catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is CryptographicException || ex is JsonException || ex is System.Xml.XmlException || ex is System.Xml.Schema.XmlSchemaException || (args.Length > 0 && (args[0] is "issue-xml" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf" or "issue-xml-batch" or "compare-pdf" or "extract-pdf" or "render-html" or "provision-offline" or "offline" or "doctor") && (ex is InvalidOperationException or OverflowException or NullReferenceException or OperationCanceledException)))
 {
-    if (args.Length > 0 && (args[0] is "issue-xml" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf" or "issue-xml-batch" or "compare-pdf" or "extract-pdf" or "provision-offline" or "offline" or "doctor"))
+    if (args.Length > 0 && (args[0] is "issue-xml" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf" or "issue-xml-batch" or "compare-pdf" or "extract-pdf" or "render-html" or "provision-offline" or "offline" or "doctor"))
     {
         Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = ex.GetType().Name, message = ex.Message }));
         return 3;

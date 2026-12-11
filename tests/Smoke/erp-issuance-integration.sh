@@ -107,7 +107,7 @@ python3 - "$scratch/doctor.json" "$scratch/capabilities.json" <<'PY'
 import json, sys
 with open(sys.argv[1], encoding='utf-8') as f: cli = json.load(f)
 with open(sys.argv[2], encoding='utf-8') as f: api = json.load(f)
-for key in ('jsonContractVersions', 'xmlSyntaxes', 'profiles', 'pdfA3Levels', 'hybridJurisdictions', 'batchXmlIssuance', 'transport'):
+for key in ('jsonContractVersions', 'xmlSyntaxes', 'profiles', 'pdfA3Levels', 'hybridJurisdictions', 'batchXmlIssuance', 'htmlRendering', 'transport'):
     if cli[key] != api[key]: raise SystemExit('Capability mismatch: ' + key)
 if not cli['validationWorkerConfigured'] or not cli['supervisedErpCommands']:
     raise SystemExit('CLI doctor did not report the configured supervised worker')
@@ -124,6 +124,29 @@ PY
 status=$(curl -sS -o "$scratch/api.xml" -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/json' --data-binary "@$invoice" "http://127.0.0.1:$port/v1/invoices/issue-xml")
 [ "$status" = 200 ]
 cmp "$scratch/cli.xml" "$scratch/api.xml"
+dotnet "$cli" render-html xml - "$scratch/cli.html" de-DE < "$scratch/cli.xml" 2> "$scratch/render.json"
+dotnet "$cli" render-html xml "$scratch/cli.xml" - de-DE > "$scratch/stdout.html" 2> /dev/null
+cmp "$scratch/cli.html" "$scratch/stdout.html"
+status=$(curl -sS -D "$scratch/render-headers" -o "$scratch/api.html" -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/vnd.invoice+xml' --data-binary "@$scratch/cli.xml" "http://127.0.0.1:$port/v1/invoices/render-html?culture=de-DE")
+[ "$status" = 200 ]
+cmp "$scratch/cli.html" "$scratch/api.html"
+grep -qi '^Content-Security-Policy:.*default-src' "$scratch/render-headers"
+grep -qi '^X-Content-Type-Options: nosniff' "$scratch/render-headers"
+grep -qi '^Cache-Control: no-store' "$scratch/render-headers"
+python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["outcome"] == "rendered"' "$scratch/render.json"
+status=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Content-Type: application/xml' --data-binary "@$scratch/cli.xml" "http://127.0.0.1:$port/v1/invoices/render-html")
+[ "$status" = 401 ]
+status=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/xml' --data-binary "@$scratch/cli.xml" "http://127.0.0.1:$port/v1/invoices/render-html?level=3b")
+[ "$status" = 400 ]
+status=$(curl -sS -o "$scratch/render-error.json" -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/xml' --data-binary '<broken' "http://127.0.0.1:$port/v1/invoices/render-html")
+[ "$status" = 422 ]
+python3 -c 'import json,sys; result=json.load(open(sys.argv[1])); assert result["issues"] and isinstance(result["omissions"], list)' "$scratch/render-error.json"
+status=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: text/plain' --data-binary "@$scratch/cli.xml" "http://127.0.0.1:$port/v1/invoices/render-html")
+[ "$status" = 415 ]
+status=0
+printf '<broken' | dotnet "$cli" render-html xml - "$scratch/cli.html" 2> "$scratch/render-failure.json" || status=$?
+[ "$status" = 3 ]
+cmp "$scratch/cli.html" "$scratch/api.html"
 status=$(curl -sS -o "$scratch/inspect.json" -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/vnd.invoice+xml; charset=utf-8' --data-binary "@$scratch/cli.xml" "http://127.0.0.1:$port/v1/invoices/inspect")
 [ "$status" = 200 ]
 python3 -c 'import json,sys; result=json.load(open(sys.argv[1])); assert isinstance(result["document"], dict) and isinstance(result["issues"], list) and isinstance(result["unsupportedPaths"], list)' "$scratch/inspect.json"

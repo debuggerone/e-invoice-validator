@@ -20,6 +20,7 @@ internal static class CliOffline
             "issue-pdf" => extra.Length is >= 3 and <= 5,
             "issue-existing-pdf" or "embed-pdf" => extra.Length == 4,
             "compare-pdf" or "extract-pdf" => extra.Length is >= 2 and <= 4,
+            "render-html" => extra.Length is >= 3 and <= 6,
             _ => false
         };
         if (!valid) throw new CliOfflineUsageException();
@@ -46,6 +47,7 @@ internal static class CliOffline
                 extra[0], extra[1], extra[2], extra[3], Required(paths.Qpdf), Required(paths.VeraPdf), work],
             "compare-pdf" when extra.Length is >= 2 and <= 4 => [command, extra[0], extra[1], Required(paths.Qpdf), Required(paths.VeraPdf), Required(paths.PdfText), work, .. extra[2..]],
             "extract-pdf" when extra.Length is >= 2 and <= 4 => [command, extra[0], extra[1], Required(paths.Qpdf), Required(paths.VeraPdf), work, .. extra[2..]],
+            "render-html" when extra.Length is >= 3 and <= 6 => [command, .. extra],
             _ => throw new CliOfflineUsageException()
         };
     }

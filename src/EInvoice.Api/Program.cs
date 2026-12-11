@@ -12,7 +12,7 @@ using EInvoice.SDK.Webhooks;
 using EInvoice.SDK.Hybrid;
 using EInvoice.SDK.Persistence;
 using EInvoice.SDK.Batch;
-using System.Text.Json;
+using EInvoice.SDK.Rendering;
 
 var apiKey = Environment.GetEnvironmentVariable("EINVOICE_API_KEY");
 var packageRoot = Environment.GetEnvironmentVariable("EINVOICE_RULE_PACKAGE_PATH");
@@ -382,6 +382,8 @@ invoices.MapGet("/capabilities", () =>
     batchXmlIssuance = true,
     offlineAssetProvisioning = false,
     offlineRuntimeProfiles = false,
+    htmlRendering = true,
+    hybridHtmlRenderingConfigured = qpdfPath is not null && veraPdfPath is not null && hybridWorkPath is not null,
     transport = Array.Empty<string>()
     });
 });
@@ -552,6 +554,40 @@ invoices.MapPost("/issue-pdf", async (HttpRequest request, string profile, strin
     return (generated.Pdf!, null);
     }, cancellationToken, CaptureSharedContext, context =>
         SharedIssuanceIdempotency.Fingerprint(context, "issue-pdf", [profile, presentation.Culture.Name, presentation.Design.ToString()], input.Bytes!, hybridIcc!, hybridFont!));
+});
+
+invoices.MapPost("/render-html", async (HttpRequest request, string? culture, string? level, string? jurisdiction, CancellationToken cancellationToken) =>
+{
+    var pdf = string.Equals(request.ContentType?.Split(';', 2)[0].Trim(), "application/pdf", StringComparison.OrdinalIgnoreCase);
+    if (!pdf && !HasXmlContentType(request))
+        return Results.Problem(statusCode: 415, title: "Expected invoice XML or a hybrid PDF.");
+    if (!pdf && (level is not null || jurisdiction is not null))
+        return Results.Problem(statusCode: 400, title: "PDF options require a hybrid PDF.");
+    System.Globalization.CultureInfo selectedCulture;
+    HybridInvoiceReadOptions selection;
+    try
+    {
+        selectedCulture = culture is null ? System.Globalization.CultureInfo.InvariantCulture : System.Globalization.CultureInfo.GetCultureInfo(culture);
+        selection = HybridInvoiceReadOptions.Resolve(level, jurisdiction);
+    }
+    catch (ArgumentException) { return Results.Problem(statusCode: 400, title: "Unknown rendering culture or PDF option."); }
+    if (pdf && (qpdfPath is null || veraPdfPath is null || hybridWorkPath is null))
+        return Results.Problem(statusCode: 503, title: "Hybrid rendering is not configured.");
+    var input = await ReadBoundedAsync(request, cancellationToken);
+    if (input.Error is not null) return ProblemFor(input.Error);
+    InvoiceHtmlResult rendered;
+    if (!pdf) rendered = InvoiceHtmlRenderer.RenderXml(input.Bytes!, selectedCulture);
+    else
+    {
+        var reader = new HybridInvoiceReader(new QpdfHybridBackend(qpdfPath!, Path.Combine(hybridWorkPath!, "qpdf")),
+            new VeraPdfValidator(veraPdfPath!, Path.Combine(hybridWorkPath!, "verapdf"), level: selection.Level), null, selection.Jurisdiction);
+        rendered = InvoiceHtmlRenderer.RenderHybrid(input.Bytes!, reader, selectedCulture);
+    }
+    if (!rendered.Succeeded) return Results.UnprocessableEntity(new { rendered.Issues, rendered.Omissions });
+    request.HttpContext.Response.Headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox";
+    request.HttpContext.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    request.HttpContext.Response.Headers["Cache-Control"] = "no-store";
+    return Results.Content(rendered.Html!, "text/html; charset=utf-8");
 });
 
 invoices.MapPost("/hybrid/extract", async (HttpRequest request, string? level, string? jurisdiction, CancellationToken cancellationToken) =>

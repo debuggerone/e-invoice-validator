@@ -3,6 +3,7 @@
 using System.Text;
 using EInvoice.SDK.Invoices;
 using EInvoice.SDK.Hybrid;
+using EInvoice.SDK.Rendering;
 using EInvoice.Validation;
 
 namespace SmokeCases.Documents;
@@ -232,6 +233,47 @@ internal static class Cases
         var pdf = Bytes("%PDF-test");
         var hybrid = new HybridInvoiceReader(new FakeBackend(new([attachment], metadata)), new FakePdfA(true));
         check(hybrid.Read(pdf).Succeeded, "Hybrid reader accepts a single XML with matching metadata and verified PDF/A");
+        var german = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
+        var html = InvoiceHtmlRenderer.RenderXml(Bytes(UblInvoice), german);
+        check(html.Succeeded && html.Html!.Contains("23,80", StringComparison.Ordinal) &&
+            html.Html!.Contains("Seller", StringComparison.Ordinal) && html.Html!.Contains("Tax breakdown", StringComparison.Ordinal) &&
+            html.Html!.Contains("<th scope=\"col\">", StringComparison.Ordinal) && html.Html!.Contains("@media print", StringComparison.Ordinal),
+            "HTML renders UBL business details, localized amounts, table headers and print styling");
+        check(html.Html == InvoiceHtmlRenderer.RenderXml(Bytes(UblInvoice), german).Html,
+            "HTML rendering is deterministic for identical input and culture");
+        var creditXml = InvoiceXml.Write(document with { Syntax = InvoiceSyntax.UblCreditNote, TypeCode = "381" });
+        check(InvoiceHtmlRenderer.RenderXml(creditXml).Html?.Contains("<h1>Credit note</h1>", StringComparison.Ordinal) == true,
+            "HTML labels a UBL credit note");
+        var decorated = document with
+        {
+            Id = "<script>alert('x')</script>\u202e",
+            SupportingDocuments = [new InvoiceSupportingDocument("A-1", "Evidence", "https://example.test/a", null, null, null),
+                new InvoiceSupportingDocument("A-2", "Embedded", null, [1, 2, 3], "application/pdf", "proof.pdf")],
+            Adjustments = [new InvoiceAdjustment(false, 2m, 20m, 10m, "95", "Discount", "S", 19m, "VAT")]
+        };
+        var safeHtml = InvoiceHtmlRenderer.RenderXml(InvoiceXml.Write(decorated));
+        var safeText = System.Net.WebUtility.HtmlDecode(safeHtml.Html ?? "");
+        check(safeHtml.Succeeded && !safeHtml.Html!.Contains("<script>", StringComparison.Ordinal) &&
+            !safeHtml.Html!.Contains("href=", StringComparison.Ordinal) && safeText.Contains("[U+202E]", StringComparison.Ordinal) &&
+            safeHtml.Html!.Contains("Allowance", StringComparison.Ordinal) && safeHtml.Html!.Contains("proof.pdf", StringComparison.Ordinal) &&
+            safeHtml.Omissions.Any(x => x.Contains("binary content (3 bytes)", StringComparison.Ordinal)) &&
+            safeHtml.Omissions.Any(x => x.Contains("bidirectional", StringComparison.Ordinal)),
+            "HTML escapes document content, keeps locations inert and reports binary and control omissions");
+        var omittedHtml = InvoiceHtmlRenderer.RenderXml(Bytes(withExtension));
+        check(omittedHtml.Succeeded && omittedHtml.Omissions.Any(x => x.Contains("/Invoice/DocumentDescription", StringComparison.Ordinal)) &&
+            omittedHtml.Html!.Contains("/Invoice/DocumentDescription", StringComparison.Ordinal), "HTML reports unsupported source paths");
+        var ciiHtml = InvoiceHtmlRenderer.RenderXml(Bytes(cii), german);
+        var hybridHtml = InvoiceHtmlRenderer.RenderHybrid(pdf, hybrid, german);
+        check(ciiHtml.Succeeded && ciiHtml.Html!.Contains("CII-1", StringComparison.Ordinal) && ciiHtml.Html == hybridHtml.Html &&
+            hybridHtml.Omissions.Any(x => x.Contains("Original PDF pages", StringComparison.Ordinal)),
+            "Hybrid rendering uses the exact extracted CII and matches XML rendering");
+        check(InvoiceHtmlRenderer.RenderXml(ciiCreditXml).Html?.Contains("<h1>Credit note</h1>", StringComparison.Ordinal) == true &&
+            InvoiceHtmlRenderer.RenderXml(Bytes(ciiWithLineTaxAmounts)).Omissions.Any(x => x.Contains("/ApplicableTradeTax/BasisAmount", StringComparison.Ordinal)),
+            "HTML labels CII credit notes and reports unmodeled CII tax details");
+        check(!InvoiceHtmlRenderer.RenderHybrid(pdf, new HybridInvoiceReader(new FakeBackend(new([attachment], metadata)), new FakePdfA(false))).Succeeded &&
+            !InvoiceHtmlRenderer.RenderXml(Bytes("<!DOCTYPE Invoice [<!ENTITY x SYSTEM 'file:///etc/passwd'>]>" + UblInvoice)).Succeeded &&
+            !InvoiceHtmlRenderer.RenderXml(Bytes(UblInvoice.Replace("INV-1", new string('x', 262_145), StringComparison.Ordinal))).Succeeded,
+            "HTML rejects failed hybrid verification, unsafe XML and oversized fields");
         var hybridWriter = new HybridInvoiceWriter(new FakeWriter(), new FakeBackend(new([attachment], metadata)), new FakePdfA(true),
             _ => new Result(Array.Empty<Issue>(), true));
         check(hybridWriter.Write(pdf, Bytes(cii), "EN 16931").Succeeded, "Hybrid writer requires and rechecks validated CII");

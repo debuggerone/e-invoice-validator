@@ -16,4 +16,6 @@ public sealed record RuntimeCapabilities(
     public IReadOnlyList<string> PdfA3Levels { get; init; } = ["3a", "3b", "3u"];
     /// <summary>Available associated-file relationship policies.</summary>
     public IReadOnlyList<string> HybridJurisdictions { get; init; } = ["factur-x", "germany"];
+    /// <summary>HTML rendering is available without a configured PDF backend for XML input.</summary>
+    public bool HtmlRendering { get; init; } = true;
 }
