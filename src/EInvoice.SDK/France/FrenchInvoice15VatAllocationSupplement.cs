@@ -35,7 +35,8 @@ public static class FrenchInvoice15VatAllocationSupplement
             var profile = profiles[0].Value;
             if (profile == En || (isCii && profile == Basic)) return new(true, []);
             if (profile != Ctc && !(isCii && profile == Fx)) return Incomplete();
-            if (evidence is null || evidence.UsesVatInclusiveTotalMethod is null || !string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase)) return Incomplete();
+            if (evidence is null && isUbl) return Incomplete();
+            if (evidence is not null && !string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase)) return Incomplete();
             XElement[] currencies, lines, adjustments, logistics, breakdowns;
             if (isCii)
             {
@@ -57,7 +58,8 @@ public static class FrenchInvoice15VatAllocationSupplement
                 if (currencies.Length != 1 || !FrenchInvoice15UblVatTotal.TrySelect(root.Elements(cac + "TaxTotal").Take(10001).ToArray(), currencies[0].Value, out var selected) || selected?.Parent is null) return Incomplete();
                 breakdowns = selected.Parent.Elements(cac + "TaxSubtotal").Elements(cac + "TaxCategory").Take(10001).ToArray();
             }
-            if (currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value) || currencies[0].Value != evidence.CurrencyCode) return Incomplete();
+            if (currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value) || (evidence is not null && currencies[0].Value != evidence.CurrencyCode)) return Incomplete();
+            evidence ??= new FrenchInvoice15VatInclusiveTotalEvidence(string.Empty, currencies[0].Value, null);
             if (evidence.UsesVatInclusiveTotalMethod == false) return new(true, []);
             if (lines.Length > 10000 || adjustments.Length > 10000 || logistics.Length > 10000 || breakdowns.Length is 0 or > 10000) return Incomplete();
             var mappedLines = isUbl ? French15ExtendedReader.Read(xml).Lines : [];
@@ -127,7 +129,11 @@ public static class FrenchInvoice15VatAllocationSupplement
                 BigInteger amount = 0;
                 var valid = isCii ? Read(tax.Elements(ram + "GrandTotalAmount"), out amount) : evidence.UblBreakdownAmounts is not null && evidence.UblBreakdownAmounts.TryGetValue(i, out var supplied) && FrenchInvoice15VatInclusiveSupplement.Number(supplied, 2, out amount);
                 if (!valid || unknown.Contains(tax)) { complete = false; continue; }
-                if (sums[tax] != amount) issues.Add(new Issue("france-invoice-1.5", "information", "A VAT-inclusive breakdown differs from the sum of its assigned inclusive contributors.", profile == Fx ? "BR-FXEXT-21" : "BR-FREXT-21"));
+                if (sums[tax] != amount)
+                {
+                    if (evidence.UsesVatInclusiveTotalMethod is null) complete = false;
+                    else issues.Add(new Issue("france-invoice-1.5", "information", "A VAT-inclusive breakdown differs from the sum of its assigned inclusive contributors.", profile == Fx ? "BR-FXEXT-21" : "BR-FREXT-21"));
+                }
                 if (issues.Count >= 1000) { complete = false; break; }
             }
             if (!complete) issues.Add(new Issue("france-invoice-1.5", "information", "Some VAT-inclusive breakdown sums require unambiguous amounts."));
