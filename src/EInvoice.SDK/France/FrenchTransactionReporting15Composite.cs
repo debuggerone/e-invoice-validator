@@ -184,6 +184,7 @@ public static class FrenchTransactionReporting15Composite
         var sourceProfiles = FrenchTransactionReporting15Validator.CheckSourceProfiles(snapshot, profileEvidence);
         var mandatory = FrenchTransactionReporting15Validator.CheckMandatoryFields(snapshot, controlDate);
         var legalFields = FrenchTransactionReporting15Validator.CheckLegalHeaderFields(snapshot, controlDate, legalFieldsEvidence);
+        var legalOccurrences = FrenchTransactionReporting15Validator.CheckLegalOccurrences(snapshot, controlDate, legalFieldsEvidence);
         var taxDetails = FrenchTransactionReporting15Validator.CheckTaxDetails(snapshot);
         var registration = FrenchTransactionReporting15Validator.CheckRegistration(snapshot, registrationEvidence);
         var structure = FrenchTransactionReporting15Validator.CheckInvoiceStructure(snapshot);
@@ -213,6 +214,7 @@ public static class FrenchTransactionReporting15Composite
         decisive ??= sourceProfiles.Issues.FirstOrDefault(IsRuleError);
         decisive ??= mandatory.Issues.FirstOrDefault(IsRuleError);
         decisive ??= legalFields.Issues.FirstOrDefault(IsRuleError);
+        decisive ??= legalOccurrences.Issues.FirstOrDefault(IsRuleError);
         decisive ??= taxDetails.Issues.FirstOrDefault(IsRuleError);
         decisive ??= registration.Issues.FirstOrDefault(IsRuleError);
         decisive ??= structure.Issues.FirstOrDefault(IsRuleError);
@@ -220,7 +222,7 @@ public static class FrenchTransactionReporting15Composite
             decisive ??= schemaResult.Issues.FirstOrDefault(i => i.Severity == "error") ?? new Issue("xsd", "error", "The selected reporting schema rejected the input.");
         var issues = transmission.Issues.Concat(transmissionIds.Issues).Concat(declarant.Issues).Concat(timestamp.Issues).Concat(timing.Issues).Concat(transaction.Issues).Concat(dates.Issues)
             .Concat(numbers.Issues).Concat(references.Issues).Concat(duplicates.Issues).Concat(numbering.Issues).Concat(currencies.Issues).Concat(countries.Issues).Concat(foreignIdentifiers.Issues).Concat(taxCurrency.Issues)
-            .Concat(noteSubjects.Issues).Concat(ecoNotes.Issues).Concat(vatOption.Issues).Concat(invoiceContext.Issues).Concat(delivery.Issues).Concat(deliveryDate.Issues).Concat(sourceProfiles.Issues).Concat(mandatory.Issues).Concat(legalFields.Issues).Concat(taxDetails.Issues).Concat(registration.Issues).Concat(structure.Issues).Concat(schemaResult?.Issues ?? []).Take(1001).ToArray();
+            .Concat(noteSubjects.Issues).Concat(ecoNotes.Issues).Concat(vatOption.Issues).Concat(invoiceContext.Issues).Concat(delivery.Issues).Concat(deliveryDate.Issues).Concat(sourceProfiles.Issues).Concat(mandatory.Issues).Concat(legalFields.Issues).Concat(legalOccurrences.Issues).Concat(taxDetails.Issues).Concat(registration.Issues).Concat(structure.Issues).Concat(schemaResult?.Issues ?? []).Take(1001).ToArray();
         if (decisive is not null && issues.Length < 1000 && !issues.Contains(decisive)) issues = [.. issues, decisive];
         if (issues.Length > 1000)
         {
