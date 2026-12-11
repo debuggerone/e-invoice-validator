@@ -228,8 +228,10 @@ public sealed class French15CompositeValidator
             requiredNoteContent, chorusBuyerSiren, chorusDirectoryEvidence, sellerLegalSiren, buyerLegalSiren, actualPaymentDate);
         using var limitScope = FrenchBoundedXml.UseLimits(inputLimits);
         var correction = FrenchCorrection15Supplement.Check(snapshot, correctionEvidence);
-        var decisive = correction.Complete && correction.Issues.Any(i => i.Severity == "error");
-        var combined = correction.Issues.Concat(result.Issues.Where(i => i.Rule != "AFNOR-1.5-4.4.4" || i.Stage != "france-invoice-1.5")).Take(1001).ToArray();
+        var amountComparison = correctionEvidence?.AmountEvidence is null ? null : FrenchCorrection15Supplement.CheckAmountEvidence(snapshot, correctionEvidence);
+        var decisive = (correction.Complete && correction.Issues.Any(i => i.Severity == "error")) ||
+            (amountComparison is { Complete: true } && amountComparison.Issues.Any(i => i.Severity == "error"));
+        var combined = correction.Issues.Concat(amountComparison?.Issues ?? []).Concat(result.Issues.Where(i => i.Rule != "AFNOR-1.5-4.4.4" || i.Stage != "france-invoice-1.5")).Take(1001).ToArray();
         if (combined.Length > 1000)
         {
             var retained = combined.Take(999).ToList();

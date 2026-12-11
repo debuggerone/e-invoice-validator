@@ -1658,9 +1658,14 @@ try
     if ((args.Length is 2 or 3) && args[0] == "france-invoice-1.5-correction")
     {
         if (args.Length == 3 && (!args[2].StartsWith("--evidence=", StringComparison.Ordinal) || args[2].Length == "--evidence=".Length)) return Usage();
-        var result = FrenchCorrection15Supplement.Check(ReadInput(args[1]), args.Length == 3 ? ReadCorrectionEvidence(args[2]["--evidence=".Length..]) : null);
-        Console.WriteLine(JsonSerializer.Serialize(new { scope = "selected-correction-cases", result.Complete, result.Issues }));
-        return !result.Complete ? 3 : result.Issues.Any(i => i.Severity == "error") ? 2 : 0;
+        var input = ReadInput(args[1]);
+        var evidence = args.Length == 3 ? ReadCorrectionEvidence(args[2]["--evidence=".Length..]) : null;
+        var result = FrenchCorrection15Supplement.Check(input, evidence);
+        var amounts = evidence?.AmountEvidence is null ? null : FrenchCorrection15Supplement.CheckAmountEvidence(input, evidence);
+        var issues = result.Issues.Concat(amounts?.Issues ?? []).ToArray();
+        var complete = result.Complete && (amounts?.Complete ?? true);
+        Console.WriteLine(JsonSerializer.Serialize(new { scope = "selected-correction-cases", Complete = complete, Issues = issues }));
+        return issues.Any(i => i.Severity == "error") ? 2 : !complete ? 3 : 0;
     }
     if (args.Length == 2 && (args[0] is "france-invoice-1.5-identity" or "france-invoice-1.5-dates" or "france-invoice-1.5-notes" or "france-invoice-1.5-text-limits" or "france-invoice-1.5-cardinality" or "france-invoice-1.5-payable" or "france-invoice-1.5-extended-totals" or "france-invoice-1.5-credit-reference" or "france-invoice-1.5-group-structure"))
     {
