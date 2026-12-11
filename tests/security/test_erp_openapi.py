@@ -52,6 +52,10 @@ class OpenApiContractTests(unittest.TestCase):
         self.assertIn('application/*:', self.spec)
         self.assertIn('Idempotency-Replayed', self.spec)
         self.assertIn('Retry-After', self.spec)
+        render = self.spec.split('  /v1/invoices/render-html:', 1)[1].split('  /v1/invoices/hybrid/compare:', 1)[0]
+        for entry in ('bearerAuth', 'application/pdf', 'application/xml', 'text/html', 'Content-Security-Policy', 'omissions'):
+            self.assertIn(entry, render)
+        self.assertIn('hybridHtmlRenderingConfigured:', self.spec)
 
 
 if __name__ == '__main__':

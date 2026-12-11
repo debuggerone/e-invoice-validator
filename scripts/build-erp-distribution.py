@@ -79,7 +79,7 @@ for notice in notices:
 for file in ('LICENSE', 'NOTICE', 'COMMERCIAL-LICENSING.md'):
     shutil.copyfile(ROOT / file, stage / file)
 (stage / 'docs').mkdir()
-for file in ('erp-json-integration.md', 'erp-distribution.md', 'hybrid-pdf-dependencies.md', 'native-aot.md', 'licensing.md', 'release.md', 'openapi-erp-v1.yaml'):
+for file in ('erp-json-integration.md', 'erp-distribution.md', 'invoice-html-rendering.md', 'hybrid-pdf-dependencies.md', 'native-aot.md', 'licensing.md', 'release.md', 'openapi-erp-v1.yaml'):
     shutil.copyfile(ROOT / 'docs' / file, stage / 'docs' / file)
 (stage / 'schemas').mkdir()
 for schema in (ROOT / 'schemas').glob('*.schema.json'):

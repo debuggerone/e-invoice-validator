@@ -19,6 +19,7 @@ internal static class CliIsolation
         "embed-pdf" => args.Length == 10,
         "compare-pdf" => args.Length is >= 7 and <= 9,
         "extract-pdf" => args.Length is >= 6 and <= 8,
+        "render-html" => args.Length is >= 4 and <= 7,
         "doctor" => args.Length == 2,
         "provision-offline" => args.Length == 4,
         "offline" => true,

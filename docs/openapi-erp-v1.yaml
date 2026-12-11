@@ -192,6 +192,47 @@ paths:
         '413': { $ref: '#/components/responses/Problem' }
         '415': { $ref: '#/components/responses/Problem' }
         '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/invoices/render-html:
+    post:
+      operationId: renderHtml
+      security: [{ bearerAuth: [] }]
+      description: Renders the modeled fields and reports omissions in printable HTML. Rendering does not validate invoice rules or reproduce the original PDF layout.
+      parameters:
+        - { in: query, name: culture, schema: { type: string }, description: Omitted uses invariant date and decimal formatting; labels are English. }
+        - { $ref: '#/components/parameters/PdfLevel' }
+        - { $ref: '#/components/parameters/Jurisdiction' }
+      requestBody:
+        required: true
+        description: XML accepts application/xml, text/xml and application subtypes ending in +xml. PDF options apply only to hybrid PDF input.
+        content:
+          application/xml: { schema: { type: string, format: binary } }
+          text/xml: { schema: { type: string, format: binary } }
+          application/*: { schema: { type: string, format: binary } }
+          application/pdf: { schema: { type: string, format: binary } }
+      responses:
+        '200':
+          description: Self-contained printable HTML with an omissions section and restrictive security headers.
+          headers:
+            Content-Security-Policy: { schema: { type: string } }
+            X-Content-Type-Options: { schema: { type: string, enum: [nosniff] } }
+            Cache-Control: { schema: { type: string, enum: [no-store] } }
+          content:
+            text/html: { schema: { type: string } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '415': { $ref: '#/components/responses/Problem' }
+        '422':
+          description: XML parsing, rendering or hybrid extraction failed.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [issues, omissions]
+                properties:
+                  issues: { $ref: '#/components/schemas/Issues' }
+                  omissions: { type: array, items: { type: string } }
+        '503': { $ref: '#/components/responses/Unavailable' }
   /v1/invoices/hybrid/compare:
     post:
       operationId: compareHybrid
@@ -467,7 +508,7 @@ components:
               status: { type: integer, enum: [0, 1, 2], description: '0 match, 1 mismatch, 2 inconclusive.' }
     Capabilities:
       type: object
-      required: [jsonContractVersions, xmlSyntaxes, profiles, profileSnapshot, hybridExtractionConfigured, existingPdfEmbeddingConfigured, hybridIssuanceConfigured, existingPdfConversionConfigured, hybridComparisonConfigured, pdfA3Levels, hybridJurisdictions, durableIdempotencyConfigured, sharedIdempotencyConfigured, batchXmlIssuance, offlineAssetProvisioning, offlineRuntimeProfiles, transport]
+      required: [jsonContractVersions, xmlSyntaxes, profiles, profileSnapshot, hybridExtractionConfigured, existingPdfEmbeddingConfigured, hybridIssuanceConfigured, existingPdfConversionConfigured, hybridComparisonConfigured, pdfA3Levels, hybridJurisdictions, durableIdempotencyConfigured, sharedIdempotencyConfigured, batchXmlIssuance, offlineAssetProvisioning, offlineRuntimeProfiles, htmlRendering, hybridHtmlRenderingConfigured, transport]
       properties:
         jsonContractVersions: { type: array, items: { type: string } }
         xmlSyntaxes: { type: array, items: { type: string } }
@@ -497,4 +538,6 @@ components:
         batchXmlIssuance: { type: boolean }
         offlineAssetProvisioning: { type: boolean }
         offlineRuntimeProfiles: { type: boolean }
+        htmlRendering: { type: boolean }
+        hybridHtmlRenderingConfigured: { type: boolean }
         transport: { type: array, items: { type: string } }

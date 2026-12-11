@@ -110,6 +110,7 @@ foreach (var issue in result.Issues)
 | Read, generate or convert UBL Invoice, UBL CreditNote and CII while tracking fields a conversion would lose | [SDK guide](docs/sdk.md) · [Conversion mapping](docs/invoice-conversion-mapping.md) |
 | Exchange the documented bilateral UN/EDIFACT INVOIC and ORDERS subsets | [EDIFACT INVOIC](docs/edifact-invoic.md) |
 | Extract or embed invoice XML in a hybrid PDF and check PDF/A | [Hybrid PDF integration](docs/hybrid-pdf-integration.md) |
+| Read and print invoice XML or hybrid PDF as HTML | [Invoice HTML rendering](docs/invoice-html-rendering.md) |
 | Integrate validation into a service or subscribe to events | [HTTP API](docs/api.md) · [Webhooks](docs/webhooks.md) |
 | Run longer stability and recovery workloads | [Soak testing](docs/stability-soak.md) |
 | Send or receive over Peppol, configure discovery, and prepare certificates | [Peppol client](docs/peppol/client.md) · [Access Point onboarding](docs/peppol/access-point-onboarding.md) · [Independent AS4 interoperability](docs/peppol/independent-as4-interop.md) |

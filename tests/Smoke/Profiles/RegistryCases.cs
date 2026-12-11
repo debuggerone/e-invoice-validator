@@ -97,7 +97,7 @@ internal static class RegistryCases
         check(capabilities.Profiles.Count == 2 && capabilities.InvoiceSyntaxes.Contains("UblInvoice") &&
             capabilities.PdfAdapters.Contains("VeraPdfValidator") && capabilities.TransportAdapters.Contains("Peppol.Client") &&
             capabilities.PdfA3Levels.SequenceEqual(["3a", "3b", "3u"]) && capabilities.HybridJurisdictions.SequenceEqual(["factur-x", "germany"]) &&
-            capabilities.ProvisioningAdapters.Contains("OfflineRuntime"),
+            capabilities.ProvisioningAdapters.Contains("OfflineRuntime") && capabilities.HtmlRendering,
             "SDK capabilities expose profiles and configurable adapters");
         var failedJson = new EInvoice.SDK.EInvoiceSdk(combined, validator).IssueJson("{}"u8.ToArray(), "v1");
         check(!failedJson.Succeeded && failedJson.Xml is null && !failedJson.Validation.Complete,
