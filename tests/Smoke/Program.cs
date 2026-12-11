@@ -826,6 +826,7 @@ try
             EInvoice.SDK.France.FrenchCdar15Supplement.Check(Encoding.UTF8.GetBytes(input), ppf);
         var emptyCdarPackage = SmokeCases.France.FrenchTestPackage.Create(cdar: true, check: CheckFrench);
         var cdarComposite = new EInvoice.SDK.France.French15CompositeValidator(emptyCdarPackage);
+        SmokeCases.France.FrenchCdarPartialRuleCases.Run(CheckFrench, cdarComposite);
         var boundedCdarSchema = Bounded(cdarDefinition);
         var cdarDateMissing = cdarComposite.CheckCdarWithSchema(Encoding.UTF8.GetBytes(cdar), true, boundedCdarSchema);
         var cdarDateGood = cdarComposite.CheckCdarWithSchemaAndAllEvidence(Encoding.UTF8.GetBytes(cdar), true, boundedCdarSchema.WithAssessmentDate(new DateOnly(2026, 12, 31)));
