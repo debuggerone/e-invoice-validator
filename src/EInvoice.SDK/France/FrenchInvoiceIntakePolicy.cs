@@ -1,5 +1,7 @@
 // Assesses the French minimum invoice intake capacity without claiming that a document was validated.
 
+using EInvoice.Validation;
+
 namespace EInvoice.SDK.France;
 
 /// <summary>Outcome of comparing an invoice's complete transmitted size with the intake policy and actual capacity.</summary>
@@ -18,6 +20,9 @@ public static class FrenchInvoiceIntakePolicy
 {
     /// <summary>The French intake threshold expressed in decimal bytes.</summary>
     public const long ThresholdBytes = 100_000_000;
+
+    /// <summary>Invoice XML limits matching the French intake threshold; capacity and attachments need separate assessment.</summary>
+    public static XmlInputLimits DefaultInvoiceXmlLimits => new((int)ThresholdBytes, ThresholdBytes);
 
     /// <summary>Compares the total transmitted size with the actual available processing capacity.</summary>
     /// <remarks>Above the threshold, the operator may apply its own policy. This method does not parse or validate an invoice.</remarks>

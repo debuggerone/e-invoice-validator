@@ -3946,6 +3946,11 @@ try
         var longReportingNote = new string('a', 1023) + "\U0001F4C4" + "trailing";
         var truncatedReportingNote = EInvoice.SDK.France.FrenchReporting15Mapping.MapNotes([new("AAB", longReportingNote)])[0].Content;
         CheckFrench(truncatedReportingNote == new string('a', 1023) + "\U0001F4C4" && EInvoice.SDK.France.FrenchReporting15Mapping.TruncateReportingText("short") == "short", "French reporting text is limited without splitting a supplementary character");
+        var frenchInvoiceLimits = EInvoice.SDK.France.FrenchInvoiceIntakePolicy.DefaultInvoiceXmlLimits;
+        CheckFrench(frenchInvoiceLimits.MaxBytes == 100_000_000 && frenchInvoiceLimits.MaxCharacters == 100_000_000 &&
+              EInvoice.SDK.France.FrenchInvoiceIntakePolicy.Assess(99_999_999, 0, frenchInvoiceLimits.MaxBytes) == EInvoice.SDK.France.FrenchInvoiceIntakeOutcome.WithinCapacity &&
+              EInvoice.SDK.France.FrenchInvoiceIntakePolicy.Assess(80_000_000, 20_000_001, frenchInvoiceLimits.MaxBytes) == EInvoice.SDK.France.FrenchInvoiceIntakeOutcome.AboveFrenchThreshold,
+              "French invoice XML defaults cover the below-threshold byte and character envelope and intake counts attachments");
         CheckFrench(EInvoice.SDK.France.FrenchInvoiceIntakePolicy.Assess(30_000_000, 10_000_000, 40_000_000) == EInvoice.SDK.France.FrenchInvoiceIntakeOutcome.WithinCapacity &&
               EInvoice.SDK.France.FrenchInvoiceIntakePolicy.Assess(30_000_000, 20_000_000, 40_000_000) == EInvoice.SDK.France.FrenchInvoiceIntakeOutcome.InsufficientCapacity &&
               EInvoice.SDK.France.FrenchInvoiceIntakePolicy.Assess(80_000_000, 20_000_001, 120_000_000) == EInvoice.SDK.France.FrenchInvoiceIntakeOutcome.AboveFrenchThreshold,
