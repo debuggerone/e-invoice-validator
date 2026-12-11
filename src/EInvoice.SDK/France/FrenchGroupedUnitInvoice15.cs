@@ -744,6 +744,11 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             target.Elements(cac + "AllowanceCharge").Remove();
             var before = target.Elements(cac + "Item").Single();
             foreach (var adjustment in adjustments) before.AddBeforeSelf(adjustment);
+            var taxNames = new HashSet<XName> { cac + "TaxTotal", cac + "WithholdingTaxTotal" };
+            var lineTaxes = source.Elements().Where(e => taxNames.Contains(e.Name)).Select(e => new XElement(e)).ToArray();
+            foreach (var tax in lineTaxes) Reverse(tax, new HashSet<XName> { cbc + "TaxAmount", cbc + "TaxableAmount", cbc + "TransactionCurrencyTaxAmount", cbc + "RoundingAmount" });
+            target.Elements().Where(e => taxNames.Contains(e.Name)).Remove();
+            foreach (var tax in lineTaxes) before.AddBeforeSelf(tax);
         }
     }
 
