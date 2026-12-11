@@ -1,6 +1,7 @@
 // Provides the command-line interface for invoice operations.
 
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Globalization;
 using System.Security.Cryptography;
 using EInvoice.SDK;
@@ -59,6 +60,8 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  France directory evidence may include --seller-legal-siren=SIREN and --buyer-legal-siren=SIREN.");
     output.WriteLine("  einvoice france-invoice-1.5-extended-totals <invoice.xml>");
     output.WriteLine("  einvoice france-invoice-1.5-credit-reference <invoice.xml>");
+    output.WriteLine("  einvoice france-invoice-1.5-correction <invoice.xml> [--evidence=PATH]");
+    output.WriteLine("  The france-1.5-invoice command also accepts --correction-evidence=PATH.");
     output.WriteLine("  einvoice france-invoice-1.5-group-structure <invoice.xml>");
     output.WriteLine("  einvoice france-bidirectional-1.5-view <invoice.xml> [--group-gross=PATH] [--large-input]");
     output.WriteLine("  einvoice france-invoice-1.5-check <invoice.xml> <--b2c-international|--other-processing> [--seller-listed|--seller-not-listed]");
@@ -165,6 +168,34 @@ static IReadOnlyDictionary<string, string> ReadGroupGross(string path, string de
             throw new InvalidDataException("Invalid or duplicate " + description + " context entry.");
     }
     return values;
+}
+
+static FrenchCorrection15Evidence ReadCorrectionEvidence(string path)
+{
+    var bytes = ReadInput(path, 1_000_000);
+    using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 8 });
+    static void RejectDuplicates(JsonElement item)
+    {
+        if (item.ValueKind == JsonValueKind.Object)
+        {
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var property in item.EnumerateObject())
+            {
+                if (!names.Add(property.Name)) throw new InvalidDataException("Duplicate correction evidence field.");
+                RejectDuplicates(property.Value);
+            }
+        }
+        else if (item.ValueKind == JsonValueKind.Array)
+            foreach (var value in item.EnumerateArray()) RejectDuplicates(value);
+    }
+    RejectDuplicates(document.RootElement);
+    var options = new JsonSerializerOptions
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        RespectRequiredConstructorParameters = true, RespectNullableAnnotations = true, MaxDepth = 8
+    };
+    options.Converters.Add(new JsonStringEnumConverter<FrenchNegativeInvoicePurpose>(allowIntegerValues: false));
+    return JsonSerializer.Deserialize<FrenchCorrection15Evidence>(bytes, options) ?? throw new InvalidDataException("Missing correction evidence.");
 }
 
 static IReadOnlyCollection<FrenchInvoiceIdentity> ReadPriorInvoiceIdentities(string path)
@@ -1129,7 +1160,7 @@ try
         DateOnly? invoiceDate = null, validationDate = null, actualPaymentDate = null;
         var chorus = false;
         var largeInput = false;
-        string? codeListPath = null, codeListHash = null, groupGrossPath = null, noteMeaningsPath = null, businessContextPath = null, deliverySirensPath = null, noteContentPath = null, chorusBuyerSiren = null, chorusDirectoryPath = null, sellerLegalSiren = null, buyerLegalSiren = null, publicKeyPath = null, signaturePath = null, schemaPath = null, schemaHash = null;
+        string? codeListPath = null, codeListHash = null, groupGrossPath = null, noteMeaningsPath = null, businessContextPath = null, deliverySirensPath = null, noteContentPath = null, chorusBuyerSiren = null, chorusDirectoryPath = null, sellerLegalSiren = null, buyerLegalSiren = null, publicKeyPath = null, signaturePath = null, schemaPath = null, schemaHash = null, correctionEvidencePath = null;
         foreach (var option in args.Skip(4))
         {
             if (option is "--seller-listed" or "--seller-not-listed")
@@ -1176,6 +1207,7 @@ try
             else if (option.StartsWith("--public-key=", StringComparison.Ordinal) && publicKeyPath is null) publicKeyPath = option["--public-key=".Length..];
             else if (option.StartsWith("--signature=", StringComparison.Ordinal) && signaturePath is null) signaturePath = option["--signature=".Length..];
             else if (option.StartsWith("--group-gross=", StringComparison.Ordinal) && groupGrossPath is null) groupGrossPath = option[14..];
+            else if (option.StartsWith("--correction-evidence=", StringComparison.Ordinal) && correctionEvidencePath is null && option.Length > "--correction-evidence=".Length) correctionEvidencePath = option["--correction-evidence=".Length..];
             else if (option.StartsWith("--note-meanings=", StringComparison.Ordinal) && noteMeaningsPath is null) noteMeaningsPath = option[16..];
             else if (option.StartsWith("--required-note-content=", StringComparison.Ordinal) && noteContentPath is null) noteContentPath = option[24..];
             else if (option.StartsWith("--chorus-buyer-siren=", StringComparison.Ordinal) && chorusBuyerSiren is null) chorusBuyerSiren = option["--chorus-buyer-siren=".Length..];
@@ -1204,7 +1236,8 @@ try
         var validator = new French15CompositeValidator(LoadFrenchPackage(args[1], publicKeyPath, signaturePath), null, inputLimits, schema);
         var invoiceContext = invoiceDate is null && validationDate is null && duplicate is null ? null : new FrenchInvoiceContext15Evidence(invoiceDate, validationDate, duplicate);
         var invoiceBytes = ReadInput(args[2], inputLimits.MaxBytes);
-        var result = validator.CheckInvoiceWithChorusDirectory(invoiceBytes, args[3] == "--b2c-international", listed, codeLists, chorus, buyerListed,
+        var result = validator.CheckInvoiceWithCorrectionEvidence(invoiceBytes, args[3] == "--b2c-international", listed,
+            correctionEvidencePath is null ? null : ReadCorrectionEvidence(correctionEvidencePath), codeLists, chorus, buyerListed,
             context: invoiceContext, sellerInFranchise: franchise, businessContext: businessContextPath is null ? null : ReadFrenchBusinessContext(businessContextPath, invoiceBytes),
             groupGrossAmounts: groupGrossPath is null ? null : ReadGroupGross(groupGrossPath),
             noteMeanings: noteMeaningsPath is null ? null : ReadNoteMeanings(noteMeaningsPath), processedAsB2B: b2b,
@@ -1311,6 +1344,13 @@ try
             : FrenchBidirectional15UblReader.ReadMultiSeller(xml, ReadGroupGross(grossPath), limits);
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "structured-intermediate-views", Views = views }));
         return 0;
+    }
+    if ((args.Length is 2 or 3) && args[0] == "france-invoice-1.5-correction")
+    {
+        if (args.Length == 3 && (!args[2].StartsWith("--evidence=", StringComparison.Ordinal) || args[2].Length == "--evidence=".Length)) return Usage();
+        var result = FrenchCorrection15Supplement.Check(ReadInput(args[1]), args.Length == 3 ? ReadCorrectionEvidence(args[2]["--evidence=".Length..]) : null);
+        Console.WriteLine(JsonSerializer.Serialize(new { scope = "selected-correction-cases", result.Complete, result.Issues }));
+        return !result.Complete ? 3 : result.Issues.Any(i => i.Severity == "error") ? 2 : 0;
     }
     if (args.Length == 2 && (args[0] is "france-invoice-1.5-identity" or "france-invoice-1.5-dates" or "france-invoice-1.5-notes" or "france-invoice-1.5-text-limits" or "france-invoice-1.5-cardinality" or "france-invoice-1.5-payable" or "france-invoice-1.5-extended-totals" or "france-invoice-1.5-credit-reference" or "france-invoice-1.5-group-structure"))
     {
@@ -1625,7 +1665,7 @@ catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex
         Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = ex.GetType().Name, message = ex.Message }));
         return 3;
     }
-    if (args.Length > 0 && (args[0] is "validate" or "validate-signed" or "compare-rules" or "france-cdar-1.5-check" or "france-cdar-reporting-periods" or "france-reporting-1.5-check" or "france-transaction-reporting-1.5-check" or "france-transaction-reporting-1.5-composite" or "france-payment-reporting-1.5-check" or "france-payment-reporting-1.5-composite" or "france-bidirectional-1.5-view" or "france-multiseller-1.5-view" or "france-invoice-1.5-amounts" or "france-invoice-1.5-identity" or "france-invoice-1.5-identity-key" or "france-invoice-1.5-extensions" or "france-invoice-1.5-dates" or "france-invoice-1.5-notes" or "france-invoice-1.5-text-limits" or "france-invoice-1.5-cardinality" or "france-invoice-1.5-payable" or "france-invoice-1.5-extended-totals" or "france-invoice-1.5-credit-reference" or "france-invoice-1.5-group-structure" or "france-invoice-1.5-check" or "france-multiseller-1.5-check" or "france-chorus-pro-1.5-check" or "france-1.5-invoice" or "france-1.5-cdar" or "france-schema-check" or "france-codelist-check"))
+    if (args.Length > 0 && (args[0] is "validate" or "validate-signed" or "compare-rules" or "france-cdar-1.5-check" or "france-cdar-reporting-periods" or "france-reporting-1.5-check" or "france-transaction-reporting-1.5-check" or "france-transaction-reporting-1.5-composite" or "france-payment-reporting-1.5-check" or "france-payment-reporting-1.5-composite" or "france-bidirectional-1.5-view" or "france-multiseller-1.5-view" or "france-invoice-1.5-amounts" or "france-invoice-1.5-identity" or "france-invoice-1.5-identity-key" or "france-invoice-1.5-extensions" or "france-invoice-1.5-dates" or "france-invoice-1.5-notes" or "france-invoice-1.5-text-limits" or "france-invoice-1.5-cardinality" or "france-invoice-1.5-payable" or "france-invoice-1.5-extended-totals" or "france-invoice-1.5-credit-reference" or "france-invoice-1.5-correction" or "france-invoice-1.5-group-structure" or "france-invoice-1.5-check" or "france-multiseller-1.5-check" or "france-chorus-pro-1.5-check" or "france-1.5-invoice" or "france-1.5-cdar" or "france-schema-check" or "france-codelist-check"))
     {
         Console.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = ex.GetType().Name }));
         Console.Error.WriteLine(ex.Message);

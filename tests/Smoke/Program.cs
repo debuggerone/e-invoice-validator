@@ -1644,6 +1644,14 @@ try
         var ublMultiResult = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublQualified));
         var ublMultiBad = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublQualified.Replace("<cbc:LineExtensionAmount>10.00</cbc:LineExtensionAmount>", "<cbc:LineExtensionAmount>11.00</cbc:LineExtensionAmount>").Replace("<cbc:ID>2</cbc:ID><cbc:LineExtensionAmount>11.00", "<cbc:ID>2</cbc:ID><cbc:LineExtensionAmount>10.00")));
         CheckFrench(!ublMultiResult.Complete && !ublMultiResult.Issues.Any(i => i.Rule == "BR-FR-MV-05") && ublMultiBad.Issues.Any(i => i.Rule == "BR-FR-MV-05"), "French UBL groups compare child amounts and report unmapped gross field as incomplete");
+        var ublBdConflict = ublQualified.Replace("<cbc:ProfileID>S8</cbc:ProfileID>", "<cbc:ProfileID>S8</cbc:ProfileID><cbc:InvoiceTypeCode>261</cbc:InvoiceTypeCode>");
+        foreach (var framework in new[] { "S8", "B8", "M8", "S9", "B9", "M9" })
+        {
+            var bd14Result = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublBdConflict.Replace(">S8<", ">" + framework + "<")));
+            CheckFrench(!bd14Result.Complete && bd14Result.Issues.Any(i => i.Rule == "BR-FR-BD-14" && i.Severity == "information") &&
+                !bd14Result.Issues.Any(i => i.Rule == "BR-FR-BD-14" && i.Severity == "error"),
+                "UBL grouped self-billed corrections preserve the BD-14 source conflict");
+        }
         var ublWithGross = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublQualified), new Dictionary<string, string> { ["1"] = "10.00" });
         var ublWithBadGross = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublQualified), new Dictionary<string, string> { ["1"] = "10.02" });
         var ublWithUnknownGross = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(ublQualified), new Dictionary<string, string> { ["unknown"] = "10.00" });
@@ -1880,7 +1888,12 @@ try
         var correctionWithReference = groupedCorrection.Replace("</a:SpecifiedTradeSettlementLineMonetarySummation>", "</a:SpecifiedTradeSettlementLineMonetarySummation><a:InvoiceReferencedDocument><a:IssuerAssignedID>old-invoice</a:IssuerAssignedID><a:FormattedIssueDateTime><q:DateTimeString xmlns:q=\"urn:un:unece:uncefact:data:standard:QualifiedDataType:100\">20260101</q:DateTimeString></a:FormattedIssueDateTime></a:InvoiceReferencedDocument>");
         var groupedCorrectionOk = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(correctionWithReference));
         var selfBilledMissing = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(groupedCorrection.Replace(">S8<", ">S9<").Replace(">381<", ">261<")));
-        CheckFrench(correctionMissing.Issues.Any(i => i.Rule == "BR-FR-MV-14") && !groupedCorrectionOk.Issues.Any(i => i.Rule == "BR-FR-MV-14") && selfBilledMissing.Issues.Any(i => i.Rule == "BR-FR-BD-14"), "French grouped corrections require a prior invoice and date");
+        var conflictingBd14 = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(groupedCorrection.Replace(">381<", ">261<")));
+        CheckFrench(correctionMissing.Issues.Any(i => i.Rule == "BR-FR-MV-14") && !groupedCorrectionOk.Issues.Any(i => i.Rule == "BR-FR-MV-14") &&
+            !selfBilledMissing.Complete && selfBilledMissing.Issues.Any(i => i.Rule == "BR-FR-BD-14" && i.Severity == "information"), "French grouped corrections check prior references and surface the BD-14 source conflict");
+        CheckFrench(!conflictingBd14.Complete && conflictingBd14.Issues.Any(i => i.Rule == "BR-FR-BD-14" && i.Severity == "information") &&
+            !conflictingBd14.Issues.Any(i => i.Rule == "BR-FR-BD-14" && i.Severity == "error"),
+            "The conflicting workbook-only BD-14 framework is surfaced without an unsupported rejection");
         const string chorus = """<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode><cac:AccountingSupplierParty><cac:Party><cac:PartyIdentification><cbc:ID schemeID="0009">12345678900012</cbc:ID></cac:PartyIdentification></cac:Party></cac:AccountingSupplierParty><cac:AccountingCustomerParty><cac:Party><cbc:EndpointID>123456789_12345678900012_ROUTE</cbc:EndpointID><cac:PartyIdentification><cbc:ID schemeID="0009">12345678900012</cbc:ID></cac:PartyIdentification><cac:PartyIdentification><cbc:ID schemeID="0224">ROUTE</cbc:ID></cac:PartyIdentification><cac:PartyLegalEntity><cbc:CompanyID schemeID="0002">123456789</cbc:CompanyID></cac:PartyLegalEntity></cac:Party></cac:AccountingCustomerParty></Invoice>""";
         var chorusDirectory = new EInvoice.SDK.France.FrenchChorusDirectoryEvidence("12345678900012", false, false, false, new HashSet<string>(StringComparer.Ordinal) { "ROUTE" });
         var chorusOk = EInvoice.SDK.France.FrenchChorusPro15Supplement.Check(Encoding.UTF8.GetBytes(chorus), true, null, chorusDirectory);
@@ -2309,6 +2322,7 @@ try
         FrenchPaymentReporting15Tests.Run();
         FrenchReporting10InvoiceTests.Run();
         SmokeCases.France.FrenchAttachmentClassificationCases.Run(CheckFrench);
+        SmokeCases.France.FrenchCorrectionCases.Run(CheckFrench);
         var codeDescriptor = Encoding.UTF8.GetBytes("""{"schemaVersion":1,"standard":"afnor-xp-z12-012","version":"1.5","sourceArchiveSha256":"0000000000000000000000000000000000000000000000000000000000000000","lists":{"endpointScheme":["0002","0251"]}}""");
         var codeHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(codeDescriptor));
         var codes = EInvoice.SDK.France.French15CodeLists.Load(codeDescriptor, codeHash);
