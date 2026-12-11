@@ -1,1 +1,27 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><PackageId>EInvoice.Validator.SDK</PackageId><Description>Invoice models, versioned JSON integration, validation orchestration and hybrid PDF adapters.</Description><PackageTags>e-invoice;invoice;ubl;cii;zugferd;peppol;json</PackageTags><PackageProjectUrl>https://github.com/debuggerone/e-invoice-validator</PackageProjectUrl><RepositoryUrl>https://github.com/debuggerone/e-invoice-validator</RepositoryUrl><RepositoryType>git</RepositoryType></PropertyGroup><ItemGroup><ProjectReference Include="../EInvoice.Validation/EInvoice.Validation.csproj"/><ProjectReference Include="../Peppol.Client/Peppol.Client.csproj"/><ProjectReference Include="../Peppol.Discovery/Peppol.Discovery.csproj"/><None Include="../../schemas/*.schema.json" Pack="true" PackagePath="schemas/"/><None Include="../../docs/openapi-erp-v1.yaml" Pack="true" PackagePath="docs/"/><None Include="../../docs/invoice-html-rendering.md" Pack="true" PackagePath="docs/"/></ItemGroup></Project>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>EInvoice.Validator.SDK</PackageId>
+    <Description>Compatible invoice SDK umbrella, including French and hybrid PDF integrations.</Description>
+    <PackageTags>e-invoice;invoice;ubl;cii;zugferd;peppol;json</PackageTags>
+    <PackageProjectUrl>https://github.com/debuggerone/e-invoice-validator</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/debuggerone/e-invoice-validator</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="France/*.cs;Hybrid/*.cs;Invoices/*.cs" />
+    <Compile Include="Invoices/InvoiceIssuer.cs;Invoices/ValidatedInvoiceWriter.cs" />
+    <ProjectReference Include="../EInvoice.Core/EInvoice.Core.csproj" />
+    <ProjectReference Include="../EInvoice.Formats.Xml/EInvoice.Formats.Xml.csproj" />
+    <ProjectReference Include="../EInvoice.Erp/EInvoice.Erp.csproj" />
+    <ProjectReference Include="../EInvoice.Profiles/EInvoice.Profiles.csproj" />
+    <ProjectReference Include="../EInvoice.Pdf/EInvoice.Pdf.csproj" />
+    <ProjectReference Include="../EInvoice.Countries.France/EInvoice.Countries.France.csproj" />
+    <ProjectReference Include="../EInvoice.Countries.France.Pdf/EInvoice.Countries.France.Pdf.csproj" />
+    <ProjectReference Include="../EInvoice.Validation/EInvoice.Validation.csproj" />
+    <ProjectReference Include="../Peppol.Client/Peppol.Client.csproj" />
+    <ProjectReference Include="../Peppol.Discovery/Peppol.Discovery.csproj" />
+    <None Include="../../schemas/*.schema.json" Pack="true" PackagePath="schemas/" />
+    <None Include="../../docs/openapi-erp-v1.yaml" Pack="true" PackagePath="docs/" />
+    <None Include="../../docs/invoice-html-rendering.md" Pack="true" PackagePath="docs/" />
+  </ItemGroup>
+</Project>

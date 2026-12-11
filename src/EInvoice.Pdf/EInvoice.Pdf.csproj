@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Hybrid PDF invoice readers, writers, and external validation adapters.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../EInvoice.Formats.Xml/EInvoice.Formats.Xml.csproj" />
+    <Compile Include="../EInvoice.SDK/Hybrid/*.cs" Link="Hybrid/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

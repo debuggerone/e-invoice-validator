@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "einvoice.core": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Validation.Abstractions": "[1.0.0, )"
+        }
+      },
+      "einvoice.validation.abstractions": {
+        "type": "Project"
+      }
+    },
+    "net11.0": {
+      "einvoice.core": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Validation.Abstractions": "[1.0.0, )"
+        }
+      },
+      "einvoice.validation.abstractions": {
+        "type": "Project"
+      }
+    }
+  }
+}

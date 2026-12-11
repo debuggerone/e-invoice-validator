@@ -80,6 +80,16 @@ public sealed class ProfileRuleRegistry
         return bundles.ContainsKey((profile, version));
     }
 
+    // Validate one selected registration directly. This avoids switching to a
+    // more specific registration when an explicitly selected bundle ignores process.
+    internal Result ValidateSelectedSnapshot(byte[] xml, ProfileIdentity registration, ProfileIdentity actual, string version, Validator validator)
+    {
+        if (!bundles.TryGetValue((registration, version), out var bundle) || actual.Syntax != registration.Syntax ||
+            actual.SpecificationId != registration.SpecificationId || (!bundle.IgnoreProcessId && actual.ProcessId != registration.ProcessId))
+            return new([new Issue("profile", "error", "The document does not match the selected profile.")], false);
+        return validator.ValidateSnapshot(xml, bundle.Schemas, bundle.Stylesheets, bundle.SeverityOverrides, bundle.StylesheetAssets, bundle.StylesheetSnapshots) with { Profile = actual };
+    }
+
     public Result Validate(byte[] xml, string version, Validator validator)
     {
         ArgumentNullException.ThrowIfNull(xml);

@@ -1,1 +1,8 @@
-<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><PackageReference Include="SaxonCS-HE" Version="13.1.0"/></ItemGroup></Project>
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <Compile Remove="Validator.cs;ValidationTelemetry.cs;XmlInputLimits.cs;SaxonSchematron.cs" />
+    <ProjectReference Include="../EInvoice.Validation.Abstractions/EInvoice.Validation.Abstractions.csproj" />
+    <ProjectReference Include="../EInvoice.Validation.Engine/EInvoice.Validation.Engine.csproj" />
+    <ProjectReference Include="../EInvoice.Schematron/EInvoice.Schematron.csproj" />
+  </ItemGroup>
+</Project>

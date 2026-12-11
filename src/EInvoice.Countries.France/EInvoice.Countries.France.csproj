@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Selected French invoice, lifecycle, and reporting checks; coverage is partial.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../EInvoice.Formats.Xml/EInvoice.Formats.Xml.csproj" />
+    <ProjectReference Include="../EInvoice.Validation/EInvoice.Validation.csproj" />
+    <Compile Include="../EInvoice.SDK/France/*.cs" Exclude="../EInvoice.SDK/France/FrenchHybridInvoiceValidator.cs;../EInvoice.SDK/France/FrenchReadablePdfCompliance.cs" Link="France/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

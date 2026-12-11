@@ -183,7 +183,7 @@ jobs:
             if [[ -f "$GITHUB_WORKSPACE/var/ci/release-input/EInvoice.Edifact.$RELEASE_VERSION.nupkg" ]]; then
               echo "Use **EInvoice.Edifact** for the documented EDIFACT invoice and purchase-order exchange subset."
               echo
-              echo "All six NuGet packages target .NET 10 and .NET 11. Symbol packages and SHA-256 checksums are included."
+              echo "The modular packages also provide shared invoice, PDF and French components. All seventeen packages target .NET 10 and .NET 11. Symbol packages and SHA-256 checksums are included."
             else
               echo "All five NuGet packages target .NET 10 and .NET 11. Symbol packages and SHA-256 checksums are included."
             fi

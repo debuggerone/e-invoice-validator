@@ -5,54 +5,6 @@ using System.Xml.Schema;
 using System.Xml.Linq;
 namespace EInvoice.Validation;
 
-public record Issue(string Stage, string Severity, string Message, string? Rule = null)
-{
-    public int? Line
-    {
-        get; init;
-    }
-    public int? Column
-    {
-        get; init;
-    }
-    public string? Location
-    {
-        get; init;
-    }
-    public string? Test
-    {
-        get; init;
-    }
-    public int? StylesheetIndex
-    {
-        get; init;
-    }
-}
-public record Result(IReadOnlyList<Issue> Issues, bool Complete)
-{
-    public bool IsValid => Complete && !Issues.Any(x => x.Severity is not ("warning" or "information"));
-    /// <summary>Set when XML or schema checks conclusively reject input before business rules run.</summary>
-    public bool RejectedDuringSchema { get; init; }
-    /// <summary>Declared profile selected by the registry, when profile detection succeeds.</summary>
-    public ProfileIdentity? Profile { get; init; }
-    /// <summary>Distinguishes a rejected document from an inconclusive technical failure.</summary>
-    public string Outcome => RejectedDuringSchema ? "rejected" : !Complete ? "incomplete" : IsValid ? "valid" : "rejected";
-}
-public interface ISchematron
-{
-    XDocument Evaluate(byte[] xml, string trustedStylesheet);
-}
-public interface IVerifiedSchematron : ISchematron
-{
-    XDocument Evaluate(byte[] xml, string trustedStylesheet, IReadOnlyDictionary<string, string> verifiedAssets);
-}
-/// <summary>Executes exclusively from supplied verified bytes, including all transitive resources. Implementations must not reopen paths or access undeclared resources.</summary>
-public interface ISnapshotSchematron : ISchematron
-{
-    XDocument EvaluateSnapshot(byte[] xml, string stylesheet, IReadOnlyDictionary<string, byte[]> assets);
-}
-/// <summary>Limits diagnostics retained in a validation result; exceeding a limit makes the result incomplete.</summary>
-public sealed record DiagnosticLimits(int MaxCount = 1000, int MaxFieldCharacters = 16384, int MaxTotalCharacters = 1000000);
 public sealed class Validator
 {
     private readonly ISchematron schematron;
@@ -295,14 +247,14 @@ public sealed class Validator
             {
                 if (snapshots is not null)
                 {
-                    if (schematron is SaxonSchematron snapshotEngine)
+                    if (schematron is IBoundedSchematron snapshotEngine)
                         report = snapshotEngine.EvaluateForValidationSnapshot(xml, stylesheets[index], snapshots[index], diagnosticLimits.MaxCount - issues.Count + 1);
                     else if (schematron is ISnapshotSchematron snapshotProvider)
                         report = snapshotProvider.EvaluateSnapshot(xml, stylesheets[index], snapshots[index].ToDictionary(p => p.Key, p => (byte[])p.Value.Clone(), StringComparer.Ordinal));
                     else
                         throw new InvalidOperationException("Snapshot stylesheet execution required");
                 }
-                else if (schematron is SaxonSchematron saxon)
+                else if (schematron is IBoundedSchematron saxon)
                 {
                     report = saxon.EvaluateForValidation(xml, stylesheets[index], stylesheetAssets?[index], diagnosticLimits.MaxCount - issues.Count + 1);
                 }

@@ -5,13 +5,6 @@ using System.Xml;
 
 namespace EInvoice.Validation;
 
-public enum InvoiceSyntax
-{
-    UblInvoice, UblCreditNote, CrossIndustryInvoice, CrossDomainAcknowledgementAndResponse, EdifactInvoic
-}
-public sealed record ProfileIdentity(InvoiceSyntax Syntax, string SpecificationId, string? ProcessId);
-public sealed record ProfileDetectionResult(ProfileIdentity? Identity, Issue? Error);
-
 /// <summary>Extracts declared identifiers; does not assert compliance or select a fallback profile.</summary>
 public static class ProfileDetection
 {

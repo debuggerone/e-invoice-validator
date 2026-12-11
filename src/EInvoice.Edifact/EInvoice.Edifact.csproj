@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><PackageId>EInvoice.Edifact</PackageId></PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../EInvoice.SDK/EInvoice.SDK.csproj" />
+    <ProjectReference Include="../EInvoice.Formats.Xml/EInvoice.Formats.Xml.csproj" />
     <PackageReference Include="indice.Edi" Version="1.12.0" />
     <None Include="../../resources/dependency-licenses/indice-edi-MIT.txt" Pack="true" PackagePath="licenses/indice-edi-MIT.txt" />
   </ItemGroup>

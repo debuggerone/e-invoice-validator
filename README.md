@@ -54,7 +54,7 @@ Download `einvoice-cli.tar.gz` and `SHA256SUMS` from a release that includes the
 
 ## Install packages
 
-The five NuGet packages target .NET 10 and .NET 11. To validate invoices in an existing application, install the standalone engine from NuGet.org.
+The published v0.5.0 packages target .NET 10 and .NET 11. To validate invoices in an existing application, install the standalone engine from NuGet.org.
 
 ```bash
 dotnet add package EInvoice.Validation
@@ -74,6 +74,8 @@ dotnet add package EInvoice.Validator.SDK
 | [Peppol.Discovery](https://www.nuget.org/packages/Peppol.Discovery) | Participant and service discovery. |
 | [Peppol.Client](https://www.nuget.org/packages/Peppol.Client) | Peppol client and transport integration. |
 
+The v0.6.0 source adds independently selectable validation contracts, validation engine, Schematron, invoice core, XML formats, ERP, profiles, case runner, PDF, France and EDIFACT packages. These boundaries and their release verification are in progress; see [module ownership](docs/architecture.md#v060-package-boundaries). The French implementation is partial and needs separately provisioned rules.
+
 Install the versioned rule assets for the formats you accept. The CLI example above prepares the XRechnung bundle used below. [Rule package setup](docs/rule-package-updates.md) · [Third-party licensing](docs/licensing.md)
 
 GitHub Releases provide the same versioned packages, symbols, checksums and a link to the validation batch. For a local feed, download the release packages and add the feed as a restore source.
@@ -85,7 +87,7 @@ gh release download --repo debuggerone/e-invoice-validator \
 dotnet restore --source ./var/nuget-feed --source https://api.nuget.org/v3/index.json
 ```
 
-NuGet.org publisher `jochenschultz` uses the `e-invoice-validator-release` trusted publishing policy. It authorizes these five package IDs for `debuggerone/e-invoice-validator`, workflow `release.yml`, environment `release`. The workflow requires a successful validation batch for the tagged commit before publishing. [Release procedure](docs/release.md) · [GitHub Releases](https://github.com/debuggerone/e-invoice-validator/releases)
+NuGet.org publisher `jochenschultz` uses the `e-invoice-validator-release` trusted publishing policy. New v0.6.0 package IDs require policy configuration before publication. The workflow requires a successful validation batch for the tagged commit before publishing. [Release procedure](docs/release.md) · [GitHub Releases](https://github.com/debuggerone/e-invoice-validator/releases)
 
 ## Use it in C#
 

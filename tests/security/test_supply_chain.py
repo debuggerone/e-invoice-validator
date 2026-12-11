@@ -33,6 +33,8 @@ class SupplyChain(unittest.TestCase):
    command=[sys.executable,str(script),str(folder),'0.6.0']
    self.assertNotEqual(subprocess.run(command,capture_output=True).returncode,0)
    write_package('EInvoice.Edifact','0.6.0')
+   for name in ('EInvoice.Core','EInvoice.Pdf','EInvoice.Countries.France','EInvoice.Countries.France.Pdf', 'EInvoice.Validation.Abstractions', 'EInvoice.Validation.Engine', 'EInvoice.Schematron', 'EInvoice.Formats.Xml', 'EInvoice.Erp', 'EInvoice.Profiles', 'EInvoice.Testing'):
+    write_package(name,'0.6.0')
    self.assertEqual(subprocess.run(command,capture_output=True).returncode,0)
  def test_advisories_and_malformed_report_are_rejected(self):
   with tempfile.TemporaryDirectory(dir=ROOT/'var') as td:
@@ -55,7 +57,7 @@ class SupplyChain(unittest.TestCase):
   with tempfile.TemporaryDirectory(dir=ROOT/'var') as td:
    one=Path(td)/'one';two=Path(td)/'two';one.mkdir();two.mkdir()
    for folder in (one,two):
-    for i in range(6):
+    for i in range(17):
      with zipfile.ZipFile(folder/(str(i)+'.nupkg'),'w') as archive: archive.writestr('lib/item.dll',str(i))
    command=[sys.executable,str(ROOT/'scripts'/'check-reproducible-packages.py'),str(one),str(two)]
    self.assertEqual(subprocess.run(command,capture_output=True).returncode,0)

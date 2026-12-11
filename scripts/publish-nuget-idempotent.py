@@ -18,7 +18,8 @@ import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
 
-IDS = ('EInvoice.Validation', 'Peppol.Core', 'Peppol.Discovery', 'Peppol.Client', 'EInvoice.Validator.SDK', 'EInvoice.Edifact')
+BASE_IDS = ('EInvoice.Validation', 'Peppol.Core', 'Peppol.Discovery', 'Peppol.Client', 'EInvoice.Validator.SDK')
+V060_IDS = ('EInvoice.Edifact', 'EInvoice.Core', 'EInvoice.Pdf', 'EInvoice.Countries.France', 'EInvoice.Countries.France.Pdf', 'EInvoice.Validation.Abstractions', 'EInvoice.Validation.Engine', 'EInvoice.Schematron', 'EInvoice.Formats.Xml', 'EInvoice.Erp', 'EInvoice.Profiles', 'EInvoice.Testing')
 OWNER = 'jochenschultz'
 SOURCE = 'https://api.nuget.org/v3/index.json'
 FLAT = 'https://api.nuget.org/v3-flatcontainer/'
@@ -28,7 +29,7 @@ MAX_FILE = 200_000_000
 def package_ids(version):
     core = version.split('-', 1)[0]
     numbers = tuple(int(part) for part in core.split('.'))
-    return IDS if numbers >= (0, 6, 0) else IDS[:-1]
+    return BASE_IDS + V060_IDS if numbers >= (0, 6, 0) else BASE_IDS
 
 def fetch(url, missing_ok=False):
     request=urllib.request.Request(url,headers={'User-Agent':'e-invoice-validator-release/1.0','Cache-Control':'no-cache'})

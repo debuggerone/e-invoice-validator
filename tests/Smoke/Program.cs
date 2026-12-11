@@ -728,6 +728,7 @@ try
     var assets = TraceSuite("Profiles.AssetCases", () => SmokeCases.Profiles.AssetCases.Run(Check, folder.FullName));
     var schemaCases = TraceSuite("Profiles.SchemaCases", () => SmokeCases.Profiles.SchemaCases.Run(Check, folder.FullName));
     var documents = TraceSuite("Documents.Cases", () => SmokeCases.Documents.Cases.Run(Check));
+    var modular = TraceSuite("Modular.Cases", () => SmokeCases.Modular.Cases.Run(Check));
     TraceSuite("Edifact.Cases", () => SmokeCases.Edifact.Cases.Run(Check));
     TraceSuite("Documents.JsonCases", () => SmokeCases.Documents.JsonCases.Run(Check));
     TraceSuite("Documents.IssuanceSafety", () => SmokeCases.Documents.IssuanceSafetyCases.Run(Check));
@@ -4243,7 +4244,7 @@ try
             throw new Exception("French smoke checks failed: " + string.Join(", ", frenchFailures));
         return 34;
     });
-    Console.WriteLine($"Executed {cases.Length + 26 + additional + diagnostics + profiles + registry + portable + assets + schemaCases + documents + peppol + france} validation cases.");
+    Console.WriteLine($"Executed {cases.Length + 26 + additional + diagnostics + profiles + registry + portable + assets + schemaCases + documents + modular + peppol + france} validation cases.");
     if (suiteFailures.Count != 0)
         throw new Exception("Smoke suites failed: " + string.Join(", ", suiteFailures));
 }

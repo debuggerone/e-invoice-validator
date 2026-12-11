@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Shared invoice model, arithmetic, and format adapter contracts.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../EInvoice.Validation.Abstractions/EInvoice.Validation.Abstractions.csproj" />
+    <Compile Include="../EInvoice.SDK/Invoices/InvoiceDocument.cs;../EInvoice.SDK/Invoices/InvoiceRecordCompatibility.cs;../EInvoice.SDK/Invoices/InvoiceArithmetic.cs;../EInvoice.SDK/Invoices/InvoiceCalculator.cs;../EInvoice.SDK/Invoices/InvoiceRounding.cs" Link="Invoices/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

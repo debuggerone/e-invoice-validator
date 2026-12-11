@@ -34,7 +34,13 @@ for package in packages:
             raise SystemExit(f"Packaged readme differs from the published documentation in {package.name}")
         if root.findtext("{*}metadata/{*}authors") != "jochenschultz":
             raise SystemExit(f"Incorrect NuGet author in {package.name}")
-        if root.findtext("{*}metadata/{*}id") == "EInvoice.Validator.SDK":
+        package_id = root.findtext("{*}metadata/{*}id")
+        if package_id == "EInvoice.Erp":
+            for filename in ("invoice-input-v1.schema.json", "existing-pdf-input-v1.schema.json"):
+                schema = Path(__file__).resolve().parents[1] / "schemas" / filename
+                if not schema.is_file() or schema.is_symlink() or names.count("schemas/" + filename) != 1 or archive.read("schemas/" + filename) != schema.read_bytes():
+                    raise SystemExit(f"ERP JSON integration schema missing or changed in {package.name}: {filename}")
+        if package_id == "EInvoice.Validator.SDK":
             for filename in ("invoice-input-v1.schema.json", "invoice-batch-v1.schema.json", "existing-pdf-input-v1.schema.json", "offline-assets-v1.schema.json", "offline-runtime-v1.schema.json"):
                 schema = Path(__file__).resolve().parents[1] / "schemas" / filename
                 if not schema.is_file() or schema.is_symlink():

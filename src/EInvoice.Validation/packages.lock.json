@@ -2,27 +2,6 @@
   "version": 1,
   "dependencies": {
     "net10.0": {
-      "SaxonCS-HE": {
-        "type": "Direct",
-        "requested": "[13.1.0, )",
-        "resolved": "13.1.0",
-        "contentHash": "gIL8sgVxUe+rOZzKcamlMiM8XxZDhaT/lr89CTMWp6rC0RQObkAHANMdWC2Qko+IOQhaLiZOkzCDhKmWzh+mDQ==",
-        "dependencies": {
-          "AngleSharp": "1.5.2",
-          "DotNet.Bundle": "0.9.13",
-          "J2N": "2.1.0",
-          "Microsoft.AspNetCore.StaticFiles": "2.3.8",
-          "Microsoft.Extensions.Configuration": "10.0.13",
-          "Microsoft.Extensions.Configuration.Json": "10.0.13",
-          "Microsoft.Extensions.Configuration.Xml": "10.0.13",
-          "NSec.Cryptography": "25.4.0",
-          "Singulink.Numerics.BigDecimal": "3.4.0",
-          "Singulink.Numerics.BigIntegerExtensions": "2.3.2",
-          "System.IO.Hashing": "10.0.13",
-          "XmlResolver": "6.1.1",
-          "XmlResolverData": "6.1.1"
-        }
-      },
       "AngleSharp": {
         "type": "Transitive",
         "resolved": "1.5.2",
@@ -266,6 +245,26 @@
           "libsodium": "[1.0.20.1, 1.0.21)"
         }
       },
+      "SaxonCS-HE": {
+        "type": "Transitive",
+        "resolved": "13.1.0",
+        "contentHash": "gIL8sgVxUe+rOZzKcamlMiM8XxZDhaT/lr89CTMWp6rC0RQObkAHANMdWC2Qko+IOQhaLiZOkzCDhKmWzh+mDQ==",
+        "dependencies": {
+          "AngleSharp": "1.5.2",
+          "DotNet.Bundle": "0.9.13",
+          "J2N": "2.1.0",
+          "Microsoft.AspNetCore.StaticFiles": "2.3.8",
+          "Microsoft.Extensions.Configuration": "10.0.13",
+          "Microsoft.Extensions.Configuration.Json": "10.0.13",
+          "Microsoft.Extensions.Configuration.Xml": "10.0.13",
+          "NSec.Cryptography": "25.4.0",
+          "Singulink.Numerics.BigDecimal": "3.4.0",
+          "Singulink.Numerics.BigIntegerExtensions": "2.3.2",
+          "System.IO.Hashing": "10.0.13",
+          "XmlResolver": "6.1.1",
+          "XmlResolverData": "6.1.1"
+        }
+      },
       "Singulink.Enums": {
         "type": "Transitive",
         "resolved": "2.3.1",
@@ -329,30 +328,25 @@
         "type": "Transitive",
         "resolved": "6.1.1",
         "contentHash": "LVm6vUUWhghUATpbB4iYKgepkV86fDF6V6qHQKG/rnrvsMX0aUMse97lvNmGDEtq9BSp710xtJ3lTaAV44moXg=="
+      },
+      "einvoice.schematron": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Validation.Abstractions": "[1.0.0, )",
+          "SaxonCS-HE": "[13.1.0, )"
+        }
+      },
+      "einvoice.validation.abstractions": {
+        "type": "Project"
+      },
+      "einvoice.validation.engine": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Validation.Abstractions": "[1.0.0, )"
+        }
       }
     },
     "net11.0": {
-      "SaxonCS-HE": {
-        "type": "Direct",
-        "requested": "[13.1.0, )",
-        "resolved": "13.1.0",
-        "contentHash": "gIL8sgVxUe+rOZzKcamlMiM8XxZDhaT/lr89CTMWp6rC0RQObkAHANMdWC2Qko+IOQhaLiZOkzCDhKmWzh+mDQ==",
-        "dependencies": {
-          "AngleSharp": "1.5.2",
-          "DotNet.Bundle": "0.9.13",
-          "J2N": "2.1.0",
-          "Microsoft.AspNetCore.StaticFiles": "2.3.8",
-          "Microsoft.Extensions.Configuration": "10.0.13",
-          "Microsoft.Extensions.Configuration.Json": "10.0.13",
-          "Microsoft.Extensions.Configuration.Xml": "10.0.13",
-          "NSec.Cryptography": "25.4.0",
-          "Singulink.Numerics.BigDecimal": "3.4.0",
-          "Singulink.Numerics.BigIntegerExtensions": "2.3.2",
-          "System.IO.Hashing": "10.0.13",
-          "XmlResolver": "6.1.1",
-          "XmlResolverData": "6.1.1"
-        }
-      },
       "AngleSharp": {
         "type": "Transitive",
         "resolved": "1.5.2",
@@ -504,6 +498,26 @@
           "libsodium": "[1.0.20.1, 1.0.21)"
         }
       },
+      "SaxonCS-HE": {
+        "type": "Transitive",
+        "resolved": "13.1.0",
+        "contentHash": "gIL8sgVxUe+rOZzKcamlMiM8XxZDhaT/lr89CTMWp6rC0RQObkAHANMdWC2Qko+IOQhaLiZOkzCDhKmWzh+mDQ==",
+        "dependencies": {
+          "AngleSharp": "1.5.2",
+          "DotNet.Bundle": "0.9.13",
+          "J2N": "2.1.0",
+          "Microsoft.AspNetCore.StaticFiles": "2.3.8",
+          "Microsoft.Extensions.Configuration": "10.0.13",
+          "Microsoft.Extensions.Configuration.Json": "10.0.13",
+          "Microsoft.Extensions.Configuration.Xml": "10.0.13",
+          "NSec.Cryptography": "25.4.0",
+          "Singulink.Numerics.BigDecimal": "3.4.0",
+          "Singulink.Numerics.BigIntegerExtensions": "2.3.2",
+          "System.IO.Hashing": "10.0.13",
+          "XmlResolver": "6.1.1",
+          "XmlResolverData": "6.1.1"
+        }
+      },
       "Singulink.Enums": {
         "type": "Transitive",
         "resolved": "2.3.1",
@@ -567,6 +581,22 @@
         "type": "Transitive",
         "resolved": "6.1.1",
         "contentHash": "LVm6vUUWhghUATpbB4iYKgepkV86fDF6V6qHQKG/rnrvsMX0aUMse97lvNmGDEtq9BSp710xtJ3lTaAV44moXg=="
+      },
+      "einvoice.schematron": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Validation.Abstractions": "[1.0.0, )",
+          "SaxonCS-HE": "[13.1.0, )"
+        }
+      },
+      "einvoice.validation.abstractions": {
+        "type": "Project"
+      },
+      "einvoice.validation.engine": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Validation.Abstractions": "[1.0.0, )"
+        }
       }
     }
   }
