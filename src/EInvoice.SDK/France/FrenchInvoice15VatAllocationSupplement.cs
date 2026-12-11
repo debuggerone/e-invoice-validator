@@ -61,7 +61,12 @@ public static class FrenchInvoice15VatAllocationSupplement
             if (currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value) || (evidence is not null && currencies[0].Value != evidence.CurrencyCode)) return Incomplete();
             evidence ??= new FrenchInvoice15VatInclusiveTotalEvidence(string.Empty, currencies[0].Value, null);
             if (evidence.UsesVatInclusiveTotalMethod == false) return new(true, []);
-            if (lines.Length > 10000 || adjustments.Length > 10000 || logistics.Length > 10000 || breakdowns.Length is 0 or > 10000) return Incomplete();
+            if (lines.Length > 10000 || adjustments.Length > 10000 || logistics.Length > 10000 || breakdowns.Length is 0 or > 10000 ||
+                breakdowns.Any(tax => !FrenchInvoice15VatAssignment.TryIsVatTax(tax, isCii, out _))) return Incomplete();
+            var sourcePositions = breakdowns.Select((tax, index) => (tax, index)).ToDictionary(x => x.tax, x => x.index);
+            breakdowns = breakdowns.Where(tax => FrenchInvoice15VatAssignment.TryIsVatTax(tax, isCii, out var isVat) && isVat).ToArray();
+            if (breakdowns.Length == 0) return Incomplete();
+            var vatPositions = breakdowns.Select(tax => sourcePositions[tax]).ToHashSet();
             var mappedLines = isUbl ? French15ExtendedReader.Read(xml).Lines : [];
             if (isUbl && mappedLines.Count != lines.Length) return Incomplete();
             var detail = new List<XElement>();
@@ -76,7 +81,7 @@ public static class FrenchInvoice15VatAllocationSupplement
             }
             if (!FrenchInvoice15VatAssignment.TryAssign(root, isCii, evidence.CurrencyCode, detail, adjustments, logistics, out var assignment)) return Incomplete();
             if (isCii && evidence.UblBreakdownAmounts is not null) return Incomplete();
-            if (isUbl && ((evidence.UblBreakdownAmounts?.Count > 10000) || (evidence.UblBreakdownAmounts?.Keys.Any(i => i < 0 || i >= breakdowns.Length) ?? false))) return Incomplete();
+            if (isUbl && ((evidence.UblBreakdownAmounts?.Count > 10000) || (evidence.UblBreakdownAmounts?.Keys.Any(i => !vatPositions.Contains(i)) ?? false))) return Incomplete();
             var sums = breakdowns.ToDictionary(x => x, _ => BigInteger.Zero);
             var unknown = new HashSet<XElement>();
             void Add(XElement contributor, bool valid, BigInteger value)
@@ -127,7 +132,7 @@ public static class FrenchInvoice15VatAllocationSupplement
             {
                 var tax = breakdowns[i];
                 BigInteger amount = 0;
-                var valid = isCii ? Read(tax.Elements(ram + "GrandTotalAmount"), out amount) : evidence.UblBreakdownAmounts is not null && evidence.UblBreakdownAmounts.TryGetValue(i, out var supplied) && FrenchInvoice15VatInclusiveSupplement.Number(supplied, 2, out amount);
+                var valid = isCii ? Read(tax.Elements(ram + "GrandTotalAmount"), out amount) : evidence.UblBreakdownAmounts is not null && evidence.UblBreakdownAmounts.TryGetValue(sourcePositions[tax], out var supplied) && FrenchInvoice15VatInclusiveSupplement.Number(supplied, 2, out amount);
                 if (!valid || unknown.Contains(tax)) { complete = false; continue; }
                 if (sums[tax] != amount)
                 {

@@ -6,6 +6,19 @@ namespace EInvoice.SDK.France;
 // Derives only assignments that are unique from the invoice's mapped VAT category and rate.
 internal static class FrenchInvoice15VatAssignment
 {
+    internal static bool TryIsVatTax(XElement tax, bool isCii, out bool isVat)
+    {
+        XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+        var schemes = isCii ? [] : tax.Elements(cac + "TaxScheme").Take(2).ToArray();
+        var types = isCii ? tax.Elements(ram + "TypeCode").Take(2).ToArray() : schemes.Length == 1 ? schemes[0].Elements(cbc + "ID").Take(2).ToArray() : [];
+        isVat = false;
+        if (types.Length != 1 || types[0].HasElements || string.IsNullOrWhiteSpace(types[0].Value)) return false;
+        isVat = types[0].Value == "VAT";
+        return true;
+    }
+
     internal static bool IsUnambiguous(XElement root, bool isCii, string currency, IReadOnlyList<XElement> lines,
         IReadOnlyList<XElement> adjustments, IReadOnlyList<XElement> logistics)
     {
@@ -37,7 +50,9 @@ internal static class FrenchInvoice15VatAssignment
             if (subtotals.Length > 10000 || subtotals.Any(t => t.Elements(cac + "TaxCategory").Take(2).Count() != 1)) return false;
             breakdowns = subtotals.Elements(cac + "TaxCategory").ToArray();
         }
-        if (breakdowns.Length is 0 or > 10000) return false;
+        if (breakdowns.Length is 0 or > 10000 || breakdowns.Any(tax => !TryIsVatTax(tax, isCii, out _))) return false;
+        breakdowns = breakdowns.Where(tax => TryIsVatTax(tax, isCii, out var vat) && vat).ToArray();
+        if (breakdowns.Length == 0) return false;
         bool Key(XElement tax, out (string Category, BigInteger? Rate, string? ReasonCode, string? Reason) key)
         {
             key = default;
@@ -85,8 +100,12 @@ internal static class FrenchInvoice15VatAssignment
         }
         bool Matches(XElement contributor, IEnumerable<XElement> candidates)
         {
-            var taxes = candidates.Take(2).ToArray();
-            if (taxes.Length != 1 || !Key(taxes[0], out var key) || !candidatesByKey.TryGetValue(key, out var breakdown) || breakdown is null) return false;
+            var taxes = candidates.Take(10001).ToArray();
+            if (taxes.Length > 10000 || taxes.Any(tax => !TryIsVatTax(tax, isCii, out _))) return false;
+            // A non-VAT group with its own inclusive amount makes attribution ambiguous.
+            if (isCii && taxes.Any(tax => TryIsVatTax(tax, true, out var isVat) && !isVat && tax.Elements(ram + "GrandTotalAmount").Any())) return false;
+            var vatTaxes = taxes.Where(tax => TryIsVatTax(tax, isCii, out var isVat) && isVat).Take(2).ToArray();
+            if (vatTaxes.Length != 1 || !Key(vatTaxes[0], out var key) || !candidatesByKey.TryGetValue(key, out var breakdown) || breakdown is null) return false;
             result.Add(contributor, breakdown);
             return true;
         }

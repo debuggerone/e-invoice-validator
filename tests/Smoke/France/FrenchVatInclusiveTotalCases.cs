@@ -87,6 +87,17 @@ internal static class FrenchVatInclusiveTotalCases
             var allocated = sourceAssigned.Replace("<a:ApplicableTradeTax>" + mappedTax + "</a:ApplicableTradeTax><a:SpecifiedTradeAllowanceCharge>", "<a:ApplicableTradeTax>" + mappedTax + "<a:GrandTotalAmount>108.00</a:GrandTotalAmount></a:ApplicableTradeTax><a:SpecifiedTradeAllowanceCharge>");
             check(FrenchInvoice15VatAllocationSupplement.Check(Encoding.UTF8.GetBytes(allocated), Evidence(allocated)) is { Complete: true, Issues.Count: 0 }, "VAT-inclusive breakdown sums its assigned line and allowance");
             check(FrenchInvoice15VatAllocationSupplement.Check(Encoding.UTF8.GetBytes(allocated), null) is { Complete: true, Issues.Count: 0 }, "A source-exact VAT breakdown requires no method evidence");
+            var otherHeaderTax = "<a:ApplicableTradeTax><a:TypeCode>AAA</a:TypeCode><a:BasisAmount>5.00</a:BasisAmount></a:ApplicableTradeTax>";
+            var otherLineTax = "<a:ApplicableTradeTax><a:TypeCode>AAA</a:TypeCode></a:ApplicableTradeTax>";
+            var mixedTaxes = allocated.Replace("<a:ApplicableHeaderTradeSettlement>", "<a:ApplicableHeaderTradeSettlement>" + otherHeaderTax)
+                .Replace("<a:SpecifiedTradeSettlementLineMonetarySummation>", otherLineTax + "<a:SpecifiedTradeSettlementLineMonetarySummation>")
+                .Replace("</a:SpecifiedTradeAllowanceCharge>", "<a:CategoryTradeTax><a:TypeCode>AAA</a:TypeCode></a:CategoryTradeTax></a:SpecifiedTradeAllowanceCharge>");
+            check(FrenchInvoice15VatAllocationSupplement.Check(Encoding.UTF8.GetBytes(mixedTaxes), null) is { Complete: true, Issues.Count: 0 } &&
+                FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(mixedTaxes), Evidence(mixedTaxes)) is { Complete: true, Issues.Count: 0 },
+                "Explicit non-VAT tax groups do not prevent unique VAT allocation");
+            var ambiguousNonVat = mixedTaxes.Replace("<a:CategoryTradeTax><a:TypeCode>AAA</a:TypeCode></a:CategoryTradeTax>", "<a:CategoryTradeTax><a:TypeCode>AAA</a:TypeCode><a:GrandTotalAmount>1.00</a:GrandTotalAmount></a:CategoryTradeTax>");
+            check(!FrenchInvoice15VatAllocationSupplement.Check(Encoding.UTF8.GetBytes(ambiguousNonVat), null).Complete, "A non-VAT contributor amount does not get silently assigned to VAT");
+
 
             var taxableFromSource = allocated.Replace(mappedTax + "<a:GrandTotalAmount>108.00</a:GrandTotalAmount></a:ApplicableTradeTax>", mappedTax + "<a:BasisAmount>100.00</a:BasisAmount><a:GrandTotalAmount>108.00</a:GrandTotalAmount></a:ApplicableTradeTax>")
                 .Replace("<a:SpecifiedTradeSettlementHeaderMonetarySummation>", "<a:SpecifiedTradeSettlementHeaderMonetarySummation><a:TaxBasisTotalAmount>100.00</a:TaxBasisTotalAmount>");
@@ -135,6 +146,13 @@ internal static class FrenchVatInclusiveTotalCases
         var assignedUblEvidence = Evidence(assignedUbl) with { UblLineAmounts = new Dictionary<string, string> { ["L1"] = "120.00" }, UblAdjustmentAmounts = new Dictionary<int, string> { [0] = "12.00" } };
         var allocationEvidence = assignedUblEvidence with { UblBreakdownAmounts = new Dictionary<int, string> { [0] = "108.00" } };
         check(FrenchInvoice15VatAllocationSupplement.Check(Encoding.UTF8.GetBytes(assignedUbl), allocationEvidence with { UsesVatInclusiveTotalMethod = null }) is { Complete: true, Issues.Count: 0 }, "Externally supplied UBL inclusive values can establish an exact breakdown without method context");
+        var nonVatSubtotal = "<cac:TaxSubtotal><cbc:TaxAmount>0.00</cbc:TaxAmount><cac:TaxCategory><cac:TaxScheme><cbc:ID>AAA</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal>";
+        var mixedUbl = assignedUbl.Replace("<cac:TaxSubtotal>", nonVatSubtotal + "<cac:TaxSubtotal>");
+        var mixedUblEvidence = Evidence(mixedUbl) with { UblLineAmounts = new Dictionary<string, string> { ["L1"] = "120.00" }, UblAdjustmentAmounts = new Dictionary<int, string> { [0] = "12.00" }, UblBreakdownAmounts = new Dictionary<int, string> { [1] = "108.00" } };
+        check(FrenchInvoice15VatAllocationSupplement.Check(Encoding.UTF8.GetBytes(mixedUbl), mixedUblEvidence) is { Complete: true, Issues.Count: 0 } &&
+            !FrenchInvoice15VatAllocationSupplement.Check(Encoding.UTF8.GetBytes(mixedUbl), mixedUblEvidence with { UblBreakdownAmounts = new Dictionary<int, string> { [0] = "108.00" } }).Complete,
+            "UBL VAT evidence keeps original subtotal positions when non-VAT subtotals are present");
+
 
         var sourceTaxableUbl = assignedUbl.Replace("<cac:TaxSubtotal>", "<cac:TaxSubtotal><cbc:TaxableAmount>100.00</cbc:TaxableAmount>").Replace("<cac:LegalMonetaryTotal>", "<cac:LegalMonetaryTotal><cbc:TaxExclusiveAmount>100.00</cbc:TaxExclusiveAmount>");
         check(FrenchInvoice15VatTaxableTotalSupplement.Check(Encoding.UTF8.GetBytes(sourceTaxableUbl), Evidence(sourceTaxableUbl)) is { Complete: true, Issues.Count: 0 }, "UBL taxable totals use source-derived assignment");
