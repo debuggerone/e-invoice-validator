@@ -83,6 +83,7 @@ public static class FrenchInvoice15Flow1Builder
                 if (code.Value == "35") code.Value = "3";
             }
         }
+        MapOutOfScopeVatRates(root, cii);
         var output = FrenchReporting15DocumentBuilder.SerializeBounded(root, limits);
         if (schema is not null)
         {
@@ -92,4 +93,34 @@ public static class FrenchInvoice15Flow1Builder
         return new(output, Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant())
             { SelectedSchemaChecked = schema is not null, SchemaDescriptorSha256 = schema?.DescriptorSha256 };
     }
+    // MAP-12 and MAP-31: absent rates for VAT category O are zero in flow 1.
+    private static void MapOutOfScopeVatRates(XElement root, bool cii)
+    {
+        var categories = cii
+            ? root.Descendants().Where(x => (x.Name == Ram + "ApplicableTradeTax" || x.Name == Ram + "CategoryTradeTax") &&
+                x.Parent?.Name is { } parent && (parent == Ram + "ApplicableHeaderTradeSettlement" || parent == Ram + "SpecifiedLineTradeSettlement" || parent == Ram + "SpecifiedTradeAllowanceCharge"))
+            : root.Descendants().Where(x => (x.Name == Cac + "TaxCategory" && x.Parent?.Name is { } parent &&
+                    (parent == Cac + "TaxSubtotal" || parent == Cac + "AllowanceCharge")) ||
+                (x.Name == Cac + "ClassifiedTaxCategory" && x.Parent?.Name == Cac + "Item"));
+        foreach (var category in categories)
+        {
+            var code = category.Elements(cii ? Ram + "CategoryCode" : Cbc + "ID").Take(2).ToArray();
+            var rates = category.Elements(cii ? Ram + "RateApplicablePercent" : Cbc + "Percent").Take(2).ToArray();
+            var schemes = cii ? category.Elements(Ram + "TypeCode").Take(2).ToArray() :
+                category.Elements(Cac + "TaxScheme").SelectMany(s => s.Elements(Cbc + "ID")).Take(2).ToArray();
+            if (code.Length > 1 || rates.Length > 1 || schemes.Length > 1 ||
+                code.Any(x => x.HasElements) || rates.Any(x => x.HasElements) || schemes.Any(x => x.HasElements))
+                throw new InvalidDataException("A mapped VAT category, scheme or rate is ambiguous.");
+            if (code.SingleOrDefault()?.Value != "O" || schemes.SingleOrDefault()?.Value != "VAT" || rates.Length != 0) continue;
+            var rate = new XElement(cii ? Ram + "RateApplicablePercent" : Cbc + "Percent", "0");
+            if (cii) category.Add(rate);
+            else
+            {
+                var next = category.Elements().FirstOrDefault(x => x.Name == Cbc + "BaseUnitMeasure" || x.Name == Cbc + "PerUnitAmount" ||
+                    x.Name == Cbc + "TaxExemptionReasonCode" || x.Name == Cbc + "TaxExemptionReason" || x.Name == Cac + "TaxScheme");
+                if (next is null) category.Add(rate); else next.AddBeforeSelf(rate);
+            }
+        }
+    }
+
 }
