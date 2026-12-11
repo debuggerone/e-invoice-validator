@@ -179,8 +179,17 @@ public static class FrenchBidirectional15UblReader
                 var totals = line.Elements(Cac + "TaxTotal").SelectMany(x => x.Elements(Cbc + "TaxAmount")).ToArray();
                 var vat = Number(totals.Where(x => (string?)x.Attribute("currencyID") == currency).Single().Value);
                 XElement[] accountingTotals = accountingCurrency is null ? [] : totals.Where(x => (string?)x.Attribute("currencyID") == accountingCurrency).Take(2).ToArray();
-                if (accountingTotals.Length > 1 || (accountingCurrency is not null && accountingTotals.Length == 0 && !(deriveMissingGross && multiSeller)))
+                if (accountingTotals.Length > 1 || (accountingCurrency is not null && accountingTotals.Length == 0 && !multiSeller))
                     throw new InvalidDataException("The group accounting-currency VAT amount is missing or ambiguous.");
+                // MVMAP-01/02 replace BT-111 only when the group supplies EXT-FR-FE-182.
+                if (multiSeller && accountingCurrency is not null && accountingTotals.Length == 0)
+                {
+                    var headerTotals = root.Elements(Cac + "TaxTotal").Elements(Cbc + "TaxAmount")
+                        .Where(amount => (string?)amount.Attribute("currencyID") == accountingCurrency).Take(2).ToArray();
+                    if (headerTotals.Length > 1 || headerTotals.Any(amount => amount.HasElements))
+                        throw new InvalidDataException("The invoice accounting-currency VAT amount is ambiguous.");
+                    accountingTotals = headerTotals;
+                }
                 decimal? accounting = accountingTotals.Length == 0 ? null : Number(accountingTotals[0].Value);
                 decimal grossAmount;
                 if (hasSuppliedGross) grossAmount = Number(gross!);
