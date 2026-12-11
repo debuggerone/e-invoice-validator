@@ -3978,12 +3978,12 @@ try
               EInvoice.SDK.France.FrenchInvoiceIntakePolicy.Assess(80_000_000, 20_000_001, 120_000_000) == EInvoice.SDK.France.FrenchInvoiceIntakeOutcome.AboveFrenchThreshold,
               "French invoice intake distinguishes configured capacity from the total-size threshold including attachments");
         CheckFrench(EInvoice.SDK.France.FrenchReporting15Mapping.TruncateReportingText("a\U0001F4C4b", 2) == "a\U0001F4C4" && EInvoice.SDK.France.FrenchReporting15Mapping.TruncateReportingText("abc", 0) == "", "French reporting field limits count Unicode characters");
-        CheckFrench(EInvoice.SDK.France.FrenchReporting15Mapping.MapInvoiceId("987654321-123456782-F202500125") == "T23456782-F202500125" &&
-              EInvoice.SDK.France.FrenchReporting15Mapping.MapInvoiceId("xx\U0001F4C4" + new string('a', 18)) == "T\U0001F4C4" + new string('a', 18) &&
+        CheckFrench(EInvoice.SDK.France.FrenchReporting15Mapping.MapInvoiceId("987654321-123456782-F202500125") == "987654321-123456782-F202500125" &&
+              EInvoice.SDK.France.FrenchReporting15Mapping.MapInvoiceId("xx\U0001F4C4" + new string('a', 18)) == "xx\U0001F4C4" + new string('a', 18) &&
               EInvoice.SDK.France.FrenchReporting15Mapping.MapCountry("FR", "97300") == "GF" &&
               EInvoice.SDK.France.FrenchReporting15Mapping.MapCountry("GP", "97100") == "FR" &&
               EInvoice.SDK.France.FrenchReporting15Mapping.MapVatDueDateCode("29", "CII") == "5" &&
-              EInvoice.SDK.France.FrenchReporting15Mapping.MapVatDueDateCode("35", "UBL") == "3", "French reporting maps long identifiers, territories and tax due-date codes");
+              EInvoice.SDK.France.FrenchReporting15Mapping.MapVatDueDateCode("35", "UBL") == "3", "French reporting preserves identifiers and maps territories and tax due-date codes");
         var reportingFranchise = EInvoice.SDK.France.FrenchReporting15Mapping.MapVatExemption("E", "VATEX-FR-FRANCHISE", "franchise");
         CheckFrench(EInvoice.SDK.France.FrenchReporting15Mapping.IsValidReportingPartyIdentifier("0002", "123456789") &&
             !EInvoice.SDK.France.FrenchReporting15Mapping.IsValidReportingPartyIdentifier("0002", "12345678X") &&

@@ -26,7 +26,7 @@ For UBL payment-account identifiers without an explicit scheme, optional `accoun
 
 For an identified IBAN, Chorus Pro checks the optional BIC's structure, country code and exact directory membership. Callers supply `BicCountryCodes` and `BicDirectoryMembership` on `FrenchChorusDirectoryEvidence` (CLI JSON fields `bicCountryCodes` and `bicDirectoryMembership`); absent evidence leaves CPRO-49 incomplete. The country list must include any exceptional codes accepted by the authenticated BIC authority, and membership values must refer to the exact BIC. The caller obtains and authenticates this evidence. The check does not independently fetch the directory or determine current status.
 
-The reporting invoice fragment maps long invoice identifiers to the required 20-character representation, maps the specified overseas country codes and delivery-date VAT codes, and supplies required delivery-address placeholders. For a type 262 global-rebate credit note, callers supply the contract reference and billing-period start so the fragment can produce the required type 381 and reference fields. The document builder rejects two invoices for the same seller and issue year if their mapped identifiers collide. Historical uniqueness requires a separate check against earlier transmissions. The fragment still covers selected fields only.
+The reporting invoice fragment preserves invoice identifiers up to the 35-character reporting limit, maps the specified overseas country codes and delivery-date VAT codes, and supplies required delivery-address placeholders. For a type 262 global-rebate credit note, callers supply the contract reference and billing-period start so the fragment can produce the required type 381 and reference fields. The document builder rejects two invoices for the same seller and issue year if their identifiers collide. Historical uniqueness requires a separate check against earlier transmissions. The fragment still covers selected fields only.
 
 The invoice composite checks changed child cardinalities for UBL order references and tax exchange rates and for CII header and line notes when their optional parent groups are present. It does not infer a requirement to create an absent optional group.
 
@@ -94,7 +94,7 @@ For G2.19, seller and buyer identifiers on invoice reports are checked against t
 
 G2.33 requires a VAT-qualified tax identifier for a reported seller or buyer using a SIREN (`0002`) or intra-EU (`0223`) identifier. The builder requires the corresponding VAT value and writes the qualifier.
 
-G1.05 identifier restrictions are checked for reported invoices and header or line invoice references. The builder checks identifiers before applying the separate MAP-01 shortening rule.
+G1.05 identifier restrictions are checked for reported invoices and header or line invoice references. The builder preserves valid identifiers; the 1.5 source marks MAP-01 shortening as deleted.
 
 `FrenchTransactionReporting15Validator.CheckDates` checks invoice dates, header and line reference dates, and aggregate transaction dates using an explicit control date. The transaction-check CLI accepts `--control-date=YYYY-MM-DD`; the report builder uses the control date from its envelope.
 
