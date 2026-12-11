@@ -3284,7 +3284,10 @@ try
         SmokeCases.France.FrenchAttachmentClassificationCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         SmokeCases.France.FrenchLineAdjustmentCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         SmokeCases.France.FrenchAdjustmentCodeCases.Run(CheckFrench);
+        SmokeCases.France.FrenchAdjustmentMeaningCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         SmokeCases.France.FrenchPriceChangeCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
+        SmokeCases.France.FrenchZeroVatPriceCases.Run(CheckFrench);
+        SmokeCases.France.FrenchEffectivePriceCases.Run(CheckFrench);
         SmokeCases.France.FrenchAddressMappingCases.Run(CheckFrench);
         SmokeCases.France.FrenchLineDetailsCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         SmokeCases.France.FrenchLineCalculationCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
