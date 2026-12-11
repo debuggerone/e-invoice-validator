@@ -166,7 +166,13 @@ jobs:
             echo
             echo "Use **EInvoice.Validator.SDK** for invoice models and conversion. Peppol integrations can select **Peppol.Core**, **Peppol.Discovery** and **Peppol.Client** individually."
             echo
-            echo "All five NuGet packages target .NET 10 and .NET 11. Symbol packages and SHA-256 checksums are included."
+            if [[ -f "$GITHUB_WORKSPACE/var/ci/release-input/EInvoice.Edifact.$RELEASE_VERSION.nupkg" ]]; then
+              echo "Use **EInvoice.Edifact** for the documented EDIFACT invoice and purchase-order exchange subset."
+              echo
+              echo "All six NuGet packages target .NET 10 and .NET 11. Symbol packages and SHA-256 checksums are included."
+            else
+              echo "All five NuGet packages target .NET 10 and .NET 11. Symbol packages and SHA-256 checksums are included."
+            fi
             echo
             echo "This release includes international PINT package definitions, French profile and lifecycle checks, and NativeAOT CLI frontends with separate managed validation workers. Consult the release documentation and validation report for supported versions and platform limits."
             echo

@@ -4,5 +4,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../EInvoice.SDK/EInvoice.SDK.csproj" />
+    <ProjectReference Include="../EInvoice.Edifact/EInvoice.Edifact.csproj" />
   </ItemGroup>
 </Project>

@@ -108,6 +108,7 @@ foreach (var issue in result.Issues)
 | Work with French invoice or lifecycle formats | [French profiles and rule versions](docs/france-e-invoicing.md) |
 | Use the NativeAOT frontend with a managed validation worker | [NativeAOT frontend](docs/native-aot.md) |
 | Read, generate or convert UBL Invoice, UBL CreditNote and CII while tracking fields a conversion would lose | [SDK guide](docs/sdk.md) · [Conversion mapping](docs/invoice-conversion-mapping.md) |
+| Exchange the documented bilateral UN/EDIFACT INVOIC and ORDERS subsets | [EDIFACT INVOIC](docs/edifact-invoic.md) |
 | Extract or embed invoice XML in a hybrid PDF and check PDF/A | [Hybrid PDF integration](docs/hybrid-pdf-integration.md) |
 | Integrate validation into a service or subscribe to events | [HTTP API](docs/api.md) · [Webhooks](docs/webhooks.md) |
 | Run longer stability and recovery workloads | [Soak testing](docs/stability-soak.md) |

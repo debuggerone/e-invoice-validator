@@ -1,0 +1,304 @@
+using System.Text;
+using EInvoice.SDK.Edifact;
+using EInvoice.SDK.Invoices;
+using EInvoice.Validation;
+
+namespace SmokeCases.Edifact;
+
+internal static class Cases
+{
+    // Synthetic example, not a trading-partner implementation guideline.
+    private const string Invoice = "UNA:+.? 'UNB+UNOC:3+SENDER+RECEIVER+261211:1030+I1'" +
+        "UNH+M1+INVOIC:D:22A:UN'BGM+380+INV-1+9'DTM+137:20261211:102'" +
+        "RFF+ON:PO?+1'RFF+IV:OLD-1'DTM+171:20261101:102'" +
+        "NAD+SU+++Seller+Main Street+Berlin++10115+DE'NAD+BY+++Buyer+++++DE'" +
+        "CUX+2:EUR:4'LIN+1'IMD+F++:::Service'QTY+47:2:C62'MOA+203:21'PRI+AAA:10.5'" +
+        "TAX+7+VAT+++:::19+S'UNS+S'MOA+79:21'MOA+389:21'MOA+176:3.99'MOA+388:24.99'MOA+9:24.99'" +
+        "TAX+7+VAT+++:::19+S'MOA+125:21'MOA+124:3.99'UNT+25+M1'UNZ+1+I1'";
+    private static byte[] Bytes(string value) => Encoding.Latin1.GetBytes(value);
+
+    public static int Run(Action<bool, string> check)
+    {
+        var read = EdifactInvoic.Read(Bytes(Invoice));
+        check(read.Succeeded && read.Envelope is { Sender: "SENDER", Recipient: "RECEIVER", MessageReference: "M1", InterchangeReference: "I1" }, "EDIFACT envelope and reference parsing");
+        check(read.Document is { Syntax: InvoiceSyntax.EdifactInvoic, TypeCode: "380", PurchaseOrderReference: "PO+1", ReferencedInvoiceId: "OLD-1", Lines: [{ UnitPrice: 10.5m }], TaxSubtotals: [{ TaxAmount: 3.99m }] } parsed && parsed.ReferencedInvoiceDate == new DateOnly(2026, 11, 1), "EDIFACT invoice and reference mapping");
+        var generated = EdifactInvoic.Write(read.Document!, read.Envelope!);
+        var again = EdifactInvoic.Read(generated.Data!);
+        check(generated.Succeeded && generated.Losses.Count == 0 && again.Succeeded && again.Document?.PurchaseOrderReference == "PO+1", "EDIFACT generator escapes and preserves model values");
+        var d96Text = Invoice.Replace("INVOIC:D:22A:UN", "INVOIC:D:96A:UN", StringComparison.Ordinal).Replace("MOA+389:21'", "", StringComparison.Ordinal).Replace("MOA+388:24.99'", "", StringComparison.Ordinal).Replace("UNT+25+M1", "UNT+23+M1", StringComparison.Ordinal);
+        var d96 = EdifactInvoic.Read(Bytes(d96Text));
+        check(d96.Succeeded && d96.Envelope?.Directory == EdifactDirectory.D96A && EdifactInvoic.Write(d96.Document!, d96.Envelope!).Succeeded, "EDIFACT D96A invoice round trip");
+        var genericInput = Invoice.Replace("LIN+1", "FTX+AAI+++unmapped'LIN+1", StringComparison.Ordinal).Replace("UNT+25+M1", "UNT+26+M1", StringComparison.Ordinal);
+        var generic = EdifactRaw.Read(Bytes(genericInput));
+        var genericWrite = EdifactRaw.Write(generic.Message!);
+        var genericAgain = EdifactRaw.Read(genericWrite.Data!);
+        check(generic.Succeeded && genericWrite.Succeeded && genericWrite.Losses.Count == 1 && genericAgain.Message?.Segments.Any(x => x.Tag == "FTX") == true, "EDIFACT generic segment access preserves unmapped values");
+        check(!EdifactRaw.Read(Bytes(genericInput.Replace("UNT+26+M1", "UNT+26+OTHER", StringComparison.Ordinal))).Succeeded, "EDIFACT generic reader rejects mismatched envelope references");
+        var addressed = read.Document! with { Seller = read.Document!.Seller! with { AdditionalStreet = "Floor 2", ThirdAddressLine = "Rear", Region = "Berlin" } };
+        var addressWrite = EdifactInvoic.Write(addressed, read.Envelope!);
+        var addressRead = EdifactInvoic.Read(addressWrite.Data!);
+        check(addressWrite.Succeeded && addressRead.Document?.Seller is { AdditionalStreet: "Floor 2", ThirdAddressLine: "Rear", Region: "Berlin" }, "D22A retains structured street lines and subdivision name");
+        var d96Region = d96.Document! with { Seller = d96.Document!.Seller! with { Region = "Berlin" } };
+        var d96RegionWrite = EdifactInvoic.Write(d96Region, d96.Envelope!);
+        check(!d96RegionWrite.Succeeded && d96RegionWrite.Losses.Any(x => x.Contains("/Region", StringComparison.Ordinal)), "D96A reports ambiguous subdivision name mapping");
+        var d96Address = d96.Document! with { Seller = d96.Document!.Seller! with { AdditionalStreet = "Floor 2", ThirdAddressLine = "Rear" } };
+        var d96AddressWrite = EdifactInvoic.Write(d96Address, d96.Envelope!);
+        check(d96AddressWrite.Succeeded && EdifactInvoic.Read(d96AddressWrite.Data!).Document?.Seller is { AdditionalStreet: "Floor 2", ThirdAddressLine: "Rear" }, "D96A preserves additional street lines");
+        check(!EdifactInvoic.Read(Bytes(d96Text.Replace("Main Street+Berlin++10115", "Main Street+Berlin+BE+10115", StringComparison.Ordinal))).Succeeded,
+            "D96A rejects an unmapped subdivision identifier");
+        var nonnumericLine = d96.Document! with { Lines = [d96.Document!.Lines[0] with { Id = "A1" }] };
+        check(!EdifactInvoic.Write(nonnumericLine, d96.Envelope!).Succeeded, "D96A requires numeric line identifiers");
+        check(!EdifactInvoic.Write(read.Document!, read.Envelope! with { Directory = EdifactDirectory.Unspecified }).Succeeded, "EDIFACT generation requires an explicit directory version");
+        var d96Loss = EdifactInvoic.Write(read.Document!, read.Envelope! with { Directory = EdifactDirectory.D96A });
+        check(!d96Loss.Succeeded && d96Loss.Losses.Any(x => x.Contains("TaxExclusiveAmount", StringComparison.Ordinal)), "D96A generation reports unsupported invoice totals");
+        var d96Credit = EdifactInvoic.Read(Bytes(d96Text.Replace("BGM+380", "BGM+381", StringComparison.Ordinal)));
+        check(d96Credit.Succeeded && EdifactInvoic.Write(d96Credit.Document!, d96Credit.Envelope!).Succeeded, "EDIFACT D96A credit note round trip");
+        foreach (var fixture in new[] { Invoice, d96Text })
+        {
+            var originalCount = fixture == Invoice ? "UNT+25+M1" : "UNT+23+M1";
+            var nextCount = fixture == Invoice ? "UNT+26+M1" : "UNT+24+M1";
+            var itemText = fixture.Replace("LIN+1'", "LIN+1++SELL?+1:SA'PIA+1+BUY-1:BP'", StringComparison.Ordinal).Replace(originalCount, nextCount, StringComparison.Ordinal);
+            var itemRead = EdifactInvoic.Read(Bytes(itemText));
+            var itemWrite = itemRead.Succeeded ? EdifactInvoic.Write(itemRead.Document!, itemRead.Envelope!) : null;
+            check(itemRead.Document?.Lines[0] is { SellerItemId: "SELL+1", BuyerItemId: "BUY-1" } && itemWrite?.Succeeded == true &&
+                EdifactInvoic.Read(itemWrite!.Data!).Document?.Lines[0] is { SellerItemId: "SELL+1", BuyerItemId: "BUY-1" }, "INVOIC preserves buyer and supplier item identifiers");
+            check(!EdifactInvoic.Read(Bytes(itemText.Replace("BUY-1:BP", "BUY-1:SA", StringComparison.Ordinal))).Succeeded &&
+                !EdifactInvoic.Read(Bytes(itemText.Replace("BUY-1:BP", "BUY-1:ZZZ", StringComparison.Ordinal))).Succeeded,
+                "INVOIC rejects duplicate and unsupported item identifiers");
+            var referencedText = fixture.Replace("PRI+AAA:10.5'", "PRI+AAA:10.5'RFF+ON:PO?+1:42'", StringComparison.Ordinal).Replace(originalCount, nextCount, StringComparison.Ordinal);
+            var referencedRead = EdifactInvoic.Read(Bytes(referencedText));
+            var referencedWrite = referencedRead.Succeeded ? EdifactInvoic.Write(referencedRead.Document!, referencedRead.Envelope!) : null;
+            check(referencedRead.Document?.Lines[0].PurchaseOrderLineId == "42" && referencedWrite?.Succeeded == true &&
+                EdifactInvoic.Read(referencedWrite!.Data!).Document?.Lines[0].PurchaseOrderLineId == "42", "INVOIC purchase order line reference round trip");
+            check(!EdifactInvoic.Read(Bytes(referencedText.Replace("RFF+ON:PO?+1:42", "RFF+ON:OTHER:42", StringComparison.Ordinal))).Succeeded,
+                "INVOIC rejects a line order reference that differs from the header");
+            var periodSource = EdifactInvoic.Read(Bytes(fixture));
+            var gtinDocument = periodSource.Document! with { Lines = [periodSource.Document!.Lines[0] with { StandardItemId = "1234567890128", StandardItemScheme = "0160" }] };
+            var gtinWrite = EdifactInvoic.Write(gtinDocument, periodSource.Envelope!);
+            var gtinRead = gtinWrite.Succeeded ? EdifactInvoic.Read(gtinWrite.Data!) : null;
+            check(gtinRead?.Document?.Lines[0] is { StandardItemId: "1234567890128", StandardItemScheme: "0160" }, "INVOIC maps a valid EAN/GTIN in both directories");
+            var badGtin = gtinDocument with { Lines = [gtinDocument.Lines[0] with { StandardItemId = "1234567890129" }] };
+            var badGtinWrite = EdifactInvoic.Write(badGtin, periodSource.Envelope!);
+            check(!badGtinWrite.Succeeded && badGtinWrite.Losses.Any(x => x.Contains("StandardItem", StringComparison.Ordinal)) &&
+                !EdifactInvoic.Read(Bytes(fixture.Replace("LIN+1'", "LIN+1++1234567890129:EN'", StringComparison.Ordinal))).Succeeded,
+                "INVOIC reports an invalid GTIN and rejects a bad check digit on input");
+            var gtin14 = gtinDocument with { Lines = [gtinDocument.Lines[0] with { StandardItemId = "01234567890128" }] };
+            var gtin14Write = EdifactInvoic.Write(gtin14, periodSource.Envelope!);
+            check(periodSource.Envelope!.Directory == EdifactDirectory.D22A ? gtin14Write.Succeeded : !gtin14Write.Succeeded && gtin14Write.Losses.Count > 0,
+                "INVOIC reports D96A GTIN representations that are not mapped");
+            var enriched = periodSource.Document! with
+            {
+                Payment = new InvoicePayment("30", null, null), PaymentReference = "PAY+1", ReceivingAdviceReference = "REC-1",
+                Adjustments = [new InvoiceAdjustment(false, 2m, 20m, 10m, "42", "Service+allowance", "S", 19m, "VAT")],
+                Totals = periodSource.Document!.Totals! with { AllowanceTotalAmount = 2m, ChargeTotalAmount = 1m },
+                Lines = [periodSource.Document!.Lines[0] with { Adjustments = [new InvoiceAdjustment(true, 1m, 20m, 5m, "AAA", "Service:charge", null, null, null)] }]
+            };
+            var enrichedWrite = EdifactInvoic.Write(enriched, periodSource.Envelope!);
+            var enrichedRead = enrichedWrite.Succeeded ? EdifactInvoic.Read(enrichedWrite.Data!) : null;
+            check(enrichedRead?.Document is { Payment.MeansCode: "30", PaymentReference: "PAY+1", ReceivingAdviceReference: "REC-1", Adjustments: [{ IsCharge: false, Amount: 2m, BaseAmount: 20m, Percent: 10m, ReasonCode: "42", Reason: "Service+allowance", TaxSchemeCode: "VAT" }], Totals.AllowanceTotalAmount: 2m, Totals.ChargeTotalAmount: 1m, Lines: [{ Adjustments: [{ IsCharge: true, Amount: 1m, ReasonCode: "AAA", Reason: "Service:charge" }] }] },
+                "INVOIC maps payment instructions, references and header and line adjustments");
+            var unsupported = enriched with { Payment = enriched.Payment! with { FinancialInstitutionId = "SYNTHETIC" }, Adjustments = [enriched.Adjustments[0] with { Reason = new string('x', 36) }] };
+            var lossResult = EdifactInvoic.Write(unsupported, periodSource.Envelope!);
+            var lossyResult = EdifactInvoic.Write(unsupported, periodSource.Envelope!, true);
+            check(!lossResult.Succeeded && lossResult.Losses.Any(x => x.Contains("FinancialInstitutionId", StringComparison.Ordinal)) && lossResult.Losses.Any(x => x.Contains("/Reason", StringComparison.Ordinal)) && lossyResult.Succeeded,
+                "INVOIC reports unsupported institution identification and excessive adjustment text");
+            var bankDocument = enriched with { Payment = new InvoicePayment("30", "ACCOUNT+1", "TESTDE01XXX"), PaymentAccountName = "Holder:1", PaymentAccountIsProprietary = true };
+            var bankRefused = EdifactInvoic.Write(bankDocument, periodSource.Envelope!);
+            var bankWrite = EdifactInvoic.Write(bankDocument, periodSource.Envelope!, true);
+            var bankRead = bankWrite.Succeeded ? EdifactInvoic.Read(bankWrite.Data!) : null;
+            check(!bankRefused.Succeeded && bankRefused.Losses.Any(x => x.Contains("scheme", StringComparison.Ordinal)) && bankRead?.Document is { Payment: { AccountId: "ACCOUNT+1", FinancialInstitutionId: "TESTDE01XXX" }, PaymentAccountName: "Holder:1", PaymentAccountIsProprietary: true } && bankRead!.Losses.Any(x => x.Contains("scheme", StringComparison.Ordinal)),
+                "INVOIC preserves the account and BIC and reports the account's unspecified scheme");
+            if (bankWrite.Succeeded)
+            {
+                var xmlBank = EdifactConversion.ToXml(bankWrite.Data!, InvoiceSyntax.CrossIndustryInvoice, true);
+                var parsedBank = xmlBank.Succeeded ? InvoiceXml.Read(xmlBank.Xml!) : null;
+                check(xmlBank.Losses.Any(x => x.Contains("scheme", StringComparison.Ordinal)) && parsedBank?.Document is { Payment: { AccountId: "ACCOUNT+1", FinancialInstitutionId: "TESTDE01XXX" }, PaymentAccountIsProprietary: true },
+                    "INVOIC to CII retains the account and reports missing scheme information");
+            }
+            var bicOnly = enriched with { Payment = new InvoicePayment("30", null, "TESTDE01") };
+            var bicOnlyWrite = EdifactInvoic.Write(bicOnly, periodSource.Envelope!);
+            check(bicOnlyWrite.Succeeded && EdifactInvoic.Read(bicOnlyWrite.Data!).Document?.Payment?.FinancialInstitutionId == "TESTDE01", "INVOIC maps an eight-character BIC without an account");
+            var invalidBic = enriched with { Payment = new InvoicePayment("30", null, "NOT-A-BIC") };
+            var invalidBicWrite = EdifactInvoic.Write(invalidBic, periodSource.Envelope!);
+            check(!invalidBicWrite.Succeeded && invalidBicWrite.Losses.Any(x => x.Contains("FinancialInstitutionId", StringComparison.Ordinal)), "INVOIC reports unsupported institution identifiers");
+            var ibanDocument = bankDocument with { PaymentAccountIsProprietary = false };
+            var ibanLoss = EdifactInvoic.Write(ibanDocument, periodSource.Envelope!);
+            check(!ibanLoss.Succeeded && ibanLoss.Losses.Any(x => x.Contains("PaymentAccountIsProprietary", StringComparison.Ordinal)), "INVOIC reports loss of an explicitly identified account scheme");
+            var otherPayee = bankDocument with { Payee = new InvoicePayee("Other", null, null, null, null) };
+            var payeeLoss = EdifactInvoic.Write(otherPayee, periodSource.Envelope!);
+            check(!payeeLoss.Succeeded && payeeLoss.Losses.Any(x => x.Contains("Payment", StringComparison.Ordinal)), "INVOIC does not attach another payee's account to the seller");
+            var bankText = fixture.Replace("NAD+BY", "FII+RB+ACCOUNT?+1:Holder'" + "NAD+BY", StringComparison.Ordinal).Replace(originalCount, nextCount, StringComparison.Ordinal);
+            var unknownBank = bankText.Replace("Holder'", "Holder+UNKNOWN'", StringComparison.Ordinal);
+            var unknownRead = EdifactInvoic.Read(Bytes(unknownBank));
+            check(!EdifactInvoic.Read(Bytes(bankText.Replace("FII+RB", "FII+BF", StringComparison.Ordinal))).Succeeded &&
+                unknownRead.Succeeded && unknownRead.Losses.Any(x => x.Contains("C088", StringComparison.Ordinal)) && unknownRead.Document?.Payment?.FinancialInstitutionId is null,
+                "INVOIC rejects unsupported party qualifiers and reports unknown institution codes");
+            var invalidSwift = EdifactInvoic.Read(Bytes(bankText.Replace("Holder'", "Holder+TESTDE0?+::17'", StringComparison.Ordinal)));
+            check(invalidSwift.Succeeded && invalidSwift.Losses.Any(x => x.Contains("C088", StringComparison.Ordinal)) && invalidSwift.Document?.Payment?.FinancialInstitutionId is null,
+                "INVOIC reports a malformed S.W.I.F.T. identifier");
+            if (periodSource.Envelope!.Directory == EdifactDirectory.D96A)
+            {
+                var qualified = EdifactInvoic.Read(Bytes(bankText.Replace("Holder'", "Holder+TESTDE01:25:17'", StringComparison.Ordinal)));
+                check(qualified.Document?.Payment?.FinancialInstitutionId == "TESTDE01" && qualified.Losses.Any(x => x.Contains("1131", StringComparison.Ordinal)),
+                    "D96A retains a SWIFT bank identifier and reports its extra code-list qualifier");
+            }
+            check(EdifactRaw.Read(Bytes(unknownBank)).Message?.Segments.Any(x => x.Tag == "FII" && x.Elements.Count >= 3 && x.Elements[2][0] == "UNKNOWN") == true,
+                "Raw EDIFACT retains unsupported institution details");
+            var longReason = enriched with { Adjustments = [enriched.Adjustments[0] with { ReasonCode = "TOO-LONG" }] };
+            var longReasonWrite = EdifactInvoic.Write(longReason, periodSource.Envelope!);
+            check(!longReasonWrite.Succeeded && longReasonWrite.Losses.Any(x => x.Contains("ReasonCode", StringComparison.Ordinal)), "INVOIC reports an adjustment code that cannot fit the directory");
+            var noCode = enriched with { Adjustments = [enriched.Adjustments[0] with { ReasonCode = null, Reason = new string('x', 35) }, enriched.Adjustments[0] with { IsCharge = true, ReasonCode = null, Reason = "Charge+text" }] };
+            var noCodeWrite = EdifactInvoic.Write(noCode, periodSource.Envelope!);
+            var noCodeRead = noCodeWrite.Succeeded ? EdifactInvoic.Read(noCodeWrite.Data!) : null;
+            check(noCodeRead?.Document?.Adjustments is [{ ReasonCode: null, Reason.Length: 35 }, { IsCharge: true, ReasonCode: null, Reason: "Charge+text" }], "INVOIC preserves uncoded adjustment descriptions and the 35-character boundary");
+            if (enrichedWrite.Succeeded)
+            {
+                var wrongPercentage = Encoding.Latin1.GetString(enrichedWrite.Data!).Replace("PCD+1:10", "PCD+2:10", StringComparison.Ordinal);
+                check(!EdifactInvoic.Read(Bytes(wrongPercentage)).Succeeded, "INVOIC rejects an adjustment percentage with a conflicting qualifier");
+                var wrongReason = Encoding.Latin1.GetString(enrichedWrite.Data!).Replace("ALC+A+:42", "ALC+C+:42", StringComparison.Ordinal);
+                check(!EdifactInvoic.Read(Bytes(wrongReason)).Succeeded, "INVOIC rejects a charge using the allowance reason code position");
+                foreach (var target in new[] { InvoiceSyntax.UblInvoice, InvoiceSyntax.CrossIndustryInvoice })
+                {
+                    var converted = EdifactConversion.ToXml(enrichedWrite.Data!, target, true);
+                    var xmlRead = converted.Succeeded ? InvoiceXml.Read(converted.Xml!) : null;
+                    check(xmlRead?.Document is { Payment.MeansCode: "30", PaymentReference: "PAY+1", Adjustments: [{ Amount: 2m }], Lines: [{ Adjustments: [{ Amount: 1m }] }] },
+                        "INVOIC converts mapped payment and adjustments to invoice XML");
+                }
+            }
+            var enrichedCredit = EdifactInvoic.Write(enriched with { TypeCode = "381" }, periodSource.Envelope!);
+            check(enrichedCredit.Succeeded && EdifactInvoic.Read(enrichedCredit.Data!).Document is { TypeCode: "381", Adjustments: [{ Amount: 2m }] },
+                "Credit notes retain allowance and payment data");
+            var periodDocument = periodSource.Document! with { ProjectReference = "PROJECT+1", PeriodStart = new DateOnly(2026, 11, 1), PeriodEnd = new DateOnly(2026, 11, 30),
+                Lines = [periodSource.Document!.Lines[0] with { PeriodStart = new DateOnly(2026, 11, 2), PeriodEnd = new DateOnly(2026, 11, 29) }] };
+            var periodWrite = EdifactInvoic.Write(periodDocument, periodSource.Envelope!);
+            var periodRead = periodWrite.Succeeded ? EdifactInvoic.Read(periodWrite.Data!) : null;
+            check(periodRead?.Document is { ProjectReference: "PROJECT+1", PeriodStart: not null, PeriodEnd: not null, Lines: [{ PeriodStart: not null, PeriodEnd: not null }] } p &&
+                p.PeriodStart == new DateOnly(2026, 11, 1) && p.Lines[0].PeriodEnd == new DateOnly(2026, 11, 29), "INVOIC retains header and line period dates");
+            var duplicatePeriod = fixture.Replace("QTY+47:2:C62'", "QTY+47:2:C62'DTM+194:20261101:102'DTM+194:20261102:102'", StringComparison.Ordinal)
+                .Replace(originalCount, fixture == Invoice ? "UNT+27+M1" : "UNT+25+M1", StringComparison.Ordinal);
+            check(!EdifactInvoic.Read(Bytes(duplicatePeriod)).Succeeded, "INVOIC rejects duplicate line period qualifiers");
+            var priced = EdifactInvoic.Read(Bytes(fixture.Replace("PRI+AAA:10.5", "PRI+AAA:10.5:::100:C62", StringComparison.Ordinal)));
+            check(priced.Succeeded && priced.Document?.Lines[0] is { PriceBaseQuantity: 100m, PriceBaseUnitCode: "C62" } &&
+                EdifactInvoic.Write(priced.Document!, priced.Envelope!).Succeeded, "INVOIC price basis survives parsing and generation");
+            check(!EdifactInvoic.Read(Bytes(fixture.Replace("PRI+AAA:10.5", "PRI+AAA:10.5:::0:C62", StringComparison.Ordinal))).Succeeded &&
+                !EdifactInvoic.Read(Bytes(fixture.Replace("PRI+AAA:10.5", "PRI+AAA:10.5::::C62", StringComparison.Ordinal))).Succeeded,
+                "INVOIC rejects zero and missing price bases");
+        }
+        check(!EdifactInvoic.Read(Bytes(d96Text.Replace("PRI+AAA:10.5", "PRI+AAA:10.5:::1:LONG", StringComparison.Ordinal))).Succeeded,
+            "D96A rejects an overlong price basis unit");
+        check(!EdifactInvoic.Read(Bytes(Invoice.Replace("MOA+389:21", "MOA+125:21", StringComparison.Ordinal))).Succeeded, "EDIFACT rejects taxable amount as invoice net total");
+        var credit = EdifactInvoic.Read(Bytes(Invoice.Replace("BGM+380", "BGM+381", StringComparison.Ordinal)));
+        var creditWrite = EdifactInvoic.Write(credit.Document!, credit.Envelope!);
+        check(credit.Succeeded && credit.Document?.TypeCode == "381" && creditWrite.Succeeded && EdifactInvoic.Read(creditWrite.Data!).Document?.TypeCode == "381", "EDIFACT credit note round trip");
+        check(!EdifactInvoic.Read(Bytes(Invoice.Replace("UNT+25+M1", "UNT+24+M1", StringComparison.Ordinal))).Succeeded, "EDIFACT rejects incorrect message count");
+        check(!EdifactInvoic.Read(Bytes(Invoice.Replace("UNT+25+M1", "UNT+25+M2", StringComparison.Ordinal))).Succeeded && !EdifactInvoic.Read(Bytes(Invoice.Replace("UNZ+1+I1", "UNZ+1+I2", StringComparison.Ordinal))).Succeeded, "EDIFACT rejects mismatched control references");
+        check(!EdifactInvoic.Read(Bytes(Invoice.Replace("INVOIC:D:22A:UN", "INVOIC:D:99A:UN", StringComparison.Ordinal))).Succeeded && !EdifactInvoic.Read(Bytes(Invoice + Invoice)).Succeeded, "EDIFACT rejects unknown directory and multiple interchanges");
+        check(!EdifactInvoic.Read(Bytes(Invoice.Replace("RFF+ON:PO?+1", "RFF+ON:PO?x1", StringComparison.Ordinal))).Succeeded && !EdifactInvoic.Read(Bytes(Invoice[..^1])).Succeeded, "EDIFACT rejects invalid release and truncation");
+        check(!EdifactInvoic.Read(Bytes(Invoice.Replace("RFF+ON:PO?+1", "RFF+ON:PO?+1:EXTRA", StringComparison.Ordinal))).Succeeded, "EDIFACT rejects unsupported reference components");
+        check(!EdifactInvoic.Read(Bytes(Invoice.Replace("LIN+1", "FTX+AAI+++unmapped'LIN+1", StringComparison.Ordinal))).Succeeded, "EDIFACT rejects unsupported segments");
+        check(!EdifactInvoic.Read(Bytes(Invoice.Replace("10.5", "0.12345678901234567890123456789", StringComparison.Ordinal))).Succeeded, "EDIFACT rejects overprecision");
+        var comma = Invoice.Replace("UNA:+.? '", "UNA:+,? '", StringComparison.Ordinal).Replace("10.5", "10,5", StringComparison.Ordinal).Replace("3.99", "3,99", StringComparison.Ordinal).Replace("24.99", "24,99", StringComparison.Ordinal);
+        check(EdifactInvoic.Read(Bytes(comma)).Document?.Lines[0].UnitPrice == 10.5m, "EDIFACT honors UNA decimal mark");
+        var alternative = Invoice.Replace("?", "~", StringComparison.Ordinal).Replace(":", "^", StringComparison.Ordinal).Replace("+", "*", StringComparison.Ordinal).Replace("'", "!", StringComparison.Ordinal).Replace("PO~*1", "PO+1", StringComparison.Ordinal);
+        check(EdifactInvoic.Read(Bytes(alternative)).Document?.PurchaseOrderReference == "PO+1", "EDIFACT honors custom UNA delimiters and escapes");
+        var rawAlternative = EdifactRaw.Read(Bytes(alternative));
+        var rawAlternativeWrite = EdifactRaw.Write(rawAlternative.Message!);
+        check(rawAlternative.Succeeded && rawAlternativeWrite.Succeeded && EdifactRaw.Read(rawAlternativeWrite.Data!).Message?.Separators == rawAlternative.Message?.Separators, "EDIFACT generic writer retains custom service characters");
+        var noted = read.Document! with { Note = "Header note", NoteSubjectCode = "AAI", Lines = [read.Document!.Lines[0] with { LineNote = "Line note" }] };
+        var notedWrite = EdifactInvoic.Write(noted, read.Envelope!);
+        var notedRead = EdifactInvoic.Read(notedWrite.Data!);
+        check(notedWrite.Succeeded && notedRead.Document is { Note: "Header note", NoteSubjectCode: "AAI", Lines: [{ LineNote: "Line note" }] }, "EDIFACT invoice notes round trip");
+        var longNote = d96.Document! with { Note = new string('x', 71), NoteSubjectCode = "AAI" };
+        check(!EdifactInvoic.Write(longNote, d96.Envelope!).Succeeded, "D96A rejects note text exceeding its directory component limit");
+        var references = read.Document! with { AdditionalInvoiceReferences = [new("OLD-2", new DateOnly(2026, 10, 1))] };
+        var referenceWrite = EdifactInvoic.Write(references, read.Envelope!);
+        var referenceRead = EdifactInvoic.Read(referenceWrite.Data!);
+        check(referenceWrite.Succeeded && referenceRead.Document?.AdditionalInvoiceReferences is [{ Id: "OLD-2", IssueDate: not null }], "EDIFACT preserves multiple preceding invoice references");
+        var dispatch = EdifactInvoic.Write(read.Document! with { DespatchAdviceReference = "D+1" }, read.Envelope!);
+        check(dispatch.Succeeded && EdifactInvoic.Read(dispatch.Data!).Document?.DespatchAdviceReference == "D+1", "EDIFACT dispatch references retain their qualifier and escaped value");
+        var withNote = read.Document! with { Note = "unmapped" };
+        var refused = EdifactInvoic.Write(withNote, read.Envelope!);
+        var allowed = EdifactInvoic.Write(withNote, read.Envelope!, allowLossy: true);
+        check(!refused.Succeeded && refused.Losses.Any(x => x.Contains("/Note", StringComparison.Ordinal)) && allowed.Succeeded && allowed.Losses.Count > 0, "EDIFACT generation reports and gates loss");
+        check(!EdifactInvoic.Write(read.Document! with { IssueDate = null }, read.Envelope!).Succeeded, "EDIFACT generation rejects missing required data");
+        check(!EdifactInvoic.Write(read.Document!, read.Envelope! with { MessageReference = "x\nUNZ+1" }).Succeeded, "EDIFACT envelope rejects control characters");
+        check(!EdifactInvoic.Write(read.Document!, read.Envelope! with { PreparationTime = DateTime.SpecifyKind(read.Envelope!.PreparationTime, DateTimeKind.Utc) }).Succeeded, "EDIFACT rejects timestamps whose timezone would be lost");
+        var xmlResult = EdifactConversion.ToXml(Bytes(Invoice), InvoiceSyntax.UblInvoice, allowLossy: true);
+        check(xmlResult.Succeeded && xmlResult.Losses.Any(x => x.Contains("/UNB", StringComparison.Ordinal)) &&
+            !EdifactConversion.ToXml(Bytes(Invoice), InvoiceSyntax.UblInvoice).Succeeded, "EDIFACT XML conversion reports envelope loss");
+        var back = EdifactConversion.FromXml(xmlResult.Xml!, read.Envelope!, allowLossy: true);
+        check(back.Succeeded && EdifactInvoic.Read(back.Data!).Document?.Id == "INV-1", "EDIFACT XML bridge maps invoice data");
+        check(!EdifactConversion.ToXml(Bytes(Invoice), InvoiceSyntax.UblCreditNote, true).Succeeded, "EDIFACT conversion rejects invoice and credit-note mismatch");
+        check(!EdifactInvoic.Read(new byte[2_000_001]).Succeeded, "EDIFACT input limit");
+        var order = new PurchaseOrder { Id = "PO-1", IssueDate = new DateOnly(2026, 12, 11), CurrencyCode = "EUR", Seller = new("Seller", PartyGlobalId: "1234567890123", PartyGlobalScheme: "0088"), Buyer = new("Buyer", PartyLocalId: "BUY-1"), ContractReference = "CT+1", ProjectReference = "PROJECT+1", Note = "Order note", Lines = [new("1", "Item", 2m, "C62", 10m, "Line note")] };
+        foreach (var version in new[] { EdifactDirectory.D96A, EdifactDirectory.D22A })
+        {
+            var orderWrite = EdifactOrders.Write(order, read.Envelope! with { Directory = version });
+            var orderRead = EdifactOrders.Read(orderWrite.Data!);
+            check(orderWrite.Succeeded && orderRead.Succeeded && orderRead.Envelope?.Directory == version && orderRead.Order is { Id: "PO-1", ContractReference: "CT+1", ProjectReference: "PROJECT+1", Seller.PartyGlobalScheme: "0088", Buyer.PartyLocalId: "BUY-1", Note: "Order note", Lines: [{ Quantity: 2m, UnitPrice: 10m, Note: "Line note" }] }, "EDIFACT ORDERS version and mapping");
+            var basedOrder = order with { Lines = [order.Lines[0] with { PriceBaseQuantity = 100m, PriceBaseUnitCode = "C62" }] };
+            var basedWrite = EdifactOrders.Write(basedOrder, read.Envelope! with { Directory = version });
+            check(basedWrite.Succeeded && EdifactOrders.Read(basedWrite.Data!).Order?.Lines[0] is { PriceBaseQuantity: 100m, PriceBaseUnitCode: "C62" }, "ORDERS price basis round trip");
+            check(!EdifactOrders.Write(basedOrder with { Lines = [basedOrder.Lines[0] with { PriceBaseQuantity = 0m }] }, read.Envelope! with { Directory = version }).Succeeded &&
+                !EdifactOrders.Write(basedOrder with { Lines = [basedOrder.Lines[0] with { UnitPrice = null }] }, read.Envelope! with { Directory = version }).Succeeded,
+                "ORDERS rejects invalid price bases");
+            var identifiedOrder = order with { Lines = [order.Lines[0] with { SellerItemId = "SELL+1", BuyerItemId = "BUY-1", StandardItemId = "1234567890128", StandardItemScheme = "0160", RequestedDeliveryDate = new DateOnly(2026, 12, 20) }] };
+            var identifiedWrite = EdifactOrders.Write(identifiedOrder, read.Envelope! with { Directory = version });
+            var identifiedRead = identifiedWrite.Succeeded ? EdifactOrders.Read(identifiedWrite.Data!) : null;
+            check(identifiedRead?.Order?.Lines[0] is { SellerItemId: "SELL+1", BuyerItemId: "BUY-1", StandardItemId: "1234567890128", StandardItemScheme: "0160", RequestedDeliveryDate: not null } line && line.RequestedDeliveryDate == new DateOnly(2026, 12, 20),
+                "EDIFACT ORDERS preserves item identifiers and requested delivery date");
+            var adjustedOrder = order with { PaymentMeansCode = "30", PaymentReference = "PAY+1", PaymentAccountId = "ACCOUNT+1", PaymentAccountName = "Holder:1", PaymentInstitutionBic = "TESTDE01XXX", Adjustments = [new InvoiceAdjustment(false, 2m, 20m, 10m, "42", "Service+allowance", null, null, null)],
+                Lines = [order.Lines[0] with { Adjustments = [new InvoiceAdjustment(true, 1m, null, null, "AAA", "Service:charge", null, null, null)] }] };
+            var adjustedWrite = EdifactOrders.Write(adjustedOrder, read.Envelope! with { Directory = version });
+            var adjustedRead = adjustedWrite.Succeeded ? EdifactOrders.Read(adjustedWrite.Data!) : null;
+            check(adjustedRead?.Order is { PaymentMeansCode: "30", PaymentReference: "PAY+1", PaymentAccountId: "ACCOUNT+1", PaymentAccountName: "Holder:1", PaymentInstitutionBic: "TESTDE01XXX", Adjustments: [{ IsCharge: false, Amount: 2m, ReasonCode: "42", Reason: "Service+allowance" }], Lines: [{ Adjustments: [{ IsCharge: true, Amount: 1m, ReasonCode: "AAA", Reason: "Service:charge" }] }] }, "ORDERS maps payment account, BIC and adjustment descriptions");
+            var unknownOrder = adjustedWrite.Succeeded ? Encoding.Latin1.GetString(adjustedWrite.Data!).Replace("TESTDE01XXX::17", "TESTDE01XXX::5", StringComparison.Ordinal) : "";
+            var unknownOrderRead = EdifactOrders.Read(Bytes(unknownOrder));
+            check(unknownOrderRead.Succeeded && unknownOrderRead.Losses.Any(x => x.Contains("C088", StringComparison.Ordinal)) && unknownOrderRead.Order?.PaymentInstitutionBic is null,
+                "ORDERS reports unsupported institution agencies");
+            var invalidOrder = adjustedOrder with { PaymentInstitutionBic = "NOT-A-BIC" };
+            var invalidOrderWrite = EdifactOrders.Write(invalidOrder, read.Envelope! with { Directory = version });
+            check(!invalidOrderWrite.Succeeded && invalidOrderWrite.Losses.Any(x => x.Contains("FinancialInstitutionId", StringComparison.Ordinal)), "ORDERS reports an unmappable institution identifier");
+            var oversizedOrder = adjustedOrder with { PaymentAccountId = new string('A', 36), Adjustments = [adjustedOrder.Adjustments[0] with { Reason = new string('x', 36) }] };
+            var oversizedWrite = EdifactOrders.Write(oversizedOrder, read.Envelope! with { Directory = version });
+            check(!oversizedWrite.Succeeded && oversizedWrite.Losses.Any(x => x.Contains("Payment", StringComparison.Ordinal)) && oversizedWrite.Losses.Any(x => x.Contains("Reason", StringComparison.Ordinal)),
+                "ORDERS reports account identifiers and adjustment descriptions exceeding directory limits");
+            var altered = Encoding.Latin1.GetString(orderWrite.Data!).Replace("CNT+2:1", "CNT+2:2", StringComparison.Ordinal);
+            check(!EdifactOrders.Read(Bytes(altered)).Succeeded, "EDIFACT ORDERS rejects incorrect line count");
+        }
+        var extraParty = order with { Seller = order.Seller! with { TradingName = "unmapped" } };
+        var orderLoss = EdifactOrders.Write(extraParty, read.Envelope!);
+        var orderAllowed = EdifactOrders.Write(extraParty, read.Envelope!, true);
+        check(!orderLoss.Succeeded && orderLoss.Losses.Any(x => x.Contains("/TradingName", StringComparison.Ordinal)) && orderAllowed.Succeeded, "EDIFACT ORDERS reports losses");
+        var rulesCount = DirectoryCases.Run(check);
+        var d22Path = Environment.GetEnvironmentVariable("EINVOICE_TEST_EDIFACT_D22A_ARCHIVE");
+        if (d22Path is not null)
+        {
+            var rules = EdifactDirectoryRules.Load(d22Path, EdifactDirectory.D22A);
+            var wrongVersionRejected = false;
+            try { _ = EdifactDirectoryRules.Load(d22Path, EdifactDirectory.D96A); }
+            catch (InvalidDataException) { wrongVersionRejected = true; }
+            check(wrongVersionRejected, "Directory loader rejects an archive under the wrong version hash");
+            var directoryResult = rules.Validate(Bytes(Invoice));
+            check(directoryResult.StructureMatches && !directoryResult.Complete && !directoryResult.Issues.Any(x => x.Severity == "error"), "Pinned D22A directory accepts the supported example without claiming full validation");
+            var extended = read.Document! with { Payment = new InvoicePayment("30", "ACCOUNT-1", "TESTDE01"), PaymentAccountName = "Holder", PaymentAccountIsProprietary = true, PeriodStart = new DateOnly(2026, 11, 1), Adjustments = [new InvoiceAdjustment(false, 2m, 20m, 10m, "42", "Service", "S", 19m, "VAT")], Lines = [read.Document!.Lines[0] with { SellerItemId = "SELL-1", BuyerItemId = "BUY-1", StandardItemId = "1234567890128", StandardItemScheme = "0160", PurchaseOrderLineId = "1", PeriodEnd = new DateOnly(2026, 11, 30), Adjustments = [new InvoiceAdjustment(true, 1m, null, null, "AAA", "Charge", null, null, null)] }] };
+            var extendedWrite = EdifactInvoic.Write(extended, read.Envelope!, true);
+            var extendedCheck = extendedWrite.Succeeded ? rules.Validate(extendedWrite.Data!) : null;
+            check(extendedCheck is { StructureMatches: true } && !extendedCheck.Issues.Any(x => x.Severity == "error"), "D22A directory checks mapped payment and adjustment groups");
+            var badDate = Invoice.Replace("DTM+137:20261211:102'", "", StringComparison.Ordinal).Replace("UNT+25+M1", "UNT+24+M1", StringComparison.Ordinal);
+            check(!rules.Validate(Bytes(badDate)).StructureMatches, "Pinned D22A directory rejects a missing required segment");
+        }
+        var d96Path = Environment.GetEnvironmentVariable("EINVOICE_TEST_EDIFACT_D96A_ARCHIVE");
+        if (d96Path is not null)
+        {
+            var rules = EdifactDirectoryRules.Load(d96Path, EdifactDirectory.D96A);
+            check(rules.Validate(Bytes(d96Text)).StructureMatches, "Pinned D96A directory accepts the supported example");
+            var extended = d96.Document! with { Payment = new InvoicePayment("30", "ACCOUNT-1", "TESTDE01"), PaymentAccountName = "Holder", PaymentAccountIsProprietary = true, PeriodStart = new DateOnly(2026, 11, 1), Adjustments = [new InvoiceAdjustment(false, 2m, 20m, 10m, "42", "Service", "S", 19m, "VAT")], Lines = [d96.Document!.Lines[0] with { SellerItemId = "SELL-1", BuyerItemId = "BUY-1", StandardItemId = "1234567890128", StandardItemScheme = "0160", PurchaseOrderLineId = "1", PeriodEnd = new DateOnly(2026, 11, 30), Adjustments = [new InvoiceAdjustment(true, 1m, null, null, "AAA", "Charge", null, null, null)] }] };
+            var extendedWrite = EdifactInvoic.Write(extended, d96.Envelope!, true);
+            var extendedCheck = extendedWrite.Succeeded ? rules.Validate(extendedWrite.Data!) : null;
+            check(extendedCheck is { StructureMatches: true } && !extendedCheck.Issues.Any(x => x.Severity == "error"), "D96A directory checks mapped payment and adjustment groups");
+            check(!rules.Validate(Bytes(Invoice)).StructureMatches, "Pinned directory rejects a different release");
+        }
+        return 66 + rulesCount;
+    }
+}

@@ -7,6 +7,7 @@ Install the package that fits your application:
 | Package | Purpose | Installation |
 | --- | --- | --- |
 | `EInvoice.Validation` | Validate electronic invoices using configured rule packages. | `dotnet add package EInvoice.Validation` |
+| `EInvoice.Edifact` | Use the separately packaged EDIFACT subset when available in v0.6.0. | `dotnet add package EInvoice.Edifact` |
 | `EInvoice.Validator.SDK` | Use the invoice SDK, models and conversion APIs. | `dotnet add package EInvoice.Validator.SDK` |
 | `Peppol.Core` | Use shared Peppol types. | `dotnet add package Peppol.Core` |
 | `Peppol.Discovery` | Discover Peppol participants and services. | `dotnet add package Peppol.Discovery` |

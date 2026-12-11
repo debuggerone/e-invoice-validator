@@ -15,6 +15,25 @@ class SupplyChain(unittest.TestCase):
    self.assertEqual(len(output['components']),2)
    self.assertIn({'ref':'pkg:nuget/One@1.0','dependsOn':['pkg:nuget/Two@2.0']},output['dependencies'])
    self.assertEqual(output,module.build(root))
+ def test_edifact_release_package_is_version_scoped(self):
+  module=load('publish-nuget-idempotent.py')
+  self.assertNotIn('EInvoice.Edifact',module.package_ids('0.5.0'))
+  self.assertIn('EInvoice.Edifact',module.package_ids('0.6.0-rc.1'))
+ def test_release_artifacts_require_version_specific_edifact_package(self):
+  with tempfile.TemporaryDirectory(dir=ROOT/'var') as td:
+   folder=Path(td);script=ROOT/'scripts'/'verify-release-artifacts.py'
+   ids=['EInvoice.Validation','Peppol.Core','Peppol.Discovery','Peppol.Client','EInvoice.Validator.SDK']
+   for name in ('SHA256SUMS','dependency-license-inventory.json','dependency-sbom.cdx.json','vulnerabilities.json','validation-worker-linux-x64.tar.gz','einvoice-cli.tar.gz'):
+    (folder/name).write_bytes(b'')
+   def write_package(name,version):
+    with zipfile.ZipFile(folder/f'{name}.{version}.nupkg','w') as archive:
+     archive.writestr(f'{name}.nuspec',f'<package><metadata><id>{name}</id><version>{version}</version></metadata></package>')
+    (folder/f'{name}.{version}.snupkg').write_bytes(b'')
+   for name in ids:write_package(name,'0.6.0')
+   command=[sys.executable,str(script),str(folder),'0.6.0']
+   self.assertNotEqual(subprocess.run(command,capture_output=True).returncode,0)
+   write_package('EInvoice.Edifact','0.6.0')
+   self.assertEqual(subprocess.run(command,capture_output=True).returncode,0)
  def test_advisories_and_malformed_report_are_rejected(self):
   with tempfile.TemporaryDirectory(dir=ROOT/'var') as td:
    path=Path(td)/'report.json';script=ROOT/'scripts'/'check-vulnerability-report.py'
@@ -36,7 +55,7 @@ class SupplyChain(unittest.TestCase):
   with tempfile.TemporaryDirectory(dir=ROOT/'var') as td:
    one=Path(td)/'one';two=Path(td)/'two';one.mkdir();two.mkdir()
    for folder in (one,two):
-    for i in range(5):
+    for i in range(6):
      with zipfile.ZipFile(folder/(str(i)+'.nupkg'),'w') as archive: archive.writestr('lib/item.dll',str(i))
    command=[sys.executable,str(ROOT/'scripts'/'check-reproducible-packages.py'),str(one),str(two)]
    self.assertEqual(subprocess.run(command,capture_output=True).returncode,0)

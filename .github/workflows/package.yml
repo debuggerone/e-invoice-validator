@@ -95,6 +95,8 @@ jobs:
             test -f "$baseline"
             dotnet pack "$project" -c Release --no-build /p:EnablePackageValidation=true /p:PackageValidationBaselinePath="$baseline" /p:ApiCompatEnableRuleCannotChangeParameterName=true -o "$GITHUB_WORKSPACE/var/ci/packages" /p:Version="$PACKAGE_VERSION" /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
           done
+          # The EDIFACT package has no prior public baseline; still check cross-target compatibility.
+          dotnet pack src/EInvoice.Edifact/EInvoice.Edifact.csproj -c Release --no-build /p:EnablePackageValidation=true -o "$GITHUB_WORKSPACE/var/ci/packages" /p:Version="$PACKAGE_VERSION" /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
           dotnet publish src/EInvoice.Validation.Worker/EInvoice.Validation.Worker.csproj -c Release -o "$GITHUB_WORKSPACE/var/ci/validation-worker" /p:Version="$PACKAGE_VERSION"
           python3 scripts/inventory-nuget-licenses.py --publish "$GITHUB_WORKSPACE/var/ci/validation-worker" --notices "$GITHUB_WORKSPACE/var/ci/validation-worker/licenses"
           cp LICENSE NOTICE COMMERCIAL-LICENSING.md "$GITHUB_WORKSPACE/var/ci/validation-worker/"
@@ -128,7 +130,7 @@ jobs:
             mkdir -p "$source" "$output"
             git archive "$GITHUB_SHA" | tar -x -C "$source"
             dotnet restore "$source/EInvoice.slnx" --locked-mode /p:Version="$PACKAGE_VERSION"
-            for project in EInvoice.Validation Peppol.Core Peppol.Discovery Peppol.Client EInvoice.SDK; do
+            for project in EInvoice.Validation Peppol.Core Peppol.Discovery Peppol.Client EInvoice.SDK EInvoice.Edifact; do
               dotnet pack "$source/src/$project/$project.csproj" -c Release --no-restore -o "$output" /p:Version="$PACKAGE_VERSION" "/p:PathMap=$source=/_/"
             done
           done
@@ -155,7 +157,7 @@ jobs:
           target = next(iter(assets['targets'].values()))
           by_id = {key.split('/')[0]: value for key, value in target.items()}
           ids = set(by_id)
-          forbidden = {name for name in ids if name == 'EInvoice.Validator.SDK' or name.startswith('Peppol.')}
+          forbidden = {name for name in ids if name in {'EInvoice.Validator.SDK', 'EInvoice.Edifact'} or name.startswith('Peppol.')}
           direct = set(by_id.get('EInvoice.Validation', {}).get('dependencies', {}))
           if forbidden or direct != {'SaxonCS-HE'}:
               raise SystemExit(f'Unexpected standalone project dependencies: direct={sorted(direct)}, forbidden={sorted(forbidden)}')

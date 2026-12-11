@@ -20,6 +20,11 @@
           "Microsoft.Bcl.Memory": "9.0.0"
         }
       },
+      "indice.Edi": {
+        "type": "Transitive",
+        "resolved": "1.12.0",
+        "contentHash": "XWdcwxSaMbOHIK/iB2iFECDjRKVqiIR+aSLn075LI7MJUPQP5bfvD/ZLa84d0KJD5ppZqYN34aprErI3XiQ8mg=="
+      },
       "J2N": {
         "type": "Transitive",
         "resolved": "2.1.0",
@@ -236,6 +241,13 @@
         "type": "Transitive",
         "resolved": "6.1.1",
         "contentHash": "LVm6vUUWhghUATpbB4iYKgepkV86fDF6V6qHQKG/rnrvsMX0aUMse97lvNmGDEtq9BSp710xtJ3lTaAV44moXg=="
+      },
+      "einvoice.edifact": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Validator.SDK": "[1.0.0, )",
+          "indice.Edi": "[1.12.0, )"
+        }
       },
       "einvoice.validation": {
         "type": "Project",

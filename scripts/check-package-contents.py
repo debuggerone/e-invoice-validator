@@ -21,6 +21,8 @@ for package in packages:
             raise SystemExit(f"Project license or third-party inventory missing from {package.name}")
         if not any(name.lower() == "licenses/zugferd-2.5.2.md" for name in names):
             raise SystemExit(f"FeRD notice missing from {package.name}")
+        if package.name.lower().startswith("einvoice.edifact.") and "licenses/indice-edi-MIT.txt" not in names:
+            raise SystemExit(f"EDI.Net notice missing from {package.name}")
         nuspecs = [name for name in names if name.lower().endswith(".nuspec")]
         if len(nuspecs) != 1:
             raise SystemExit(f"Missing or ambiguous nuspec in {package.name}")

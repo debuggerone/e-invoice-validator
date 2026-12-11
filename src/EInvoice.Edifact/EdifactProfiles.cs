@@ -1,0 +1,21 @@
+namespace EInvoice.SDK.Edifact;
+
+/// <summary>Versioned identification of the restricted bilateral message subset.</summary>
+public sealed record EdifactProfile(EdifactDirectory Directory, string MessageType, string Syntax, string PartnerScope);
+
+public static class EdifactProfiles
+{
+    private static readonly IReadOnlyList<EdifactProfile> profiles = Array.AsReadOnly(new[]
+    {
+        new EdifactProfile(EdifactDirectory.D96A, "INVOIC", "UNOC:3", "bilateral-subset"),
+        new EdifactProfile(EdifactDirectory.D22A, "INVOIC", "UNOC:3", "bilateral-subset"),
+        new EdifactProfile(EdifactDirectory.D96A, "ORDERS", "UNOC:3", "bilateral-subset"),
+        new EdifactProfile(EdifactDirectory.D22A, "ORDERS", "UNOC:3", "bilateral-subset")
+    });
+    public static IReadOnlyList<EdifactProfile> Supported => profiles;
+}
+
+public sealed record EdifactInvoiceWriteRequest(EInvoice.SDK.Invoices.InvoiceDocument Document, EdifactEnvelope Envelope, bool AllowLossy = false);
+public sealed record EdifactOrderWriteRequest(PurchaseOrder Order, EdifactEnvelope Envelope, bool AllowLossy = false);
+
+public sealed record EdifactXmlWriteRequest(byte[] Xml, EdifactEnvelope Envelope, bool AllowLossy = false);
