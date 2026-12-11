@@ -22,7 +22,15 @@ public static class FrenchVatCategory15Supplement
             XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
             XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
             IEnumerable<XElement> taxes;
+            var coreVatFields = new HashSet<XElement>();
             XName category;
+            var isCii = root.Name == cii + "CrossIndustryInvoice";
+            var profiles = isCii
+                ? root.Elements(cii + "ExchangedDocumentContext").Elements(ram + "GuidelineSpecifiedDocumentContextParameter").Elements(ram + "ID").Take(2).ToArray()
+                : root.Elements(cbc + "CustomizationID").Take(2).ToArray();
+            var coreOnlyProfile = profiles.Length == 1 && !profiles[0].HasElements &&
+                (profiles[0].Value == "urn:cen.eu:en16931:2017" ||
+                 (isCii && profiles[0].Value is ("urn:factur-x.eu:1p0:basicwl" or "urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic")));
             if (root.Name == cii + "CrossIndustryInvoice")
             {
                 var transaction = root.Element(cii + "SupplyChainTradeTransaction");
@@ -33,7 +41,9 @@ public static class FrenchVatCategory15Supplement
                     .SelectMany(l => l.Elements(ram + "SpecifiedLineTradeSettlement"));
                 var lines = lineSettlements.SelectMany(s => s.Elements(ram + "ApplicableTradeTax"))
                     .Concat(lineSettlements.SelectMany(s => s.Elements(ram + "SpecifiedTradeAllowanceCharge")).SelectMany(a => a.Elements(ram + "CategoryTradeTax")));
-                taxes = header.Concat(lines);
+                taxes = header.Concat(lines).ToArray();
+                coreVatFields.UnionWith(header);
+                coreVatFields.UnionWith(lineSettlements.SelectMany(s => s.Elements(ram + "ApplicableTradeTax")));
                 category = ram + "CategoryCode";
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
@@ -43,7 +53,9 @@ public static class FrenchVatCategory15Supplement
                 var invoiceLines = root.Elements().Where(e => e.Name == cac + "InvoiceLine" || e.Name == cac + "CreditNoteLine");
                 var lines = invoiceLines.SelectMany(l => l.Elements(cac + "Item")).SelectMany(i => i.Elements(cac + "ClassifiedTaxCategory"))
                     .Concat(invoiceLines.SelectMany(l => l.Elements(cac + "AllowanceCharge")).SelectMany(a => a.Elements(cac + "TaxCategory")));
-                taxes = header.Concat(lines);
+                taxes = header.Concat(lines).ToArray();
+                coreVatFields.UnionWith(header);
+                coreVatFields.UnionWith(invoiceLines.SelectMany(l => l.Elements(cac + "Item")).SelectMany(i => i.Elements(cac + "ClassifiedTaxCategory")));
                 category = cbc + "ID";
             }
             else throw new InvalidDataException("Unsupported invoice syntax.");
@@ -54,13 +66,16 @@ public static class FrenchVatCategory15Supplement
                 var schemes = root.Name == cii + "CrossIndustryInvoice"
                     ? tax.Elements(ram + "TypeCode").Take(2).ToArray()
                     : tax.Elements(cac + "TaxScheme").SelectMany(s => s.Elements(cbc + "ID")).Take(2).ToArray();
-                if (schemes.Length != 1 || schemes[0].HasElements || string.IsNullOrWhiteSpace(schemes[0].Value))
-                {
-                    complete = false;
-                    continue;
-                }
-                if (schemes[0].Value != "VAT") continue;
+                var unknownScheme = (!isCii && tax.Elements(cac + "TaxScheme").Take(2).Count() != 1) ||
+                    schemes.Length != 1 || schemes[0].HasElements || string.IsNullOrWhiteSpace(schemes[0].Value);
+                if (unknownScheme) complete = false;
+                else if (schemes[0].Value != "VAT") continue;
                 var values = tax.Elements(category).Take(2).ToArray();
+                // A missing tax type is still incomplete. In a core-only profile,
+                // a scalar category at the mapped VAT business-term path can
+                // independently violate the category rule.
+                if (unknownScheme && (!coreOnlyProfile || !coreVatFields.Contains(tax) || values.Length != 1 || values[0].HasElements || string.IsNullOrWhiteSpace(values[0].Value)))
+                    continue;
                 if (values.Length > 1 || values.Any(value => value.HasElements))
                 {
                     complete = false;
