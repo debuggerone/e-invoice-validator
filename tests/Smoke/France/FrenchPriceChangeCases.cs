@@ -39,6 +39,30 @@ internal static class FrenchPriceChangeCases
             !Check(xml, noClassification).Complete && !Check(xml, wrongLine).Complete &&
             !FrenchInvoice15PriceChangeSupplement.Check(Encoding.UTF8.GetBytes(xml), null).Complete,
             "Price-change checks require bound classification and unambiguous explicit bases");
+        var baseOne = new FrenchInvoice15ExternalPriceBase("1", "C62");
+        var bases = new FrenchInvoice15PriceChangeBases(baseOne, baseOne, baseOne, baseOne, baseOne, baseOne);
+        FrenchInvoice15PriceChangeEvidence WithBases(string document, FrenchInvoice15PriceChangeBases suppliedBases) =>
+            Evidence(document) with { MissingBases = new Dictionary<string, FrenchInvoice15PriceChangeBases> { ["L1"] = suppliedBases } };
+        var inferred = Check(missingBase, WithBases(missingBase, bases));
+        var differingBase = Check(missingBase, WithBases(missingBase, bases with { NetOld = new("2", "C62") }));
+        var missingOne = Check(missingBase, WithBases(missingBase, bases with { NetNew = null }));
+        var invalidExternal = Check(missingBase, WithBases(missingBase, bases with { GrossNew = new("0", "C62") }));
+        var conflictingEvidence = Check(xml, WithBases(xml, bases));
+        check(inferred.Complete && !Has(inferred) && Has(differingBase) && !missingOne.Complete && !invalidExternal.Complete &&
+            !conflictingEvidence.Complete && !Check(missingBase, WithBases(xml, bases)).Complete,
+            "Omitted price bases require valid input-bound external facts and cannot override invoice bases");
+        var inclusiveGroup = "<ram:IncludedTradeTax><ram:TypeCode>VAT</ram:TypeCode><ram:GrandTotalAmount>2.40</ram:GrandTotalAmount></ram:IncludedTradeTax>";
+        var inclusiveApplied = Price("Net", null, "2").Replace("</ram:ChargeAmount>", "</ram:ChargeAmount>" + inclusiveGroup);
+        FrenchInvoice15BusinessResult CheckBasis(string document) => FrenchInvoice15PriceBasisSupplement.Check(Encoding.UTF8.GetBytes(document));
+        var sharedBase = Document(inclusiveApplied + Price("Net", "AAK", "12"));
+        var noBasis = sharedBase.Replace("<ram:BasisQuantity unitCode=\"C62\">1</ram:BasisQuantity>", "");
+        var typedInclusive = Document(inclusiveApplied + Price("Net", "AAK", "12").Replace("</ram:ChargeAmount>", "</ram:ChargeAmount>" + inclusiveGroup));
+        var duplicateApplied = Document(inclusiveApplied + Price("Net", null, "3"));
+        var duplicateVat = Document(inclusiveApplied.Replace(inclusiveGroup, inclusiveGroup + inclusiveGroup));
+        var invalidBasis = Document(inclusiveApplied.Replace("unitCode=\"C62\"", "unitCode=\"\""));
+        check(CheckBasis(sharedBase).Complete && CheckBasis(noBasis).Complete && !CheckBasis(typedInclusive).Complete &&
+            !CheckBasis(duplicateApplied).Complete && !CheckBasis(duplicateVat).Complete && !CheckBasis(invalidBasis).Complete,
+            "The shared applied CII basis is structural; typed or ambiguous inclusive prices remain incomplete");
         var mixed = Document(prices.Replace(Price("Net", null, "2"), Price("Net", null, "4"))
             .Replace(Price("Gross", "AAL", "12"), ""));
         var result = Check(mixed);

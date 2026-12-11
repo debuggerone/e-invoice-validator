@@ -20,10 +20,35 @@ public sealed record FrenchInvoiceContext15Evidence(DateOnly? InvoiceDate, DateO
     public IReadOnlyDictionary<string, FrenchInvoice15VatInclusiveLine>? VatInclusiveLines { get; init; }
     /// <summary>Caller classification of price-change lines, bound to the exact invoice bytes.</summary>
     public FrenchInvoice15PriceChangeEvidence? PriceChangeLines { get; init; }
+    /// <summary>Caller-reviewed line adjustment reason/code agreement, bound to the exact invoice bytes.</summary>
+    public FrenchInvoice15AdjustmentMeaningEvidence? AdjustmentMeanings { get; init; }
+    /// <summary>Caller-supplied effective-price facts, bound to the exact invoice bytes.</summary>
+    public FrenchInvoice15EffectivePriceEvidence? EffectivePrices { get; init; }
 }
 
+/// <summary>Whether a line has an effective price and, when present, its externally established value and basis.</summary>
+public sealed record FrenchInvoice15EffectivePriceLine(bool Present, string? Price, string? BaseQuantity, string? BaseUnitCode);
+
+/// <summary>Caller-supplied effective-price facts keyed by line ID and invoice currency.</summary>
+public sealed record FrenchInvoice15EffectivePriceEvidence(string InputSha256, string CurrencyCode, IReadOnlyDictionary<string, FrenchInvoice15EffectivePriceLine> Lines);
+
+/// <summary>Reviewed agreement for line adjustments keyed by line ID and zero-based adjustment position.</summary>
+public sealed record FrenchInvoice15AdjustmentMeaningEvidence(string InputSha256, IReadOnlyDictionary<string, IReadOnlyDictionary<int, bool>> Lines);
+
 /// <summary>Identifies which line IDs invoice an old-to-new price difference.</summary>
-public sealed record FrenchInvoice15PriceChangeEvidence(string InputSha256, IReadOnlyDictionary<string, bool> Lines);
+public sealed record FrenchInvoice15PriceChangeEvidence(string InputSha256, IReadOnlyDictionary<string, bool> Lines)
+{
+    /// <summary>Caller-verified bases for price groups whose basis is absent from the invoice, keyed by line ID.</summary>
+    public IReadOnlyDictionary<string, FrenchInvoice15PriceChangeBases>? MissingBases { get; init; }
+}
+
+/// <summary>A price base quantity and unit established outside the invoice.</summary>
+public sealed record FrenchInvoice15ExternalPriceBase(string Quantity, string UnitCode);
+
+/// <summary>External bases for the applied, new and old net and gross price groups.</summary>
+public sealed record FrenchInvoice15PriceChangeBases(
+    FrenchInvoice15ExternalPriceBase? NetApplied, FrenchInvoice15ExternalPriceBase? NetNew, FrenchInvoice15ExternalPriceBase? NetOld,
+    FrenchInvoice15ExternalPriceBase? GrossApplied, FrenchInvoice15ExternalPriceBase? GrossNew, FrenchInvoice15ExternalPriceBase? GrossOld);
 
 /// <summary>Currency precision supplied from a caller-trusted, applicable source.</summary>
 public sealed record FrenchInvoice15CurrencyPrecision(string CurrencyCode, int MinorUnitDigits);

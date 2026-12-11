@@ -29,6 +29,11 @@ public static class FrenchInvoice15PriceChangeSupplement
                 !string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase)) return Incomplete();
             var supplied = new Dictionary<string, bool>(evidence.Lines, StringComparer.Ordinal);
             if (supplied.Keys.Any(string.IsNullOrWhiteSpace)) return Incomplete();
+            if (evidence.MissingBases is { Count: > 10000 }) return Incomplete();
+            var externalBases = evidence.MissingBases is null ? new Dictionary<string, FrenchInvoice15PriceChangeBases>(StringComparer.Ordinal) :
+                new Dictionary<string, FrenchInvoice15PriceChangeBases>(evidence.MissingBases, StringComparer.Ordinal);
+            if (externalBases.Any(entry => string.IsNullOrWhiteSpace(entry.Key) || entry.Value is null ||
+                !supplied.TryGetValue(entry.Key, out var applies) || !applies)) return Incomplete();
             var transactions = root.Elements(Cii + "SupplyChainTradeTransaction").Take(2).ToArray();
             if (transactions.Length != 1) return Incomplete();
             var currencies = transactions[0].Elements(Ram + "ApplicableHeaderTradeSettlement").Elements(Ram + "InvoiceCurrencyCode").Take(2).ToArray();
@@ -49,6 +54,7 @@ public static class FrenchInvoice15PriceChangeSupplement
             {
                 if (!supplied.TryGetValue(id, out var isPriceChange)) { complete = false; continue; }
                 if (!isPriceChange) continue;
+                externalBases.TryGetValue(id, out var missingBases);
                 var agreements = line.Elements(Ram + "SpecifiedLineTradeAgreement").Take(2).ToArray();
                 if (agreements.Length != 1) { complete = false; continue; }
                 void CheckPrices(string elementName, bool required)
@@ -59,7 +65,14 @@ public static class FrenchInvoice15PriceChangeSupplement
                     var applied = groups.Where(group => !group.Elements(Ram + "TypeCode").Any()).Take(2).ToArray();
                     var newer = groups.Where(group => (string?)group.Element(Ram + "TypeCode") == "AAK").Take(2).ToArray();
                     var older = groups.Where(group => (string?)group.Element(Ram + "TypeCode") == "AAL").Take(2).ToArray();
-                    if (!required && applied.Length == 0 && newer.Length == 0 && older.Length == 0) return;
+                    FrenchInvoice15ExternalPriceBase?[] fallback = elementName == "NetPriceProductTradePrice"
+                        ? [missingBases?.NetApplied, missingBases?.NetNew, missingBases?.NetOld]
+                        : [missingBases?.GrossApplied, missingBases?.GrossNew, missingBases?.GrossOld];
+                    if (!required && applied.Length == 0 && newer.Length == 0 && older.Length == 0)
+                    {
+                        if (fallback.Any(item => item is not null)) complete = false;
+                        return;
+                    }
                     if (applied.Length != 1 || newer.Length != 1 || older.Length != 1) { complete = false; return; }
                     var compared = new[] { applied[0], newer[0], older[0] };
                     var values = new BigInteger[3];
@@ -72,15 +85,22 @@ public static class FrenchInvoice15PriceChangeSupplement
                         var amounts = compared[index].Elements(Ram + "ChargeAmount").Take(2).ToArray();
                         if (amounts.Length != 1 || !FrenchInvoice15VatInclusiveSupplement.Number(amounts[0], 6, currencies[0].Value, out values[index])) amountsOk = false;
                         var quantities = compared[index].Elements(Ram + "BasisQuantity").Take(2).ToArray();
-                        if (quantities.Length != 1 || !FrenchInvoice15VatInclusiveSupplement.Number(quantities[0], 4, null, out bases[index]) || bases[index] <= 0 ||
+                        if (quantities.Length == 0 && fallback[index] is { } external)
+                        {
+                            if (!FrenchInvoice15VatInclusiveSupplement.Number(external.Quantity, 4, out bases[index]) || bases[index] <= 0 ||
+                                string.IsNullOrWhiteSpace(external.UnitCode)) basesOk = false;
+                            else units[index] = external.UnitCode;
+                        }
+                        else if (quantities.Length != 1 || fallback[index] is not null ||
+                            !FrenchInvoice15VatInclusiveSupplement.Number(quantities[0], 4, null, out bases[index]) || bases[index] <= 0 ||
                             string.IsNullOrWhiteSpace((string?)quantities[0].Attribute("unitCode"))) basesOk = false;
                         else units[index] = (string)quantities[0].Attribute("unitCode")!;
                     }
                     if (!amountsOk || !basesOk) complete = false;
                     if (basesOk && (bases[0] != bases[1] || bases[0] != bases[2] || units[0] != units[1] || units[0] != units[2]))
-                        Report(line, "The compared " + elementName + " prices do not use the same price base quantity and unit.");
+                        Report(line, "The compared " + elementName + " prices do not use the same price base quantity and unit, using any caller-supplied bases.");
                     else if (basesOk && amountsOk && values[0] != values[1] - values[2])
-                        Report(line, "The applied " + elementName + " price differs from the new price minus the old price.");
+                        Report(line, "The applied " + elementName + " price differs from the new price minus the old price, using any caller-supplied bases.");
                 }
                 void Report(XElement location, string message)
                 {
@@ -95,7 +115,7 @@ public static class FrenchInvoice15PriceChangeSupplement
                 CheckPrices("GrossPriceProductTradePrice", false);
                 if (issues.Count >= 1000) { complete = false; break; }
             }
-            if (!complete) issues.Add(new Issue("france-invoice-1.5", "information", "Some price-change lines require classification or unambiguous amounts and explicit price bases."));
+            if (!complete) issues.Add(new Issue("france-invoice-1.5", "information", "Some price-change lines require classification or unambiguous amounts and price bases."));
             return new(complete, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException or OverflowException) { return Incomplete(); }
