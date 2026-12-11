@@ -47,9 +47,9 @@ internal static class FrenchVatInclusiveCases
                 !Has(lineMidpoint, rule18) && !Has(lineNegativeMidpoint, rule18) && Has(lineWrongMidpoint, rule18),
                 "Inclusive line amount midpoint rounding is symmetric around zero");
             var noMethod = Check(good, null);
-            check(!noMethod.Complete && noMethod.Issues.All(i => i.Severity != "warning"), "Method is not inferred from supplied amounts");
+            check(noMethod.Complete && noMethod.Issues.All(i => i.Severity != "warning") && !Check(Document(profile, grossPrice: "6.10"), null).Complete, "Source-consistent line calculations need no method assumption; unknown-applicability mismatches remain incomplete");
             var noVatStatus = Check(good, new Dictionary<string, FrenchInvoice15VatInclusiveLine> { ["L1"] = new(true, null) });
-            check(!noVatStatus.Complete && !Has(noVatStatus, rule19), "Unknown VAT treatment remains incomplete");
+            check(noVatStatus.Complete && !Has(noVatStatus, rule19) && !Check(Document(profile, net: "10.01"), new Dictionary<string, FrenchInvoice15VatInclusiveLine> { ["L1"] = new(true, null) }).Complete, "Source-consistent net amounts need no VAT treatment assumption");
             var notInclusive = Check(Document(profile, grossPrice: "99"), new Dictionary<string, FrenchInvoice15VatInclusiveLine> { ["L1"] = new(false, null) });
             check(notInclusive.Complete && notInclusive.Issues.Count == 0, "An explicitly non-inclusive line is not assessed as inclusive");
             var noGrossAdjustment = Document(profile, charge: "1.20").Replace("<ram:CategoryTradeTax><ram:TypeCode>VAT</ram:TypeCode><ram:GrandTotalAmount>1.20</ram:GrandTotalAmount></ram:CategoryTradeTax>", "");
