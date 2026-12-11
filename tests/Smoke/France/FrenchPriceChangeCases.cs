@@ -1,0 +1,53 @@
+// Regression cases for caller-classified Factur-X price changes.
+
+using System.Security.Cryptography;
+using System.Text;
+using EInvoice.SDK.France;
+
+namespace SmokeCases.France;
+
+internal static class FrenchPriceChangeCases
+{
+    internal static void Run(Action<bool, string> check, French15CompositeValidator composite)
+    {
+        string Price(string kind, string? type, string amount, string basis = "1", string unit = "C62") =>
+            "<ram:" + kind + "PriceProductTradePrice>" + (type is null ? "" : "<ram:TypeCode>" + type + "</ram:TypeCode>") +
+            "<ram:ChargeAmount>" + amount + "</ram:ChargeAmount><ram:BasisQuantity unitCode=\"" + unit + "\">" + basis + "</ram:BasisQuantity></ram:" + kind + "PriceProductTradePrice>";
+        var prices = Price("Net", null, "2") + Price("Net", "AAK", "12") + Price("Net", "AAL", "10") +
+                     Price("Gross", null, "3") + Price("Gross", "AAK", "15") + Price("Gross", "AAL", "12");
+        var xml = Document(prices);
+        FrenchInvoice15PriceChangeEvidence Evidence(string document, bool classification = true) =>
+            new(Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(document))), new Dictionary<string, bool> { ["L1"] = classification });
+        FrenchInvoice15BusinessResult Check(string document, FrenchInvoice15PriceChangeEvidence? evidence = null) =>
+            FrenchInvoice15PriceChangeSupplement.Check(Encoding.UTF8.GetBytes(document), evidence ?? Evidence(document));
+        bool Has(FrenchInvoice15BusinessResult result) => result.Issues.Any(i => i.Rule == "BR-FXEXT-15");
+        var good = Check(xml);
+        var badNetXml = Document(prices.Replace(Price("Net", null, "2"), Price("Net", null, "2.01")));
+        var badGrossXml = Document(prices.Replace(Price("Gross", "AAK", "15"), Price("Gross", "AAK", "16")));
+        var badBasis = Document(prices.Replace(Price("Net", "AAL", "10"), Price("Net", "AAL", "10", "2")));
+        var badUnit = Document(prices.Replace(Price("Gross", "AAL", "12"), Price("Gross", "AAL", "12", "1", "KGM")));
+        check(good.Complete && !Has(good) && Has(Check(badNetXml)) && Has(Check(badGrossXml)) && Has(Check(badBasis)) && Has(Check(badUnit)),
+            "Factur-X price differences and their bases are checked independently for net and gross prices");
+        var missingBase = Document(prices.Replace("<ram:BasisQuantity unitCode=\"C62\">1</ram:BasisQuantity>", ""));
+        var duplicate = Document(prices + Price("Net", "AAK", "12"));
+        var partialGross = Document(prices.Replace(Price("Gross", "AAL", "12"), ""));
+        var notDifference = Check(badNetXml, Evidence(badNetXml, false));
+        var noClassification = new FrenchInvoice15PriceChangeEvidence(Evidence(xml).InputSha256, new Dictionary<string, bool>());
+        var wrongLine = new FrenchInvoice15PriceChangeEvidence(Evidence(xml).InputSha256, new Dictionary<string, bool> { ["other"] = true });
+        check(!Check(missingBase).Complete && !Check(duplicate).Complete && !Check(partialGross).Complete &&
+            notDifference.Complete && !Has(notDifference) && !Check(badNetXml, Evidence(xml)).Complete &&
+            !Check(xml, noClassification).Complete && !Check(xml, wrongLine).Complete &&
+            !FrenchInvoice15PriceChangeSupplement.Check(Encoding.UTF8.GetBytes(xml), null).Complete,
+            "Price-change checks require bound classification and unambiguous explicit bases");
+        var mixed = Document(prices.Replace(Price("Net", null, "2"), Price("Net", null, "4"))
+            .Replace(Price("Gross", "AAL", "12"), ""));
+        var result = Check(mixed);
+        var context = new FrenchInvoiceContext15Evidence(null, null, null) { PriceChangeLines = Evidence(mixed) };
+        var combined = composite.CheckInvoice(Encoding.UTF8.GetBytes(mixed), false, null, context: context);
+        check(!result.Complete && Has(result) && combined.Issues.Any(i => i.Rule == "BR-FXEXT-15" && i.Severity == "information"),
+            "An established net-price finding survives an incomplete gross comparison in the composite");
+    }
+
+    private static string Document(string prices) =>
+        "<rsm:CrossIndustryInvoice xmlns:rsm=\"urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100\" xmlns:ram=\"urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100\"><rsm:ExchangedDocumentContext><ram:GuidelineSpecifiedDocumentContextParameter><ram:ID>urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended</ram:ID></ram:GuidelineSpecifiedDocumentContextParameter></rsm:ExchangedDocumentContext><rsm:SupplyChainTradeTransaction><ram:IncludedSupplyChainTradeLineItem><ram:AssociatedDocumentLineDocument><ram:LineID>L1</ram:LineID></ram:AssociatedDocumentLineDocument><ram:SpecifiedLineTradeAgreement>" + prices + "</ram:SpecifiedLineTradeAgreement></ram:IncludedSupplyChainTradeLineItem><ram:ApplicableHeaderTradeSettlement><ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode></ram:ApplicableHeaderTradeSettlement></rsm:SupplyChainTradeTransaction></rsm:CrossIndustryInvoice>";
+}
