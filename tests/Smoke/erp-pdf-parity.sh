@@ -17,7 +17,7 @@ cleanup() {
 }
 trap cleanup EXIT
 EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-pdf "$rules" "$version" "$invoice" "$scratch/cli.pdf" XRECHNUNG "$icc" "$font" "$qpdf" "$vera" "$scratch/work" --culture=de-DE --design=Modern
-EINVOICE_API_KEY=synthetic-test EINVOICE_RULE_PACKAGE_PATH="$rules" EINVOICE_RULE_VERSION="$version" EINVOICE_VALIDATION_WORKER="$worker" EINVOICE_TRUST_MODE=development EINVOICE_IDEMPOTENCY_PATH="$scratch/idempotency" EINVOICE_QPDF_PATH="$qpdf" EINVOICE_VERAPDF_PATH="$vera" EINVOICE_PDFTOTEXT_PATH="$pdftext" EINVOICE_HYBRID_ICC_PATH="$icc" EINVOICE_HYBRID_FONT_PATH="$font" EINVOICE_HYBRID_WORK_PATH="$scratch/api-work" ASPNETCORE_URLS='http://127.0.0.1:15850' dotnet "$api" > "$scratch/api.log" 2>&1 &
+env -u EINVOICE_GHOSTSCRIPT_PATH EINVOICE_API_KEY=synthetic-test EINVOICE_RULE_PACKAGE_PATH="$rules" EINVOICE_RULE_VERSION="$version" EINVOICE_VALIDATION_WORKER="$worker" EINVOICE_TRUST_MODE=development EINVOICE_IDEMPOTENCY_PATH="$scratch/idempotency" EINVOICE_QPDF_PATH="$qpdf" EINVOICE_VERAPDF_PATH="$vera" EINVOICE_PDFTOTEXT_PATH="$pdftext" EINVOICE_HYBRID_ICC_PATH="$icc" EINVOICE_HYBRID_FONT_PATH="$font" EINVOICE_HYBRID_WORK_PATH="$scratch/api-work" ASPNETCORE_URLS='http://127.0.0.1:15850' dotnet "$api" > "$scratch/api.log" 2>&1 &
 api_pid=$!
 ready=false
 for _ in {1..60}; do
@@ -26,6 +26,14 @@ for _ in {1..60}; do
   sleep 1
 done
 [ "$ready" = true ]
+curl -fsS -o "$scratch/full-capabilities.json" -H 'Authorization: Bearer synthetic-test' 'http://127.0.0.1:15850/v1/invoices/capabilities'
+python3 - "$scratch/full-capabilities.json" <<'PY'
+import json, sys
+with open(sys.argv[1], encoding='utf-8') as f: caps = json.load(f)
+assert all(caps[k] for k in ('hybridExtractionConfigured', 'existingPdfEmbeddingConfigured',
+    'hybridIssuanceConfigured', 'hybridComparisonConfigured', 'hybridHtmlRenderingConfigured'))
+assert not caps['existingPdfConversionConfigured']  # Ghostscript was not configured.
+PY
 status=$(curl -sS -o "$scratch/api.pdf" -w '%{http_code}' -H 'Authorization: Bearer synthetic-test' -H 'Content-Type: application/json' --data-binary "@$invoice" 'http://127.0.0.1:15850/v1/invoices/issue-pdf?profile=XRECHNUNG&culture=de-DE&design=Modern')
 [ "$status" = 200 ]
 EINVOICE_IDEMPOTENCY_PATH="$scratch/idempotency" EINVOICE_IDEMPOTENCY_KEY=pdf-cli-first EINVOICE_IDEMPOTENCY_MODE=shared-v1 EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-pdf "$rules" "$version" "$invoice" "$scratch/shared-cli.pdf" XRECHNUNG "$icc" "$font" "$qpdf" "$vera" "$scratch/work" --culture=de-DE --design=Modern
@@ -94,10 +102,30 @@ curl -fsS -o "$scratch/compare-only-capabilities.json" -H 'Authorization: Bearer
 python3 - "$scratch/compare-only-capabilities.json" <<'PY'
 import json, sys
 with open(sys.argv[1], encoding='utf-8') as f: caps = json.load(f)
-if not caps['hybridComparisonConfigured'] or not caps['hybridHtmlRenderingConfigured'] or caps['existingPdfConversionConfigured'] or caps['hybridIssuanceConfigured']:
+if not all(caps[k] for k in ('hybridExtractionConfigured', 'existingPdfEmbeddingConfigured', 'hybridComparisonConfigured', 'hybridHtmlRenderingConfigured')) or caps['existingPdfConversionConfigured'] or caps['hybridIssuanceConfigured']:
     raise SystemExit('Comparison-only capabilities are incorrect')
 PY
 status=$(curl -sS -o "$scratch/compare-only.json" -w '%{http_code}' -H 'Authorization: Bearer synthetic-test' -H 'Content-Type: application/pdf' --data-binary "@$scratch/cli.pdf" 'http://127.0.0.1:15850/v1/invoices/hybrid/compare?culture=de-DE&level=3b&jurisdiction=germany')
 [ "$status" = 200 ]
 cmp "$scratch/api-comparison.json" "$scratch/compare-only.json"
+kill "$api_pid"
+wait "$api_pid" || true
+api_pid=
+# A configured path is not a health probe: this intentionally nonexistent tool is never executed.
+env EINVOICE_API_KEY=synthetic-test EINVOICE_RULE_PACKAGE_PATH="$rules" EINVOICE_RULE_VERSION="$version" EINVOICE_VALIDATION_WORKER="$worker" EINVOICE_TRUST_MODE=development EINVOICE_QPDF_PATH="$qpdf" EINVOICE_VERAPDF_PATH="$vera" EINVOICE_PDFTOTEXT_PATH="$pdftext" EINVOICE_HYBRID_ICC_PATH="$icc" EINVOICE_HYBRID_FONT_PATH="$font" EINVOICE_GHOSTSCRIPT_PATH="$scratch/private-nonexistent-ghostscript" EINVOICE_HYBRID_WORK_PATH="$scratch/convert-work" ASPNETCORE_URLS='http://127.0.0.1:15850' dotnet "$api" > "$scratch/convert-api.log" 2>&1 &
+api_pid=$!
+ready=false
+for _ in {1..60}; do
+  if curl -fsS 'http://127.0.0.1:15850/healthz' > /dev/null; then ready=true; break; fi
+  if ! kill -0 "$api_pid" 2>/dev/null; then exit 1; fi
+  sleep 1
+done
+[ "$ready" = true ]
+curl -fsS -o "$scratch/convert-capabilities.json" -H 'Authorization: Bearer synthetic-test' 'http://127.0.0.1:15850/v1/invoices/capabilities'
+python3 - "$scratch/convert-capabilities.json" <<'PY'
+import json, sys
+with open(sys.argv[1], encoding='utf-8') as f: caps = json.load(f)
+assert caps['existingPdfConversionConfigured'] and caps['hybridIssuanceConfigured']
+assert 'private-nonexistent-ghostscript' not in json.dumps(caps) and 'synthetic-test' not in json.dumps(caps)
+PY
 echo 'ERP PDF presentation and XML parity passed.'

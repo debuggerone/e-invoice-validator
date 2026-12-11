@@ -99,6 +99,13 @@ internal static class RegistryCases
             capabilities.PdfA3Levels.SequenceEqual(["3a", "3b", "3u"]) && capabilities.HybridJurisdictions.SequenceEqual(["factur-x", "germany"]) &&
             capabilities.ProvisioningAdapters.Contains("OfflineRuntime") && capabilities.HtmlRendering,
             "SDK capabilities expose profiles and configurable adapters");
+        check(capabilities.InputFormats.SequenceEqual(["invoice-json-v1", "invoice-xml", "pdf"]) &&
+            capabilities.OutputFormats.SequenceEqual(["json", "invoice-xml", "hybrid-pdf", "html"]) &&
+            capabilities.Profiles.Any(p => p.Identity == independent.Identity && p.IgnoreProcessId),
+            "SDK format inventory and process-independent profile are explicit");
+        var multiVersion = new EInvoice.SDK.EInvoiceSdk(registry, validator).GetCapabilities();
+        check(multiVersion.Profiles.Select(p => p.Version).OrderBy(v => v).SequenceEqual(["v1", "v2"]),
+            "SDK capabilities include all selectable registered versions");
         var failedJson = new EInvoice.SDK.EInvoiceSdk(combined, validator).IssueJson("{}"u8.ToArray(), "v1");
         check(!failedJson.Succeeded && failedJson.Xml is null && !failedJson.Validation.Complete,
             "SDK JSON issuance returns no XML for invalid input");
@@ -107,6 +114,6 @@ internal static class RegistryCases
         engine.Calls.Clear();
         check(combined.Validate(Xml(process: "urn:other"), "v1", validator).IsValid && engine.Calls.SequenceEqual(["generic"]), "Explicitly process-independent UBL registration applies");
         check(Throws(() => new ProfileRuleRegistry([first with { IgnoreProcessId = true }])), "Process-independent registration requires null process");
-        return 25;
+        return 27;
     }
 }

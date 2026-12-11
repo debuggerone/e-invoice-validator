@@ -353,41 +353,6 @@ async Task<Result> ValidateIssuanceAsync(byte[] xml, HttpRequest request, Cancel
 
 invoices.MapGet("/metrics", () => Results.Text(metrics.Render(), "text/plain; version=0.0.4; charset=utf-8"));
 
-invoices.MapGet("/capabilities", () =>
-{
-    RuleActivationAuthorization? active;
-    try { active = activationManager?.Capture().Authorization; }
-    catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException or OperationCanceledException))
-    { return Results.Problem(statusCode: 503, title: "Authorized rule snapshot is unavailable."); }
-    var profiles = active is null ? sdk.AvailableProfileRegistrations :
-        new[] { new ProfileRuleRegistration(active.Profile, active.Version, false) };
-    return Results.Ok(new
-    {
-    jsonContractVersions = new[] { "1" },
-    xmlSyntaxes = new[] { "UblInvoice", "UblCreditNote", "CrossIndustryInvoice" },
-    profiles = profiles.Select(p => new { syntax = p.Identity.Syntax.ToString(), specificationId = p.Identity.SpecificationId,
-        processId = p.Identity.ProcessId, p.Version, p.IgnoreProcessId }),
-    profileSnapshot = active is null ? "startup" : "authorized-active",
-    ruleManifestSha256 = active?.ManifestSha256,
-    ruleActivationSequence = active?.Sequence,
-    hybridExtractionConfigured = qpdfPath is not null && veraPdfPath is not null && hybridWorkPath is not null,
-    existingPdfEmbeddingConfigured = qpdfPath is not null && veraPdfPath is not null && hybridWorkPath is not null,
-    hybridIssuanceConfigured = hybridIcc is not null && hybridFont is not null,
-    existingPdfConversionConfigured = ghostscriptPath is not null && pdfTextPath is not null,
-    hybridComparisonConfigured = qpdfPath is not null && veraPdfPath is not null && hybridWorkPath is not null && pdfTextPath is not null,
-    pdfA3Levels = sdk.GetCapabilities().PdfA3Levels,
-    hybridJurisdictions = sdk.GetCapabilities().HybridJurisdictions,
-    durableIdempotencyConfigured = idempotency is not null,
-    sharedIdempotencyConfigured = idempotency is not null,
-    batchXmlIssuance = true,
-    offlineAssetProvisioning = false,
-    offlineRuntimeProfiles = false,
-    htmlRendering = true,
-    hybridHtmlRenderingConfigured = qpdfPath is not null && veraPdfPath is not null && hybridWorkPath is not null,
-    transport = Array.Empty<string>()
-    });
-});
-
 invoices.MapPost("/issue-xml", async (HttpRequest request, CancellationToken cancellationToken) =>
 {
     if (!string.Equals(request.ContentType?.Split(';', 2)[0].Trim(), "application/json", StringComparison.OrdinalIgnoreCase))
@@ -756,6 +721,51 @@ static EdifactExternalCodeList[] LoadEdifactCodeLists(string variable, EdifactDi
 }
 var edifact96Lists = LoadEdifactCodeLists("EINVOICE_EDIFACT_D96A_CODE_LISTS", EdifactDirectory.D96A);
 var edifact22Lists = LoadEdifactCodeLists("EINVOICE_EDIFACT_D22A_CODE_LISTS", EdifactDirectory.D22A);
+
+invoices.MapGet("/capabilities", () =>
+{
+    RuleActivationAuthorization? active;
+    try { active = activationManager?.Capture().Authorization; }
+    catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException or OperationCanceledException))
+    { return Results.Problem(statusCode: 503, title: "Authorized rule snapshot is unavailable."); }
+    var capabilities = sdk.GetCapabilities();
+    var profiles = active is null
+        ? capabilities.Profiles.Where(p => string.Equals(p.Version, ruleVersion, StringComparison.Ordinal)).ToArray()
+        : new[] { new ProfileRuleRegistration(active.Profile, active.Version, false) };
+    var hybridBase = qpdfPath is not null && veraPdfPath is not null && hybridWorkPath is not null;
+    var directories = new List<string>();
+    if (edifact96 is not null) directories.Add("D96A");
+    if (edifact22 is not null) directories.Add("D22A");
+    return Results.Ok(new
+    {
+        jsonContractVersions = capabilities.JsonContractVersions,
+        xmlSyntaxes = capabilities.InvoiceSyntaxes,
+        inputFormats = capabilities.InputFormats.Append("edifact"),
+        outputFormats = capabilities.OutputFormats.Append("edifact"),
+        profiles = profiles.Select(p => new { syntax = p.Identity.Syntax.ToString(), specificationId = p.Identity.SpecificationId,
+            processId = p.Identity.ProcessId, p.Version, p.IgnoreProcessId }),
+        profileSnapshot = active is null ? "startup" : "authorized-active",
+        ruleVersion = active?.Version ?? ruleVersion,
+        ruleManifestSha256 = active?.ManifestSha256,
+        ruleActivationSequence = active?.Sequence,
+        hybridExtractionConfigured = hybridBase,
+        existingPdfEmbeddingConfigured = hybridBase,
+        hybridIssuanceConfigured = hybridBase && hybridIcc is not null && hybridFont is not null,
+        existingPdfConversionConfigured = hybridBase && hybridIcc is not null && ghostscriptPath is not null && pdfTextPath is not null,
+        hybridComparisonConfigured = hybridBase && pdfTextPath is not null,
+        pdfA3Levels = capabilities.PdfA3Levels,
+        hybridJurisdictions = capabilities.HybridJurisdictions,
+        edifactDirectoriesConfigured = directories,
+        durableIdempotencyConfigured = idempotency is not null,
+        sharedIdempotencyConfigured = idempotency is not null,
+        batchXmlIssuance = true,
+        offlineAssetProvisioning = false,
+        offlineRuntimeProfiles = false,
+        htmlRendering = true,
+        hybridHtmlRenderingConfigured = hybridBase,
+        transport = Array.Empty<string>()
+    });
+});
 
 invoices.MapPost("/edifact/directory-check", async (HttpRequest request, string directory, CancellationToken cancellationToken) =>
 {

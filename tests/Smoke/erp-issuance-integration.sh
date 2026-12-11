@@ -91,7 +91,7 @@ EINVOICE_IDEMPOTENCY_PATH="$scratch/cli-idempotency" EINVOICE_IDEMPOTENCY_KEY=ba
 cmp "$scratch/batch-first.json" "$scratch/batch-replay.json"
 cmp "$scratch/batch-first-diagnostic.json" "$scratch/batch-replay-diagnostic.json"
 # The key is a synthetic test value, never an operator credential.
-EINVOICE_API_KEY=synthetic-integration-test EINVOICE_RULE_PACKAGE_PATH="$package" EINVOICE_RULE_VERSION="$version" EINVOICE_VALIDATION_WORKER="$worker" EINVOICE_TRUST_MODE=development EINVOICE_IDEMPOTENCY_PATH="$scratch/idempotency" ASPNETCORE_URLS="http://127.0.0.1:$port" dotnet "$api" > "$scratch/api.log" 2>&1 &
+env -u EINVOICE_QPDF_PATH -u EINVOICE_VERAPDF_PATH -u EINVOICE_HYBRID_WORK_PATH -u EINVOICE_HYBRID_ICC_PATH -u EINVOICE_HYBRID_FONT_PATH -u EINVOICE_GHOSTSCRIPT_PATH -u EINVOICE_PDFTOTEXT_PATH -u EINVOICE_EDIFACT_D96A_ARCHIVE -u EINVOICE_EDIFACT_D22A_ARCHIVE EINVOICE_API_KEY=synthetic-integration-test EINVOICE_RULE_PACKAGE_PATH="$package" EINVOICE_RULE_VERSION="$version" EINVOICE_VALIDATION_WORKER="$worker" EINVOICE_TRUST_MODE=development EINVOICE_IDEMPOTENCY_PATH="$scratch/idempotency" ASPNETCORE_URLS="http://127.0.0.1:$port" dotnet "$api" > "$scratch/api.log" 2>&1 &
 api_pid=$!
 ready=false
 for _ in {1..60}; do
@@ -107,10 +107,16 @@ python3 - "$scratch/doctor.json" "$scratch/capabilities.json" <<'PY'
 import json, sys
 with open(sys.argv[1], encoding='utf-8') as f: cli = json.load(f)
 with open(sys.argv[2], encoding='utf-8') as f: api = json.load(f)
-for key in ('jsonContractVersions', 'xmlSyntaxes', 'profiles', 'pdfA3Levels', 'hybridJurisdictions', 'batchXmlIssuance', 'htmlRendering', 'transport'):
+for key in ('jsonContractVersions', 'xmlSyntaxes', 'profiles', 'inputFormats', 'outputFormats', 'pdfA3Levels', 'hybridJurisdictions', 'batchXmlIssuance', 'htmlRendering', 'transport'):
     if cli[key] != api[key]: raise SystemExit('Capability mismatch: ' + key)
 if not cli['validationWorkerConfigured'] or not cli['supervisedErpCommands']:
     raise SystemExit('CLI doctor did not report the configured supervised worker')
+if api['edifactDirectoriesConfigured'] or api['transport'] or any(api[k] for k in (
+    'hybridExtractionConfigured', 'existingPdfEmbeddingConfigured', 'hybridIssuanceConfigured',
+    'existingPdfConversionConfigured', 'hybridComparisonConfigured', 'hybridHtmlRenderingConfigured')):
+    raise SystemExit('Unconfigured API features were reported as configured')
+if 'synthetic-integration-test' in json.dumps(api) or sys.argv[1] in json.dumps(cli):
+    raise SystemExit('Capability output disclosed a secret or path')
 PY
 status=$(curl -sS -o "$scratch/api-batch.json" -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/json' --data-binary "@$scratch/batch.json" "http://127.0.0.1:$port/v1/invoices/issue-xml-batch")
 [ "$status" = 200 ]
@@ -199,4 +205,48 @@ status=$(curl -sS -o "$scratch/error.json" -w '%{http_code}' -H 'Authorization: 
 [ "$status" = 400 ]
 status=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' --data-binary "@$invoice" "http://127.0.0.1:$port/v1/invoices/issue-xml")
 [ "$status" = 401 ]
+kill "$api_pid"
+wait "$api_pid" || true
+api_pid=
+# A configured but unregistered version must not advertise the package's other profiles.
+env -u EINVOICE_QPDF_PATH -u EINVOICE_VERAPDF_PATH -u EINVOICE_HYBRID_WORK_PATH -u EINVOICE_HYBRID_ICC_PATH -u EINVOICE_HYBRID_FONT_PATH -u EINVOICE_GHOSTSCRIPT_PATH -u EINVOICE_PDFTOTEXT_PATH -u EINVOICE_EDIFACT_D96A_ARCHIVE -u EINVOICE_EDIFACT_D22A_ARCHIVE EINVOICE_API_KEY=synthetic-integration-test EINVOICE_RULE_PACKAGE_PATH="$package" EINVOICE_RULE_VERSION=not-registered EINVOICE_TRUST_MODE=development ASPNETCORE_URLS="http://127.0.0.1:$port" dotnet "$api" > "$scratch/mismatch-api.log" 2>&1 &
+api_pid=$!
+ready=false
+for _ in {1..60}; do
+  if curl -fsS "http://127.0.0.1:$port/healthz" > /dev/null; then ready=true; break; fi
+  if ! kill -0 "$api_pid" 2>/dev/null; then cat "$scratch/mismatch-api.log" >&2; exit 1; fi
+  sleep 1
+done
+[ "$ready" = true ]
+curl -fsS -H 'Authorization: Bearer synthetic-integration-test' "http://127.0.0.1:$port/v1/invoices/capabilities" > "$scratch/mismatch.json"
+python3 - "$scratch/mismatch.json" <<'PY'
+import json, sys
+with open(sys.argv[1], encoding='utf-8') as f: caps = json.load(f)
+assert caps['ruleVersion'] == 'not-registered' and caps['profiles'] == []
+PY
+if [ -n "${EINVOICE_TEST_EDIFACT_D96A_ARCHIVE:-}" ] || [ -n "${EINVOICE_TEST_EDIFACT_D22A_ARCHIVE:-}" ]; then
+  kill "$api_pid"
+  wait "$api_pid" || true
+  api_pid=
+  # Optional, separately provisioned pinned archives exercise positive directory discovery.
+  env -u EINVOICE_QPDF_PATH -u EINVOICE_VERAPDF_PATH -u EINVOICE_HYBRID_WORK_PATH -u EINVOICE_HYBRID_ICC_PATH -u EINVOICE_HYBRID_FONT_PATH -u EINVOICE_GHOSTSCRIPT_PATH -u EINVOICE_PDFTOTEXT_PATH -u EINVOICE_EDIFACT_D96A_CODE_LISTS -u EINVOICE_EDIFACT_D22A_CODE_LISTS \
+    EINVOICE_EDIFACT_D96A_ARCHIVE="${EINVOICE_TEST_EDIFACT_D96A_ARCHIVE:-}" \
+    EINVOICE_EDIFACT_D22A_ARCHIVE="${EINVOICE_TEST_EDIFACT_D22A_ARCHIVE:-}" \
+    EINVOICE_API_KEY=synthetic-integration-test EINVOICE_RULE_PACKAGE_PATH="$package" EINVOICE_RULE_VERSION="$version" EINVOICE_TRUST_MODE=development ASPNETCORE_URLS="http://127.0.0.1:$port" dotnet "$api" > "$scratch/edifact-api.log" 2>&1 &
+  api_pid=$!
+  ready=false
+  for _ in {1..60}; do
+    if curl -fsS "http://127.0.0.1:$port/healthz" > /dev/null; then ready=true; break; fi
+    if ! kill -0 "$api_pid" 2>/dev/null; then cat "$scratch/edifact-api.log" >&2; exit 1; fi
+    sleep 1
+  done
+  [ "$ready" = true ]
+  curl -fsS -H 'Authorization: Bearer synthetic-integration-test' "http://127.0.0.1:$port/v1/invoices/capabilities" > "$scratch/edifact-capabilities.json"
+  python3 - "$scratch/edifact-capabilities.json" "${EINVOICE_TEST_EDIFACT_D96A_ARCHIVE:-}" "${EINVOICE_TEST_EDIFACT_D22A_ARCHIVE:-}" <<'PY'
+import json, sys
+with open(sys.argv[1], encoding='utf-8') as f: caps = json.load(f)
+assert caps['edifactDirectoriesConfigured'] == [name for name, path in zip(('D96A', 'D22A'), sys.argv[2:]) if path]
+assert all(not path or path not in json.dumps(caps) for path in sys.argv[2:])
+PY
+fi
 echo 'ERP XML issuance integration passed.'
