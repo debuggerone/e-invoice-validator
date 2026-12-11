@@ -66,7 +66,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice france-chorus-pro-1.5-check <invoice.xml> <--directory-listed|--directory-not-listed|--directory-unknown>");
     output.WriteLine("  einvoice france-multiseller-1.5-view <invoice.xml> [--group-gross=PATH] [--large-input]");
     output.WriteLine("  einvoice france-1.5-invoice <package> <invoice.xml> <--b2c-international|--other-processing> [--large-input] [--b2b|--not-b2b] [--expect-statuses|--no-statuses] [--seller-siren-active|--seller-siren-inactive] [--buyer-siren-active|--buyer-siren-inactive] [--seller-listed|--seller-not-listed] [--seller-franchise|--seller-not-franchise] [--chorus-pro [--buyer-listed|--buyer-not-listed] [--chorus-buyer-siren=SIREN] [--chorus-directory=PATH]] [--codelists=PATH --codelists-sha256=SHA256] [--group-gross=PATH] [--note-meanings=PATH] [--required-note-content=PATH] [--business-context=PATH] [--delivery-sirens=PATH] [--invoice-date=YYYY-MM-DD] [--validation-date=YYYY-MM-DD] [--actual-payment-date=YYYY-MM-DD] [--duplicate|--not-duplicate] [--public-key=PEM --signature=FILE] [--schema=DIR --schema-sha256=SHA256]");
-    output.WriteLine("  einvoice france-1.5-cdar <historical-package> <message.xml> <--public-platform|--other-recipient> [--large-input] [--file=NAME] [--sbdh=ID] [--seller-id=ID|--seller-ids=PATH] [--invoice-dates=PATH] [--reporting-periods=PATH] [--b2g|--not-b2g] [--codelists=PATH --codelists-sha256=SHA256] [--rejected-emission|--rejected-reception] [--public-key=PEM --signature=FILE] [--schema=DIR --schema-sha256=SHA256]");
+    output.WriteLine("  einvoice france-1.5-cdar <historical-package> <message.xml> <--public-platform|--other-recipient> [--large-input] [--file=NAME] [--sbdh=ID] [--transport-evidence=PATH] [--seller-id=ID|--seller-ids=PATH] [--invoice-dates=PATH] [--invoice-evidence=PATH] [--reporting-periods=PATH] [--status-time-cet|--status-time-not-cet] [--paris-timestamps=PATH] [--b2g|--not-b2g] [--codelists=PATH --codelists-sha256=SHA256] [--rejected-emission|--rejected-reception] [--public-key=PEM --signature=FILE] [--schema=DIR --schema-sha256=SHA256]");
     output.WriteLine("  einvoice france-schema-check <schema-package> <descriptor-sha256> <document.xml> [--large-input]");
     output.WriteLine("  einvoice france-codelist-check <descriptor.json> <descriptor-sha256> <document.xml> [--rejected-emission|--rejected-reception]");
     output.WriteLine("  einvoice rules-sign <rule-package-root> <private-key.pem> <signature-file>");
@@ -396,6 +396,73 @@ static IReadOnlyDictionary<string, FrenchReportingPeriod15> ReadReportingPeriods
             throw new InvalidDataException("Invalid or duplicate reporting period.");
     }
     return periods;
+}
+
+static IReadOnlyDictionary<int, FrenchCdarTransportEvidence15> ReadCdarTransportEvidence(string path)
+{
+    var bytes = ReadInput(path, 1_000_000);
+    using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 4 });
+    if (document.RootElement.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Transport evidence must be a JSON object.");
+    var entries = new Dictionary<int, FrenchCdarTransportEvidence15>();
+    foreach (var item in document.RootElement.EnumerateObject())
+    {
+        if (entries.Count >= 10_000 || !int.TryParse(item.Name, NumberStyles.None, CultureInfo.InvariantCulture, out var position) ||
+            position <= 0 || item.Name != position.ToString(CultureInfo.InvariantCulture) || item.Value.ValueKind != JsonValueKind.Object)
+            throw new InvalidDataException("Invalid transport evidence position.");
+        bool? envelope = null;
+        string? file = null, sbdh = null;
+        var fields = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var field in item.Value.EnumerateObject())
+        {
+            if (!fields.Add(field.Name)) throw new InvalidDataException("Duplicate transport evidence field.");
+            if (field.NameEquals("hasSbdhEnvelope") && (field.Value.ValueKind is JsonValueKind.True or JsonValueKind.False))
+                envelope = field.Value.GetBoolean();
+            else if (field.NameEquals("originalFileName") && field.Value.ValueKind == JsonValueKind.String) file = field.Value.GetString();
+            else if (field.NameEquals("sbdhInstanceId") && field.Value.ValueKind == JsonValueKind.String) sbdh = field.Value.GetString();
+            else throw new InvalidDataException("Unknown or invalid transport evidence field.");
+        }
+        if ((file?.Length ?? 0) > 10_000 || (sbdh?.Length ?? 0) > 10_000 || !entries.TryAdd(position, new(envelope, file, sbdh)))
+            throw new InvalidDataException("Invalid or duplicate transport evidence.");
+    }
+    return entries;
+}
+
+static IReadOnlyDictionary<int, FrenchCdarInvoiceEvidence15> ReadCdarInvoiceEvidence(string path)
+{
+    var bytes = ReadInput(path, 1_000_000);
+    using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 4 });
+    if (document.RootElement.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Invoice evidence must be a JSON object.");
+    var entries = new Dictionary<int, FrenchCdarInvoiceEvidence15>();
+    foreach (var item in document.RootElement.EnumerateObject())
+    {
+        if (entries.Count >= 10_000 || !int.TryParse(item.Name, NumberStyles.None, CultureInfo.InvariantCulture, out var position) ||
+            position <= 0 || item.Name != position.ToString(CultureInfo.InvariantCulture) || item.Value.ValueKind != JsonValueKind.Object)
+            throw new InvalidDataException("Invalid invoice evidence position.");
+        DateOnly? date = null;
+        string? seller = null;
+        var fields = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var field in item.Value.EnumerateObject())
+        {
+            if (!fields.Add(field.Name) || field.Value.ValueKind != JsonValueKind.String) throw new InvalidDataException("Duplicate or invalid invoice evidence field.");
+            if (field.NameEquals("issueDate") && DateOnly.TryParseExact(field.Value.GetString(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed)) date = parsed;
+            else if (field.NameEquals("sellerLegalIdentifier")) seller = field.Value.GetString();
+            else throw new InvalidDataException("Unknown or invalid invoice evidence field.");
+        }
+        if ((seller?.Length ?? 0) > 256 || !entries.TryAdd(position, new(date, seller))) throw new InvalidDataException("Invalid or duplicate invoice evidence.");
+    }
+    return entries;
+}
+
+static IReadOnlyDictionary<string, bool> ReadCdarParisEvidence(string path)
+{
+    var bytes = ReadInput(path, 1_000_000);
+    using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 2 });
+    if (document.RootElement.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Timestamp evidence must be a JSON object.");
+    var entries = new Dictionary<string, bool>(StringComparer.Ordinal);
+    foreach (var item in document.RootElement.EnumerateObject())
+        if (entries.Count >= 10_000 || item.Name.Length is 0 or > 100 || item.Value.ValueKind is not (JsonValueKind.True or JsonValueKind.False) ||
+            !entries.TryAdd(item.Name, item.Value.GetBoolean())) throw new InvalidDataException("Invalid or duplicate timestamp evidence.");
+    return entries;
 }
 
 static IReadOnlyDictionary<string, DateOnly> ReadInvoiceDates(string path)
@@ -1216,20 +1283,23 @@ try
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Outcome == "rejected" ? 2 : 3;
     }
-    if ((args.Length is >= 4 and <= 19) && args[0] == "france-1.5-cdar" &&
+    if ((args.Length is >= 4 and <= 23) && args[0] == "france-1.5-cdar" &&
         (args[3] is "--public-platform" or "--other-recipient"))
     {
-        string? file = null, sbdh = null, sellerId = null, sellerIdsPath = null, invoiceDatesPath = null, codeListPath = null, codeListHash = null, periodsPath = null, publicKeyPath = null, signaturePath = null, schemaPath = null, schemaHash = null;
-        bool? rejectedAtEmission = null, isB2g = null;
+        string? file = null, sbdh = null, sellerId = null, sellerIdsPath = null, invoiceDatesPath = null, codeListPath = null, codeListHash = null, periodsPath = null, publicKeyPath = null, signaturePath = null, schemaPath = null, schemaHash = null, transportPath = null, invoiceEvidencePath = null, parisTimePath = null;
+        bool? rejectedAtEmission = null, isB2g = null, timestampIsCet = null;
         var largeInput = false;
         foreach (var option in args.Skip(4))
         {
             if (option.StartsWith("--file=", StringComparison.Ordinal) && file is null) file = option[7..];
             else if (option == "--large-input" && !largeInput) largeInput = true;
             else if (option.StartsWith("--sbdh=", StringComparison.Ordinal) && sbdh is null) sbdh = option[7..];
+            else if (option.StartsWith("--transport-evidence=", StringComparison.Ordinal) && transportPath is null && option.Length > "--transport-evidence=".Length) transportPath = option["--transport-evidence=".Length..];
             else if (option.StartsWith("--seller-id=", StringComparison.Ordinal) && sellerId is null) sellerId = option[12..];
             else if (option.StartsWith("--seller-ids=", StringComparison.Ordinal) && sellerIdsPath is null) sellerIdsPath = option[13..];
             else if (option.StartsWith("--invoice-dates=", StringComparison.Ordinal) && invoiceDatesPath is null) invoiceDatesPath = option[16..];
+            else if (option.StartsWith("--invoice-evidence=", StringComparison.Ordinal) && invoiceEvidencePath is null && option.Length > "--invoice-evidence=".Length) invoiceEvidencePath = option["--invoice-evidence=".Length..];
+            else if (option.StartsWith("--paris-timestamps=", StringComparison.Ordinal) && parisTimePath is null && option.Length > "--paris-timestamps=".Length) parisTimePath = option["--paris-timestamps=".Length..];
             else if (option.StartsWith("--reporting-periods=", StringComparison.Ordinal) && periodsPath is null) periodsPath = option[20..];
             else if (option.StartsWith("--codelists=", StringComparison.Ordinal) && codeListPath is null) codeListPath = option[12..];
             else if (option.StartsWith("--codelists-sha256=", StringComparison.Ordinal) && codeListHash is null) codeListHash = option[19..];
@@ -1237,6 +1307,11 @@ try
             else if (option.StartsWith("--schema-sha256=", StringComparison.Ordinal) && schemaHash is null && option.Length > 16) schemaHash = option[16..];
             else if (option.StartsWith("--public-key=", StringComparison.Ordinal) && publicKeyPath is null) publicKeyPath = option["--public-key=".Length..];
             else if (option.StartsWith("--signature=", StringComparison.Ordinal) && signaturePath is null) signaturePath = option["--signature=".Length..];
+            else if (option is "--status-time-cet" or "--status-time-not-cet")
+            {
+                if (timestampIsCet is not null) return Usage();
+                timestampIsCet = option == "--status-time-cet";
+            }
             else if (option is "--b2g" or "--not-b2g")
             {
                 if (isB2g is not null) return Usage();
@@ -1249,7 +1324,7 @@ try
             }
             else return Usage();
         }
-        if ((codeListPath is null) != (codeListHash is null) || (publicKeyPath is null) != (signaturePath is null) || (schemaPath is null) != (schemaHash is null) || (rejectedAtEmission is not null && codeListPath is null) || (sellerId is not null && sellerIdsPath is not null)) return Usage();
+        if ((codeListPath is null) != (codeListHash is null) || (publicKeyPath is null) != (signaturePath is null) || (schemaPath is null) != (schemaHash is null) || (rejectedAtEmission is not null && codeListPath is null) || (sellerId is not null && sellerIdsPath is not null) || (transportPath is not null && (file is not null || sbdh is not null)) || (invoiceEvidencePath is not null && (invoiceDatesPath is not null || sellerId is not null || sellerIdsPath is not null))) return Usage();
         var codeLists = codeListPath is null ? null : French15CodeLists.Load(ReadInput(codeListPath), codeListHash!);
         var limits = largeInput ? new XmlInputLimits(100_000_000, 100_000_000) : new XmlInputLimits();
         var validator = new French15CompositeValidator(LoadFrenchPackage(args[1], publicKeyPath, signaturePath), null, limits);
@@ -1257,10 +1332,13 @@ try
         var xml = ReadInput(args[2], limits.MaxBytes);
         var dates = invoiceDatesPath is null ? null : ReadInvoiceDates(invoiceDatesPath);
         var sellers = sellerIdsPath is null ? null : ReadGroupGross(sellerIdsPath, "Invoice seller");
+        var transportEvidence = transportPath is null ? null : ReadCdarTransportEvidence(transportPath);
+        var invoiceEvidence = invoiceEvidencePath is null ? null : ReadCdarInvoiceEvidence(invoiceEvidencePath);
+        var parisEvidence = parisTimePath is null ? null : ReadCdarParisEvidence(parisTimePath);
         var schema = schemaPath is null ? null : FrenchExchangeSchemaValidator.Load(schemaPath, ReadInput(Path.Combine(schemaPath, "schema-definition.json")), schemaHash!);
         var result = schema is null
-            ? validator.CheckCdar(xml, args[3] == "--public-platform", file, sbdh, sellerId, codeLists, rejectedAtEmission, dates, sellers, periods, isB2g)
-            : validator.CheckCdarWithSchema(xml, args[3] == "--public-platform", schema, file, sbdh, sellerId, codeLists, rejectedAtEmission, dates, sellers, periods, isB2g);
+            ? validator.CheckCdarWithTimestampEvidence(xml, args[3] == "--public-platform", timestampIsCet, file, sbdh, sellerId, codeLists, rejectedAtEmission, dates, sellers, periods, isB2g, transportEvidence, invoiceEvidence, parisEvidence)
+            : validator.CheckCdarWithSchemaAndTimestampEvidence(xml, args[3] == "--public-platform", schema, timestampIsCet, file, sbdh, sellerId, codeLists, rejectedAtEmission, dates, sellers, periods, isB2g, transportEvidence, invoiceEvidence, parisEvidence);
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Outcome == "rejected" ? 2 : 3;
     }

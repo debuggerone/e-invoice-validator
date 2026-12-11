@@ -37,6 +37,21 @@ combined_payload = json.loads(combined.stdout)
 if (combined.returncode not in (2, 3) or combined_payload['Full15CoverageEstablished'] or
         combined_payload.get('InputSha256') != hashlib.sha256(positive.read_bytes()).hexdigest()):
     raise RuntimeError('The partial AFNOR 1.5 CDAR composite must not claim full validation')
+timestamp_document = ET.parse(positive)
+timestamp_ack = next(element for element in timestamp_document.getroot() if element.tag.endswith('}AcknowledgementDocument'))
+for group in timestamp_ack.findall(ram + 'IssueDateTime'):
+    timestamp_ack.remove(group)
+timestamp_group = ET.SubElement(timestamp_ack, ram + 'IssueDateTime')
+timestamp_value = ET.SubElement(timestamp_group, '{urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100}DateTimeString', {'format': '204'})
+timestamp_value.text = '20261210120000'
+timestamp_path = work / 'timestamp-context.xml'
+timestamp_document.write(timestamp_path, encoding='utf-8', xml_declaration=True)
+for option, expected_severity in (('--status-time-cet', None), ('--status-time-not-cet', 'error')):
+    result = subprocess.run(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(timestamp_path), '--other-recipient', option], capture_output=True, timeout=90)
+    payload = json.loads(result.stdout)
+    matches = [issue for issue in payload.get('Issues', []) if issue.get('Stage') == 'france-cdar-1.5' and issue.get('Rule') == 'BR-FR-CDV-18']
+    if (expected_severity is None and matches) or (expected_severity is not None and not any(issue.get('Severity') == expected_severity for issue in matches)):
+        raise RuntimeError('The CDAR composite did not apply the supplied status time-basis evidence')
 missing_context_document = ET.parse(negative)
 missing_context_ack = next(element for element in missing_context_document.getroot() if element.tag.endswith('}AcknowledgementDocument'))
 for reference in missing_context_ack.findall(ram + 'ReferenceReferencedDocument'):
