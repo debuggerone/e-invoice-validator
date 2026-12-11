@@ -81,6 +81,7 @@ public static class FrenchTransactionReporting15Composite
         var hash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
         using var limitScope = FrenchBoundedXml.UseLimits(limits);
         var transmission = FrenchReporting15Supplement.CheckXml(snapshot);
+        var transmissionIds = FrenchReporting15Supplement.CheckTransmissionIdentifiers(snapshot);
         var timing = FrenchReporting15Supplement.CheckXmlTiming(snapshot, controlDate);
         var transaction = FrenchTransactionReporting15Validator.Check(snapshot);
         var dates = FrenchTransactionReporting15Validator.CheckDates(snapshot, controlDate);
@@ -101,6 +102,7 @@ public static class FrenchTransactionReporting15Composite
         var schemaResult = schema?.Check(snapshot, limits);
         // A processing failure or missing context is not itself a rule rejection.
         var decisive = transmission.Complete ? transmission.Issues.FirstOrDefault(IsRuleError) : null;
+        decisive ??= transmissionIds.Issues.FirstOrDefault(IsRuleError);
         decisive ??= timing.Issues.FirstOrDefault(IsRuleError);
         decisive ??= transaction.Issues.FirstOrDefault(IsRuleError);
         decisive ??= dates.Issues.FirstOrDefault(IsRuleError);
@@ -120,7 +122,7 @@ public static class FrenchTransactionReporting15Composite
         decisive ??= structure.Issues.FirstOrDefault(IsRuleError);
         if (schemaResult is { Complete: true, SchemaConformant: false })
             decisive ??= schemaResult.Issues.FirstOrDefault(i => i.Severity == "error") ?? new Issue("xsd", "error", "The selected reporting schema rejected the input.");
-        var issues = transmission.Issues.Concat(timing.Issues).Concat(transaction.Issues).Concat(dates.Issues)
+        var issues = transmission.Issues.Concat(transmissionIds.Issues).Concat(timing.Issues).Concat(transaction.Issues).Concat(dates.Issues)
             .Concat(numbers.Issues).Concat(references.Issues).Concat(duplicates.Issues).Concat(currencies.Issues).Concat(taxCurrency.Issues)
             .Concat(noteSubjects.Issues).Concat(vatOption.Issues).Concat(delivery.Issues).Concat(deliveryDate.Issues).Concat(sourceProfiles.Issues).Concat(mandatory.Issues).Concat(taxDetails.Issues).Concat(registration.Issues).Concat(structure.Issues).Concat(schemaResult?.Issues ?? []).Take(1001).ToArray();
         if (decisive is not null && issues.Length < 1000 && !issues.Contains(decisive)) issues = [.. issues, decisive];

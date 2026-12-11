@@ -43,18 +43,20 @@ public static class FrenchPaymentReporting15Composite
         var hash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
         using var limitScope = FrenchBoundedXml.UseLimits(limits);
         var transmission = FrenchReporting15Supplement.CheckXml(snapshot);
+        var transmissionIds = FrenchReporting15Supplement.CheckTransmissionIdentifiers(snapshot);
         var timing = FrenchReporting15Supplement.CheckXmlTiming(snapshot, controlDate);
         var payment = FrenchPaymentReporting15Validator.Check(snapshot, controlDate, currencyEvidence);
         var currencies = FrenchPaymentReporting15Validator.CheckCurrencies(snapshot, codeLists);
         var schemaResult = schema?.Check(snapshot, limits);
         // Payment checks preserve individually established rule violations when another field is incomplete.
         var decisive = transmission.Complete ? transmission.Issues.FirstOrDefault(IsRuleError) : null;
+        decisive ??= transmissionIds.Issues.FirstOrDefault(IsRuleError);
         decisive ??= timing.Issues.FirstOrDefault(IsRuleError);
         decisive ??= payment.Issues.FirstOrDefault(IsRuleError);
         decisive ??= currencies.Issues.FirstOrDefault(IsRuleError);
         if (schemaResult is { Complete: true, SchemaConformant: false })
             decisive ??= schemaResult.Issues.FirstOrDefault(i => i.Severity == "error") ?? new Issue("xsd", "error", "The selected reporting schema rejected the input.");
-        var issues = transmission.Issues.Concat(timing.Issues).Concat(payment.Issues).Concat(currencies.Issues).Concat(schemaResult?.Issues ?? []).Take(1001).ToArray();
+        var issues = transmission.Issues.Concat(transmissionIds.Issues).Concat(timing.Issues).Concat(payment.Issues).Concat(currencies.Issues).Concat(schemaResult?.Issues ?? []).Take(1001).ToArray();
         if (decisive is not null && issues.Length < 1000 && !issues.Contains(decisive)) issues = [.. issues, decisive];
         if (issues.Length > 1000)
         {
