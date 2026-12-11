@@ -70,6 +70,21 @@ internal static class FrenchZeroVatPriceCases
             typedMismatch.Issues.Any(i => i.Rule == "BR-FXEXT-26" && i.Message.Contains("caller-supplied", StringComparison.Ordinal)) &&
             !TypedCheck(nonzeroMismatch, Evidence(nonzeroMismatch)).Complete,
             "Typed net and gross price pairs use input-bound treatment without assuming a historical VAT rate or rounding");
+        var sourceNet = typedNet.Replace("<ram:TypeCode>VAT</ram:TypeCode>", "<ram:TypeCode>VAT</ram:TypeCode><ram:CategoryCode>S</ram:CategoryCode><ram:RateApplicablePercent>20</ram:RateApplicablePercent>");
+        var sourceGross = typedGross.Replace("<ram:TypeCode>VAT</ram:TypeCode>", "<ram:TypeCode>VAT</ram:TypeCode><ram:CategoryCode>Z</ram:CategoryCode><ram:RateApplicablePercent>0</ram:RateApplicablePercent>");
+        var sourceTyped = fxSource.Replace("</ram:SpecifiedLineTradeAgreement>", sourceNet + sourceGross + "</ram:SpecifiedLineTradeAgreement>");
+        var sourceOnly = TypedCheck(sourceTyped, null);
+        var sourceMismatchXml = sourceTyped.Replace("<ram:GrandTotalAmount>2.00</ram:GrandTotalAmount></ram:CategoryTradeTax>", "<ram:GrandTotalAmount>9.00</ram:GrandTotalAmount></ram:CategoryTradeTax>");
+        var sourceMismatch = TypedCheck(sourceMismatchXml, null);
+        var conflictingTreatment = sourceTyped.Replace("<ram:CategoryCode>Z</ram:CategoryCode><ram:RateApplicablePercent>0</ram:RateApplicablePercent><ram:GrandTotalAmount>2.00", "<ram:CategoryCode>S</ram:CategoryCode><ram:RateApplicablePercent>20</ram:RateApplicablePercent><ram:GrandTotalAmount>2.00");
+        check(sourceOnly.Complete && sourceOnly.Issues.Count == 0 && sourceMismatch.Complete &&
+            sourceMismatch.Issues.Any(i => i.Rule == "BR-FXEXT-26" && i.Message.Contains("source VAT treatment", StringComparison.Ordinal)) &&
+            !TypedCheck(conflictingTreatment, null).Complete,
+            "Typed prices with explicit consistent source VAT treatments can be checked without external evidence");
+        var staleEvidence = Evidence(typedXml);
+        var independent = TypedCheck(sourceMismatchXml, staleEvidence);
+        check(!independent.Complete && independent.Issues.Any(i => i.Rule == "BR-FXEXT-26" && i.Message.Contains("source VAT treatment", StringComparison.Ordinal)),
+            "Source-established typed price findings survive stale unrelated evidence");
         var typedContext = new FrenchInvoiceContext15Evidence(null, null, null) { TypedPriceVat = Evidence(mismatchXml) };
         var compositeTyped = composite.CheckInvoice(Encoding.UTF8.GetBytes(mismatchXml), false, null, context: typedContext);
         check(compositeTyped.Issues.Any(i => i.Rule == "BR-FXEXT-26" && i.Message.Contains("caller-supplied", StringComparison.Ordinal)),
