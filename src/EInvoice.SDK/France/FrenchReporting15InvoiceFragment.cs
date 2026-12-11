@@ -198,7 +198,11 @@ public static class FrenchReporting15InvoiceFragment
             {
                 // The reporting line-delivery location has no second or third address line.
                 // Do not silently drop a value supplied by the source invoice.
-                // MAP-11 explicitly excludes the global location identifier.
+                // MAP-11 excludes the global location identifier when the line
+                // delivery country is supplied; otherwise it cannot be projected.
+                if (string.IsNullOrWhiteSpace(lineDelivery.Country) &&
+                    (!string.IsNullOrWhiteSpace(lineDelivery.LocationId) || !string.IsNullOrWhiteSpace(lineDelivery.LocationScheme)))
+                    throw new InvalidDataException("A reporting line location identifier without a delivery country cannot be represented.");
                 if (!string.IsNullOrWhiteSpace(lineDelivery.AdditionalStreet) || !string.IsNullOrWhiteSpace(lineDelivery.ThirdAddressLine) || lineDelivery.ActualDate is not null)
                     throw new InvalidDataException("The reporting line delivery cannot represent the supplied second or third address line or date.");
                 var deliveryElement = new XElement("Delivery");
