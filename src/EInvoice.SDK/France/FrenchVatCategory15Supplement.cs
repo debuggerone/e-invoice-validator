@@ -29,8 +29,10 @@ public static class FrenchVatCategory15Supplement
                 var settlement = transaction?.Element(ram + "ApplicableHeaderTradeSettlement");
                 var header = (settlement?.Elements(ram + "ApplicableTradeTax") ?? [])
                     .Concat((settlement?.Elements(ram + "SpecifiedTradeAllowanceCharge") ?? []).SelectMany(a => a.Elements(ram + "CategoryTradeTax")));
-                var lines = (transaction?.Elements(ram + "IncludedSupplyChainTradeLineItem") ?? [])
-                    .SelectMany(l => l.Elements(ram + "SpecifiedLineTradeSettlement")).SelectMany(s => s.Elements(ram + "ApplicableTradeTax"));
+                var lineSettlements = (transaction?.Elements(ram + "IncludedSupplyChainTradeLineItem") ?? [])
+                    .SelectMany(l => l.Elements(ram + "SpecifiedLineTradeSettlement"));
+                var lines = lineSettlements.SelectMany(s => s.Elements(ram + "ApplicableTradeTax"))
+                    .Concat(lineSettlements.SelectMany(s => s.Elements(ram + "SpecifiedTradeAllowanceCharge")).SelectMany(a => a.Elements(ram + "CategoryTradeTax")));
                 taxes = header.Concat(lines);
                 category = ram + "CategoryCode";
             }
@@ -38,8 +40,9 @@ public static class FrenchVatCategory15Supplement
             {
                 var header = root.Elements(cac + "TaxTotal").SelectMany(t => t.Elements(cac + "TaxSubtotal")).SelectMany(t => t.Elements(cac + "TaxCategory"))
                     .Concat(root.Elements(cac + "AllowanceCharge").SelectMany(a => a.Elements(cac + "TaxCategory")));
-                var lines = root.Elements().Where(e => e.Name == cac + "InvoiceLine" || e.Name == cac + "CreditNoteLine")
-                    .SelectMany(l => l.Elements(cac + "Item")).SelectMany(i => i.Elements(cac + "ClassifiedTaxCategory"));
+                var invoiceLines = root.Elements().Where(e => e.Name == cac + "InvoiceLine" || e.Name == cac + "CreditNoteLine");
+                var lines = invoiceLines.SelectMany(l => l.Elements(cac + "Item")).SelectMany(i => i.Elements(cac + "ClassifiedTaxCategory"))
+                    .Concat(invoiceLines.SelectMany(l => l.Elements(cac + "AllowanceCharge")).SelectMany(a => a.Elements(cac + "TaxCategory")));
                 taxes = header.Concat(lines);
                 category = cbc + "ID";
             }
