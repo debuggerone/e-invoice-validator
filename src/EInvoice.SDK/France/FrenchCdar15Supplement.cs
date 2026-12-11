@@ -582,10 +582,15 @@ public static class FrenchCdar15Supplement
                 else if (party.Name == Ram + "IssuerTradeParty")
                     CheckIdentifierLengths(contacts.Elements(Ram + "EmailURIUniversalCommunication").Elements(Ram + "URIID"), 50, "MDT-46");
             }
-            void CheckPlatformTimestamp(XElement? group)
+            void CheckPlatformTimestamp(IEnumerable<XElement> groups)
             {
-                if (!addressedToPublicPlatform || group is null) return;
-                var values = group.Elements(Udt + "DateTimeString").ToArray();
+                if (!addressedToPublicPlatform) return;
+                var selected = groups.Take(2).ToArray();
+                if (selected.Length > 1) { complete = false; return; }
+                if (selected.Length == 0) return;
+                var group = selected[0];
+                var values = group.Elements(Udt + "DateTimeString").Take(2).ToArray();
+                if (values.Length > 1 || values.Any(value => value.HasElements)) { complete = false; return; }
                 if (values.Length != 1 || (string?)values[0].Attribute("format") != "204" || !ValidDate(values[0].Value, "yyyyMMddHHmmss"))
                     Add("FR-PPF-G7-06", "A public-platform timestamp requires a valid yyyyMMddHHmmss value and format 204.", group);
             }
@@ -602,8 +607,8 @@ public static class FrenchCdar15Supplement
             }
             CheckMappedTimestamp(exchanged?.Elements(Ram + "IssueDateTime") ?? [], "MDT-8", true);
             CheckMappedTimestamp(acknowledgement?.Elements(Ram + "IssueDateTime") ?? [], "MDT-78", true);
-            CheckPlatformTimestamp(exchanged?.Element(Ram + "IssueDateTime"));
-            CheckPlatformTimestamp(acknowledgement?.Element(Ram + "IssueDateTime"));
+            CheckPlatformTimestamp(exchanged?.Elements(Ram + "IssueDateTime") ?? []);
+            CheckPlatformTimestamp(acknowledgement?.Elements(Ram + "IssueDateTime") ?? []);
             if (string.IsNullOrWhiteSpace(profileId))
                 Add("BR-FR-CDV-01", "A lifecycle profile identifier is required.", context ?? root);
             else if (profileId != (addressedToPublicPlatform ? "urn.cpro.gouv.fr:1p0:CDV:einvoicingF2" : "urn.cpro.gouv.fr:1p0:CDV:invoice"))
@@ -614,7 +619,8 @@ public static class FrenchCdar15Supplement
                 Add("BR-FR-CDV-04", "A lifecycle message issue timestamp group is required.", exchanged ?? root);
             if (exchanged?.Element(Ram + "SenderTradeParty") is null)
                 Add("BR-FR-CDV-05", "A lifecycle message sender is required.", exchanged ?? root);
-            var messageType = (string?)acknowledgement?.Element(Ram + "TypeCode");
+            var messageType = FrenchCdar15Ambiguity.SingleValue(acknowledgement?.Elements(Ram + "TypeCode") ?? [], out var typeAmbiguous);
+            if (typeAmbiguous) complete = false;
             var sender = exchanged?.Element(Ram + "SenderTradeParty");
             string? PartyRole(XElement? party, out bool ambiguous)
             {
@@ -626,21 +632,27 @@ public static class FrenchCdar15Supplement
             var senderRole = PartyRole(sender, out var senderRoleAmbiguous);
             if (addressedToPublicPlatform && !senderRoleAmbiguous && senderRole != "WK")
                 Add("FR-PPF-G7-51", "A message sent to the public platform requires a platform sender role.", sender ?? root);
-            if (addressedToPublicPlatform && !(sender?.Elements(Ram + "GlobalID") ?? []).Any(id =>
-                (string?)id.Attribute("schemeID") == "0238" && id.Value.Length == 4 && id.Value.All(c => c is >= '0' and <= '9')))
-                Add("FR-PPF-G7-54", "A message sent to the public platform requires a four-digit platform sender identifier under scheme 0238.", sender ?? root);
-            var platformSender = senderRole == "DFH" && (sender?.Elements(Ram + "GlobalID") ?? [])
-                .Any(id => (string?)id.Attribute("schemeID") == "0238" && id.Value == "0000");
+            var senderIdentifiers = (sender?.Elements(Ram + "GlobalID") ?? []).Where(id => (string?)id.Attribute("schemeID") == "0238").ToArray();
+            if (addressedToPublicPlatform && !senderIdentifiers.Any(id =>
+                !id.HasElements && id.Value.Length == 4 && id.Value.All(c => c is >= '0' and <= '9')))
+            {
+                if (senderIdentifiers.Any(id => id.HasElements)) complete = false;
+                else Add("FR-PPF-G7-54", "A message sent to the public platform requires a four-digit platform sender identifier under scheme 0238.", sender ?? root);
+            }
+            var senderPlatformId = FrenchCdar15Ambiguity.HasPlatformIdentifier(sender?.Elements(Ram + "GlobalID") ?? []);
+            var platformSender = senderRole == "DFH" && senderPlatformId != false;
             if (platformSender)
             {
                 complete = false;
-                Emit(new Issue("france-cdar-1.5", "information", "The sender role list excludes DFH while the platform identification rule requires it.", "BR-FR-CDV-CL-02"));
+                Emit(new Issue("france-cdar-1.5", "information", senderPlatformId == true
+                    ? "The sender role list excludes DFH while the platform identification rule requires it."
+                    : "The sender role and an ambiguous platform identifier require clarification.", "BR-FR-CDV-CL-02"));
             }
             if (!senderRoleAmbiguous && string.IsNullOrWhiteSpace(senderRole))
                 Add("BR-FR-CDV-06", "The lifecycle message requires a sender role.", root);
-            if (messageType is not ("23" or "305"))
+            if (!typeAmbiguous && messageType is not ("23" or "305"))
                 Add("BR-FR-CDV-09", "The lifecycle message type must be 23 or 305.", acknowledgement ?? root);
-            else if (!string.IsNullOrWhiteSpace(senderRole) && !platformSender && (messageType == "305" ? senderRole != "WK" : !SenderRoles.Contains(senderRole)))
+            else if (!typeAmbiguous && messageType is ("23" or "305") && !string.IsNullOrWhiteSpace(senderRole) && !platformSender && (messageType == "305" ? senderRole != "WK" : !SenderRoles.Contains(senderRole)))
                 Add("BR-FR-CDV-CL-02", "The sender role is not permitted for this lifecycle message type.", root);
             var issuer = exchanged?.Element(Ram + "IssuerTradeParty");
             var issuerRole = PartyRole(issuer, out var issuerRoleAmbiguous);
@@ -688,8 +700,9 @@ public static class FrenchCdar15Supplement
             {
                 var role = PartyRole(party, out var roleAmbiguous);
                 if (roleAmbiguous) continue;
-                var isPlatformId = party.Elements(Ram + "GlobalID").Any(id => (string?)id.Attribute("schemeID") == "0238" && id.Value == "0000");
-                if ((role == "DFH") != isPlatformId)
+                var isPlatformId = FrenchCdar15Ambiguity.HasPlatformIdentifier(party.Elements(Ram + "GlobalID"));
+                if (isPlatformId is null) { complete = false; continue; }
+                if ((role == "DFH") != isPlatformId.Value)
                     Add("FR-PPF-G7-55", "The public platform must use role DFH and identifier 0000 under scheme 0238.", party);
             }
             if (issuerIds.Any(id => id.HasElements)) complete = false;
@@ -720,12 +733,23 @@ public static class FrenchCdar15Supplement
                 if (recipients.Length == 0)
                     Add("FR-PPF-G7-32", "An invoice lifecycle message requires an identified recipient and role.", recipient ?? root);
                 foreach (var item in recipientRoles.Where(p => !p.Ambiguous))
-                    if (string.IsNullOrWhiteSpace(item.Role) || !item.Party.Elements(Ram + "GlobalID").Any(id =>
-                        !id.HasElements && !string.IsNullOrWhiteSpace(id.Value) && !string.IsNullOrWhiteSpace((string?)id.Attribute("schemeID"))))
+                {
+                    var ids = item.Party.Elements(Ram + "GlobalID").Where(id => !string.IsNullOrWhiteSpace((string?)id.Attribute("schemeID"))).ToArray();
+                    if (string.IsNullOrWhiteSpace(item.Role))
                         Add("FR-PPF-G7-32", "Each public-platform invoice recipient requires an identifier, scheme and role.", item.Party);
-                if (!recipientRoleAmbiguous && !recipientRoles.Any(p => p.Role == "DFH" && p.Party.Elements(Ram + "GlobalID").Any(id =>
-                    !id.HasElements && (string?)id.Attribute("schemeID") == "0238" && id.Value == "0000")))
-                    Add("FR-PPF-G7-55", "The public-platform recipient requires role DFH and identifier 0000 under scheme 0238.", recipient ?? root);
+                    else if (!ids.Any(id => !id.HasElements && !string.IsNullOrWhiteSpace(id.Value)))
+                    {
+                        if (ids.Any(id => id.HasElements)) complete = false;
+                        else Add("FR-PPF-G7-32", "Each public-platform invoice recipient requires an identifier, scheme and role.", item.Party);
+                    }
+                }
+                if (!recipientRoleAmbiguous && !recipientRoles.Any(p => p.Role == "DFH" &&
+                    FrenchCdar15Ambiguity.HasPlatformIdentifier(p.Party.Elements(Ram + "GlobalID")) == true))
+                {
+                    if (recipientRoles.Any(p => p.Role == "DFH" &&
+                        FrenchCdar15Ambiguity.HasPlatformIdentifier(p.Party.Elements(Ram + "GlobalID")) is null)) complete = false;
+                    else Add("FR-PPF-G7-55", "The public-platform recipient requires role DFH and identifier 0000 under scheme 0238.", recipient ?? root);
+                }
             }
             if (references.Length == 0)
             {
@@ -734,7 +758,7 @@ public static class FrenchCdar15Supplement
             }
             foreach (var reference in references)
             {
-                CheckPlatformTimestamp(reference.Element(Ram + "ReceiptDateTime"));
+                CheckPlatformTimestamp(reference.Elements(Ram + "ReceiptDateTime"));
                 CheckMappedTimestamp(reference.Elements(Ram + "ReceiptDateTime"), "MDT-95", false);
                 CheckIdentifierLengths(reference.Elements(Ram + "IssuerAssignedID"), 100, "MDT-87");
                 CheckIdentifierLengths(reference.Elements(Ram + "IssuerTradeParty").SelectMany(p => p.Elements(Ram + "GlobalID")), 100, "MDT-129");
@@ -837,7 +861,7 @@ public static class FrenchCdar15Supplement
                     Add("FR-PPF-G7-25", "This public-platform status requires a reason comment.", reference);
                 foreach (var detail in details)
                 {
-                    CheckPlatformTimestamp(detail.Element(Ram + "ReferenceDateTime"));
+                    CheckPlatformTimestamp(detail.Elements(Ram + "ReferenceDateTime"));
                     CheckMappedTimestamp(detail.Elements(Ram + "ReferenceDateTime"), "MDT-110", false);
                     // Annex A's reason table requires a note for AUTRE, including
                     // when the detail describes an earlier event.
