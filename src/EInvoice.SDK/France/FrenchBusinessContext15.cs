@@ -27,6 +27,8 @@ public sealed record FrenchBusinessContext15Evidence(
     public bool? SellerOptedVatOnDebits { get; init; }
     /// <summary>Invoice line whose delivery address is being assessed; null selects the header address.</summary>
     public string? DeliveryLineId { get; init; }
+    /// <summary>Independently established advance-payment date, when known.</summary>
+    public DateOnly? DepositPaymentDate { get; init; }
 }
 
 /// <summary>External seller status for one group line of a multi-seller or bidirectional invoice.</summary>

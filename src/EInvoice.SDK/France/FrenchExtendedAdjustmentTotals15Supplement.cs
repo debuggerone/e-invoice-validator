@@ -11,6 +11,7 @@ namespace EInvoice.SDK.France;
 public static class FrenchExtendedAdjustmentTotals15Supplement
 {
     private const string Profile = "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr";
+    private const string FacturXProfile = "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended";
 
     public static FrenchInvoice15BusinessResult Check(byte[] xml)
     {
@@ -52,40 +53,52 @@ public static class FrenchExtendedAdjustmentTotals15Supplement
             }
             else return Incomplete();
             if (profiles.Length != 1 || profiles[0].HasElements || string.IsNullOrWhiteSpace(profiles[0].Value)) return Incomplete();
-            if (profiles[0].Value != Profile) return new(true, []);
+            if (profiles[0].Value is not (Profile or FacturXProfile)) return new(true, []);
+            if (profiles[0].Value == FacturXProfile && root.Name != cii + "CrossIndustryInvoice") return Incomplete();
+            var rulePrefix = profiles[0].Value == FacturXProfile ? "BR-FXEXT-CO-" : "BR-FREXT-CO-";
             if (parents.Length != 1 || currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value) ||
                 adjustments.Length > 10000 || logistics.Length > 10000) return Incomplete();
             var currency = currencies[0].Value;
-            decimal allowances = 0, charges = 0;
-            var allowanceCount = 0; var chargeCount = 0;
+            decimal? allowances = 0, charges = 0;
+            var allowanceCount = 0; var chargeCount = 0; var ordinaryChargeCount = 0;
             foreach (var adjustment in adjustments)
             {
                 var indicator = indicators(adjustment);
                 var amounts = adjustment.Elements(amountName).Take(2).ToArray();
-                if (indicator.Length != 1 || indicator[0].HasElements || indicator[0].Value is not ("true" or "1" or "false" or "0") ||
-                    amounts.Length != 1 || !Read(amounts[0], currency, out var value)) return Incomplete();
-                if (indicator[0].Value is "true" or "1") { charges = checked(charges + value); chargeCount++; }
-                else { allowances = checked(allowances + value); allowanceCount++; }
+                if (indicator.Length != 1 || indicator[0].HasElements || indicator[0].Value is not ("true" or "1" or "false" or "0"))
+                { allowances = charges = null; continue; }
+                decimal value = 0;
+                var valid = amounts.Length == 1 && Read(amounts[0], currency, out value);
+                if (indicator[0].Value is "true" or "1") { charges = valid ? checked(charges + value) : null; chargeCount++; ordinaryChargeCount++; }
+                else { allowances = valid ? checked(allowances + value) : null; allowanceCount++; }
             }
             foreach (var item in logistics)
             {
                 var amounts = item.Elements(ram + "AppliedAmount").Take(2).ToArray();
-                if (amounts.Length != 1 || !Read(amounts[0], currency, out var value)) return Incomplete();
-                charges = checked(charges + value); chargeCount++;
+                if (amounts.Length != 1 || !Read(amounts[0], currency, out var value)) charges = null;
+                else charges = checked(charges + value);
+                chargeCount++;
             }
             var issues = new List<Issue>();
             var complete = true;
-            void Compare(XName name, decimal expected, int count, string rule)
+            void Compare(XName name, decimal? expected, int count, string rule)
             {
                 var totals = parents[0].Elements(name).Take(2).ToArray();
+                if (expected is null) { complete = false; return; }
                 if (totals.Length == 0 && count == 0) return;
-                // The historical CII and UBL packages disagree about some absent totals.
+                if (totals.Length == 0 && count > 0)
+                {
+                    // The CII package exempts the logistics-only missing-total case.
+                    if (name == chargeTotal && logistics.Length > 0 && ordinaryChargeCount == 0) { complete = false; return; }
+                    issues.Add(new Issue("france-invoice-1.5", "error", "Document adjustments require their corresponding total.", rule));
+                    return;
+                }
                 if (totals.Length != 1 || !Read(totals[0], currency, out var total)) { complete = false; return; }
-                if (Math.Abs(checked(total - expected)) > count * 0.01m)
+                if (Math.Abs(checked(total - expected.Value)) > count * 0.01m)
                     issues.Add(new Issue("france-invoice-1.5", "error", "The document adjustment total differs from its components beyond the allowed tolerance.", rule));
             }
-            Compare(allowanceTotal, allowances, allowanceCount, "BR-FREXT-CO-11");
-            Compare(chargeTotal, charges, chargeCount, "BR-FREXT-CO-12");
+            Compare(allowanceTotal, allowances, allowanceCount, rulePrefix + "11");
+            Compare(chargeTotal, charges, chargeCount, rulePrefix + "12");
             if (!complete) issues.Add(new Issue("france-invoice-1.5", "information", "Document adjustment totals could not be reconciled unambiguously."));
             return new(complete, issues.AsReadOnly());
         }

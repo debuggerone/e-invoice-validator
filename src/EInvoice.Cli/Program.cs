@@ -550,7 +550,7 @@ static FrenchBusinessContext15Evidence ReadFrenchBusinessContext(string path, by
         OptionalBool(fields, name) ?? throw new InvalidDataException("A required business context flag is missing.");
     var fields = Fields(document.RootElement, "validationDate", "invoiceType", "isGoodsSupply", "deliveryAddressDiffers",
         "deliveryAddressLine1", "deliveryCity", "deliveryPostalCode", "deliveryCountry", "depositDateKnownAndDifferent",
-        "hasPaymentDueDate", "deliveryDateKnownAndDifferent", "hasDeliveryDateOrPeriod", "lineSellers", "isServiceSupply", "sellerOptedVatOnDebits", "deliveryLineId");
+        "hasPaymentDueDate", "deliveryDateKnownAndDifferent", "hasDeliveryDateOrPeriod", "lineSellers", "isServiceSupply", "sellerOptedVatOnDebits", "deliveryLineId", "depositPaymentDate");
     if (!DateOnly.TryParseExact(OptionalString(fields, "validationDate"), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
         throw new InvalidDataException("Invalid business context date.");
     var lines = new List<FrenchBusinessLineSeller15>();
@@ -571,6 +571,14 @@ static FrenchBusinessContext15Evidence ReadFrenchBusinessContext(string path, by
         ?? throw new InvalidDataException("The invoice payment date presence could not be established.");
     var hasDeliveryDate = OptionalBool(fields, "hasDeliveryDateOrPeriod") ?? FrenchInvoiceContext15.HasDeliveryDateOrPeriod(invoice)
         ?? throw new InvalidDataException("The invoice delivery date presence could not be established.");
+    var depositDateText = OptionalString(fields, "depositPaymentDate");
+    DateOnly? depositDate = null;
+    if (depositDateText is not null)
+    {
+        if (!DateOnly.TryParseExact(depositDateText, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedDepositDate))
+            throw new InvalidDataException("Invalid advance-payment date.");
+        depositDate = parsedDepositDate;
+    }
     return new(date, OptionalString(fields, "invoiceType"), OptionalBool(fields, "isGoodsSupply"), OptionalBool(fields, "deliveryAddressDiffers"),
         OptionalString(fields, "deliveryAddressLine1"), OptionalString(fields, "deliveryCity"), OptionalString(fields, "deliveryPostalCode"),
         OptionalString(fields, "deliveryCountry"), OptionalBool(fields, "depositDateKnownAndDifferent"), hasPaymentDate,
@@ -578,7 +586,8 @@ static FrenchBusinessContext15Evidence ReadFrenchBusinessContext(string path, by
     {
         IsServiceSupply = OptionalBool(fields, "isServiceSupply"),
         SellerOptedVatOnDebits = OptionalBool(fields, "sellerOptedVatOnDebits"),
-        DeliveryLineId = OptionalString(fields, "deliveryLineId")
+        DeliveryLineId = OptionalString(fields, "deliveryLineId"),
+        DepositPaymentDate = depositDate
     };
 }
 
