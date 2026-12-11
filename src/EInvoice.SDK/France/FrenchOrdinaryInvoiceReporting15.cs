@@ -61,7 +61,7 @@ public static class FrenchOrdinaryInvoiceReporting15
             var invoice = parsed.Document;
             if (invoice.ProcessId is null || invoice.ProcessId is "S8" or "B8" or "M8" or "S9" or "B9" or "M9")
                 return Incomplete("An ordinary invoice framework is required; grouped invoices require their dedicated mapping.");
-            if (invoice.Lines.Count is 0 or > 10_000 ||
+            if (invoice.Lines.Count > 10_000 ||
                 (invoice.AdditionalNoteSubjectCodes.Count != 0 && invoice.AdditionalNotes.Count != invoice.AdditionalNoteSubjectCodes.Count))
                 return Incomplete("Invoice references, notes or lines cannot be mapped unambiguously.");
             var seller = Party(invoice.Seller, context.SellerIdScheme);
