@@ -67,7 +67,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice france-bidirectional-1.5-view <invoice.xml> [--group-gross=PATH] [--large-input]");
     output.WriteLine("  einvoice france-invoice-1.5-check <invoice.xml> <--b2c-international|--other-processing> [--seller-listed|--seller-not-listed]");
     output.WriteLine("  einvoice france-multiseller-1.5-check <invoice.xml> [--group-gross=PATH]");
-    output.WriteLine("  einvoice france-invoice-to-report-1.5 <invoice.xml> <context.json>");
+    output.WriteLine("  einvoice france-invoice-to-report-1.5 <invoice.xml> <context.json> [--source-schema=DIR --source-schema-sha256=SHA256] [--target-schema=DIR --target-schema-sha256=SHA256]");
     output.WriteLine("  einvoice france-chorus-pro-1.5-check <invoice.xml> <--directory-listed|--directory-not-listed|--directory-unknown> [--large-input]");
     output.WriteLine("  einvoice france-multiseller-1.5-view <invoice.xml> [--group-gross=PATH] [--large-input]");
     output.WriteLine("  einvoice france-1.5-invoice <package> <invoice.xml> <--b2c-international|--other-processing> [--large-input] [--b2b|--not-b2b] [--expect-statuses|--no-statuses] [--seller-siren-active|--seller-siren-inactive] [--buyer-siren-active|--buyer-siren-inactive] [--seller-listed|--seller-not-listed] [--seller-franchise|--seller-not-franchise] [--chorus-pro [--buyer-listed|--buyer-not-listed] [--chorus-buyer-siren=SIREN] [--chorus-directory=PATH]] [--codelists=PATH --codelists-sha256=SHA256] [--group-gross=PATH] [--note-meanings=PATH] [--required-note-content=PATH] [--business-context=PATH] [--delivery-sirens=PATH] [--currency-precision=CODE:DIGITS] [--currency-precision-list=PATH --currency-precision-sha256=SHA256] [--vat-inclusive-lines=PATH] [--invoice-date=YYYY-MM-DD] [--validation-date=YYYY-MM-DD] [--actual-payment-date=YYYY-MM-DD] [--duplicate|--not-duplicate] [--manifest-sha256=SHA256 | --public-key=PEM --signature=FILE] [--schema=DIR --schema-sha256=SHA256]");
@@ -1690,10 +1690,23 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = controlDate is null ? "selected-reporting-fields-only" : "selected-reporting-fields-and-timing", Complete = complete, Issues = issues }));
         return !complete ? 3 : issues.Length > 0 ? 2 : 0;
     }
-    if (args.Length == 3 && args[0] == "france-invoice-to-report-1.5")
+    if (args.Length is >= 3 and <= 7 && args[0] == "france-invoice-to-report-1.5")
     {
-        var result = FrenchOrdinaryInvoiceReporting15.Create(ReadInput(args[1]), ReadOrdinaryReportingContext(args[2]));
-        Console.WriteLine(JsonSerializer.Serialize(new { scope = "selected-flow-10.1", result.Complete,
+        string? sourcePath = null, sourceHash = null, targetPath = null, targetHash = null;
+        foreach (var option in args.Skip(3))
+        {
+            if (option.StartsWith("--source-schema=", StringComparison.Ordinal) && sourcePath is null) sourcePath = option[16..];
+            else if (option.StartsWith("--source-schema-sha256=", StringComparison.Ordinal) && sourceHash is null) sourceHash = option[23..];
+            else if (option.StartsWith("--target-schema=", StringComparison.Ordinal) && targetPath is null) targetPath = option[16..];
+            else if (option.StartsWith("--target-schema-sha256=", StringComparison.Ordinal) && targetHash is null) targetHash = option[23..];
+            else return Usage();
+        }
+        if ((sourcePath is null) != (sourceHash is null) || (targetPath is null) != (targetHash is null)) return Usage();
+        var sourceSchema = sourcePath is null ? null : FrenchExchangeSchemaValidator.Load(sourcePath, ReadInput(Path.Combine(sourcePath, "schema-definition.json")), sourceHash!);
+        var targetSchema = targetPath is null ? null : FrenchExchangeSchemaValidator.Load(targetPath, ReadInput(Path.Combine(targetPath, "schema-definition.json")), targetHash!);
+        var result = FrenchOrdinaryInvoiceReporting15.Create(ReadInput(args[1]), ReadOrdinaryReportingContext(args[2]), sourceSchema, targetSchema);
+        Console.WriteLine(JsonSerializer.Serialize(new { scope = "selected-flow-10.1", result.Complete, result.SourceSchemaChecked, result.SourceSchemaDescriptorSha256,
+            TargetSchemaChecked = result.Document?.SelectedSchemaChecked ?? false, TargetSchemaDescriptorSha256 = result.Document?.SchemaDescriptorSha256,
             FullCoverageEstablished = result.Document?.FullCoverageEstablished ?? false,
             Xml = result.Document is null ? null : System.Text.Encoding.UTF8.GetString(result.Document.Xml), result.Issues }));
         return result.Complete ? 0 : 3;

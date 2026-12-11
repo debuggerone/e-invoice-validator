@@ -13,7 +13,11 @@ public sealed record FrenchOrdinaryInvoiceReporting15Context(FrenchReporting15En
     IReadOnlyDictionary<string, string>? VatExemptionDescriptions = null);
 
 /// <summary>Outcome of selected invoice-to-flow conversion; it does not establish full reporting conformance.</summary>
-public sealed record FrenchOrdinaryInvoiceReporting15Result(bool Complete, FrenchReporting15Document? Document, IReadOnlyList<Issue> Issues);
+public sealed record FrenchOrdinaryInvoiceReporting15Result(bool Complete, FrenchReporting15Document? Document, IReadOnlyList<Issue> Issues)
+{
+    public bool SourceSchemaChecked { get; init; }
+    public string? SourceSchemaDescriptorSha256 { get; init; }
+}
 
 /// <summary>Builds a selected-field 10.1 report from a supported ordinary invoice and explicit context.</summary>
 public static class FrenchOrdinaryInvoiceReporting15
@@ -21,10 +25,16 @@ public static class FrenchOrdinaryInvoiceReporting15
     private static readonly XNamespace Cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
     private static readonly XNamespace Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
     private static readonly XNamespace Udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
+    private static readonly XNamespace Qdt = "urn:un:unece:uncefact:data:standard:QualifiedDataType:100";
     private static readonly XNamespace Cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
     private static readonly XNamespace Cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
 
-    public static FrenchOrdinaryInvoiceReporting15Result Create(byte[] xml, FrenchOrdinaryInvoiceReporting15Context? context)
+    public static FrenchOrdinaryInvoiceReporting15Result Create(byte[] xml, FrenchOrdinaryInvoiceReporting15Context? context) =>
+        Create(xml, context, null, null);
+
+    /// <summary>Checks caller-selected source and output schemas against the exact captured input and output.</summary>
+    public static FrenchOrdinaryInvoiceReporting15Result Create(byte[] xml, FrenchOrdinaryInvoiceReporting15Context? context,
+        FrenchExchangeSchemaValidator? sourceSchema, FrenchExchangeSchemaValidator? targetSchema)
     {
         ArgumentNullException.ThrowIfNull(xml);
         if (context?.Envelope is null) return Incomplete("Reporting envelope context is required.");
@@ -32,9 +42,15 @@ public static class FrenchOrdinaryInvoiceReporting15
         var snapshot = (byte[])xml.Clone();
         try
         {
+            if (sourceSchema is not null)
+            {
+                var check = sourceSchema.Check(snapshot);
+                if (!check.Complete || !check.SchemaConformant)
+                    return new(false, null, check.Issues) { SourceSchemaChecked = check.Complete, SourceSchemaDescriptorSha256 = sourceSchema.DescriptorSha256 };
+            }
             var root = FrenchBoundedXml.Load(snapshot);
             var parsed = InvoiceXml.Read(snapshot);
-            if (!parsed.Succeeded || parsed.Document is null || parsed.UnsupportedPaths.Count != 0 || parsed.Document.Extensions.Any(extension => !IsLineDeliveryExtension(extension)))
+            if (!parsed.Succeeded || parsed.Document is null || parsed.UnsupportedPaths.Any(path => !IsUblMappedLinePath(path, root)) || parsed.Document.Extensions.Any(extension => !IsMappedLineExtension(extension)))
                 return Incomplete("Invoice fields could not be read without ambiguity or unsupported source content.");
             var invoice = parsed.Document;
             if (invoice.ProcessId is null || invoice.ProcessId is "S8" or "B8" or "M8" or "S9" or "B9" or "M9")
@@ -62,6 +78,7 @@ public static class FrenchOrdinaryInvoiceReporting15
                     (adjustment.IsCharge.Value ? lineCharges : lineAllowances).Add(adjustment.Amount.Value);
                 }
                 var notes = LineNotes(rawLines[index], root.Name == Cii + "CrossIndustryInvoice");
+                var (previousId, previousDate) = LineReference(rawLines[index], root.Name == Cii + "CrossIndustryInvoice");
                 details.Add(new FrenchReportingDetail15(line.Id, seller.Id, invoice.Id ?? "", line.UnitPrice.Value, line.NetAmount.Value, charges, allowances)
                 {
                     Quantity = line.Quantity, QuantityUnit = line.UnitCode, Description = line.Description,
@@ -71,6 +88,7 @@ public static class FrenchOrdinaryInvoiceReporting15
                     GrossPriceBaseUnit = line.HasSeparateGrossPriceBase ? line.GrossPriceBaseUnitCode : line.PriceBaseUnitCode,
                     BillingPeriodStart = line.PeriodStart, BillingPeriodEnd = line.PeriodEnd, Notes = notes,
                     Delivery = LineDelivery(rawLines[index], root.Name == Cii + "CrossIndustryInvoice"),
+                    PreviousInvoiceId = previousId, PreviousInvoiceDate = previousDate,
                     LineCharges = lineCharges, LineAllowances = lineAllowances
                 });
             }
@@ -102,7 +120,14 @@ public static class FrenchOrdinaryInvoiceReporting15
                     { CountrySubdivision = delivery?.Address?.Region, ThirdAddressLine = delivery?.Address?.ThirdAddressLine }
             };
             var document = FrenchReporting15DocumentBuilder.Create(context.Envelope, [view]);
-            return new(true, document, []);
+            if (targetSchema is not null)
+            {
+                var targetCheck = targetSchema.Check(document.Xml);
+                if (!targetCheck.Complete || !targetCheck.SchemaConformant)
+                    return new(false, null, targetCheck.Issues) { SourceSchemaChecked = sourceSchema is not null, SourceSchemaDescriptorSha256 = sourceSchema?.DescriptorSha256 };
+                document = document with { SelectedSchemaChecked = true, SchemaDescriptorSha256 = targetSchema.DescriptorSha256 };
+            }
+            return new(true, document, []) { SourceSchemaChecked = sourceSchema is not null, SourceSchemaDescriptorSha256 = sourceSchema?.DescriptorSha256 };
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException or FormatException or OverflowException or ArgumentException or InvalidOperationException)
         {
@@ -110,14 +135,74 @@ public static class FrenchOrdinaryInvoiceReporting15
         }
     }
 
-    private static bool IsLineDeliveryExtension(InvoiceExtension extension) =>
-        extension.Attribute is null && extension.Node is { NamespaceUri: "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100", LocalName: "ShipToTradeParty" } &&
-        extension.ParentPath.Contains("/IncludedSupplyChainTradeLineItem", StringComparison.Ordinal) &&
-        extension.ParentPath.EndsWith("/SpecifiedLineTradeDelivery", StringComparison.Ordinal);
+    private static bool IsMappedLineExtension(InvoiceExtension extension) => extension.Attribute is null &&
+        extension.Node?.NamespaceUri == Ram.NamespaceName && extension.ParentPath.Contains("/IncludedSupplyChainTradeLineItem", StringComparison.Ordinal) &&
+        ((extension.Node.LocalName == "ShipToTradeParty" && extension.ParentPath.EndsWith("/SpecifiedLineTradeDelivery", StringComparison.Ordinal)) ||
+         (extension.Node.LocalName == "InvoiceReferencedDocument" && extension.ParentPath.EndsWith("/SpecifiedLineTradeSettlement", StringComparison.Ordinal)));
+
+    private static bool IsUblMappedLinePath(string path, XElement root) => root.Name.NamespaceName.StartsWith("urn:oasis:names:specification:ubl:schema:xsd:", StringComparison.Ordinal) &&
+        System.Text.RegularExpressions.Regex.IsMatch(path, @"^/(Invoice|CreditNote)/(InvoiceLine|CreditNoteLine)(\[\d+\])?/(Delivery|BillingReference)(\[\d+\])?(/|$)", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    private static (string? Id, DateOnly? Date) LineReference(XElement line, bool cii)
+    {
+        XElement? reference;
+        if (cii)
+        {
+            var settlement = One(line, Ram + "SpecifiedLineTradeSettlement");
+            reference = One(settlement, Ram + "InvoiceReferencedDocument");
+            if (reference is null) return (null, null);
+            EnsureOnly(reference, [Ram + "IssuerAssignedID", Ram + "FormattedIssueDateTime"]);
+            var id = Simple(reference, Ram + "IssuerAssignedID");
+            var dateContainer = One(reference, Ram + "FormattedIssueDateTime");
+            if (dateContainer is null) return (id, null);
+            EnsureOnly(dateContainer, [Qdt + "DateTimeString"]);
+            var date = One(dateContainer, Qdt + "DateTimeString");
+            if (date is null || date.HasElements || (string?)date.Attribute("format") != "102" ||
+                date.Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "format") ||
+                !DateOnly.TryParseExact(date.Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
+                throw new InvalidDataException("Invalid line reference date.");
+            return (id, parsed);
+        }
+        var billing = One(line, Cac + "BillingReference");
+        if (billing is null) return (null, null);
+        EnsureOnly(billing, [Cac + "InvoiceDocumentReference"]);
+        reference = One(billing, Cac + "InvoiceDocumentReference") ?? throw new InvalidDataException("A line invoice reference is missing.");
+        EnsureOnly(reference, [Cbc + "ID", Cbc + "IssueDate"]);
+        var invoiceId = Simple(reference, Cbc + "ID");
+        var dateText = Simple(reference, Cbc + "IssueDate");
+        if (dateText is null) return (invoiceId, null);
+        if (!DateOnly.TryParseExact(dateText, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var dateValue))
+            throw new InvalidDataException("Invalid line reference date.");
+        return (invoiceId, dateValue);
+    }
 
     private static FrenchReportingDelivery15? LineDelivery(XElement line, bool cii)
     {
-        if (!cii) return null; // UBL line delivery is still reported as unsupported by the invoice reader.
+        if (!cii)
+        {
+            var delivery = One(line, Cac + "Delivery");
+            if (delivery is null) return null;
+            EnsureOnly(delivery, [Cac + "DeliveryParty", Cac + "DeliveryLocation"]);
+            var party = One(delivery, Cac + "DeliveryParty");
+            if (party is not null) EnsureOnly(party, [Cac + "PartyName"]);
+            var partyName = One(party, Cac + "PartyName");
+            if (partyName is not null) EnsureOnly(partyName, [Cbc + "Name"]);
+            var location = One(delivery, Cac + "DeliveryLocation");
+            if (location is not null) EnsureOnly(location, [Cbc + "ID", Cac + "Address"]);
+            var global = One(location, Cbc + "ID");
+            if (global is not null && (global.HasElements || global.Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "schemeID")))
+                throw new InvalidDataException("Unsupported line location identifier.");
+            var address = One(location, Cac + "Address");
+            if (address is not null) EnsureOnly(address, [Cbc + "StreetName", Cbc + "AdditionalStreetName", Cbc + "CityName", Cbc + "PostalZone", Cbc + "CountrySubentity", Cac + "AddressLine", Cac + "Country"]);
+            var addressLine = One(address, Cac + "AddressLine");
+            if (addressLine is not null) EnsureOnly(addressLine, [Cbc + "Line"]);
+            var country = One(address, Cac + "Country");
+            if (country is not null) EnsureOnly(country, [Cbc + "IdentificationCode"]);
+            var mapped = new FrenchReportingDelivery15(Simple(partyName, Cbc + "Name"), null, null, null, Simple(address, Cbc + "StreetName"),
+                Simple(address, Cbc + "AdditionalStreetName"), Simple(address, Cbc + "CityName"), Simple(address, Cbc + "PostalZone"), Simple(country, Cbc + "IdentificationCode"))
+                { CountrySubdivision = Simple(address, Cbc + "CountrySubentity"), ThirdAddressLine = Simple(addressLine, Cbc + "Line") };
+            return mapped.IsEmpty ? null : mapped;
+        }
         var deliveries = line.Elements(Ram + "SpecifiedLineTradeDelivery").Take(2).ToArray();
         if (deliveries.Length > 1) throw new InvalidDataException("Ambiguous line delivery.");
         var parties = deliveries.SelectMany(d => d.Elements(Ram + "ShipToTradeParty")).Take(2).ToArray();
