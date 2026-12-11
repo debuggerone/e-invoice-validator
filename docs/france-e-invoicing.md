@@ -110,7 +110,7 @@ G6.30 delivery-address checks accept an explicit control date and authenticated 
 
 The transaction composite accepts the same delivery evidence through its SDK overload, keeping any established G6.30 finding alongside unrelated incomplete checks.
 
-CLI callers can pass `--delivery-context=PATH` with a caller-authenticated object such as `{"inputSha256":"<report-sha256>","byGroup":{"0":{"isServiceOnly":false,"deliveryDiffersFromBilling":true}}}`. An optional zero-based `lineIndex` selects a line delivery address; omitting it selects the invoice header.
+CLI callers can pass `--delivery-context=PATH` with a caller-authenticated object such as `{"inputSha256":"<report-sha256>","byGroup":{"0":{"isServiceOnly":false,"deliveryDiffersFromBilling":true}}}`. An optional zero-based `lineIndex` selects a line delivery address; omitting it selects the invoice header. For multiple locations, use `locationLineIndexes` instead, for example `[null,0,1]` to select the header and two lines. The caller must provide every applicable location; duplicate selectors, an empty list and combining both selector forms are invalid.
 
 For G1.38, the same report-bound context can include `deliveryDateKnownAndDifferent`. When true, the invoice report requires a delivery/completion date or an invoice-period date; when the fact is missing, that assessment remains incomplete.
 
@@ -124,7 +124,7 @@ CLI callers can pass `--source-profiles=PATH` with a caller-authenticated object
 
 G1.67 can be checked with `FrenchTransactionReporting15Validator.CheckVatOption`. Its authenticated business evidence is bound to the exact report SHA-256 and indexed by transaction group. It supplies whether the transaction involves services or a mixed supply and whether the seller opted for VAT on debits. Missing or conflicting facts leave the check incomplete.
 
-G1.18, G1.44 and the flow 10.1 VAT due-date field under G6.11 can be checked with `FrenchTransactionReporting15Validator.CheckInvoiceContext`, also available through the transaction composite. The caller supplies authenticated facts for each invoice group about whether a known advance payment date differs from the issue date, whether the seller opted for VAT on debits, and whether the VAT due-date code is legally required. Evidence is bound to the exact report SHA-256; unknown facts leave the corresponding assessment incomplete. The caller is responsible for authenticating these facts.
+G1.18, G1.44 and the flow 10.1 VAT due-date field under G6.11 can be checked with `FrenchTransactionReporting15Validator.CheckInvoiceContext`, also available through the transaction composite. The caller supplies authenticated facts for each invoice group about whether a known advance payment date differs from the issue date, whether the seller opted for VAT on debits, and whether the VAT due-date code is legally required. Evidence is bound to the exact report SHA-256; unknown facts leave the corresponding assessment incomplete. The caller is responsible for authenticating these facts. CLI callers can pass `--invoice-context=PATH`, for example `{"inputSha256":"<report-sha256>","byGroup":{"0":{"depositDateKnownAndDifferent":true,"sellerOptedForDebits":true,"vatDueDateLegallyRequired":true}}}`. Group indexes follow invoice and aggregate-transaction order and must identify invoice groups; omit unknown facts.
 
 The transaction composite also accepts this evidence through its SDK overload, retaining an established G1.67 rejection alongside unrelated incomplete checks.
 
@@ -470,3 +470,5 @@ G1.52 also checks the required taxable-entity wording for TXD invoice notes. Env
 The SDK reporting composite accepts `FrenchReportingForeignEvidence`, keyed by group and bound to the report SHA-256, to check that scheme 0227 identifiers contain the authenticated source country and first 16 legal-name characters (G2.19). Without source facts the relevant check remains incomplete. The caller authenticates the facts; the SDK does not query a registry.
 
 From 1 September 2026 both flow 10 composites check the declarant SIREN and scheme (G6.26). `FrenchReportingDeclarantEvidence` binds caller-authenticated INSEE status to the exact report hash and identifier; absent evidence leaves that part incomplete.
+
+The transaction CLI accepts foreign party evidence with `--foreign-context=PATH`, for example `{"inputSha256":"<report-sha256>","byGroup":{"0":{"seller":{"country":"DE","legalName":"Example GmbH"}}}}`. Each group may contain `seller` and/or `buyer`; each supplied party requires both a two-letter uppercase `country` and a `legalName`. The caller authenticates the source facts.
