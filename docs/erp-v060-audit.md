@@ -56,7 +56,7 @@ This audit covers section 3 of the assignment and the source in this worktree. â
 | Requirement | Source and remaining work |
 | --- | --- |
 | Batch creation and reuse of existing infrastructure | SDK `InvoiceBatchIssuer` and CLI/API `JsonInvoiceBatch` reuse `InvoiceBatchValidator`. The latter supplies the host's asynchronous validation boundary and checks that validation does not change the XML bytes. Integration evidence remains pending. |
-| Bounded parallelism, resources, individual results and failure isolation | JSON batches accept at most 100 entries, 40 MB input and aggregate XML, 1 MB diagnostics and default concurrency two; they return independent indexed outcomes. SDK batch exposes its existing queue/tenant limits. In-process JSON preparation has no hard CPU deadline, and load/cancellation behavior is unverified. |
+| Bounded parallelism, resources, individual results and failure isolation | JSON batches accept at most 100 entries, 40 MB input and aggregate XML, 1 MB validation diagnostics and default concurrency two; they return independent indexed outcomes. SDK batch exposes queue/tenant limits and an isolated-worker constructor with a host-selected package and version. Per-document deadlines cancel cooperative workers, without abandoning callbacks that ignore cancellation. CLI supervision bounds the complete command; API and SDK JSON preparation remain in process without a hard per-item CPU deadline. Process-tree memory limits depend on the configured OS boundary. Load, cancellation and worker termination behavior require integration verification. |
 
 ## Runtime capability discovery
 

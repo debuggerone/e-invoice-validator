@@ -50,6 +50,29 @@ public sealed class InvoiceBatchValidator
         ArgumentNullException.ThrowIfNull(sdk);
     }
 
+    /// <summary>Uses a separately configured worker and a host-selected package and version for every document.</summary>
+    public InvoiceBatchValidator(IsolatedValidator worker, string packageRoot, string ruleVersion, BatchValidationOptions? options = null)
+        : this(IsolatedValidation(worker, packageRoot, ruleVersion), options) { }
+
+    private static Func<BatchValidationDocument, CancellationToken, Task<Result>> IsolatedValidation(IsolatedValidator worker, string packageRoot, string ruleVersion)
+    {
+        ArgumentNullException.ThrowIfNull(worker);
+        ArgumentException.ThrowIfNullOrWhiteSpace(packageRoot);
+        ArgumentException.ThrowIfNullOrWhiteSpace(ruleVersion);
+        if (!Path.IsPathFullyQualified(packageRoot) || ruleVersion.Length > 256)
+            throw new ArgumentException("An absolute rule package path and a bounded rule version are required.");
+        var root = Path.GetFullPath(packageRoot);
+        return async (document, token) =>
+        {
+            if (!string.Equals(document.RuleVersion, ruleVersion, StringComparison.Ordinal))
+                return new Result([new Issue("configuration", "error", "Document rule version does not match the selected batch version.")], false);
+            var before = System.Security.Cryptography.SHA256.HashData(document.Xml);
+            var result = await worker.ValidateAsync(document.Xml, root, ruleVersion, token).ConfigureAwait(false);
+            return System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(before, System.Security.Cryptography.SHA256.HashData(document.Xml))
+                ? result : new Result([new Issue("batch", "error", "Validation changed the invoice bytes.")], false);
+        };
+    }
+
     internal InvoiceBatchValidator(Func<BatchValidationDocument, Result> validate, BatchValidationOptions? options = null)
         : this(Adapt(validate), options) { }
 
@@ -253,16 +276,40 @@ public sealed class InvoiceBatchValidator
     private async Task<BatchValidationResult> ExecuteAsync(Pending pending, CancellationToken token)
     {
         var watch = Stopwatch.StartNew();
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
+        // Timer-based cancellation is cooperative. A synchronous validator cannot be terminated here.
+        if (options.DocumentTimeout is { } limit && limit <= TimeSpan.FromMilliseconds(uint.MaxValue - 1d))
+            deadline.CancelAfter(limit);
         try
         {
-            var result = await validate(pending.Document, token).ConfigureAwait(false);
-            if (result is null)
-                return new(pending.Index, pending.Document.CorrelationId, pending.Document.TenantId, BatchDocumentStatus.Failed, null, "Validator returned no result.");
-            if (options.DocumentTimeout is { } timeout && watch.Elapsed > timeout)
+            var result = await validate(pending.Document, deadline.Token).ConfigureAwait(false);
+            if (options.DocumentTimeout is { } timeout && (deadline.IsCancellationRequested || watch.Elapsed > timeout))
                 return new(pending.Index, pending.Document.CorrelationId, pending.Document.TenantId, BatchDocumentStatus.TimedOut, null, "Validation exceeded the configured execution time.");
+            if (result is null || !SafeResult(result))
+                return new(pending.Index, pending.Document.CorrelationId, pending.Document.TenantId, BatchDocumentStatus.Failed, null, "Validator returned an invalid or oversized result.");
             return new(pending.Index, pending.Document.CorrelationId, pending.Document.TenantId, BatchDocumentStatus.Completed, result, null);
         }
+        catch (OperationCanceledException) when (!token.IsCancellationRequested && deadline.IsCancellationRequested)
+        { return new(pending.Index, pending.Document.CorrelationId, pending.Document.TenantId, BatchDocumentStatus.TimedOut, null, "Validation exceeded the configured execution time."); }
         catch (Exception) { return new(pending.Index, pending.Document.CorrelationId, pending.Document.TenantId, BatchDocumentStatus.Failed, null, "Document validation failed."); }
+    }
+
+    private static bool SafeResult(Result result)
+    {
+        if (result.Issues is null || result.Issues.Count > 1000 || result.Complete && result.RejectedDuringSchema) return false;
+        if (result.Profile is { } profile && (profile.SpecificationId is null || profile.SpecificationId.Length > 16384 || profile.ProcessId is { Length: > 16384 })) return false;
+        long total = 0;
+        foreach (var issue in result.Issues)
+        {
+            if (issue is null || string.IsNullOrWhiteSpace(issue.Stage) || issue.Severity is not ("error" or "warning" or "information") || issue.Message is null) return false;
+            foreach (var value in new[] { issue.Stage, issue.Severity, issue.Message, issue.Rule, issue.Location, issue.Test })
+            {
+                if (value is { Length: > 16384 }) return false;
+                total += value?.Length ?? 0;
+                if (total > 1_000_000) return false;
+            }
+        }
+        return true;
     }
     private sealed record Pending(long Index, BatchValidationDocument Document);
 }

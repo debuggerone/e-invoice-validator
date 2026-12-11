@@ -77,6 +77,43 @@ internal static class Cases
             if (result.Status != BatchDocumentStatus.TimedOut || result.Validation is not null)
                 throw new Exception("Expired work was reported as valid.");
 
+        var cancellationObserved = false;
+        var cancellable = new InvoiceBatchValidator(async (document, token) =>
+        {
+            if (document.CorrelationId == "slow")
+            {
+                try { await Task.Delay(Timeout.InfiniteTimeSpan, token); }
+                catch (OperationCanceledException) { cancellationObserved = true; throw; }
+            }
+            return new Result([], true);
+        }, new BatchValidationOptions { MaximumWorkers = 1, MaximumCpuWorkers = 1, DocumentTimeout = TimeSpan.FromMilliseconds(100) });
+        var timedResults = new List<BatchValidationResult>();
+        await foreach (var result in cancellable.ValidateAsync(SlowThenFast())) timedResults.Add(result);
+        if (!cancellationObserved || timedResults.Count != 2 || timedResults.Single(x => x.CorrelationId == "slow").Status != BatchDocumentStatus.TimedOut ||
+            timedResults.Single(x => x.CorrelationId == "fast").Validation?.IsValid != true)
+            throw new Exception("Cooperative timeout did not cancel the item and allow its neighbor to complete.");
+
+        var occupied = 0;
+        var overlap = false;
+        var uncooperative = new InvoiceBatchValidator(async (_, _) =>
+        {
+            if (Interlocked.Increment(ref occupied) != 1) overlap = true;
+            try { await Task.Delay(100); return new Result([], true); }
+            finally { Interlocked.Decrement(ref occupied); }
+        }, new BatchValidationOptions { MaximumWorkers = 1, MaximumCpuWorkers = 1, DocumentTimeout = TimeSpan.FromMilliseconds(10) });
+        var expired = new List<BatchValidationResult>();
+        await foreach (var result in uncooperative.ValidateAsync(SlowThenFast())) expired.Add(result);
+        if (overlap || expired.Count != 2 || expired.Any(x => x.Status != BatchDocumentStatus.TimedOut))
+            throw new Exception("Timed-out callbacks that ignore cancellation must retain their worker slots until they finish.");
+
+        var invalidReply = new InvoiceBatchValidator(document => document.CorrelationId == "slow"
+            ? new Result(null!, true) : new Result([], true));
+        var replyResults = new List<BatchValidationResult>();
+        await foreach (var result in invalidReply.ValidateAsync(SlowThenFast())) replyResults.Add(result);
+        if (replyResults.Single(x => x.CorrelationId == "slow").Status != BatchDocumentStatus.Failed ||
+            replyResults.Single(x => x.CorrelationId == "fast").Validation?.IsValid != true)
+            throw new Exception("Malformed validator results were not isolated.");
+
         var bounded = new InvoiceBatchValidator(_ => new Result(Array.Empty<Issue>(), true),
             new BatchValidationOptions { MaximumDocumentBytes = 2, MaximumQueuedBytes = 2 });
         _ = new InvoiceBatchValidator(_ => new Result(Array.Empty<Issue>(), true),
@@ -96,6 +133,29 @@ internal static class Cases
         ]);
         if (issued.Count != 2 || issued[0].Xml is null || issued[1].Status != BatchDocumentStatus.Rejected || issued[1].Xml is not null)
             throw new Exception("Batch issuance did not isolate invalid JSON.");
+        var worker = new IsolatedValidator(new ValidationWorkerOptions(Path.GetFullPath("synthetic-worker"), [], TimeSpan.FromSeconds(1), 64_000_000, 32_000_000));
+        var isolatedIssuer = new InvoiceBatchIssuer(worker, Path.GetFullPath("trusted-rules"), "selected");
+        var mismatch = await isolatedIssuer.IssueAsync([new BatchIssueDocument("wrong", "a", SmokeCases.Documents.JsonCases.Input(SmokeCases.Documents.JsonCases.Document()), "other")]);
+        if (mismatch[0].Xml is not null || mismatch[0].Validation?.Outcome != "incomplete" || mismatch[0].Validation?.Issues[0].Stage != "configuration")
+            throw new Exception("The isolated batch issuer did not enforce its host-selected version.");
+        if (OperatingSystem.IsLinux() && File.Exists("/bin/sh") && File.Exists("/bin/sleep"))
+        {
+            var sleepingWorker = new IsolatedValidator(new ValidationWorkerOptions("/bin/sh", ["-c", "exec /bin/sleep 10"], TimeSpan.FromSeconds(3), 128_000_000, 64_000_000));
+            var boundedIssuer = new InvoiceBatchIssuer(sleepingWorker, Path.GetFullPath("trusted-rules"), "v1",
+                new BatchValidationOptions { MaximumWorkers = 1, MaximumCpuWorkers = 1, DocumentTimeout = TimeSpan.FromMilliseconds(200) });
+            var isolatedResults = await boundedIssuer.IssueAsync([
+                new("first", "a", SmokeCases.Documents.JsonCases.Input(SmokeCases.Documents.JsonCases.Document()), "v1"),
+                new("second", "a", SmokeCases.Documents.JsonCases.Input(SmokeCases.Documents.JsonCases.Document()), "v1")
+            ]).WaitAsync(TimeSpan.FromSeconds(8));
+            if (isolatedResults.Any(x => x.Status != BatchDocumentStatus.TimedOut || x.Xml is not null))
+                throw new Exception("Isolated batch timeout did not withhold XML for stuck workers.");
+        }
+        var manyWarnings = Enumerable.Range(0, 6).Select(_ => new Issue("xsd", "warning", new string('\u0001', 16000))).ToArray();
+        var diagnosticIssuer = new InvoiceBatchIssuer(new InvoiceBatchValidator(_ => new Result(manyWarnings, true), new BatchValidationOptions { MaximumWorkers = 1, MaximumCpuWorkers = 1 }));
+        var diagnosticJson = SmokeCases.Documents.JsonCases.Input(SmokeCases.Documents.JsonCases.Document());
+        var diagnostics = await diagnosticIssuer.IssueAsync([new("one", "a", diagnosticJson, "v1"), new("two", "a", diagnosticJson, "v1")]);
+        if (diagnostics.Count(x => x.Xml is not null) != 1 || diagnostics.Count(x => x.Status == BatchDocumentStatus.Failed && x.Xml is null) != 1)
+            throw new Exception("Batch issuance did not enforce its aggregate diagnostic byte budget.");
         var validJson = Encoding.UTF8.GetString(SmokeCases.Documents.JsonCases.Input(SmokeCases.Documents.JsonCases.Document()));
         var batchJson = Encoding.UTF8.GetBytes("{\"documents\":[{\"correlationId\":\"ok\",\"invoice\":" + validJson + "},{\"correlationId\":\"bad\",\"invoice\":{}}]}");
         var jsonResults = await JsonInvoiceBatch.IssueAsync(batchJson, (_, _) => Task.FromResult(new Result(Array.Empty<Issue>(), true)));
@@ -111,6 +171,9 @@ internal static class Cases
         });
         if (changedValidation[0].Outcome != "incomplete" || changedValidation[0].Xml is not null)
             throw new Exception("JSON batch returned XML after the validation input was changed.");
+        var malformedValidation = await JsonInvoiceBatch.IssueAsync(batchJson, (_, _) => Task.FromResult(new Result(null!, true)));
+        if (malformedValidation[0].Outcome != "incomplete" || malformedValidation[0].Xml is not null || malformedValidation[1].Outcome != "rejected")
+            throw new Exception("JSON batch did not isolate a malformed validation response.");
         try
         {
             await JsonInvoiceBatch.IssueAsync("{\"documents\":[],\"documents\":[]}"u8.ToArray(), (_, _) => Task.FromResult(new Result([], true)));
@@ -142,5 +205,11 @@ internal static class Cases
     {
         yield return new BatchValidationDocument("1", "a", "<invoice/>"u8.ToArray(), "v1");
         await Task.Yield();
+    }
+    private static async IAsyncEnumerable<BatchValidationDocument> SlowThenFast()
+    {
+        yield return new BatchValidationDocument("slow", "a", "<invoice/>"u8.ToArray(), "v1");
+        await Task.Yield();
+        yield return new BatchValidationDocument("fast", "a", "<invoice/>"u8.ToArray(), "v1");
     }
 }
