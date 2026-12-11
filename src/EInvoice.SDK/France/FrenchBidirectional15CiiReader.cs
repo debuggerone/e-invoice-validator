@@ -115,7 +115,8 @@ public static class FrenchBidirectional15CiiReader
             delivery = new(shipTo is null ? null : Optional(shipTo, Ram + "Name"), location?.Value, (string?)location?.Attribute("schemeID"), actualDate,
                 address is null ? null : Optional(address, Ram + "LineOne"), address is null ? null : Optional(address, Ram + "LineTwo"),
                 address is null ? null : Optional(address, Ram + "CityName"), address is null ? null : Optional(address, Ram + "PostcodeCode"), address is null ? null : Optional(address, Ram + "CountryID"))
-                { CountrySubdivision = address is null ? null : Optional(address, Ram + "CountrySubDivisionName") };
+                { CountrySubdivision = address is null ? null : Optional(address, Ram + "CountrySubDivisionName"),
+                  ThirdAddressLine = address is null ? null : Optional(address, Ram + "LineThree") };
             if (delivery.IsEmpty) delivery = null;
         }
         var dueDateField = settlement.Elements(Ram + "SpecifiedTradePaymentTerms").Elements(Ram + "DueDateDateTime").Elements(Udt + "DateTimeString").SingleOrDefault();

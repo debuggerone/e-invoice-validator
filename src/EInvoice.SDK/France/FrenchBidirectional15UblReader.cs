@@ -122,7 +122,8 @@ public static class FrenchBidirectional15UblReader
                 address is null ? null : Optional(address, Cbc + "StreetName"), address is null ? null : Optional(address, Cbc + "AdditionalStreetName"),
                 address is null ? null : Optional(address, Cbc + "CityName"), address is null ? null : Optional(address, Cbc + "PostalZone"),
                 address?.Element(Cac + "Country") is XElement country ? Optional(country, Cbc + "IdentificationCode") : null)
-                { CountrySubdivision = address is null ? null : Optional(address, Cbc + "CountrySubentity") };
+                { CountrySubdivision = address is null ? null : Optional(address, Cbc + "CountrySubentity"),
+                  ThirdAddressLine = address?.Elements(Cac + "AddressLine").SingleOrDefault() is XElement thirdLine ? Optional(thirdLine, Cbc + "Line") : null };
             if (delivery.IsEmpty) delivery = null;
         }
         var dueValues = root.Elements(Cbc + "DueDate").Concat(root.Elements(Cac + "PaymentMeans").Elements(Cbc + "PaymentDueDate"))

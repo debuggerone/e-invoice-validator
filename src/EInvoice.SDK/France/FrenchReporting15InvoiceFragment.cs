@@ -82,11 +82,12 @@ public static class FrenchReporting15InvoiceFragment
                 throw new InvalidDataException("The reporting invoice delivery cannot represent the supplied name or location identifier.");
             var element = new XElement("Delivery");
             if (delivery.ActualDate is DateOnly actualDate) element.Add(new XElement("Date", Date(actualDate)));
-            if (delivery.Street is not null || delivery.AdditionalStreet is not null || delivery.City is not null || delivery.PostCode is not null || delivery.CountrySubdivision is not null || delivery.Country is not null)
+            if (delivery.Street is not null || delivery.AdditionalStreet is not null || delivery.ThirdAddressLine is not null || delivery.City is not null || delivery.PostCode is not null || delivery.CountrySubdivision is not null || delivery.Country is not null)
             {
                 var location = new XElement("Location");
                 if (delivery.Street is not null || delivery.Country is not null) location.Add(new XElement("LineOne", LimitOrPlaceholder(delivery.Street, 255)));
                 if (delivery.AdditionalStreet is not null) location.Add(new XElement("LineTwo", FrenchReporting15Mapping.TruncateReportingText(delivery.AdditionalStreet, 255)));
+                if (delivery.ThirdAddressLine is not null) location.Add(new XElement("LineThree", FrenchReporting15Mapping.TruncateReportingText(delivery.ThirdAddressLine, 255)));
                 if (delivery.City is not null || delivery.Country is not null) location.Add(new XElement("CityName", LimitOrPlaceholder(delivery.City, 255)));
                 if (delivery.PostCode is not null || delivery.Country is not null) location.Add(new XElement("PostalZone", LimitOrPlaceholder(delivery.PostCode, 10)));
                 if (delivery.CountrySubdivision is not null) location.Add(new XElement("CountrySubentity", FrenchReporting15Mapping.TruncateReportingText(delivery.CountrySubdivision, 255)));
@@ -142,11 +143,13 @@ public static class FrenchReporting15InvoiceFragment
         foreach (var detail in view.Details)
         {
             if (detail.Quantity is null || string.IsNullOrWhiteSpace(detail.QuantityUnit) || string.IsNullOrWhiteSpace(detail.Description) ||
-                detail.PriceBaseQuantity is <= 0m ||
-                (detail.PriceBaseUnit is not null && detail.PriceBaseUnit != detail.QuantityUnit))
+                detail.PriceBaseQuantity is <= 0m || detail.GrossPriceBaseQuantity is <= 0m ||
+                (detail.PriceBaseUnit is not null && detail.PriceBaseUnit != detail.QuantityUnit) ||
+                (detail.GrossPriceBaseUnit is not null && detail.GrossPriceBaseUnit != detail.QuantityUnit))
                 throw new InvalidDataException("A reporting line has missing or unsupported fields.");
             if (!FitsNumber(detail.Quantity.Value, 4)) throw new InvalidDataException("The reporting line quantity exceeds its precision or length (G1.15).");
             var priceBase = detail.PriceBaseQuantity ?? 1m;
+            var grossPriceBase = detail.GrossPriceBaseQuantity ?? priceBase;
             var line = new XElement("Line");
             if (detail.Notes is null || detail.Notes.Count > 10_000)
                 throw new InvalidDataException("Invalid or excessive reporting line notes.");
@@ -171,11 +174,11 @@ public static class FrenchReporting15InvoiceFragment
             }
             if (detail.Delivery is FrenchReportingDelivery15 lineDelivery)
             {
-                // The reporting line-delivery location has no second address line.
+                // The reporting line-delivery location has no second or third address line.
                 // Do not silently drop a value supplied by the source invoice.
                 // MAP-11 explicitly excludes the global location identifier.
-                if (!string.IsNullOrWhiteSpace(lineDelivery.AdditionalStreet) || lineDelivery.ActualDate is not null)
-                    throw new InvalidDataException("The reporting line delivery cannot represent the supplied second address line or date.");
+                if (!string.IsNullOrWhiteSpace(lineDelivery.AdditionalStreet) || !string.IsNullOrWhiteSpace(lineDelivery.ThirdAddressLine) || lineDelivery.ActualDate is not null)
+                    throw new InvalidDataException("The reporting line delivery cannot represent the supplied second or third address line or date.");
                 var deliveryElement = new XElement("Delivery");
                 if (!string.IsNullOrWhiteSpace(lineDelivery.Name))
                     deliveryElement.Add(new XElement("Name", FrenchReporting15Mapping.TruncateReportingText(lineDelivery.Name, 100)));
@@ -209,12 +212,12 @@ public static class FrenchReporting15InvoiceFragment
             foreach (var charge in detail.LineCharges)
                 line.Add(new XElement("AllowanceCharge", new XAttribute("ChargeIndicator", "true"), new XElement("Amount", Amount(charge))));
             var price = new XElement("Price", new XElement("PriceAmount", Number(PerUnit(detail.UnitPrice, priceBase))));
-            var grossPrice = PerUnit(detail.GrossUnitPrice ?? detail.UnitPrice, priceBase);
+            var grossPrice = detail.GrossUnitPrice is decimal sourceGross ? PerUnit(sourceGross, grossPriceBase) : PerUnit(detail.UnitPrice, priceBase);
             if (grossPrice < 0 || detail.UnitPrice < 0 || !FitsNumber(grossPrice, 6) || !FitsNumber(PerUnit(detail.UnitPrice, priceBase), 6))
                 throw new InvalidDataException("The reporting unit price exceeds its permitted format (G1.16).");
             if (detail.Charges.Count != 0 || detail.Allowances.Count != 0)
             {
-                var adjustment = PerUnit(FrenchReporting15Mapping.MapItemPriceAdjustment(detail.Allowances, detail.Charges), priceBase);
+                var adjustment = PerUnit(FrenchReporting15Mapping.MapItemPriceAdjustment(detail.Allowances, detail.Charges), grossPriceBase);
                 if (!FitsNumber(adjustment, 6)) throw new InvalidDataException("The reporting unit-price adjustment exceeds its permitted format (G1.16).");
                 var netPrice = PerUnit(detail.UnitPrice, priceBase);
                 if (Math.Abs(checked(grossPrice - adjustment - netPrice)) > 0.01m)
