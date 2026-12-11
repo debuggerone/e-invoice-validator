@@ -32,10 +32,21 @@ public sealed record FrenchInvoiceContext15Evidence(DateOnly? InvoiceDate, DateO
     public FrenchInvoice15VatBreakdownEvidence? VatBreakdowns { get; init; }
     /// <summary>Caller-authenticated VAT-inclusive document adjustment method and treatment.</summary>
     public FrenchInvoice15VatInclusiveAdjustmentEvidence? VatInclusiveAdjustments { get; init; }
+    /// <summary>Caller-authenticated VAT-inclusive invoice total calculation context.</summary>
+    public FrenchInvoice15VatInclusiveTotalEvidence? VatInclusiveTotal { get; init; }
 }
 
 /// <summary>Duplicate lookup result bound to the source bytes and the invoice number, year and seller SIREN.</summary>
 public sealed record FrenchInvoice15DuplicateEvidence(string InputSha256, FrenchInvoiceIdentity Identity, bool IsDuplicate);
+
+/// <summary>Input- and currency-bound facts for the invoice total calculation method.</summary>
+public sealed record FrenchInvoice15VatInclusiveTotalEvidence(string InputSha256, string CurrencyCode, bool? UsesVatInclusiveTotalMethod)
+{
+    /// <summary>UBL-only externally established inclusive line amounts keyed by the exact unique line ID.</summary>
+    public IReadOnlyDictionary<string, string>? UblLineAmounts { get; init; }
+    /// <summary>UBL-only externally established inclusive document adjustments keyed by zero-based position.</summary>
+    public IReadOnlyDictionary<int, string>? UblAdjustmentAmounts { get; init; }
+}
 
 /// <summary>VAT-inclusive calculation method and VAT treatment for one document adjustment.</summary>
 public sealed record FrenchInvoice15VatInclusiveAdjustmentFact(bool UsesVatInclusiveMethod, bool? VatCharged)
