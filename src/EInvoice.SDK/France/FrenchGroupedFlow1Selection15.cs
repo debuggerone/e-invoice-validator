@@ -40,13 +40,12 @@ public static class FrenchGroupedFlow1Selection
             root.Elements(Cbc + "ProfileID").Take(2).ToArray();
         if (processFields.Length != 1 || processFields[0].HasElements) throw new InvalidDataException("The grouped billing process is ambiguous.");
         var process = processFields[0].Value;
-        if (cii && ublGroupGrossAmounts is not null || ubl && ublGroupGrossAmounts is null) throw new InvalidDataException("UBL group gross evidence does not match the source syntax.");
-        IReadOnlyList<FrenchReportingView15> views = process switch
-        {
-            "S8" or "B8" or "M8" => cii ? FrenchBidirectional15CiiReader.ReadMultiSeller(snapshot, limits) : FrenchBidirectional15UblReader.ReadMultiSeller(snapshot, ublGroupGrossAmounts!, limits),
-            "S9" or "B9" or "M9" => BidirectionalViews(snapshot, cii, ublGroupGrossAmounts, limits),
-            _ => throw new InvalidDataException("A grouped billing process is required.")
-        };
+        if (cii && ublGroupGrossAmounts is not null) throw new InvalidDataException("UBL group gross evidence does not match the source syntax.");
+        var multi = process is "S8" or "B8" or "M8";
+        if (!multi && process is not ("S9" or "B9" or "M9")) throw new InvalidDataException("A grouped billing process is required.");
+        IReadOnlyList<FrenchReportingView15> views = cii
+            ? FrenchBidirectional15CiiReader.ReadForUnit(snapshot, multi, limits)
+            : FrenchBidirectional15UblReader.ReadForUnit(snapshot, ublGroupGrossAmounts, multi, limits);
         if (views.Count is 0 or > 10000) throw new InvalidDataException("The group count is invalid.");
         var hash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
         var results = new List<FrenchGroupedFlow1Selection15>(views.Count);
@@ -86,10 +85,4 @@ public static class FrenchGroupedFlow1Selection
         return results.AsReadOnly();
     }
 
-    private static IReadOnlyList<FrenchReportingView15> BidirectionalViews(byte[] source, bool cii,
-        IReadOnlyDictionary<string, string>? gross, XmlInputLimits limits)
-    {
-        var pair = cii ? FrenchBidirectional15CiiReader.Read(source, limits) : FrenchBidirectional15UblReader.Read(source, gross!, limits);
-        return [pair.SelfBilled, pair.Inverse];
-    }
 }
