@@ -151,4 +151,34 @@ if (reason_result.returncode != 2 or
         not any(issue.get('Rule') == 'BR-FR-CDV-18' and issue.get('Severity') == 'error' for issue in reason_payload.get('Issues', []))):
     raise RuntimeError('CDAR CLI did not apply document-bound reason and timestamp evidence')
 report.append({'case': 'reason-and-time-evidence', 'exit': reason_result.returncode})
+history_document = ET.parse(reason_path)
+history_guideline = history_document.getroot().find('.//' + ram + 'GuidelineSpecifiedDocumentContextParameter/' + ram + 'ID')
+if history_guideline is None:
+    raise ValueError('Historical CDAR example has no guideline identifier')
+history_guideline.text = 'urn.cpro.gouv.fr:1p0:CDV:ereportingF10'
+history_ack = next(element for element in history_document.getroot() if element.tag.endswith('}AcknowledgementDocument'))
+history_reference = history_ack.find(ram + 'ReferenceReferencedDocument')
+history_reference.find(ram + 'ProcessConditionCode').text = '300'
+history_type = history_reference.find(ram + 'TypeCode')
+if history_type is None:
+    history_type = ET.SubElement(history_reference, ram + 'TypeCode')
+history_type.text = '304'
+history_detail = history_reference.find(ram + 'SpecifiedDocumentStatus')
+history_detail.find(ram + 'ReasonCode').text = 'REJ_INC'
+ET.SubElement(history_detail, ram + 'ProcessConditionCode').text = '301'
+history_path = work / 'historical-reason.xml'
+history_document.write(history_path, encoding='utf-8', xml_declaration=True)
+history_evidence = work / 'historical-reason-evidence.json'
+history_evidence.write_text(json.dumps({'inputSha256': hashlib.sha256(history_path.read_bytes()).hexdigest(), 'events': [
+    {'referenceId': 'context-invoice', 'sequence': '1', 'reasonCode': 'REJ_INC', 'emittedByPublicPlatform': True,
+     'anomalyKind': 'functional', 'errorMessageMatchesSubject': True}
+]}), encoding='utf-8')
+history_result = subprocess.run(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(history_path), '--other-recipient',
+                                 '--status-subject=reporting-in', '--sender-not-public-platform',
+                                 '--reason-evidence=' + str(history_evidence)], capture_output=True, timeout=90)
+history_payload = json.loads(history_result.stdout)
+history_errors = {issue.get('Rule') for issue in history_payload.get('Issues', []) if issue.get('Severity') == 'error'}
+if history_result.returncode != 2 or not {'FR-PPF-G7-19', 'FR-PPF-G7-29'} <= history_errors:
+    raise RuntimeError('CDAR CLI did not apply the historical event sender and anomaly context')
+report.append({'case': 'historical-reason-evidence', 'exit': history_result.returncode})
 (work / 'summary.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')

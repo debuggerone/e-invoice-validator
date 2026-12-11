@@ -20,7 +20,12 @@ public static class FrenchCdarPublicStatuses
     private static readonly HashSet<string> DirectoryReasons = new(StringComparer.Ordinal) { "REJ_RG", "REJ_HAB", "REJ_VAL_INC", "REJ_COH" };
 
     /// <remarks>The caller must establish the subject and sender independently. This covers selected reasons, not profiles, transitions or the complete message.</remarks>
-    public static FrenchCdar15SupplementResult Check(byte[] xml, FrenchStatusSubject subject, bool? emittedByPublicPlatform = null)
+    public static FrenchCdar15SupplementResult Check(byte[] xml, FrenchStatusSubject subject, bool? emittedByPublicPlatform = null) =>
+        CheckWithEvidence(xml, subject, emittedByPublicPlatform, null, null);
+
+    /// <summary>Checks selected reason lists using independently established recipient and per-event evidence.</summary>
+    public static FrenchCdar15SupplementResult CheckWithEvidence(byte[] xml, FrenchStatusSubject subject,
+        bool? emittedByPublicPlatform, bool? addressedToPublicPlatform, FrenchCdar15ReasonEvidence? eventEvidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
         try
@@ -31,6 +36,7 @@ public static class FrenchCdarPublicStatuses
                 return new(false, [new Issue("france-cdar-1.5", "information", "The public-platform status subject or acknowledgement is missing or ambiguous.", "FR-PPF-G7-09")]);
             var references = acknowledgements[0].Elements(Ram + "ReferenceReferencedDocument").ToArray();
             if (references.Length == 0) return new(false, [new Issue("france-cdar-1.5", "information", "No referenced object is available for the status check.", "FR-PPF-G7-09")]);
+            var boundEvents = FrenchCdar15ReasonContext.BindEvents(xml, root, eventEvidence);
             var issues = new List<Issue>();
             var complete = true;
             var senders = root.Elements(Rsm + "ExchangedDocument").SelectMany(e => e.Elements(Ram + "SenderTradeParty")).Take(2).ToArray();
@@ -72,10 +78,9 @@ public static class FrenchCdarPublicStatuses
                 {
                     if (issues.Count >= 999) { complete = false; break; }
                     issues.Add(new Issue("france-cdar-1.5", "error", "The status is not listed for the supplied public-platform subject.", "FR-PPF-G7-09"));
-                    continue;
                 }
                 var status = statuses[0].Value;
-                var reasonList = (subject, status) switch
+                HashSet<string>? ReasonList(string? eventStatus) => (subject, eventStatus) switch
                 {
                     (FrenchStatusSubject.TransportFlow, "501") => UnacceptableFlowReasons,
                     (FrenchStatusSubject.MandatoryInvoiceData, "251") => MandatoryDataReasons,
@@ -84,32 +89,44 @@ public static class FrenchCdarPublicStatuses
                     (FrenchStatusSubject.DirectoryData, "401") => DirectoryReasons,
                     _ => null
                 };
-                if (reasonList is not null)
+                var reasonList = ReasonList(status);
+                var hasCurrentReason = false;
+                foreach (var detail in reference.Elements(Ram + "SpecifiedDocumentStatus"))
                 {
-                    var current = new List<XElement>();
-                    foreach (var detail in reference.Elements(Ram + "SpecifiedDocumentStatus"))
+                    var detailStatuses = detail.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                    if (detailStatuses.Length > 1 || detailStatuses.Any(s => s.HasElements || string.IsNullOrWhiteSpace(s.Value)))
+                    { complete = false; continue; }
+                    var explicitStatus = detailStatuses.Length == 1;
+                    var detailStatus = explicitStatus ? detailStatuses[0].Value : status;
+                    var detailList = ReasonList(detailStatus);
+                    var reasons = detail.Elements(Ram + "ReasonCode").ToArray();
+                    foreach (var reason in reasons)
                     {
-                        var detailStatuses = detail.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
-                        if (detailStatuses.Length > 1 || detailStatuses.Any(s => s.HasElements)) { complete = false; continue; }
-                        if (detailStatuses.Length == 0 || detailStatuses[0].Value == status) current.Add(detail);
-                        else if (detail.Elements(Ram + "ReasonCode").Any()) complete = false;
-                    }
-                    var reasons = current.SelectMany(d => d.Elements(Ram + "ReasonCode")).ToArray();
-                    if (reasons.Length == 0 || reasons.Any(r => r.HasElements || string.IsNullOrWhiteSpace(r.Value))) complete = false;
-                    if (emittedByPublicPlatform != true) complete = false;
-                    else
-                    {
-                        foreach (var reason in reasons.Where(r => !r.HasElements && !string.IsNullOrWhiteSpace(r.Value)))
+                        if (reason.HasElements || string.IsNullOrWhiteSpace(reason.Value) || detailList is null) { complete = false; continue; }
+                        boundEvents.TryGetValue(reason, out var facts);
+                        if (explicitStatus && facts?.IsCurrentStatus == true && detailStatus != status) { complete = false; continue; }
+                        var current = !explicitStatus || facts?.IsCurrentStatus == true;
+                        if (current) hasCurrentReason = true;
+                        else if (explicitStatus && detailStatus == status && facts?.IsCurrentStatus is null) complete = false;
+                        bool? CombineContext(bool? messageValue, bool? eventValue)
                         {
-                            if (reasonList.Contains(reason.Value)) continue;
-                            if (issues.Count >= 999) { complete = false; break; }
-                            issues.Add(new Issue("france-cdar-1.5", "error", "The reason is not listed for this public-platform status and object.",
-                                subject == FrenchStatusSubject.TransportFlow ? "FR-PPF-G7-18" : "FR-PPF-G7-19"));
+                            if (!current) return eventValue;
+                            if (messageValue is not null && eventValue is not null && messageValue != eventValue)
+                            { complete = false; return null; }
+                            return eventValue ?? messageValue;
                         }
+                        var emitter = CombineContext(emittedByPublicPlatform, facts?.EmittedByPublicPlatform);
+                        var destination = CombineContext(addressedToPublicPlatform, facts?.AddressedToPublicPlatform);
+                        var applicable = subject == FrenchStatusSubject.TransportFlow ? destination : emitter;
+                        if (applicable != true) { complete = false; continue; }
+                        if (detailList.Contains(reason.Value)) continue;
+                        if (issues.Count >= 999) { complete = false; break; }
+                        issues.Add(new Issue("france-cdar-1.5", "error", "The reason is not listed for this public-platform status and object.",
+                            subject == FrenchStatusSubject.TransportFlow ? "FR-PPF-G7-18" : "FR-PPF-G7-19"));
                     }
+                    if (issues.Count >= 999) break;
                 }
-                else if (reference.Elements(Ram + "SpecifiedDocumentStatus").SelectMany(d => d.Elements(Ram + "ReasonCode")).Any())
-                    complete = false;
+                if (reasonList is not null && !hasCurrentReason) complete = false;
             }
             if (!complete) issues.Add(new Issue("france-cdar-1.5", "information", "An object, status, reason or platform-sender context is missing, ambiguous or not covered.", "FR-PPF-G7-09"));
             return new(complete, issues.AsReadOnly());

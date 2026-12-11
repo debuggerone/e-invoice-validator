@@ -200,14 +200,41 @@ static FrenchCdar15ReasonEvidence ReadCdarReasonEvidence(string path)
                     if (value.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) throw new InvalidDataException("Invalid reason event " + name + ".");
                     return value.GetBoolean();
                 }
+                string? OptionalString(string name)
+                {
+                    if (!fields.Remove(name, out var value)) return null;
+                    if (value.ValueKind != JsonValueKind.String || value.GetString() is not { Length: > 0 and <= 256 } text || string.IsNullOrWhiteSpace(text))
+                        throw new InvalidDataException("Invalid reason event " + name + ".");
+                    return text;
+                }
                 var reference = Required("referenceId");
                 var sequence = Required("sequence");
                 var reason = Required("reasonCode");
+                var anomaly = OptionalString("anomalyKind") switch
+                {
+                    null => (FrenchCdarAnomalyKind?)null,
+                    "functional" => FrenchCdarAnomalyKind.Functional,
+                    "application" => FrenchCdarAnomalyKind.Application,
+                    _ => throw new InvalidDataException("Invalid reason event anomalyKind.")
+                };
                 var entry = new FrenchCdar15ReasonEventEvidence(reference, sequence, reason,
                     Optional("orderProvidedBeforeInvoicing"), Optional("referenceIdentified"),
                     Optional("referenceContractuallyRequiredAndAbsent"), Optional("referenceIncorrect"),
                     Optional("recipientListedWithoutActivePlatform"), Optional("transmissionPrevented"),
-                    Optional("senderIsB2gPlatform"), Optional("rejectedAtEmission"), Optional("invoiceIsB2g"));
+                    Optional("senderIsB2gPlatform"), Optional("rejectedAtEmission"), Optional("invoiceIsB2g"))
+                {
+                    EmittedByPublicPlatform = Optional("emittedByPublicPlatform"),
+                    AddressedToPublicPlatform = Optional("addressedToPublicPlatform"),
+                    IsCurrentStatus = Optional("isCurrentStatus"),
+                    AnomalyKind = anomaly,
+                    NoteSubjectCode = OptionalString("noteSubjectCode"),
+                    LifecycleRefersToInvoice = Optional("lifecycleRefersToInvoice"),
+                    ErrorMessageMatchesSubject = Optional("errorMessageMatchesSubject"),
+                    DirectorySubjectIdentifiesIteration = Optional("directorySubjectIdentifiesIteration"),
+                    DirectoryContentIdentifiesFieldAndRule = Optional("directoryContentIdentifiesFieldAndRule"),
+                    DirectoryMessageIncludedWhenAvailable = Optional("directoryMessageIncludedWhenAvailable"),
+                    SubjectIdentifiesInvalidFiles = Optional("subjectIdentifiesInvalidFiles")
+                };
                 if (fields.Count != 0 || !keys.Add((reference, sequence, reason))) throw new InvalidDataException("Unknown or duplicate reason event.");
                 entries.Add(entry);
             }

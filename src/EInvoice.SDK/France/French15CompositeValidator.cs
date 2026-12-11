@@ -385,13 +385,18 @@ public sealed class French15CompositeValidator
             throw new ArgumentException("Supply one transport context form.");
         if (invoiceEvidence is not null && (invoiceSellerId is not null || invoiceSellerIds is not null || invoiceDates is not null))
             throw new ArgumentException("Supply one invoice evidence form.");
+        var platformProfile = addressedToPublicPlatform || emittedByPublicPlatform == true || statusSubject is not null
+            ? FrenchCdarPublicProfile.Check(xml, statusSubject) : null;
         if (FrenchCdarPublicStatuses.HasNonInvoiceObject(xml) || (statusSubject is not null && statusSubject != FrenchStatusSubject.Invoice))
         {
-            var statusResult = statusSubject is null
-                ? new FrenchCdar15SupplementResult(false, [new Issue("france-cdar-1.5", "information", "An independently established public-platform status subject is required.", "FR-PPF-G7-09")])
-                : FrenchCdarPublicStatuses.Check(xml, statusSubject.Value, emittedByPublicPlatform);
+            var statusResult = statusSubject is null || platformProfile is not { Complete: true } || platformProfile.Issues.Any(i => i.Severity == "error")
+                ? new FrenchCdar15SupplementResult(false, [new Issue("france-cdar-1.5", "information", "A consistent, independently established public-platform status subject and profile are required.", "FR-PPF-G7-09")])
+                : FrenchCdarPublicStatuses.CheckWithEvidence(xml, statusSubject.Value, emittedByPublicPlatform, addressedToPublicPlatform, reasonEvidence);
+            var notes = statusSubject is null || platformProfile is not { Complete: true } || platformProfile.Issues.Any(i => i.Severity == "error")
+                ? null : FrenchCdarPublicErrorNotes.Check(xml, statusSubject.Value, reasonEvidence);
             var reportingResult = reportingPeriods is null ? null : FrenchCdar15Supplement.CheckReportingPeriods(xml, reportingPeriods);
-            return Combine([], [(statusResult.Issues, statusResult.Complete), (reportingResult?.Issues ?? [], reportingResult?.Complete ?? false)]) with
+            return Combine([], [(platformProfile?.Issues ?? [], platformProfile?.Complete ?? false), (statusResult.Issues, statusResult.Complete),
+                (notes?.Issues ?? [], notes?.Complete ?? false), (reportingResult?.Issues ?? [], reportingResult?.Complete ?? false)]) with
             {
                 CodeListDescriptorSha256 = codeLists?.DescriptorSha256,
                 InputSha256 = inputSha256
@@ -409,6 +414,7 @@ public sealed class French15CompositeValidator
         var publicIssuer = FrenchCdar15PartyIdentifiers.CheckPublicIssuerContext(xml, addressedToPublicPlatform, isB2g);
         var reference = transportEvidence is null ? FrenchCdar15Supplement.CheckIrreceivableReference(xml, originalFileName, sbdhInstanceId) :
             FrenchCdar15Supplement.CheckIrreceivableReferences(xml, transportEvidence);
+        var publicNotes = platformProfile is null ? null : FrenchCdarPublicErrorNotes.Check(xml, FrenchStatusSubject.Invoice, reasonEvidence);
         var seller = invoiceSellerIds is not null ? FrenchCdar15Supplement.CheckSellerReferences(xml, invoiceSellerIds) :
             invoiceSellerId is null ? null : FrenchCdar15Supplement.CheckSellerReference(xml, invoiceSellerId);
         var dates = invoiceDates is null ? null : FrenchCdar15Supplement.CheckInvoiceDates(xml, invoiceDates);
@@ -421,7 +427,7 @@ public sealed class French15CompositeValidator
             !MatchesRule(i.Rule, "BR-FR-CDV-CL-04") && !MatchesRule(i.Rule, "BR-FR-CDV-CL-05") &&
             !MatchesRule(i.Rule, "BR-FR-CDV-CL-06") && !MatchesRule(i.Rule, "BR-FR-CDV-CL-11") &&
             !(codes?.Complete == true && MatchesRule(i.Rule, "BR-FR-CDV-CL-09")));
-        return Combine(historical, [(additional.Issues, additional.Complete), (cdarCardinality.Issues, cdarCardinality.Complete), (timestamp.Issues, timestamp.Complete), (parisTimestamps.Issues, parisTimestamps.Complete), (partyIdentifiers.Issues, partyIdentifiers.Complete), (publicParties.Issues, publicParties.Complete), (publicIssuer.Issues, publicIssuer.Complete), (reference.Issues, reference.Complete),
+        return Combine(historical, [(platformProfile?.Issues ?? [], platformProfile?.Complete ?? false), (publicNotes?.Issues ?? [], publicNotes?.Complete ?? false), (additional.Issues, additional.Complete), (cdarCardinality.Issues, cdarCardinality.Complete), (timestamp.Issues, timestamp.Complete), (parisTimestamps.Issues, parisTimestamps.Complete), (partyIdentifiers.Issues, partyIdentifiers.Complete), (publicParties.Issues, publicParties.Complete), (publicIssuer.Issues, publicIssuer.Complete), (reference.Issues, reference.Complete),
             (seller?.Issues ?? [], seller?.Complete ?? false), (codes?.Issues ?? [], codes?.Complete ?? false),
             (dates?.Issues ?? [], dates?.Complete ?? false), (invoiceFacts?.Issues ?? [], invoiceFacts?.Complete ?? false),
             (periods?.Issues ?? [], periods?.Complete ?? false), (b2gReasons.Issues, b2gReasons.Complete)]) with
