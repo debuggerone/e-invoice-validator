@@ -2008,6 +2008,12 @@ try
         CheckFrench(EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(ciiDueDate)).Issues.Any(i => i.Rule == "BR-FR-03") &&
               EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(ciiDueDate.Replace("19991231", "20000101"))).Issues.Count == 0,
               "French CII payment due dates observe the minimum year");
+        var duplicateCiiDueDate = ciiDueDate.Replace("19991231</u:DateTimeString>", "19991231</u:DateTimeString><u:DateTimeString xmlns:u=\"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100\" format=\"102\">20000101</u:DateTimeString>");
+        var nestedCiiDueDate = ciiDueDate.Replace("19991231</u:DateTimeString>", "<u:Inner>19991231</u:Inner></u:DateTimeString>");
+        CheckFrench(EInvoice.SDK.France.FrenchInvoiceContext15.HasPaymentDueDate(Encoding.UTF8.GetBytes(ciiDueDate)) == true &&
+              EInvoice.SDK.France.FrenchInvoiceContext15.HasPaymentDueDate(Encoding.UTF8.GetBytes(duplicateCiiDueDate)) is null &&
+              EInvoice.SDK.France.FrenchInvoiceContext15.HasPaymentDueDate(Encoding.UTF8.GetBytes(nestedCiiDueDate)) is null,
+              "French CII due-date presence leaves duplicate or mixed fields incomplete");
         var ciiOrderDate = ciiHeaderSeller.Replace("</r:SupplyChainTradeTransaction>", "<a:ApplicableHeaderTradeAgreement><a:BuyerOrderReferencedDocument><a:FormattedIssueDateTime><q:DateTimeString xmlns:q=\"urn:un:unece:uncefact:data:standard:QualifiedDataType:100\" format=\"204\">21000101120000</q:DateTimeString></a:FormattedIssueDateTime></a:BuyerOrderReferencedDocument></a:ApplicableHeaderTradeAgreement></r:SupplyChainTradeTransaction>");
         CheckFrench(EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(ciiOrderDate), false).Issues.Any(i => i.Rule == "BR-FR-03"),
               "French CII date checks include dated references and timestamps");

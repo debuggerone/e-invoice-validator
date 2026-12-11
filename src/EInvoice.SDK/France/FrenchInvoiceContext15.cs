@@ -113,7 +113,7 @@ public static class FrenchInvoiceContext15
         return field is not null && !field.HasElements && !string.IsNullOrWhiteSpace(field.Value) ? field.Value : null;
     }
 
-    /// <summary>Reads whether the invoice contains a mapped payment due date, or null for unsupported or ambiguous UBL data.</summary>
+    /// <summary>Reads whether the invoice contains a mapped payment due date, or null for unsupported or ambiguous data.</summary>
     public static bool? HasPaymentDueDate(byte[] xml)
     {
         ArgumentNullException.ThrowIfNull(xml);
@@ -131,7 +131,10 @@ public static class FrenchInvoiceContext15
             return true;
         }
         else return null;
-        return dates.Any(date => !date.HasElements && !string.IsNullOrWhiteSpace(date.Value));
+        var ciiDates = dates.Take(2).ToArray();
+        if (ciiDates.Length == 0) return false;
+        if (ciiDates.Length != 1 || ciiDates[0].HasElements || string.IsNullOrWhiteSpace(ciiDates[0].Value)) return null;
+        return true;
     }
 
     /// <summary>Reads whether a mapped delivery date or invoice period is present.</summary>
