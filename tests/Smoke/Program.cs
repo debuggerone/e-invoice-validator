@@ -2497,6 +2497,18 @@ try
               paymentDuplicateTotals.Issues.Any(i => i.Rule == "BR-49") && !paymentDuplicateTotals.Issues.Any(i => i.Rule == "BR-CO-25") &&
               ciiNoTerms.Issues.Any(i => i.Rule == "BR-CO-25") && ciiWithTerms.Complete && ciiWithTerms.Issues.Count == 0,
               "French payment checks require instruction codes and terms for positive payable amounts");
+        var ublDuplicateDueDate = payableInvoice.Replace("<cac:LegalMonetaryTotal>", "<cbc:DueDate>2026-12-10</cbc:DueDate><cbc:DueDate>2026-12-11</cbc:DueDate><cac:PaymentTerms><cbc:Note>Thirty days</cbc:Note></cac:PaymentTerms><cac:PaymentMeans/><cac:LegalMonetaryTotal>");
+        var ublInvalidTerms = payableInvoice.Replace("<cac:LegalMonetaryTotal>", "<cbc:DueDate>2026-12-10</cbc:DueDate><cac:PaymentTerms><cbc:Note><cbc:ID>nested</cbc:ID></cbc:Note></cac:PaymentTerms><cac:LegalMonetaryTotal>");
+        var ciiDuplicateDueDate = ciiPositive.Replace("<a:SpecifiedTradeSettlementHeaderMonetarySummation>", "<a:SpecifiedTradePaymentTerms><a:Description>Thirty days</a:Description><a:DueDateDateTime><u:DateTimeString xmlns:u=\"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100\">20261210</u:DateTimeString></a:DueDateDateTime><a:DueDateDateTime><u:DateTimeString xmlns:u=\"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100\">20261211</u:DateTimeString></a:DueDateDateTime></a:SpecifiedTradePaymentTerms><a:SpecifiedTradeSettlementHeaderMonetarySummation>");
+        var ciiEmptyDueDate = ciiPositive.Replace("<a:SpecifiedTradeSettlementHeaderMonetarySummation>", "<a:SpecifiedTradePaymentTerms><a:Description>Thirty days</a:Description><a:DueDateDateTime/></a:SpecifiedTradePaymentTerms><a:SpecifiedTradeSettlementHeaderMonetarySummation>");
+        var duplicatedDueResult = EInvoice.SDK.France.FrenchInvoice15PaymentSupplement.Check(Encoding.UTF8.GetBytes(ublDuplicateDueDate));
+        var invalidTermsResult = EInvoice.SDK.France.FrenchInvoice15PaymentSupplement.Check(Encoding.UTF8.GetBytes(ublInvalidTerms));
+        var ciiDuplicateDueResult = EInvoice.SDK.France.FrenchInvoice15PaymentSupplement.Check(Encoding.UTF8.GetBytes(ciiDuplicateDueDate));
+        var ciiEmptyDueResult = EInvoice.SDK.France.FrenchInvoice15PaymentSupplement.Check(Encoding.UTF8.GetBytes(ciiEmptyDueDate));
+        CheckFrench(!duplicatedDueResult.Complete && duplicatedDueResult.Issues.Any(i => i.Rule == "BR-49") &&
+              !duplicatedDueResult.Issues.Any(i => i.Rule == "BR-CO-25") && !invalidTermsResult.Complete &&
+              !ciiDuplicateDueResult.Complete && !ciiEmptyDueResult.Complete,
+              "French payment terms retain independent violations and leave duplicate or malformed dates incomplete");
         var missingAccount = payableInvoice.Replace("<cac:LegalMonetaryTotal>", "<cac:PaymentMeans><cbc:PaymentMeansCode>30</cbc:PaymentMeansCode></cac:PaymentMeans><cac:LegalMonetaryTotal>");
         var emptyAccount = missingAccount.Replace("</cac:PaymentMeans>", "<cac:PayeeFinancialAccount/></cac:PaymentMeans>");
         var ciiAccount = ciiPayable.Replace("<a:SpecifiedTradeSettlementHeaderMonetarySummation>", "<a:SpecifiedTradeSettlementPaymentMeans><a:TypeCode>58</a:TypeCode><a:PayeePartyCreditorFinancialAccount><a:ProprietaryID>ACCOUNT-1</a:ProprietaryID></a:PayeePartyCreditorFinancialAccount></a:SpecifiedTradeSettlementPaymentMeans><a:SpecifiedTradeSettlementHeaderMonetarySummation>");
