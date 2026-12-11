@@ -25,11 +25,21 @@ public static class FrenchVatDebitOption15Supplement
             XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
             IEnumerable<XElement> elements;
             string[] permitted;
-            if (root.Name == cii + "CrossIndustryInvoice")
+            var unknownTax = false;
+            var isCii = root.Name == cii + "CrossIndustryInvoice";
+            if (isCii)
             {
-                elements = root.Elements(cii + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement")
-                    .Elements(ram + "ApplicableTradeTax").Where(t => (string?)t.Element(ram + "TypeCode") is null or "VAT")
-                    .Elements(ram + "DueDateTypeCode");
+                var taxes = root.Elements(cii + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement")
+                    .Elements(ram + "ApplicableTradeTax").Take(1001).ToArray();
+                if (taxes.Length > 1000) return new(false, [new Issue("france-vat-debits", "information", "Too many VAT tax groups.", "BR-FR-MAP-03")]);
+                var identifiedVat = new List<XElement>();
+                foreach (var tax in taxes)
+                {
+                    var types = tax.Elements(ram + "TypeCode").Take(2).ToArray();
+                    if (types.Length != 1 || types[0].HasElements || string.IsNullOrWhiteSpace(types[0].Value)) { unknownTax = true; continue; }
+                    if (types[0].Value == "VAT") identifiedVat.Add(tax);
+                }
+                elements = identifiedVat.Elements(ram + "DueDateTypeCode");
                 permitted = ["5", "29"];
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
@@ -43,10 +53,14 @@ public static class FrenchVatDebitOption15Supplement
             if (fields.Length > 1000 || fields.Any(field => field.HasElements))
                 return new(false, [new Issue("france-vat-debits", "information", "VAT due-date codes are ambiguous.")]);
             var codes = fields.Select(field => field.Value).Where(value => !string.IsNullOrWhiteSpace(value)).Distinct(StringComparer.Ordinal).ToArray();
-            if (codes.Length > 1) return new(false, [new Issue("france-vat-debits", "information", "VAT due-date codes conflict.", "BR-FR-MAP-03")]);
-            if (codes.Length == 0 || !permitted.Contains(codes[0], StringComparer.Ordinal))
-                return new(true, [new Issue("france-vat-debits", "error", "A service invoice from a seller using VAT on debits requires the corresponding VAT due-date code.", "BR-FR-MAP-03")]);
-            return new(true, []);
+            var issues = new List<Issue>();
+            if (codes.Any(code => !permitted.Contains(code, StringComparer.Ordinal)) || (codes.Length == 0 && !unknownTax))
+                issues.Add(new Issue("france-vat-debits", "error", "A service invoice from a seller using VAT on debits requires the corresponding VAT due-date code.", "BR-FR-MAP-03"));
+            // CII repeats BT-8 in VAT groups; 5 and 29 are both debit
+            // eligibility dates and both map to 5 in the reporting flow.
+            var ambiguous = unknownTax || (!isCii && codes.Length > 1);
+            if (ambiguous) issues.Add(new Issue("france-vat-debits", "information", "A VAT due-date code or tax type remains ambiguous.", "BR-FR-MAP-03"));
+            return new(!ambiguous, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException)
         {

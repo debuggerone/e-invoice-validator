@@ -65,7 +65,12 @@ public static class FrenchInvoice15AccountingCurrencySupplement
                 // EUR VAT total or a missing EUR VAT total.
                 var euroGroups = ublTaxGroups.Where(group => group.Elements(cbc + "TaxAmount")
                     .Any(amount => (string?)amount.Attribute("currencyID") == "EUR")).ToArray();
-                if (!FrenchInvoice15UblVatTotal.TrySelect(euroGroups, "EUR", out var vat)) complete = false;
+                // Only the EN 16931 core-only profile identifies a lone
+                // unclassified accounting-currency total as VAT by its path.
+                // Extended profiles can also contain other taxes.
+                var profiles = root.Elements(cbc + "CustomizationID").Take(2).ToArray();
+                var coreOnly = profiles.Length == 1 && !profiles[0].HasElements && profiles[0].Value == "urn:cen.eu:en16931:2017";
+                if (!FrenchInvoice15UblVatTotal.TrySelect(euroGroups, "EUR", coreOnly, out var vat)) complete = false;
                 else if (vat is null)
                     errors.Add(new Issue("france-invoice-1.5", "error", "A non-euro invoice requires a VAT total expressed in EUR.", "BR-FR-CO-12"));
                 else if (!FrenchCdar15Supplement.ValidAmount(vat.Value)) complete = false;
