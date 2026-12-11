@@ -59,6 +59,14 @@ class OpenApiContractTests(unittest.TestCase):
             self.assertIn(entry, render)
         self.assertIn('hybridHtmlRenderingConfigured:', self.spec)
 
+    def test_issuance_documents_trust_headers_and_incomplete_failures(self):
+        self.assertIn('When rule activation is configured, keyed issuance requires shared-v1 mode.', self.spec)
+        batch = self.spec.split('  /v1/invoices/issue-xml-batch:', 1)[1].split('  /v1/invoices/render-html:', 1)[0]
+        for text in ('#/components/headers/IssuanceCacheControl', '#/components/headers/IssuanceContentTypeOptions'):
+            self.assertIn(text, batch)
+            self.assertGreaterEqual(self.spec.count(text), 3)
+        self.assertIn('hybrid processing failures are incomplete and return 503', self.spec)
+
 
 if __name__ == '__main__':
     unittest.main()

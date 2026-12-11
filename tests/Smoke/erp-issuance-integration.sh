@@ -127,9 +127,11 @@ with open(sys.argv[2], encoding='utf-8') as f: api = json.load(f)
 if cli != api or [item['outcome'] for item in api['documents']] != ['valid', 'rejected']:
     raise SystemExit('CLI and API batch outcomes or document bytes differ')
 PY
-status=$(curl -sS -o "$scratch/api.xml" -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/json' --data-binary "@$invoice" "http://127.0.0.1:$port/v1/invoices/issue-xml")
+status=$(curl -sS -D "$scratch/issuance-headers" -o "$scratch/api.xml" -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/json' --data-binary "@$invoice" "http://127.0.0.1:$port/v1/invoices/issue-xml")
 [ "$status" = 200 ]
 cmp "$scratch/cli.xml" "$scratch/api.xml"
+grep -qi '^Cache-Control: no-store' "$scratch/issuance-headers"
+grep -qi '^X-Content-Type-Options: nosniff' "$scratch/issuance-headers"
 dotnet "$cli" render-html xml - "$scratch/cli.html" de-DE < "$scratch/cli.xml" 2> "$scratch/render.json"
 dotnet "$cli" render-html xml "$scratch/cli.xml" - de-DE > "$scratch/stdout.html" 2> /dev/null
 cmp "$scratch/cli.html" "$scratch/stdout.html"

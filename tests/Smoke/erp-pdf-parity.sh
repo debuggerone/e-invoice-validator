@@ -36,6 +36,14 @@ assert not caps['existingPdfConversionConfigured']  # Ghostscript was not config
 PY
 status=$(curl -sS -o "$scratch/api.pdf" -w '%{http_code}' -H 'Authorization: Bearer synthetic-test' -H 'Content-Type: application/json' --data-binary "@$invoice" 'http://127.0.0.1:15850/v1/invoices/issue-pdf?profile=XRECHNUNG&culture=de-DE&design=Modern')
 [ "$status" = 200 ]
+status=0
+EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-pdf "$rules" "$version" "$invoice" "$scratch/unsupported.pdf" UNKNOWN "$icc" "$font" "$qpdf" "$vera" "$scratch/work" 2> "$scratch/unsupported-cli.json" || status=$?
+[ "$status" = 3 ]
+[ ! -e "$scratch/unsupported.pdf" ]
+status=$(curl -sS -D "$scratch/unsupported-headers" -o "$scratch/unsupported-api.json" -w '%{http_code}' -H 'Authorization: Bearer synthetic-test' -H 'Content-Type: application/json' --data-binary "@$invoice" 'http://127.0.0.1:15850/v1/invoices/issue-pdf?profile=UNKNOWN')
+[ "$status" = 503 ]
+python3 -c 'import json,sys; result=json.load(open(sys.argv[1])); assert result["outcome"] == "incomplete" and result["complete"] is False and result["issues"]' "$scratch/unsupported-api.json"
+grep -qi '^Cache-Control: no-store' "$scratch/unsupported-headers"
 EINVOICE_IDEMPOTENCY_PATH="$scratch/idempotency" EINVOICE_IDEMPOTENCY_KEY=pdf-cli-first EINVOICE_IDEMPOTENCY_MODE=shared-v1 EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-pdf "$rules" "$version" "$invoice" "$scratch/shared-cli.pdf" XRECHNUNG "$icc" "$font" "$qpdf" "$vera" "$scratch/work" --culture=de-DE --design=Modern
 status=$(curl -sS -D "$scratch/pdf-headers" -o "$scratch/shared-api.pdf" -w '%{http_code}' -H 'Authorization: Bearer synthetic-test' -H 'Content-Type: application/json' -H 'Idempotency-Key: pdf-cli-first' -H 'Idempotency-Mode: shared-v1' --data-binary "@$invoice" 'http://127.0.0.1:15850/v1/invoices/issue-pdf?profile=XRECHNUNG&culture=de-DE&design=Modern')
 [ "$status" = 200 ]

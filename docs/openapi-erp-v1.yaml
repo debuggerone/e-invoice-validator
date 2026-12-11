@@ -9,6 +9,8 @@ info:
     published JSON Schema 2020-12 contracts. Register the included schemas by
     their $id for offline resolution of cross-schema references. PDF comparison results contain
     sensitive invoice data and do not establish visual or semantic equivalence.
+    Issuance responses include Cache-Control: no-store and X-Content-Type-Options: nosniff.
+    When rule activation is configured, keyed issuance requires shared-v1 mode.
 paths:
   /healthz:
     get:
@@ -182,7 +184,10 @@ paths:
       responses:
         '200':
           description: Per-document outcomes; XML is base64 and present only for valid documents
-          headers: { Idempotency-Replayed: { $ref: '#/components/headers/IdempotencyReplayed' } }
+          headers:
+            Idempotency-Replayed: { $ref: '#/components/headers/IdempotencyReplayed' }
+            Cache-Control: { $ref: '#/components/headers/IssuanceCacheControl' }
+            X-Content-Type-Options: { $ref: '#/components/headers/IssuanceContentTypeOptions' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/BatchResult' }
@@ -307,6 +312,12 @@ components:
     IdempotencyReplayed:
       description: Present only for keyed successful issuance; true for a stored replay.
       schema: { type: string, enum: ['true', 'false'] }
+    IssuanceCacheControl:
+      description: Issuance results and errors must not be stored by caches.
+      schema: { type: string, const: no-store }
+    IssuanceContentTypeOptions:
+      description: Disables MIME sniffing of issuance responses.
+      schema: { type: string, const: nosniff }
   requestBodies:
     Invoice:
       required: true
@@ -346,18 +357,24 @@ components:
           schema: { $ref: '#/components/schemas/IssuanceDiagnostics' }
     IssuedXml:
       description: Validated XML
-      headers: { Idempotency-Replayed: { $ref: '#/components/headers/IdempotencyReplayed' } }
+      headers:
+        Idempotency-Replayed: { $ref: '#/components/headers/IdempotencyReplayed' }
+        Cache-Control: { $ref: '#/components/headers/IssuanceCacheControl' }
+        X-Content-Type-Options: { $ref: '#/components/headers/IssuanceContentTypeOptions' }
       content:
         application/xml:
           schema: { type: string, format: binary }
     IssuedPdf:
       description: Validated hybrid PDF
-      headers: { Idempotency-Replayed: { $ref: '#/components/headers/IdempotencyReplayed' } }
+      headers:
+        Idempotency-Replayed: { $ref: '#/components/headers/IdempotencyReplayed' }
+        Cache-Control: { $ref: '#/components/headers/IssuanceCacheControl' }
+        X-Content-Type-Options: { $ref: '#/components/headers/IssuanceContentTypeOptions' }
       content:
         application/pdf:
           schema: { type: string, format: binary }
     IssuanceFailure:
-      description: Rule rejection or hybrid processing failure
+      description: Invoice rule rejection; hybrid processing failures are incomplete and return 503.
       content:
         application/json:
           schema: { $ref: '#/components/schemas/IssuanceDiagnostics' }
