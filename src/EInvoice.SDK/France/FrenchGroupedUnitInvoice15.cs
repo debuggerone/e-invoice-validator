@@ -14,12 +14,21 @@ public sealed record FrenchGroupedUnitInvoice15(string InvoiceId, string SourceS
     public string? SchemaDescriptorSha256 { get; init; }
 }
 
+/// <summary>Authenticated applicability of the source header prior reference to selected unit invoices.</summary>
+public sealed record FrenchGroupedHeaderReferenceContext15(string InputSha256, IReadOnlyDictionary<string, bool> ByInvoice);
+
 /// <summary>Builds selected-field unit invoice XML from multi-seller or bidirectional source groups.</summary>
 public static class FrenchGroupedUnitInvoiceBuilder15
 {
     /// <remarks>The caller authenticates the source, UBL gross evidence, and schema. Output covers selected mapped fields and does not establish full source preservation or conformance.</remarks>
     public static IReadOnlyList<FrenchGroupedUnitInvoice15> Create(byte[] source, IReadOnlyDictionary<string, string>? ublGroupGrossAmounts = null,
         XmlInputLimits? inputLimits = null, FrenchExchangeSchemaValidator? schema = null)
+        => CreateWithHeaderReferenceContext(source, null, ublGroupGrossAmounts, inputLimits, schema);
+
+    /// <summary>Builds selected-field unit invoices with source-bound header-reference applicability facts.</summary>
+    public static IReadOnlyList<FrenchGroupedUnitInvoice15> CreateWithHeaderReferenceContext(byte[] source,
+        FrenchGroupedHeaderReferenceContext15? referenceContext,
+        IReadOnlyDictionary<string, string>? ublGroupGrossAmounts = null, XmlInputLimits? inputLimits = null, FrenchExchangeSchemaValidator? schema = null)
     {
         ArgumentNullException.ThrowIfNull(source);
         var limits = inputLimits ?? new XmlInputLimits();
@@ -41,6 +50,13 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         var sourceHash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
         if (views.Count != selection.Count || views.Any(view => !selection.Any(item => item.InvoiceId == view.InvoiceId && item.SourceSha256 == sourceHash)))
             throw new InvalidDataException("Grouped views do not match selected source lines.");
+        if (referenceContext is not null && (referenceContext.ByInvoice is null || referenceContext.ByInvoice.Count > 10000 ||
+            !string.Equals(referenceContext.InputSha256, sourceHash, StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidDataException("Header reference context is not bound to the captured source.");
+        var referenceFacts = referenceContext is null ? null : new Dictionary<string, bool>(referenceContext.ByInvoice, StringComparer.Ordinal);
+        var viewIds = views.Select(view => view.InvoiceId).ToHashSet(StringComparer.Ordinal);
+        if (viewIds.Count != views.Count || (referenceFacts is not null && referenceFacts.Keys.Any(key => string.IsNullOrWhiteSpace(key) || !viewIds.Contains(key))))
+            throw new InvalidDataException("A header reference context does not match a unit invoice.");
         var allocation = ReadPrincipalAdjustments(root, views, cii);
         var output = new List<FrenchGroupedUnitInvoice15>(views.Count);
         foreach (var view in views)
@@ -93,6 +109,8 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             var selectedSource = selection.Single(item => item.InvoiceId == view.InvoiceId);
             xml = RestoreGroupParties(xml, snapshot, view, multi, cii, limits);
             xml = RestoreSharedHeaderReferences(xml, snapshot, view, multi, cii, limits);
+            if (referenceFacts is not null && referenceFacts.TryGetValue(view.InvoiceId, out var applies) && applies)
+                xml = RestoreApplicableHeaderReference(xml, snapshot, cii, limits);
             xml = RestoreSelectedLineFields(xml, selectedSource.Xml, !multi && view.InvoiceId != SourceInvoiceId(root, cii), cii, limits);
             xml = RestoreSelectedTaxBreakdowns(xml, selectedSource.Xml, view, !multi && view.InvoiceId != SourceInvoiceId(root, cii), cii, limits);
             xml = RestoreSellerTaxRepresentative(xml, snapshot, cii, view.Seller, limits);
@@ -117,6 +135,36 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         var ids = cii ? root.Elements(rsm + "ExchangedDocument").Elements(ram + "ID").Take(2).ToArray() : root.Elements(cbc + "ID").Take(2).ToArray();
         if (ids.Length != 1 || ids[0].HasElements || string.IsNullOrWhiteSpace(ids[0].Value)) throw new InvalidDataException("The source invoice identity is ambiguous.");
         return ids[0].Value;
+    }
+
+    // Copy a source header prior reference only when caller-authenticated applicability is explicit.
+    private static byte[] RestoreApplicableHeaderReference(byte[] generated, byte[] source, bool cii, XmlInputLimits limits)
+    {
+        XNamespace rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+        XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        var original = FrenchBoundedXml.Load(source);
+        var target = FrenchBoundedXml.Load(generated);
+        var sourceContainer = cii ? original.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement").Single() : original;
+        var targetContainer = cii ? target.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement").Single() : target;
+        var name = cii ? ram + "InvoiceReferencedDocument" : cac + "BillingReference";
+        var references = sourceContainer.Elements(name).Take(2).ToArray();
+        if (references.Length != 1 || targetContainer.Elements(name).Any())
+            throw new InvalidDataException("An applicable header prior reference is missing, ambiguous or conflicts with a group reference.");
+        if (cii)
+        {
+            var following = new HashSet<string>(StringComparer.Ordinal) { "ProFormaInvoiceReferencedDocument", "LetterOfCreditReferencedDocument", "FactoringAgreementReferencedDocument", "FactoringListReferencedDocument", "PayableSpecifiedTradeAccountingAccount", "ReceivableSpecifiedTradeAccountingAccount", "PurchaseSpecifiedTradeAccountingAccount", "SalesSpecifiedTradeAccountingAccount", "SpecifiedTradeSettlementFinancialCard", "SpecifiedAdvancePayment", "UltimatePayeeTradeParty" };
+            var next = targetContainer.Elements().FirstOrDefault(element => element.Name.Namespace == ram && following.Contains(element.Name.LocalName));
+            if (next is null) targetContainer.Add(new XElement(references[0])); else next.AddBeforeSelf(new XElement(references[0]));
+        }
+        else
+        {
+            var following = new HashSet<string>(StringComparer.Ordinal) { "DespatchDocumentReference", "ReceiptDocumentReference", "OriginatorDocumentReference", "ContractDocumentReference", "AdditionalDocumentReference", "ProjectReference", "Signature", "AccountingSupplierParty", "AccountingCustomerParty", "PayeeParty", "TaxRepresentativeParty", "Delivery", "PaymentMeans", "TaxTotal", "LegalMonetaryTotal", "InvoiceLine", "CreditNoteLine" };
+            var next = target.Elements().FirstOrDefault(element => element.Name.Namespace == cac && following.Contains(element.Name.LocalName));
+            if (next is null) throw new InvalidDataException("No unambiguous UBL reference insertion point exists.");
+            next.AddBeforeSelf(new XElement(references[0]));
+        }
+        return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
     }
 
     // Copy shared header references for multi-seller and the non-inverted bidirectional unit.
