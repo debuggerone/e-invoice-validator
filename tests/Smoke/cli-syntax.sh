@@ -197,3 +197,34 @@ if [ "$status" -ne 3 ]; then
     echo "Expected duplicate foreign identity facts to fail with exit 3, got $status" >&2
     exit 1
 fi
+
+# Declarant evidence is shared by payment and transaction flows and cannot contain duplicates.
+for report_kind in TransactionsReport PaymentsReport; do
+    printf '<Report><ReportDocument><Issuer><Id schemeId="0002">123456789</Id></Issuer></ReportDocument><%s /></Report>' "$report_kind" "$report_kind" > var/ci/cli-context/declarant-report.xml
+    declarant_hash=$(sha256sum var/ci/cli-context/declarant-report.xml | cut -d ' ' -f 1)
+    printf '{"inputSha256":"%s","siren":"123456789","knownToInsee":false}' "$declarant_hash" > var/ci/cli-context/declarant-context.json
+    if [ "$report_kind" = TransactionsReport ]; then
+        set -- france-transaction-reporting-1.5-composite var/ci/cli-context/declarant-report.xml --control-date=2026-12-11 --seller-declaration --declarant-context=var/ci/cli-context/declarant-context.json
+    else
+        set -- france-payment-reporting-1.5-composite var/ci/cli-context/declarant-report.xml --control-date=2026-12-11 --declarant-context=var/ci/cli-context/declarant-context.json
+    fi
+    status=0
+    output=$(dotnet run --project src/EInvoice.Cli --no-build -- "$@" 2>/dev/null) || status=$?
+    if [ "$status" -ne 2 ]; then echo "Expected declarant rejection for $report_kind, got $status" >&2; exit 1; fi
+    printf '%s' "$output" | python3 -c 'import json,sys; assert any(i.get("Rule") == "FR-PPF-G6-26" and "not known to INSEE" in i.get("Message", "") for i in json.load(sys.stdin)["Issues"])'
+    printf '{"inputSha256":"%s","siren":"123456789","knownToInsee":false,"knownToInsee":true}' "$declarant_hash" > var/ci/cli-context/declarant-context.json
+    status=0
+    dotnet run --project src/EInvoice.Cli --no-build -- "$@" >/dev/null 2>&1 || status=$?
+    if [ "$status" -ne 3 ]; then echo "Expected duplicate declarant fact to fail for $report_kind, got $status" >&2; exit 1; fi
+done
+printf '%s' '<Report><TransactionsReport><Invoice><IncludedNote><Subject>BLU</Subject><Content>Other wording</Content></IncludedNote></Invoice></TransactionsReport></Report>' > var/ci/cli-context/eco-report.xml
+eco_hash=$(sha256sum var/ci/cli-context/eco-report.xml | cut -d ' ' -f 1)
+printf '{"inputSha256":"%s","isEnvironmentalTaxByNote":{"0":true}}' "$eco_hash" > var/ci/cli-context/eco-context.json
+status=0
+output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-transaction-reporting-1.5-composite var/ci/cli-context/eco-report.xml --control-date=2026-12-11 --seller-declaration --eco-note-context=var/ci/cli-context/eco-context.json 2>/dev/null) || status=$?
+if [ "$status" -ne 2 ]; then echo "Expected environmental-tax note rejection, got $status" >&2; exit 1; fi
+printf '%s' "$output" | python3 -c 'import json,sys; assert any(i.get("Rule") == "FR-PPF-G1-52" and "environmental-tax" in i.get("Message", "") for i in json.load(sys.stdin)["Issues"])'
+printf '{"inputSha256":"%s","isEnvironmentalTaxByNote":{"0":true,"0":false}}' "$eco_hash" > var/ci/cli-context/eco-context.json
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-transaction-reporting-1.5-composite var/ci/cli-context/eco-report.xml --control-date=2026-12-11 --seller-declaration --eco-note-context=var/ci/cli-context/eco-context.json >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 3 ]; then echo "Expected duplicate environmental-tax fact to fail, got $status" >&2; exit 1; fi
