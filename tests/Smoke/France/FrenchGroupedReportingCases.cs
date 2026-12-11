@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using EInvoice.SDK.France;
+using EInvoice.Validation;
 
 namespace SmokeCases.France;
 
@@ -8,7 +9,7 @@ internal static class FrenchGroupedReportingCases
 {
     internal static void Run(Action<bool, string> check, FrenchReportingView15 view, FrenchReporting15Envelope envelope, FrenchExchangeSchemaValidator sourceMismatch, FrenchExchangeSchemaValidator targetSchema)
     {
-        var source = Encoding.UTF8.GetBytes("""<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cbc:ProfileID>S8</cbc:ProfileID></Invoice>""");
+        var source = Encoding.UTF8.GetBytes("""<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cbc:CustomizationID>urn:cen.eu:en16931:2017</cbc:CustomizationID><cbc:ProfileID>S8</cbc:ProfileID></Invoice>""");
         var hash = Convert.ToHexString(SHA256.HashData(source)).ToLowerInvariant();
         var first = view with { SourceSha256 = hash };
         var second = view with { InvoiceId = "INV-SECOND", SourceSha256 = hash };
@@ -32,6 +33,28 @@ internal static class FrenchGroupedReportingCases
         check(schemaOk.Complete && schemaOk.Documents.All(d => d.Document.SelectedSchemaChecked) &&
             !badSource.Complete && badSource.Documents.Count == 0 && !badTarget.Complete && badTarget.Documents.Count == 0,
             "Grouped conversion checks optional source and target schemas and returns no partial documents on failure");
+        var matchedSource = CreateSchema(true, "urn:cen.eu:en16931:2017", "S8");
+        var wrongProfile = CreateSchema(true, "urn:wrong", "S8");
+        var wrongProcess = CreateSchema(true, "urn:cen.eu:en16931:2017", "S9");
+        var wrongSyntax = CreateSchema(true, "urn:cen.eu:en16931:2017", "S8", cii: true);
+        var boundedTarget = CreateSchema(false, null, null);
+        var datedContext = context with { SourceSchemaAssessmentDate = new DateOnly(2026, 12, 31), TargetSchemaAssessmentDate = new DateOnly(2026, 1, 1) };
+        var bound = FrenchGroupedInvoiceReporting15.CreateFromViews(source, [first, second], datedContext, matchedSource, boundedTarget);
+        var missingDate = FrenchGroupedInvoiceReporting15.CreateFromViews(source, [first, second], context, matchedSource, boundedTarget);
+        var badProfile = FrenchGroupedInvoiceReporting15.CreateFromViews(source, [first, second], datedContext, wrongProfile, boundedTarget);
+        var badProcess = FrenchGroupedInvoiceReporting15.CreateFromViews(source, [first, second], datedContext, wrongProcess, boundedTarget);
+        var badSyntax = FrenchGroupedInvoiceReporting15.CreateFromViews(source, [first, second], datedContext, wrongSyntax, boundedTarget);
+        var badSourcePeriod = FrenchGroupedInvoiceReporting15.CreateFromViews(source, [first, second], datedContext with { SourceSchemaAssessmentDate = new DateOnly(2025, 12, 31) }, matchedSource, boundedTarget);
+        var badPeriod = FrenchGroupedInvoiceReporting15.CreateFromViews(source, [first, second], datedContext with { TargetSchemaAssessmentDate = new DateOnly(2027, 1, 1) }, matchedSource, boundedTarget);
+        var rawBadProfile = FrenchGroupedInvoiceReporting15.Create(source, datedContext, wrongProfile, boundedTarget);
+        var rawBadProcess = FrenchGroupedInvoiceReporting15.Create(source, datedContext, wrongProcess, boundedTarget);
+        var rawMissingDate = FrenchGroupedInvoiceReporting15.Create(source, context, matchedSource, boundedTarget);
+        check(bound.Complete && bound.SourceSchemaChecked && bound.SourceSchemaDescriptorSha256 == matchedSource.DescriptorSha256 &&
+            bound.Documents.Count == 2 && bound.Documents.All(d => d.Document.SelectedSchemaChecked && d.Document.SchemaDescriptorSha256 == boundedTarget.DescriptorSha256) &&
+            !missingDate.Complete && !badProfile.Complete && !badProcess.Complete && !badSyntax.Complete && !badSourcePeriod.Complete && !badPeriod.Complete &&
+            missingDate.Documents.Count == 0 && badProfile.Documents.Count == 0 && badProcess.Documents.Count == 0 && badSyntax.Documents.Count == 0 && badSourcePeriod.Documents.Count == 0 && badPeriod.Documents.Count == 0 &&
+            rawBadProfile.Issues.Any(i => i.Stage == "schema-selection") && rawBadProcess.Issues.Any(i => i.Stage == "schema-selection") && rawMissingDate.Issues.Any(i => i.Stage == "schema-selection"),
+            "Grouped conversions bind profile, process and explicit source and target assessment dates");
         var wrongHash = FrenchGroupedInvoiceReporting15.CreateFromViews(source, [first, second], context with { SourceSha256 = new string('0', 64) });
         var missingEnvelope = FrenchGroupedInvoiceReporting15.CreateFromViews(source, [first, second], context with { EnvelopesByInvoice = new Dictionary<string, FrenchReporting15Envelope> { [first.InvoiceId] = envelope } });
         var duplicateEnvelope = FrenchGroupedInvoiceReporting15.CreateFromViews(source, [first, second], context with { EnvelopesByInvoice = new Dictionary<string, FrenchReporting15Envelope> { [first.InvoiceId] = envelope, [second.InvoiceId] = envelope } });
@@ -47,4 +70,24 @@ internal static class FrenchGroupedReportingCases
         check(!none.Complete && none.Documents.Count == 0 && resolved.Complete && resolved.Documents.Count == 2,
             "Grouped header allocation must be explicitly supplied for every affected group");
     }
+    private static FrenchExchangeSchemaValidator CreateSchema(bool invoice, string? profile, string? process, bool cii = false)
+    {
+        var root = Directory.CreateDirectory(Path.Combine("var", "tests", "grouped-schema-" + Guid.NewGuid().ToString("N"))).FullName;
+        try
+        {
+            var name = invoice ? (cii ? "CrossIndustryInvoice" : "Invoice") : "Report";
+            var ns = invoice ? (cii ? "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" : "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") : "";
+            var target = invoice ? $" targetNamespace=\"{ns}\"" : "";
+            var xsd = Encoding.UTF8.GetBytes($"<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"{target}><xs:element name=\"{name}\" type=\"xs:anyType\"/></xs:schema>");
+            File.WriteAllBytes(Path.Combine(root, "schema.xsd"), xsd);
+            var manifest = new RuleAssetManifest("fixture", "https://example.org", "fixture", [new RuleAsset("schema.xsd", Convert.ToHexString(SHA256.HashData(xsd)))]);
+            var definition = new FrenchSchemaPackageDefinition(manifest, "schema.xsd", name, ns, [], [])
+            { DocumentIdentifiers = invoice ? [profile!] : null, ProcessIdentifiers = invoice ? [process!] : null,
+                ValidFrom = new DateOnly(2026, 1, 1), ValidThrough = new DateOnly(2026, 12, 31) };
+            var bytes = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(definition);
+            return FrenchExchangeSchemaValidator.Load(root, bytes, Convert.ToHexString(SHA256.HashData(bytes)));
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
 }
