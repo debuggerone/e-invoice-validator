@@ -17,6 +17,10 @@ public sealed class InvoiceBatchIssuer
 
     public InvoiceBatchIssuer(EInvoiceSdk sdk, BatchValidationOptions? options = null) => validator = new InvoiceBatchValidator(sdk, options);
 
+    /// <summary>Uses an isolated validation worker with a host-selected absolute package path and rule version.</summary>
+    public InvoiceBatchIssuer(IsolatedValidator worker, string packageRoot, string ruleVersion, BatchValidationOptions? options = null) =>
+        validator = new InvoiceBatchValidator(worker, packageRoot, ruleVersion, options);
+
     internal InvoiceBatchIssuer(InvoiceBatchValidator validator) => this.validator = validator ?? throw new ArgumentNullException(nameof(validator));
 
     public async Task<IReadOnlyList<BatchIssueResult>> IssueAsync(IReadOnlyList<BatchIssueDocument> documents,
@@ -41,7 +45,11 @@ public sealed class InvoiceBatchIssuer
             {
                 if (item is null || item.Json is null) throw new ArgumentException("JSON document is required.");
                 var xml = InvoiceJson.PrepareXml(InvoiceJson.Read(item.Json));
-                if (xml.Length > 40_000_000 - xmlBytes) throw new ArgumentException("Batch XML exceeds the total byte limit.");
+                if (xml.Length > 40_000_000 - xmlBytes)
+                {
+                    output[i] = new(i, item.CorrelationId is { Length: <= 256 } id ? id : null, BatchDocumentStatus.Failed, null, null, "Batch XML exceeds the total byte limit.");
+                    continue;
+                }
                 xmlBytes += xml.Length;
                 prepared.Add((i, new BatchValidationDocument(item.CorrelationId, item.TenantId, xml, item.RuleVersion)));
             }
@@ -59,9 +67,20 @@ public sealed class InvoiceBatchIssuer
                 await Task.Yield();
             }
         }
+        long diagnosticBytes = 0;
         await foreach (var result in validator.ValidateAsync(Inputs(), cancellationToken).ConfigureAwait(false))
         {
             var item = prepared[checked((int)result.Index)];
+            if (result.Validation is { } validation)
+            {
+                var size = JsonSerializer.SerializeToUtf8Bytes(validation.Issues).Length;
+                if (size > 1_000_000 - diagnosticBytes)
+                {
+                    output[item.Index] = new(item.Index, result.CorrelationId, BatchDocumentStatus.Failed, null, null, "Batch diagnostics exceed their byte limit.");
+                    continue;
+                }
+                diagnosticBytes += size;
+            }
             output[item.Index] = new(item.Index, result.CorrelationId, result.Status,
                 result.Status == BatchDocumentStatus.Completed && result.Validation?.IsValid == true ? item.Document.Xml : null,
                 result.Validation, result.Error);
