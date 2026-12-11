@@ -5,6 +5,10 @@ on:
       version:
         required: true
         type: string
+      sign_windows_installer:
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -84,6 +88,7 @@ jobs:
           $stage = Join-Path $root 'portable'
           $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6/ISCC.exe'
           if (-not (Test-Path -LiteralPath $compiler)) { throw 'Inno Setup 6 compiler is required.' }
+          & ./tests/Smoke/erp-signing-policy.ps1
           $numericVersion = ($env:ERP_VERSION -split '-', 2)[0] + '.0'
           & $compiler "/DStage=$stage" "/DAppVersion=$env:ERP_VERSION" "/DAppNumericVersion=$numericVersion" installer/einvoice.iss
           if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed.' }
@@ -113,9 +118,93 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Offline CLI provisioning probe failed.' }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: erp-distribution-${{ matrix.rid }}
+          name: ${{ matrix.rid == 'win-x64' && inputs.sign_windows_installer && 'erp-distribution-win-x64-unsigned' || format('erp-distribution-{0}', matrix.rid) }}
           path: |
             var/ci/erp-distribution/${{ matrix.rid }}/einvoice-erp-${{ matrix.rid }}.zip
             var/ci/erp-distribution/${{ matrix.rid }}/einvoice-cli-setup-win-x64.exe
             var/ci/erp-distribution/${{ matrix.rid }}/SHA256SUMS
           if-no-files-found: error
+
+  sign_windows_installer:
+    if: ${{ inputs.sign_windows_installer }}
+    needs: distribution
+    runs-on: ${{ vars.ERP_WINDOWS_SIGNING_RUNNER }}
+    environment: windows-code-signing
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      ERP_VERSION: ${{ inputs.version }}
+      ERP_SIGNTOOL: ${{ vars.ERP_WINDOWS_SIGNTOOL_PATH }}
+      ERP_SIGNING_THUMBPRINT: ${{ vars.ERP_WINDOWS_SIGNING_THUMBPRINT }}
+      ERP_TIMESTAMP_URL: ${{ vars.ERP_WINDOWS_TIMESTAMP_URL }}
+    steps:
+      - name: Require a protected matching release tag
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF -ne "refs/tags/v$env:ERP_VERSION" -or $env:GITHUB_REF_PROTECTED -ne 'true') {
+            throw 'Windows signing requires the protected tag matching the validated version.'
+          }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: erp-distribution-win-x64-unsigned
+          path: var/ci/signing-input
+      - name: Verify and sign the validated installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $directory = Join-Path $env:GITHUB_WORKSPACE 'var/ci/signing-input'
+          python scripts/verify-erp-distribution.py $directory win-x64 $env:ERP_VERSION $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw 'Unsigned distribution verification failed.' }
+          $installer = Join-Path $directory 'einvoice-cli-setup-win-x64.exe'
+          & ./scripts/sign-erp-installer.ps1 -Installer $installer -SignTool $env:ERP_SIGNTOOL -Thumbprint $env:ERP_SIGNING_THUMBPRINT -TimestampUrl $env:ERP_TIMESTAMP_URL
+          $portable = Join-Path $directory 'einvoice-erp-win-x64.zip'
+          $portableHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $portable).Hash.ToLowerInvariant()
+          $installerHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $installer).Hash.ToLowerInvariant()
+          Set-Content -LiteralPath (Join-Path $directory 'SHA256SUMS') -Value @("$portableHash  einvoice-erp-win-x64.zip", "$installerHash  einvoice-cli-setup-win-x64.exe") -Encoding ascii
+          python scripts/verify-erp-distribution.py $directory win-x64 $env:ERP_VERSION $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw 'Signed distribution verification failed.' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: erp-distribution-win-x64
+          path: |
+            var/ci/signing-input/einvoice-erp-win-x64.zip
+            var/ci/signing-input/einvoice-cli-setup-win-x64.exe
+            var/ci/signing-input/SHA256SUMS
+          if-no-files-found: error
+
+  smoke_signed_installer:
+    if: ${{ inputs.sign_windows_installer }}
+    needs: sign_windows_installer
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      ERP_VERSION: ${{ inputs.version }}
+      ERP_SIGNING_THUMBPRINT: ${{ vars.ERP_WINDOWS_SIGNING_THUMBPRINT }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: erp-distribution-win-x64
+          path: var/ci/signed-installer
+      - name: Verify and exercise signed installer on a separate runner
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $directory = Join-Path $env:GITHUB_WORKSPACE 'var/ci/signed-installer'
+          python scripts/verify-erp-distribution.py $directory win-x64 $env:ERP_VERSION $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw 'Signed distribution verification failed.' }
+          $installer = Join-Path $directory 'einvoice-cli-setup-win-x64.exe'
+          $signature = Get-AuthenticodeSignature -LiteralPath $installer
+          if ($signature.Status -ne 'Valid' -or $null -eq $signature.SignerCertificate -or
+              $signature.SignerCertificate.Thumbprint -ne $env:ERP_SIGNING_THUMBPRINT -or $null -eq $signature.TimeStamperCertificate) {
+            throw 'Signed installer identity, signature or timestamp is invalid.'
+          }
+          & ./tests/Smoke/erp-signed-installer-windows.ps1 -Installer $installer
