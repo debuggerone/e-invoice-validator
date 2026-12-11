@@ -8,6 +8,13 @@ internal static class FrenchReporting10InvoiceTests
     {
         static void Assert(bool condition) { if (!condition) throw new Exception("Flow 10.1 invoice assertion failed."); }
         static bool Has(FrenchReporting15Result result, string rule) => result.Issues.Any(x => x.Rule == rule);
+        var sourceIdentityXml = Encoding.UTF8.GetBytes("<Invoice xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\" xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\" xmlns:cac=\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\"><cbc:ID>INV-1</cbc:ID><cbc:IssueDate>2026-11-01</cbc:IssueDate><cac:AccountingSupplierParty><cac:Party><cac:PartyLegalEntity><cbc:CompanyID schemeID=\"0002\">123456789</cbc:CompanyID></cac:PartyLegalEntity></cac:Party></cac:AccountingSupplierParty></Invoice>");
+        var lookup = new FrenchInvoice15DuplicateEvidence(Convert.ToHexString(SHA256.HashData(sourceIdentityXml)), new FrenchInvoiceIdentity("INV-1", 2026, "123456789"), true);
+        var lookupContext = new FrenchInvoiceContext15Evidence(null, null, true) { DuplicateEvidence = lookup };
+        Assert(FrenchInvoiceContext15.BindDuplicate(sourceIdentityXml, lookupContext) == true);
+        Assert(FrenchInvoiceContext15.BindDuplicate(sourceIdentityXml, lookupContext with { DuplicateEvidence = lookup with { InputSha256 = new string('0', 64) } }) is null);
+        Assert(FrenchInvoiceContext15.BindDuplicate(sourceIdentityXml, lookupContext with { DuplicateEvidence = lookup with { Identity = lookup.Identity with { InvoiceNumber = "OTHER" } } }) is null);
+        Assert(FrenchInvoiceContext15.BindDuplicate(sourceIdentityXml, lookupContext with { IsDuplicate = false }) is null);
         var seller = new FrenchReportingParty15("FRSeller", "Seller") { IdScheme = "0227", Country = "FR" };
         var buyer = new FrenchReportingParty15("DEBuyer", "Buyer") { IdScheme = "0227", Country = "DE" };
         var view = new FrenchReportingView15("INV-1", "380", "B1", seller, buyer, null, 0m, null, 100m, 100m, null, null,

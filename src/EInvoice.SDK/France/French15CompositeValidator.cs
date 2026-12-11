@@ -184,7 +184,8 @@ public sealed class French15CompositeValidator
                 var actualDate = FrenchInvoiceContext15.ReadIssueDate(xml);
                 if (context.InvoiceDate is not null && context.InvoiceDate != actualDate)
                     throw new InvalidDataException("The supplied invoice date does not match the invoice.");
-                contextResult = FrenchInvoiceContext15.Check(actualDate, context.ValidationDate, context.IsDuplicate);
+                var boundDuplicate = FrenchInvoiceContext15.BindDuplicate(xml, context);
+                contextResult = FrenchInvoiceContext15.Check(actualDate, context.ValidationDate, boundDuplicate);
             }
             catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException)
             {

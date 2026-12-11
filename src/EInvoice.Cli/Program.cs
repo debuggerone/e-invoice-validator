@@ -2043,6 +2043,17 @@ try
                 TypedPriceVat = typedPriceVatPath is null ? null : ReadLinePriceEvidence<FrenchInvoice15TypedPriceVatEvidence>(typedPriceVatPath)
             };
         var invoiceBytes = ReadInput(args[2], inputLimits.MaxBytes);
+        if (invoiceContext is not null && duplicate is bool duplicateResult)
+        {
+            try
+            {
+                var lookupIdentity = FrenchInvoiceContext15.ReadIdentity(invoiceBytes);
+                if (lookupIdentity is not null)
+                    invoiceContext = invoiceContext with { DuplicateEvidence = new FrenchInvoice15DuplicateEvidence(
+                        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(invoiceBytes)), lookupIdentity, duplicateResult) };
+            }
+            catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException) { }
+        }
         var result = validator.CheckInvoiceWithCorrectionEvidence(invoiceBytes, args[3] == "--b2c-international", listed,
             correctionEvidencePath is null ? null : ReadCorrectionEvidence(correctionEvidencePath), codeLists, chorus, buyerListed,
             context: invoiceContext, sellerInFranchise: franchise, businessContext: businessContextPath is null ? null : ReadFrenchBusinessContext(businessContextPath, invoiceBytes),

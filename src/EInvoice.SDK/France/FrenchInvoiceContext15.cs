@@ -12,6 +12,8 @@ public sealed record FrenchInvoiceContext15Result(bool Complete, IReadOnlyList<I
 /// <summary>Caller-supplied invoice and duplicate-check context.</summary>
 public sealed record FrenchInvoiceContext15Evidence(DateOnly? InvoiceDate, DateOnly? ValidationDate, bool? IsDuplicate)
 {
+    /// <summary>Caller-authenticated duplicate lookup result for the exact invoice and identity.</summary>
+    public FrenchInvoice15DuplicateEvidence? DuplicateEvidence { get; init; }
     /// <summary>Caller-verified minor-unit precision for the invoice currency, bound to its currency code.</summary>
     public FrenchInvoice15CurrencyPrecision? CurrencyPrecision { get; init; }
     /// <summary>Optional caller-authenticated currency minor-unit table.</summary>
@@ -27,6 +29,9 @@ public sealed record FrenchInvoiceContext15Evidence(DateOnly? InvoiceDate, DateO
     /// <summary>Caller-authenticated VAT treatment of typed price groups, bound to the exact invoice.</summary>
     public FrenchInvoice15TypedPriceVatEvidence? TypedPriceVat { get; init; }
 }
+
+/// <summary>Duplicate lookup result bound to the source bytes and the invoice number, year and seller SIREN.</summary>
+public sealed record FrenchInvoice15DuplicateEvidence(string InputSha256, FrenchInvoiceIdentity Identity, bool IsDuplicate);
 
 /// <summary>VAT rate and category established for an exact typed price group.</summary>
 public sealed record FrenchInvoice15TypedPriceVatTreatment(string Rate, string CategoryCode);
@@ -224,6 +229,19 @@ public static class FrenchInvoiceContext15
             !DateOnly.TryParseExact(date, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out var issueDate))
             return null;
         return new(number, issueDate.Year, siren);
+    }
+
+    /// <summary>Returns a duplicate result only when authenticated evidence matches the exact source and its lookup identity.</summary>
+    public static bool? BindDuplicate(byte[] xml, FrenchInvoiceContext15Evidence context)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(context);
+        var evidence = context.DuplicateEvidence;
+        if (evidence is null || (context.IsDuplicate is not null && context.IsDuplicate != evidence.IsDuplicate)) return null;
+        var identity = ReadIdentity(xml);
+        return identity is not null && evidence.Identity == identity &&
+            string.Equals(evidence.InputSha256, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase)
+            ? evidence.IsDuplicate : null;
     }
 
     private static string? SellerSiren(XElement? party, bool cii)
