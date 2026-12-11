@@ -109,7 +109,7 @@ public static class FrenchInvoice15Flow1Builder
         }
         if (rebate is not null) MapGlobalRebate(root, cii, rebate);
         if (cii) { MapCiiGrossPriceFallback(root); MapCiiPriceAdjustments(root); }
-        else MapUblGrossPriceFallback(root);
+        else { MapUblPriceAdjustments(root); MapUblGrossPriceFallback(root); }
         if (vatContext?.IsServiceSupply == true && vatContext.SellerOptedVatOnDebits == true) MapVatOnDebits(root, cii);
         MapOutOfScopeVatRates(root, cii);
         MapDeliveryTextLimits(root, cii);
@@ -360,6 +360,57 @@ public static class FrenchInvoice15Flow1Builder
             if (net[0].Attribute("currencyID") is { } declaredCurrency) gross.SetAttributeValue("currencyID", declaredCurrency.Value);
             var next = allowance.Elements().FirstOrDefault(x => x.Name == Cbc + "AccountingCostCode" || x.Name == Cbc + "AccountingCost" || x.Name == Cac + "TaxCategory" || x.Name == Cac + "TaxTotal" || x.Name == Cac + "PaymentMeans");
             if (next is null) allowance.Add(gross); else next.AddBeforeSelf(gross);
+        }
+    }
+
+    // MAP-30 combines UBL unit-price allowances and charges when no metadata is lost.
+    private static void MapUblPriceAdjustments(XElement root)
+    {
+        var lineName = root.Name.LocalName == "Invoice" ? Cac + "InvoiceLine" : Cac + "CreditNoteLine";
+        foreach (var price in root.Elements(lineName).Elements(Cac + "Price"))
+        {
+            var adjustments = price.Elements(Cac + "AllowanceCharge").Take(10001).ToArray();
+            if (adjustments.Length < 2) continue;
+            if (adjustments.Length > 10000) throw new InvalidDataException("Too many unit-price adjustments.");
+            decimal total = 0;
+            string? currency = null, baseValue = null, baseCurrency = null;
+            foreach (var adjustment in adjustments)
+            {
+                if (adjustment.Attributes().Any(a => !a.IsNamespaceDeclaration) || adjustment.Elements().Any(e => e.Name != Cbc + "ChargeIndicator" && e.Name != Cbc + "Amount" && e.Name != Cbc + "BaseAmount"))
+                    throw new InvalidDataException("A price adjustment contains fields that cannot be combined without loss.");
+                var flags = adjustment.Elements(Cbc + "ChargeIndicator").Take(2).ToArray();
+                var amounts = adjustment.Elements(Cbc + "Amount").Take(2).ToArray();
+                var bases = adjustment.Elements(Cbc + "BaseAmount").Take(2).ToArray();
+                if (flags.Length != 1 || flags[0].HasElements || flags[0].Value.Trim() is not ("true" or "false" or "1" or "0") ||
+                    amounts.Length != 1 || amounts[0].HasElements || amounts[0].Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "currencyID") ||
+                    bases.Length > 1 || bases.Any(x => x.HasElements || x.Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "currencyID")) ||
+                    !decimal.TryParse(amounts[0].Value, System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
+                        System.Globalization.CultureInfo.InvariantCulture, out var amount))
+                    throw new InvalidDataException("A UBL unit-price adjustment is ambiguous.");
+                var declared = (string?)amounts[0].Attribute("currencyID");
+                if (currency is not null && declared is not null && currency != declared) throw new InvalidDataException("Price adjustment currencies differ.");
+                currency ??= declared;
+                if (bases.Length == 1)
+                {
+                    var declaredBaseCurrency = (string?)bases[0].Attribute("currencyID");
+                    if (baseValue is not null && (baseValue != bases[0].Value || baseCurrency != declaredBaseCurrency))
+                        throw new InvalidDataException("Unit-price adjustment bases conflict.");
+                    baseValue = bases[0].Value;
+                    baseCurrency = declaredBaseCurrency;
+                }
+                total = flags[0].Value.Trim() is "true" or "1" ? checked(total - amount) : checked(total + amount);
+            }
+            var combinedAmount = new XElement(Cbc + "Amount", total.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (currency is not null) combinedAmount.SetAttributeValue("currencyID", currency);
+            var combined = new XElement(Cac + "AllowanceCharge", new XElement(Cbc + "ChargeIndicator", "false"), combinedAmount);
+            if (baseValue is not null)
+            {
+                var basis = new XElement(Cbc + "BaseAmount", baseValue);
+                if (baseCurrency is not null) basis.SetAttributeValue("currencyID", baseCurrency);
+                combined.Add(basis);
+            }
+            adjustments[0].AddBeforeSelf(combined);
+            foreach (var adjustment in adjustments) adjustment.Remove();
         }
     }
 
