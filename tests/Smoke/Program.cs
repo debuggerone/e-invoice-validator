@@ -2117,7 +2117,7 @@ try
               "French reporting permits the optional previous-transmission reference to be absent");
         var longReportingId = EInvoice.SDK.France.FrenchReporting15Supplement.Check(new("PAPPF_" + new string('A', 45), "IN", "IN", "0238", "1234", "WK"));
         CheckFrench(longReportingId.Issues.Any(i => i.Rule == "FR-PPF-G7-34"), "French public-platform transmission identifiers cannot exceed 50 characters");
-        const string reportingXml = """<Report><ReportDocument><Id>PAPPF_123</Id><TypeCode>IN</TypeCode><Sender><Id schemeId="0238">1234</Id><RoleCode>WK</RoleCode></Sender><References><ReportId schemeId="IN">ref</ReportId></References></ReportDocument></Report>""";
+        const string reportingXml = """<Report><ReportDocument><Id>PAPPF_123</Id><TypeCode>IN</TypeCode><Sender><Id schemeId="0238">1234</Id><RoleCode>WK</RoleCode></Sender><Issuer><RoleCode>SE</RoleCode></Issuer><References><ReportId schemeId="IN">ref</ReportId></References></ReportDocument></Report>""";
         var parsedReport = EInvoice.SDK.France.FrenchReporting15Supplement.CheckXml(Encoding.UTF8.GetBytes(reportingXml));
         var ambiguousReport = EInvoice.SDK.France.FrenchReporting15Supplement.CheckXml(Encoding.UTF8.GetBytes(reportingXml.Replace("<TypeCode>IN</TypeCode>", "<TypeCode>IN</TypeCode><TypeCode>RE</TypeCode>")));
         var incompleteReference = EInvoice.SDK.France.FrenchReporting15Supplement.CheckXml(Encoding.UTF8.GetBytes(reportingXml.Replace("<ReportId schemeId=\"IN\">", "<ReportId>")));
@@ -2137,6 +2137,11 @@ try
               "French reporting retains established timing violations when another period is invalid");
         var paymentPeriod = EInvoice.SDK.France.FrenchReporting15Supplement.CheckXmlTiming(Encoding.UTF8.GetBytes(timedReport.Replace("TransactionsReport", "PaymentsReport").Replace("20261201", "20261209")), new DateOnly(2026, 12, 11));
         CheckFrench(paymentPeriod.Issues.Any(i => i.Rule == "FR-PPF-G6-25"), "French G6.25 also checks payment reporting period ordering");
+        var invalidTiming = EInvoice.SDK.France.FrenchReporting15Supplement.CheckXmlTiming(Encoding.UTF8.GetBytes(timedReport.Replace("20261210120000", "bad").Replace("20261201", "20261301")), new DateOnly(2026, 12, 11));
+        CheckFrench(!invalidTiming.Complete && invalidTiming.Issues.Any(i => i.Rule == "FR-PPF-G1-09") && invalidTiming.Issues.Any(i => i.Rule == "FR-PPF-G7-53"),
+              "French reporting independently checks malformed creation and reporting period dates");
+        var wrongIssuer = EInvoice.SDK.France.FrenchReporting15Supplement.CheckXml(Encoding.UTF8.GetBytes(reportingXml.Replace("<Issuer><RoleCode>SE</RoleCode></Issuer>", "<Issuer><RoleCode>WK</RoleCode></Issuer>")));
+        CheckFrench(wrongIssuer.Issues.Any(i => i.Rule == "FR-PPF-G7-52"), "French public-platform declarant role is BY or SE");
         const string paymentCompositeXml = """<Report><ReportDocument><Id>REPORT-1</Id><IssueDateTime><DateTimeString>20261210120000</DateTimeString></IssueDateTime><TypeCode>IN</TypeCode><Sender><Id schemeId="0002">123456789</Id><RoleCode>SE</RoleCode></Sender></ReportDocument><PaymentsReport><ReportPeriod><StartDate>20261201</StartDate><EndDate>20261209</EndDate></ReportPeriod><Invoice><InvoiceID>INV-1</InvoiceID><IssueDate>20261201</IssueDate><Payment><Date>20261205</Date><SubTotals><TaxPercent>20</TaxPercent><CurrencyCode>EUR</CurrencyCode><Amount>10</Amount></SubTotals></Payment></Invoice></PaymentsReport></Report>""";
         var invalidTransmissionId = EInvoice.SDK.France.FrenchPaymentReporting15Composite.Check(Encoding.UTF8.GetBytes(paymentCompositeXml.Replace("REPORT-1", "BAD  ID")), new DateOnly(2026, 12, 11));
         var invalidPriorId = EInvoice.SDK.France.FrenchReporting15Supplement.CheckTransmissionIdentifiers(Encoding.UTF8.GetBytes(paymentCompositeXml.Replace("</ReportDocument>", "<References><ReportId schemeId=\"IN\">BAD.ID</ReportId></References></ReportDocument>")));
@@ -2259,6 +2264,21 @@ try
         var correctionRefs = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckReferences(Encoding.UTF8.GetBytes(creditReport.Replace("381", "384")));
         CheckFrench(creditRefs.Complete && creditRefs.Issues.Count == 0 && missingCreditRefs.Issues.Any(i => i.Rule == "FR-PPF-G1-32") && correctionRefs.Issues.Any(i => i.Rule == "FR-PPF-G1-32"),
               "French reporting requires a dated header or per-line credit reference and a header reference for corrections");
+        var emptyCredit = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckReferences(Encoding.UTF8.GetBytes("<Report><TransactionsReport><Invoice><TypeCode>381</TypeCode></Invoice></TransactionsReport></Report>"));
+        CheckFrench(emptyCredit.Issues.Any(i => i.Rule == "FR-PPF-G1-32"), "French credit without header reference or lines is rejected");
+        const string reportingTaxCases = """<Report><TransactionsReport><Invoice><TypeCode>380</TypeCode><AllowanceCharge ChargeIndicator="true"><TaxCategoryCode>S</TaxCategoryCode></AllowanceCharge><TaxSubTotal><TaxCategory><Code>S</Code><TaxExemptionReasonCode>VATEX-FR-CNWVAT</TaxExemptionReasonCode></TaxCategory></TaxSubTotal></Invoice></TransactionsReport></Report>""";
+        var taxCases = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckTaxDetails(Encoding.UTF8.GetBytes(reportingTaxCases));
+        var taxAllowed = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckTaxDetails(Encoding.UTF8.GetBytes(reportingTaxCases.Replace(">380<", ">381<").Replace("<TaxCategoryCode>S</TaxCategoryCode>", "<TaxCategoryCode>S</TaxCategoryCode><TaxPercent>20</TaxPercent>")));
+        CheckFrench(taxCases.Issues.Any(i => i.Rule == "FR-PPF-G6-19") && taxCases.Issues.Any(i => i.Rule == "FR-PPF-G6-21") && !taxAllowed.Issues.Any(i => i.Rule is "FR-PPF-G6-19" or "FR-PPF-G6-21"), "French charge rates and credit-only exemption codes are checked");
+        const string missingSubtotals = """<Report><TransactionsReport><Invoice><AllowanceCharge ChargeIndicator="true"><TaxPercent>99</TaxPercent></AllowanceCharge></Invoice></TransactionsReport></Report>""";
+        var adjustmentRate = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(missingSubtotals));
+        CheckFrench(adjustmentRate.Issues.Any(i => i.Rule == "FR-PPF-G1-24"), "French reporting validates adjustment rates without tax subtotals");
+        var mixedBlocks = EInvoice.SDK.France.FrenchPaymentReporting15Validator.Check(Encoding.UTF8.GetBytes(paymentCompositeXml.Replace("</Report>", "<TransactionsReport /></Report>")), new DateOnly(2026, 12, 11));
+        CheckFrench(mixedBlocks.Issues.Any(i => i.Rule == "FR-PPF-G6-29"), "French transaction and payment report blocks must be separate even without aggregate groups");
+        const string invoicePeriods = """<Report><TransactionsReport><Invoice><IssueDate>20261201</IssueDate><InvoicePeriod><StartDate>20261202</StartDate><EndDate>20261201</EndDate></InvoicePeriod><Line><InvoicePeriod><StartDate>20261204</StartDate><EndDate>20261203</EndDate></InvoicePeriod></Line></Invoice></TransactionsReport></Report>""";
+        var reversedInvoicePeriods = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDates(Encoding.UTF8.GetBytes(invoicePeriods), new DateOnly(2026, 12, 11));
+        var validInvoicePeriods = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDates(Encoding.UTF8.GetBytes(invoicePeriods.Replace("20261202", "20261201").Replace("20261204", "20261203")), new DateOnly(2026, 12, 11));
+        CheckFrench(reversedInvoicePeriods.Issues.Count(i => i.Rule == "FR-PPF-G6-20") == 2 && !validInvoicePeriods.Issues.Any(i => i.Rule == "FR-PPF-G6-20"), "French header and line invoice periods permit equal dates but reject reversed dates");
         const string reportDatesXml = """<Report><TransactionsReport><Invoice><IssueDate>20261210</IssueDate><ReferencedDocument><IssueDate>20261201</IssueDate></ReferencedDocument><Line><ReferencedDocument><IssueDate>20261130</IssueDate></ReferencedDocument></Line></Invoice><Transactions><Date>20261209</Date></Transactions></TransactionsReport></Report>""";
         var datesValid = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDates(Encoding.UTF8.GetBytes(reportDatesXml), new DateOnly(2026, 12, 11));
         var datesFuture = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDates(Encoding.UTF8.GetBytes(reportDatesXml.Replace("20261130", "20270101")), new DateOnly(2026, 12, 11));

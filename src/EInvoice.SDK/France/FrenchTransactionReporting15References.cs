@@ -46,7 +46,13 @@ public static partial class FrenchTransactionReporting15Validator
                 {
                     var lines = invoice.Elements("Line").Take(10001).ToArray();
                     inspected += lines.Length;
-                    if (lines.Length == 0 || inspected > 10000) { complete = false; continue; }
+                    if (inspected > 10000) { complete = false; continue; }
+                    if (lines.Length == 0)
+                    {
+                        if (!headerStates.Any(state => state is null))
+                            issues.Add(new Issue("france-reporting-1.5", "error", "A credit note needs a dated invoice reference.", "FR-PPF-G1-32"));
+                        continue;
+                    }
                     foreach (var line in lines)
                     {
                         var refs = line.Elements("ReferencedDocument").Take(10001).ToArray();

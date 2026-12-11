@@ -33,19 +33,27 @@ public static class FrenchReporting15Supplement
             var root = FrenchBoundedXml.Load(xml);
             if (root.Name != XName.Get("Report")) throw new InvalidDataException("Expected a reporting document.");
             var creationText = Text(Child(Child(Child(root, "ReportDocument"), "IssueDateTime"), "DateTimeString"));
-            if (!DateTime.TryParseExact(creationText, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var creation))
-                throw new InvalidDataException("Missing or invalid reporting creation timestamp.");
+            var creationValid = DateTime.TryParseExact(creationText, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var creation);
+            if (!creationValid)
+                issues.Add(new Issue("france-reporting-1.5", "error", "The reporting creation timestamp has an invalid format or calendar value.", "FR-PPF-G7-53"));
+            var complete = creationValid;
             var ends = new List<DateOnly>();
+            var hasPeriod = false;
             foreach (var groupName in new[] { "TransactionsReport", "PaymentsReport" })
             {
                 var group = Child(root, groupName);
                 if (group is null) continue;
+                hasPeriod = true;
                 var period = Child(group, "ReportPeriod");
                 var startText = Text(Child(period, "StartDate"));
                 var endText = Text(Child(period, "EndDate"));
                 if (!DateOnly.TryParseExact(startText, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var start) ||
                     !DateOnly.TryParseExact(endText, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var end))
-                    throw new InvalidDataException("Missing or invalid reporting period dates.");
+                {
+                    issues.Add(new Issue("france-reporting-1.5", "error", "Reporting period dates are required and must be valid calendar dates in yyyyMMdd format.", "FR-PPF-G1-09"));
+                    complete = false;
+                    continue;
+                }
                 if (start.Year is < 2000 or > 2099 || end.Year is < 2000 or > 2099)
                     issues.Add(new Issue("france-reporting-1.5", "error", "Reporting period years must be between 2000 and 2099.", "FR-PPF-G1-36"));
                 if (start > controlDate)
@@ -55,11 +63,12 @@ public static class FrenchReporting15Supplement
                     issues.Add(new Issue("france-reporting-1.5", "error", "The reporting period end must be after its start.", "FR-PPF-G6-25"));
                 ends.Add(end);
             }
-            if (ends.Count == 0) throw new InvalidDataException("No reporting period was supplied.");
-            var created = DateOnly.FromDateTime(creation);
-            if (created >= controlDate || ends.Any(end => end >= controlDate || end >= created))
+            if (!hasPeriod) throw new InvalidDataException("No reporting period was supplied.");
+            if (ends.Any(end => end >= controlDate) || (creationValid &&
+                (DateOnly.FromDateTime(creation) >= controlDate || ends.Any(end => end >= DateOnly.FromDateTime(creation)))))
                 issues.Add(new Issue("france-reporting-1.5", "error", "Reporting creation and period-end dates do not precede the required dates.", "FR-PPF-G7-43"));
-            return new(true, issues.AsReadOnly());
+            if (!complete) issues.Add(new Issue("france-reporting-1.5", "information", "Some reporting timing checks could not be completed."));
+            return new(complete, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException)
         {
@@ -84,8 +93,12 @@ public static class FrenchReporting15Supplement
             var reference = Child(references, "ReportId");
             if (references is not null && (reference is null || reference.Attribute("schemeId") is null))
                 throw new InvalidDataException("The reporting reference is incomplete.");
-            return Check(new(Text(Child(document, "Id")), Text(Child(document, "TypeCode")),
+            var result = Check(new(Text(Child(document, "Id")), Text(Child(document, "TypeCode")),
                 (string?)reference?.Attribute("schemeId"), (string?)senderId?.Attribute("schemeId"), Text(senderId), Text(Child(sender, "RoleCode"))));
+            if (Text(Child(document, "Id"))?.StartsWith("PAPPF_", StringComparison.Ordinal) != true) return result;
+            var issuerRole = Text(Child(Child(document, "Issuer"), "RoleCode"));
+            if (issuerRole is "BY" or "SE") return result;
+            return new(result.Complete, result.Issues.Concat([new Issue("france-reporting-1.5", "error", "The public-platform declarant role must be BY or SE.", "FR-PPF-G7-52")]).ToArray());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException)
         {

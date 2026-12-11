@@ -32,8 +32,8 @@ public static partial class FrenchTransactionReporting15Validator
             if (root.Name != XName.Get("Report")) throw new InvalidDataException();
             var reports = root.Elements("TransactionsReport").Take(2).ToArray();
             if (reports.Length != 1) throw new InvalidDataException();
-            if (root.Elements("PaymentsReport").Elements("Transactions").Any() && reports[0].Elements("Transactions").Any())
-                issues.Add(new Issue("france-reporting-1.5", "error", "Aggregated transactions and payments require separate transmissions.", "FR-PPF-G6-29"));
+            if (root.Elements("PaymentsReport").Any())
+                issues.Add(new Issue("france-reporting-1.5", "error", "Transaction and payment reports require separate transmissions.", "FR-PPF-G6-29"));
             var groups = reports[0].Elements().Where(e => e.Name == XName.Get("Invoice") || e.Name == XName.Get("Transactions")).Take(10001).ToArray();
             if (groups.Length is 0 or > 10000) throw new InvalidDataException();
             var count = 0;
@@ -52,9 +52,9 @@ public static partial class FrenchTransactionReporting15Validator
                 var totals = invoice ? group.Elements("MonetaryTotal").Take(2).ToArray() : new[] { group };
                 var subtotals = group.Elements(invoice ? "TaxSubTotal" : "TaxSubtotal").Take(10001).ToArray();
                 count += subtotals.Length;
+                if (!CheckRates(group, subtotals, invoice, issues)) complete = false;
                 if (totals.Length != 1 || subtotals.Length == 0 || count > 10000) { complete = false; continue; }
                 if (invoice && !CheckExemptions(subtotals, issues)) complete = false;
-                if (!CheckRates(group, subtotals, invoice, issues)) complete = false;
                 if (issues.Count >= 998) { complete = false; break; }
                 var currencyElements = group.Elements(invoice ? "CurrencyCode" : "TransactionsCurrency").Take(2).ToArray();
                 var currency = currencyElements.Length == 1 && !currencyElements[0].HasElements ? currencyElements[0].Value : null;
