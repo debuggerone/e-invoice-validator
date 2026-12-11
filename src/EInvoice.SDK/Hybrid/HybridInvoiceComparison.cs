@@ -1,6 +1,7 @@
 // Compares independently extracted invoice fields with the embedded invoice model.
 
 using System.Globalization;
+using System.Security.Cryptography;
 using EInvoice.SDK.Invoices;
 
 namespace EInvoice.SDK.Hybrid;
@@ -25,7 +26,11 @@ public sealed record HybridFieldComparison(string Field, string Expected, string
 public sealed record HybridInvoiceComparisonResult(IReadOnlyList<HybridFieldComparison> Fields, string? Error)
 {
     public bool HasDifferences => Fields.Any(item => item.Status == HybridFieldComparisonStatus.Mismatch);
-    public bool HasInconclusiveFields => Error is not null || Fields.Any(item => item.Status == HybridFieldComparisonStatus.Inconclusive);
+    public bool HasInconclusiveFields => Error is not null || Fields.Count == 0 || Fields.Any(item => item.Status == HybridFieldComparisonStatus.Inconclusive);
+    /// <summary>SHA-256 of the exact PDF bytes examined, when a bounded PDF was supplied.</summary>
+    public string? PdfSha256 { get; init; }
+    /// <summary>SHA-256 of the exact extracted XML, after successful hybrid reading and PDF/A checks.</summary>
+    public string? XmlSha256 { get; init; }
 }
 
 /// <summary>Compares a separately extracted visual invoice with a validated hybrid document.</summary>
@@ -48,19 +53,21 @@ public sealed class HybridInvoiceComparer
         ArgumentNullException.ThrowIfNull(pdf);
         if (pdf.Length > maxPdfBytes) return new([], "PDF exceeds the configured comparison byte limit.");
         var snapshot = (byte[])pdf.Clone();
+        var pdfHash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
         var invoice = reader.Read(snapshot);
-        if (!invoice.Succeeded || invoice.Document is null)
-            return new([], "Hybrid invoice could not be read and independently validated.");
+        if (!invoice.Succeeded || invoice.Document is null || invoice.Xml is null)
+            return new([], "Hybrid invoice could not be read and independently validated.") { PdfSha256 = pdfHash };
+        var xmlHash = Convert.ToHexString(SHA256.HashData(invoice.Xml)).ToLowerInvariant();
         try
         {
             var observed = extractor.Extract((byte[])snapshot.Clone());
             if (observed is null || observed.Count > 10_000)
-                return new([], "Visual invoice extraction was incomplete.");
-            return CompareFields(invoice.Document, observed);
+                return new([], "Visual invoice extraction was incomplete.") { PdfSha256 = pdfHash, XmlSha256 = xmlHash };
+            return CompareFields(invoice.Document, observed) with { PdfSha256 = pdfHash, XmlSha256 = xmlHash };
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException or OperationCanceledException))
         {
-            return new([], "Visual invoice extraction failed (" + ex.GetType().Name + ").");
+            return new([], "Visual invoice extraction failed (" + ex.GetType().Name + ").") { PdfSha256 = pdfHash, XmlSha256 = xmlHash };
         }
     }
 
@@ -107,7 +114,8 @@ public sealed class HybridInvoiceComparer
         Add("invoice.currency", invoice.CurrencyCode);
         Add("seller.name", invoice.Seller?.Name);
         Add("buyer.name", invoice.Buyer?.Name);
-        Add("payment.account", invoice.Payment?.AccountId, "iban");
+        Add("payment.account", invoice.Payment?.AccountId,
+            invoice.Syntax == InvoiceSyntax.CrossIndustryInvoice && !invoice.PaymentAccountIsProprietary ? "iban" : "text");
         Add("totals.net", Number(invoice.Totals?.TaxExclusiveAmount), "amount");
         Add("totals.tax", Number(invoice.Totals?.TaxAmount), "amount");
         Add("totals.gross", Number(invoice.Totals?.TaxInclusiveAmount), "amount");

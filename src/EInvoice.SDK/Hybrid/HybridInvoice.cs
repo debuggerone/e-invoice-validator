@@ -83,7 +83,7 @@ public sealed class HybridInvoiceReader
         var snapshot = (byte[])pdf.Clone();
         try
         {
-            var contents = backend.Read(snapshot, limits);
+            var contents = backend.Read((byte[])snapshot.Clone(), limits);
             if (contents.Attachments.Count > limits.MaxAttachments || contents.Attachments.Any(a => a.Content.Length > limits.MaxAttachmentBytes) ||
                 contents.Attachments.Sum(a => (long)a.Content.Length) > limits.MaxTotalAttachmentBytes)
                 return Failure("PDF attachment limits were exceeded.");
@@ -101,7 +101,8 @@ public sealed class HybridInvoiceReader
                 return Failure("Invoice attachment has an unsupported media type.");
             if (attachment.Relationship is not ("Alternative" or "Source" or "Data"))
                 return Failure("Invoice attachment has an unsupported associated-file relationship.");
-            var invoice = InvoiceXml.Read(attachment.Content, limits.InvoiceXmlLimits);
+            var xml = (byte[])attachment.Content.Clone();
+            var invoice = InvoiceXml.Read(xml, limits.InvoiceXmlLimits);
             if (!invoice.Succeeded || invoice.Document?.Syntax != InvoiceSyntax.CrossIndustryInvoice)
                 return Failure("Invoice attachment is not a readable CII invoice.");
             var expectedGuideline = HybridProfiles.Guideline(contents.Metadata.ConformanceLevel);
@@ -110,10 +111,10 @@ public sealed class HybridInvoiceReader
                 return Failure("Invoice guideline and supported hybrid metadata do not match.");
             if (!HybridProfiles.IsAllowedRelationship(contents.Metadata.ConformanceLevel, attachment.Relationship, jurisdiction))
                 return Failure("Associated-file relationship is not supported for the declared hybrid profile.");
-            var pdfa = validator.Validate(snapshot);
+            var pdfa = validator.Validate((byte[])snapshot.Clone());
             if (!pdfa.Complete || !pdfa.IsConformant)
                 return new(null, null, pdfa, [new Issue("pdfa", "error", "Independent PDF/A validation failed or was incomplete.")]);
-            return new((byte[])attachment.Content.Clone(), invoice.Document, pdfa, Array.Empty<Issue>())
+            return new(xml, invoice.Document, pdfa, Array.Empty<Issue>())
             {
                 Metadata = contents.Metadata
             };
@@ -155,34 +156,46 @@ public sealed class HybridInvoiceWriter
         this.validateInvoice = validateInvoice ?? throw new ArgumentNullException(nameof(validateInvoice));
     }
 
+    internal bool WithinInputLimits(int pdfBytes, int xmlBytes) =>
+        pdfBytes <= limits.MaxPdfBytes && xmlBytes <= limits.MaxAttachmentBytes && xmlBytes <= limits.MaxTotalAttachmentBytes;
+
     public HybridInvoiceWriteResult Write(byte[] sourcePdf, byte[] invoiceXml, string conformanceLevel)
     {
         ArgumentNullException.ThrowIfNull(sourcePdf);
         ArgumentNullException.ThrowIfNull(invoiceXml);
-        if (sourcePdf.Length > limits.MaxPdfBytes || invoiceXml.Length > limits.MaxAttachmentBytes)
+        if (!WithinInputLimits(sourcePdf.Length, invoiceXml.Length))
             return Failure("Input exceeds configured size limits.");
         if (HybridProfiles.Guideline(conformanceLevel) is null)
             return Failure("Unknown hybrid invoice conformance level.");
         try
         {
-            var parsed = InvoiceXml.Read(invoiceXml);
+            var sourceSnapshot = (byte[])sourcePdf.Clone();
+            var xmlSnapshot = (byte[])invoiceXml.Clone();
+            var parsed = InvoiceXml.Read(xmlSnapshot, limits.InvoiceXmlLimits);
             if (!parsed.Succeeded || parsed.Document?.Syntax != InvoiceSyntax.CrossIndustryInvoice)
                 return Failure("Invoice is not a readable CII invoice.");
             if (!HybridProfiles.Matches(conformanceLevel, parsed.Document.CustomizationId))
                 return Failure("Invoice guideline does not match the requested hybrid profile.");
-            var invoiceValidation = validateInvoice(invoiceXml);
+            var validationInput = (byte[])xmlSnapshot.Clone();
+            var invoiceValidation = validateInvoice(validationInput);
+            if (!xmlSnapshot.AsSpan().SequenceEqual(validationInput))
+                return Failure("Invoice validation changed the XML bytes.");
             if (!invoiceValidation.IsValid)
                 return new(null, invoiceValidation.Issues.Count > 0 ? invoiceValidation.Issues :
                     [new Issue("hybrid-pdf", "error", "Invoice validation was incomplete.")]);
-            var pdf = writer.Embed(sourcePdf, invoiceXml, conformanceLevel, limits);
-            if (pdf.Length > limits.MaxPdfBytes)
+            var embeddingInput = (byte[])xmlSnapshot.Clone();
+            var embedded = writer.Embed(sourceSnapshot, embeddingInput, conformanceLevel, limits);
+            if (!xmlSnapshot.AsSpan().SequenceEqual(embeddingInput))
+                return Failure("PDF embedding changed the invoice XML bytes.");
+            if (embedded.Length > limits.MaxPdfBytes)
                 return Failure("Generated PDF exceeds the configured byte limit.");
+            var pdf = (byte[])embedded.Clone();
             var extracted = reader.Read(pdf);
             if (!extracted.Succeeded || extracted.Xml is null)
                 return new(null, extracted.Issues);
             if (!string.Equals(extracted.Metadata?.ConformanceLevel, conformanceLevel, StringComparison.Ordinal))
                 return Failure("Generated hybrid metadata does not match the requested profile.");
-            if (!invoiceXml.AsSpan().SequenceEqual(extracted.Xml))
+            if (!xmlSnapshot.AsSpan().SequenceEqual(extracted.Xml))
                 return Failure("Embedded XML differs from the validated invoice.");
             return new(pdf, Array.Empty<Issue>());
         }

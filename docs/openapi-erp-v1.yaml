@@ -491,11 +491,13 @@ components:
               issues: { $ref: '#/components/schemas/Issues' }
     Comparison:
       type: object
-      required: [fields, error, hasDifferences, hasInconclusiveFields]
+      required: [fields, error, hasDifferences, hasInconclusiveFields, pdfSha256, xmlSha256]
       properties:
         error: { type: [string, 'null'] }
         hasDifferences: { type: boolean }
         hasInconclusiveFields: { type: boolean }
+        pdfSha256: { type: [string, 'null'], pattern: '^[0-9a-f]{64}$', description: SHA-256 of the exact bounded input PDF. }
+        xmlSha256: { type: [string, 'null'], pattern: '^[0-9a-f]{64}$', description: SHA-256 of the extracted XML after hybrid and PDF/A checks. }
         fields:
           type: array
           items:

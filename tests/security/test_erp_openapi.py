@@ -49,6 +49,8 @@ class OpenApiContractTests(unittest.TestCase):
         self.assertIn('#/components/parameters/Jurisdiction', compare)
         for name in ('IssuanceDiagnostics', 'ValidationResult', 'HybridFailure', 'BatchResult', 'Comparison', 'Capabilities'):
             self.assertRegex(self.spec, rf'(?m)^    {name}:$')
+        self.assertIn('pdfSha256:', self.spec)
+        self.assertIn('xmlSha256:', self.spec)
         self.assertIn('application/*:', self.spec)
         self.assertIn('Idempotency-Replayed', self.spec)
         self.assertIn('Retry-After', self.spec)

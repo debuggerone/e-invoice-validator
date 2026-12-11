@@ -62,8 +62,9 @@ dotnet "$cli" compare-pdf - de-DE "$qpdf" "$vera" "$pdftext" "$scratch/work" 3b 
 [[ "$status" = 0 || "$status" = 2 || "$status" = 3 ]]
 status=$(curl -sS -o "$scratch/api-comparison.json" -w '%{http_code}' -H 'Authorization: Bearer synthetic-test' -H 'Content-Type: application/pdf' --data-binary "@$scratch/cli.pdf" 'http://127.0.0.1:15850/v1/invoices/hybrid/compare?culture=de-DE&level=3b&jurisdiction=germany')
 [ "$status" = 200 ]
-python3 - "$scratch/cli-comparison.json" "$scratch/api-comparison.json" <<'PY'
-import json, sys
+python3 - "$scratch/cli-comparison.json" "$scratch/api-comparison.json" "$scratch/cli.pdf" "$scratch/cli.xml" <<'PY'
+import hashlib, json, sys
+from pathlib import Path
 def camel(value):
     if isinstance(value, list): return [camel(item) for item in value]
     if isinstance(value, dict): return {key[0].lower() + key[1:]: camel(item) for key, item in value.items()}
@@ -72,6 +73,8 @@ with open(sys.argv[1], encoding='utf-8') as f: cli = camel(json.load(f))
 with open(sys.argv[2], encoding='utf-8') as f: api = json.load(f)
 if cli != api or api['error'] is not None or not api['fields']:
     raise SystemExit('CLI and API PDF comparison differ or lack evidence')
+if api['pdfSha256'] != hashlib.sha256(Path(sys.argv[3]).read_bytes()).hexdigest() or api['xmlSha256'] != hashlib.sha256(Path(sys.argv[4]).read_bytes()).hexdigest():
+    raise SystemExit('Comparison digests do not identify the exact PDF and extracted XML')
 PY
 status=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer synthetic-test' -H 'Content-Type: application/pdf' --data-binary "@$scratch/cli.pdf" 'http://127.0.0.1:15850/v1/invoices/hybrid/compare?jurisdiction=unknown')
 [ "$status" = 400 ]
