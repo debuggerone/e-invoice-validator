@@ -260,9 +260,9 @@ public static class FrenchBidirectional15UblReader
                 if (previousReferences.Length > 10000) throw new InvalidDataException("Too many UBL detail-line prior invoice references.");
                 foreach (var reference in previousReferences)
                 {
-                    var identifiers = reference.Elements(Cbc + "ID").Take(2).ToArray();
+                    var previousIdentifiers = reference.Elements(Cbc + "ID").Take(2).ToArray();
                     var dates = reference.Elements(Cbc + "IssueDate").Take(2).ToArray();
-                    if (identifiers.Length > 1 || identifiers.Any(id => id.HasElements) || dates.Length > 1 || dates.Any(d => !FrenchInvoice15DateSupplement.TryReadUblDate(d, out _)))
+                    if (previousIdentifiers.Length > 1 || previousIdentifiers.Any(id => id.HasElements) || dates.Length > 1 || dates.Any(d => !FrenchInvoice15DateSupplement.TryReadUblDate(d, out _)))
                         throw new InvalidDataException("Invalid UBL detail-line prior invoice reference.");
                 }
                 var previous = previousReferences.FirstOrDefault();

@@ -65,7 +65,7 @@ public static class FrenchCdar15ReferenceContext
             {
                 var reference = references[i];
                 FrenchCdarReferenceFacts15? facts = null;
-                if (bound) evidence!.References.TryGetValue(i + 1, out facts);
+                if (bound) evidence!.References!.TryGetValue(i + 1, out facts);
                 var ids = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
                 var statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
                 var idValid = ids.Length == 1 && !ids[0].HasElements && !string.IsNullOrWhiteSpace(ids[0].Value);

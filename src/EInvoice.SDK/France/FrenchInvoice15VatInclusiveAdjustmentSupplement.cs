@@ -82,7 +82,7 @@ public static class FrenchInvoice15VatInclusiveAdjustmentSupplement
             {
                 var adjustment = adjustments[index];
                 FrenchInvoice15VatInclusiveAdjustmentFact? fact = null;
-                if (usable && evidence!.Adjustments.TryGetValue(index, out fact)) seen.Add(index);
+                if (usable && evidence!.Adjustments!.TryGetValue(index, out fact)) seen.Add(index);
                 if (fact is null)
                 {
                     if (!seen.Contains(index) && SourceConsistent(adjustment)) continue;
@@ -138,7 +138,7 @@ public static class FrenchInvoice15VatInclusiveAdjustmentSupplement
                     if (issues.Count >= 1000) { complete = false; break; }
                 }
             }
-            if (usable && evidence!.Adjustments.Keys.Any(index => index < 0 || !seen.Contains(index))) complete = false;
+            if (usable && evidence!.Adjustments!.Keys.Any(index => index < 0 || !seen.Contains(index))) complete = false;
             if (!complete) issues.Add(new Issue("france-invoice-1.5", "information", "Some document adjustments require input-bound VAT-inclusive facts or unambiguous amounts."));
             return new(complete, issues.AsReadOnly());
         }

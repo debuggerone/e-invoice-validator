@@ -484,14 +484,14 @@ public sealed class French15CompositeValidator
             var referenceResult = !subjectReady ? null : FrenchCdar15ReferenceContext.Check(xml, statusSubject!.Value, referenceEvidence);
             var partyResult = !subjectReady ? null : FrenchCdar15PublicPartyContext.Check(xml, statusSubject!.Value, addressedToPublicPlatform, emittedByPublicPlatform, platformEvidence, referenceEvidence);
             var cardinality = !subjectReady ? null : FrenchCdar15Cardinality.Check(xml, addressedToPublicPlatform || emittedByPublicPlatform == true);
-            var partyIdentifiers = !subjectReady ? null : FrenchCdar15PartyIdentifiers.Check(xml, codeLists);
+            var publicPartyIdentifiers = !subjectReady ? null : FrenchCdar15PartyIdentifiers.Check(xml, codeLists);
             var paris = !subjectReady ? null : FrenchCdar15TimestampContext.Check(xml, addressedToPublicPlatform || emittedByPublicPlatform == true, parisTimestampEvidence);
             var contextConflict = reportingPeriods is not null && (!subjectReady || !reportingSubject) ?
                 new FrenchCdar15SupplementResult(false, [new Issue("france-cdar-1.5", "information", "Reporting-period evidence cannot be applied without a matching reporting subject.", "FR-PPF-G7-35")]) : null;
             return Combine([], [(platformProfile?.Issues ?? [], platformProfile?.Complete ?? false), (statusResult.Issues, statusResult.Complete),
                 (notes?.Issues ?? [], notes?.Complete ?? false), (reportingResult?.Issues ?? [], reportingResult?.Complete ?? false),
                 (referenceResult?.Issues ?? [], referenceResult?.Complete ?? false), (partyResult?.Issues ?? [], partyResult?.Complete ?? false),
-                (cardinality?.Issues ?? [], cardinality?.Complete ?? false), (partyIdentifiers?.Issues ?? [], partyIdentifiers?.Complete ?? false),
+                (cardinality?.Issues ?? [], cardinality?.Complete ?? false), (publicPartyIdentifiers?.Issues ?? [], publicPartyIdentifiers?.Complete ?? false),
                 (paris?.Issues ?? [], paris?.Complete ?? false), (contextConflict?.Issues ?? [], contextConflict?.Complete ?? false)]) with
             {
                 CodeListDescriptorSha256 = codeLists?.DescriptorSha256,

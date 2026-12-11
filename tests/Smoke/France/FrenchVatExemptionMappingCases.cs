@@ -18,7 +18,7 @@ internal static class FrenchVatExemptionMappingCases
             var reason = mapped.Descendants().Single(e => e.Name.LocalName is "TaxExemptionReason" or "ExemptionReason");
             check(reason.Value == "Verified exemption", "Flow 1 maps a code-only exemption from the trusted list");
             var taxes = FrenchInvoice15VatExemptionMapping.ReadBreakdowns(bytes);
-            var fragment = FrenchReporting15InvoiceFragment.Create(view with { TaxBreakdowns = taxes, VatExemptionDescriptions = descriptions });
+            var fragment = FrenchReporting15InvoiceFragment.Create(view with { HasTaggedGroupTaxBreakdowns = false, TaxBreakdowns = taxes, VatExemptionDescriptions = descriptions });
             var target = fragment.Element("TaxSubTotal")!.Element("TaxCategory")!;
             check((string?)target.Element("TaxExemptionReason") == "Verified exemption" && (string?)target.Element("TaxExemptionReasonCode") == "VATEX-TEST",
                 "Ordinary source VAT code flows into the 10.1 fragment using authenticated descriptions");
@@ -27,7 +27,7 @@ internal static class FrenchVatExemptionMappingCases
             catch (InvalidDataException) { rejected = true; }
             check(rejected, "A missing VATEX description does not produce a guessed exemption");
             rejected = false;
-            try { FrenchReporting15InvoiceFragment.Create(view with { TaxBreakdowns = taxes }); }
+            try { FrenchReporting15InvoiceFragment.Create(view with { HasTaggedGroupTaxBreakdowns = false, TaxBreakdowns = taxes }); }
             catch (InvalidDataException) { rejected = true; }
             check(rejected, "The 10.1 fragment requires an authenticated description for a code-only exemption");
             var longText = FrenchInvoice15VatExemptionMapping.MapFlow1(bytes, new Dictionary<string, string> { ["VATEX-TEST"] = new string('x', 1025) });
@@ -38,7 +38,7 @@ internal static class FrenchVatExemptionMappingCases
             var reasonBytes = Encoding.UTF8.GetBytes(reasonOnly);
             var reasonMapped = FrenchInvoice15VatExemptionMapping.MapFlow1(reasonBytes, null);
             var reasonCode = reasonMapped.Descendants().Single(e => e.Name.LocalName is "TaxExemptionReasonCode" or "ExemptionReasonCode");
-            var reasonFragment = FrenchReporting15InvoiceFragment.Create(view with { TaxBreakdowns = FrenchInvoice15VatExemptionMapping.ReadBreakdowns(reasonBytes) });
+            var reasonFragment = FrenchReporting15InvoiceFragment.Create(view with { HasTaggedGroupTaxBreakdowns = false, TaxBreakdowns = FrenchInvoice15VatExemptionMapping.ReadBreakdowns(reasonBytes) });
             check(reasonCode.Value == "NR" && (string?)reasonFragment.Element("TaxSubTotal")?.Element("TaxCategory")?.Element("TaxExemptionReasonCode") == "NR",
                 "Reason-only source exemptions receive NR in flow 1 and 10.1");
             var franchise = FrenchInvoice15VatExemptionMapping.MapFlow1(Encoding.UTF8.GetBytes(source.Replace("VATEX-TEST", "VATEX-FR-FRANCHISE")), null);

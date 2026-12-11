@@ -67,7 +67,7 @@ public static class FrenchInvoice15VatBreakdownSupplement
                 if (isCii && gross.Length == 0) continue;
                 if (gross.Length > 1) { complete = false; continue; }
                 FrenchInvoice15VatBreakdownFact? fact = null;
-                if (usable && evidence!.Breakdowns.TryGetValue(index, out fact)) seen.Add(index);
+                if (usable && evidence!.Breakdowns!.TryGetValue(index, out fact)) seen.Add(index);
                 if (fact?.PartOfVatInclusiveCalculation is null)
                 {
                     // Equality is valid whether or not this amount is used in the
@@ -122,7 +122,7 @@ public static class FrenchInvoice15VatBreakdownSupplement
                 });
                 if (issues.Count >= 1000) { complete = false; break; }
             }
-            if (usable && evidence!.Breakdowns.Keys.Any(index => index < 0 || !seen.Contains(index))) complete = false;
+            if (usable && evidence!.Breakdowns!.Keys.Any(index => index < 0 || !seen.Contains(index))) complete = false;
             if (!complete) issues.Add(new Issue("france-invoice-1.5", "information", "Some VAT breakdowns require input-bound calculation-method evidence or unambiguous amounts."));
             return new(complete, issues.AsReadOnly());
         }

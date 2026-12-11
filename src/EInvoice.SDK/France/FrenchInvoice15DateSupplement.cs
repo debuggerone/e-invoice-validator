@@ -125,7 +125,7 @@ public static class FrenchInvoice15DateSupplement
                 year = parsed.Year;
                 return true;
             }
-            catch (FormatException) { return false; }
+            catch (Exception ex) when (ex is FormatException or ArgumentException) { return false; }
         }
         if ((string?)field.Attribute("format") == "205")
         {

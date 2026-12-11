@@ -493,13 +493,13 @@ internal static class Cases
                 "ORDERS retains an institution code with a different agency without treating it as a BIC");
             var institution = new EdifactInstitution("BANK-1", "25", "131", "BRANCH-1", null, null, "Example Bank", "Example City", "DE");
             var genericOrder = adjustedOrder with { PaymentAccountAdditionalName = "Additional holder", PaymentAccountCurrency = "EUR", PaymentInstitutionBic = null, PaymentInstitution = institution };
-            var genericWrite = EdifactOrders.Write(genericOrder, read.Envelope! with { Directory = version });
-            var genericRead = genericWrite.Succeeded ? EdifactOrders.Read(genericWrite.Data!) : null;
-            check(genericRead is { Order: { PaymentAccountAdditionalName: "Additional holder", PaymentAccountCurrency: "EUR" } generic, Losses.Count: 0 } && generic.PaymentInstitution == institution, "ORDERS preserves account, non-BIC institution and branch details");
-            if (genericWrite.Succeeded)
+            var genericWriteOrder = EdifactOrders.Write(genericOrder, read.Envelope! with { Directory = version });
+            var genericRead = genericWriteOrder.Succeeded ? EdifactOrders.Read(genericWriteOrder.Data!) : null;
+            check(genericRead is { Order: { PaymentAccountAdditionalName: "Additional holder", PaymentAccountCurrency: "EUR" } parsedInstitution, Losses.Count: 0 } && parsedInstitution.PaymentInstitution == institution, "ORDERS preserves account, non-BIC institution and branch details");
+            if (genericWriteOrder.Succeeded)
             {
-                var genericAgain = EdifactOrders.Write(genericRead!.Order!, genericRead!.Envelope!);
-                check(genericAgain.Succeeded && EdifactOrders.Read(genericAgain.Data!).Order?.PaymentInstitution == institution, "ORDERS regenerates retained institution qualifiers");
+                var genericAgainOrder = EdifactOrders.Write(genericRead!.Order!, genericRead!.Envelope!);
+                check(genericAgainOrder.Succeeded && EdifactOrders.Read(genericAgainOrder.Data!).Order?.PaymentInstitution == institution, "ORDERS regenerates retained institution qualifiers");
             }
             var conflictingInstitution = adjustedOrder with { PaymentInstitution = institution };
             var conflictWrite = EdifactOrders.Write(conflictingInstitution, read.Envelope! with { Directory = version });

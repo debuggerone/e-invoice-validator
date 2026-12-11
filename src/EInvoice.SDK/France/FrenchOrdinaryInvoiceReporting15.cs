@@ -305,24 +305,24 @@ public static class FrenchOrdinaryInvoiceReporting15
             var delivery = One(line, Cac + "Delivery");
             if (delivery is null) return null;
             EnsureOnly(delivery, [Cac + "DeliveryParty", Cac + "DeliveryLocation"]);
-            var party = One(delivery, Cac + "DeliveryParty");
-            if (party is not null) EnsureOnly(party, [Cac + "PartyName"]);
-            var partyName = One(party, Cac + "PartyName");
+            var ublParty = One(delivery, Cac + "DeliveryParty");
+            if (ublParty is not null) EnsureOnly(ublParty, [Cac + "PartyName"]);
+            var partyName = One(ublParty, Cac + "PartyName");
             if (partyName is not null) EnsureOnly(partyName, [Cbc + "Name"]);
             var location = One(delivery, Cac + "DeliveryLocation");
             if (location is not null) EnsureOnly(location, [Cbc + "ID", Cac + "Address"]);
-            var global = One(location, Cbc + "ID");
-            if (global is not null && (global.HasElements || global.Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "schemeID")))
+            var ublGlobal = One(location, Cbc + "ID");
+            if (ublGlobal is not null && (ublGlobal.HasElements || ublGlobal.Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "schemeID")))
                 throw new InvalidDataException("Unsupported line location identifier.");
-            var address = One(location, Cac + "Address");
-            if (address is not null) EnsureOnly(address, [Cbc + "StreetName", Cbc + "AdditionalStreetName", Cbc + "CityName", Cbc + "PostalZone", Cbc + "CountrySubentity", Cac + "AddressLine", Cac + "Country"]);
-            var addressLine = One(address, Cac + "AddressLine");
+            var ublAddress = One(location, Cac + "Address");
+            if (ublAddress is not null) EnsureOnly(ublAddress, [Cbc + "StreetName", Cbc + "AdditionalStreetName", Cbc + "CityName", Cbc + "PostalZone", Cbc + "CountrySubentity", Cac + "AddressLine", Cac + "Country"]);
+            var addressLine = One(ublAddress, Cac + "AddressLine");
             if (addressLine is not null) EnsureOnly(addressLine, [Cbc + "Line"]);
-            var country = One(address, Cac + "Country");
+            var country = One(ublAddress, Cac + "Country");
             if (country is not null) EnsureOnly(country, [Cbc + "IdentificationCode"]);
-            var mapped = new FrenchReportingDelivery15(Simple(partyName, Cbc + "Name"), global?.Value, (string?)global?.Attribute("schemeID"), null, Simple(address, Cbc + "StreetName"),
-                Simple(address, Cbc + "AdditionalStreetName"), Simple(address, Cbc + "CityName"), Simple(address, Cbc + "PostalZone"), Simple(country, Cbc + "IdentificationCode"))
-                { CountrySubdivision = Simple(address, Cbc + "CountrySubentity"), ThirdAddressLine = Simple(addressLine, Cbc + "Line") };
+            var mapped = new FrenchReportingDelivery15(Simple(partyName, Cbc + "Name"), ublGlobal?.Value, (string?)ublGlobal?.Attribute("schemeID"), null, Simple(ublAddress, Cbc + "StreetName"),
+                Simple(ublAddress, Cbc + "AdditionalStreetName"), Simple(ublAddress, Cbc + "CityName"), Simple(ublAddress, Cbc + "PostalZone"), Simple(country, Cbc + "IdentificationCode"))
+                { CountrySubdivision = Simple(ublAddress, Cbc + "CountrySubentity"), ThirdAddressLine = Simple(addressLine, Cbc + "Line") };
             return mapped.IsEmpty ? null : mapped;
         }
         var deliveries = line.Elements(Ram + "SpecifiedLineTradeDelivery").Take(2).ToArray();

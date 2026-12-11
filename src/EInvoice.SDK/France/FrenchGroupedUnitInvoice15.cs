@@ -741,8 +741,8 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                     if (existing.Length == 1) existing[0].ReplaceWith(new XElement(periods[0]));
                     else if (existing.Length == 0)
                     {
-                        var before = line.Elements().FirstOrDefault(e => e.Name == cac + "OrderLineReference" || e.Name == cac + "BillingReference" || e.Name == cac + "DocumentReference" || e.Name == cac + "Delivery" || e.Name == cac + "AllowanceCharge" || e.Name == cac + "Item" || e.Name == cac + "Price");
-                        if (before is null) line.Add(new XElement(periods[0])); else before.AddBeforeSelf(new XElement(periods[0]));
+                        var periodAnchor = line.Elements().FirstOrDefault(e => e.Name == cac + "OrderLineReference" || e.Name == cac + "BillingReference" || e.Name == cac + "DocumentReference" || e.Name == cac + "Delivery" || e.Name == cac + "AllowanceCharge" || e.Name == cac + "Item" || e.Name == cac + "Price");
+                        if (periodAnchor is null) line.Add(new XElement(periods[0])); else periodAnchor.AddBeforeSelf(new XElement(periods[0]));
                     }
                     else throw new InvalidDataException("The generated line billing period is ambiguous.");
                 }

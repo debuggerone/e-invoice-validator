@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using EInvoice.SDK.Invoices;
+using EInvoice.Validation;
 
 namespace SmokeCases.Documents;
 

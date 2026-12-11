@@ -1,6 +1,6 @@
 // Provides encoding edge cases for invoice validation smoke checks.
 
-namespace SmokeCases.Encoding;
+namespace SmokeCases.EncodingChecks;
 
 internal static class Cases
 {

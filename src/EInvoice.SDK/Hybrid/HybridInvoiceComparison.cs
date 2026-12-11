@@ -3,6 +3,7 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using EInvoice.SDK.Invoices;
+using EInvoice.Validation;
 
 namespace EInvoice.SDK.Hybrid;
 

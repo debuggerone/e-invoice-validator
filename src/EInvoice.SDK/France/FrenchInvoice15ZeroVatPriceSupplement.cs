@@ -150,7 +150,7 @@ public static class FrenchInvoice15ZeroVatPriceSupplement
                         System.Numerics.BigInteger typedRate = 0;
                         string? typedCategory = null;
                         if (evidenceUsable && lineIds.TryGetValue(line, out var lineId) && idCounts[lineId] == 1 &&
-                            evidence!.Lines.TryGetValue(lineId, out var facts) && facts is not null)
+                            evidence!.Lines!.TryGetValue(lineId, out var facts) && facts is not null)
                         {
                             var treatments = name == "NetPriceProductTradePrice" ? facts.NetPrices : facts.GrossPrices;
                             if (treatments is not null && treatments.TryGetValue(typeCode, out var treatment))
@@ -205,7 +205,7 @@ public static class FrenchInvoice15ZeroVatPriceSupplement
                 if (issues.Count >= 1000) { complete = false; break; }
             }
             if (evidenceUsable)
-                foreach (var entry in evidence!.Lines)
+                foreach (var entry in evidence!.Lines!)
                 {
                     if (string.IsNullOrWhiteSpace(entry.Key) || entry.Value is null ||
                         !idCounts.TryGetValue(entry.Key, out var lineCount) || lineCount != 1 ||

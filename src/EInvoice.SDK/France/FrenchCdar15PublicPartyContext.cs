@@ -150,7 +150,7 @@ public static class FrenchCdar15PublicPartyContext
             {
                 var applies = subject == FrenchStatusSubject.MandatoryInvoiceData || (subject == FrenchStatusSubject.Invoice && !isFlow && !ambiguousInvoiceStatus);
                 FrenchCdarReferenceFacts15? facts = null;
-                if (referenceBound) referenceEvidence!.References.TryGetValue(i + 1, out facts);
+                if (referenceBound) referenceEvidence!.References!.TryGetValue(i + 1, out facts);
                 if (facts is not null)
                 {
                     var referenceIds = references[i].Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
