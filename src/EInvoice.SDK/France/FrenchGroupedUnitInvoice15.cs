@@ -97,7 +97,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             var selectedSource = selection.Single(item => item.InvoiceId == view.InvoiceId);
             xml = RestoreGroupParties(xml, snapshot, view, multi, cii, limits);
             xml = RestoreSharedHeaderReferences(xml, snapshot, view, multi, cii, limits);
-            xml = RestoreSelectedLineFields(xml, selectedSource.Xml, cii, limits);
+            xml = RestoreSelectedLineFields(xml, selectedSource.Xml, !multi && view.InvoiceId != SourceInvoiceId(root, cii), cii, limits);
             xml = RestoreSellerTaxRepresentative(xml, snapshot, cii, view.Seller, limits);
             if (principal) xml = RestorePrincipalAdjustments(xml, allocation!.Elements, cii, limits);
             if (xml.Length > limits.MaxBytes) throw new InvalidDataException("The selected unit invoice exceeds its output limit.");
@@ -109,6 +109,16 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             output.Add(new(view.InvoiceId, sourceHash, xml) { SelectedSchemaChecked = schema is not null, SchemaDescriptorSha256 = schema?.DescriptorSha256 });
         }
         return output.AsReadOnly();
+    }
+
+    private static string SourceInvoiceId(XElement root, bool cii)
+    {
+        XNamespace rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+        XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+        XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+        var ids = cii ? root.Elements(rsm + "ExchangedDocument").Elements(ram + "ID").Take(2).ToArray() : root.Elements(cbc + "ID").Take(2).ToArray();
+        if (ids.Length != 1 || ids[0].HasElements || string.IsNullOrWhiteSpace(ids[0].Value)) throw new InvalidDataException("The source invoice identity is ambiguous.");
+        return ids[0].Value;
     }
 
     // Copy shared header references for multi-seller and the non-inverted bidirectional unit.
@@ -291,7 +301,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
     }
 
     // Restore fields that the syntax-neutral invoice model cannot represent.
-    private static byte[] RestoreSelectedLineFields(byte[] generated, byte[] selectedSource, bool cii, XmlInputLimits limits)
+    private static byte[] RestoreSelectedLineFields(byte[] generated, byte[] selectedSource, bool inverse, bool cii, XmlInputLimits limits)
     {
         XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
         XNamespace rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
@@ -315,6 +325,22 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             if (!selected.TryGetValue(Id(line), out var original)) throw new InvalidDataException("A generated line cannot be bound to the source selection.");
             if (cii)
             {
+                var sourceProduct = original.Elements(ram + "SpecifiedTradeProduct").Take(2).ToArray();
+                var targetProduct = line.Elements(ram + "SpecifiedTradeProduct").Take(2).ToArray();
+                if (sourceProduct.Length != 1 || targetProduct.Length != 1) throw new InvalidDataException("A selected product is ambiguous.");
+                var product = new XElement(sourceProduct[0]);
+                if (inverse)
+                {
+                    var seller = product.Elements(ram + "SellerAssignedID").Take(2).ToArray();
+                    var buyer = product.Elements(ram + "BuyerAssignedID").Take(2).ToArray();
+                    if (seller.Length > 1 || buyer.Length > 1) throw new InvalidDataException("Product identifiers are ambiguous.");
+                    var newSeller = buyer.Select(x => new XElement(ram + "SellerAssignedID", x.Attributes(), x.Nodes())).ToArray();
+                    var newBuyer = seller.Select(x => new XElement(ram + "BuyerAssignedID", x.Attributes(), x.Nodes())).ToArray();
+                    foreach (var item in seller.Concat(buyer)) item.Remove();
+                    var next = product.Elements().FirstOrDefault(e => e.Name != ram + "GlobalID");
+                    foreach (var item in newSeller.Concat(newBuyer)) if (next is null) product.Add(item); else next.AddBeforeSelf(item);
+                }
+                targetProduct[0].ReplaceWith(product);
                 var originalDocument = original.Elements(ram + "AssociatedDocumentLineDocument").Single();
                 var generatedDocument = line.Elements(ram + "AssociatedDocumentLineDocument").Single();
                 generatedDocument.Elements(ram + "IncludedNote").Remove();
@@ -332,6 +358,23 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             }
             else
             {
+                var sourceItem = original.Elements(cac + "Item").Take(2).ToArray();
+                var targetItem = line.Elements(cac + "Item").Take(2).ToArray();
+                if (sourceItem.Length != 1 || targetItem.Length != 1) throw new InvalidDataException("A selected product is ambiguous.");
+                var product = new XElement(sourceItem[0]);
+                if (inverse)
+                {
+                    var seller = product.Elements(cac + "SellersItemIdentification").Take(2).ToArray();
+                    var buyer = product.Elements(cac + "BuyersItemIdentification").Take(2).ToArray();
+                    if (seller.Length > 1 || buyer.Length > 1) throw new InvalidDataException("Product identifiers are ambiguous.");
+                    var newBuyer = seller.Select(x => new XElement(cac + "BuyersItemIdentification", x.Attributes(), x.Nodes())).ToArray();
+                    var newSeller = buyer.Select(x => new XElement(cac + "SellersItemIdentification", x.Attributes(), x.Nodes())).ToArray();
+                    foreach (var item in seller.Concat(buyer)) item.Remove();
+                    var following = new HashSet<XName> { cac + "StandardItemIdentification", cac + "ManufacturersItemIdentification", cac + "OriginCountry", cac + "CommodityClassification", cac + "ClassifiedTaxCategory", cac + "AdditionalItemProperty" };
+                    var next = product.Elements().FirstOrDefault(e => following.Contains(e.Name));
+                    foreach (var item in newBuyer.Concat(newSeller)) if (next is null) product.Add(item); else next.AddBeforeSelf(item);
+                }
+                targetItem[0].ReplaceWith(product);
                 line.Elements(cbc + "Note").Remove();
                 var id = line.Elements(cbc + "ID").Single();
                 foreach (var note in original.Elements(cbc + "Note").Reverse()) id.AddAfterSelf(new XElement(note));
