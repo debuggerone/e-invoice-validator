@@ -2523,6 +2523,14 @@ try
               ciiAccountResult.Complete && !ciiAccountResult.Issues.Any(i => i.Rule is "BR-50" or "BR-61") && !truncatedAccounts.Complete && !truncatedAccounts.Issues.Any(i => i.Rule == "BR-61") && cardPaymentResult.Issues.Any(i => i.Rule == "BR-51" && i.Severity == "warning") &&
               !cardPaymentResult.Issues.Any(i => i.Message.Contains("12345678901", StringComparison.Ordinal)),
               "French payment checks cover transfer accounts and avoid exposing card numbers in diagnostics");
+        var paddedTransfer = EInvoice.SDK.France.FrenchInvoice15PaymentSupplement.Check(Encoding.UTF8.GetBytes(missingAccount.Replace(">30<", "> \t30\n<")));
+        var paddedSepa = EInvoice.SDK.France.FrenchInvoice15PaymentSupplement.Check(Encoding.UTF8.GetBytes(missingAccount.Replace(">30<", "> 58 <")));
+        var paddedCii = EInvoice.SDK.France.FrenchInvoice15PaymentSupplement.Check(Encoding.UTF8.GetBytes(ciiAccount.Replace(">58<", "> 58 <")));
+        var invalidInnerWhitespace = EInvoice.SDK.France.FrenchInvoice15PaymentSupplement.Check(Encoding.UTF8.GetBytes(missingAccount.Replace(">30<", ">3 0<")));
+        CheckFrench(paddedTransfer.Issues.Any(i => i.Rule == "BR-61") && paddedSepa.Issues.Any(i => i.Rule == "BR-61") &&
+              !paddedCii.Complete && !paddedCii.Issues.Any(i => i.Rule is "BR-50" or "BR-61") &&
+              !invalidInnerWhitespace.Issues.Any(i => i.Rule is "BR-50" or "BR-61"),
+              "French transfer checks normalize UBL whitespace and leave padded CII codes incomplete");
         var cardFour = EInvoice.SDK.France.FrenchInvoice15PaymentSupplement.Check(Encoding.UTF8.GetBytes(cardPayment.Replace("12345678901", "****1234")));
         var cardSix = EInvoice.SDK.France.FrenchInvoice15PaymentSupplement.Check(Encoding.UTF8.GetBytes(cardPayment.Replace("12345678901", "123456")));
         var cardShort = EInvoice.SDK.France.FrenchInvoice15PaymentSupplement.Check(Encoding.UTF8.GetBytes(cardPayment.Replace("12345678901", "***123")));
