@@ -24,7 +24,9 @@ var mode = Environment.GetEnvironmentVariable("EINVOICE_TRUST_MODE") ?? "develop
 if (mode is not ("production" or "development")) throw new InvalidOperationException("EINVOICE_TRUST_MODE must be production or development.");
 var workerPath = Environment.GetEnvironmentVariable("EINVOICE_VALIDATION_WORKER");
 var validationSizeSetting = Environment.GetEnvironmentVariable("EINVOICE_MAX_VALIDATION_BYTES");
-var validationInputBytes = ApiLimits.MaxRequestBytes;
+// Full French invoice intake is the default when validation is isolated.
+// In-process deployments keep their smaller resource bound.
+var validationInputBytes = string.IsNullOrWhiteSpace(workerPath) ? ApiLimits.MaxRequestBytes : XmlInputLimits.HardMaxBytes;
 if (validationSizeSetting is not null && (!int.TryParse(validationSizeSetting, out validationInputBytes) || validationInputBytes is < 1 or > XmlInputLimits.HardMaxBytes))
     throw new InvalidOperationException("EINVOICE_MAX_VALIDATION_BYTES must be between 1 and 100000000.");
 if (validationInputBytes > ApiLimits.MaxRequestBytes && string.IsNullOrWhiteSpace(workerPath))
@@ -33,7 +35,7 @@ var validationInputLimits = validationInputBytes > ApiLimits.MaxRequestBytes
     ? new XmlInputLimits(validationInputBytes, validationInputBytes)
     : new XmlInputLimits(validationInputBytes, Math.Min(validationInputBytes, 20_000_000));
 var hybridSizeSetting = Environment.GetEnvironmentVariable("EINVOICE_MAX_HYBRID_BYTES");
-var hybridInputBytes = ApiLimits.MaxRequestBytes;
+var hybridInputBytes = XmlInputLimits.HardMaxBytes;
 if (hybridSizeSetting is not null && (!int.TryParse(hybridSizeSetting, out hybridInputBytes) || hybridInputBytes is < 1 or > XmlInputLimits.HardMaxBytes))
     throw new InvalidOperationException("EINVOICE_MAX_HYBRID_BYTES must be between 1 and 100000000.");
 var publicKeyPath = Environment.GetEnvironmentVariable("EINVOICE_RULE_PUBLIC_KEY_PATH");
