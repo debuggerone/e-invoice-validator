@@ -29,6 +29,15 @@ public static class FrenchGroupedFlow1Builder15
         IReadOnlyDictionary<string, string>? ublGroupGrossAmounts = null,
         IReadOnlyDictionary<string, string>? verifiedDescriptions = null,
         XmlInputLimits? inputLimits = null, FrenchExchangeSchemaValidator? schema = null)
+        => CreateWithContexts(source, null, vatContextsByInvoice, ublGroupGrossAmounts, verifiedDescriptions, inputLimits, schema);
+
+    /// <summary>Builds candidates with source-bound shared-reference and unit-bound VAT context.</summary>
+    public static IReadOnlyList<FrenchGroupedFlow1Document15> CreateWithContexts(byte[] source,
+        FrenchGroupedHeaderReferenceContext15? referenceContext,
+        IReadOnlyDictionary<string, FrenchInvoice15Flow1VatContext>? vatContextsByInvoice,
+        IReadOnlyDictionary<string, string>? ublGroupGrossAmounts = null,
+        IReadOnlyDictionary<string, string>? verifiedDescriptions = null,
+        XmlInputLimits? inputLimits = null, FrenchExchangeSchemaValidator? schema = null)
     {
         ArgumentNullException.ThrowIfNull(source);
         var limits = inputLimits ?? new XmlInputLimits();
@@ -36,7 +45,7 @@ public static class FrenchGroupedFlow1Builder15
         if (source.Length > limits.MaxBytes) throw new InvalidDataException("Grouped invoice exceeds its input limit.");
         var snapshot = (byte[])source.Clone();
         var sourceHash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
-        var units = FrenchGroupedUnitInvoiceBuilder15.Create(snapshot, ublGroupGrossAmounts, limits);
+        var units = FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(snapshot, referenceContext, ublGroupGrossAmounts, limits);
         var unitIds = units.Select(unit => unit.InvoiceId).ToHashSet(StringComparer.Ordinal);
         if (unitIds.Count != units.Count || (vatContextsByInvoice is not null && (vatContextsByInvoice.Count > 10000 ||
             vatContextsByInvoice.Any(item => string.IsNullOrWhiteSpace(item.Key) || item.Value is null || !unitIds.Contains(item.Key)))))
