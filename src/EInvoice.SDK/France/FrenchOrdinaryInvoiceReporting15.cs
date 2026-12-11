@@ -320,7 +320,7 @@ public static class FrenchOrdinaryInvoiceReporting15
             if (addressLine is not null) EnsureOnly(addressLine, [Cbc + "Line"]);
             var country = One(address, Cac + "Country");
             if (country is not null) EnsureOnly(country, [Cbc + "IdentificationCode"]);
-            var mapped = new FrenchReportingDelivery15(Simple(partyName, Cbc + "Name"), null, null, null, Simple(address, Cbc + "StreetName"),
+            var mapped = new FrenchReportingDelivery15(Simple(partyName, Cbc + "Name"), global?.Value, (string?)global?.Attribute("schemeID"), null, Simple(address, Cbc + "StreetName"),
                 Simple(address, Cbc + "AdditionalStreetName"), Simple(address, Cbc + "CityName"), Simple(address, Cbc + "PostalZone"), Simple(country, Cbc + "IdentificationCode"))
                 { CountrySubdivision = Simple(address, Cbc + "CountrySubentity"), ThirdAddressLine = Simple(addressLine, Cbc + "Line") };
             return mapped.IsEmpty ? null : mapped;
@@ -338,7 +338,7 @@ public static class FrenchOrdinaryInvoiceReporting15
             throw new InvalidDataException("Unsupported line location identifier.");
         var address = One(party, Ram + "PostalTradeAddress");
         if (address is not null) EnsureOnly(address, [Ram + "PostcodeCode", Ram + "LineOne", Ram + "LineTwo", Ram + "LineThree", Ram + "CityName", Ram + "CountryID", Ram + "CountrySubDivisionName"]);
-        var result = new FrenchReportingDelivery15(name, null, null, null, Simple(address, Ram + "LineOne"), Simple(address, Ram + "LineTwo"),
+        var result = new FrenchReportingDelivery15(name, global?.Value, (string?)global?.Attribute("schemeID"), null, Simple(address, Ram + "LineOne"), Simple(address, Ram + "LineTwo"),
             Simple(address, Ram + "CityName"), Simple(address, Ram + "PostcodeCode"), Simple(address, Ram + "CountryID"))
         { CountrySubdivision = Simple(address, Ram + "CountrySubDivisionName"), ThirdAddressLine = Simple(address, Ram + "LineThree") };
         return result.IsEmpty ? null : result;

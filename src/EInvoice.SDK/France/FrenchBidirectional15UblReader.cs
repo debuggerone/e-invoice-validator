@@ -236,11 +236,12 @@ public static class FrenchBidirectional15UblReader
                 var lineAllowances = new List<decimal>();
                 var lineDeliveryNode = line.Elements(Cac + "Delivery").SingleOrDefault();
                 var lineParty = lineDeliveryNode?.Elements(Cac + "DeliveryParty").SingleOrDefault();
+                var lineLocation = lineDeliveryNode?.Element(Cac + "DeliveryLocation")?.Elements(Cbc + "ID").SingleOrDefault();
                 var lineAddress = lineDeliveryNode?.Element(Cac + "DeliveryLocation")?.Elements(Cac + "Address").SingleOrDefault();
                 var lineDate = lineDeliveryNode?.Elements(Cbc + "ActualDeliveryDate").SingleOrDefault();
                 var lineDelivery = lineDeliveryNode is null ? null : new FrenchReportingDelivery15(
                     lineParty?.Element(Cac + "PartyName") is XElement linePartyName ? Optional(linePartyName, Cbc + "Name") : null,
-                    null, null, lineDate is null ? null : ReadUblDate(lineDate), lineAddress is null ? null : Optional(lineAddress, Cbc + "StreetName"),
+                    lineLocation?.Value, (string?)lineLocation?.Attribute("schemeID"), lineDate is null ? null : ReadUblDate(lineDate), lineAddress is null ? null : Optional(lineAddress, Cbc + "StreetName"),
                     lineAddress is null ? null : Optional(lineAddress, Cbc + "AdditionalStreetName"),
                     lineAddress is null ? null : Optional(lineAddress, Cbc + "CityName"),
                     lineAddress is null ? null : Optional(lineAddress, Cbc + "PostalZone"),
