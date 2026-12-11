@@ -255,3 +255,34 @@ printf '{"inputSha256":"%s","byGroup":{"0":{"isMandated":true,"isMandated":false
 status=0
 dotnet run --project src/EInvoice.Cli --no-build -- france-transaction-reporting-1.5-composite var/ci/cli-context/numbering-report.xml --control-date=2026-12-11 --seller-declaration --numbering-context=var/ci/cli-context/numbering-context.json >/dev/null 2>&1 || status=$?
 if [ "$status" -ne 3 ]; then echo "Expected duplicate numbering fact to fail, got $status" >&2; exit 1; fi
+
+# Time-basis evidence is report-bound for both transaction and payment composites.
+for report_kind in TransactionsReport PaymentsReport; do
+    printf '<Report><ReportDocument><IssueDateTime><DateTimeString>20261210120000</DateTimeString></IssueDateTime></ReportDocument><%s /></Report>' "$report_kind" "$report_kind" > var/ci/cli-context/timestamp-report.xml
+    timestamp_hash=$(sha256sum var/ci/cli-context/timestamp-report.xml | cut -d ' ' -f 1)
+    printf '{"inputSha256":"%s","localTimestamp":"20261210120000","usesParisTime":false}' "$timestamp_hash" > var/ci/cli-context/timestamp-context.json
+    if [ "$report_kind" = TransactionsReport ]; then
+        set -- france-transaction-reporting-1.5-composite var/ci/cli-context/timestamp-report.xml --control-date=2026-12-11 --seller-declaration --timestamp-context=var/ci/cli-context/timestamp-context.json
+    else
+        set -- france-payment-reporting-1.5-composite var/ci/cli-context/timestamp-report.xml --control-date=2026-12-11 --timestamp-context=var/ci/cli-context/timestamp-context.json
+    fi
+    status=0
+    output=$(dotnet run --project src/EInvoice.Cli --no-build -- "$@" 2>/dev/null) || status=$?
+    if [ "$status" -ne 2 ]; then echo "Expected time-basis rejection for $report_kind, got $status" >&2; exit 1; fi
+    printf '%s' "$output" | python3 -c 'import json,sys; assert any(i.get("Rule") == "FR-PPF-G7-53" and "does not use Paris time" in i.get("Message", "") for i in json.load(sys.stdin)["Issues"])'
+    printf '{"inputSha256":"%s","localTimestamp":"20261210120000","usesParisTime":false,"usesParisTime":true}' "$timestamp_hash" > var/ci/cli-context/timestamp-context.json
+    status=0
+    dotnet run --project src/EInvoice.Cli --no-build -- "$@" >/dev/null 2>&1 || status=$?
+    if [ "$status" -ne 3 ]; then echo "Expected duplicate time-basis fact to fail for $report_kind, got $status" >&2; exit 1; fi
+done
+printf '%s' '<Report><TransactionsReport><Invoice><Seller><CompanyId>123456789</CompanyId></Seller></Invoice></TransactionsReport></Report>' > var/ci/cli-context/legal-report.xml
+legal_hash=$(sha256sum var/ci/cli-context/legal-report.xml | cut -d ' ' -f 1)
+printf '{"inputSha256":"%s","byGroup":{"0":{"isInternationalB2B":true,"requiredFields":{"TT-201":true}}}}' "$legal_hash" > var/ci/cli-context/legal-context.json
+status=0
+output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-transaction-reporting-1.5-composite var/ci/cli-context/legal-report.xml --control-date=2026-12-11 --seller-declaration --legal-fields-context=var/ci/cli-context/legal-context.json 2>/dev/null) || status=$?
+if [ "$status" -ne 2 ]; then echo "Expected legal field rejection, got $status" >&2; exit 1; fi
+printf '%s' "$output" | python3 -c 'import json,sys; assert any(i.get("Rule") == "FR-PPF-G6-14" and "TT-201" in i.get("Message", "") for i in json.load(sys.stdin)["Issues"])'
+printf '{"inputSha256":"%s","byGroup":{"0":{"isInternationalB2B":true,"requiredFields":{"TT-201":true,"TT-201":false}}}}' "$legal_hash" > var/ci/cli-context/legal-context.json
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-transaction-reporting-1.5-composite var/ci/cli-context/legal-report.xml --control-date=2026-12-11 --seller-declaration --legal-fields-context=var/ci/cli-context/legal-context.json >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 3 ]; then echo "Expected duplicate legal field obligation to fail, got $status" >&2; exit 1; fi

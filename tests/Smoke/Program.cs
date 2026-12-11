@@ -2588,6 +2588,16 @@ try
         var numberingMismatch = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNumbering(numberingBytes, numberingFacts with { InputSha256 = new string('0', 64) });
         CheckFrench(numberingOk.Complete && numberingOk.Issues.Count == 0 && numberingBad.Issues.Count(i => i.Rule == "FR-PPF-G1-42") == 2 && !numberingUnknown.Complete && !numberingMismatch.Complete,
               "French reporting checks mandated numbering roots and authenticated statutory compliance without inferring missing facts");
+        const string legalReport = """<Report><TransactionsReport><Invoice><Seller><CompanyId>123456789</CompanyId></Seller></Invoice></TransactionsReport></Report>""";
+        var legalBytes = Encoding.UTF8.GetBytes(legalReport);
+        var legalRequirements = new Dictionary<string, bool> { ["TT-201"] = true, ["TT-33"] = true, ["TT-34"] = false, ["TT-36"] = false, ["TT-38"] = false, ["TT-41"] = false, ["TT-42"] = false, ["TT-43"] = false };
+        var legalEvidence = new EInvoice.SDK.France.FrenchReportingLegalFieldsEvidence(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(legalBytes)), new Dictionary<int, EInvoice.SDK.France.FrenchReportingLegalFieldsContext> { [0] = new(true, legalRequirements) });
+        var legalMissing = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckLegalHeaderFields(legalBytes, new DateOnly(2026, 9, 1), legalEvidence);
+        var legalEarly = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckLegalHeaderFields(legalBytes, new DateOnly(2026, 8, 31), legalEvidence);
+        var legalUnknown = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckLegalHeaderFields(legalBytes, new DateOnly(2026, 9, 1), null);
+        var legalMismatch = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckLegalHeaderFields(legalBytes, new DateOnly(2026, 9, 1), legalEvidence with { InputSha256 = new string('0', 64) });
+        CheckFrench(legalMissing.Complete && legalMissing.Issues.Count(i => i.Rule == "FR-PPF-G6-14") == 1 && legalEarly.Complete && legalEarly.Issues.Count == 0 && !legalUnknown.Complete && !legalMismatch.Complete,
+              "French reporting checks authenticated international B2B header obligations from their effective date");
         const string reportDatesXml = """<Report><TransactionsReport><Invoice><IssueDate>20261210</IssueDate><ReferencedDocument><IssueDate>20261201</IssueDate></ReferencedDocument><Line><ReferencedDocument><IssueDate>20261130</IssueDate></ReferencedDocument></Line></Invoice><Transactions><Date>20261209</Date></Transactions></TransactionsReport></Report>""";
         var datesValid = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDates(Encoding.UTF8.GetBytes(reportDatesXml), new DateOnly(2026, 12, 11));
         var datesFuture = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDates(Encoding.UTF8.GetBytes(reportDatesXml.Replace("20261130", "20270101")), new DateOnly(2026, 12, 11));

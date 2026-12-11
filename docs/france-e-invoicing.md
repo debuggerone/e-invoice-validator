@@ -504,3 +504,7 @@ G1.42 numbering conditions can be assessed with `CheckNumbering` and transaction
 BR-FR-15 category checks leave tax entries with missing or ambiguous tax schemes incomplete; they do not infer that such entries are VAT or silently skip them as known non-VAT taxes.
 
 The flow 10 composites accept `FrenchReportingTimestampEvidence`, bound to the exact report hash and timestamp, to establish whether its creation timestamp uses Paris time (G7.53). An absent or mismatched fact leaves the time-basis check incomplete.
+
+Both reporting composite CLI commands accept authenticated time-basis evidence with `--timestamp-context=PATH`, for example `{"inputSha256":"<report-sha256>","localTimestamp":"20261210120000","usesParisTime":true}`. The timestamp must match the report exactly; the caller authenticates its Paris time basis.
+
+The transaction composite and `CheckLegalHeaderFields` assess eight single-valued G6.14 fields using report-bound, caller-authenticated international B2B and per-field legal-obligation facts: TT-201, TT-33, TT-34, TT-36, TT-38, TT-41, TT-42 and TT-43. The CLI accepts `--legal-fields-context=PATH`, for example `{"inputSha256":"<report-sha256>","byGroup":{"0":{"isInternationalB2B":true,"requiredFields":{"TT-201":true,"TT-33":false}}}}`. Omitted obligations are unknown, not false; all eight facts are needed for a complete assessment of this subset. Other G6.14 fields and G6.15 are not covered by this check.
