@@ -94,6 +94,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             xml = RestoreGroupParties(xml, snapshot, view, multi, cii, limits);
             xml = RestoreSharedHeaderReferences(xml, snapshot, view, multi, cii, limits);
             xml = RestoreSelectedLineFields(xml, selectedSource.Xml, !multi && view.InvoiceId != SourceInvoiceId(root, cii), cii, limits);
+            xml = RestoreSelectedTaxBreakdowns(xml, selectedSource.Xml, view, !multi && view.InvoiceId != SourceInvoiceId(root, cii), cii, limits);
             xml = RestoreSellerTaxRepresentative(xml, snapshot, cii, view.Seller, limits);
             if (principal) xml = RestorePrincipalAdjustments(xml, allocation!.Elements, cii, limits);
             if (xml.Length > limits.MaxBytes) throw new InvalidDataException("The selected unit invoice exceeds its output limit.");
@@ -303,6 +304,64 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             var before = target.Elements().FirstOrDefault(e => e.Name == cac + "Delivery" || e.Name == cac + "PaymentMeans" || e.Name == cac + "PaymentTerms" || e.Name == cac + "AllowanceCharge" || e.Name == cac + "TaxTotal" || e.Name == cac + "LegalMonetaryTotal" || e.Name == cac + "InvoiceLine" || e.Name == cac + "CreditNoteLine");
             if (before is null) target.Add(new XElement(representatives[0])); else before.AddBeforeSelf(new XElement(representatives[0]));
         }
+        return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
+    }
+
+    // Preserve selected group VAT breakdown data omitted by the neutral model.
+    private static byte[] RestoreSelectedTaxBreakdowns(byte[] generated, byte[] selectedSource, FrenchReportingView15 view, bool inverse, bool cii, XmlInputLimits limits)
+    {
+        XNamespace rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+        XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+        var source = FrenchBoundedXml.Load(selectedSource);
+        var target = FrenchBoundedXml.Load(generated);
+        var originalTaxes = cii ? source.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement").Elements(ram + "ApplicableTradeTax").ToArray() :
+            source.Elements(cac + "TaxTotal").Elements(cac + "TaxSubtotal").ToArray();
+        if (originalTaxes.Length != view.TaxBreakdowns.Count) throw new InvalidDataException("The selected tax breakdowns cannot be bound to the unit invoice.");
+        XElement targetContainer;
+        XName taxName;
+        if (cii)
+        {
+            targetContainer = target.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement").Single();
+            taxName = ram + "ApplicableTradeTax";
+        }
+        else
+        {
+            var totals = target.Elements(cac + "TaxTotal").Where(t => t.Elements(cac + "TaxSubtotal").Any()).Take(2).ToArray();
+            if (totals.Length != 1) throw new InvalidDataException("The generated invoice tax total is ambiguous.");
+            targetContainer = totals[0];
+            taxName = cac + "TaxSubtotal";
+        }
+        var old = targetContainer.Elements(taxName).ToArray();
+        if (old.Length != originalTaxes.Length || old.Length == 0) throw new InvalidDataException("The generated tax breakdowns are ambiguous.");
+        var monetary = cii ? new HashSet<XName> { ram + "BasisAmount", ram + "CalculatedAmount", ram + "LineTotalBasisAmount", ram + "AllowanceChargeBasisAmount" } :
+            new HashSet<XName> { cbc + "TaxableAmount", cbc + "TaxAmount", cbc + "TransactionCurrencyTaxAmount" };
+        foreach (var original in originalTaxes)
+        {
+            var copy = new XElement(original);
+            if (inverse)
+                foreach (var amount in copy.Descendants().Where(e => monetary.Contains(e.Name)))
+                {
+                    if (amount.HasElements || !decimal.TryParse(amount.Value, System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
+                        System.Globalization.CultureInfo.InvariantCulture, out var value)) throw new InvalidDataException("An inverse tax amount is ambiguous.");
+                    amount.Value = checked(-value).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                }
+            if (cii)
+            {
+                var codes = copy.Elements(ram + "DueDateTypeCode").Take(2).ToArray();
+                if (codes.Length > 1 || codes.Any(e => e.HasElements)) throw new InvalidDataException("A tax due-date code is ambiguous.");
+                foreach (var code in codes) code.Remove();
+                if (view.VatDueDateCode is not null)
+                {
+                    var code = new XElement(ram + "DueDateTypeCode", view.VatDueDateCode);
+                    var before = copy.Element(ram + "RateApplicablePercent");
+                    if (before is null) copy.Add(code); else before.AddBeforeSelf(code);
+                }
+            }
+            old[0].AddBeforeSelf(copy);
+        }
+        foreach (var tax in old) tax.Remove();
         return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
     }
 
