@@ -21,6 +21,8 @@ public sealed record FrenchBusinessContext15Evidence(
     bool HasDeliveryDateOrPeriod,
     IReadOnlyList<FrenchBusinessLineSeller15> LineSellers)
 {
+    /// <summary>Authenticated association of the single taxable entity and its representative, bound to the invoice.</summary>
+    public FrenchSingleTaxableEntity15Association? SingleTaxableEntityAssociation { get; init; }
     /// <summary>Whether the transaction includes services, established independently of the XML.</summary>
     public bool? IsServiceSupply { get; init; }
     /// <summary>Whether the seller has opted for VAT on debits, established independently of the XML.</summary>

@@ -186,7 +186,7 @@ public sealed class French15CompositeValidator
         var vat = FrenchVatRate15Supplement.Check(xml, processedAsB2CInternational);
         var vatDebits = FrenchVatDebitOption15Supplement.Check(xml, businessContext?.IsServiceSupply, businessContext?.SellerOptedVatOnDebits);
         var vatCategory = FrenchVatCategory15Supplement.Check(xml);
-        var entity = FrenchSingleTaxableEntity15Supplement.Check(xml, sellerSirenListedInDirectory);
+        var entity = FrenchSingleTaxableEntity15Supplement.CheckWithAssociation(xml, sellerSirenListedInDirectory, businessContext?.SingleTaxableEntityAssociation);
         var codes = codeLists is null ? null : French15CodeListChecks.Check(xml, codeLists);
         var chorus = useChorus ? FrenchChorusPro15Supplement.Check(xml, buyerEndpointListedInDirectory, chorusBuyerSiren, chorusDirectoryEvidence) : null;
         FrenchInvoiceContext15Result? contextResult = null;

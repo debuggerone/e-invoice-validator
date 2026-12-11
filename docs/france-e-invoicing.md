@@ -336,7 +336,7 @@ For BR-FR-09, an unmarked nine-digit legal identifier is likewise not automatica
 
 To include these checks in the composite, pass `addressedToChorusPro: true` and the buyer directory evidence. The CLI uses `--chorus-pro` together with `--buyer-listed` or `--buyer-not-listed`; omitting the buyer evidence leaves the relevant check incomplete.
 
-`FrenchSingleTaxableEntity15Supplement.Check(xml, sellerSirenListedInDirectory)` covers the changed CO-13 through CO-15 cross-field checks. If a single taxable entity is declared, callers must supply separately authenticated directory membership; unknown membership makes the result incomplete.
+`FrenchSingleTaxableEntity15Supplement.CheckWithAssociation` checks CO-13 through CO-15 using separately authenticated directory membership and association evidence. The association binds the SHA-256 of the invoice bytes, the declared entity SIREN, the representative VAT ID and whether that VAT ID represents the entity. Missing or mismatched association evidence leaves CO-15 incomplete; a bound negative association is a violation. The existing `Check` overload remains available and leaves the association incomplete. The invoice composite accepts the evidence in `businessContext.SingleTaxableEntityAssociation`; CLI `--business-context` JSON uses `singleTaxableEntityAssociation` with `inputSha256`, `entitySiren`, `representativeVatId` and `representsEntity`. Callers must authenticate these facts independently.
 
 `FrenchVatRate15Supplement.Check(xml, processedAsB2CInternational)` checks the revised BR-FR-16 with the caller-supplied processing context and the corresponding invoice note. A prior 1.4 stylesheet does not automatically adopt this exception.
 

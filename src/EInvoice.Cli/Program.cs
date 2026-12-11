@@ -1269,7 +1269,7 @@ static FrenchBusinessContext15Evidence ReadFrenchBusinessContext(string path, by
         OptionalBool(fields, name) ?? throw new InvalidDataException("A required business context flag is missing.");
     var fields = Fields(document.RootElement, "validationDate", "invoiceType", "isGoodsSupply", "deliveryAddressDiffers",
         "deliveryAddressLine1", "deliveryCity", "deliveryPostalCode", "deliveryCountry", "depositDateKnownAndDifferent",
-        "hasPaymentDueDate", "deliveryDateKnownAndDifferent", "hasDeliveryDateOrPeriod", "lineSellers", "isServiceSupply", "sellerOptedVatOnDebits", "deliveryLineId", "depositPaymentDate", "depositPaymentEvidence", "paidPaymentEvidence", "deliveryAddresses", "deliveryDates");
+        "hasPaymentDueDate", "deliveryDateKnownAndDifferent", "hasDeliveryDateOrPeriod", "lineSellers", "isServiceSupply", "sellerOptedVatOnDebits", "deliveryLineId", "depositPaymentDate", "depositPaymentEvidence", "paidPaymentEvidence", "deliveryAddresses", "deliveryDates", "singleTaxableEntityAssociation");
     if (!DateOnly.TryParseExact(OptionalString(fields, "validationDate"), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
         throw new InvalidDataException("Invalid business context date.");
     var lines = new List<FrenchBusinessLineSeller15>();
@@ -1351,6 +1351,13 @@ static FrenchBusinessContext15Evidence ReadFrenchBusinessContext(string path, by
         }
         paidEvidence = new(OptionalString(paid, "inputSha256") ?? "", paymentDate);
     }
+    FrenchSingleTaxableEntity15Association? entityAssociation = null;
+    if (fields.TryGetValue("singleTaxableEntityAssociation", out var associationJson))
+    {
+        var association = Fields(associationJson, "inputSha256", "entitySiren", "representativeVatId", "representsEntity");
+        entityAssociation = new(OptionalString(association, "inputSha256") ?? "", OptionalString(association, "entitySiren") ?? "",
+            OptionalString(association, "representativeVatId") ?? "", OptionalBool(association, "representsEntity"));
+    }
     var hasPaymentDate = OptionalBool(fields, "hasPaymentDueDate") ?? FrenchInvoiceContext15.HasPaymentDueDate(invoice)
         ?? throw new InvalidDataException("The invoice payment date presence could not be established.");
     var hasDeliveryDate = OptionalBool(fields, "hasDeliveryDateOrPeriod") ?? FrenchInvoiceContext15.HasDeliveryDateOrPeriod(invoice)
@@ -1375,7 +1382,8 @@ static FrenchBusinessContext15Evidence ReadFrenchBusinessContext(string path, by
         DepositPaymentEvidence = depositEvidence,
         PaidPaymentEvidence = paidEvidence,
         DeliveryAddresses = addresses,
-        DeliveryDates = deliveryDates
+        DeliveryDates = deliveryDates,
+        SingleTaxableEntityAssociation = entityAssociation
     };
 }
 
