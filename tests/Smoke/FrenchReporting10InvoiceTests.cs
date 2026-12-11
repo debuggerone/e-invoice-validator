@@ -31,6 +31,9 @@ internal static class FrenchReporting10InvoiceTests
         var flow1Text = Encoding.UTF8.GetString(mappedFlow1.Xml);
         Assert(!mappedFlow1.FullCoverageEstablished && mappedFlow1.SourceSha256 == Convert.ToHexString(SHA256.HashData(flow1Source)).ToLowerInvariant() &&
             flow1Text.Contains("#TXD#Membre d'un assujetti unique") && flow1Text.Contains(">3</cbc:DescriptionCode>"));
+        var outOfScopeSource = Encoding.UTF8.GetBytes("<Invoice xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\" xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\" xmlns:cac=\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\"><cac:AllowanceCharge><cac:TaxCategory><cbc:ID>O</cbc:ID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:AllowanceCharge><cac:InvoiceLine><cac:Item><cac:ClassifiedTaxCategory><cbc:ID>O</cbc:ID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:ClassifiedTaxCategory></cac:Item></cac:InvoiceLine></Invoice>");
+        var mappedRates = Encoding.UTF8.GetString(FrenchInvoice15Flow1Builder.Create(outOfScopeSource).Xml);
+        Assert(mappedRates.Split(">0</cbc:Percent>", StringSplitOptions.None).Length == 3);
         var groupedFlow1Rejected = false;
         try { FrenchInvoice15Flow1Builder.Create(Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(flow1Source).Replace("<cbc:Note>", "<cbc:ProfileID>S8</cbc:ProfileID><cbc:Note>"))); }
         catch (InvalidDataException) { groupedFlow1Rejected = true; }

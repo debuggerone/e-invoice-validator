@@ -43,7 +43,19 @@ public static class FrenchInvoice15Flow1Builder
             : original.Elements(Cbc + "ProfileID").Take(2).ToArray();
         if (process.Length > 1 || process.Any(x => x.HasElements) || process.Any(x => x.Value is "S8" or "B8" or "M8" or "S9" or "B9" or "M9"))
             throw new InvalidDataException("Grouped or ambiguous invoice processes need separate flow allocation.");
+        var transactions = cii ? original.Elements(Cii + "SupplyChainTradeTransaction").Take(2).ToArray() : [];
+        if (cii && transactions.Length != 1) throw new InvalidDataException("The source transaction is ambiguous.");
+        FrenchCorrection15Supplement.ValidateGroupInputs(original, transactions.SingleOrDefault(), cii);
+        var sourceLines = French15ExtendedReader.Read(snapshot).Lines;
+        if (sourceLines.Any(line => line.LineSubtype is not (null or "DETAIL" or "INFORMATION")))
+            throw new InvalidDataException("Grouped or unrecognized source lines need separate flow allocation.");
         var root = FrenchInvoice15AddressMapping.Map(snapshot);
+        var lines = cii
+            ? root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "IncludedSupplyChainTradeLineItem").ToArray()
+            : root.Elements(root.Name.LocalName == "Invoice" ? Cac + "InvoiceLine" : Cac + "CreditNoteLine").ToArray();
+        if (lines.Length != sourceLines.Count) throw new InvalidDataException("Source invoice lines are ambiguous.");
+        for (var index = 0; index < lines.Length; index++)
+            if (sourceLines[index].LineSubtype == "INFORMATION") lines[index].Remove();
         var addressBytes = FrenchReporting15DocumentBuilder.SerializeBounded(root, limits);
         root = FrenchInvoice15VatExemptionMapping.MapFlow1(addressBytes, verifiedDescriptions);
         if (cii)
@@ -83,6 +95,8 @@ public static class FrenchInvoice15Flow1Builder
                 if (code.Value == "35") code.Value = "3";
             }
         }
+        if (cii) MapCiiGrossPriceFallback(root);
+        MapOutOfScopeVatRates(root, cii);
         var output = FrenchReporting15DocumentBuilder.SerializeBounded(root, limits);
         if (schema is not null)
         {
@@ -92,4 +106,58 @@ public static class FrenchInvoice15Flow1Builder
         return new(output, Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant())
             { SelectedSchemaChecked = schema is not null, SchemaDescriptorSha256 = schema?.DescriptorSha256 };
     }
+    // MAP-21: CII flow 1 uses the net unit price when gross unit price is absent.
+    private static void MapCiiGrossPriceFallback(XElement root)
+    {
+        var lines = root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "IncludedSupplyChainTradeLineItem");
+        foreach (var line in lines)
+        {
+            var agreements = line.Elements(Ram + "SpecifiedLineTradeAgreement").Take(2).ToArray();
+            if (agreements.Length > 1) throw new InvalidDataException("A line price agreement is ambiguous.");
+            if (agreements.Length == 0) continue;
+            var agreement = agreements[0];
+            var net = agreement.Elements(Ram + "NetPriceProductTradePrice").Take(2).ToArray();
+            var gross = agreement.Elements(Ram + "GrossPriceProductTradePrice").Take(2).ToArray();
+            if (net.Length > 1 || gross.Length > 1) throw new InvalidDataException("A line price is ambiguous.");
+            if (gross.Length != 0 || net.Length == 0) continue;
+            var charges = net[0].Elements(Ram + "ChargeAmount").Take(2).ToArray();
+            var bases = net[0].Elements(Ram + "BasisQuantity").Take(2).ToArray();
+            if (charges.Length != 1 || bases.Length > 1 || charges.Any(x => x.HasElements) || bases.Any(x => x.HasElements))
+                throw new InvalidDataException("A net price cannot be copied unambiguously to gross price.");
+            var mapped = new XElement(Ram + "GrossPriceProductTradePrice", new XElement(charges[0]));
+            if (bases.Length == 1) mapped.Add(new XElement(bases[0]));
+            net[0].AddBeforeSelf(mapped);
+        }
+    }
+
+    // MAP-12 and MAP-31: absent rates for VAT category O are zero in flow 1.
+    private static void MapOutOfScopeVatRates(XElement root, bool cii)
+    {
+        var categories = cii
+            ? root.Descendants().Where(x => (x.Name == Ram + "ApplicableTradeTax" || x.Name == Ram + "CategoryTradeTax") &&
+                x.Parent?.Name is { } parent && (parent == Ram + "ApplicableHeaderTradeSettlement" || parent == Ram + "SpecifiedLineTradeSettlement" || parent == Ram + "SpecifiedTradeAllowanceCharge"))
+            : root.Descendants().Where(x => (x.Name == Cac + "TaxCategory" && x.Parent?.Name is { } parent &&
+                    (parent == Cac + "TaxSubtotal" || parent == Cac + "AllowanceCharge")) ||
+                (x.Name == Cac + "ClassifiedTaxCategory" && x.Parent?.Name == Cac + "Item"));
+        foreach (var category in categories)
+        {
+            var code = category.Elements(cii ? Ram + "CategoryCode" : Cbc + "ID").Take(2).ToArray();
+            var rates = category.Elements(cii ? Ram + "RateApplicablePercent" : Cbc + "Percent").Take(2).ToArray();
+            var schemes = cii ? category.Elements(Ram + "TypeCode").Take(2).ToArray() :
+                category.Elements(Cac + "TaxScheme").SelectMany(s => s.Elements(Cbc + "ID")).Take(2).ToArray();
+            if (code.Length > 1 || rates.Length > 1 || schemes.Length > 1 ||
+                code.Any(x => x.HasElements) || rates.Any(x => x.HasElements) || schemes.Any(x => x.HasElements))
+                throw new InvalidDataException("A mapped VAT category, scheme or rate is ambiguous.");
+            if (code.SingleOrDefault()?.Value != "O" || schemes.SingleOrDefault()?.Value != "VAT" || rates.Length != 0) continue;
+            var rate = new XElement(cii ? Ram + "RateApplicablePercent" : Cbc + "Percent", "0");
+            if (cii) category.Add(rate);
+            else
+            {
+                var next = category.Elements().FirstOrDefault(x => x.Name == Cbc + "BaseUnitMeasure" || x.Name == Cbc + "PerUnitAmount" ||
+                    x.Name == Cbc + "TaxExemptionReasonCode" || x.Name == Cbc + "TaxExemptionReason" || x.Name == Cac + "TaxScheme");
+                if (next is null) category.Add(rate); else next.AddBeforeSelf(rate);
+            }
+        }
+    }
+
 }
