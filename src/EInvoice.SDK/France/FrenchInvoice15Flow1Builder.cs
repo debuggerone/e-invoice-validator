@@ -325,6 +325,18 @@ public static class FrenchInvoice15Flow1Builder
         {
             var adjustments = gross.Elements(Ram + "AppliedTradeAllowanceCharge").Take(10001).ToArray();
             if (adjustments.Length == 0) continue;
+            if (adjustments.Length == 1)
+            {
+                // A sole allowance already is the MAP-30 result. Keep its reason,
+                // percentage and basis rather than discarding or rejecting them.
+                var flags = adjustments[0].Elements(Ram + "ChargeIndicator").Take(2).ToArray();
+                var indicators = flags.Length == 1 ? flags[0].Elements(udt + "Indicator").Take(2).ToArray() : [];
+                var amounts = adjustments[0].Elements(Ram + "ActualAmount").Take(2).ToArray();
+                if (indicators.Length == 1 && !indicators[0].HasElements && indicators[0].Value.Trim() is "false" or "0" &&
+                    amounts.Length == 1 && !amounts[0].HasElements &&
+                    decimal.TryParse(amounts[0].Value, System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
+                        System.Globalization.CultureInfo.InvariantCulture, out _)) continue;
+            }
             if (adjustments.Length > 10000) throw new InvalidDataException("Too many price adjustments.");
             decimal total = 0;
             string? currency = null;
