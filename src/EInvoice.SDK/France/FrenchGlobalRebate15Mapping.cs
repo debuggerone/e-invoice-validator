@@ -1,6 +1,5 @@
 // Extracts the global-rebate reference mapping shared by French flows 1 and 10.1.
 
-using System.Globalization;
 using System.Xml.Linq;
 
 namespace EInvoice.SDK.France;
@@ -36,7 +35,10 @@ public static class FrenchGlobalRebate15Mapping
             var transaction = One(root, cii + "SupplyChainTradeTransaction");
             contract = One(One(One(transaction, ram + "ApplicableHeaderTradeAgreement"), ram + "ContractReferencedDocument"), ram + "IssuerAssignedID");
             var period = One(One(transaction, ram + "ApplicableHeaderTradeSettlement"), ram + "BillingSpecifiedPeriod");
-            start = One(One(period, ram + "StartDateTime"), udt + "DateTimeString");
+            var wrapper = One(period, ram + "StartDateTime");
+            var starts = wrapper?.Elements().Where(e => e.Name == udt + "DateTimeString" || e.Name == udt + "DateTime").Take(2).ToArray() ?? [];
+            if (starts.Length > 1) throw new InvalidDataException("The billing-period start is ambiguous.");
+            start = starts.SingleOrDefault();
         }
         else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
                  root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
@@ -50,8 +52,7 @@ public static class FrenchGlobalRebate15Mapping
         DateOnly date;
         if (isCii)
         {
-            if ((string?)start.Attribute("format") != "102" ||
-                !DateOnly.TryParseExact(start.Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out date))
+            if (!FrenchInvoice15DateSupplement.TryReadCiiDateTime(start, out date))
                 throw new InvalidDataException("The billing-period start is missing or invalid.");
         }
         else
