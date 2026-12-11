@@ -2199,7 +2199,7 @@ try
         var unboundTaxCurrency = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckTaxCurrency(taxCurrencyBytes, taxCurrencyEvidence with { InputSha256 = new string('0', 64) });
         CheckFrench(correctTaxCurrency.Complete && correctTaxCurrency.Issues.Count == 0 && wrongTaxCurrency.Issues.Any(i => i.Rule == "FR-PPF-G6-23") && !unboundTaxCurrency.Complete,
               "French reporting checks tax-total currency using evidence bound to the exact report");
-        var reportingCurrencyDescriptor = Encoding.UTF8.GetBytes("""{"schemaVersion":1,"standard":"afnor-xp-z12-012","version":"1.5","sourceArchiveSha256":"0000000000000000000000000000000000000000000000000000000000000000","lists":{"currency":["EUR","USD"],"noteSubject":["AAB"]}}""");
+        var reportingCurrencyDescriptor = Encoding.UTF8.GetBytes("""{"schemaVersion":1,"standard":"afnor-xp-z12-012","version":"1.5","sourceArchiveSha256":"0000000000000000000000000000000000000000000000000000000000000000","lists":{"currency":["EUR","USD"],"country":["FR","DE"],"noteSubject":["AAB"]}}""");
         var reportingCurrencies = EInvoice.SDK.France.French15CodeLists.Load(reportingCurrencyDescriptor, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(reportingCurrencyDescriptor)));
         var knownPaymentCurrency = EInvoice.SDK.France.FrenchPaymentReporting15Validator.CheckCurrencies(Encoding.UTF8.GetBytes(paymentCompositeXml), reportingCurrencies);
         var invalidPaymentCurrencyXml = Encoding.UTF8.GetBytes(paymentCompositeXml.Replace("<CurrencyCode>EUR</CurrencyCode>", "<CurrencyCode>ZZZ</CurrencyCode>"));
@@ -2237,6 +2237,11 @@ try
             .Replace("<Seller><CompanyId", "<Seller><PostalAddress><CountryId>FR</CountryId></PostalAddress><CompanyId")
             .Replace("<Buyer><CompanyId", "<Buyer><PostalAddress><CountryId>DE</CountryId></PostalAddress><CompanyId")
             .Replace("<TaxExclusiveAmount>20</TaxExclusiveAmount><TaxAmount>4</TaxAmount>", "<TaxExclusiveAmount>20</TaxExclusiveAmount><TaxAmount CurrencyCode=\"EUR\">4</TaxAmount>");
+        var validCountry = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckCountries(Encoding.UTF8.GetBytes(transactionCompositeXml), reportingCurrencies);
+        var badCountry = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckCountries(Encoding.UTF8.GetBytes(transactionCompositeXml.Replace("<CountryId>FR</CountryId>", "<CountryId>ZZ</CountryId>")), reportingCurrencies);
+        var noCountryList = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckCountries(Encoding.UTF8.GetBytes(transactionCompositeXml), null);
+        CheckFrench(validCountry.Complete && validCountry.Issues.Count == 0 && badCountry.Issues.Any(i => i.Rule == "FR-PPF-G2-01") && !noCountryList.Complete,
+              "French reporting checks country codes against a trusted list");
         var transactionComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(Encoding.UTF8.GetBytes(transactionCompositeXml), new DateOnly(2026, 12, 11), true, []);
         var invalidTransactionComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(Encoding.UTF8.GetBytes(transactionCompositeXml.Replace("<TaxPercent>20</TaxPercent>", "<TaxPercent>19</TaxPercent>")), new DateOnly(2026, 12, 11), true, []);
         var compositeBytes = Encoding.UTF8.GetBytes(transactionCompositeXml);

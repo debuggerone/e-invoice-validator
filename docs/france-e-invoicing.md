@@ -460,3 +460,5 @@ For flow 10.1, invoice lines are optional. The builder requires seller and buyer
 The BR-FR-03 date check also covers UBL date elements and CII date-time values outside the previously enumerated invoice fields, including dated references. CII formats 102, 203 and 204 are interpreted; other formats leave the date check incomplete.
 
 The transaction and payment composites check current and previous transmission identifier characters and spacing under G1.104.
+
+The transaction reporting composite checks present seller, buyer and delivery country codes against the caller-trusted ISO 3166 alpha-2 list (G2.01); missing list evidence leaves that check incomplete.
