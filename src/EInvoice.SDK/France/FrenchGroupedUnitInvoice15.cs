@@ -45,13 +45,11 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         var sourceHash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
         if (views.Count != selection.Count || views.Any(view => !selection.Any(item => item.InvoiceId == view.InvoiceId && item.SourceSha256 == sourceHash)))
             throw new InvalidDataException("Grouped views do not match selected source lines.");
+        var allocation = ReadPrincipalAdjustments(root, views, multi, cii);
         var output = new List<FrenchGroupedUnitInvoice15>(views.Count);
         foreach (var view in views)
         {
-            var hasHeaderAdjustments = cii
-                ? root.Elements(ciiNs + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement").Elements(ram + "SpecifiedTradeAllowanceCharge").Any()
-                : root.Elements(XName.Get("AllowanceCharge", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Any();
-            if (hasHeaderAdjustments) throw new InvalidDataException("Source header adjustments require explicit allocation.");
+            var principal = allocation is not null && allocation.InvoiceId == view.InvoiceId;
             if (view.Details.Any(line => line.GrossPriceBaseQuantity is not null &&
                 (line.GrossPriceBaseQuantity != line.PriceBaseQuantity || line.GrossPriceBaseUnit != line.PriceBaseUnit)) && !cii)
                 throw new InvalidDataException("Distinct UBL price bases cannot be represented.");
@@ -88,7 +86,9 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 ReferencedInvoiceId = view.PreviousInvoiceId, ReferencedInvoiceDate = view.PreviousInvoiceDate,
                 ContractReference = view.ContractReference, PeriodStart = view.BillingPeriodStart, PeriodEnd = view.BillingPeriodEnd,
                 Seller = Party(view.Seller), Buyer = Party(view.Buyer), Lines = lines, TaxSubtotals = tax,
-                Totals = new InvoiceTotals(view.NetAmount, view.NetAmount, view.VatAmount, view.GrossAmount, null, null,
+                Totals = new InvoiceTotals(view.NetAmount,
+                    principal ? checked(view.NetAmount - allocation!.Allowances + allocation.Charges) : view.NetAmount,
+                    view.VatAmount, view.GrossAmount, principal ? allocation!.Allowances : null, principal ? allocation!.Charges : null,
                     view.UnitInvoicePrepaidAmount, null, view.UnitInvoicePayableAmount),
                 Note = notes.FirstOrDefault()?.Content, NoteSubjectCode = notes.FirstOrDefault()?.SubjectCode,
                 AdditionalNotes = notes.Skip(1).Select(note => note.Content).ToArray(), AdditionalNoteSubjectCodes = notes.Skip(1).Select(note => note.SubjectCode).ToArray()
@@ -97,6 +97,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             var selectedSource = selection.Single(item => item.InvoiceId == view.InvoiceId);
             xml = RestoreSelectedLineFields(xml, selectedSource.Xml, cii, limits);
             xml = RestoreSellerTaxRepresentative(xml, snapshot, cii, view.Seller, limits);
+            if (principal) xml = RestorePrincipalAdjustments(xml, allocation!.Elements, cii, limits);
             if (xml.Length > limits.MaxBytes) throw new InvalidDataException("The selected unit invoice exceeds its output limit.");
             if (schema is not null)
             {
@@ -106,6 +107,56 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             output.Add(new(view.InvoiceId, sourceHash, xml) { SelectedSchemaChecked = schema is not null, SchemaDescriptorSha256 = schema?.DescriptorSha256 });
         }
         return output.AsReadOnly();
+    }
+
+    private sealed record PrincipalAdjustments(string InvoiceId, decimal Allowances, decimal Charges, XElement[] Elements);
+
+    private static PrincipalAdjustments? ReadPrincipalAdjustments(XElement source, IReadOnlyList<FrenchReportingView15> views, bool multi, bool cii)
+    {
+        XNamespace rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+        XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+        XNamespace udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+        var transaction = cii ? source.Elements(rsm + "SupplyChainTradeTransaction").Single() : null;
+        var settlement = cii ? transaction!.Elements(ram + "ApplicableHeaderTradeSettlement").Single() : null;
+        var adjustments = cii ? settlement!.Elements(ram + "SpecifiedTradeAllowanceCharge").Take(10001).ToArray() : source.Elements(cac + "AllowanceCharge").Take(10001).ToArray();
+        if (adjustments.Length == 0) return null;
+        if (!multi || adjustments.Length > 10000) throw new InvalidDataException("Document adjustments cannot be allocated to this grouped process.");
+        var ids = cii ? source.Elements(rsm + "ExchangedDocument").Elements(ram + "ID").Take(2).ToArray() : source.Elements(cbc + "ID").Take(2).ToArray();
+        var sellers = cii ? transaction!.Elements(ram + "ApplicableHeaderTradeAgreement").Elements(ram + "SellerTradeParty").Elements(ram + "SpecifiedLegalOrganization").Elements(ram + "ID").Take(2).ToArray() :
+            source.Elements(cac + "AccountingSupplierParty").Elements(cac + "Party").Elements(cac + "PartyLegalEntity").Elements(cbc + "CompanyID").Take(2).ToArray();
+        if (ids.Length != 1 || sellers.Length != 1 || ids[0].HasElements || sellers[0].HasElements || string.IsNullOrWhiteSpace(ids[0].Value) || string.IsNullOrWhiteSpace(sellers[0].Value))
+            throw new InvalidDataException("The principal invoice or seller identity is ambiguous.");
+        var principal = views.Where(view => view.InvoiceId == ids[0].Value && view.Seller.Id == sellers[0].Value && view.Seller.IdScheme == (string?)sellers[0].Attribute("schemeID")).Take(2).ToArray();
+        if (principal.Length != 1) throw new InvalidDataException("The document adjustments cannot be bound to one principal seller invoice.");
+        decimal allowances = 0, charges = 0;
+        foreach (var adjustment in adjustments)
+        {
+            var flags = cii ? adjustment.Elements(ram + "ChargeIndicator").Elements(udt + "Indicator").Take(2).ToArray() : adjustment.Elements(cbc + "ChargeIndicator").Take(2).ToArray();
+            var amounts = adjustment.Elements(cii ? ram + "ActualAmount" : cbc + "Amount").Take(2).ToArray();
+            if (flags.Length != 1 || flags[0].HasElements || flags[0].Value.Trim() is not ("true" or "false" or "1" or "0") ||
+                amounts.Length != 1 || amounts[0].HasElements || !decimal.TryParse(amounts[0].Value, System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
+                    System.Globalization.CultureInfo.InvariantCulture, out var value) ||
+                ((string?)amounts[0].Attribute("currencyID") is string currency && currency != principal[0].InvoiceCurrency))
+                throw new InvalidDataException("A principal invoice adjustment is ambiguous or has another currency.");
+            if (flags[0].Value.Trim() is "true" or "1") charges = checked(charges + value); else allowances = checked(allowances + value);
+        }
+        return new(principal[0].InvoiceId, allowances, charges, adjustments);
+    }
+
+    private static byte[] RestorePrincipalAdjustments(byte[] generated, XElement[] adjustments, bool cii, XmlInputLimits limits)
+    {
+        XNamespace rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+        XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        var target = FrenchBoundedXml.Load(generated);
+        var parent = cii ? target.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement").Single() : target;
+        var before = cii ? parent.Elements().FirstOrDefault(e => e.Name == ram + "SpecifiedTradePaymentTerms" || e.Name == ram + "SpecifiedTradeSettlementHeaderMonetarySummation") :
+            parent.Elements().FirstOrDefault(e => e.Name == cac + "TaxTotal" || e.Name == cac + "LegalMonetaryTotal" || e.Name == cac + "InvoiceLine" || e.Name == cac + "CreditNoteLine");
+        foreach (var adjustment in adjustments)
+            if (before is null) parent.Add(new XElement(adjustment)); else before.AddBeforeSelf(new XElement(adjustment));
+        return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
     }
 
     // A source seller tax representative follows that seller, not another group seller.
