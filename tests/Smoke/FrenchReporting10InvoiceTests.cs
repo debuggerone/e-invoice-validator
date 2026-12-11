@@ -163,6 +163,8 @@ internal static class FrenchReporting10InvoiceTests
         Assert(!FrenchTransactionReporting15Validator.CheckRegistration(registrationReport, unknownRegistry).Complete);
         var unlisted = evidence with { ByGroup = new Dictionary<int, FrenchReportingRegistrationContext> { [0] = new(new(true, false), new(false, null)) } };
         Assert(Has(FrenchTransactionReporting15Validator.CheckRegistration(registrationReport, unlisted), "FR-PPF-G1-65"));
+        var aggregate = Encoding.UTF8.GetBytes("<Report><TransactionsReport><Transactions /></TransactionsReport></Report>");
+        Assert(!FrenchTransactionReporting15Validator.CheckRegistration(aggregate, null).Complete);
         var composite = FrenchTransactionReporting15Composite.Check(registrationReport, new DateOnly(2026, 12, 1), false, null,
             null, null, null, null, null, null, null, buyerRegistered);
         Assert(composite.Outcome == "rejected" && composite.Issues.Any(x => x.Rule == "FR-PPF-G1-66"));
