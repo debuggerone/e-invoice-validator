@@ -23,6 +23,8 @@ public sealed record FrenchSchemaPackageDefinition(RuleAssetManifest Manifest, s
     /// <summary>Inclusive applicability bounds for a caller-supplied assessment date.</summary>
     public DateOnly? ValidFrom { get; init; }
     public DateOnly? ValidThrough { get; init; }
+    /// <summary>Caller-authenticated identity of the source archive, when known; this does not prove its origin or licensing.</summary>
+    public string? SourceArchiveSha256 { get; init; }
 }
 
 /// <summary>
@@ -40,6 +42,8 @@ public sealed class FrenchExchangeSchemaValidator
     private DateOnly? assessmentDate;
     /// <summary>SHA-256 of the authenticated descriptor, or null when constructed from explicit in-memory settings.</summary>
     public string? DescriptorSha256 { get; private init; }
+    /// <summary>Source archive identity asserted by the authenticated descriptor, if supplied.</summary>
+    public string? SourceArchiveSha256 { get; private init; }
 
     /// <summary>Loads exact descriptor bytes after matching an independently trusted SHA-256 identity.</summary>
     public static FrenchExchangeSchemaValidator Load(string root, byte[] descriptor, string trustedSha256)
@@ -61,9 +65,13 @@ public sealed class FrenchExchangeSchemaValidator
             throw new InvalidDataException("Incomplete French schema definition.");
         if (definition.ValidFrom is DateOnly start && definition.ValidThrough is DateOnly end && start > end)
             throw new InvalidDataException("Invalid schema applicability interval.");
+        if (definition.SourceArchiveSha256 is { } archiveHash &&
+            (archiveHash.Length != 64 || !archiveHash.All(char.IsAsciiHexDigit)))
+            throw new InvalidDataException("Invalid schema source archive identity.");
         return new(root, definition.Manifest, definition.Entry, definition.RootName, definition.RootNamespace, definition.PreloadedSchemas, definition.TrustedInternalDtdSchemas, definition.SchemaAliases)
         {
             DescriptorSha256 = Convert.ToHexString(SHA256.HashData(descriptor)).ToLowerInvariant(),
+            SourceArchiveSha256 = definition.SourceArchiveSha256?.ToLowerInvariant(),
             documentIdentifiers = CaptureIdentifiers(definition.DocumentIdentifiers),
             processIdentifiers = CaptureIdentifiers(definition.ProcessIdentifiers),
             validFrom = definition.ValidFrom,
@@ -170,7 +178,7 @@ public sealed class FrenchExchangeSchemaValidator
     {
         ArgumentNullException.ThrowIfNull(xml);
         ArgumentNullException.ThrowIfNull(inputLimits);
-        if (rootName != "Report" || rootNamespace != "" || processIdentifiers is not null || !InPeriod(assessmentDate)) return Unbound();
+        if (DescriptorSha256 is null || rootName != "Report" || rootNamespace != "" || processIdentifiers is not null || !InPeriod(assessmentDate)) return Unbound();
         if (xml.Length > inputLimits.MaxBytes) return Check(xml, inputLimits);
         var snapshot = (byte[])xml.Clone();
         try

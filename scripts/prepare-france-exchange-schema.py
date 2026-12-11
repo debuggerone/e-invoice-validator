@@ -79,6 +79,7 @@ def main():
             raise ValueError('Unexpected UBL common basic schema inventory')
         descriptor = {'Manifest': {'Version': 'DGFiP-3.2-' + args.variant, 'Source': URL,
                       'License': 'French public-platform release; see upstream terms', 'Assets': assets},
+                      'SourceArchiveSha256': SHA256,
                       'Entry': entry, 'RootName': root_name, 'RootNamespace': root_namespace,
                       'PreloadedSchemas': [signature] if ubl else [],
                       'TrustedInternalDtdSchemas': [signature] if ubl else [], 'SchemaAliases': aliases}
