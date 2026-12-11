@@ -776,8 +776,15 @@ var edifact22Lists = LoadEdifactCodeLists("EINVOICE_EDIFACT_D22A_CODE_LISTS", Ed
 invoices.MapPost("/edifact/directory-check", async (HttpRequest request, string directory, CancellationToken cancellationToken) =>
 {
     if (!HasEdifactContentType(request)) return Results.Problem(statusCode: 415, title: "Expected application/edifact or application/octet-stream.");
-    if (!Enum.TryParse<EdifactDirectory>(directory, true, out var selected) || selected is not (EdifactDirectory.D96A or EdifactDirectory.D22A))
+    if (!Enum.TryParse<EdifactDirectory>(directory, true, out var selected) || selected is not (EdifactDirectory.D96A or EdifactDirectory.D22A or EdifactDirectory.D01B))
         return Results.BadRequest(new { error = "Unsupported directory." });
+    if (selected == EdifactDirectory.D01B)
+    {
+        var eancomInput = await ReadBoundedAsync(request, cancellationToken);
+        if (eancomInput.Error is not null) return ProblemFor(eancomInput.Error);
+        var eancom = EdifactInvoic.ValidateEancom(eancomInput.Bytes!);
+        return eancom.SubsetMatches ? Results.Ok(eancom) : Results.UnprocessableEntity(eancom);
+    }
     var rules = selected == EdifactDirectory.D96A ? edifact96 : edifact22;
     if (rules is null) return Results.Problem(statusCode: 503, title: "Directory archive is not configured.");
     var input = await ReadBoundedAsync(request, cancellationToken);

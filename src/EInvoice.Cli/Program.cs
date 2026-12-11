@@ -22,6 +22,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice inspect <invoice.xml>");
     output.WriteLine("  einvoice edifact-read <invoice|order|raw> <source.edi>");
     output.WriteLine("  einvoice edifact-directory-check <D96A|D22A> <directory.zip> <source.edi> [--external <list.json> <sha256>]...");
+    output.WriteLine("  einvoice edifact-eancom-check <source.edi>");
     output.WriteLine("  einvoice edifact-write <invoice|order|raw> <request.json> <output.edi>");
     output.WriteLine("  einvoice edifact-from-xml <source.xml> <envelope.json> <output.edi> [--allow-lossy]");
     output.WriteLine("  einvoice edifact-to-xml <UblInvoice|UblCreditNote|CrossIndustryInvoice> <source.edi> <output.xml> [--allow-lossy]");
@@ -1292,6 +1293,12 @@ try
         FileRuleActivationState.Initialize(Path.GetFullPath(args[2]), args[1]);
         Console.WriteLine("Rule activation state initialized.");
         return 0;
+    }
+    if (args.Length == 2 && args[0] == "edifact-eancom-check")
+    {
+        var result = EdifactInvoic.ValidateEancom(ReadInput(args[1]));
+        Console.WriteLine(JsonSerializer.Serialize(result));
+        return result.SubsetMatches ? 3 : 2;
     }
     if (args.Length >= 4 && args[0] == "edifact-directory-check")
     {

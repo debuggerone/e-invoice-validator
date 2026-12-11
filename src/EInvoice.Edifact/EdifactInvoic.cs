@@ -12,8 +12,12 @@ public enum EdifactDirectory { Unspecified, D96A, D22A, D01B }
 public sealed record EdifactEnvelope(string Sender, string Recipient, DateTime PreparationTime,
     string InterchangeReference, string MessageReference, EdifactDirectory Directory = EdifactDirectory.Unspecified)
 {
-    /// <summary>UNH association code for D01B raw messages. It is not inferred from a partner or document.</summary>
+    /// <summary>UNH association code for D01B messages. It is not inferred from a partner or document.</summary>
     public string? AssociationCode { get; init; }
+    /// <summary>Optional UNB sender identification qualifier for D01B messages.</summary>
+    public string? SenderQualifier { get; init; }
+    /// <summary>Optional UNB recipient identification qualifier for D01B messages.</summary>
+    public string? RecipientQualifier { get; init; }
 }
 
 public sealed record EdifactReadResult(InvoiceDocument? Document, EdifactEnvelope? Envelope,
@@ -27,13 +31,26 @@ public sealed record EdifactWriteResult(byte[]? Data, IReadOnlyList<string> Loss
     public bool Succeeded => Data is not null && Issues.Count == 0;
 }
 
-/// <summary>A restricted bilateral UNOC syntax 3, INVOIC D96A and D22A exchange; see docs/edifact-invoic.md.</summary>
+/// <summary>Result of the bounded EAN010 subset checks; complete directory and GS1 validation is not available.</summary>
+public sealed record EdifactEancomValidation(bool SubsetMatches, bool Complete, IReadOnlyList<string> Losses, IReadOnlyList<Issue> Issues);
+
+/// <summary>Restricted UNOC syntax 3 INVOIC subsets for D96A, D22A and D01B EAN010; see docs/edifact-invoic.md.</summary>
 public static class EdifactInvoic
 {
     private const int MaxBytes = 2_000_000;
     private const int MaxSegments = 20_000;
     private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
     private static readonly Encoding Latin1 = Encoding.Latin1;
+
+    /// <summary>Checks the implemented D01B EAN010 invoice subset without claiming full profile validation.</summary>
+    public static EdifactEancomValidation ValidateEancom(byte[] data)
+    {
+        var parsed = Read(data);
+        if (!parsed.Succeeded) return new(false, false, parsed.Losses, parsed.Issues);
+        if (parsed.Envelope is not { Directory: EdifactDirectory.D01B, AssociationCode: "EAN010" })
+            return new(false, false, parsed.Losses, [new Issue("edifact-profile", "error", "D01B INVOIC with EAN010 association is required.")]);
+        return new(true, false, parsed.Losses, [new Issue("edifact-profile", "warning", "Complete D01B directory, GS1 EANCOM and partner rules have not been verified.")]);
+    }
 
     public static EdifactReadResult Read(byte[] data)
     {
@@ -42,8 +59,8 @@ public static class EdifactInvoic
         {
             var segments = Tokenize(data);
             var cursor = new Cursor(segments);
+            var losses = new List<string>();
             var unb = cursor.Take("UNB");
-            unb.Shape((1, 0), (1, 1), (2, 0), (3, 0), (4, 0), (4, 1), (5, 0));
             unb.Expect(1, 0, "UNOC"); unb.Expect(1, 1, "3");
             var shortDate = unb.Required(4, 0);
             var time = unb.Required(4, 1);
@@ -55,17 +72,37 @@ public static class EdifactInvoic
             var envelope = new EdifactEnvelope(unb.Required(2, 0), unb.Required(3, 0), prepared,
                 unb.Required(5, 0), "");
             var unh = cursor.Take("UNH");
-            unh.Shape((1, 0), (2, 0), (2, 1), (2, 2), (2, 3));
             unh.Expect(2, 0, "INVOIC"); unh.Expect(2, 1, "D"); unh.Expect(2, 3, "UN");
-            var directory = unh.Required(2, 2) switch { "96A" => EdifactDirectory.D96A, "22A" => EdifactDirectory.D22A, _ => throw new FormatException("Unsupported INVOIC directory.") };
-            envelope = envelope with { MessageReference = unh.Required(1, 0), Directory = directory };
+            var directory = unh.Required(2, 2) switch { "96A" => EdifactDirectory.D96A, "22A" => EdifactDirectory.D22A, "01B" => EdifactDirectory.D01B, _ => throw new FormatException("Unsupported INVOIC directory.") };
+            if (directory == EdifactDirectory.D01B)
+            {
+                unb.Shape((1, 0), (1, 1), (2, 0), (2, 1), (3, 0), (3, 1), (4, 0), (4, 1), (5, 0));
+                unh.Shape((1, 0), (2, 0), (2, 1), (2, 2), (2, 3), (2, 4));
+                unh.Expect(2, 4, "EAN010");
+                CheckInterchangeQualifier(unb.Required(2, 0), unb.Optional(2, 1));
+                CheckInterchangeQualifier(unb.Required(3, 0), unb.Optional(3, 1));
+            }
+            else
+            {
+                unb.Shape((1, 0), (1, 1), (2, 0), (3, 0), (4, 0), (4, 1), (5, 0));
+                unh.Shape((1, 0), (2, 0), (2, 1), (2, 2), (2, 3));
+            }
+            envelope = envelope with { MessageReference = unh.Required(1, 0), Directory = directory,
+                AssociationCode = directory == EdifactDirectory.D01B ? "EAN010" : null,
+                SenderQualifier = directory == EdifactDirectory.D01B ? unb.Optional(2, 1) : null,
+                RecipientQualifier = directory == EdifactDirectory.D01B ? unb.Optional(3, 1) : null };
             var messageStart = cursor.Position - 1;
+            if (directory == EdifactDirectory.D01B)
+            {
+                CheckLength(envelope.MessageReference, 14, "Message reference");
+                CheckLength(envelope.InterchangeReference, 14, "Interchange reference");
+            }
             var bgm = cursor.Take("BGM");
             bgm.Shape((1, 0), (2, 0), (3, 0));
             var type = bgm.Required(1, 0);
             if (type is not ("380" or "381")) throw new FormatException("Only BGM document codes 380 and 381 are supported.");
             var id = bgm.Required(2, 0);
-            CheckLength(id, directory == EdifactDirectory.D96A ? 35 : 70, "Document identifier");
+            CheckLength(id, directory != EdifactDirectory.D22A ? 35 : 70, "Document identifier");
             bgm.Expect(3, 0, "9");
             var issueDate = ReadDate(cursor.Take("DTM"), "137");
             DateOnly? dueDate = null, deliveryDate = null, periodStart = null, periodEnd = null;
@@ -105,7 +142,7 @@ public static class EdifactInvoic
             {
                 var rff = cursor.Take("RFF"); rff.Shape((1, 0), (1, 1));
                 var qualifier = rff.Required(1, 0); var reference = rff.Required(1, 1);
-                CheckLength(reference, directory == EdifactDirectory.D96A ? 35 : 70, "Reference identifier");
+                CheckLength(reference, directory != EdifactDirectory.D22A ? 35 : 70, "Reference identifier");
                 if (qualifier == "IV")
                 {
                     DateOnly? referenceDate = cursor.Is("DTM") ? ReadDate(cursor.Take("DTM"), "171") : null;
@@ -114,11 +151,25 @@ public static class EdifactInvoic
                 else if (qualifier is not ("ON" or "VN" or "CT" or "AAK" or "AEP" or "ALO" or "PQ") || !references.TryAdd(qualifier, reference))
                     throw new FormatException("Unsupported or duplicate header reference.");
             }
-            var seller = ReadParty(cursor.Take("NAD"), "SU", directory);
-            var bank = cursor.Is("FII") ? ReadBankAccount(cursor.Take("FII"), directory) : EmptyBank;
-            seller = ReadPartyDetails(cursor, seller, directory);
-            var buyer = ReadParty(cursor.Take("NAD"), "BY", directory);
-            buyer = ReadPartyDetails(cursor, buyer, directory);
+            InvoiceParty? seller = null, buyer = null;
+            var bank = EmptyBank;
+            for (var partyIndex = 0; partyIndex < 2; partyIndex++)
+            {
+                var partySegment = cursor.Take("NAD");
+                var role = partySegment.Required(1, 0);
+                if (directory != EdifactDirectory.D01B && role != (partyIndex == 0 ? "SU" : "BY")) throw new FormatException("Unexpected party order.");
+                if (role == "SU" && seller is null)
+                {
+                    seller = ReadParty(partySegment, role, directory, requireName: directory != EdifactDirectory.D01B);
+                    if (cursor.Is("FII")) bank = ReadBankAccount(cursor.Take("FII"), directory);
+                    seller = ReadPartyDetails(cursor, seller, directory);
+                }
+                else if (role == "BY" && buyer is null)
+                    buyer = ReadPartyDetails(cursor, ReadParty(partySegment, role, directory, requireName: directory != EdifactDirectory.D01B), directory);
+                else throw new FormatException("Seller and buyer parties are required exactly once.");
+            }
+            if (seller is null || buyer is null) throw new FormatException("Seller and buyer parties are required.");
+            if (directory == EdifactDirectory.D01B) { CheckEancomParty(seller); CheckEancomParty(buyer); }
             InvoicePayee? payee = null;
             if (cursor.IsParty("PE"))
             {
@@ -130,13 +181,22 @@ public static class EdifactInvoic
             var delivery = cursor.IsParty("DP") ? ReadDelivery(cursor, directory) : null;
             var cux = cursor.Take("CUX"); cux.Shape((1, 0), (1, 1), (1, 2));
             cux.Expect(1, 0, "2"); cux.Expect(1, 2, "4"); var currency = cux.Required(1, 1);
+            if (directory == EdifactDirectory.D01B && (currency.Length != 3 || !currency.All(c => c is >= 'A' and <= 'Z'))) throw new FormatException("The supported invoice currency is a three-letter uppercase code.");
             var adjustments = ReadAdjustments(cursor, 9999);
             var lines = new List<InvoiceLine>();
             while (cursor.Is("LIN"))
             {
                 var lin = cursor.Take("LIN"); var lineId = lin.Required(1, 0); CheckLineId(lineId, directory);
+                var identifierStart = cursor.Position - 1;
                 var (sellerItem, buyerItem, standardItem) = ReadItemIdentifiers(cursor, lin, directory);
-                var imd = cursor.Take("IMD"); imd.Shape((1, 0), (3, 3)); imd.Expect(1, 0, "F"); var description = imd.Required(3, 3); CheckLength(description, directory == EdifactDirectory.D96A ? 35 : 256, "Item description");
+                if (directory == EdifactDirectory.D01B)
+                {
+                    if (lin.Optional(3, 0) is not null) losses.Add("/LIN/C212 (identifier location is not retained by the invoice model)");
+                    foreach (var identifierSegment in segments.Segments.Skip(identifierStart).Take(cursor.Position - identifierStart))
+                        for (var element = identifierSegment.Tag == "LIN" ? 3 : 2; element < identifierSegment.Values.Count; element++)
+                            if (identifierSegment.Get(element, 1) == "EN") losses.Add("/" + identifierSegment.Tag + "/C212/7143 (EN qualifier is not retained by the invoice model)");
+                }
+                var imd = cursor.Take("IMD"); imd.Shape((1, 0), (3, 3)); imd.Expect(1, 0, "F"); var description = imd.Required(3, 3); CheckLength(description, directory != EdifactDirectory.D22A ? 35 : 256, "Item description");
                 var qty = cursor.Take("QTY"); qty.Shape((1, 0), (1, 1), (1, 2)); qty.Expect(1, 0, "47");
                 var quantity = Number(qty.Required(1, 1), cursor.DecimalMark); var unit = qty.Required(1, 2);
                 var origin = cursor.Is("ALI") ? ReadOrigin(cursor.Take("ALI")) : null;
@@ -181,7 +241,7 @@ public static class EdifactInvoic
                     var tax = cursor.Take("TAX"); tax.Shape((1, 0), (2, 0), (5, 3), (6, 0)); tax.Expect(1, 0, "7");
                     taxType = tax.Required(2, 0); if (taxType != "VAT") throw new FormatException("Only VAT is supported in this bilateral subset."); rate = Number(tax.Required(5, 3), cursor.DecimalMark); category = tax.Required(6, 0);
                 }
-                var lineAdjustments = ReadAdjustments(cursor, directory == EdifactDirectory.D96A ? 15 : 30);
+                var lineAdjustments = ReadAdjustments(cursor, directory != EdifactDirectory.D22A ? 15 : 30);
                 lines.Add(new InvoiceLine(lineId, description, quantity, unit, price, amount, category, rate, taxType, Adjustments: lineAdjustments, PriceBaseQuantity: priceBase, PriceBaseUnitCode: pri.Optional(1, 5), SellerItemId: sellerItem, BuyerItemId: buyerItem, StandardItemId: standardItem, StandardItemScheme: standardItem is null ? null : "0160", PurchaseOrderLineId: orderLine, LineNote: lineNote, OriginCountryCode: origin, PeriodStart: linePeriodStart, PeriodEnd: linePeriodEnd));
             }
             if (lines.Count == 0) throw new FormatException("At least one invoice line is required.");
@@ -209,6 +269,14 @@ public static class EdifactInvoic
             unt.Expect(2, 0, envelope.MessageReference);
             var unz = cursor.Take("UNZ"); unz.Shape((1, 0), (2, 0)); unz.Expect(1, 0, "1"); unz.Expect(2, 0, envelope.InterchangeReference);
             cursor.End();
+            if (directory == EdifactDirectory.D01B)
+            {
+                var serviceIssues = new List<Issue>();
+                foreach (var service in segments.Segments.Where(s => s.Tag is "UNB" or "UNH" or "UNS" or "UNT" or "UNZ"))
+                    EdifactServiceSyntax.Validate(new EdifactSegment(service.Tag, service.Values.Skip(1).Select(e => (IReadOnlyList<string>)e.ToArray()).ToArray()), cursor.DecimalMark, serviceIssues);
+                var error = serviceIssues.FirstOrDefault(x => x.Severity == "error");
+                if (error is not null) throw new FormatException(error.Message);
+            }
             decimal? A(string key) => amounts.TryGetValue(key, out var value) ? value : null;
             string? R(string key) => references.TryGetValue(key, out var value) ? value : null;
             var document = new InvoiceDocument
@@ -224,7 +292,7 @@ public static class EdifactInvoic
                 ReferencedInvoiceDate = invoices.Count == 0 ? null : invoices[0].IssueDate, AdditionalInvoiceReferences = invoices.Skip(1).ToArray(),
                 Lines = lines, Adjustments = adjustments, TaxSubtotals = subtotals, Totals = new InvoiceTotals(A("79"), A("389"), A("176"), A("388"), A("260"), A("259"), null, null, A("9"))
             };
-            var losses = bank.Losses.ToList();
+            losses.AddRange(bank.Losses);
             if (bank.Account is not null) losses.Add("/FII/C078/3194 (account scheme is unspecified; represented as proprietary)");
             return new(document, envelope, losses, Array.Empty<Issue>());
         }
@@ -239,18 +307,28 @@ public static class EdifactInvoic
         ArgumentNullException.ThrowIfNull(document); ArgumentNullException.ThrowIfNull(envelope);
         try
         {
-            if (envelope.Directory is not (EdifactDirectory.D96A or EdifactDirectory.D22A)) throw new FormatException("Unsupported INVOIC directory.");
-            if (envelope.AssociationCode is not null) throw new FormatException("Typed INVOIC generation does not support an association code.");
+            if (envelope.Directory is not (EdifactDirectory.D96A or EdifactDirectory.D22A or EdifactDirectory.D01B)) throw new FormatException("Unsupported INVOIC directory.");
+            if (envelope.Directory == EdifactDirectory.D01B)
+            {
+                if (envelope.AssociationCode != "EAN010") throw new FormatException("D01B INVOIC requires the EAN010 association code.");
+                CheckInterchangeQualifier(envelope.Sender, envelope.SenderQualifier);
+                CheckInterchangeQualifier(envelope.Recipient, envelope.RecipientQualifier);
+            }
+            else if (envelope.AssociationCode is not null || envelope.SenderQualifier is not null || envelope.RecipientQualifier is not null)
+                throw new FormatException("This bilateral INVOIC profile does not support envelope qualifiers.");
             if (document.TypeCode is not ("380" or "381")) throw new FormatException("Document type code 380 or 381 is required.");
             if (document.IssueDate is null || document.Id is null || document.CurrencyCode is null || document.Seller is null || document.Buyer is null || document.Lines is null || document.Lines.Count == 0 || document.Totals?.PayableAmount is null)
                 throw new FormatException("Invoice ID, issue date, currency, seller, buyer, lines and payable amount are required.");
-            CheckLength(document.Id, envelope.Directory == EdifactDirectory.D96A ? 35 : 70, "Document identifier");
+            if (envelope.Directory == EdifactDirectory.D01B && (document.CurrencyCode.Length != 3 || !document.CurrencyCode.All(c => c is >= 'A' and <= 'Z'))) throw new FormatException("The supported invoice currency is a three-letter uppercase code.");
+            if (envelope.Directory == EdifactDirectory.D01B) { CheckEancomParty(document.Seller); CheckEancomParty(document.Buyer); }
+            CheckLength(document.Id, envelope.Directory != EdifactDirectory.D22A ? 35 : 70, "Document identifier");
             ValidateComparisonInputs(document);
             if (document.TaxSubtotals is null || document.TaxSubtotals.Any(x => x is null)) throw new FormatException("Tax subtotals must not be null.");
             if (document.ReferencedInvoiceDate is not null && document.ReferencedInvoiceId is null) throw new FormatException("Referenced invoice date requires its reference.");
             if (document.AdditionalInvoiceReferences.Count != 0 && document.ReferencedInvoiceId is null) throw new FormatException("Additional invoice references require a first reference.");
             if (envelope.PreparationTime.Kind != DateTimeKind.Unspecified || envelope.PreparationTime.Year is < 1950 or > 2049 || envelope.PreparationTime.Second != 0 || envelope.PreparationTime.Ticks % TimeSpan.TicksPerSecond != 0)
                 throw new FormatException("UNB preparation time must be timezone-free and a whole minute between 1950 and 2049.");
+            if (envelope.Directory == EdifactDirectory.D01B) { CheckLength(Required(envelope.MessageReference), 14, "Message reference"); CheckLength(Required(envelope.InterchangeReference), 14, "Interchange reference"); }
             var s = new List<string>();
             var outputLength = 9;
             string E(string? value) => Escape(value);
@@ -263,9 +341,10 @@ public static class EdifactInvoic
                 s.Add(value);
             }
             void Date(string code, DateOnly date) => Add("DTM+" + code + ":" + date.ToString("yyyyMMdd", Invariant) + ":102");
-            void Reference(string code, string? value) { if (value is not null) { CheckLength(value, envelope.Directory == EdifactDirectory.D96A ? 35 : 70, "Reference identifier"); Add("RFF+" + code + ":" + E(value)); } }
-            Add("UNB+UNOC:3+" + E(Required(envelope.Sender)) + "+" + E(Required(envelope.Recipient)) + "+" + envelope.PreparationTime.ToString("yyMMdd:HHmm", Invariant) + "+" + E(Required(envelope.InterchangeReference)));
-            Add("UNH+" + E(Required(envelope.MessageReference)) + "+INVOIC:D:" + (envelope.Directory == EdifactDirectory.D96A ? "96A" : "22A") + ":UN");
+            void Reference(string code, string? value) { if (value is not null) { CheckLength(value, envelope.Directory != EdifactDirectory.D22A ? 35 : 70, "Reference identifier"); Add("RFF+" + code + ":" + E(value)); } }
+            Add("UNB+UNOC:3+" + E(Required(envelope.Sender)) + (envelope.SenderQualifier is null ? "" : ":" + E(envelope.SenderQualifier)) + "+" + E(Required(envelope.Recipient)) + (envelope.RecipientQualifier is null ? "" : ":" + E(envelope.RecipientQualifier)) + "+" + envelope.PreparationTime.ToString("yyMMdd:HHmm", Invariant) + "+" + E(Required(envelope.InterchangeReference)));
+            var messageIdentity = envelope.Directory switch { EdifactDirectory.D96A => "96A:UN", EdifactDirectory.D22A => "22A:UN", _ => "01B:UN:EAN010" };
+            Add("UNH+" + E(Required(envelope.MessageReference)) + "+INVOIC:D:" + messageIdentity);
             Add("BGM+" + document.TypeCode + "+" + E(Required(document.Id)) + "+9");
             Date("137", document.IssueDate.Value);
             if (document.DueDate is { } due) Date("13", due);
@@ -282,7 +361,7 @@ public static class EdifactInvoic
             for (var i = 0; i < document.AdditionalNotes.Count; i++)
                 HeaderNote(document.AdditionalNoteSubjectCodes.Count == 0 ? "AAI" : document.AdditionalNoteSubjectCodes[i] ?? "AAI", document.AdditionalNotes[i]);
             var paymentTerms = document.PaymentTerms;
-            if (!string.IsNullOrWhiteSpace(paymentTerms) && paymentTerms.Length <= (envelope.Directory == EdifactDirectory.D96A ? 70 : 512)) Add(FormatNote("PMT", paymentTerms, envelope.Directory));
+            if (!string.IsNullOrWhiteSpace(paymentTerms) && paymentTerms.Length <= (envelope.Directory != EdifactDirectory.D22A ? 70 : 512)) Add(FormatNote("PMT", paymentTerms, envelope.Directory));
             Reference("ON", document.PurchaseOrderReference); Reference("VN", document.SalesOrderReference); Reference("CT", document.ContractReference); Reference("AAK", document.DespatchAdviceReference); Reference("ALO", document.ReceivingAdviceReference); Reference("AEP", document.ProjectReference); Reference("PQ", document.PaymentReference);
             Reference("IV", document.ReferencedInvoiceId);
             if (document.ReferencedInvoiceDate is { } referenced) Date("171", referenced);
@@ -291,12 +370,12 @@ public static class EdifactInvoic
                 Reference("IV", Required(reference.Id));
                 if (reference.IssueDate is { } referenceDate) Date("171", referenceDate);
             }
-            void Party(string code, InvoiceParty party) => Add(FormatParty(code, party, envelope.Directory));
+            void Party(string code, InvoiceParty party) => Add(FormatParty(code, party, envelope.Directory, requireName: envelope.Directory != EdifactDirectory.D01B));
+            if (envelope.Directory == EdifactDirectory.D01B) { Party("BY", document.Buyer); WritePartyDetails(document.Buyer, envelope.Directory, Add); }
             Party("SU", document.Seller);
             if (document.Payee is null && FormatBankAccount(document.Payment?.AccountId, document.PaymentAccountName, null, null, document.Payment?.FinancialInstitutionId, null, envelope.Directory) is { } bank) Add(bank);
             WritePartyDetails(document.Seller, envelope.Directory, Add);
-            Party("BY", document.Buyer);
-            WritePartyDetails(document.Buyer, envelope.Directory, Add);
+            if (envelope.Directory != EdifactDirectory.D01B) { Party("BY", document.Buyer); WritePartyDetails(document.Buyer, envelope.Directory, Add); }
             if (document.Payee is { } payee && FormatPayee(payee, envelope.Directory) is { } payeeSegment)
             {
                 Add(payeeSegment);
@@ -310,7 +389,7 @@ public static class EdifactInvoic
                 if (line is null || line.Id is null || line.Description is null || line.Quantity is null || line.UnitCode is null || line.UnitPrice is null || line.NetAmount is null)
                     throw new FormatException("Each line requires ID, description, quantity, unit, price and net amount.");
                 CheckLineId(line.Id, envelope.Directory);
-                CheckLength(line.Description, envelope.Directory == EdifactDirectory.D96A ? 35 : 256, "Item description");
+                CheckLength(line.Description, envelope.Directory != EdifactDirectory.D22A ? 35 : 256, "Item description");
                 Add("LIN+" + E(Required(line.Id)));
                 foreach (var itemSegment in FormatItemIdentifiers(line.SellerItemId, line.BuyerItemId, line.StandardItemId, line.StandardItemScheme, envelope.Directory)) Add(itemSegment);
                 Add("IMD+F++:::" + E(Required(line.Description)));
@@ -326,7 +405,7 @@ public static class EdifactInvoic
                 if (line.PriceBaseQuantity is { } priceBase)
                 {
                     var baseText = N(priceBase); CheckNumericDigits(baseText, 9, "Price base quantity");
-                    CheckLength(line.PriceBaseUnitCode, envelope.Directory == EdifactDirectory.D96A ? 3 : 8, "Price base unit");
+                    CheckLength(line.PriceBaseUnitCode, envelope.Directory != EdifactDirectory.D22A ? 3 : 8, "Price base unit");
                     priceSegment += ":::" + baseText + (line.PriceBaseUnitCode is null ? "" : ":" + E(line.PriceBaseUnitCode));
                 }
                 Add(priceSegment);
@@ -340,7 +419,7 @@ public static class EdifactInvoic
                     if (line.TaxSchemeCode != "VAT") throw new FormatException("Only VAT is supported in this bilateral subset.");
                     Add("TAX+7+" + E(Required(line.TaxSchemeCode)) + "+++:::" + N(line.TaxPercent.Value) + "+" + E(Required(line.TaxCategoryCode)));
                 }
-                WriteAdjustments(line.Adjustments, envelope.Directory == EdifactDirectory.D96A ? 15 : 30, Add);
+                WriteAdjustments(line.Adjustments, envelope.Directory != EdifactDirectory.D22A ? 15 : 30, Add);
             }
             Add("UNS+S");
             void Amount(string code, decimal? value) { if (value is { } v) Add("MOA+" + code + ":" + N(v)); }
@@ -379,6 +458,21 @@ public static class EdifactInvoic
     }
 
     internal static string Required(string? value) => !string.IsNullOrWhiteSpace(value) ? value : throw new FormatException("A required EDIFACT value is empty.");
+    private static void CheckInterchangeQualifier(string value, string? qualifier)
+    {
+        CheckLength(Required(value), 35, "Interchange identifier");
+        if (qualifier is not (null or "14")) throw new FormatException("Only unqualified or qualifier 14 interchange identifiers are supported.");
+        if (qualifier == "14" && (value.Length != 13 || !IsGtin(value))) throw new FormatException("Qualifier 14 requires a valid 13-digit GLN check digit.");
+    }
+
+    private static void CheckEancomParty(InvoiceParty party)
+    {
+        if (party.PartyGlobalId is not null && party.PartyGlobalScheme == "0088" && (party.PartyGlobalId.Length != 13 || !IsGtin(party.PartyGlobalId)))
+            throw new FormatException("A GS1 party identifier must be a 13-digit GLN with a valid check digit.");
+        if (string.IsNullOrWhiteSpace(party.Name) && string.IsNullOrWhiteSpace(party.PartyLocalId) &&
+            (party.PartyGlobalScheme != "0088" || string.IsNullOrWhiteSpace(party.PartyGlobalId)))
+            throw new FormatException("A seller or buyer requires a name or a supported identifier.");
+    }
     internal static string Escape(string? value)
     {
         if (value is null) return "";
@@ -443,14 +537,14 @@ public static class EdifactInvoic
         if (institution is null && (list is not null || agency is not null)) throw new FormatException("Institution qualifiers require an identifier.");
         if (branch is null && (branchList is not null || branchAgency is not null)) throw new FormatException("Branch qualifiers require an identifier.");
         if (institution is not null) { Required(institution); CheckLength(institution, 11, "Institution identifier"); }
-        CheckLength(list, directory == EdifactDirectory.D96A ? 3 : 17, "Institution code list"); CheckLength(agency, 3, "Institution agency");
-        CheckLength(branch, 17, "Branch identifier"); CheckLength(branchList, directory == EdifactDirectory.D96A ? 3 : 17, "Branch code list"); CheckLength(branchAgency, 3, "Branch agency");
+        CheckLength(list, directory != EdifactDirectory.D22A ? 3 : 17, "Institution code list"); CheckLength(agency, 3, "Institution agency");
+        CheckLength(branch, 17, "Branch identifier"); CheckLength(branchList, directory != EdifactDirectory.D22A ? 3 : 17, "Branch code list"); CheckLength(branchAgency, 3, "Branch agency");
         CheckLength(institutionName, 70, "Institution name"); CheckLength(location, 70, "Institution branch location"); CheckLength(country, 3, "Institution country");
         var losses = new List<string>(); string? bic = null;
         if (additionalName is not null || accountCurrency is not null) losses.Add("/FII/C078 (additional holder name or account currency is not represented in the invoice model)");
         if (institution is not null)
         {
-            if (agency == "17" && IsBic(institution) && (list is null || directory == EdifactDirectory.D96A && list == "25"))
+            if (agency == "17" && IsBic(institution) && (list is null || directory != EdifactDirectory.D22A && list == "25"))
             {
                 bic = institution;
                 if (list is not null) losses.Add("/FII/C088/1131 (bank identification code-list qualifier is not represented)");
@@ -478,8 +572,8 @@ public static class EdifactInvoic
         {
             if (details.Identifier is null && (details.CodeList is not null || details.Agency is not null) || details.BranchIdentifier is null && (details.BranchCodeList is not null || details.BranchAgency is not null))
                 throw new FormatException("Institution and branch qualifiers require their identifiers.");
-            CheckLength(details.Identifier, 11, "Institution identifier"); CheckLength(details.CodeList, directory == EdifactDirectory.D96A ? 3 : 17, "Institution code list"); CheckLength(details.Agency, 3, "Institution agency");
-            CheckLength(details.BranchIdentifier, 17, "Branch identifier"); CheckLength(details.BranchCodeList, directory == EdifactDirectory.D96A ? 3 : 17, "Branch code list"); CheckLength(details.BranchAgency, 3, "Branch agency");
+            CheckLength(details.Identifier, 11, "Institution identifier"); CheckLength(details.CodeList, directory != EdifactDirectory.D22A ? 3 : 17, "Institution code list"); CheckLength(details.Agency, 3, "Institution agency");
+            CheckLength(details.BranchIdentifier, 17, "Branch identifier"); CheckLength(details.BranchCodeList, directory != EdifactDirectory.D22A ? 3 : 17, "Branch code list"); CheckLength(details.BranchAgency, 3, "Branch agency");
             CheckLength(details.Name, 70, "Institution name"); CheckLength(details.BranchLocation, 70, "Institution branch location"); CheckLength(details.CountryCode, 3, "Institution country");
         }
         if (mappedAccount is null && mappedName is null && additionalName is null && currency is null && mappedBic is null && details is null) return null;
@@ -572,7 +666,7 @@ public static class EdifactInvoic
     }
     internal static InvoiceParty ReadParty(Segment segment, string qualifier, EdifactDirectory directory, bool requireName = true)
     {
-        if (directory == EdifactDirectory.D96A)
+        if (directory != EdifactDirectory.D22A)
             segment.Shape((1, 0), (2, 0), (2, 2), (4, 0), (5, 0), (5, 1), (5, 2), (6, 0), (7, 0), (8, 0), (9, 0));
         else
             segment.Shape((1, 0), (2, 0), (2, 2), (4, 0), (5, 0), (5, 1), (5, 2), (6, 0), (7, 3), (8, 0), (9, 0));
@@ -580,8 +674,8 @@ public static class EdifactInvoic
         var identifier = segment.Optional(2, 0); var agency = segment.Optional(2, 2);
         if (agency is not (null or "9") || (agency is not null && identifier is null))
             throw new FormatException("Unsupported NAD identifier agency.");
-        if (directory == EdifactDirectory.D96A && segment.Optional(7, 0) is not null)
-            throw new FormatException("D96A subdivision identifiers cannot be mapped to a region name without an agreement.");
+        if (directory != EdifactDirectory.D22A && segment.Optional(7, 0) is not null)
+            throw new FormatException("Subdivision identifiers cannot be mapped to a region name in this subset.");
         if (segment.Optional(5, 0) is null && (segment.Optional(5, 1) is not null || segment.Optional(5, 2) is not null))
             throw new FormatException("Additional address lines require the first street line.");
         var party = new InvoiceParty(requireName ? segment.Required(4, 0) : segment.Optional(4, 0), CountryCode: segment.Optional(9, 0), Street: segment.Optional(5, 0),
@@ -605,7 +699,7 @@ public static class EdifactInvoic
         if (cursor.Is("LOC"))
         {
             var loc = cursor.Take("LOC"); loc.Shape((1, 0), (2, 0), (2, 2)); loc.Expect(1, 0, "7");
-            id = loc.Required(2, 0); CheckLength(id, directory == EdifactDirectory.D96A ? 25 : 35, "Delivery location identifier");
+            id = loc.Required(2, 0); CheckLength(id, directory != EdifactDirectory.D22A ? 25 : 35, "Delivery location identifier");
             var agency = loc.Optional(2, 2);
             if (agency is not (null or "9")) throw new FormatException("Unsupported delivery location identifier agency.");
             scheme = agency == "9" ? "0088" : null;
@@ -617,8 +711,8 @@ public static class EdifactInvoic
     {
         var address = delivery.Address;
         var name = delivery.Name; var id = delivery.LocationId;
-        name = !string.IsNullOrWhiteSpace(name) && name.Length <= (directory == EdifactDirectory.D96A ? 35 : 70) ? name : null;
-        id = !string.IsNullOrWhiteSpace(id) && id.Length <= (directory == EdifactDirectory.D96A ? 25 : 35) && (delivery.LocationScheme is null or "0088") ? id : null;
+        name = !string.IsNullOrWhiteSpace(name) && name.Length <= (directory != EdifactDirectory.D22A ? 35 : 70) ? name : null;
+        id = !string.IsNullOrWhiteSpace(id) && id.Length <= (directory != EdifactDirectory.D22A ? 25 : 35) && (delivery.LocationScheme is null or "0088") ? id : null;
         var hasAddress = address is not null && (!string.IsNullOrWhiteSpace(address.Street) || !string.IsNullOrWhiteSpace(address.City) ||
             !string.IsNullOrWhiteSpace(address.PostalCode) || !string.IsNullOrWhiteSpace(address.CountryCode) || directory == EdifactDirectory.D22A && !string.IsNullOrWhiteSpace(address.Region));
         if (name is null && id is null && !hasAddress) return;
@@ -635,14 +729,14 @@ public static class EdifactInvoic
         if (name is null && id is null) throw new FormatException("Payee requires a name or identifier.");
         if (agency is not (null or "9") || agency is not null && id is null) throw new FormatException("Unsupported payee identifier agency.");
         if (id is not null) { Required(id); CheckLength(id, 35, "Payee identifier"); }
-        if (name is not null) { Required(name); CheckLength(name, directory == EdifactDirectory.D96A ? 35 : 70, "Payee name"); }
+        if (name is not null) { Required(name); CheckLength(name, directory != EdifactDirectory.D22A ? 35 : 70, "Payee name"); }
         return new InvoicePayee(name, id, agency == "9" ? "0088" : null, null, null);
     }
 
     private static string? FormatPayee(InvoicePayee payee, EdifactDirectory directory)
     {
         var name = payee.Name; var id = payee.Id;
-        name = !string.IsNullOrWhiteSpace(name) && name.Length <= (directory == EdifactDirectory.D96A ? 35 : 70) ? name : null;
+        name = !string.IsNullOrWhiteSpace(name) && name.Length <= (directory != EdifactDirectory.D22A ? 35 : 70) ? name : null;
         id = !string.IsNullOrWhiteSpace(id) && id.Length <= 35 && (payee.IdScheme is null or "0088") ? id : null;
         if (name is null && id is null) return null;
         return "NAD+PE+" + Escape(id) + (id is not null && payee.IdScheme == "0088" ? "::9" : "") + "++" + Escape(name);
@@ -655,7 +749,7 @@ public static class EdifactInvoic
         {
             var rff = cursor.Take("RFF"); rff.Shape((1, 0), (1, 1));
             var qualifier = rff.Required(1, 0); var value = rff.Required(1, 1);
-            CheckLength(value, directory == EdifactDirectory.D96A ? 35 : 70, "Party tax reference");
+            CheckLength(value, directory != EdifactDirectory.D22A ? 35 : 70, "Party tax reference");
             if (qualifier == "VA" && vat is null) vat = value;
             else if (qualifier == "FC" && fiscal is null) fiscal = value;
             else throw new FormatException("Unsupported or duplicate party tax reference.");
@@ -665,7 +759,7 @@ public static class EdifactInvoic
         {
             var cta = cursor.Take("CTA"); cta.Shape((1, 0), (2, 1)); cta.Expect(1, 0, "IC");
             contact = cta.Optional(2, 1);
-            if (contact is not null) { Required(contact); CheckLength(contact, directory == EdifactDirectory.D96A ? 35 : 256, "Contact name"); }
+            if (contact is not null) { Required(contact); CheckLength(contact, directory != EdifactDirectory.D22A ? 35 : 256, "Contact name"); }
             var count = 0;
             while (cursor.Is("COM"))
             {
@@ -684,13 +778,13 @@ public static class EdifactInvoic
 
     internal static void WritePartyDetails(InvoiceParty party, EdifactDirectory directory, Action<string> add)
     {
-        var referenceLimit = directory == EdifactDirectory.D96A ? 35 : 70;
+        var referenceLimit = directory != EdifactDirectory.D22A ? 35 : 70;
         var vat = party.VatId; var fiscal = party.TaxRegistrationId;
         if (!string.IsNullOrWhiteSpace(vat) && vat.Length <= referenceLimit) add("RFF+VA:" + Escape(vat));
         if ((party.TaxRegistrationScheme is null or "FC") && !string.IsNullOrWhiteSpace(fiscal) && fiscal.Length <= referenceLimit)
             add("RFF+FC:" + Escape(fiscal));
         var name = party.ContactName; var telephone = party.ContactTelephone; var email = party.ContactEmail;
-        name = !string.IsNullOrWhiteSpace(name) && name.Length <= (directory == EdifactDirectory.D96A ? 35 : 256) ? name : null;
+        name = !string.IsNullOrWhiteSpace(name) && name.Length <= (directory != EdifactDirectory.D22A ? 35 : 256) ? name : null;
         telephone = !string.IsNullOrWhiteSpace(telephone) && telephone.Length <= 512 ? telephone : null;
         email = !string.IsNullOrWhiteSpace(email) && email.Length <= 512 ? email : null;
         if (name is null && telephone is null && email is null) return;
@@ -710,7 +804,7 @@ public static class EdifactInvoic
     internal static void CheckPriceBase(decimal? quantity, string? unit, EdifactDirectory directory)
     {
         if (quantity is <= 0) throw new FormatException("Price base quantity must be positive.");
-        CheckLength(unit, directory == EdifactDirectory.D96A ? 3 : 8, "Price base unit");
+        CheckLength(unit, directory != EdifactDirectory.D22A ? 3 : 8, "Price base unit");
     }
     internal static (string? Seller, string? Buyer, string? Standard) ReadItemIdentifiers(Cursor cursor, Segment lin, EdifactDirectory directory)
     {
@@ -725,7 +819,7 @@ public static class EdifactInvoic
             CheckLength(id, 35, "Item identifier");
             if (qualifier == "SA" && seller is null) seller = id;
             else if (qualifier == "BP" && buyer is null) buyer = id;
-            else if (standard is null && ((qualifier == "EN" && id.Length is (8 or 13)) || (directory == EdifactDirectory.D22A && qualifier == "SRV")) && IsGtin(id)) standard = id;
+            else if (standard is null && ((qualifier == "EN" && id.Length is (8 or 13)) || ((directory is EdifactDirectory.D22A or EdifactDirectory.D01B) && qualifier == "SRV")) && IsGtin(id)) standard = id;
             else throw new FormatException("Unsupported or duplicate item identifier qualifier.");
         }
         ReadIdentifier(lin, 3);
@@ -745,7 +839,7 @@ public static class EdifactInvoic
     {
         if (seller is not null) { CheckLength(seller, 35, "Item identifier"); yield return "PIA+1+" + Escape(Required(seller)) + ":SA"; }
         if (buyer is not null) { CheckLength(buyer, 35, "Item identifier"); yield return "PIA+1+" + Escape(Required(buyer)) + ":BP"; }
-        if (scheme == "0160" && standard is not null && IsGtin(standard) && (directory == EdifactDirectory.D22A || standard.Length is 8 or 13))
+        if (scheme == "0160" && standard is not null && IsGtin(standard) && ((directory is EdifactDirectory.D22A or EdifactDirectory.D01B) || standard.Length is 8 or 13))
             yield return "PIA+1+" + standard + ":" + (directory == EdifactDirectory.D96A ? "EN" : "SRV");
     }
     internal static bool IsGtin(string value)
@@ -758,16 +852,16 @@ public static class EdifactInvoic
     internal static void CheckLineId(string value, EdifactDirectory directory)
     {
         CheckLength(value, 6, "Line identifier");
-        if (directory == EdifactDirectory.D96A && !value.All(char.IsAsciiDigit))
-            throw new FormatException("D96A line identifiers must be numeric.");
+        if (directory != EdifactDirectory.D22A && !value.All(char.IsAsciiDigit))
+            throw new FormatException("This directory subset requires numeric line identifiers.");
     }
     private static void ValidatePartyLengths(InvoiceParty party, EdifactDirectory directory)
     {
-        CheckLength(party.Name, directory == EdifactDirectory.D96A ? 35 : 70, "Party name");
+        CheckLength(party.Name, directory != EdifactDirectory.D22A ? 35 : 70, "Party name");
         CheckLength(party.PartyGlobalId, 35, "Party identifier"); CheckLength(party.PartyLocalId, 35, "Party identifier");
-        var streetLimit = directory == EdifactDirectory.D96A ? 35 : 256;
+        var streetLimit = directory != EdifactDirectory.D22A ? 35 : 256;
         CheckLength(party.Street, streetLimit, "Street"); CheckLength(party.AdditionalStreet, streetLimit, "Additional street"); CheckLength(party.ThirdAddressLine, streetLimit, "Third address line");
-        CheckLength(party.City, 35, "City"); CheckLength(party.PostalCode, directory == EdifactDirectory.D96A ? 9 : 17, "Postal code");
+        CheckLength(party.City, 35, "City"); CheckLength(party.PostalCode, directory != EdifactDirectory.D22A ? 9 : 17, "Postal code");
         CheckLength(party.CountryCode, 3, "Country code");
         if (directory == EdifactDirectory.D22A) CheckLength(party.Region, 70, "Region name");
     }
@@ -800,7 +894,7 @@ public static class EdifactInvoic
     {
         if (subject.Length != 3 || !subject.All(c => c is >= 'A' and <= 'Z' or >= '0' and <= '9'))
             throw new FormatException("Note subject must be three uppercase letters or digits.");
-        if (string.IsNullOrWhiteSpace(text) || text.Length > (directory == EdifactDirectory.D96A ? 70 : 512))
+        if (string.IsNullOrWhiteSpace(text) || text.Length > (directory != EdifactDirectory.D22A ? 70 : 512))
             throw new FormatException("Note text is empty or exceeds the directory component limit.");
     }
 

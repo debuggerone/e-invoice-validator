@@ -28,7 +28,9 @@ public static class EdifactConversion
         if (!source.Succeeded) return new(null, source.Losses, source.Issues);
         if (target is not (InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote or InvoiceSyntax.CrossIndustryInvoice))
             return new(null, source.Losses, [new Issue("conversion", "error", "Unsupported XML invoice target.")]);
-        var envelopeLosses = new[] { "/UNB (interchange envelope is not represented in XML)", "/UNH/0062 (message reference is not represented in XML)" };
+        var envelopeLosses = new List<string> { "/UNB (interchange envelope is not represented in XML)", "/UNH/0062 (message reference is not represented in XML)" };
+        if (source.Envelope is { Directory: EdifactDirectory.D01B })
+            envelopeLosses.Add("/UNH/S009 (D01B EAN010 message identity is not represented in XML)");
         var document = source.Document!;
         if ((target == InvoiceSyntax.UblInvoice && document.TypeCode != "380") || (target == InvoiceSyntax.UblCreditNote && document.TypeCode != "381"))
             return new(null, source.Losses, [new Issue("conversion", "error", "The target type does not match the INVOIC document type.")]);

@@ -55,7 +55,12 @@ public static class EdifactRaw
             var advice = data.Length >= 9 && data[0] == 'U' && data[1] == 'N' && data[2] == 'A';
             var separators = advice ? new EdifactSeparators((char)data[3], (char)data[4], (char)data[5], (char)data[6], (char)data[8], true)
                 : new EdifactSeparators(':', '+', '.', '?', '\'', false);
-            var envelope = new EdifactEnvelope(unb.Required(2, 0), unb.Required(3, 0), prepared, interchangeRef, messageRef, version) { AssociationCode = association };
+            var envelope = new EdifactEnvelope(unb.Required(2, 0), unb.Required(3, 0), prepared, interchangeRef, messageRef, version)
+            {
+                AssociationCode = association,
+                SenderQualifier = version == EdifactDirectory.D01B ? unb.Optional(2, 1) : null,
+                RecipientQualifier = version == EdifactDirectory.D01B ? unb.Optional(3, 1) : null
+            };
             var raw = segments.Select(s => new EdifactSegment(s.Tag, s.Values.Skip(1).Select(e => (IReadOnlyList<string>)e.ToArray()).ToArray())).ToArray();
             return new(new EdifactMessage(type, envelope, separators, raw), Array.Empty<Issue>());
         }

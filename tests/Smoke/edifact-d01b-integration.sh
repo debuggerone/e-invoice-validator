@@ -22,6 +22,24 @@ for _ in {1..60}; do
   if ! kill -0 "$api_pid" 2>/dev/null; then exit 1; fi
   sleep 1
 done
+# Synthetic typed subset fixture; it does not claim GS1 conformance.
+printf "%s" "UNA:+.? 'UNB+UNOC:3+4006381333931:14+4006381333931:14+261211:1030+I1'UNH+M1+INVOIC:D:01B:UN:EAN010'BGM+380+INV1+9'DTM+137:20261211:102'NAD+BY+4006381333931::9'NAD+SU+4006381333931::9'CUX+2:EUR:4'LIN+1'PIA+1+4006381333931:SRV'IMD+F++:::Service'QTY+47:2:C62'MOA+203:20'PRI+AAA:10'UNS+S'MOA+9:20'UNT+15+M1'UNZ+1+I1'" > "$scratch/invoice.edi"
+dotnet "$cli" edifact-read invoice "$scratch/invoice.edi" > "$scratch/invoice.json"
+python3 - "$scratch/invoice.json" "$scratch/invoice-write.json" <<'PY'
+import json, sys
+from pathlib import Path
+value = json.loads(Path(sys.argv[1]).read_text())
+assert value['Succeeded'] and value['Envelope']['AssociationCode'] == 'EAN010'
+Path(sys.argv[2]).write_text(json.dumps({'document': value['Document'], 'envelope': value['Envelope']}))
+PY
+dotnet "$cli" edifact-write invoice "$scratch/invoice-write.json" "$scratch/typed.edi" > /dev/null
+status=0
+dotnet "$cli" edifact-eancom-check "$scratch/typed.edi" > "$scratch/check.json" || status=$?
+[ "$status" = 3 ]
+python3 -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["SubsetMatches"] and not x["Complete"]' "$scratch/check.json"
+status=$(curl -sS -o "$scratch/checked.json" -w '%{http_code}' -H 'Authorization: Bearer synthetic-test' -H 'Content-Type: application/edifact' --data-binary "@$scratch/typed.edi" "http://127.0.0.1:$port/v1/invoices/edifact/directory-check?directory=D01B")
+[ "$status" = 200 ]
+python3 -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["subsetMatches"] and not x["complete"]' "$scratch/checked.json"
 [ "$ready" = true ]
 for pair in INVOIC:380 INVOIC:381 ORDERS:220; do
   type=${pair%:*} code=${pair#*:}
