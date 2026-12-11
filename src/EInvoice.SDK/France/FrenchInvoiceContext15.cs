@@ -120,8 +120,18 @@ public static class FrenchInvoiceContext15
         var root = FrenchBoundedXml.Load(xml);
         IEnumerable<XElement> dates;
         if (root.Name == Cii + "CrossIndustryInvoice")
-            dates = root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "ApplicableHeaderTradeSettlement")
-                .Elements(Ram + "SpecifiedTradePaymentTerms").Elements(Ram + "DueDateDateTime").Elements(Udt + "DateTimeString");
+        {
+            var transactions = root.Elements(Cii + "SupplyChainTradeTransaction").Take(2).ToArray();
+            if (transactions.Length > 1) return null;
+            var settlements = transactions.Elements(Ram + "ApplicableHeaderTradeSettlement").Take(2).ToArray();
+            if (settlements.Length > 1) return null;
+            var wrappers = settlements.Elements(Ram + "SpecifiedTradePaymentTerms").Elements(Ram + "DueDateDateTime").Take(2).ToArray();
+            if (wrappers.Length > 1) return null;
+            if (wrappers.Length == 0) return false;
+            dates = wrappers.Elements(Udt + "DateTimeString");
+            // An empty date wrapper is malformed, not evidence that no date was supplied.
+            if (!dates.Any()) return null;
+        }
         else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
                  root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
         {
