@@ -34,7 +34,7 @@ public static class FrenchInvoice15VatTaxableTotalSupplement
             var profile = profiles[0].Value;
             if (profile == En || (isCii && profile == Basic)) return new(true, []);
             if (profile != Ctc && !(isCii && profile == Fx)) return Incomplete();
-            if (evidence is null || evidence.UsesVatInclusiveTotalMethod is null || !string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase)) return Incomplete();
+            if (evidence is not null && !string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase)) return Incomplete();
             XElement[] currencies, totals, lines, adjustments, logistics, taxes;
             if (isCii)
             {
@@ -61,7 +61,8 @@ public static class FrenchInvoice15VatTaxableTotalSupplement
                 adjustments = root.Elements(cac + "AllowanceCharge").Take(10001).ToArray();
                 logistics = [];
             }
-            if (currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value) || currencies[0].Value != evidence.CurrencyCode) return Incomplete();
+            if (currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value) || (evidence is not null && currencies[0].Value != evidence.CurrencyCode)) return Incomplete();
+            evidence ??= new FrenchInvoice15VatInclusiveTotalEvidence(string.Empty, currencies[0].Value, null);
             if (evidence.UsesVatInclusiveTotalMethod == false) return new(true, []);
             if (lines.Length > 10000 || adjustments.Length > 10000 || logistics.Length > 10000 || taxes.Length is 0 or > 10000 || totals.Length != 1 || !FrenchInvoice15VatInclusiveSupplement.Number(totals[0], 2, evidence.CurrencyCode, out var net)) return Incomplete();
             BigInteger taxable = 0;
@@ -77,6 +78,9 @@ public static class FrenchInvoice15VatTaxableTotalSupplement
                 vatCount++;
             }
             if (vatCount == 0) return Incomplete();
+            // Equality satisfies the rule regardless of method or assignment applicability.
+            if (net == taxable && evidence.AllAmountsAssignedToVatBreakdowns != false) return new(true, []);
+            if (evidence.UsesVatInclusiveTotalMethod is null) return Incomplete();
             var mappedLines = isUbl ? French15ExtendedReader.Read(xml).Lines : [];
             if (isUbl && mappedLines.Count != lines.Length) return Incomplete();
             var count = 0;
