@@ -24,7 +24,20 @@ public sealed record FrenchInvoiceContext15Evidence(DateOnly? InvoiceDate, DateO
     public FrenchInvoice15AdjustmentMeaningEvidence? AdjustmentMeanings { get; init; }
     /// <summary>Caller-supplied effective-price facts, bound to the exact invoice bytes.</summary>
     public FrenchInvoice15EffectivePriceEvidence? EffectivePrices { get; init; }
+    /// <summary>Caller-authenticated VAT treatment of typed price groups, bound to the exact invoice.</summary>
+    public FrenchInvoice15TypedPriceVatEvidence? TypedPriceVat { get; init; }
 }
+
+/// <summary>VAT rate and category established for an exact typed price group.</summary>
+public sealed record FrenchInvoice15TypedPriceVatTreatment(string Rate, string CategoryCode);
+
+/// <summary>VAT treatments keyed by typed price code separately for net and gross groups.</summary>
+public sealed record FrenchInvoice15TypedPriceVatLine(IReadOnlyDictionary<string, FrenchInvoice15TypedPriceVatTreatment>? NetPrices,
+    IReadOnlyDictionary<string, FrenchInvoice15TypedPriceVatTreatment>? GrossPrices);
+
+/// <summary>Caller-authenticated typed-price VAT facts bound to invoice bytes, currency and line ID.</summary>
+public sealed record FrenchInvoice15TypedPriceVatEvidence(string InputSha256, string CurrencyCode,
+    IReadOnlyDictionary<string, FrenchInvoice15TypedPriceVatLine> Lines);
 
 /// <summary>Whether a line has an effective price and, when present, its externally established value and basis.</summary>
 public sealed record FrenchInvoice15EffectivePriceLine(bool Present, string? Price, string? BaseQuantity, string? BaseUnitCode);
