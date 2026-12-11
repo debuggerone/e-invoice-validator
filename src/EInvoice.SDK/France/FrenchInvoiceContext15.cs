@@ -68,10 +68,18 @@ public sealed record FrenchInvoice15VatInclusiveAdjustmentEvidence(string InputS
     IReadOnlyDictionary<int, FrenchInvoice15VatInclusiveAdjustmentFact> Adjustments);
 
 /// <summary>Whether a VAT breakdown is part of an inclusive calculation and its caller-authenticated method.</summary>
-public sealed record FrenchInvoice15VatBreakdownFact(bool? PartOfVatInclusiveCalculation, string? Method);
+public sealed record FrenchInvoice15VatBreakdownFact(bool? PartOfVatInclusiveCalculation, string? Method)
+{
+    /// <summary>UBL-only externally established VAT-inclusive subtotal.</summary>
+    public string? UblInclusiveAmount { get; init; }
+}
 
 /// <summary>VAT breakdown facts keyed by zero-based header tax position and bound to the exact invoice bytes.</summary>
-public sealed record FrenchInvoice15VatBreakdownEvidence(string InputSha256, IReadOnlyDictionary<int, FrenchInvoice15VatBreakdownFact> Breakdowns);
+public sealed record FrenchInvoice15VatBreakdownEvidence(string InputSha256, IReadOnlyDictionary<int, FrenchInvoice15VatBreakdownFact> Breakdowns)
+{
+    /// <summary>Invoice currency for externally supplied UBL inclusive amounts.</summary>
+    public string? CurrencyCode { get; init; }
+}
 
 /// <summary>VAT rate and category established for an exact typed price group.</summary>
 public sealed record FrenchInvoice15TypedPriceVatTreatment(string Rate, string CategoryCode);

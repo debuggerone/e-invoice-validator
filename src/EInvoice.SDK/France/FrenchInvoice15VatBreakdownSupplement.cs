@@ -26,24 +26,32 @@ public static class FrenchInvoice15VatBreakdownSupplement
             XNamespace cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
             XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
             XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
-            if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
-                root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
-            {
-                var ublProfiles = root.Elements(cbc + "CustomizationID").Take(2).ToArray();
-                return ublProfiles.Length == 1 && !ublProfiles[0].HasElements && ublProfiles[0].Value == En ? new(true, []) : Incomplete();
-            }
-            if (root.Name != cii + "CrossIndustryInvoice") return Incomplete();
-            var profiles = root.Elements(cii + "ExchangedDocumentContext").Elements(ram + "GuidelineSpecifiedDocumentContextParameter").Elements(ram + "ID").Take(2).ToArray();
+            XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+            var isCii = root.Name == cii + "CrossIndustryInvoice";
+            var isUbl = root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2");
+            if (!isCii && !isUbl) return Incomplete();
+            var profiles = isCii ? root.Elements(cii + "ExchangedDocumentContext").Elements(ram + "GuidelineSpecifiedDocumentContextParameter").Elements(ram + "ID").Take(2).ToArray() : root.Elements(cbc + "CustomizationID").Take(2).ToArray();
             if (profiles.Length != 1 || profiles[0].HasElements) return Incomplete();
             var profile = profiles[0].Value;
-            if (profile is En or Basic) return new(true, []);
-            if (profile is not (Ctc or Fx)) return Incomplete();
-            var transactions = root.Elements(cii + "SupplyChainTradeTransaction").Take(2).ToArray();
-            var settlements = transactions.Length == 1 ? transactions[0].Elements(ram + "ApplicableHeaderTradeSettlement").Take(2).ToArray() : [];
-            if (settlements.Length != 1) return Incomplete();
-            var taxes = settlements[0].Elements(ram + "ApplicableTradeTax").Take(10001).ToArray();
+            if (profile == En || (isCii && profile == Basic)) return new(true, []);
+            if (profile != Ctc && !(isCii && profile == Fx)) return Incomplete();
+            XElement[] taxes, currencies;
+            if (isCii)
+            {
+                var transactions = root.Elements(cii + "SupplyChainTradeTransaction").Take(2).ToArray();
+                var settlements = transactions.Length == 1 ? transactions[0].Elements(ram + "ApplicableHeaderTradeSettlement").Take(2).ToArray() : [];
+                if (settlements.Length != 1) return Incomplete();
+                taxes = settlements[0].Elements(ram + "ApplicableTradeTax").Take(10001).ToArray();
+                currencies = settlements[0].Elements(ram + "InvoiceCurrencyCode").Take(2).ToArray();
+            }
+            else
+            {
+                currencies = root.Elements(cbc + "DocumentCurrencyCode").Take(2).ToArray();
+                if (currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value) ||
+                    !FrenchInvoice15UblVatTotal.TrySelect(root.Elements(cac + "TaxTotal").Take(10001).ToArray(), currencies[0].Value, out var selected) || selected?.Parent is null) return Incomplete();
+                taxes = selected.Parent.Elements(cac + "TaxSubtotal").Take(10001).ToArray();
+            }
             if (taxes.Length > 10000) return Incomplete();
-            var currencies = settlements[0].Elements(ram + "InvoiceCurrencyCode").Take(2).ToArray();
             var usable = evidence is not null && evidence.Breakdowns is not null && evidence.Breakdowns.Count <= 10000 &&
                 string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase);
             var complete = evidence is null || usable;
@@ -52,25 +60,28 @@ public static class FrenchInvoice15VatBreakdownSupplement
             for (var index = 0; index < taxes.Length; index++)
             {
                 var tax = taxes[index];
-                var type = tax.Elements(ram + "TypeCode").Take(2).ToArray();
+                var type = isCii ? tax.Elements(ram + "TypeCode").Take(2).ToArray() : tax.Elements(cac + "TaxCategory").Elements(cac + "TaxScheme").Elements(cbc + "ID").Take(2).ToArray();
                 if (type.Length != 1 || type[0].HasElements || string.IsNullOrWhiteSpace(type[0].Value)) { complete = false; continue; }
                 if (type[0].Value != "VAT") continue;
-                var gross = tax.Elements(ram + "GrandTotalAmount").Take(2).ToArray();
-                if (gross.Length == 0) continue;
+                var gross = isCii ? tax.Elements(ram + "GrandTotalAmount").Take(2).ToArray() : [];
+                if (isCii && gross.Length == 0) continue;
                 if (gross.Length > 1) { complete = false; continue; }
                 FrenchInvoice15VatBreakdownFact? fact = null;
                 if (usable && evidence!.Breakdowns.TryGetValue(index, out fact)) seen.Add(index);
                 if (fact?.PartOfVatInclusiveCalculation is null) { complete = false; continue; }
+                if (isCii && fact.UblInclusiveAmount is not null) { complete = false; continue; }
                 if (fact.PartOfVatInclusiveCalculation == false)
                 {
                     if (fact.Method is not null) complete = false;
                     continue;
                 }
                 if (currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value)) { complete = false; continue; }
-                var basis = tax.Elements(ram + "BasisAmount").Take(2).ToArray();
-                var amount = tax.Elements(ram + "CalculatedAmount").Take(2).ToArray();
-                if (basis.Length != 1 || amount.Length != 1 ||
-                    !FrenchInvoice15VatInclusiveSupplement.Number(gross[0], 2, currencies[0].Value, out var inclusive) ||
+                var basis = tax.Elements(isCii ? ram + "BasisAmount" : cbc + "TaxableAmount").Take(2).ToArray();
+                var amount = tax.Elements(isCii ? ram + "CalculatedAmount" : cbc + "TaxAmount").Take(2).ToArray();
+                BigInteger inclusive = 0;
+                var inclusiveValid = isCii ? FrenchInvoice15VatInclusiveSupplement.Number(gross[0], 2, currencies[0].Value, out inclusive) :
+                    evidence!.CurrencyCode == currencies[0].Value && FrenchInvoice15VatInclusiveSupplement.Number(fact.UblInclusiveAmount, 2, out inclusive);
+                if (basis.Length != 1 || amount.Length != 1 || !inclusiveValid ||
                     !FrenchInvoice15VatInclusiveSupplement.Number(basis[0], 2, currencies[0].Value, out var net) ||
                     !FrenchInvoice15VatInclusiveSupplement.Number(amount[0], 2, currencies[0].Value, out var vat))
                 { complete = false; continue; }
