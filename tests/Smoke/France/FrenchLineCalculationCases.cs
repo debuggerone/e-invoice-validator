@@ -61,16 +61,28 @@ internal static class FrenchLineCalculationCases
         var jpyCombined = composite.CheckInvoice(Encoding.UTF8.GetBytes(jpyWarning), false, null, context: jpyContext);
         check(jpyCombined.Issues.Any(i => i.Rule == "BR-FREXT-CO-32" && i.Severity == "warning"), "The composite passes precision evidence to line calculations");
         const string sourceHash = "0000000000000000000000000000000000000000000000000000000000000000";
-        var descriptor = Encoding.UTF8.GetBytes("{\"schemaVersion\":1,\"standard\":\"afnor-xp-z12-012-currency-precision\",\"version\":\"1.5\",\"sourceArchiveSha256\":\"" + sourceHash + "\",\"minorUnits\":{\"JPY\":0,\"USD\":2}} ");
+        var descriptor = Encoding.UTF8.GetBytes("{\"schemaVersion\":2,\"standard\":\"afnor-xp-z12-012-currency-precision\",\"version\":\"1.5\",\"sourceArchiveSha256\":\"" + sourceHash + "\",\"validFrom\":\"2026-11-15\",\"validUntilExclusive\":\"2027-05-15\",\"minorUnits\":{\"JPY\":0,\"USD\":2}} ");
         var table = FrenchInvoice15CurrencyPrecisionTable.Load(descriptor, Convert.ToHexString(SHA256.HashData(descriptor)));
-        var tableResult = FrenchInvoice15LineCalculationSupplement.Check(Encoding.UTF8.GetBytes(jpyWarning), null, table);
+        var date = new DateOnly(2026, 11, 15);
+        var tableResult = FrenchInvoice15LineCalculationSupplement.Check(Encoding.UTF8.GetBytes(jpyWarning), null, table, date);
         check(tableResult.Complete && tableResult.Issues.Any(i => i.Rule == "BR-FREXT-CO-32"), "Authenticated precision data supplies non-EUR tolerance");
-        check(!FrenchInvoice15LineCalculationSupplement.Check(Encoding.UTF8.GetBytes(jpyWarning), new("JPY", 2), table).Complete,
+        check(!FrenchInvoice15LineCalculationSupplement.Check(Encoding.UTF8.GetBytes(jpyWarning), new("JPY", 2), table, date).Complete,
             "Conflicting explicit precision and authenticated data are incomplete");
-        var tableContext = new FrenchInvoiceContext15Evidence(null, null, null) { CurrencyPrecisionTable = table };
+        check(!FrenchInvoice15LineCalculationSupplement.Check(Encoding.UTF8.GetBytes(jpyWarning), null, table, null).Complete &&
+            !FrenchInvoice15LineCalculationSupplement.Check(Encoding.UTF8.GetBytes(jpyWarning), null, table, new DateOnly(2026, 11, 14)).Complete &&
+            FrenchInvoice15LineCalculationSupplement.Check(Encoding.UTF8.GetBytes(jpyWarning), null, table, new DateOnly(2027, 5, 14)).Complete &&
+            !FrenchInvoice15LineCalculationSupplement.Check(Encoding.UTF8.GetBytes(jpyWarning), null, table, new DateOnly(2027, 5, 15)).Complete,
+            "Precision applicability uses an inclusive start and exclusive end");
+        var tableContext = new FrenchInvoiceContext15Evidence(null, date, null) { CurrencyPrecisionTable = table };
         var tableCombined = composite.CheckInvoice(Encoding.UTF8.GetBytes(jpyWarning), false, null, context: tableContext);
         check(tableCombined.CurrencyPrecisionDescriptorSha256 == table.DescriptorSha256 && tableCombined.Issues.Any(i => i.Rule == "BR-FREXT-CO-32"),
             "The composite reports its currency precision descriptor identity");
+        var conflictingBusinessDate = new FrenchBusinessContext15Evidence(new DateOnly(2027, 5, 15), null, false, false,
+            null, null, null, null, false, false, false, false, []);
+        var conflictingDates = composite.CheckInvoice(Encoding.UTF8.GetBytes(jpyWarning), false, null, context: tableContext, businessContext: conflictingBusinessDate);
+        check(!conflictingDates.Issues.Any(i => i.Rule == "BR-FREXT-CO-32") &&
+            conflictingDates.Issues.Any(i => i.Message.Contains("dates conflict for currency precision", StringComparison.Ordinal)),
+            "Conflicting validation dates do not select a precision table interval");
         var unrelatedLists = Encoding.UTF8.GetBytes("{\"schemaVersion\":1,\"standard\":\"afnor-xp-z12-012\",\"version\":\"1.5\",\"sourceArchiveSha256\":\"" + new string('1', 64) + "\",\"lists\":{\"currency\":[\"JPY\"]}}");
         var lists = French15CodeLists.Load(unrelatedLists, Convert.ToHexString(SHA256.HashData(unrelatedLists)));
         var mismatchedSource = composite.CheckInvoice(Encoding.UTF8.GetBytes(jpyWarning), false, null, codeLists: lists, context: tableContext);
@@ -78,8 +90,18 @@ internal static class FrenchLineCalculationCases
             mismatchedSource.Issues.Any(i => i.Message.Contains("source identities do not match", StringComparison.Ordinal)),
             "The composite does not mix currency precision and code lists from different source archives");
         var unknownCurrency = jpyWarning.Replace(">JPY<", ">XXX<").Replace("currencyID=\"JPY\"", "currencyID=\"XXX\"");
-        check(!FrenchInvoice15LineCalculationSupplement.Check(Encoding.UTF8.GetBytes(unknownCurrency), null, table).Complete,
+        check(!FrenchInvoice15LineCalculationSupplement.Check(Encoding.UTF8.GetBytes(unknownCurrency), null, table, date).Complete,
             "Currencies absent from the precision table remain incomplete");
+        var legacy = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(descriptor).Replace("\"schemaVersion\":2", "\"schemaVersion\":1")
+            .Replace("\"validFrom\":\"2026-11-15\",\"validUntilExclusive\":\"2027-05-15\",", ""));
+        var undated = FrenchInvoice15CurrencyPrecisionTable.Load(legacy, Convert.ToHexString(SHA256.HashData(legacy)));
+        check(!FrenchInvoice15LineCalculationSupplement.Check(Encoding.UTF8.GetBytes(jpyWarning), null, undated, date).Complete,
+            "Legacy precision descriptors without an applicability interval are incomplete");
+        var reversedInterval = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(descriptor).Replace("2026-11-15", "2027-05-15"));
+        var rejectedInterval = false;
+        try { FrenchInvoice15CurrencyPrecisionTable.Load(reversedInterval, Convert.ToHexString(SHA256.HashData(reversedInterval))); }
+        catch (InvalidDataException) { rejectedInterval = true; }
+        check(rejectedInterval, "Empty precision applicability intervals are rejected");
         var duplicateDescriptor = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(descriptor).Replace("\"JPY\":0", "\"JPY\":0,\"JPY\":2"));
         var rejectedDuplicate = false;
         try { FrenchInvoice15CurrencyPrecisionTable.Load(duplicateDescriptor, Convert.ToHexString(SHA256.HashData(duplicateDescriptor))); }

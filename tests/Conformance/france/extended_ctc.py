@@ -56,11 +56,11 @@ with zipfile.ZipFile(archive) as source:
                 evidence = work / 'ctc-cii-vat-inclusive-context.json'
                 evidence.write_text(json.dumps({line_id: {'usesVatInclusiveMethod': False} for line_id in ids}), encoding='utf-8')
                 precision = work / 'ctc-cii-currency-precision.json'
-                precision.write_text(json.dumps({'schemaVersion': 1, 'standard': 'afnor-xp-z12-012-currency-precision',
-                    'version': '1.5', 'sourceArchiveSha256': '0' * 64, 'minorUnits': {'EUR': 2}}), encoding='utf-8')
+                precision.write_text(json.dumps({'schemaVersion': 2, 'standard': 'afnor-xp-z12-012-currency-precision',
+                    'version': '1.5', 'sourceArchiveSha256': '0' * 64, 'validFrom': '2026-11-15', 'validUntilExclusive': '2027-05-15', 'minorUnits': {'EUR': 2}}), encoding='utf-8')
                 precision_hash = hashlib.sha256(precision.read_bytes()).hexdigest()
                 command = ['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-cii'), str(invoice), '--other-processing',
-                           '--vat-inclusive-lines=' + str(evidence), '--currency-precision-list=' + str(precision), '--currency-precision-sha256=' + precision_hash]
+                           '--vat-inclusive-lines=' + str(evidence), '--currency-precision-list=' + str(precision), '--currency-precision-sha256=' + precision_hash, '--validation-date=2026-12-11']
                 result = subprocess.run(command, capture_output=True, timeout=90)
                 payload = json.loads(result.stdout)
                 if payload.get('CurrencyPrecisionDescriptorSha256') != precision_hash or any('VAT-inclusive line calculations require bound method evidence' in (i.get('Message') or '') for i in payload.get('Issues', [])):
@@ -73,6 +73,25 @@ with zipfile.ZipFile(archive) as source:
                 failures.append(f'cii line context: {type(error).__name__}')
         if syntax == 'ubl':
             try:
+                # Inclusive amounts are external evidence because UBL 2.1 has no
+                # assigned paths in the supplied annex. The hash binds them to input.
+                evidence_invoice = work / 'ctc-ubl-external-inclusive.xml'
+                evidence_invoice.write_text('''<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cbc:CustomizationID>urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr</cbc:CustomizationID><cbc:ID>INV-1</cbc:ID><cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode><cac:InvoiceLine><cbc:ID>L1</cbc:ID><cbc:InvoicedQuantity unitCode="C62">2</cbc:InvoicedQuantity><cbc:LineExtensionAmount currencyID="EUR">10.00</cbc:LineExtensionAmount><cac:Item><cac:ClassifiedTaxCategory><cbc:Percent>20</cbc:Percent><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:ClassifiedTaxCategory></cac:Item><cac:Price><cbc:BaseQuantity unitCode="C62">1</cbc:BaseQuantity></cac:Price></cac:InvoiceLine></Invoice>''', encoding='utf-8')
+                evidence_path = work / 'ctc-ubl-external-inclusive.json'
+                source_hash = hashlib.sha256(evidence_invoice.read_bytes()).hexdigest()
+                evidence_path.write_text(json.dumps({'L1': {'usesVatInclusiveMethod': True, 'vatCharged': True,
+                    'ublAmounts': {'inputSha256': source_hash, 'currencyCode': 'EUR', 'lineAmount': '12.00', 'unitPrice': '6.10', 'adjustmentAmounts': []}}}), encoding='utf-8')
+                result = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(evidence_invoice),
+                                         '--other-processing', '--vat-inclusive-lines=' + str(evidence_path)], capture_output=True, timeout=90)
+                payload = json.loads(result.stdout)
+                if not any(i.get('Rule') == 'BR-FREXT-18' and i.get('Severity') == 'warning' for i in payload.get('Issues', [])):
+                    failures.append('ubl composite: external inclusive evidence warning was not emitted')
+                evidence_path.write_text(evidence_path.read_text(encoding='utf-8').replace(source_hash, '0' * 64), encoding='utf-8')
+                result = subprocess.run(['dotnet', str(cli), 'france-1.5-invoice', str(work / 'ctc-ubl'), str(evidence_invoice),
+                                         '--other-processing', '--vat-inclusive-lines=' + str(evidence_path)], capture_output=True, timeout=90)
+                payload = json.loads(result.stdout)
+                if any(i.get('Rule') == 'BR-FREXT-18' and i.get('Severity') == 'warning' for i in payload.get('Issues', [])):
+                    failures.append('ubl composite: mismatched input hash was accepted')
                 # The UBL group-gross check is incomplete without external evidence. A
                 # separate, complete routing-ID check must still establish rejection.
                 document = ET.fromstring(invoice.read_bytes())

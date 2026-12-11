@@ -59,14 +59,23 @@ precision_zip = work / 'precision-synthetic.zip'
 precision_digest = precision_archive(precision_zip, precision_sheet)
 precision_output = work / 'precision.json'
 subprocess.run([sys.executable, str(importer), str(precision_zip), precision_digest, str(work / 'precision-lists.json'),
-                '--currency-precision-output', str(precision_output)], check=True, timeout=30)
+                '--currency-precision-output', str(precision_output), '--currency-valid-from', '2026-11-15', '--currency-valid-until', '2027-05-15'], check=True, timeout=30)
 precision = json.loads(precision_output.read_text(encoding='utf-8'))
-if precision['minorUnits'] != {'JPY': 0, 'USD': 2} or precision['sourceArchiveSha256'] != precision_digest:
+if precision['minorUnits'] != {'JPY': 0, 'USD': 2} or precision['sourceArchiveSha256'] != precision_digest or precision['schemaVersion'] != 2 or precision['validFrom'] != '2026-11-15' or precision['validUntilExclusive'] != '2027-05-15':
     raise RuntimeError('Currency precision extraction did not preserve the minor units or N.A. semantics')
 conflict_zip = work / 'precision-conflict.zip'
 conflict_digest = precision_archive(conflict_zip, precision_sheet.replace('</sheetData>', '<row r="9"><c r="AF9" t="s"><v>2</v></c><c r="AH9"><v>2</v></c></row></sheetData>'))
 conflict = subprocess.run([sys.executable, str(importer), str(conflict_zip), conflict_digest, str(work / 'conflict-lists.json'),
-                           '--currency-precision-output', str(work / 'conflict-precision.json')], capture_output=True, timeout=30)
+                           '--currency-precision-output', str(work / 'conflict-precision.json'), '--currency-valid-from', '2026-11-15', '--currency-valid-until', '2027-05-15'], capture_output=True, timeout=30)
 if conflict.returncode == 0 or (work / 'conflict-lists.json').exists() or (work / 'conflict-precision.json').exists():
     raise RuntimeError('Conflicting minor units were not rejected')
+missing_interval = subprocess.run([sys.executable, str(importer), str(precision_zip), precision_digest, str(work / 'undated-lists.json'),
+                                   '--currency-precision-output', str(work / 'undated-precision.json')], capture_output=True, timeout=30)
+if missing_interval.returncode == 0 or (work / 'undated-lists.json').exists() or (work / 'undated-precision.json').exists():
+    raise RuntimeError('Undated currency precision descriptor was not rejected')
+invalid_interval = subprocess.run([sys.executable, str(importer), str(precision_zip), precision_digest, str(work / 'bad-date-lists.json'),
+                                   '--currency-precision-output', str(work / 'bad-date-precision.json'), '--currency-valid-from', '2027-05-15',
+                                   '--currency-valid-until', '2026-11-15'], capture_output=True, timeout=30)
+if invalid_interval.returncode == 0 or (work / 'bad-date-lists.json').exists() or (work / 'bad-date-precision.json').exists():
+    raise RuntimeError('A reversed currency precision interval was not rejected')
 print('Private code-list importer exercised with synthetic data.')

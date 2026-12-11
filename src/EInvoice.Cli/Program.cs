@@ -1019,23 +1019,63 @@ static IReadOnlyDictionary<string, bool> ReadRequiredNoteContent(string path)
 static IReadOnlyDictionary<string, FrenchInvoice15VatInclusiveLine> ReadVatInclusiveLines(string path)
 {
     var bytes = ReadInput(path, 1_000_000);
-    using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 4 });
+    using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 5 });
     if (document.RootElement.ValueKind != JsonValueKind.Object) throw new InvalidDataException("VAT-inclusive line evidence must be an object.");
+    static FrenchInvoice15UblInclusiveAmounts ReadUblAmounts(JsonElement element)
+    {
+        if (element.ValueKind != JsonValueKind.Object) throw new InvalidDataException("UBL inclusive amounts must be an object.");
+        string? hash = null, currency = null, lineAmount = null, unitPrice = null;
+        List<string>? adjustments = null;
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var field in element.EnumerateObject())
+        {
+            if (!seen.Add(field.Name)) throw new InvalidDataException("Duplicate UBL inclusive amount field.");
+            if (field.NameEquals("adjustmentAmounts"))
+            {
+                if (field.Value.ValueKind == JsonValueKind.Null) continue;
+                if (field.Value.ValueKind != JsonValueKind.Array) throw new InvalidDataException("UBL inclusive adjustments must be an array.");
+                adjustments = [];
+                foreach (var item in field.Value.EnumerateArray())
+                {
+                    var value = item.ValueKind == JsonValueKind.String ? item.GetString() : null;
+                    if (adjustments.Count >= 10_000 || value is null || value.Length is 0 or > 32)
+                        throw new InvalidDataException("Invalid UBL inclusive adjustment amount.");
+                    adjustments.Add(value);
+                }
+                continue;
+            }
+            if (field.Value.ValueKind == JsonValueKind.Null && field.Name is ("lineAmount" or "unitPrice")) continue;
+            var text = field.Value.ValueKind == JsonValueKind.String ? field.Value.GetString() : null;
+            if (text is null || text.Length is 0 or > 128)
+                throw new InvalidDataException("Invalid UBL inclusive amount field.");
+            if (field.NameEquals("inputSha256")) hash = text;
+            else if (field.NameEquals("currencyCode")) currency = text;
+            else if (field.NameEquals("lineAmount")) lineAmount = text;
+            else if (field.NameEquals("unitPrice")) unitPrice = text;
+            else throw new InvalidDataException("Unknown UBL inclusive amount field.");
+        }
+        if (hash is null || hash.Length != 64 || !hash.All(char.IsAsciiHexDigit) || currency is null ||
+            currency.Length != 3 || currency.Any(c => c is < 'A' or > 'Z'))
+            throw new InvalidDataException("UBL inclusive amounts require an input hash and currency code.");
+        return new(hash, currency, lineAmount, unitPrice, adjustments);
+    }
     var result = new Dictionary<string, FrenchInvoice15VatInclusiveLine>(StringComparer.Ordinal);
     foreach (var entry in document.RootElement.EnumerateObject())
     {
         if (result.Count >= 10_000 || string.IsNullOrWhiteSpace(entry.Name) || entry.Name.Length > 1024 || entry.Value.ValueKind != JsonValueKind.Object)
             throw new InvalidDataException("Invalid VAT-inclusive line evidence.");
         bool? method = null, vatCharged = null;
+        FrenchInvoice15UblInclusiveAmounts? ublAmounts = null;
         var fields = new HashSet<string>(StringComparer.Ordinal);
         foreach (var field in entry.Value.EnumerateObject())
         {
             if (!fields.Add(field.Name)) throw new InvalidDataException("Duplicate VAT-inclusive line evidence field.");
             if (field.NameEquals("usesVatInclusiveMethod") && field.Value.ValueKind is (JsonValueKind.True or JsonValueKind.False)) method = field.Value.GetBoolean();
             else if (field.NameEquals("vatCharged") && field.Value.ValueKind is (JsonValueKind.True or JsonValueKind.False)) vatCharged = field.Value.GetBoolean();
+            else if (field.NameEquals("ublAmounts") && field.Value.ValueKind == JsonValueKind.Object) ublAmounts = ReadUblAmounts(field.Value);
             else if (!field.NameEquals("vatCharged") || field.Value.ValueKind != JsonValueKind.Null) throw new InvalidDataException("Invalid VAT-inclusive line evidence field.");
         }
-        if (method is null || !result.TryAdd(entry.Name, new(method.Value, vatCharged)))
+        if (method is null || !result.TryAdd(entry.Name, new(method.Value, vatCharged) { UblAmounts = ublAmounts }))
             throw new InvalidDataException("Missing method or duplicate VAT-inclusive line evidence.");
     }
     return result;

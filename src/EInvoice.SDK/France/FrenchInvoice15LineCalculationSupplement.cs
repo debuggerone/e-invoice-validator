@@ -21,7 +21,11 @@ public static class FrenchInvoice15LineCalculationSupplement
     public static FrenchInvoice15BusinessResult Check(byte[] xml, FrenchInvoice15CurrencyPrecision? currencyPrecision) => Check(xml, currencyPrecision, null);
 
     /// <summary>Checks the recommendation using caller-authenticated currency data or explicit evidence.</summary>
-    public static FrenchInvoice15BusinessResult Check(byte[] xml, FrenchInvoice15CurrencyPrecision? currencyPrecision, FrenchInvoice15CurrencyPrecisionTable? precisionTable)
+    public static FrenchInvoice15BusinessResult Check(byte[] xml, FrenchInvoice15CurrencyPrecision? currencyPrecision, FrenchInvoice15CurrencyPrecisionTable? precisionTable) =>
+        Check(xml, currencyPrecision, precisionTable, null);
+
+    /// <summary>Checks precision-table applicability against the caller's validation date.</summary>
+    public static FrenchInvoice15BusinessResult Check(byte[] xml, FrenchInvoice15CurrencyPrecision? currencyPrecision, FrenchInvoice15CurrencyPrecisionTable? precisionTable, DateOnly? validationDate)
     {
         ArgumentNullException.ThrowIfNull(xml);
         try
@@ -59,6 +63,7 @@ public static class FrenchInvoice15LineCalculationSupplement
             if ((!isCii && profile == Fx) || currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value) || lines.Length > 10000 ||
                 (!isCii && (documentIds.Length != 1 || documentIds[0].HasElements || string.IsNullOrWhiteSpace(documentIds[0].Value)))) return Incomplete();
             var currency = currencies[0].Value;
+            if (precisionTable is not null && !precisionTable.AppliesOn(validationDate)) return Incomplete();
             int? tableDigits = precisionTable is not null && precisionTable.TryGetMinorUnitDigits(currency, out var lookedUp) ? lookedUp : null;
             if (precisionTable is not null && tableDigits is null) return Incomplete();
             if (currencyPrecision is not null && (currencyPrecision.CurrencyCode != currency || currencyPrecision.MinorUnitDigits is < 0 or > 6 ||

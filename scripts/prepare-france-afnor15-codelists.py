@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Extract selected AFNOR 1.5 code lists from a user-provided ZIP into ignored var/."""
 import argparse
+import datetime
 import hashlib
 import io
 import json
@@ -39,6 +40,8 @@ def main():
     parser.add_argument('expected_sha256', help='Independently trusted SHA-256 of the supplied ZIP')
     parser.add_argument('output', type=Path)
     parser.add_argument('--currency-precision-output', type=Path, help='Also write a separate minor-unit descriptor under var/')
+    parser.add_argument('--currency-valid-from', help='Caller-verified inclusive applicability date (YYYY-MM-DD)')
+    parser.add_argument('--currency-valid-until', help='Caller-verified exclusive applicability date (YYYY-MM-DD)')
     args = parser.parse_args()
     var = (ROOT / 'var').resolve()
     output = args.output.resolve()
@@ -47,6 +50,16 @@ def main():
     precision_output = args.currency_precision_output.resolve() if args.currency_precision_output else None
     if precision_output is not None and (not precision_output.is_relative_to(var) or precision_output == var or precision_output == output or precision_output.exists()):
         raise ValueError('Currency precision output must be a distinct new file below project-local var/')
+    if (precision_output is None) != (args.currency_valid_from is None and args.currency_valid_until is None):
+        raise ValueError('Currency precision output requires both caller-verified applicability dates')
+    if precision_output is not None:
+        try:
+            valid_from = datetime.date.fromisoformat(args.currency_valid_from)
+            valid_until = datetime.date.fromisoformat(args.currency_valid_until)
+        except (TypeError, ValueError) as exc:
+            raise ValueError('Invalid currency precision applicability dates') from exc
+        if valid_from.isoformat() != args.currency_valid_from or valid_until.isoformat() != args.currency_valid_until or valid_from >= valid_until:
+            raise ValueError('Currency precision applicability must be a nonempty ISO date interval')
     if not re.fullmatch('[a-fA-F0-9]{64}', args.expected_sha256) or args.archive.is_symlink() or not args.archive.is_file() or args.archive.stat().st_size > 200_000_000:
         raise ValueError('Invalid source archive or SHA-256')
     snapshot = args.archive.read_bytes()
@@ -152,8 +165,9 @@ def main():
         stream.write(raw)
     print('Prepared private code lists. Independently protect descriptor SHA-256:', hashlib.sha256(raw).hexdigest())
     if precision_output is not None:
-        precision = {'schemaVersion': 1, 'standard': 'afnor-xp-z12-012-currency-precision', 'version': '1.5',
-                     'sourceArchiveSha256': digest, 'minorUnits': dict(sorted(minor_units.items()))}
+        precision = {'schemaVersion': 2, 'standard': 'afnor-xp-z12-012-currency-precision', 'version': '1.5',
+                     'sourceArchiveSha256': digest, 'validFrom': valid_from.isoformat(), 'validUntilExclusive': valid_until.isoformat(),
+                     'minorUnits': dict(sorted(minor_units.items()))}
         precision_raw = (json.dumps(precision, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
         precision_output.parent.mkdir(parents=True, exist_ok=True)
         with precision_output.open('xb') as stream:
