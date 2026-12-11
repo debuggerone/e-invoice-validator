@@ -17,6 +17,8 @@ public sealed record FrenchGroupedInvoiceReporting15Context(string SourceSha256,
     IReadOnlyDictionary<string, FrenchGroupedInvoiceAllocation15>? AllocationsByInvoice = null,
     IReadOnlyDictionary<string, string>? VatExemptionDescriptions = null)
 {
+    /// <summary>Authenticated VAT-on-debits facts keyed by derived invoice ID and bound to the grouped source.</summary>
+    public IReadOnlyDictionary<string, FrenchInvoice15Flow1VatContext>? VatOnDebitsByInvoice { get; init; }
     /// <summary>Caller-supplied assessment dates for source and target schema applicability.</summary>
     public DateOnly? SourceSchemaAssessmentDate { get; init; }
     public DateOnly? TargetSchemaAssessmentDate { get; init; }
@@ -79,7 +81,7 @@ public static class FrenchGroupedInvoiceReporting15
             if (ubl && (context.UblGroupGrossAmounts?.Count ?? 0) < views.Count &&
                 root.Elements(XName.Get("AllowanceCharge", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Any())
                 return Incomplete("Header adjustments require explicit UBL group gross amounts for reporting.");
-            return Build(hash, views, context, sourceSchema, targetSchema);
+            return Build(hash, views, context, sourceSchema, targetSchema, cii ? "CII" : "UBL");
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException or FormatException or OverflowException or ArgumentException or InvalidOperationException)
         {
@@ -121,7 +123,7 @@ public static class FrenchGroupedInvoiceReporting15
                 if (!check.Complete || !check.SchemaConformant)
                     return new(false, [], check.Issues) { SourceSchemaChecked = check.Complete, SourceSchemaDescriptorSha256 = sourceSchema.DescriptorSha256 };
             }
-            return Build(hash, views, context, sourceSchema, targetSchema);
+            return Build(hash, views, context, sourceSchema, targetSchema, cii ? "CII" : "UBL");
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException or FormatException or OverflowException or ArgumentException or InvalidOperationException)
         {
@@ -130,7 +132,8 @@ public static class FrenchGroupedInvoiceReporting15
     }
 
     private static FrenchGroupedInvoiceReporting15Result Build(string hash, IReadOnlyList<FrenchReportingView15> views,
-        FrenchGroupedInvoiceReporting15Context context, FrenchExchangeSchemaValidator? sourceSchema, FrenchExchangeSchemaValidator? targetSchema)
+        FrenchGroupedInvoiceReporting15Context context, FrenchExchangeSchemaValidator? sourceSchema, FrenchExchangeSchemaValidator? targetSchema,
+        string sourceSyntax)
     {
         if (views.Count is 0 or > 10000 || context.EnvelopesByInvoice is null || context.EnvelopesByInvoice.Count != views.Count ||
             views.Any(v => v is null || string.IsNullOrWhiteSpace(v.InvoiceId) || !string.Equals(v.SourceSha256, hash, StringComparison.OrdinalIgnoreCase)) ||
@@ -138,6 +141,9 @@ public static class FrenchGroupedInvoiceReporting15
             return Incomplete("Every invoice group must be uniquely bound to the exact source and its own envelope.");
         if (context.AllocationsByInvoice is not null && context.AllocationsByInvoice.Keys.Any(key => !views.Any(v => v.InvoiceId == key)))
             return Incomplete("An allocation refers to an unknown invoice group.");
+        if (context.VatOnDebitsByInvoice is not null &&
+            (context.VatOnDebitsByInvoice.Count != views.Count || context.VatOnDebitsByInvoice.Keys.Any(key => !views.Any(v => v.InvoiceId == key))))
+            return Incomplete("VAT-on-debits facts must identify every derived invoice group exactly once.");
         var documents = new List<FrenchGroupedInvoiceFlow10Document>();
         var transmissionIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var view in views)
@@ -153,9 +159,25 @@ public static class FrenchGroupedInvoiceReporting15
             if (!view.HasUnallocatedSourceHeaderData && allocation is not null &&
                 (allocation.DocumentAdjustments.Count != 0 || allocation.SellerTaxRepresentative is not null))
                 return Incomplete("An allocation was supplied without corresponding unallocated source header data.");
+            var vatDueCode = view.VatDueDateCode;
+            if (context.VatOnDebitsByInvoice is not null)
+            {
+                if (view.SourceSyntax != sourceSyntax) return Incomplete("The group's VAT context does not match the captured source syntax.");
+                if (!context.VatOnDebitsByInvoice.TryGetValue(view.InvoiceId, out var vatFacts) || vatFacts is null ||
+                    !string.Equals(vatFacts.InputSha256, hash, StringComparison.OrdinalIgnoreCase) ||
+                    (vatFacts.IsServiceSupply != false && vatFacts.SellerOptedVatOnDebits != false &&
+                        (vatFacts.IsServiceSupply is null || vatFacts.SellerOptedVatOnDebits is null)))
+                    return Incomplete("A group's VAT-on-debits facts are unknown or not bound to the source invoice.");
+                if (vatFacts.IsServiceSupply == true && vatFacts.SellerOptedVatOnDebits == true)
+                {
+                    if (view.SourceSyntax == "CII" && vatDueCode is (null or "5" or "29")) vatDueCode = "5";
+                    else if (view.SourceSyntax == "UBL" && vatDueCode is (null or "3" or "35")) vatDueCode = "3";
+                    else return Incomplete("A group's VAT due-date code conflicts with its authenticated VAT-on-debits facts or source syntax.");
+                }
+            }
             var selected = view with
             {
-                ProfileId = "urn.cpro.gouv.fr:1p0:ereporting", HasUnallocatedSourceHeaderData = false,
+                ProfileId = "urn.cpro.gouv.fr:1p0:ereporting", HasUnallocatedSourceHeaderData = false, VatDueDateCode = vatDueCode,
                 DocumentAdjustments = allocation?.DocumentAdjustments ?? view.DocumentAdjustments,
                 SellerTaxRepresentative = allocation?.SellerTaxRepresentative ?? view.SellerTaxRepresentative,
                 VatExemptionDescriptions = context.VatExemptionDescriptions

@@ -27,6 +27,24 @@ internal static class FrenchGroupedReportingCases
             mapped.Documents.Select(d => d.InvoiceId).SequenceEqual(new[] { first.InvoiceId, second.InvoiceId }) &&
             mapped.Documents.All(d => d.SourceSha256 == hash && !d.Document.FullCoverageEstablished),
             "Grouped views produce separately enveloped source-bound reporting documents");
+        var debitViews = new[] { first with { SourceSyntax = "UBL", VatDueDateCode = null }, second with { SourceSyntax = "UBL", VatDueDateCode = null } };
+        var debitFacts = new Dictionary<string, FrenchInvoice15Flow1VatContext>
+        {
+            [first.InvoiceId] = new(hash, true, true), [second.InvoiceId] = new(hash, false, null)
+        };
+        var debitReports = FrenchGroupedInvoiceReporting15.CreateFromViews(source, debitViews, context with { VatOnDebitsByInvoice = debitFacts });
+        var firstDebitXml = debitReports.Documents.Count == 2 ? System.Xml.Linq.XDocument.Parse(Encoding.UTF8.GetString(debitReports.Documents[0].Document.Xml)) : null;
+        var secondDebitXml = debitReports.Documents.Count == 2 ? System.Xml.Linq.XDocument.Parse(Encoding.UTF8.GetString(debitReports.Documents[1].Document.Xml)) : null;
+        var missingDebit = FrenchGroupedInvoiceReporting15.CreateFromViews(source, debitViews, context with { VatOnDebitsByInvoice = new Dictionary<string, FrenchInvoice15Flow1VatContext> { [first.InvoiceId] = debitFacts[first.InvoiceId] } });
+        var wrongDebitHash = FrenchGroupedInvoiceReporting15.CreateFromViews(source, debitViews, context with { VatOnDebitsByInvoice = new Dictionary<string, FrenchInvoice15Flow1VatContext>(debitFacts) { [first.InvoiceId] = new(new string('0', 64), true, true) } });
+        var wrongDebitSyntax = FrenchGroupedInvoiceReporting15.CreateFromViews(source,
+            [debitViews[0] with { SourceSyntax = "CII" }, debitViews[1]], context with { VatOnDebitsByInvoice = debitFacts });
+        var conflictingDebitViews = new[] { debitViews[0] with { VatDueDateCode = "432" }, debitViews[1] };
+        var conflictingDebit = FrenchGroupedInvoiceReporting15.CreateFromViews(source, conflictingDebitViews, context with { VatOnDebitsByInvoice = debitFacts });
+        check(debitReports.Complete && (string?)firstDebitXml?.Descendants("TaxDueDateTypeCode").SingleOrDefault() == "3" &&
+            !secondDebitXml!.Descendants("TaxDueDateTypeCode").Any() && !missingDebit.Complete && !wrongDebitHash.Complete && !wrongDebitSyntax.Complete && !conflictingDebit.Complete &&
+            missingDebit.Documents.Count == 0 && wrongDebitHash.Documents.Count == 0 && conflictingDebit.Documents.Count == 0,
+            "Grouped flow 10.1 binds VAT-on-debits facts independently to each source invoice group");
         var schemaOk = FrenchGroupedInvoiceReporting15.CreateFromViews(source, [first, second], context, targetSchema: targetSchema);
         var badSource = FrenchGroupedInvoiceReporting15.CreateFromViews(source, [first, second], context, sourceSchema: sourceMismatch);
         var badTarget = FrenchGroupedInvoiceReporting15.CreateFromViews(source, [first, second], context, targetSchema: sourceMismatch);
