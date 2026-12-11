@@ -56,6 +56,16 @@
       "terms": "MIT",
       "distribution": "unmodified-binary-with-notices"
     },
+    "indice.edi/1.12.0": {
+      "packageSha256": "c9b0bf90d95c749bf7c256c698dbd3de930d4d57ea0b330234524e4a32ab4ade",
+      "copyrightOrAuthors": "Copyright (c) 2015 Indice; includes code Copyright (c) 2007 James Newton-King",
+      "noticeTexts": {
+        "LICENSE.txt": "59403b1977e7e80c5fb7ef59c9c7c4bbd1bcd3f7b446cb4a1331d54c404c82c4"
+      },
+      "supplementalTerms": [],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
     "j2n/2.1.0": {
       "packageSha256": "3ca46a38c22040425f0a6f6a6b9f4d7721de36e974899916427bbb4e50394828",
       "copyrightOrAuthors": "Copyright \u00a9 2019 - 2024 J2N",

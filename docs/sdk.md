@@ -58,6 +58,8 @@ The implementation keeps the public model in `InvoiceDocument.cs` and conversion
 
 The model currently covers core header identifiers, dates, currency, delivery dates, parties and postal addresses, payment means and account identifiers, document-level allowances and charges, invoice lines, tax subtotals and monetary totals. It is not a full UBL/CII object model. A successful parse is not a conformance result. Conversion also compares the modeled data against a read-back of its output and reports changes. This guard does not validate the target schema, profile or business rules; callers must run the official target rule package.
 
+For the separately scoped UN/EDIFACT D96A/D22A INVOIC and ORDERS readers and writers and the invoice XML bridge, see [EDIFACT INVOIC](edifact-invoic.md).
+
 ## Peppol identifiers
 
 Participant, document-type and process identifiers are represented as separate scheme/value pairs. `SmpPath` builds SMP resource paths and the SML DNS query name for a caller-supplied SML zone. The discovery components provide bounded DNS-over-HTTPS NAPTR lookup and signed SMP retrieval with explicitly supplied trust and identity policies. Supported DNS and SMP forms are limited; configure the resolver and trust anchors for the intended environment and consult the Peppol operational documentation before use.

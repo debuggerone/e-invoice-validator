@@ -5,6 +5,8 @@ using System.Security.Cryptography;
 using System.Text;
 using EInvoice.SDK;
 using EInvoice.SDK.Invoices;
+using EInvoice.SDK.Edifact;
+using System.Text.Json;
 using EInvoice.Validation;
 using EInvoice.SDK.Webhooks;
 using EInvoice.SDK.Hybrid;
@@ -411,7 +413,119 @@ invoices.MapPost("/convert", async (HttpRequest request, string target, bool? al
     return Results.File(result.Xml!, "application/xml", "invoice.xml");
 });
 
+var edifact96Path = Environment.GetEnvironmentVariable("EINVOICE_EDIFACT_D96A_ARCHIVE");
+var edifact22Path = Environment.GetEnvironmentVariable("EINVOICE_EDIFACT_D22A_ARCHIVE");
+if ((!string.IsNullOrEmpty(edifact96Path) && !Path.IsPathFullyQualified(edifact96Path)) ||
+    (!string.IsNullOrEmpty(edifact22Path) && !Path.IsPathFullyQualified(edifact22Path)))
+    throw new InvalidOperationException("EDIFACT directory archive paths must be absolute.");
+var edifact96 = string.IsNullOrEmpty(edifact96Path) ? null : EdifactDirectoryRules.Load(edifact96Path, EdifactDirectory.D96A);
+var edifact22 = string.IsNullOrEmpty(edifact22Path) ? null : EdifactDirectoryRules.Load(edifact22Path, EdifactDirectory.D22A);
+
+invoices.MapPost("/edifact/directory-check", async (HttpRequest request, string directory, CancellationToken cancellationToken) =>
+{
+    if (!HasEdifactContentType(request)) return Results.Problem(statusCode: 415, title: "Expected application/edifact or application/octet-stream.");
+    if (!Enum.TryParse<EdifactDirectory>(directory, true, out var selected) || selected is not (EdifactDirectory.D96A or EdifactDirectory.D22A))
+        return Results.BadRequest(new { error = "Unsupported directory." });
+    var rules = selected == EdifactDirectory.D96A ? edifact96 : edifact22;
+    if (rules is null) return Results.Problem(statusCode: 503, title: "Directory archive is not configured.");
+    var input = await ReadBoundedAsync(request, cancellationToken);
+    if (input.Error is not null) return ProblemFor(input.Error);
+    var result = rules.Validate(input.Bytes!);
+    return result.Issues.Any(x => x.Severity == "error") ? Results.UnprocessableEntity(result) : Results.Ok(result);
+});
+
+invoices.MapGet("/edifact/profiles", () => Results.Ok(EdifactProfiles.Supported));
+
+invoices.MapPost("/edifact/{kind}/read", async (HttpRequest request, string kind, CancellationToken cancellationToken) =>
+{
+    if (kind is not ("invoice" or "order" or "raw")) return Results.BadRequest(new { error = "Use invoice, order or raw." });
+    if (!HasEdifactContentType(request)) return Results.Problem(statusCode: 415, title: "Expected application/edifact or application/octet-stream.");
+    var input = await ReadBoundedAsync(request, cancellationToken);
+    if (input.Error is not null) return ProblemFor(input.Error);
+    if (kind == "invoice")
+    {
+        var parsed = EdifactInvoic.Read(input.Bytes!);
+        return parsed.Succeeded ? Results.Ok(parsed) : Results.UnprocessableEntity(parsed);
+    }
+    if (kind == "order")
+    {
+        var order = EdifactOrders.Read(input.Bytes!);
+        return order.Succeeded ? Results.Ok(order) : Results.UnprocessableEntity(order);
+    }
+    var raw = EdifactRaw.Read(input.Bytes!);
+    return raw.Succeeded ? Results.Ok(raw) : Results.UnprocessableEntity(raw);
+});
+
+invoices.MapPost("/edifact/{kind}/write", async (HttpRequest request, string kind, CancellationToken cancellationToken) =>
+{
+    if (kind is not ("invoice" or "order" or "raw")) return Results.BadRequest(new { error = "Use invoice, order or raw." });
+    if (!request.HasJsonContentType()) return Results.Problem(statusCode: 415, title: "Expected application/json.");
+    var input = await ReadBoundedAsync(request, cancellationToken);
+    if (input.Error is not null) return ProblemFor(input.Error);
+    try
+    {
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web) { MaxDepth = 64 };
+        options.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter<EdifactDirectory>());
+        EdifactWriteResult result;
+        if (kind == "invoice")
+        {
+            var body = JsonSerializer.Deserialize<EdifactInvoiceWriteRequest>(input.Bytes!, options);
+            if (body?.Document is null || body.Envelope is null) return Results.BadRequest(new { error = "Document and envelope are required." });
+            result = EdifactInvoic.Write(body.Document, body.Envelope, body.AllowLossy);
+        }
+        else if (kind == "order")
+        {
+            var body = JsonSerializer.Deserialize<EdifactOrderWriteRequest>(input.Bytes!, options);
+            if (body?.Order is null || body.Envelope is null) return Results.BadRequest(new { error = "Order and envelope are required." });
+            result = EdifactOrders.Write(body.Order, body.Envelope, body.AllowLossy);
+        }
+        else
+        {
+            var body = JsonSerializer.Deserialize<EdifactMessage>(input.Bytes!, options);
+            if (body is null) return Results.BadRequest(new { error = "Interchange is required." });
+            result = EdifactRaw.Write(body);
+        }
+        return result.Succeeded ? Results.Ok(result) : Results.UnprocessableEntity(result);
+    }
+    catch (JsonException) { return Results.BadRequest(new { error = "Invalid JSON request." }); }
+});
+
+invoices.MapPost("/edifact/from-xml", async (HttpRequest request, CancellationToken cancellationToken) =>
+{
+    if (!request.HasJsonContentType()) return Results.Problem(statusCode: 415, title: "Expected application/json.");
+    var input = await ReadBoundedAsync(request, cancellationToken);
+    if (input.Error is not null) return ProblemFor(input.Error);
+    try
+    {
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web) { MaxDepth = 64 };
+        options.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter<EdifactDirectory>());
+        var body = JsonSerializer.Deserialize<EdifactXmlWriteRequest>(input.Bytes!, options);
+        if (body?.Xml is null || body.Envelope is null) return Results.BadRequest(new { error = "XML and envelope are required." });
+        var result = EdifactConversion.FromXml(body.Xml, body.Envelope, body.AllowLossy);
+        return result.Succeeded ? Results.Ok(result) : Results.UnprocessableEntity(result);
+    }
+    catch (JsonException) { return Results.BadRequest(new { error = "Invalid JSON request." }); }
+});
+
+invoices.MapPost("/edifact/to-xml", async (HttpRequest request, string target, bool? allowLossy, CancellationToken cancellationToken) =>
+{
+    if (!HasEdifactContentType(request)) return Results.Problem(statusCode: 415, title: "Expected application/edifact or application/octet-stream.");
+    if (!Enum.TryParse<InvoiceSyntax>(target, true, out var syntax) || syntax is not (InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote or InvoiceSyntax.CrossIndustryInvoice))
+        return Results.BadRequest(new { error = "Unsupported XML target." });
+    var input = await ReadBoundedAsync(request, cancellationToken);
+    if (input.Error is not null) return ProblemFor(input.Error);
+    var result = EdifactConversion.ToXml(input.Bytes!, syntax, allowLossy ?? false);
+    return result.Succeeded ? Results.Ok(result) : Results.UnprocessableEntity(result);
+});
+
 app.Run();
+
+static bool HasEdifactContentType(HttpRequest request)
+{
+    var mediaType = request.ContentType?.Split(';', 2)[0].Trim();
+    return string.Equals(mediaType, "application/edifact", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(mediaType, "application/octet-stream", StringComparison.OrdinalIgnoreCase);
+}
 
 static bool HasXmlContentType(HttpRequest request)
 {

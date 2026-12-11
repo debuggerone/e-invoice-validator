@@ -1,0 +1,115 @@
+# UN/EDIFACT INVOIC and ORDERS exchange
+
+The separate `EInvoice.Edifact` package provides `EInvoice.SDK.Edifact`, a **restricted bilateral subset** of INVOIC and ORDERS in **D96A** and **D22A**, using syntax version 3 (`UNOC:3`). Message headers identify the type and directory, for example `INVOIC:D:22A:UN` or `ORDERS:D:96A:UN`. See UNECE's directories for [INVOIC D96A](https://service.unece.org/trade/untdid/d96a/trmd/invoic_c.htm), [INVOIC D22A](https://service.unece.org/trade/untdid/d22a/trmd/invoic_c.htm), [ORDERS D96A](https://service.unece.org/trade/untdid/d96a/trmd/orders_c.htm) and [ORDERS D22A](https://service.unece.org/trade/untdid/d22a/trmd/orders_c.htm). See [directory data and validation](edifact-directories.md) for archive provenance, licensing and the limits of directory checks. Independent conformance evidence remains necessary. No named trading-partner, EANCOM, GS1 or national implementation guideline is supported. The subset below is the only partner agreement implemented: both parties must agree to it and to their identifiers, codes, character repertoire and business rules. The SDK does not claim directory, partner, EN 16931 or legal conformance. It checks its subset's structure and selected values; it does not validate complete UNTDID code lists, directory cardinalities, arithmetic, tax law or partner rules.
+
+The interchange contains exactly one message and no functional groups. `UNB` and `UNZ` references must match, as must `UNH` and `UNT`; the message count and segment count are checked. Sender, recipient, preparation time, interchange reference and message reference are returned separately in `EdifactEnvelope`; they are not inferred from invoice parties. The preparation time is a timezone-free local value with minute precision, with years 1950–2049 interpreted using a fixed two-digit-year window. The caller assigns unique references and handles transport, acknowledgements, replay prevention and trading-partner authentication.
+
+Input uses ISO-8859-1 bytes for the supported UNOC repertoire (printable ASCII and U+00A0–U+00FF); controls are rejected except CR/LF between segments. `UNA` may declare distinct printable service characters and a dot or comma decimal mark; in syntax 3 its reserved character must be space. Without UNA the usual `:+.? '` characters are assumed. The release character must precede a delimiter or the release character; EDI.Net rejects an escaped decimal mark. EDI.Net 1.12.0 supplies the streaming reader and writer; a separate bounded scanner checks framing and rejects disagreements before mapping. The writer emits UNA and the default separators, escaping service delimiters and release characters in values. Inputs are limited to 2,000,000 bytes, 20,000 segments, 50 elements per segment, 20 components per element, 100,000 components per interchange and 4,096 characters per component. Numbers are decimal, without exponent or grouping, and limited to 28 digits. Unsupported populated components, qualifiers, segments, versions, repetitions, groups and ordering are rejected with an issue, except that unsupported FII institution identifiers and their qualifiers are reported as losses as described below. Empty optional components are accepted.
+
+## Mapping and required values
+
+The accepted message order is `UNH`, `BGM`, `DTM`, optional `PAI`, references, seller and buyer `NAD`, `CUX`, optional document adjustment groups, lines, `UNS+S`, summary `MOA`, optional tax subtotal groups and `UNT`, within `UNB`/`UNZ`.
+
+| INVOIC | Invoice model |
+| --- | --- |
+| `BGM+380/381+id+9` | invoice / credit note type and ID; only original function 9 |
+| `DTM+137`, optional `13`, `35`, `194`, `206` with format 102 | issue, due and delivery dates, and start/end of the invoicing period |
+| `FTX` with subject and one text component | header notes and subject codes; line notes use subject AAI |
+| `RFF+ON`, `VN`, `CT`, `AAK`, `ALO`, `AEP`, `PQ`, `IV`; optional `DTM+171` following IV | purchase order, sales order, contract, despatch and receiving advice, project, payment reference and preceding invoice ID/date; multiple preceding invoices are supported, while the other qualifiers occur at most once |
+| `PAI+::means` | UNTDID 4461 payment means code |
+| `NAD+SU`, optional `FII+RB`, `NAD+BY` | seller and buyer names, three structured street lines, city, postal and country; D22A subdivision name; unqualified local IDs or GS1 agency 9 identifiers (mapped to scheme 0088); seller account, holder name and S.W.I.F.T. institution BIC |
+| `CUX+2:currency:4` | document currency |
+| `ALC+A/C`, optional `PCD+1/2`, `MOA+8`, `MOA+25` and `TAX+7` | document and line allowances/charges: direction, percentage, amount, basis and VAT category/rate; reason code uses C552/5189 for allowances and C214/7161 for charges; one C214/7160 special-service description maps to reason text |
+| `LIN`, optional `PIA+1`, `IMD+F`, `QTY+47`, line `DTM+194/206`, `MOA+203`, `PRI+AAA`, optional line `RFF+ON`, optional `TAX+7` | line ID, buyer/supplier item IDs and supported GTINs, description, quantity/unit, line period, net price, optional price basis quantity/unit, net amount, order line reference and tax scheme/rate/category |
+| Summary `MOA+79`, `176`, `259`, `260`, `9`; D22A additionally `389`, `388` | line total, total VAT, charge and allowance totals and payable; D22A tax-exclusive and tax-inclusive totals |
+| Summary `TAX+7`, followed by `MOA+125` and `MOA+124` | tax subtotal scheme, rate, category, taxable and tax amounts |
+
+The model must provide type 380 or 381, ID, issue date, currency, seller and buyer names, at least one line, each line's ID, description, quantity, unit, net price and net amount, and payable amount. This agreement interprets header and line `DTM+194/206` as the corresponding invoice period boundaries; no other period format or meaning is assumed. Item identifiers accept `SA` (supplier), `BP` (buyer), EAN `EN` (8 or 13 digits) and D22A GTIN `SRV` in `LIN` or `PIA+1`; generation uses PIA. The model identifies GTINs with scheme `0160`; accepted values have 8, 12, 13 or 14 digits and a valid check digit. D96A generation maps only 8- and 13-digit EANs. Other identifier schemes and duplicate qualifiers are rejected on input and unsupported model fields are reported on output. A line purchase order `RFF+ON` must carry the same order ID as the header and a line ID of at most six characters. D96A subdivision identifiers are not equated with free-text region names: reading them is rejected, and writing a model region reports loss. Line identifiers must be numeric in D96A and are limited to six characters in both versions. A price basis must be positive and contain at most nine digits; its optional unit requires a basis quantity and is limited to three characters in D96A or eight in D22A. Only VAT tax schemes are accepted; this bilateral agreement interprets summary 176 as the total VAT amount. Adjustment percentages and monetary values use qualifiers 1/2 and 8/25 respectively; the message does not calculate or reconcile amounts. C214/7160 is a special-service description, which this agreement treats as the adjustment reason; it supports one component of at most 35 characters. Longer reasons are reported as losses. `FII+RB` following the seller identifies an account and optional account holder name, each limited to 35 characters. The directory does not state the account scheme: invoice parsing represents the identifier as proprietary and reports the missing scheme in `Losses`; generation likewise reports it and requires `allowLossy`. No account is attached to the seller when a separate payee is present. Under this bilateral agreement, an `FII` institution identifier with agency `17` (S.W.I.F.T.) and no code-list qualifier is interpreted as a BIC; its 8- or 11-character structure is checked but registration is not verified. The D96A bank-identification code-list qualifier `25` is also read, with a loss reported because the model cannot retain that qualifier. Other institution identifiers and qualifiers are reported as losses; raw segments retain their original values. Callers must carry read losses forward when regenerating a typed model. Payment terms, attachments and other references remain unmapped. D96A generation reports tax-exclusive and tax-inclusive invoice totals as losses because corresponding unambiguous qualifiers are not mapped. A tax subtotal requires all five mapped fields. A preceding invoice date requires its ID. Code values, amounts and parties remain the caller's responsibility; code-list membership depends on the selected directory. Notes use one text component, limited to 70 characters for D96A or 512 for D22A; an unqualified model note is assigned AAI and reported as a loss. Populated model fields outside this subset are reported in `Losses` by model read-back; generation defaults to refusing loss. Pass `allowLossy: true` only after examining those losses. Missing required fields are errors even when loss is allowed. The XML bridge additionally reports XML fields not represented by the model. Converting EDIFACT to XML always reports the interchange envelope as lost and refuses it by default; preserve the separately returned envelope if required. A successful parse or write is not a conformance validation.
+
+```csharp
+using EInvoice.SDK.Edifact;
+using EInvoice.Validation;
+
+var incoming = EdifactInvoic.Read(File.ReadAllBytes("invoice.edi"));
+if (incoming.Succeeded)
+{
+    var invoice = incoming.Document!;
+    var envelope = incoming.Envelope!;
+    // Inspect invoice, envelope and Issues; use appropriate independent validation.
+    var outgoing = EdifactInvoic.Write(invoice, envelope);
+    // outgoing.Data is present only if generation succeeds without loss.
+}
+var xml = EdifactConversion.ToXml(File.ReadAllBytes("invoice.edi"),
+    InvoiceSyntax.UblInvoice, allowLossy: true);
+// Inspect xml.Losses and xml.Issues before using xml.Xml.
+```
+
+`EdifactConversion.FromXml` reads UBL/CII through the existing XML model and requires an explicitly supplied envelope. `ToXml` accepts UBL Invoice for code 380, UBL CreditNote for 381, or CII for either; the generated XML is not automatically validated against an XML profile. `InvoiceXml` remains XML-only. EDIFACT has separate CLI and HTTP entry points described below.
+
+## Synthetic example
+
+The following example is freely usable, contains no real partner data, and illustrates the restricted agreement; line breaks are between segments. Change BGM 380 to 381 for a credit note with the same values. It is not an official or independently validated partner fixture.
+
+```text
+UNA:+.? '
+UNB+UNOC:3+SENDER+RECEIVER+261211:1030+I1'
+UNH+M1+INVOIC:D:22A:UN'
+BGM+380+INV-1+9'
+DTM+137:20261211:102'
+RFF+ON:PO?+1'
+RFF+IV:OLD-1'
+DTM+171:20261101:102'
+NAD+SU+++Seller+Main Street+Berlin++10115+DE'
+NAD+BY+++Buyer+++++DE'
+CUX+2:EUR:4'
+LIN+1'
+IMD+F++:::Service'
+QTY+47:2:C62'
+MOA+203:21'
+PRI+AAA:10.5'
+TAX+7+VAT+++:::19+S'
+UNS+S'
+MOA+79:21'
+MOA+389:21'
+MOA+176:3.99'
+MOA+388:24.99'
+MOA+9:24.99'
+TAX+7+VAT+++:::19+S'
+MOA+125:21'
+MOA+124:3.99'
+UNT+25+M1'
+UNZ+1+I1'
+```
+
+## ORDERS
+
+`EdifactOrders.Read` and `Write` use a dedicated `PurchaseOrder` model and the same envelope. This subset accepts BGM code 220/function 9; DTM 137 and optional requested delivery DTM 2 at header and line level; optional PAI payment means and AAI header and line FTX; optional RFF CT, VN, AEP and PQ; NAD SU/BY and optional seller FII account; CUX; document and line ALC adjustment groups; one or more LIN/PIA/IMD/QTY 21 lines with optional PRI AAA, including its price basis; then UNS S and CNT 2 line count. The order model keeps its account identifier unqualified and does not claim it is an IBAN. Adjustment and item identifier mappings use the same rules as INVOIC. There is no general order-to-invoice conversion: ordering and invoicing have different business semantics. Other model fields that the subset cannot carry are reported as losses; unknown input segments or components are rejected. Example (synthetic):
+
+```text
+UNA:+.? '
+UNB+UNOC:3+SENDER+RECEIVER+261211:1030+I1'
+UNH+M1+ORDERS:D:96A:UN'
+BGM+220+PO-1+9'
+DTM+137:20261211:102'
+NAD+SU+++Seller+++++DE'
+NAD+BY+++Buyer+++++DE'
+CUX+2:EUR:4'
+LIN+1'
+IMD+F++:::Item'
+QTY+21:2:C62'
+PRI+AAA:10'
+UNS+S'
+CNT+2:1'
+UNT+13+M1'
+UNZ+1+I1'
+```
+
+`EdifactProfiles.Supported` lists the four message/directory pairs and their bilateral scope. The package depends on `indice.Edi` 1.12.0 (MIT); it does not add a dependency to `EInvoice.Validation`. EDI.Net does not supply complete directory-specific INVOIC or ORDERS models or validate partner profiles. The bounded message code here is intentionally incomplete and rejects unrecognized data. The .NET 10 dependency locks were restored using the supplied package and cache; .NET 11 entries were assembled from the existing graph and require an SDK 11 locked restore during integration. Release workflows have not yet been executed; no released package is implied.
+
+## CLI and HTTP
+
+`einvoice edifact-read invoice|order|raw <file>` returns JSON; `einvoice edifact-write invoice|order|raw <request.json> <output.edi>` writes a model plus explicit envelope. For typed writes the JSON request contains `document` or `order`, `envelope`, and optional `allowLossy`; raw writes take the `EdifactMessage` object returned by raw read; the `directory` value must explicitly be `D96A` or `D22A`. `einvoice edifact-from-xml` and `einvoice edifact-to-xml` bridge invoice XML, with lossy conversion explicitly selected. Errors return nonzero and loss diagnostics.
+
+The authenticated HTTP routes under `/v1/invoices/edifact` expose `GET /profiles`, `POST /{invoice|order|raw}/read`, `POST /{invoice|order|raw}/write`, `POST /directory-check`, `POST /from-xml` and `POST /to-xml?target=...&allowLossy=true`. Read and to-XML requests use `application/edifact` or `application/octet-stream`; write requests use JSON and return JSON with base64-encoded data and diagnostics. From-XML JSON has `xml` (base64), `envelope` and `allowLossy`. These endpoints apply the existing API authentication and admission limits. Success means the restricted mapping completed; it does not establish regulatory or partner conformance.
+
+The official UN/CEFACT D22A [2005](https://github.com/uncefact/spec-JSONschema/blob/main/JSONschema2020-12/subset/BuyShipPay/D22A/codelists/UNECE_UNTDID2005.json), [1153](https://github.com/uncefact/spec-JSONschema/blob/main/JSONschema2020-12/subset/BuyShipPay/D22A/codelists/UNECE_UNTDID1153.json) and [1001](https://github.com/uncefact/spec-JSONschema/blob/main/JSONschema2020-12/subset/BuyShipPay/D22A/codelists/UNECE_UNTDID1001.json) code-list schemas were consulted for mapped codes. Those schemas carry UN/CEFACT copyright and copying conditions; they are referenced but not redistributed here. The supplied archive licences and source qualifications are documented in [directory data and validation](edifact-directories.md).

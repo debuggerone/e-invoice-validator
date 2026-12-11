@@ -9,6 +9,14 @@ if len(sys.argv) != 3:
     raise SystemExit('Usage: verify-release-artifacts.py DIRECTORY VERSION')
 root, version = Path(sys.argv[1]), sys.argv[2]
 expected = {'einvoice.validation', 'peppol.core', 'peppol.discovery', 'peppol.client', 'einvoice.validator.sdk'}
+try:
+    core = tuple(int(part) for part in version.split('-', 1)[0].split('.'))
+    if len(core) != 3:
+        raise ValueError('Expected three version components')
+except ValueError as exc:
+    raise SystemExit('Invalid release version') from exc
+if core >= (0, 6, 0):
+    expected.add('einvoice.edifact')
 found = set()
 for package in root.glob('*.nupkg'):
     with zipfile.ZipFile(package) as archive:

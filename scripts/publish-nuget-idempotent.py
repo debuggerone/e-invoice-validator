@@ -18,12 +18,17 @@ import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
 
-IDS = ('EInvoice.Validation', 'Peppol.Core', 'Peppol.Discovery', 'Peppol.Client', 'EInvoice.Validator.SDK')
+IDS = ('EInvoice.Validation', 'Peppol.Core', 'Peppol.Discovery', 'Peppol.Client', 'EInvoice.Validator.SDK', 'EInvoice.Edifact')
 OWNER = 'jochenschultz'
 SOURCE = 'https://api.nuget.org/v3/index.json'
 FLAT = 'https://api.nuget.org/v3-flatcontainer/'
 SEARCH = 'https://azuresearch-usnc.nuget.org/query'
 MAX_FILE = 200_000_000
+
+def package_ids(version):
+    core = version.split('-', 1)[0]
+    numbers = tuple(int(part) for part in core.split('.'))
+    return IDS if numbers >= (0, 6, 0) else IDS[:-1]
 
 def fetch(url, missing_ok=False):
     request=urllib.request.Request(url,headers={'User-Agent':'e-invoice-validator-release/1.0','Cache-Control':'no-cache'})
@@ -93,6 +98,7 @@ def main():
     # Reject forms whose normalization could change the URL or version identity.
     if not re.fullmatch(r'(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?',version):
         raise ValueError('Release version must be a normalized three-component SemVer')
+    release_ids=package_ids(version)
     api_key=os.environ.get('NUGET_API_KEY','')
     if not api_key:raise ValueError('NuGet API key is missing')
     release_mode=os.environ.get('RELEASE_MODE')
@@ -101,7 +107,7 @@ def main():
     packages={}
     for path in folder.glob('*.nupkg'):
         name,actual_version=package_identity(path)
-        if name not in IDS or name in packages or actual_version.lower()!=version.lower():raise ValueError('Unexpected or duplicate local package: '+name)
+        if name not in release_ids or name in packages or actual_version.lower()!=version.lower():raise ValueError('Unexpected or duplicate local package: '+name)
         if release_mode=='author-signature':
             if '.signature.p7s' not in entries(path):raise ValueError('Missing NuGet author signature: '+name)
             subprocess.run(['dotnet','nuget','verify',str(path),'--all'],check=True)
@@ -109,11 +115,11 @@ def main():
             subprocess.run(['gh','attestation','verify',str(path),'--repo','debuggerone/e-invoice-validator',
                             '--signer-workflow','debuggerone/e-invoice-validator/.github/workflows/release.yml'],check=True)
         packages[name]=path
-    if set(packages)!=set(IDS):raise ValueError('Release does not contain the five required package IDs')
+    if set(packages)!=set(release_ids):raise ValueError('Release does not contain the required package IDs for its version')
     work=folder.parent/'nuget-preflight';work.mkdir(parents=True,exist_ok=True)
     todo=[]
     # Finish the entire preflight before sending any publish request.
-    for name in IDS:
+    for name in release_ids:
         package_id=name.lower(); index_raw=fetch(FLAT+package_id+'/index.json',missing_ok=True)
         found_owners=owners(name)
         if found_owners is not None and OWNER.casefold() not in found_owners:

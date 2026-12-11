@@ -1,1 +1,1 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><ProjectReference Include="../../src/EInvoice.SDK/EInvoice.SDK.csproj"/></ItemGroup></Project>
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><ProjectReference Include="../../src/EInvoice.SDK/EInvoice.SDK.csproj"/><ProjectReference Include="../../src/EInvoice.Edifact/EInvoice.Edifact.csproj"/></ItemGroup></Project>
