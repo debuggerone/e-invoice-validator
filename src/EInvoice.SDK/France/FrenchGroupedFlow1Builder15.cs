@@ -54,13 +54,22 @@ public static class FrenchGroupedFlow1Builder15
         var sourceResult = sourceSchema.CheckInvoice(snapshot, limits, sourceAssessmentDate);
         if (!sourceResult.Complete || !sourceResult.SchemaConformant)
             throw new InvalidDataException("The selected source schema did not accept the captured grouped invoice.");
-        var selectedTarget = targetAssessmentDate is DateOnly date ? targetSchema.WithAssessmentDate(date) : targetSchema;
-        var results = CreateWithContexts(snapshot, referenceContext, vatContextsByInvoice, ublGroupGrossAmounts, verifiedDescriptions, limits, selectedTarget);
-        return Array.AsReadOnly(results.Select(result => result with
+        var results = CreateWithContexts(snapshot, referenceContext, vatContextsByInvoice, ublGroupGrossAmounts, verifiedDescriptions, limits);
+        var accepted = new List<FrenchGroupedFlow1Document15>(results.Count);
+        foreach (var result in results)
         {
-            SourceSchemaChecked = true,
-            SourceSchemaDescriptorSha256 = sourceSchema.DescriptorSha256
-        }).ToArray());
+            var targetResult = targetSchema.CheckInvoice(result.Xml, limits, targetAssessmentDate);
+            if (!targetResult.Complete || !targetResult.SchemaConformant)
+                throw new InvalidDataException("The selected target schema did not accept a grouped flow 1 candidate.");
+            accepted.Add(result with
+            {
+                SourceSchemaChecked = true,
+                SourceSchemaDescriptorSha256 = sourceSchema.DescriptorSha256,
+                SelectedSchemaChecked = true,
+                SchemaDescriptorSha256 = targetSchema.DescriptorSha256
+            });
+        }
+        return accepted.AsReadOnly();
     }
 
     /// <summary>Builds candidates with source-bound shared-reference and unit-bound VAT context.</summary>
