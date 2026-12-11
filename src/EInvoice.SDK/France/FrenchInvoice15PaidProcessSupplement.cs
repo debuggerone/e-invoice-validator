@@ -52,8 +52,8 @@ public static class FrenchInvoice15PaidProcessSupplement
             var explicitCurrencies = monetary[0].Elements().Where(e => e.Name == gross || e.Name == prepaid || e.Name == payable)
                 .Select(e => (string?)e.Attribute("currencyID")).Where(c => c is not null).ToArray();
             var invoiceCurrency = currencies.Take(2).ToArray();
-            if (explicitCurrencies.Length != 0 && (invoiceCurrency.Length != 1 || invoiceCurrency[0].HasElements ||
-                string.IsNullOrWhiteSpace(invoiceCurrency[0].Value) || explicitCurrencies.Any(c => c != invoiceCurrency[0].Value))) return Incomplete();
+            var currencyBound = invoiceCurrency.Length <= 1 && invoiceCurrency.All(code => !code.HasElements && !string.IsNullOrWhiteSpace(code.Value)) &&
+                (explicitCurrencies.Length == 0 || invoiceCurrency.Length == 1 && explicitCurrencies.All(c => c == invoiceCurrency[0].Value));
             decimal? Amount(XName name)
             {
                 var fields = monetary[0].Elements(name).Take(2).ToArray();
@@ -68,8 +68,8 @@ public static class FrenchInvoice15PaidProcessSupplement
             var missingPayable = !monetary[0].Elements(payable).Any();
             if (missingGross || missingPaid || missingPayable)
                 findings.Add(Error("An already-paid invoice requires gross, prepaid and payable amounts."));
-            var complete = (grossAmount is not null || missingGross) && (paidAmount is not null || missingPaid) && (payableAmount is not null || missingPayable);
-            if (grossAmount is not null && paidAmount is not null && grossAmount != paidAmount)
+            var complete = currencyBound && (grossAmount is not null || missingGross) && (paidAmount is not null || missingPaid) && (payableAmount is not null || missingPayable);
+            if (currencyBound && grossAmount is not null && paidAmount is not null && grossAmount != paidAmount)
                 findings.Add(Error("The prepaid amount must equal the tax-inclusive total for an already-paid invoice."));
             if (payableAmount is not null && payableAmount != 0)
                 findings.Add(Error("The payable amount must be zero for an already-paid invoice."));

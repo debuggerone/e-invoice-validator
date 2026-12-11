@@ -3963,6 +3963,13 @@ try
         var noPrepaidZeroTotal = EInvoice.SDK.France.FrenchInvoice15PaidProcessSupplement.Check(Encoding.UTF8.GetBytes(paidXml.Replace("<cbc:TaxInclusiveAmount>120.00", "<cbc:TaxInclusiveAmount>0.00").Replace("<cbc:PrepaidAmount>120.00</cbc:PrepaidAmount>", "")), new DateOnly(2026, 12, 9));
         CheckFrench(paidCorrect.Complete && paidCorrect.Issues.Count == 0 && !paidWrong.Complete && paidWrong.Issues.Any(i => i.Rule == "BR-FR-CO-09"),
               "French already-paid invoices check amounts and require payment-date evidence");
+        var paidForeignConflict = paidXml.Replace("<cbc:ProfileID>B2</cbc:ProfileID>", "<cbc:ProfileID>B2</cbc:ProfileID><cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>")
+            .Replace("<cbc:TaxInclusiveAmount>120.00", "<cbc:TaxInclusiveAmount currencyID=\"USD\">130.00")
+            .Replace("<cbc:PayableAmount>0.00", "<cbc:PayableAmount>5.00");
+        var paidForeignResult = EInvoice.SDK.France.FrenchInvoice15PaidProcessSupplement.Check(Encoding.UTF8.GetBytes(paidForeignConflict), new DateOnly(2026, 12, 9));
+        CheckFrench(!paidForeignResult.Complete && paidForeignResult.Issues.Count(i => i.Rule == "BR-FR-CO-09" && i.Severity == "error") == 1 &&
+              paidForeignResult.Issues.Any(i => i.Message.Contains("zero", StringComparison.Ordinal)),
+              "Already-paid zero-payable violations survive ambiguous currency without comparing unlike amounts");
         var paidWrongLocation = paidXml.Replace("<cbc:DueDate>2026-12-09</cbc:DueDate>", "<cac:PaymentMeans><cbc:PaymentDueDate>2026-12-09</cbc:PaymentDueDate></cac:PaymentMeans>");
         var paidInvoiceWrongLocation = EInvoice.SDK.France.FrenchInvoice15PaidProcessSupplement.Check(Encoding.UTF8.GetBytes(paidWrongLocation), new DateOnly(2026, 12, 9));
         var paidCreditMapped = paidWrongLocation.Replace("<Invoice ", "<CreditNote ").Replace("</Invoice>", "</CreditNote>").Replace("schema:xsd:Invoice-2", "schema:xsd:CreditNote-2");
@@ -3976,6 +3983,28 @@ try
         var foreignCurrencyMissing = EInvoice.SDK.France.FrenchInvoice15AccountingCurrencySupplement.Check(Encoding.UTF8.GetBytes(foreignCurrencyXml.Replace("<cbc:TaxCurrencyCode>EUR</cbc:TaxCurrencyCode>", "").Replace("currencyID=\"EUR\"", "currencyID=\"USD\"")));
         CheckFrench(foreignCurrencyValid.Complete && foreignCurrencyValid.Issues.Count == 0 && foreignCurrencyMissing.Issues.Count(i => i.Rule == "BR-FR-CO-12") == 2,
               "French foreign-currency invoices require EUR accounting and VAT total");
+        var nonVatSubtotal = "<cac:TaxSubtotal><cbc:TaxAmount currencyID=\"EUR\">10.00</cbc:TaxAmount><cac:TaxCategory><cac:TaxScheme><cbc:ID>OTH</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal>";
+        var vatSubtotal = "<cac:TaxSubtotal><cbc:TaxAmount currencyID=\"EUR\">1.00</cbc:TaxAmount><cac:TaxCategory><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal>";
+        var otherTaxOnly = foreignCurrencyXml.Replace("</cac:TaxTotal>", nonVatSubtotal + "</cac:TaxTotal>");
+        var mixedTax = foreignCurrencyXml.Replace("</cac:TaxTotal>", nonVatSubtotal + vatSubtotal + "</cac:TaxTotal>");
+        var otherOnlyResult = EInvoice.SDK.France.FrenchInvoice15AccountingCurrencySupplement.Check(Encoding.UTF8.GetBytes(otherTaxOnly));
+        var mixedTaxResult = EInvoice.SDK.France.FrenchInvoice15AccountingCurrencySupplement.Check(Encoding.UTF8.GetBytes(mixedTax));
+        var mixedAndMissingCode = EInvoice.SDK.France.FrenchInvoice15AccountingCurrencySupplement.Check(Encoding.UTF8.GetBytes(mixedTax.Replace("<cbc:TaxCurrencyCode>EUR</cbc:TaxCurrencyCode>", "")));
+        var malformedCurrency = EInvoice.SDK.France.FrenchInvoice15AccountingCurrencySupplement.Check(Encoding.UTF8.GetBytes(foreignCurrencyXml.Replace("currencyID=\"EUR\"", "")));
+        var duplicateCodeAndNoVat = EInvoice.SDK.France.FrenchInvoice15AccountingCurrencySupplement.Check(Encoding.UTF8.GetBytes(otherTaxOnly.Replace("<cbc:TaxCurrencyCode>EUR</cbc:TaxCurrencyCode>", "<cbc:TaxCurrencyCode>EUR</cbc:TaxCurrencyCode><cbc:TaxCurrencyCode>USD</cbc:TaxCurrencyCode>")));
+        CheckFrench(otherOnlyResult.Complete && otherOnlyResult.Issues.Any(i => i.Rule == "BR-FR-CO-12" && i.Severity == "error") &&
+              !mixedTaxResult.Complete && !mixedTaxResult.Issues.Any(i => i.Severity == "error") &&
+              !mixedAndMissingCode.Complete && mixedAndMissingCode.Issues.Any(i => i.Rule == "BR-FR-CO-12" && i.Severity == "error") &&
+              !malformedCurrency.Complete && !malformedCurrency.Issues.Any(i => i.Severity == "error") &&
+              !duplicateCodeAndNoVat.Complete && duplicateCodeAndNoVat.Issues.Any(i => i.Rule == "BR-FR-CO-12" && i.Severity == "error"),
+              "French accounting-currency checks distinguish VAT from other taxes and retain independent findings");
+        var mixedCurrencyComposite = new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage).CheckInvoice(Encoding.UTF8.GetBytes(mixedTax.Replace("<cbc:TaxCurrencyCode>EUR</cbc:TaxCurrencyCode>", "")), false, null);
+        CheckFrench(mixedCurrencyComposite.Outcome == "rejected" && mixedCurrencyComposite.Issues.Any(i => i.Rule == "BR-FR-CO-12" && i.Severity == "error"),
+              "French composite retains a definite accounting-currency violation with ambiguous VAT selection");
+        const string ciiAccounting = """<r:CrossIndustryInvoice xmlns:r="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"><r:SupplyChainTradeTransaction><a:ApplicableHeaderTradeSettlement><a:InvoiceCurrencyCode>USD</a:InvoiceCurrencyCode><a:SpecifiedTradeSettlementHeaderMonetarySummation><a:TaxTotalAmount currencyID="EUR">1.00</a:TaxTotalAmount><a:TaxTotalAmount currencyID="EUR">2.00</a:TaxTotalAmount></a:SpecifiedTradeSettlementHeaderMonetarySummation></a:ApplicableHeaderTradeSettlement></r:SupplyChainTradeTransaction></r:CrossIndustryInvoice>""";
+        var ciiDuplicateEuro = EInvoice.SDK.France.FrenchInvoice15AccountingCurrencySupplement.Check(Encoding.UTF8.GetBytes(ciiAccounting));
+        CheckFrench(!ciiDuplicateEuro.Complete && ciiDuplicateEuro.Issues.Any(i => i.Rule == "BR-FR-CO-12" && i.Severity == "error"),
+              "Ambiguous CII EUR VAT totals do not hide a missing accounting currency");
         var dueDateXml = identityXml.Replace("<cbc:ID>INV-1</cbc:ID>", "<cbc:ProfileID>B1</cbc:ProfileID><cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode><cbc:DueDate>2026-12-09</cbc:DueDate><cbc:ID>INV-1</cbc:ID>");
         var dueDateRejected = EInvoice.SDK.France.FrenchInvoice15DueDateSupplement.Check(Encoding.UTF8.GetBytes(dueDateXml));
         var advanceDueDate = EInvoice.SDK.France.FrenchInvoice15DueDateSupplement.Check(Encoding.UTF8.GetBytes(dueDateXml.Replace(">380<", ">386<")));
