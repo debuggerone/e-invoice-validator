@@ -7,7 +7,7 @@ namespace SmokeCases.France;
 
 internal static class FrenchAttachmentClassificationCases
 {
-    internal static void Run(Action<bool, string> check)
+    internal static void Run(Action<bool, string> check, French15CompositeValidator composite)
     {
         (string Code, FrenchAttachmentPurpose Purpose)[] codes =
         [
@@ -48,6 +48,10 @@ internal static class FrenchAttachmentClassificationCases
         }
         var ubl = Ubl(UblReference("RIB") + "<cac:AdditionalDocumentReference><cbc:ID>object</cbc:ID><cbc:DocumentTypeCode>130</cbc:DocumentTypeCode></cac:AdditionalDocumentReference>" + UblReference("PJA"));
         var cii = Cii(CiiReference("RIB") + "<ram:AdditionalReferencedDocument><ram:IssuerAssignedID>object</ram:IssuerAssignedID><ram:TypeCode>130</ram:TypeCode></ram:AdditionalReferencedDocument>" + CiiReference("PJA"));
+        var combined = composite.CheckInvoice(Encoding.UTF8.GetBytes(ubl), false, null);
+        check(combined.AttachmentClassification is { Complete: true } classified && classified.Documents.Count == 2 &&
+            classified.Documents[0].Purpose == FrenchAttachmentPurpose.BankAccountDetails,
+            "French invoice composite returns classified supporting references");
         foreach (var xml in new[] { ubl, cii })
         {
             var result = Extract(xml);

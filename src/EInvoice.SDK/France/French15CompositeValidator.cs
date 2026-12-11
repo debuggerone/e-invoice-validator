@@ -18,6 +18,8 @@ public sealed record French15CompositeResult(string Outcome, string BaselineMani
     public bool SelectedSchemaChecked { get; init; }
     /// <summary>Identity of the authenticated schema descriptor, when available.</summary>
     public string? SchemaDescriptorSha256 { get; init; }
+    /// <summary>Classification of supporting-document purposes in the captured invoice, when assessed.</summary>
+    public FrenchAttachmentClassificationResult? AttachmentClassification { get; init; }
 }
 
 /// <summary>
@@ -103,6 +105,7 @@ public sealed class French15CompositeValidator
         // even if the caller changes its original buffer while validation runs.
         xml = (byte[])xml.Clone();
         var inputSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(xml)).ToLowerInvariant();
+        var attachmentClassification = FrenchAttachmentClassification.Extract(xml);
         if (processedAsB2CInternational && processedAsB2B == true)
             throw new ArgumentException("B2B and international B2C processing contexts cannot both be asserted.");
         var baseline = package.Registry.Validate(xml, package.Version, validator);
@@ -112,7 +115,7 @@ public sealed class French15CompositeValidator
         {
             var independentChorus = addressedToChorusPro ? FrenchChorusPro15Supplement.Check(xml, buyerEndpointListedInDirectory, chorusBuyerSiren, chorusDirectoryEvidence) : null;
             var findings = (independentChorus?.Issues ?? []).Concat(baseline.Issues).Take(1000).ToArray();
-            return new("rejected", package.ManifestSha256, findings) { CodeListDescriptorSha256 = codeLists?.DescriptorSha256, InputSha256 = inputSha256 };
+            return new("rejected", package.ManifestSha256, findings) { CodeListDescriptorSha256 = codeLists?.DescriptorSha256, InputSha256 = inputSha256, AttachmentClassification = attachmentClassification };
         }
         // An older schema or a technical baseline failure cannot establish the 1.5
         // outcome. Independent current-edition checks can still establish a rejection.
@@ -218,6 +221,7 @@ public sealed class French15CompositeValidator
         {
             CodeListDescriptorSha256 = codeLists?.DescriptorSha256,
             CurrencyPrecisionDescriptorSha256 = precisionTable?.DescriptorSha256,
+            AttachmentClassification = attachmentClassification,
             InputSha256 = inputSha256
         };
         return invoiceSchema is null ? result : ApplySelectedSchema(result, invoiceSchema.Check(xml, inputLimits), invoiceSchema.DescriptorSha256);

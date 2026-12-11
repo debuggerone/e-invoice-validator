@@ -2940,7 +2940,7 @@ try
         CheckFrench(reportingOk.Complete && reportingOk.Issues.Count == 0 && reportingBad.Issues.Any(i => i.Rule == "BR-FR-EREP-01") && reportingBad.Issues.Any(i => i.Rule == "BR-FR-EREP-03"), "French reporting checks use the transmission context");
         FrenchPaymentReporting15Tests.Run();
         FrenchReporting10InvoiceTests.Run();
-        SmokeCases.France.FrenchAttachmentClassificationCases.Run(CheckFrench);
+        SmokeCases.France.FrenchAttachmentClassificationCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         SmokeCases.France.FrenchLineAdjustmentCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         SmokeCases.France.FrenchAddressMappingCases.Run(CheckFrench);
         SmokeCases.France.FrenchLineDetailsCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
