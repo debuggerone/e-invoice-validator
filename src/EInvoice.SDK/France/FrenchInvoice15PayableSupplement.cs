@@ -22,6 +22,7 @@ public static class FrenchInvoice15PayableSupplement
             XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
             XElement[] totals;
             XElement[] currencies;
+            XElement[] profiles, financialAdjustments;
             XName gross, prepaid, rounding, payable;
             if (root.Name == cii + "CrossIndustryInvoice")
             {
@@ -29,6 +30,9 @@ public static class FrenchInvoice15PayableSupplement
                     .Elements(ram + "SpecifiedTradeSettlementHeaderMonetarySummation").Take(2).ToArray();
                 currencies = root.Elements(cii + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement")
                     .Elements(ram + "InvoiceCurrencyCode").Take(2).ToArray();
+                profiles = root.Elements(cii + "ExchangedDocumentContext").Elements(ram + "GuidelineSpecifiedDocumentContextParameter").Elements(ram + "ID").Take(2).ToArray();
+                financialAdjustments = root.Elements(cii + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement")
+                    .Elements(ram + "SpecifiedFinancialAdjustment").Take(10001).ToArray();
                 gross = ram + "GrandTotalAmount"; prepaid = ram + "TotalPrepaidAmount";
                 rounding = ram + "RoundingAmount"; payable = ram + "DuePayableAmount";
             }
@@ -37,11 +41,17 @@ public static class FrenchInvoice15PayableSupplement
             {
                 totals = root.Elements(cac + "LegalMonetaryTotal").Take(2).ToArray();
                 currencies = root.Elements(cbc + "DocumentCurrencyCode").Take(2).ToArray();
+                profiles = root.Elements(cbc + "CustomizationID").Take(2).ToArray();
+                financialAdjustments = [];
                 gross = cbc + "TaxInclusiveAmount"; prepaid = cbc + "PrepaidAmount";
                 rounding = cbc + "PayableRoundingAmount"; payable = cbc + "PayableAmount";
             }
             else return Incomplete();
-            if (totals.Length != 1) return Incomplete();
+            if (totals.Length != 1 || profiles.Length > 1 || profiles.Any(p => p.HasElements) || financialAdjustments.Length > 10000) return Incomplete();
+            const string facturXExtended = "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended";
+            var isFacturXExtended = profiles.Length == 1 && profiles[0].Value == facturXExtended;
+            if (isFacturXExtended && root.Name != cii + "CrossIndustryInvoice") return Incomplete();
+            if (!isFacturXExtended && financialAdjustments.Length != 0) return Incomplete();
             var explicitCurrencies = totals[0].Elements().Where(field => field.Name == gross || field.Name == prepaid || field.Name == rounding || field.Name == payable)
                 .Select(field => (string?)field.Attribute("currencyID")).Where(currency => currency is not null).ToArray();
             if (explicitCurrencies.Length > 0 && (currencies.Length != 1 || currencies[0].HasElements ||
@@ -61,9 +71,22 @@ public static class FrenchInvoice15PayableSupplement
             var roundingValue = Read(rounding, true);
             var payableValue = Read(payable, false);
             if (grossValue is null || prepaidValue is null || roundingValue is null || payableValue is null) return Incomplete();
-            var expected = checked(grossValue.Value - prepaidValue.Value + roundingValue.Value);
+            decimal thirdPartyTotal = 0;
+            if (isFacturXExtended)
+            {
+                foreach (var item in financialAdjustments)
+                {
+                    var amounts = item.Elements(ram + "ActualAmount").Take(2).ToArray();
+                    if (amounts.Length != 1 || amounts[0].HasElements || !FrenchCdar15Supplement.ValidAmount(amounts[0].Value) ||
+                        !decimal.TryParse(amounts[0].Value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var value)) return Incomplete();
+                    var declaredCurrency = (string?)amounts[0].Attribute("currencyID");
+                    if (declaredCurrency is not null && (currencies.Length != 1 || currencies[0].HasElements || currencies[0].Value != declaredCurrency)) return Incomplete();
+                    thirdPartyTotal = checked(thirdPartyTotal + value);
+                }
+            }
+            var expected = checked(grossValue.Value - prepaidValue.Value + roundingValue.Value + thirdPartyTotal);
             return payableValue.Value == expected ? new(true, []) : new(true,
-                [new Issue("france-invoice-1.5", "error", "The payable amount must equal the gross total minus prepayments plus rounding.", "BR-CO-16")]);
+                [new Issue("france-invoice-1.5", "error", "The payable amount does not equal the applicable gross, prepaid, rounding and third-party components.", isFacturXExtended ? "BR-FXEXT-CO-16" : "BR-CO-16")]);
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException or OverflowException) { return Incomplete(); }
     }

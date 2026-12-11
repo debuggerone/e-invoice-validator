@@ -119,12 +119,14 @@ public sealed class French15CompositeValidator
             : FrenchInvoice15ProfilePeriod.Check(xml, processingDate);
         var payable = FrenchInvoice15PayableSupplement.Check(xml);
         var payment = FrenchInvoice15PaymentSupplement.Check(xml);
+        var depositPayment = FrenchInvoice15DepositPaymentSupplement.Check(xml, businessContext?.DepositDateKnownAndDifferent, businessContext?.DepositPaymentDate);
         var processType = FrenchInvoice15ProcessTypeSupplement.Check(xml);
         var dueDate = FrenchInvoice15DueDateSupplement.Check(xml);
         var accountingCurrency = FrenchInvoice15AccountingCurrencySupplement.Check(xml);
         var paidProcess = FrenchInvoice15PaidProcessSupplement.Check(xml, actualPaymentDate);
         var lineTotals = FrenchExtendedLineTotals15Supplement.Check(xml);
         var adjustmentTotals = FrenchExtendedAdjustmentTotals15Supplement.Check(xml);
+        var totals = FrenchInvoice15TotalsSupplement.Check(xml);
         var textLimits = FrenchInvoice15TextLimits.Check(xml);
         var requiredNoteReview = requiredNoteContent is null ? null : FrenchInvoice15NotesSupplement.CheckRequiredContent(xml, requiredNoteContent);
         var identity = FrenchInvoice15IdentitySupplement.Check(xml);
@@ -187,7 +189,7 @@ public sealed class French15CompositeValidator
         // current supplemental implementations, including explicit directory context.
         var historical = baseline.Issues.Where(i => !IsReplacedInvoiceRule(i.Rule) &&
             !(addressedToChorusPro && MatchesRule(i.Rule, "BR-FR-CPRO-19")));
-        var result = Combine(historical, [(amount.Issues, amount.Complete), (business.Issues, business.Complete), (requiredNotes.Issues, requiredNotes.Complete), (cardinality.Issues, cardinality.Complete), (lineAdjustments.Issues, lineAdjustments.Complete), (lineDetails.Issues, lineDetails.Complete), (lineCalculation.Issues, lineCalculation.Complete), (profilePeriod.Issues, profilePeriod.Complete), (payable.Issues, payable.Complete), (payment.Issues, payment.Complete), (processType.Issues, processType.Complete), (dueDate.Issues, dueDate.Complete), (accountingCurrency.Issues, accountingCurrency.Complete), (paidProcess.Issues, paidProcess.Complete), (lineTotals.Issues, lineTotals.Complete), (adjustmentTotals.Issues, adjustmentTotals.Complete), (textLimits.Issues, textLimits.Complete), (requiredNoteReview?.Issues ?? [], requiredNoteReview?.Complete ?? false), (identity.Issues, identity.Complete), (parties.Issues, parties.Complete), (dates.Issues, dates.Complete), (routing.Issues, routing.Complete), (lifecycleAddresses.Issues, lifecycleAddresses.Complete), (sellerDirectory.Issues, sellerDirectory.Complete), (buyerDirectory.Issues, buyerDirectory.Complete),
+        var result = Combine(historical, [(amount.Issues, amount.Complete), (business.Issues, business.Complete), (requiredNotes.Issues, requiredNotes.Complete), (cardinality.Issues, cardinality.Complete), (lineAdjustments.Issues, lineAdjustments.Complete), (lineDetails.Issues, lineDetails.Complete), (lineCalculation.Issues, lineCalculation.Complete), (profilePeriod.Issues, profilePeriod.Complete), (payable.Issues, payable.Complete), (payment.Issues, payment.Complete), (depositPayment.Issues, depositPayment.Complete), (processType.Issues, processType.Complete), (dueDate.Issues, dueDate.Complete), (accountingCurrency.Issues, accountingCurrency.Complete), (paidProcess.Issues, paidProcess.Complete), (lineTotals.Issues, lineTotals.Complete), (adjustmentTotals.Issues, adjustmentTotals.Complete), (totals.Issues, totals.Complete), (textLimits.Issues, textLimits.Complete), (requiredNoteReview?.Issues ?? [], requiredNoteReview?.Complete ?? false), (identity.Issues, identity.Complete), (parties.Issues, parties.Complete), (dates.Issues, dates.Complete), (routing.Issues, routing.Complete), (lifecycleAddresses.Issues, lifecycleAddresses.Complete), (sellerDirectory.Issues, sellerDirectory.Complete), (buyerDirectory.Issues, buyerDirectory.Complete),
             (multiSeller.Issues, multiSeller.Complete), (multiStructure.Issues, multiStructure.Complete), (creditReference.Issues, creditReference.Complete), (vat.Issues, vat.Complete), (vatDebits.Issues, vatDebits.Complete), (vatCategory.Issues, vatCategory.Complete), (entity.Issues, entity.Complete),
             (codes?.Issues ?? [], codes?.Complete ?? false), (chorus?.Issues ?? [], chorus?.Complete ?? false),
             (contextResult?.Issues ?? [], contextResult?.Complete ?? false), (businessContextResult?.Issues ?? [], businessContextResult?.Complete ?? false),
@@ -306,10 +308,10 @@ public sealed class French15CompositeValidator
     // field or reference cannot be assessed. Unclassified technical failures must
     // never turn an incomplete validation into a rejection.
     private static bool IsIndependentlyEstablishedRule(string? rule) =>
-        rule is "BR-01" or "BR-02" or "BR-03" or "BR-05" or "BR-06" or "BR-07" or "BR-09" or "BR-11" or "BR-30" or "BR-CO-20" or "BR-64" or "BR-65" or "BR-41" or "BR-42" or "BR-43" or "BR-44" or "BR-FREXT-BR-44" or "BR-FXEXT-BR-44" or "BR-FXEXT-13" or "BR-FXEXT-14" or "BR-49" or "BR-CO-25" or "BR-FR-01" or "BR-FR-02" or "BR-FR-03" or "BR-FR-04" or "BR-FR-05" or "BR-FR-06" or "BR-FR-07" or "BR-FR-08" or "BR-FR-09" or "BR-FR-12" or "BR-FR-13" or "BR-FR-14" or "BR-FR-15" or "BR-FR-16" or "BR-FR-18" or "BR-FR-20" or
+        rule is "BR-01" or "BR-02" or "BR-03" or "BR-05" or "BR-06" or "BR-07" or "BR-09" or "BR-11" or "BR-30" or "BR-CO-20" or "BR-64" or "BR-65" or "BR-41" or "BR-42" or "BR-43" or "BR-44" or "BR-FREXT-BR-44" or "BR-FXEXT-BR-44" or "BR-FXEXT-13" or "BR-FXEXT-14" or "BR-49" or "BR-50" or "BR-61" or "BR-CO-10" or "BR-CO-11" or "BR-CO-12" or "BR-CO-13" or "BR-CO-14" or "BR-CO-15" or "BR-CO-25" or "BR-FR-01" or "BR-FR-02" or "BR-FR-03" or "BR-FR-04" or "BR-FR-05" or "BR-FR-06" or "BR-FR-07" or "BR-FR-08" or "BR-FR-09" or "BR-FR-12" or "BR-FR-13" or "BR-FR-14" or "BR-FR-15" or "BR-FR-16" or "BR-FR-18" or "BR-FR-20" or
             "BR-FR-23" or "BR-FR-24" or "BR-FR-25" or "BR-FR-26" or "BR-FR-27" or "BR-FR-28" or "BR-FR-29" or "BR-FR-30" or "BR-FR-31" or "BR-FR-32" or
             "BR-FR-CO-01" or "BR-FR-CO-02" or "BR-FR-CO-06" or "BR-FR-CO-09" or "BR-FR-CO-10" or "BR-FR-CO-11" or "BR-FR-CO-12" or "BR-FR-CO-13" or "BR-FR-CO-14" or "BR-FR-CO-15" or "BR-FR-CO-16" or "BR-FR-CO-17" or "BR-FR-CO-18" or "BR-FR-BD-13" or
-            "BR-FR-DEC-01" or "BR-FR-DEC-02" or "BR-FR-DEC-03" or "BR-FR-DEC-04" or "BR-FREXT-CO-10" or "BR-FREXT-CO-11" or "BR-FREXT-CO-12" or "BR-FREXT-CO-13" or "BR-FREXT-CO-15" or
+            "BR-FR-DEC-01" or "BR-FR-DEC-02" or "BR-FR-DEC-03" or "BR-FR-DEC-04" or "BR-FREXT-CO-10" or "BR-FREXT-CO-11" or "BR-FREXT-CO-12" or "BR-FREXT-CO-13" or "BR-FREXT-CO-15" or "BR-FXEXT-CO-10" or "BR-FXEXT-CO-11" or "BR-FXEXT-CO-12" or "BR-FXEXT-CO-13" or "BR-FXEXT-CO-15" or "BR-FXEXT-CO-16" or
             "BR-FR-MV-01" or "BR-FR-MV-02" or "BR-FR-MV-03" or "BR-FR-MV-04" or "BR-FR-MV-05" or "BR-FR-MV-06" or
             "BR-FR-MV-07" or "BR-FR-MV-08" or "BR-FR-MV-09" or "BR-FR-MV-10" or "BR-FR-MV-11" or "BR-FR-MV-12" or
             "BR-FR-MV-13" or "BR-FR-MV-14" or "BR-FR-BD-02" or "BR-FR-BD-14" or

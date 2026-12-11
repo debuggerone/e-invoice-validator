@@ -116,6 +116,7 @@ public static class FrenchMultiSeller15Supplement
                 lines = mapped.ToArray();
                 if (suppliedGross is not null)
                 {
+                    if (suppliedGross.Values.Any(value => value is null)) return Incomplete();
                     var groupLineIds = lines.Where(l => l.Subtype == "GROUP" && string.IsNullOrWhiteSpace(l.ParentId) && !string.IsNullOrWhiteSpace(l.Id))
                         .Select(l => l.Id!).ToHashSet(StringComparer.Ordinal);
                     if (suppliedGross.Keys.Any(id => !groupLineIds.Contains(id))) return Incomplete();
@@ -130,6 +131,8 @@ public static class FrenchMultiSeller15Supplement
             var invalid = lines.Any(l => string.IsNullOrWhiteSpace(l.SellerId) ||
                 (!string.IsNullOrWhiteSpace(l.ParentId) && l.SellerId != byId[l.ParentId!].SellerId));
             var issues = new List<Issue>();
+            if (root.Name != Cii + "CrossIndustryInvoice" && suppliedGross is not null && suppliedGross.Values.Any(value => !FrenchCdar15Supplement.ValidAmount(value)))
+                issues.Add(new Issue("france-invoice-1.5", "error", "A supplied group gross amount exceeds the permitted length or decimal precision.", "BR-FR-DEC-01"));
             if (invalid) issues.Add(new Issue("france-invoice-1.5", "error", "Each line needs a seller identifier matching its parent line, when present.", "BR-FR-MV-06"));
             if (lines.Any(l => l.InvoiceIds.Length > 1)) return Incomplete(issues);
             if (lines.Any(l => l.InvoiceIds.Length == 0 || string.IsNullOrWhiteSpace(l.InvoiceIds[0]) ||
@@ -155,6 +158,7 @@ public static class FrenchMultiSeller15Supplement
             var taxesByInvoice = taxBreakdowns.Where(t => t.Reason is not null && t.Reason.StartsWith('#') && t.Reason.IndexOf('#', 1) > 1)
                 .ToLookup(t => t.Reason![1..t.Reason!.IndexOf('#', 1)], StringComparer.Ordinal);
             var taxSums = new Dictionary<string, BigInteger>(StringComparer.Ordinal);
+            var ambiguousGrossTolerance = false;
             foreach (var group in lines.Where(l => l.Subtype == "GROUP" && string.IsNullOrWhiteSpace(l.ParentId)))
             {
                 var matchingTaxAmounts = group.TaxAmounts.Where(t => t.Attribute("currencyID") is null ||
@@ -210,14 +214,34 @@ public static class FrenchMultiSeller15Supplement
                 if (group.GrossAmount is not null)
                 {
                     if (!TryCents(group.GrossAmount, out var gross) || !TryCents(taxAmount, out var tax)) return Incomplete(issues);
-                    var toleranceInCents = children[group.Id!].Count(l => l.Subtype == "DETAIL");
-                    if (BigInteger.Abs(gross - groupAmount - tax) > toleranceInCents && !issues.Any(i => i.Rule == "BR-FR-MV-10"))
-                        issues.Add(new Issue("france-invoice-1.5", "error", "The grouped gross amount must match net plus tax within the detail-line tolerance.", "BR-FR-MV-10"));
+                    var directDetails = children[group.Id!].Count(l => l.Subtype == "DETAIL");
+                    var descendantDetails = 0;
+                    var pending = new Stack<string>();
+                    var visited = new HashSet<string>(StringComparer.Ordinal) { group.Id! };
+                    pending.Push(group.Id!);
+                    while (pending.Count > 0)
+                    {
+                        foreach (var child in children[pending.Pop()])
+                        {
+                            if (!visited.Add(child.Id!)) return Incomplete(issues);
+                            if (child.Subtype == "DETAIL") descendantDetails++;
+                            pending.Push(child.Id!);
+                        }
+                    }
+                    var difference = BigInteger.Abs(gross - groupAmount - tax);
+                    if (difference > descendantDetails)
+                    {
+                        if (!issues.Any(i => i.Rule == "BR-FR-MV-10"))
+                            issues.Add(new Issue("france-invoice-1.5", "error", "The grouped gross amount must match net plus tax within the detail-line tolerance.", "BR-FR-MV-10"));
+                    }
+                    else if (difference > directDetails) ambiguousGrossTolerance = true;
                 }
             }
             // AFNOR does not assign the group gross amount to a UBL 2.1 field.
             // A caller may provide it explicitly, without asserting its provenance here.
-            var complete = root.Name == Cii + "CrossIndustryInvoice" || !lines.Any(l => l.Subtype == "GROUP" && string.IsNullOrWhiteSpace(l.ParentId) && string.IsNullOrWhiteSpace(l.GrossAmount));
+            if (ambiguousGrossTolerance)
+                issues.Add(new Issue("france-invoice-1.5", "information", "The grouped gross tolerance depends on how nested detail lines are counted.", "BR-FR-MV-10"));
+            var complete = !ambiguousGrossTolerance && (root.Name == Cii + "CrossIndustryInvoice" || !lines.Any(l => l.Subtype == "GROUP" && string.IsNullOrWhiteSpace(l.ParentId) && string.IsNullOrWhiteSpace(l.GrossAmount)));
             return new(complete, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }
