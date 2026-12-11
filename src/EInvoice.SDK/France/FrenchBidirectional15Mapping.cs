@@ -96,6 +96,8 @@ public sealed record FrenchReportingView15(string InvoiceId, string InvoiceType,
 {
     /// <summary>Further header prior invoice references, in source order; flow 10.1 TG-11 permits multiple occurrences.</summary>
     public IReadOnlyList<FrenchReportingPriorInvoice15> AdditionalPreviousInvoiceReferences { get; init; } = Array.Empty<FrenchReportingPriorInvoice15>();
+    /// <summary>VAT exemption reasons begin with the source group invoice tag and need group-aware interpretation.</summary>
+    public bool HasTaggedGroupTaxBreakdowns { get; init; }
     /// <summary>Multi-seller unit-invoice paid amount under BR-FR-MVMAP-01, when mapped.</summary>
     public decimal? UnitInvoicePrepaidAmount { get; init; }
     /// <summary>Multi-seller unit-invoice payable amount under BR-FR-MVMAP-01, when mapped.</summary>
@@ -212,7 +214,8 @@ public static class FrenchBidirectional15Mapping
                 .Select(t => t with { TaxableAmount = Signed(t.TaxableAmount), TaxAmount = Signed(t.TaxAmount) }).ToArray();
             return new(group.InvoiceId, type, group.Framework, from, to, group.VatDueDateCode, Signed(group.VatAmount),
                 group.AccountingCurrencyVatAmount is decimal accounting ? Signed(accounting) : null, Signed(group.NetAmount), Signed(group.GrossAmount), group.PreviousInvoiceId,
-                group.PreviousInvoiceDate, Array.AsReadOnly(selected), Array.AsReadOnly(selectedTaxes));
+                group.PreviousInvoiceDate, Array.AsReadOnly(selected), Array.AsReadOnly(selectedTaxes))
+                { HasTaggedGroupTaxBreakdowns = true };
         }
         return (Build(selfGroups[0], seller, buyer, invoiceType, false), Build(inverseGroups[0], buyer, seller, inverseType, true));
     }

@@ -103,7 +103,7 @@ public static class FrenchGroupedFlow1Builder15
                 throw new InvalidDataException("The selected unit invoice is not bound to the captured source.");
             FrenchInvoice15Flow1VatContext? vatContext = null;
             if (vatSnapshot is not null) vatSnapshot.TryGetValue(unit.InvoiceId, out vatContext);
-            var mapped = FrenchInvoice15Flow1Builder.CreateWithVatContext(unit.Xml, vatContext, descriptionSnapshot, limits, schema);
+            var mapped = FrenchInvoice15Flow1Builder.CreateGrouped(unit.Xml, vatContext, descriptionSnapshot, limits, schema, unit.InvoiceId);
             results.Add(new(unit.InvoiceId, sourceHash, mapped.SourceSha256, mapped.Xml)
             {
                 SelectedSchemaChecked = mapped.SelectedSchemaChecked,

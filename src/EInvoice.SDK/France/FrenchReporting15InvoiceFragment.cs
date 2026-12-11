@@ -131,7 +131,17 @@ public static class FrenchReporting15InvoiceFragment
         foreach (var tax in view.TaxBreakdowns)
         {
             if (string.IsNullOrWhiteSpace(tax.CategoryCode)) throw new InvalidDataException("A reporting VAT category is required.");
-            var exemption = FrenchReporting15Mapping.MapVatExemption(tax.CategoryCode, tax.ExemptionCode, tax.ExemptionReason, view.VatExemptionDescriptions);
+            var taxReason = tax.ExemptionReason;
+            string? groupPrefix = null;
+            if (view.HasTaggedGroupTaxBreakdowns)
+            {
+                groupPrefix = "#" + view.InvoiceId + "#";
+                if (taxReason is null || !taxReason.StartsWith(groupPrefix, StringComparison.Ordinal))
+                    throw new InvalidDataException("A reporting VAT breakdown is not bound to its source group.");
+                taxReason = taxReason[groupPrefix.Length..];
+                if (string.IsNullOrWhiteSpace(taxReason)) taxReason = null;
+            }
+            var exemption = FrenchReporting15Mapping.MapVatExemption(tax.CategoryCode, tax.ExemptionCode, taxReason, view.VatExemptionDescriptions);
             if (exemption.Category == "E" && (string.IsNullOrWhiteSpace(exemption.Code) || string.IsNullOrWhiteSpace(exemption.Reason)))
                 throw new InvalidDataException("An exempt reporting tax category requires an exemption code and reason (G1.40).");
             if (!FrenchTransactionReporting15Validator.IsReportingVatCategory(exemption.Category))
@@ -143,7 +153,7 @@ public static class FrenchReporting15InvoiceFragment
             // All permitted rates have at most two significant fractional digits. Normalize
             // decimal scale so 20.000000 is not emitted with more than five positions.
             var category = new XElement("TaxCategory", new XElement("Code", exemption.Category), new XElement("Percent", rate.ToString("0.##", CultureInfo.InvariantCulture)));
-            if (!string.IsNullOrEmpty(exemption.Reason)) category.Add(new XElement("TaxExemptionReason", FrenchReporting15Mapping.TruncateReportingText(exemption.Reason)));
+            if (!string.IsNullOrEmpty(exemption.Reason)) category.Add(new XElement("TaxExemptionReason", FrenchReporting15Mapping.TruncateReportingText((groupPrefix ?? "") + exemption.Reason)));
             if (!string.IsNullOrEmpty(exemption.Code)) category.Add(new XElement("TaxExemptionReasonCode", exemption.Code));
             invoice.Add(new XElement("TaxSubTotal", new XElement("TaxableAmount", Amount(tax.TaxableAmount)),
                 new XElement("TaxAmount", Amount(tax.TaxAmount)), category));

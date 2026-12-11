@@ -34,6 +34,14 @@ public static class FrenchInvoice15Flow1Builder
     /// <summary>Creates a selected candidate with source-bound VAT-on-debits facts.</summary>
     public static FrenchInvoice15Flow1Candidate CreateWithVatContext(byte[] source, FrenchInvoice15Flow1VatContext? vatContext,
         IReadOnlyDictionary<string, string>? verifiedDescriptions = null, XmlInputLimits? inputLimits = null, FrenchExchangeSchemaValidator? schema = null)
+        => CreateCore(source, vatContext, verifiedDescriptions, inputLimits, schema, null);
+
+    internal static FrenchInvoice15Flow1Candidate CreateGrouped(byte[] source, FrenchInvoice15Flow1VatContext? vatContext,
+        IReadOnlyDictionary<string, string>? verifiedDescriptions, XmlInputLimits inputLimits, FrenchExchangeSchemaValidator? schema, string invoiceId) =>
+        CreateCore(source, vatContext, verifiedDescriptions, inputLimits, schema, invoiceId);
+
+    private static FrenchInvoice15Flow1Candidate CreateCore(byte[] source, FrenchInvoice15Flow1VatContext? vatContext,
+        IReadOnlyDictionary<string, string>? verifiedDescriptions, XmlInputLimits? inputLimits, FrenchExchangeSchemaValidator? schema, string? groupInvoiceId)
     {
         ArgumentNullException.ThrowIfNull(source);
         var limits = inputLimits ?? new XmlInputLimits();
@@ -70,7 +78,8 @@ public static class FrenchInvoice15Flow1Builder
             if (sourceLines[index].LineSubtype == "INFORMATION") lines[index].Remove();
         ValidateLineReferenceCardinality(root, cii);
         var addressBytes = FrenchReporting15DocumentBuilder.SerializeBounded(root, limits);
-        root = FrenchInvoice15VatExemptionMapping.MapFlow1(addressBytes, verifiedDescriptions);
+        root = groupInvoiceId is null ? FrenchInvoice15VatExemptionMapping.MapFlow1(addressBytes, verifiedDescriptions) :
+            FrenchInvoice15VatExemptionMapping.MapGroupedFlow1(addressBytes, verifiedDescriptions, groupInvoiceId);
         if (cii)
         {
             foreach (var note in root.Elements(Cii + "ExchangedDocument").Elements(Ram + "IncludedNote"))

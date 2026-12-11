@@ -82,6 +82,7 @@ public static class FrenchMultiSeller15Mapping
                 group.VatAmount, group.AccountingCurrencyVatAmount, group.NetAmount, group.GrossAmount, group.PreviousInvoiceId, group.PreviousInvoiceDate,
                 Array.AsReadOnly(selected), Array.AsReadOnly(selectedTaxes))
             {
+                HasTaggedGroupTaxBreakdowns = true,
                 UnitInvoicePrepaidAmount = group.GrossAmount,
                 UnitInvoicePayableAmount = 0m
             });

@@ -42,7 +42,13 @@ public static class FrenchInvoice15VatExemptionMapping
     /// <summary>Applies MAP-25 and MAP-27, and the franchise category mapping, to a same-syntax flow 1 candidate.</summary>
     /// <param name="xml">The source UBL or CII invoice.</param>
     /// <param name="verifiedDescriptions">Caller-authenticated VATEX descriptions indexed by their exact codes.</param>
-    public static XElement MapFlow1(byte[] xml, IReadOnlyDictionary<string, string>? verifiedDescriptions)
+    public static XElement MapFlow1(byte[] xml, IReadOnlyDictionary<string, string>? verifiedDescriptions) =>
+        MapFlow1Core(xml, verifiedDescriptions, null);
+
+    internal static XElement MapGroupedFlow1(byte[] xml, IReadOnlyDictionary<string, string>? verifiedDescriptions, string invoiceId) =>
+        MapFlow1Core(xml, verifiedDescriptions, invoiceId);
+
+    private static XElement MapFlow1Core(byte[] xml, IReadOnlyDictionary<string, string>? verifiedDescriptions, string? groupInvoiceId)
     {
         ArgumentNullException.ThrowIfNull(xml);
         var root = FrenchBoundedXml.Load(xml);
@@ -56,6 +62,15 @@ public static class FrenchInvoice15VatExemptionMapping
             var codeName = cii ? Ram + "ExemptionReasonCode" : Cbc + "TaxExemptionReasonCode";
             var reason = Optional(category, reasonName);
             var code = Optional(category, codeName);
+            string? groupPrefix = null;
+            if (groupInvoiceId is not null)
+            {
+                groupPrefix = "#" + groupInvoiceId + "#";
+                if (reason is null || !reason.StartsWith(groupPrefix, StringComparison.Ordinal))
+                    throw new InvalidDataException("A flow 1 VAT breakdown is not bound to its source group.");
+                reason = reason[groupPrefix.Length..];
+                if (string.IsNullOrWhiteSpace(reason)) reason = null;
+            }
             var mapped = FrenchReporting15Mapping.MapVatExemption(RequiredText(category, categoryName), code, reason, verifiedDescriptions);
             Required(category, categoryName).Value = mapped.Category;
             var reasonFollowing = cii
@@ -64,7 +79,7 @@ public static class FrenchInvoice15VatExemptionMapping
             var codeFollowing = cii
                 ? new[] { Ram + "TaxPointDate", Ram + "DueDateTypeCode", Ram + "RateApplicablePercent" }
                 : new[] { Cbc + "TaxExemptionReason", Cac + "TaxScheme" };
-            Set(category, reasonName, mapped.Reason is null ? null : FrenchReporting15Mapping.TruncateReportingText(mapped.Reason), reasonFollowing);
+            Set(category, reasonName, mapped.Reason is null ? null : FrenchReporting15Mapping.TruncateReportingText((groupPrefix ?? "") + mapped.Reason), reasonFollowing);
             Set(category, codeName, mapped.Code, codeFollowing);
         }
         return root;
