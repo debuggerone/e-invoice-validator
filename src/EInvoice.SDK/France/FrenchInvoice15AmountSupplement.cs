@@ -31,8 +31,10 @@ public static class FrenchInvoice15AmountSupplement
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2")) amounts = UblAmounts(root);
             else return Incomplete();
             var issues = new List<Issue>();
+            var complete = true;
             foreach (var amount in amounts.Distinct())
             {
+                if (amount.HasElements) { complete = false; continue; }
                 if (FrenchCdar15Supplement.ValidAmount(amount.Value)) continue;
                 if (issues.Count >= 1000) return new(false, issues.AsReadOnly());
                 var line = (IXmlLineInfo)amount;
@@ -50,6 +52,7 @@ public static class FrenchInvoice15AmountSupplement
             {
                 foreach (var value in values.Distinct())
                 {
+                    if (value.HasElements) { complete = false; continue; }
                     if (FrenchCdar15Supplement.ValidAmount(value.Value, fractionDigits, allowNegative, positions)) continue;
                     if (issues.Count >= 1000) return false;
                     var line = (IXmlLineInfo)value;
@@ -65,7 +68,9 @@ public static class FrenchInvoice15AmountSupplement
                 !CheckValues(UnitPrices(root), "BR-FR-DEC-03", 6, allowNegativePriceCharge, 19) ||
                 !CheckValues(VatRates(root), "BR-FR-DEC-04", 2, false, 4))
                 return new(false, issues.AsReadOnly());
-            return new(true, issues.AsReadOnly());
+            if (!complete && issues.Count < 1000)
+                issues.Add(new Issue("france-invoice-1.5", "information", "A mapped decimal field has ambiguous mixed content."));
+            return new(complete, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }
     }
