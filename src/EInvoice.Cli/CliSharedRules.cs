@@ -7,6 +7,10 @@ using EInvoice.Validation;
 
 internal static class CliSharedRules
 {
+    private static readonly string[] ActivationSettings = ["EINVOICE_ACTIVATION_SCOPE", "EINVOICE_ACTIVATION_METADATA_PATH", "EINVOICE_ACTIVATION_SIGNATURE_PATH",
+        "EINVOICE_ACTIVATION_KEY_PATH", "EINVOICE_ACTIVATION_STATE_PATH"];
+    internal static bool ActivationConfigured() => ActivationSettings.Any(name => Environment.GetEnvironmentVariable(name) is not null);
+
     private sealed class ReadOnlyState(IRuleActivationState inner) : IRuleActivationState
     {
         public RuleActivationStateRecord Read(string scope) => inner.Read(scope);
@@ -16,9 +20,7 @@ internal static class CliSharedRules
     internal static (SharedIssuanceContext Context, ActiveRuleSnapshot? Active) Capture(
         string packageRoot, string version, byte[]? ruleKey, byte[]? signature)
     {
-        var names = new[] { "EINVOICE_ACTIVATION_SCOPE", "EINVOICE_ACTIVATION_METADATA_PATH", "EINVOICE_ACTIVATION_SIGNATURE_PATH",
-            "EINVOICE_ACTIVATION_KEY_PATH", "EINVOICE_ACTIVATION_STATE_PATH" };
-        var values = names.Select(Environment.GetEnvironmentVariable).ToArray();
+        var values = ActivationSettings.Select(Environment.GetEnvironmentVariable).ToArray();
         if (values.All(x => x is null))
         {
             var package = ruleKey is null ? PortableRulePackage.LoadWithIdentity(packageRoot) : new SignedRuleTrust(ruleKey, signature!).LoadWithIdentity(packageRoot);

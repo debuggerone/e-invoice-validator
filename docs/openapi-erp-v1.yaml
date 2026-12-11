@@ -467,7 +467,7 @@ components:
               status: { type: integer, enum: [0, 1, 2], description: '0 match, 1 mismatch, 2 inconclusive.' }
     Capabilities:
       type: object
-      required: [jsonContractVersions, xmlSyntaxes, profiles, profileSnapshot, hybridExtractionConfigured, existingPdfEmbeddingConfigured, hybridIssuanceConfigured, existingPdfConversionConfigured, hybridComparisonConfigured, pdfA3Levels, hybridJurisdictions, durableIdempotencyConfigured, sharedIdempotencyConfigured, batchXmlIssuance, offlineAssetProvisioning, transport]
+      required: [jsonContractVersions, xmlSyntaxes, profiles, profileSnapshot, hybridExtractionConfigured, existingPdfEmbeddingConfigured, hybridIssuanceConfigured, existingPdfConversionConfigured, hybridComparisonConfigured, pdfA3Levels, hybridJurisdictions, durableIdempotencyConfigured, sharedIdempotencyConfigured, batchXmlIssuance, offlineAssetProvisioning, offlineRuntimeProfiles, transport]
       properties:
         jsonContractVersions: { type: array, items: { type: string } }
         xmlSyntaxes: { type: array, items: { type: string } }
@@ -496,4 +496,5 @@ components:
         sharedIdempotencyConfigured: { type: boolean }
         batchXmlIssuance: { type: boolean }
         offlineAssetProvisioning: { type: boolean }
+        offlineRuntimeProfiles: { type: boolean }
         transport: { type: array, items: { type: string } }

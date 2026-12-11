@@ -11,7 +11,7 @@ public sealed record RuntimeCapabilities(
     IReadOnlyList<string> PdfAdapters,
     IReadOnlyList<string> TransportAdapters)
 {
-    public IReadOnlyList<string> ProvisioningAdapters { get; init; } = ["OfflineAssetInstaller"];
+    public IReadOnlyList<string> ProvisioningAdapters { get; init; } = ["OfflineAssetInstaller", "OfflineRuntime"];
     /// <summary>PDF/A levels available through configured extraction and comparison adapters.</summary>
     public IReadOnlyList<string> PdfA3Levels { get; init; } = ["3a", "3b", "3u"];
     /// <summary>Available associated-file relationship policies.</summary>
