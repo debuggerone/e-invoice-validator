@@ -268,9 +268,13 @@ public static class FrenchInvoice15Flow1Builder
             if (agreements.Length > 1) throw new InvalidDataException("A line price agreement is ambiguous.");
             if (agreements.Length == 0) continue;
             var agreement = agreements[0];
-            var net = agreement.Elements(Ram + "NetPriceProductTradePrice").Take(2).ToArray();
-            var gross = agreement.Elements(Ram + "GrossPriceProductTradePrice").Take(2).ToArray();
-            if (net.Length > 1 || gross.Length > 1) throw new InvalidDataException("A line price is ambiguous.");
+            var allPrices = agreement.Elements().Where(e => e.Name == Ram + "NetPriceProductTradePrice" || e.Name == Ram + "GrossPriceProductTradePrice").ToArray();
+            if (allPrices.Any(price => price.Elements(Ram + "TypeCode").Take(2).Count() > 1 ||
+                price.Elements(Ram + "TypeCode").Any(type => type.HasElements || string.IsNullOrWhiteSpace(type.Value))))
+                throw new InvalidDataException("A typed price classification is ambiguous.");
+            var net = allPrices.Where(price => price.Name == Ram + "NetPriceProductTradePrice" && !price.Elements(Ram + "TypeCode").Any()).Take(2).ToArray();
+            var gross = allPrices.Where(price => price.Name == Ram + "GrossPriceProductTradePrice" && !price.Elements(Ram + "TypeCode").Any()).Take(2).ToArray();
+            if (net.Length > 1 || gross.Length > 1) throw new InvalidDataException("An applied line price is ambiguous.");
             if (gross.Length != 0 || net.Length == 0) continue;
             var charges = net[0].Elements(Ram + "ChargeAmount").Take(2).ToArray();
             var bases = net[0].Elements(Ram + "BasisQuantity").Take(2).ToArray();
@@ -287,7 +291,7 @@ public static class FrenchInvoice15Flow1Builder
     {
         XNamespace udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
         foreach (var gross in root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "IncludedSupplyChainTradeLineItem")
-            .Elements(Ram + "SpecifiedLineTradeAgreement").Elements(Ram + "GrossPriceProductTradePrice"))
+            .Elements(Ram + "SpecifiedLineTradeAgreement").Elements(Ram + "GrossPriceProductTradePrice").Where(price => !price.Elements(Ram + "TypeCode").Any()))
         {
             var adjustments = gross.Elements(Ram + "AppliedTradeAllowanceCharge").Take(10001).ToArray();
             if (adjustments.Length == 0) continue;
