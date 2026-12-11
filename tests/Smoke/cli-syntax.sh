@@ -462,3 +462,22 @@ for kind in invoice cdar; do
         printf '%s' "$output" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["SelectedSchemaChecked"] == (sys.argv[1] == "2026-12-31")' "$schema_date"
     done
 done
+
+# Grouped CLI uses separate authenticated assessment dates from the source-bound context.
+python3 - <<'PY'
+import hashlib, json
+from pathlib import Path
+base = Path('var/ci/cli-context')
+source = base / 'ordinary-report-source.xml'
+context = {'sourceSha256': hashlib.sha256(source.read_bytes()).hexdigest(), 'envelopesByInvoice': {},
+           'sourceSchemaAssessmentDate': '2026-12-31', 'targetSchemaAssessmentDate': '2026-12-31'}
+(base / 'grouped-report-dated-context.json').write_text(json.dumps(context))
+context.pop('sourceSchemaAssessmentDate')
+(base / 'grouped-report-undated-context.json').write_text(json.dumps(context))
+PY
+for date_case in dated undated; do
+    status=0
+    output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-grouped-invoice-to-report-1.5 var/ci/cli-context/ordinary-report-source.xml "var/ci/cli-context/grouped-report-$date_case-context.json" --source-schema=var/ci/cli-context/ordinary-source-schema "--source-schema-sha256=$source_hash" --target-schema=var/ci/cli-context/ordinary-target-schema "--target-schema-sha256=$target_hash" 2>/dev/null) || status=$?
+    if [ "$status" -ne 3 ]; then echo "Expected incomplete grouped mapping, got $status" >&2; exit 1; fi
+    printf '%s' "$output" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert not d["Complete"] and not d["Documents"]; assert any(i["Stage"] == "schema-selection" for i in d["Issues"]) == (sys.argv[1] == "undated")' "$date_case"
+done

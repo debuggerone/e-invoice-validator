@@ -15,7 +15,12 @@ public sealed record FrenchGroupedInvoiceReporting15Context(string SourceSha256,
     IReadOnlyDictionary<string, FrenchReporting15Envelope> EnvelopesByInvoice,
     IReadOnlyDictionary<string, string>? UblGroupGrossAmounts = null,
     IReadOnlyDictionary<string, FrenchGroupedInvoiceAllocation15>? AllocationsByInvoice = null,
-    IReadOnlyDictionary<string, string>? VatExemptionDescriptions = null);
+    IReadOnlyDictionary<string, string>? VatExemptionDescriptions = null)
+{
+    /// <summary>Caller-supplied assessment dates for source and target schema applicability.</summary>
+    public DateOnly? SourceSchemaAssessmentDate { get; init; }
+    public DateOnly? TargetSchemaAssessmentDate { get; init; }
+}
 
 /// <summary>Selected-field flow 10.1 document for one source invoice group.</summary>
 public sealed record FrenchGroupedInvoiceFlow10Document(string InvoiceId, string SourceSha256, FrenchReporting15Document Document);
@@ -48,7 +53,7 @@ public static class FrenchGroupedInvoiceReporting15
             if (!string.Equals(context.SourceSha256, hash, StringComparison.OrdinalIgnoreCase)) return Incomplete("The reporting context does not identify the exact source invoice.");
             if (sourceSchema is not null)
             {
-                var check = sourceSchema.Check(snapshot);
+                var check = sourceSchema.CheckInvoice(snapshot, new XmlInputLimits(), context.SourceSchemaAssessmentDate);
                 if (!check.Complete || !check.SchemaConformant)
                     return new(false, [], check.Issues) { SourceSchemaChecked = check.Complete, SourceSchemaDescriptorSha256 = sourceSchema.DescriptorSha256 };
             }
@@ -104,7 +109,7 @@ public static class FrenchGroupedInvoiceReporting15
                 return Incomplete("The source does not identify a unique grouped invoice process.");
             if (sourceSchema is not null)
             {
-                var check = sourceSchema.Check(snapshot);
+                var check = sourceSchema.CheckInvoice(snapshot, new XmlInputLimits(), context.SourceSchemaAssessmentDate);
                 if (!check.Complete || !check.SchemaConformant)
                     return new(false, [], check.Issues) { SourceSchemaChecked = check.Complete, SourceSchemaDescriptorSha256 = sourceSchema.DescriptorSha256 };
             }
@@ -150,7 +155,7 @@ public static class FrenchGroupedInvoiceReporting15
             var document = FrenchReporting15DocumentBuilder.Create(envelope, [selected]);
             if (targetSchema is not null)
             {
-                var check = targetSchema.Check(document.Xml);
+                var check = targetSchema.CheckReporting(document.Xml, new XmlInputLimits(), context.TargetSchemaAssessmentDate);
                 if (!check.Complete || !check.SchemaConformant)
                     return new(false, [], check.Issues) { SourceSchemaChecked = sourceSchema is not null, SourceSchemaDescriptorSha256 = sourceSchema?.DescriptorSha256 };
                 document = document with { SelectedSchemaChecked = true, SchemaDescriptorSha256 = targetSchema.DescriptorSha256 };
