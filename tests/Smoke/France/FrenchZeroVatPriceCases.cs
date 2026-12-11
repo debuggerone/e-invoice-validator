@@ -38,6 +38,11 @@ internal static class FrenchZeroVatPriceCases
             var unknownCategory = Check(exactNonzeroXml.Replace("<ram:CategoryCode>S</ram:CategoryCode>", ""));
             check(exactNonzero.Complete && exactNonzero.Issues.Count == 0 && !nonzeroRounded.Complete && !unknownCategory.Complete &&
                 !nonzeroRounded.Issues.Any(i => i.Rule == rule), "Exact nonzero-VAT price and adjustment pairs are consistent without assuming rounding");
+            var outsideScope = xml.Replace("<ram:CategoryCode>Z</ram:CategoryCode>", "<ram:CategoryCode>O</ram:CategoryCode>").Replace("<ram:RateApplicablePercent>0</ram:RateApplicablePercent>", "");
+            var outsideBad = outsideScope.Replace("<ram:GrandTotalAmount>10.00</ram:GrandTotalAmount>", "<ram:GrandTotalAmount>9.00</ram:GrandTotalAmount>");
+            var outsideRate = outsideScope.Replace("<ram:CategoryCode>O</ram:CategoryCode>", "<ram:CategoryCode>O</ram:CategoryCode><ram:RateApplicablePercent>0</ram:RateApplicablePercent>");
+            check(Check(outsideScope) is { Complete: true, Issues.Count: 0 } && Check(outsideBad).Issues.Any(i => i.Rule == rule) && !Check(outsideRate).Complete,
+                "Outside-scope VAT category derives no VAT from the required absent rate");
             var noRate = Check(xml.Replace("<ram:RateApplicablePercent>0</ram:RateApplicablePercent>", ""));
             var duplicateVat = Check(xml.Replace("<ram:IncludedTradeTax>", "<ram:IncludedTradeTax><ram:TypeCode>VAT</ram:TypeCode><ram:GrandTotalAmount>1</ram:GrandTotalAmount></ram:IncludedTradeTax><ram:IncludedTradeTax>"));
             var typed = Check(xml.Replace("<ram:GrossPriceProductTradePrice>", "<ram:GrossPriceProductTradePrice><ram:TypeCode>AAK</ram:TypeCode>"));
@@ -73,6 +78,9 @@ internal static class FrenchZeroVatPriceCases
         var sourceNet = typedNet.Replace("<ram:TypeCode>VAT</ram:TypeCode>", "<ram:TypeCode>VAT</ram:TypeCode><ram:CategoryCode>S</ram:CategoryCode><ram:RateApplicablePercent>20</ram:RateApplicablePercent>");
         var sourceGross = typedGross.Replace("<ram:TypeCode>VAT</ram:TypeCode>", "<ram:TypeCode>VAT</ram:TypeCode><ram:CategoryCode>Z</ram:CategoryCode><ram:RateApplicablePercent>0</ram:RateApplicablePercent>");
         var sourceTyped = fxSource.Replace("</ram:SpecifiedLineTradeAgreement>", sourceNet + sourceGross + "</ram:SpecifiedLineTradeAgreement>");
+        var outsideTypedGross = sourceGross.Replace("<ram:CategoryCode>Z</ram:CategoryCode><ram:RateApplicablePercent>0</ram:RateApplicablePercent>", "<ram:CategoryCode>O</ram:CategoryCode>");
+        var outsideTypedXml = fxSource.Replace("</ram:SpecifiedLineTradeAgreement>", sourceNet + outsideTypedGross + "</ram:SpecifiedLineTradeAgreement>");
+        check(TypedCheck(outsideTypedXml, null) is { Complete: true, Issues.Count: 0 }, "Typed outside-scope source treatment is inferred without a rate");
         var sourceOnly = TypedCheck(sourceTyped, null);
         var sourceMismatchXml = sourceTyped.Replace("<ram:GrandTotalAmount>2.00</ram:GrandTotalAmount></ram:CategoryTradeTax>", "<ram:GrandTotalAmount>9.00</ram:GrandTotalAmount></ram:CategoryTradeTax>");
         var sourceMismatch = TypedCheck(sourceMismatchXml, null);

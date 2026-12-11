@@ -80,10 +80,10 @@ public static class FrenchInvoice15ZeroVatPriceSupplement
                     var vat = taxes.Where(tax => (string?)tax.Element(ram + "TypeCode") == "VAT").Take(2).ToArray();
                     var rates = vat.Length == 1 ? vat[0].Elements(ram + "RateApplicablePercent").Take(2).ToArray() : [];
                     var categories = vat.Length == 1 ? vat[0].Elements(ram + "CategoryCode").Take(2).ToArray() : [];
-                    rateKnown = rates.Length == 1 && categories.Length <= 1 &&
-                        !categories.Any(category => category.HasElements || string.IsNullOrWhiteSpace(category.Value)) &&
-                        FrenchInvoice15VatInclusiveSupplement.Number(rates[0], 2, null, out lineRate) && lineRate >= 0;
-                    lineCategory = categories.Length == 1 ? categories[0].Value : null;
+                    lineCategory = categories.Length == 1 && !categories[0].HasElements ? categories[0].Value : null;
+                    rateKnown = categories.Length <= 1 && !categories.Any(category => category.HasElements || string.IsNullOrWhiteSpace(category.Value)) &&
+                        ((rates.Length == 0 && lineCategory == "O") || (rates.Length == 1 &&
+                        FrenchInvoice15VatInclusiveSupplement.Number(rates[0], 2, null, out lineRate) && lineRate >= 0 && lineCategory != "O"));
                 }
                 void Pair(XElement owner, XName exclusiveName, XName taxName,
                     System.Numerics.BigInteger expectedRate, string? expectedCategory, bool treatmentKnown, bool typed, bool supplied)
@@ -98,7 +98,7 @@ public static class FrenchInvoice15ZeroVatPriceSupplement
                     var rates = vat.Length == 1 ? vat[0].Elements(ram + "RateApplicablePercent").Take(2).ToArray() : [];
                     var categories = vat.Length == 1 ? vat[0].Elements(ram + "CategoryCode").Take(2).ToArray() : [];
                     if (vat.Length != 1 || exclusive.Length != 1 || inclusive.Length != 1 ||
-                        rates.Length > 1 || (rates.Length == 1 && (!FrenchInvoice15VatInclusiveSupplement.Number(rates[0], 2, null, out var localRate) || !treatmentKnown || localRate != expectedRate)) ||
+                        rates.Length > 1 || (rates.Length == 1 && (expectedCategory == "O" || !FrenchInvoice15VatInclusiveSupplement.Number(rates[0], 2, null, out var localRate) || !treatmentKnown || localRate != expectedRate)) ||
                         categories.Length > 1 || (categories.Length == 1 && (categories[0].HasElements || string.IsNullOrWhiteSpace(categories[0].Value) || categories[0].Value != expectedCategory)) ||
                         !FrenchInvoice15VatInclusiveSupplement.Number(exclusive[0], 6, currencies[0].Value, out var withoutVat) ||
                         !FrenchInvoice15VatInclusiveSupplement.Number(inclusive[0], 6, currencies[0].Value, out var withVat) || !treatmentKnown)
@@ -246,8 +246,10 @@ public static class FrenchInvoice15ZeroVatPriceSupplement
             if (vat.Length != 1) return false;
             var rates = vat[0].Elements(ram + "RateApplicablePercent").Take(2).ToArray();
             var categories = vat[0].Elements(ram + "CategoryCode").Take(2).ToArray();
-            if (rates.Length != 1 || categories.Length != 1 || categories[0].HasElements || string.IsNullOrWhiteSpace(categories[0].Value) ||
-                !FrenchInvoice15VatInclusiveSupplement.Number(rates[0], 2, null, out var currentRate) || currentRate < 0) return false;
+            if (categories.Length != 1 || categories[0].HasElements || string.IsNullOrWhiteSpace(categories[0].Value)) return false;
+            System.Numerics.BigInteger currentRate = 0;
+            if (!((rates.Length == 0 && categories[0].Value == "O") || (rates.Length == 1 && categories[0].Value != "O" &&
+                FrenchInvoice15VatInclusiveSupplement.Number(rates[0], 2, null, out currentRate) && currentRate >= 0))) return false;
             if (found && (rate != currentRate || category != categories[0].Value)) return false;
             rate = currentRate;
             category = categories[0].Value;
