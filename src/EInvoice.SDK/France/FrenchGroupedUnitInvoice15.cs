@@ -95,6 +95,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             };
             var xml = InvoiceXml.Write(document);
             var selectedSource = selection.Single(item => item.InvoiceId == view.InvoiceId);
+            xml = RestoreGroupParties(xml, snapshot, view, multi, cii, limits);
             xml = RestoreSelectedLineFields(xml, selectedSource.Xml, cii, limits);
             xml = RestoreSellerTaxRepresentative(xml, snapshot, cii, view.Seller, limits);
             if (principal) xml = RestorePrincipalAdjustments(xml, allocation!.Elements, cii, limits);
@@ -107,6 +108,54 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             output.Add(new(view.InvoiceId, sourceHash, xml) { SelectedSchemaChecked = schema is not null, SchemaDescriptorSha256 = schema?.DescriptorSha256 });
         }
         return output.AsReadOnly();
+    }
+
+    // Preserve source party data rather than rebuilding the selected identity subset.
+    private static byte[] RestoreGroupParties(byte[] generated, byte[] source, FrenchReportingView15 view, bool multi, bool cii, XmlInputLimits limits)
+    {
+        XNamespace rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+        XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+        var original = FrenchBoundedXml.Load(source);
+        var target = FrenchBoundedXml.Load(generated);
+        var sourceAgreement = cii ? original.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeAgreement").Single() : null;
+        var targetAgreement = cii ? target.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeAgreement").Single() : null;
+        var sourceSeller = cii ? sourceAgreement!.Elements(ram + "SellerTradeParty").Single() : original.Elements(cac + "AccountingSupplierParty").Elements(cac + "Party").Single();
+        var sourceBuyer = cii ? sourceAgreement!.Elements(ram + "BuyerTradeParty").Single() : original.Elements(cac + "AccountingCustomerParty").Elements(cac + "Party").Single();
+        var sourceIds = cii ? original.Elements(rsm + "ExchangedDocument").Elements(ram + "ID").Take(2).ToArray() : original.Elements(cbc + "ID").Take(2).ToArray();
+        if (sourceIds.Length != 1 || sourceIds[0].HasElements || string.IsNullOrWhiteSpace(sourceIds[0].Value)) throw new InvalidDataException("The source invoice identity is ambiguous.");
+        var inverse = !multi && sourceIds[0].Value != view.InvoiceId;
+        XElement seller;
+        XElement buyer = inverse ? sourceSeller : sourceBuyer;
+        if (multi)
+        {
+            var mapped = French15ExtendedReader.Read(source).Lines;
+            var raw = cii ? original.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "IncludedSupplyChainTradeLineItem").ToArray() :
+                original.Elements(original.Name.LocalName == "Invoice" ? cac + "InvoiceLine" : cac + "CreditNoteLine").ToArray();
+            if (mapped.Count != raw.Length) throw new InvalidDataException("The source group lines are ambiguous.");
+            var matches = Enumerable.Range(0, raw.Length).Where(i => mapped[i].LineSubtype == "GROUP" && string.IsNullOrWhiteSpace(mapped[i].ParentLineId) &&
+                mapped[i].AflReferenceIds.Count == 1 && mapped[i].AflReferenceIds[0] == view.InvoiceId).Take(2).ToArray();
+            if (matches.Length != 1) throw new InvalidDataException("The unit seller cannot be bound to one source group.");
+            var parties = cii ? raw[matches[0]].Elements(ram + "SpecifiedLineTradeAgreement").Elements(ram + "ItemSellerTradeParty").Take(2).ToArray() :
+                raw[matches[0]].Elements(cac + "Item").Elements(cac + "ManufacturerParty").Take(2).ToArray();
+            if (parties.Length != 1) throw new InvalidDataException("The group seller party is ambiguous.");
+            seller = parties[0];
+        }
+        else seller = inverse ? sourceBuyer : sourceSeller;
+        if (cii)
+        {
+            targetAgreement!.Elements(ram + "SellerTradeParty").Single().ReplaceWith(new XElement(ram + "SellerTradeParty", seller.Attributes(), seller.Nodes()));
+            targetAgreement.Elements(ram + "BuyerTradeParty").Single().ReplaceWith(new XElement(ram + "BuyerTradeParty", buyer.Attributes(), buyer.Nodes()));
+        }
+        else
+        {
+            var sellerWrapper = target.Elements(cac + "AccountingSupplierParty").Single();
+            var buyerWrapper = target.Elements(cac + "AccountingCustomerParty").Single();
+            sellerWrapper.Elements(cac + "Party").Single().ReplaceWith(new XElement(cac + "Party", seller.Attributes(), seller.Nodes()));
+            buyerWrapper.Elements(cac + "Party").Single().ReplaceWith(new XElement(cac + "Party", buyer.Attributes(), buyer.Nodes()));
+        }
+        return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
     }
 
     private sealed record PrincipalAdjustments(string InvoiceId, decimal Allowances, decimal Charges, XElement[] Elements);
