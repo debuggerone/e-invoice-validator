@@ -45,10 +45,10 @@ public static class ProfileDetection
             StringBuilder? capture = null;
             while (reader.Read())
             {
-                if (reader.Depth > 128)
+                if (reader.Depth > inputLimits.MaxDepth)
                     return XmlFail("XML nesting exceeds depth limit");
                 nodes += 1 + reader.AttributeCount;
-                if (nodes > 500_000)
+                if (nodes > inputLimits.MaxNodes)
                     return XmlFail("XML node count exceeds limit");
                 if (reader.NodeType == XmlNodeType.Element)
                 {

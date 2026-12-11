@@ -192,7 +192,8 @@ public sealed class FrenchExchangeSchemaValidator
     {
         ArgumentNullException.ThrowIfNull(xml);
         ArgumentNullException.ThrowIfNull(inputLimits);
-        if (inputLimits.MaxBytes is < 1 or > XmlInputLimits.HardMaxBytes || inputLimits.MaxCharacters is < 1 or > XmlInputLimits.HardMaxBytes)
+        if (inputLimits.MaxBytes is < 1 or > XmlInputLimits.HardMaxBytes || inputLimits.MaxCharacters is < 1 or > XmlInputLimits.HardMaxBytes ||
+            inputLimits.MaxNodes is < 1 or > XmlInputLimits.HardMaxNodes || inputLimits.MaxDepth is < 1 or > XmlInputLimits.HardMaxDepth)
             throw new ArgumentOutOfRangeException(nameof(inputLimits));
         if (xml.Length > inputLimits.MaxBytes) return new(false, false, [new Issue("xml", "error", "XML exceeds the input byte limit.")]);
         var snapshot = (byte[])xml.Clone();
@@ -226,7 +227,7 @@ public sealed class FrenchExchangeSchemaValidator
                 if (reader.NodeType == XmlNodeType.Element && reader.Depth == 0 &&
                     (reader.LocalName != rootName || reader.NamespaceURI != rootNamespace))
                     return new(true, false, [new Issue("xsd", "error", "Document root does not match the selected French exchange schema.")]);
-                if (nodes > 500_000 || reader.Depth > 128)
+                if (nodes > inputLimits.MaxNodes || reader.Depth > inputLimits.MaxDepth)
                     return new(false, false, [new Issue("xml", "error", "XML structure exceeds the configured limit.")]);
             }
             return new(true, !issues.Any(issue => issue.Severity == "error"), issues.AsReadOnly());

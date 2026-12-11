@@ -552,6 +552,11 @@ var validator = new Validator(new SaxonSchematron());
 var tinyInputLimit = new XmlInputLimits(4, 4);
 var profileTooLarge = ProfileDetection.Detect(Encoding.UTF8.GetBytes("<Invoice/>"), tinyInputLimit);
 Check(profileTooLarge.Error is not null && profileTooLarge.Error.Message.Contains("limit", StringComparison.OrdinalIgnoreCase), "Profile detection applies explicit XML byte limits");
+const string profileStructure = """<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cbc:CustomizationID>urn:cen.eu:en16931:2017</cbc:CustomizationID><cbc:Note>test</cbc:Note></Invoice>""";
+var limitedStructure = ProfileDetection.Detect(Encoding.UTF8.GetBytes(profileStructure), new XmlInputLimits { MaxNodes = 2 });
+var acceptedStructure = ProfileDetection.Detect(Encoding.UTF8.GetBytes(profileStructure), new XmlInputLimits { MaxNodes = 50 });
+Check(limitedStructure.Error is not null && limitedStructure.Error.Message.Contains("node", StringComparison.OrdinalIgnoreCase) && acceptedStructure.Identity is not null,
+    "XML profile detection honors configurable structural limits");
 var tinyInvoiceRead = InvoiceXml.Read(Encoding.UTF8.GetBytes("<Invoice/>"), new InvoiceReadLimits(4, 4, 2, 2));
 Check(!tinyInvoiceRead.Succeeded && tinyInvoiceRead.Issues.Count > 0, "Invoice model reading applies explicitly configured XML byte limits");
 const string supportingBudgetXml = """<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cac:AdditionalDocumentReference><cbc:ID>one</cbc:ID><cac:Attachment><cbc:EmbeddedDocumentBinaryObject>AQI=</cbc:EmbeddedDocumentBinaryObject></cac:Attachment></cac:AdditionalDocumentReference><cac:AdditionalDocumentReference><cbc:ID>two</cbc:ID><cac:Attachment><cbc:EmbeddedDocumentBinaryObject>AwQ=</cbc:EmbeddedDocumentBinaryObject></cac:Attachment></cac:AdditionalDocumentReference></Invoice>""";
@@ -3947,7 +3952,7 @@ try
         var truncatedReportingNote = EInvoice.SDK.France.FrenchReporting15Mapping.MapNotes([new("AAB", longReportingNote)])[0].Content;
         CheckFrench(truncatedReportingNote == new string('a', 1023) + "\U0001F4C4" && EInvoice.SDK.France.FrenchReporting15Mapping.TruncateReportingText("short") == "short", "French reporting text is limited without splitting a supplementary character");
         var frenchInvoiceLimits = EInvoice.SDK.France.FrenchInvoiceIntakePolicy.DefaultInvoiceXmlLimits;
-        CheckFrench(frenchInvoiceLimits.MaxBytes == 100_000_000 && frenchInvoiceLimits.MaxCharacters == 100_000_000 &&
+        CheckFrench(frenchInvoiceLimits.MaxBytes == 100_000_000 && frenchInvoiceLimits.MaxCharacters == 100_000_000 && frenchInvoiceLimits.MaxNodes == 4_000_000 &&
               EInvoice.SDK.France.FrenchInvoiceIntakePolicy.Assess(99_999_999, 0, frenchInvoiceLimits.MaxBytes) == EInvoice.SDK.France.FrenchInvoiceIntakeOutcome.WithinCapacity &&
               EInvoice.SDK.France.FrenchInvoiceIntakePolicy.Assess(80_000_000, 20_000_001, frenchInvoiceLimits.MaxBytes) == EInvoice.SDK.France.FrenchInvoiceIntakeOutcome.AboveFrenchThreshold,
               "French invoice XML defaults cover the below-threshold byte and character envelope and intake counts attachments");

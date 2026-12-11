@@ -32,7 +32,7 @@ if (validationSizeSetting is not null && (!int.TryParse(validationSizeSetting, o
 if (validationInputBytes > ApiLimits.MaxRequestBytes && string.IsNullOrWhiteSpace(workerPath))
     throw new InvalidOperationException("Large validation requests require an isolated validation worker.");
 var validationInputLimits = validationInputBytes > ApiLimits.MaxRequestBytes
-    ? new XmlInputLimits(validationInputBytes, validationInputBytes)
+    ? new XmlInputLimits(validationInputBytes, validationInputBytes) { MaxNodes = XmlInputLimits.HardMaxNodes }
     : new XmlInputLimits(validationInputBytes, Math.Min(validationInputBytes, 20_000_000));
 var hybridSizeSetting = Environment.GetEnvironmentVariable("EINVOICE_MAX_HYBRID_BYTES");
 var hybridInputBytes = string.IsNullOrWhiteSpace(workerPath) ? ApiLimits.MaxRequestBytes : XmlInputLimits.HardMaxBytes;
