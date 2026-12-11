@@ -2982,6 +2982,8 @@ try
         FrenchReporting10InvoiceTests.Run();
         SmokeCases.France.FrenchAttachmentClassificationCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         SmokeCases.France.FrenchLineAdjustmentCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
+        SmokeCases.France.FrenchAdjustmentCodeCases.Run(CheckFrench);
+        SmokeCases.France.FrenchPriceChangeCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         SmokeCases.France.FrenchAddressMappingCases.Run(CheckFrench);
         SmokeCases.France.FrenchLineDetailsCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
         SmokeCases.France.FrenchLineCalculationCases.Run(CheckFrench, new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage));
@@ -3301,7 +3303,7 @@ try
               lineSellerCodeResult.Issues.Any(i => i.Rule == "AFNOR-1.5-CODE-country"),
               "French CII line seller identifiers, endpoint and country use their code lists");
         var chargeCodes = EInvoice.SDK.France.French15CodeLists.Load(chargeDescriptor, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(chargeDescriptor)));
-        const string extendedCharge = """<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"><cbc:CustomizationID>urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr</cbc:CustomizationID><cac:AllowanceCharge><cbc:ChargeIndicator>true</cbc:ChargeIndicator><cbc:AllowanceChargeReasonCode>AAA</cbc:AllowanceChargeReasonCode></cac:AllowanceCharge></Invoice>""";
+        const string extendedCharge = """<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"><cbc:CustomizationID>urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr</cbc:CustomizationID><cac:AllowanceCharge><cbc:ChargeIndicator>true</cbc:ChargeIndicator><cbc:AllowanceChargeReasonCode listID="5153">AAA</cbc:AllowanceChargeReasonCode></cac:AllowanceCharge></Invoice>""";
         var extendedTaxCode = EInvoice.SDK.France.French15CodeListChecks.Check(Encoding.UTF8.GetBytes(extendedCharge), chargeCodes);
         var ordinaryTaxCode = EInvoice.SDK.France.French15CodeListChecks.Check(Encoding.UTF8.GetBytes(extendedCharge.Replace("extended-ctc-fr", "en16931")), chargeCodes);
         CheckFrench(extendedTaxCode.Complete && extendedTaxCode.Issues.Count == 0 && ordinaryTaxCode.Issues.Any(i => i.Rule == "AFNOR-1.5-CODE-chargeReason"), "French non-VAT tax codes are accepted only in the extended CTC profile");

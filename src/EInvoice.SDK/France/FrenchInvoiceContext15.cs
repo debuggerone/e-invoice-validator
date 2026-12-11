@@ -18,7 +18,12 @@ public sealed record FrenchInvoiceContext15Evidence(DateOnly? InvoiceDate, DateO
     public FrenchInvoice15CurrencyPrecisionTable? CurrencyPrecisionTable { get; init; }
     /// <summary>Caller-supplied calculation method and VAT treatment keyed by invoice line identifier.</summary>
     public IReadOnlyDictionary<string, FrenchInvoice15VatInclusiveLine>? VatInclusiveLines { get; init; }
+    /// <summary>Caller classification of price-change lines, bound to the exact invoice bytes.</summary>
+    public FrenchInvoice15PriceChangeEvidence? PriceChangeLines { get; init; }
 }
+
+/// <summary>Identifies which line IDs invoice an old-to-new price difference.</summary>
+public sealed record FrenchInvoice15PriceChangeEvidence(string InputSha256, IReadOnlyDictionary<string, bool> Lines);
 
 /// <summary>Currency precision supplied from a caller-trusted, applicable source.</summary>
 public sealed record FrenchInvoice15CurrencyPrecision(string CurrencyCode, int MinorUnitDigits);

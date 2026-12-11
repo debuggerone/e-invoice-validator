@@ -119,6 +119,9 @@ public static class French15CodeListChecks
                 AddAttributes("unit", lines.SelectMany(l => l.Elements(Ram + "SpecifiedLineTradeDelivery")).SelectMany(d => d.Elements(Ram + "BilledQuantity")).Attributes("unitCode"));
                 AddAttributes("unit", lines.SelectMany(l => l.Elements(Ram + "SpecifiedLineTradeAgreement"))
                     .SelectMany(a => a.Elements(Ram + "NetPriceProductTradePrice")).SelectMany(p => p.Elements(Ram + "BasisQuantity")).Attributes("unitCode"));
+                if (extendedInvoice)
+                    AddAttributes("unit", lines.SelectMany(l => l.Elements(Ram + "SpecifiedLineTradeAgreement"))
+                        .SelectMany(a => a.Elements(Ram + "GrossPriceProductTradePrice")).SelectMany(p => p.Elements(Ram + "BasisQuantity")).Attributes("unitCode"));
                 AddAttributes("unit", lines.SelectMany(l => l.Elements(Ram + "SpecifiedTradeProduct"))
                     .SelectMany(p => p.Elements(Ram + "ApplicableProductCharacteristic")).SelectMany(p => p.Elements(Ram + "ValueMeasure")).Attributes("unitCode"));
                 AddAttributes("attachmentMime", (agreement?.Elements(Ram + "AdditionalReferencedDocument") ?? [])
@@ -127,22 +130,27 @@ public static class French15CodeListChecks
                     .Concat(lines.SelectMany(l => l.Elements(Ram + "SpecifiedLineTradeSettlement")).SelectMany(s => s.Elements(Ram + "SpecifiedTradeAllowanceCharge")));
                 foreach (var allowance in allowances)
                 {
-                    var indicator = (string?)allowance.Element(Ram + "ChargeIndicator")?.Element(Udt + "Indicator");
+                    var containers = allowance.Elements(Ram + "ChargeIndicator").Take(2).ToArray();
+                    var flags = containers.Length == 1 ? containers[0].Elements(Udt + "Indicator").Take(2).ToArray() : [];
+                    var indicator = flags.Length == 1 && !flags[0].HasElements ? flags[0].Value.Trim() : null;
                     if (indicator is "true" or "1") Add("chargeReason", allowance.Elements(Ram + "ReasonCode"));
                     else if (indicator is "false" or "0") Add("allowanceReason", allowance.Elements(Ram + "ReasonCode"));
+                    else if (allowance.Elements(Ram + "ReasonCode").Any()) unavailableContexts.Add("adjustment indicator for reason code");
                 }
                 if (extendedInvoice)
                 {
-                    var priceCharges = lines.SelectMany(l => l.Elements(Ram + "SpecifiedLineTradeAgreement"))
+                    var priceAdjustments = lines.SelectMany(l => l.Elements(Ram + "SpecifiedLineTradeAgreement"))
                         .SelectMany(a => a.Elements(Ram + "GrossPriceProductTradePrice"))
-                        .SelectMany(p => p.Elements(Ram + "AppliedTradeAllowanceCharge"))
-                        .Where(a => (string?)a.Element(Ram + "ChargeIndicator")?.Element(Udt + "Indicator") is "true" or "1");
-                    Add("chargeReason", priceCharges.SelectMany(a => a.Elements(Ram + "ReasonCode")));
-                    var priceAllowances = lines.SelectMany(l => l.Elements(Ram + "SpecifiedLineTradeAgreement"))
-                        .SelectMany(a => a.Elements(Ram + "GrossPriceProductTradePrice"))
-                        .SelectMany(p => p.Elements(Ram + "AppliedTradeAllowanceCharge"))
-                        .Where(a => (string?)a.Element(Ram + "ChargeIndicator")?.Element(Udt + "Indicator") is "false" or "0");
-                    Add("allowanceReason", priceAllowances.SelectMany(a => a.Elements(Ram + "ReasonCode")));
+                        .SelectMany(p => p.Elements(Ram + "AppliedTradeAllowanceCharge"));
+                    foreach (var adjustment in priceAdjustments)
+                    {
+                        var containers = adjustment.Elements(Ram + "ChargeIndicator").Take(2).ToArray();
+                        var flags = containers.Length == 1 ? containers[0].Elements(Udt + "Indicator").Take(2).ToArray() : [];
+                        var indicator = flags.Length == 1 && !flags[0].HasElements ? flags[0].Value.Trim() : null;
+                        if (indicator is "true" or "1") Add("chargeReason", adjustment.Elements(Ram + "ReasonCode"));
+                        else if (indicator is "false" or "0") Add("allowanceReason", adjustment.Elements(Ram + "ReasonCode"));
+                        else if (adjustment.Elements(Ram + "ReasonCode").Any()) unavailableContexts.Add("price adjustment indicator for reason code");
+                    }
                 }
                 var allTaxes = (settlement?.Elements(Ram + "ApplicableTradeTax") ?? [])
                     .Concat((settlement?.Elements(Ram + "SpecifiedTradeAllowanceCharge") ?? []).SelectMany(a => a.Elements(Ram + "CategoryTradeTax")))
@@ -222,20 +230,23 @@ public static class French15CodeListChecks
                 var allowances = root.Elements(Cac + "AllowanceCharge").Concat(lines.SelectMany(l => l.Elements(Cac + "AllowanceCharge")));
                 foreach (var allowance in allowances)
                 {
-                    var indicator = (string?)allowance.Element(Cbc + "ChargeIndicator");
+                    var flags = allowance.Elements(Cbc + "ChargeIndicator").Take(2).ToArray();
+                    var indicator = flags.Length == 1 && !flags[0].HasElements ? flags[0].Value.Trim() : null;
                     if (indicator is "true" or "1") Add("chargeReason", allowance.Elements(Cbc + "AllowanceChargeReasonCode"));
                     else if (indicator is "false" or "0") Add("allowanceReason", allowance.Elements(Cbc + "AllowanceChargeReasonCode"));
+                    else if (allowance.Elements(Cbc + "AllowanceChargeReasonCode").Any()) unavailableContexts.Add("adjustment indicator for reason code");
                 }
                 if (extendedInvoice)
                 {
-                    var priceCharges = lines.SelectMany(l => l.Elements(Cac + "Price"))
-                        .SelectMany(p => p.Elements(Cac + "AllowanceCharge"))
-                        .Where(a => (string?)a.Element(Cbc + "ChargeIndicator") is "true" or "1");
-                    Add("chargeReason", priceCharges.SelectMany(a => a.Elements(Cbc + "AllowanceChargeReasonCode")));
-                    var priceAllowances = lines.SelectMany(l => l.Elements(Cac + "Price"))
-                        .SelectMany(p => p.Elements(Cac + "AllowanceCharge"))
-                        .Where(a => (string?)a.Element(Cbc + "ChargeIndicator") is "false" or "0");
-                    Add("allowanceReason", priceAllowances.SelectMany(a => a.Elements(Cbc + "AllowanceChargeReasonCode")));
+                    var priceAdjustments = lines.SelectMany(l => l.Elements(Cac + "Price")).SelectMany(p => p.Elements(Cac + "AllowanceCharge"));
+                    foreach (var adjustment in priceAdjustments)
+                    {
+                        var flags = adjustment.Elements(Cbc + "ChargeIndicator").Take(2).ToArray();
+                        var indicator = flags.Length == 1 && !flags[0].HasElements ? flags[0].Value.Trim() : null;
+                        if (indicator is "true" or "1") Add("chargeReason", adjustment.Elements(Cbc + "AllowanceChargeReasonCode"));
+                        else if (indicator is "false" or "0") Add("allowanceReason", adjustment.Elements(Cbc + "AllowanceChargeReasonCode"));
+                        else if (adjustment.Elements(Cbc + "AllowanceChargeReasonCode").Any()) unavailableContexts.Add("price adjustment indicator for reason code");
+                    }
                 }
                 var allTaxes = root.Elements(Cac + "TaxTotal").SelectMany(t => t.Elements(Cac + "TaxSubtotal")).SelectMany(t => t.Elements(Cac + "TaxCategory"))
                     .Concat(root.Elements(Cac + "AllowanceCharge").SelectMany(a => a.Elements(Cac + "TaxCategory")))
@@ -346,17 +357,25 @@ public static class French15CodeListChecks
             }
             foreach (var (name, node, value) in items)
             {
-                var priceReason = extendedInvoice && name == "chargeReason" && node is XElement code &&
-                    ((code.Parent?.Name == Ram + "AppliedTradeAllowanceCharge" && code.Parent?.Parent?.Name == Ram + "GrossPriceProductTradePrice") ||
-                     (code.Parent?.Name == Cac + "AllowanceCharge" && code.Parent?.Parent?.Name == Cac + "Price"));
                 var listId = (node as XElement)?.Attribute("listID")?.Value;
-                if (priceReason && listId == "5153")
+                if (extendedInvoice && name == "chargeReason" && listId == "5153")
                 {
+                    if (value == "VAT")
+                    {
+                        if (issues.Count >= 1000) return new(false, lists.DescriptorSha256, issues.AsReadOnly());
+                        var vatPosition = (IXmlLineInfo)node;
+                        issues.Add(new Issue("france-codelist-1.5", "error", "VAT cannot be used as a non-VAT tax code.", "AFNOR-1.5-CODE-nonVatTaxType")
+                        {
+                            Line = vatPosition.HasLineInfo() ? vatPosition.LineNumber : null,
+                            Column = vatPosition.HasLineInfo() ? vatPosition.LinePosition : null
+                        });
+                        continue;
+                    }
                     if (!lists.HasList("nonVatTaxType")) { Missing("nonVatTaxType"); continue; }
                     if (lists.Contains("nonVatTaxType", value)) continue;
                     if (issues.Count >= 1000) return new(false, lists.DescriptorSha256, issues.AsReadOnly());
                     var position = (IXmlLineInfo)node;
-                    issues.Add(new Issue("france-codelist-1.5", "error", "The price-level non-VAT tax code is absent from the trusted list.", "AFNOR-1.5-CODE-nonVatTaxType")
+                    issues.Add(new Issue("france-codelist-1.5", "error", "The non-VAT tax code is absent from the trusted list.", "AFNOR-1.5-CODE-nonVatTaxType")
                     {
                         Line = position.HasLineInfo() ? position.LineNumber : null,
                         Column = position.HasLineInfo() ? position.LinePosition : null
@@ -372,10 +391,9 @@ public static class French15CodeListChecks
                     if (!lists.HasList("nonVatTaxType")) { Missing("nonVatTaxType"); continue; }
                     if (lists.Contains("nonVatTaxType", value))
                     {
-                        if (!priceReason) continue;
                         if (issues.Count >= 1000) return new(false, lists.DescriptorSha256, issues.AsReadOnly());
                         var position = (IXmlLineInfo)node;
-                        issues.Add(new Issue("france-codelist-1.5", "error", "A price-level non-VAT tax code requires list identifier 5153.", "AFNOR-1.5-CODE-nonVatTaxList")
+                        issues.Add(new Issue("france-codelist-1.5", "error", "A non-VAT tax code requires list identifier 5153.", "AFNOR-1.5-CODE-nonVatTaxList")
                         {
                             Line = position.HasLineInfo() ? position.LineNumber : null,
                             Column = position.HasLineInfo() ? position.LinePosition : null
