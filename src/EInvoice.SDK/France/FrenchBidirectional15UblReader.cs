@@ -200,9 +200,9 @@ public static class FrenchBidirectional15UblReader
                 if (hasSuppliedGross) grossAmount = Number(gross!);
                 else
                 {
-                    if (!deriveMissingGross || (lineInvoiceId == invoiceId && root.Elements(Cac + "AllowanceCharge").Any()))
-                        throw new InvalidDataException("A group gross amount or unambiguous principal adjustment context is required.");
-                    grossAmount = checked(net + vat);
+                    if (!deriveMissingGross) throw new InvalidDataException("A group gross amount is required.");
+                    grossAmount = FrenchGroupedGross15.Derive(net, vat, lineInvoiceId == invoiceId, lineSeller, seller.Id, currency,
+                        root.Elements(Cac + "AllowanceCharge"), false);
                 }
                 var previousReferences = references.Where(r => !IsGroupReference(r)).Take(2).ToArray();
                 if (previousReferences.Length > 1) throw new InvalidDataException("Ambiguous UBL prior invoice reference.");

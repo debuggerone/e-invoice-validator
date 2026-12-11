@@ -181,9 +181,9 @@ public static class FrenchBidirectional15CiiReader
                 if (grossFields.Length == 1) gross = Number(grossFields[0].Value);
                 else
                 {
-                    if (!deriveMissingGross || (lineInvoiceId == invoiceId && settlement.Elements(Ram + "SpecifiedTradeAllowanceCharge").Any()))
-                        throw new InvalidDataException("A group gross amount or unambiguous principal adjustment context is required.");
-                    gross = checked(net + vat);
+                    if (!deriveMissingGross) throw new InvalidDataException("A group gross amount is required.");
+                    gross = FrenchGroupedGross15.Derive(net, vat, lineInvoiceId == invoiceId, lineSeller, seller.Id, invoiceCurrency,
+                        settlement.Elements(Ram + "SpecifiedTradeAllowanceCharge"), true);
                 }
                 groups.Add(new(lineSeller, lineInvoiceId, Reference("AVV"),
                     lineSettlement.Elements(Ram + "ApplicableTradeTax").Select(t => Optional(t, Ram + "DueDateTypeCode")).Where(x => x is not null).Distinct(StringComparer.Ordinal).SingleOrDefault(),
