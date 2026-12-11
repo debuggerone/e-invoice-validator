@@ -52,6 +52,19 @@ internal static class FrenchOrdinaryReportingCases
             check(debitResult.Complete && (string?)debitXml?.Descendants("TaxDueDateTypeCode").SingleOrDefault() == "3" &&
                 !unboundDebit.Complete && !unknownDebit.Complete && !conflictingDebit.Complete && notService.Complete,
                 "Ordinary flow 10.1 maps authenticated source-bound service and debit-election facts");
+            if (syntax == InvoiceSyntax.CrossIndustryInvoice)
+            {
+                var nativeSource = Encoding.UTF8.GetString(bytes);
+                var nativeRoot = XDocument.Parse(nativeSource);
+                XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+                XNamespace udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
+                var issue = nativeRoot.Descendants(ram + "IssueDateTime").Single().Element(udt + "DateTimeString")!;
+                issue.ReplaceWith(new XElement(udt + "DateTime", "2026-12-05T00:00:00+14:00"));
+                var nativeResult = FrenchOrdinaryInvoiceReporting15.Create(Encoding.UTF8.GetBytes(nativeRoot.ToString(SaveOptions.DisableFormatting)), context);
+                var nativeReport = nativeResult.Document is null ? null : XDocument.Parse(Encoding.UTF8.GetString(nativeResult.Document.Xml));
+                check(nativeResult.Complete && (string?)nativeReport?.Descendants("IssueDate").FirstOrDefault() == "20261205",
+                    "Ordinary CII reporting maps a native issue date-time using its stated calendar date");
+            }
             var withDelivery = invoice with
             {
                 TaxRepresentative = new InvoiceTaxRepresentative("Representative", "FRREP", null),

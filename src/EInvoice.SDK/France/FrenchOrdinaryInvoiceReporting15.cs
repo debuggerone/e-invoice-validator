@@ -59,6 +59,7 @@ public static class FrenchOrdinaryInvoiceReporting15
             var root = PrepareReportingLines(snapshot);
             ValidateCiiVatDueCodes(root);
             NormalizeUblDatesForReporting(root);
+            NormalizeCiiDatesForReporting(root);
             var selectedInput = FrenchReporting15DocumentBuilder.SerializeBounded(root, new XmlInputLimits());
             var parsed = InvoiceXml.Read(selectedInput);
             if (!parsed.Succeeded || parsed.Document is null || parsed.UnsupportedPaths.Any(path => !IsUblMappedLinePath(path, root)) || parsed.Document.Extensions.Any(extension => !IsMappedLineExtension(extension)))
@@ -176,6 +177,26 @@ public static class FrenchOrdinaryInvoiceReporting15
             if (!FrenchInvoice15DateSupplement.TryReadUblDate(field, out var date))
                 throw new InvalidDataException("Invalid UBL date.");
             field.Value = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        }
+    }
+
+    // The target fields carry calendar dates. Preserve the date written in a
+    // native CII date-time while adapting it to the invoice model's 102 form.
+    private static void NormalizeCiiDatesForReporting(XElement root)
+    {
+        if (root.Name != Cii + "CrossIndustryInvoice") return;
+        var names = new HashSet<XName>
+        {
+            Ram + "IssueDateTime", Ram + "DueDateDateTime", Ram + "OccurrenceDateTime",
+            Ram + "StartDateTime", Ram + "EndDateTime"
+        };
+        foreach (var field in root.Descendants(Udt + "DateTime").Where(element => element.Parent is not null && names.Contains(element.Parent.Name)).ToArray())
+        {
+            var wrapper = field.Parent!;
+            if (wrapper.Elements().Count() != 1 || field.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+                !FrenchInvoice15DateSupplement.TryReadCiiDateTime(field, out var date))
+                throw new InvalidDataException("Invalid or ambiguous CII date-time.");
+            field.ReplaceWith(new XElement(Udt + "DateTimeString", new XAttribute("format", "102"), date.ToString("yyyyMMdd", CultureInfo.InvariantCulture)));
         }
     }
 
