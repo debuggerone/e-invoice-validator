@@ -1071,7 +1071,8 @@ try
               "French CDAR does not apply one transport context to multiple irreceivable references");
         var reportingCdar = cdar.Replace("<a:TypeCode>380</a:TypeCode>", "<a:IssuerAssignedID>flow-1</a:IssuerAssignedID><a:TypeCode>380</a:TypeCode><a:ValiditySpecifiedPeriod><a:StartDateTime><u:DateTimeString>20261201</u:DateTimeString></a:StartDateTime><a:EndDateTime><u:DateTimeString>20261231</u:DateTimeString></a:EndDateTime></a:ValiditySpecifiedPeriod>");
         var reportingStatusXml = cdar.Replace("<a:TypeCode>380</a:TypeCode>", "<a:TypeCode>304</a:TypeCode>")
-            .Replace("<a:ProcessConditionCode>212</a:ProcessConditionCode>", "<a:ProcessConditionCode>300</a:ProcessConditionCode>");
+            .Replace("<a:ProcessConditionCode>212</a:ProcessConditionCode>", "<a:ProcessConditionCode>300</a:ProcessConditionCode>")
+            .Replace("CDV:einvoicingF2", "CDV:ereportingF10");
         var reportingStatusBytes = Encoding.UTF8.GetBytes(reportingStatusXml);
         var reportingStatus = EInvoice.SDK.France.FrenchCdarPublicStatuses.Check(reportingStatusBytes, EInvoice.SDK.France.FrenchStatusSubject.EReportingIn);
         var badReportingStatus = EInvoice.SDK.France.FrenchCdarPublicStatuses.Check(Encoding.UTF8.GetBytes(reportingStatusXml.Replace(">300</a:ProcessConditionCode>", ">210</a:ProcessConditionCode>")), EInvoice.SDK.France.FrenchStatusSubject.EReportingIn);
@@ -1090,13 +1091,121 @@ try
         var reportingReasonInvalid = EInvoice.SDK.France.FrenchCdarPublicStatuses.Check(Encoding.UTF8.GetBytes(reportingRejected.Replace("REJ_PER", "REJ_INC")), EInvoice.SDK.France.FrenchStatusSubject.EReportingIn, true);
         var reportingSenderUnknown = EInvoice.SDK.France.FrenchCdarPublicStatuses.Check(Encoding.UTF8.GetBytes(reportingRejected), EInvoice.SDK.France.FrenchStatusSubject.EReportingIn);
         var reportingSenderConflict = EInvoice.SDK.France.FrenchCdarPublicStatuses.Check(Encoding.UTF8.GetBytes(reportingRejected.Replace(">0000</a:GlobalID><a:RoleCode>DFH", ">1234</a:GlobalID><a:RoleCode>WK")), EInvoice.SDK.France.FrenchStatusSubject.EReportingIn, true);
-        var flowRejected = reportingRejected.Replace("<a:TypeCode>304</a:TypeCode>", "<a:TypeCode>303</a:TypeCode>")
+        var flowRejected = reportingRejected.Replace("<a:TypeCode>304</a:TypeCode>", "<a:TypeCode>303</a:TypeCode>").Replace("CDV:ereportingF10", "CDV:flux")
             .Replace(">301</a:ProcessConditionCode>", ">501</a:ProcessConditionCode>").Replace("REJ_PER", "IRR_EXTRAC");
-        var flowReasonValid = EInvoice.SDK.France.FrenchCdarPublicStatuses.Check(Encoding.UTF8.GetBytes(flowRejected), EInvoice.SDK.France.FrenchStatusSubject.TransportFlow, true);
-        var flowReasonInvalid = EInvoice.SDK.France.FrenchCdarPublicStatuses.Check(Encoding.UTF8.GetBytes(flowRejected.Replace("IRR_EXTRAC", "REJ_PER")), EInvoice.SDK.France.FrenchStatusSubject.TransportFlow, true);
+        var flowReasonValid = EInvoice.SDK.France.FrenchCdarPublicStatuses.CheckWithEvidence(Encoding.UTF8.GetBytes(flowRejected), EInvoice.SDK.France.FrenchStatusSubject.TransportFlow, true, true, null);
+        var flowReasonInvalid = EInvoice.SDK.France.FrenchCdarPublicStatuses.CheckWithEvidence(Encoding.UTF8.GetBytes(flowRejected.Replace("IRR_EXTRAC", "REJ_PER")), EInvoice.SDK.France.FrenchStatusSubject.TransportFlow, true, true, null);
         CheckFrench(reportingReasonValid.Complete && reportingReasonValid.Issues.Count == 0 && reportingReasonInvalid.Issues.Any(i => i.Rule == "FR-PPF-G7-19") &&
               !reportingSenderUnknown.Complete && !reportingSenderConflict.Complete && flowReasonValid.Complete && flowReasonInvalid.Issues.Any(i => i.Rule == "FR-PPF-G7-18"),
               "French CDAR applies object-specific public-platform rejection reasons only with sender evidence");
+        var nonPlatformFlow = flowRejected.Replace(">0000</a:GlobalID><a:RoleCode>DFH", ">1234</a:GlobalID><a:RoleCode>WK");
+        var nonPlatformFlowValid = EInvoice.SDK.France.FrenchCdarPublicStatuses.CheckWithEvidence(Encoding.UTF8.GetBytes(nonPlatformFlow), EInvoice.SDK.France.FrenchStatusSubject.TransportFlow, false, true, null);
+        var nonPlatformFlowBad = EInvoice.SDK.France.FrenchCdarPublicStatuses.CheckWithEvidence(Encoding.UTF8.GetBytes(nonPlatformFlow.Replace("IRR_EXTRAC", "REJ_PER")), EInvoice.SDK.France.FrenchStatusSubject.TransportFlow, false, true, null);
+        var unknownFlowDestination = EInvoice.SDK.France.FrenchCdarPublicStatuses.CheckWithEvidence(Encoding.UTF8.GetBytes(nonPlatformFlow), EInvoice.SDK.France.FrenchStatusSubject.TransportFlow, false, null, null);
+        CheckFrench(nonPlatformFlowValid.Complete && nonPlatformFlowValid.Issues.Count == 0 && nonPlatformFlowBad.Issues.Any(i => i.Rule == "FR-PPF-G7-18" && i.Severity == "error") && !unknownFlowDestination.Complete,
+              "French CDAR checks G7.18 for non-platform senders when the recipient is the public platform");
+        var historicalFlow = nonPlatformFlow.Replace("<a:ReferenceReferencedDocument>", "<a:ReferenceReferencedDocument><a:IssuerAssignedID>flow-history</a:IssuerAssignedID>")
+            .Replace(">501</a:ProcessConditionCode>", ">500</a:ProcessConditionCode>")
+            .Replace("<a:ReasonCode>IRR_EXTRAC</a:ReasonCode>", "<a:ProcessConditionCode>501</a:ProcessConditionCode><a:ReasonCode>REJ_PER</a:ReasonCode>");
+        var historicalFlowBytes = Encoding.UTF8.GetBytes(historicalFlow);
+        var historicalFlowEvent = new EInvoice.SDK.France.FrenchCdar15ReasonEventEvidence("flow-history", "1", "REJ_PER") { AddressedToPublicPlatform = true };
+        var historicalFlowEvidence = new EInvoice.SDK.France.FrenchCdar15ReasonEvidence(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(historicalFlowBytes)), [historicalFlowEvent]);
+        var historicalFlowBad = EInvoice.SDK.France.FrenchCdarPublicStatuses.CheckWithEvidence(historicalFlowBytes, EInvoice.SDK.France.FrenchStatusSubject.TransportFlow, false, false, historicalFlowEvidence);
+        var historicalFlowUnknown = EInvoice.SDK.France.FrenchCdarPublicStatuses.CheckWithEvidence(historicalFlowBytes, EInvoice.SDK.France.FrenchStatusSubject.TransportFlow, false, true, null);
+        CheckFrench(historicalFlowBad.Issues.Any(i => i.Rule == "FR-PPF-G7-18" && i.Severity == "error") && !historicalFlowUnknown.Complete &&
+              !historicalFlowUnknown.Issues.Any(i => i.Rule == "FR-PPF-G7-18" && i.Severity == "error"),
+              "French CDAR uses the historical flow event recipient rather than the current message recipient");
+        var explicitCurrentFlow = nonPlatformFlow.Replace("<a:ReferenceReferencedDocument>", "<a:ReferenceReferencedDocument><a:IssuerAssignedID>flow-current</a:IssuerAssignedID>")
+            .Replace("<a:ReasonCode>IRR_EXTRAC</a:ReasonCode>", "<a:ProcessConditionCode>501</a:ProcessConditionCode><a:ReasonCode>IRR_EXTRAC</a:ReasonCode>");
+        var explicitCurrentBytes = Encoding.UTF8.GetBytes(explicitCurrentFlow);
+        var currentEvent = new EInvoice.SDK.France.FrenchCdar15ReasonEventEvidence("flow-current", "1", "IRR_EXTRAC") { IsCurrentStatus = true };
+        var currentEvidence = new EInvoice.SDK.France.FrenchCdar15ReasonEvidence(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(explicitCurrentBytes)), [currentEvent]);
+        var explicitCurrentGood = EInvoice.SDK.France.FrenchCdarPublicStatuses.CheckWithEvidence(explicitCurrentBytes, EInvoice.SDK.France.FrenchStatusSubject.TransportFlow, false, true, currentEvidence);
+        var explicitCurrentUnknown = EInvoice.SDK.France.FrenchCdarPublicStatuses.CheckWithEvidence(explicitCurrentBytes, EInvoice.SDK.France.FrenchStatusSubject.TransportFlow, false, true, null);
+        var currentContradictionBytes = Encoding.UTF8.GetBytes(explicitCurrentFlow.Replace("<a:TypeCode>303</a:TypeCode><a:ProcessConditionCode>501</a:ProcessConditionCode>", "<a:TypeCode>303</a:TypeCode><a:ProcessConditionCode>500</a:ProcessConditionCode>"));
+        var currentContradictionEvidence = currentEvidence with { InputSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(currentContradictionBytes)) };
+        var currentContradiction = EInvoice.SDK.France.FrenchCdarPublicStatuses.CheckWithEvidence(currentContradictionBytes, EInvoice.SDK.France.FrenchStatusSubject.TransportFlow, false, true, currentContradictionEvidence);
+        CheckFrench(explicitCurrentGood.Complete && explicitCurrentGood.Issues.Count == 0 && !explicitCurrentUnknown.Complete && !currentContradiction.Complete,
+              "French CDAR binds explicitly coded current events and rejects conflicting current-event evidence");
+        var nonPlatformRejection = reportingRejected.Replace(">0000</a:GlobalID><a:RoleCode>DFH", ">1234</a:GlobalID><a:RoleCode>WK");
+        var nonPlatformRejectionResult = EInvoice.SDK.France.FrenchCdarPublicStatuses.CheckWithEvidence(Encoding.UTF8.GetBytes(nonPlatformRejection), EInvoice.SDK.France.FrenchStatusSubject.EReportingIn, false, true, null);
+        CheckFrench(!nonPlatformRejectionResult.Complete && !nonPlatformRejectionResult.Issues.Any(i => i.Rule == "FR-PPF-G7-19" && i.Severity == "error"),
+              "French CDAR does not apply the public platform's emitted-reason list to another sender");
+        var historicalReporting = reportingStatusXml.Replace("<a:ReferenceReferencedDocument>", "<a:ReferenceReferencedDocument><a:IssuerAssignedID>history-1</a:IssuerAssignedID>")
+            .Replace("<a:SequenceNumeric>1</a:SequenceNumeric>", "<a:SequenceNumeric>1</a:SequenceNumeric><a:ProcessConditionCode>301</a:ProcessConditionCode><a:ReasonCode>REJ_INC</a:ReasonCode>");
+        var historicalReportingBytes = Encoding.UTF8.GetBytes(historicalReporting);
+        var historicalReportingEvent = new EInvoice.SDK.France.FrenchCdar15ReasonEventEvidence("history-1", "1", "REJ_INC") { EmittedByPublicPlatform = true };
+        var historicalReportingEvidence = new EInvoice.SDK.France.FrenchCdar15ReasonEvidence(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(historicalReportingBytes)), [historicalReportingEvent]);
+        var historicalReportingBad = EInvoice.SDK.France.FrenchCdarPublicStatuses.CheckWithEvidence(historicalReportingBytes, EInvoice.SDK.France.FrenchStatusSubject.EReportingIn, false, true, historicalReportingEvidence);
+        var historicalReportingUnknown = EInvoice.SDK.France.FrenchCdarPublicStatuses.CheckWithEvidence(historicalReportingBytes, EInvoice.SDK.France.FrenchStatusSubject.EReportingIn, true, true, null);
+        var historicalReportingWrongHash = EInvoice.SDK.France.FrenchCdarPublicStatuses.CheckWithEvidence(historicalReportingBytes, EInvoice.SDK.France.FrenchStatusSubject.EReportingIn, false, true, historicalReportingEvidence with { InputSha256 = new string('0', 64) });
+        CheckFrench(historicalReportingBad.Issues.Any(i => i.Rule == "FR-PPF-G7-19" && i.Severity == "error") &&
+              !historicalReportingUnknown.Complete && !historicalReportingUnknown.Issues.Any(i => i.Rule == "FR-PPF-G7-19" && i.Severity == "error") && !historicalReportingWrongHash.Complete,
+              "French CDAR uses message-bound event sender evidence for historical non-invoice rejection reasons");
+        var publicProfiles = new[]
+        {
+            ("einvoicingF2", "380", EInvoice.SDK.France.FrenchStatusSubject.Invoice),
+            ("einvoicingF1", "304", EInvoice.SDK.France.FrenchStatusSubject.MandatoryInvoiceData),
+            ("ereportingF10", "304", EInvoice.SDK.France.FrenchStatusSubject.EReportingIn),
+            ("flux", "303", EInvoice.SDK.France.FrenchStatusSubject.TransportFlow),
+            ("messageCDV", "305", EInvoice.SDK.France.FrenchStatusSubject.LifecycleMessage),
+            ("annuaire", "306", EInvoice.SDK.France.FrenchStatusSubject.DirectoryData)
+        };
+        foreach (var (profile, objectType, subject) in publicProfiles)
+        {
+            var profileXml = cdar.Replace("CDV:einvoicingF2", "CDV:" + profile).Replace("<a:TypeCode>380</a:TypeCode>", "<a:TypeCode>" + objectType + "</a:TypeCode>");
+            var profileGood = EInvoice.SDK.France.FrenchCdarPublicProfile.Check(Encoding.UTF8.GetBytes(profileXml), subject);
+            var profileBadType = EInvoice.SDK.France.FrenchCdarPublicProfile.Check(Encoding.UTF8.GetBytes(profileXml.Replace("<a:TypeCode>" + objectType + "</a:TypeCode>", "<a:TypeCode>999</a:TypeCode>")), subject);
+            CheckFrench(profileGood.Complete && profileGood.Issues.Count == 0 && profileBadType.Issues.Any(i => i.Rule == "FR-PPF-G7-15" && i.Severity == "error"),
+                  "French CDAR profile and object type combination " + profile);
+        }
+        var conflictingPublicSubject = EInvoice.SDK.France.FrenchCdarPublicProfile.Check(reportingStatusBytes, EInvoice.SDK.France.FrenchStatusSubject.MandatoryInvoiceData);
+        var invalidPublicProfile = EInvoice.SDK.France.FrenchCdarPublicProfile.Check(Encoding.UTF8.GetBytes(reportingStatusXml.Replace("CDV:ereportingF10", "CDV:unknown")));
+        var duplicatePublicProfile = EInvoice.SDK.France.FrenchCdarPublicProfile.Check(Encoding.UTF8.GetBytes(reportingStatusXml.Replace("<a:ID>urn.cpro.gouv.fr:1p0:CDV:ereportingF10</a:ID>", "<a:ID>urn.cpro.gouv.fr:1p0:CDV:ereportingF10</a:ID><a:ID>urn.cpro.gouv.fr:1p0:CDV:einvoicingF1</a:ID>")));
+        var platformInvoice262 = EInvoice.SDK.France.FrenchCdarPublicProfile.Check(Encoding.UTF8.GetBytes(cdar.Replace("<a:TypeCode>380</a:TypeCode>", "<a:TypeCode>262</a:TypeCode>")), EInvoice.SDK.France.FrenchStatusSubject.Invoice);
+        CheckFrench(!conflictingPublicSubject.Complete && !conflictingPublicSubject.Issues.Any(i => i.Severity == "error") &&
+              !invalidPublicProfile.Complete && !invalidPublicProfile.Issues.Any(i => i.Severity == "error") && !duplicatePublicProfile.Complete &&
+              platformInvoice262.Issues.Any(i => i.Rule == "FR-PPF-G7-15" && i.Severity == "error"),
+              "French CDAR distinguishes profile errors, invoice type restrictions and conflicting caller subjects");
+        var anomalyXml = reportingRejected.Replace("<a:ReferenceReferencedDocument>", "<a:ReferenceReferencedDocument><a:IssuerAssignedID>report-1</a:IssuerAssignedID>")
+            .Replace("<a:ReasonCode>REJ_PER</a:ReasonCode>", "<a:ReasonCode>REJ_PER</a:ReasonCode><a:IncludedNote><a:ContentCode>G1.01</a:ContentCode><a:Content>Incorrect field</a:Content><a:SubjectCode>Invoice/TypeCode</a:SubjectCode></a:IncludedNote>");
+        var anomalyBytes = Encoding.UTF8.GetBytes(anomalyXml);
+        var anomalyEvent = new EInvoice.SDK.France.FrenchCdar15ReasonEventEvidence("report-1", "1", "REJ_PER")
+        { AnomalyKind = EInvoice.SDK.France.FrenchCdarAnomalyKind.Functional, ErrorMessageMatchesSubject = true };
+        var anomalyEvidence = new EInvoice.SDK.France.FrenchCdar15ReasonEvidence(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(anomalyBytes)), [anomalyEvent]);
+        var anomalyGood = EInvoice.SDK.France.FrenchCdarPublicErrorNotes.Check(anomalyBytes, EInvoice.SDK.France.FrenchStatusSubject.EReportingIn, anomalyEvidence);
+        var anomalyBadSemantics = EInvoice.SDK.France.FrenchCdarPublicErrorNotes.Check(anomalyBytes, EInvoice.SDK.France.FrenchStatusSubject.EReportingIn, anomalyEvidence with { Events = [anomalyEvent with { ErrorMessageMatchesSubject = false }] });
+        var anomalyUnknown = EInvoice.SDK.France.FrenchCdarPublicErrorNotes.Check(anomalyBytes, EInvoice.SDK.France.FrenchStatusSubject.EReportingIn, anomalyEvidence with { Events = [anomalyEvent with { ErrorMessageMatchesSubject = null }] });
+        var anomalyMissingCodeBytes = Encoding.UTF8.GetBytes(anomalyXml.Replace("<a:ContentCode>G1.01</a:ContentCode>", ""));
+        var anomalyMissingCodeEvidence = anomalyEvidence with { InputSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(anomalyMissingCodeBytes)) };
+        var anomalyMissingCode = EInvoice.SDK.France.FrenchCdarPublicErrorNotes.Check(anomalyMissingCodeBytes, EInvoice.SDK.France.FrenchStatusSubject.EReportingIn, anomalyMissingCodeEvidence);
+        var anomalyWrongHash = EInvoice.SDK.France.FrenchCdarPublicErrorNotes.Check(anomalyBytes, EInvoice.SDK.France.FrenchStatusSubject.EReportingIn, anomalyEvidence with { InputSha256 = new string('0', 64) });
+        var anomalyComposite = cdarComposite.CheckCdarWithEvidence(anomalyMissingCodeBytes, false, anomalyMissingCodeEvidence,
+            statusSubject: EInvoice.SDK.France.FrenchStatusSubject.EReportingIn, emittedByPublicPlatform: true);
+        CheckFrench(anomalyGood.Complete && anomalyGood.Issues.Count == 0 && anomalyBadSemantics.Issues.Any(i => i.Rule == "FR-PPF-G7-29" && i.Severity == "error") &&
+              !anomalyUnknown.Complete && !anomalyWrongHash.Complete && anomalyMissingCode.Issues.Any(i => i.Rule == "FR-PPF-G7-29" && i.Severity == "error") &&
+              anomalyComposite.Outcome == "rejected" && anomalyComposite.Issues.Any(i => i.Rule == "FR-PPF-G7-29" && i.Severity == "error"),
+              "French CDAR checks functional anomaly note fields and message-bound semantic evidence");
+        var appXml = flowRejected.Replace("<a:ReferenceReferencedDocument>", "<a:ReferenceReferencedDocument><a:IssuerAssignedID>flow-note</a:IssuerAssignedID>")
+            .Replace("<a:ReasonCode>IRR_EXTRAC</a:ReasonCode>", "<a:ReasonCode>IRR_EXTRAC</a:ReasonCode><a:IncludedNote><a:SubjectCode>invoice.xml</a:SubjectCode></a:IncludedNote>");
+        var appBytes = Encoding.UTF8.GetBytes(appXml);
+        var appEvent = new EInvoice.SDK.France.FrenchCdar15ReasonEventEvidence("flow-note", "1", "IRR_EXTRAC")
+        { AnomalyKind = EInvoice.SDK.France.FrenchCdarAnomalyKind.Application, SubjectIdentifiesInvalidFiles = true };
+        var appEvidence = new EInvoice.SDK.France.FrenchCdar15ReasonEvidence(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(appBytes)), [appEvent]);
+        var appGood = EInvoice.SDK.France.FrenchCdarPublicErrorNotes.Check(appBytes, EInvoice.SDK.France.FrenchStatusSubject.TransportFlow, appEvidence);
+        var appBad = EInvoice.SDK.France.FrenchCdarPublicErrorNotes.Check(appBytes, EInvoice.SDK.France.FrenchStatusSubject.TransportFlow, appEvidence with { Events = [appEvent with { SubjectIdentifiesInvalidFiles = false }] });
+        CheckFrench(appGood.Complete && appGood.Issues.Count == 0 && appBad.Issues.Any(i => i.Rule == "FR-PPF-G7-29" && i.Severity == "error"),
+              "French CDAR checks application anomaly filenames against event evidence");
+        var directoryXml = anomalyXml.Replace("CDV:ereportingF10", "CDV:annuaire").Replace("<a:TypeCode>304</a:TypeCode>", "<a:TypeCode>306</a:TypeCode>")
+            .Replace(">301</a:ProcessConditionCode>", ">401</a:ProcessConditionCode>").Replace("REJ_PER", "REJ_RG");
+        var directoryBytes = Encoding.UTF8.GetBytes(directoryXml);
+        var directoryEvent = new EInvoice.SDK.France.FrenchCdar15ReasonEventEvidence("report-1", "1", "REJ_RG")
+        { AnomalyKind = EInvoice.SDK.France.FrenchCdarAnomalyKind.Functional, DirectorySubjectIdentifiesIteration = true, DirectoryContentIdentifiesFieldAndRule = true, DirectoryMessageIncludedWhenAvailable = true };
+        var directoryEvidence = new EInvoice.SDK.France.FrenchCdar15ReasonEvidence(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(directoryBytes)), [directoryEvent]);
+        var directoryGood = EInvoice.SDK.France.FrenchCdarPublicErrorNotes.Check(directoryBytes, EInvoice.SDK.France.FrenchStatusSubject.DirectoryData, directoryEvidence);
+        var directoryMissingEvidence = EInvoice.SDK.France.FrenchCdarPublicErrorNotes.Check(directoryBytes, EInvoice.SDK.France.FrenchStatusSubject.DirectoryData, directoryEvidence with { Events = [directoryEvent with { DirectorySubjectIdentifiesIteration = null }] });
+        CheckFrench(directoryGood.Complete && directoryGood.Issues.Count == 0 && !directoryMissingEvidence.Complete,
+              "French CDAR checks directory anomaly note meaning with independently supplied evidence");
         var reportingPeriods = new Dictionary<string, EInvoice.SDK.France.FrenchReportingPeriod15> { ["flow-1"] = new(new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 31)) };
         var reportingPeriodOk = EInvoice.SDK.France.FrenchCdar15Supplement.CheckReportingPeriods(Encoding.UTF8.GetBytes(reportingCdar), reportingPeriods);
         var reportingPeriodBad = EInvoice.SDK.France.FrenchCdar15Supplement.CheckReportingPeriods(Encoding.UTF8.GetBytes(reportingCdar.Replace("20261231", "20261230")), reportingPeriods);

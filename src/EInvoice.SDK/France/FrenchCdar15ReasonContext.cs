@@ -5,12 +5,31 @@ using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
 
+/// <summary>Independently established classification of an anomaly described by a lifecycle event.</summary>
+public enum FrenchCdarAnomalyKind { Functional, Application }
+
 /// <summary>Caller-verified facts for one reason in one status detail.</summary>
 public sealed record FrenchCdar15ReasonEventEvidence(string ReferenceId, string Sequence, string ReasonCode,
     bool? OrderProvidedBeforeInvoicing = null, bool? ReferenceIdentified = null,
     bool? ReferenceContractuallyRequiredAndAbsent = null, bool? ReferenceIncorrect = null,
     bool? RecipientListedWithoutActivePlatform = null, bool? TransmissionPrevented = null,
-    bool? SenderIsB2gPlatform = null, bool? RejectedAtEmission = null, bool? InvoiceIsB2g = null);
+    bool? SenderIsB2gPlatform = null, bool? RejectedAtEmission = null, bool? InvoiceIsB2g = null)
+{
+    /// <summary>Whether this event was emitted by the public platform, independently established.</summary>
+    public bool? EmittedByPublicPlatform { get; init; }
+    /// <summary>Whether this event was addressed to the public platform, independently established.</summary>
+    public bool? AddressedToPublicPlatform { get; init; }
+    /// <summary>Whether an explicitly coded detail is the current event rather than a historical event.</summary>
+    public bool? IsCurrentStatus { get; init; }
+    public FrenchCdarAnomalyKind? AnomalyKind { get; init; }
+    public string? NoteSubjectCode { get; init; }
+    public bool? LifecycleRefersToInvoice { get; init; }
+    public bool? ErrorMessageMatchesSubject { get; init; }
+    public bool? DirectorySubjectIdentifiesIteration { get; init; }
+    public bool? DirectoryContentIdentifiesFieldAndRule { get; init; }
+    public bool? DirectoryMessageIncludedWhenAvailable { get; init; }
+    public bool? SubjectIdentifiesInvalidFiles { get; init; }
+}
 
 /// <summary>Reason evidence bound to the SHA-256 of the CDAR bytes.</summary>
 public sealed record FrenchCdar15ReasonEvidence(string InputSha256, IReadOnlyList<FrenchCdar15ReasonEventEvidence> Events);

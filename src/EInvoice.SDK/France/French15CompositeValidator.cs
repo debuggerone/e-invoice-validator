@@ -287,13 +287,18 @@ public sealed class French15CompositeValidator
         xml = (byte[])xml.Clone();
         var inputSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(xml)).ToLowerInvariant();
         if (invoiceSellerId is not null && invoiceSellerIds is not null) throw new ArgumentException("Supply one seller context form.");
+        var platformProfile = addressedToPublicPlatform || emittedByPublicPlatform == true || statusSubject is not null
+            ? FrenchCdarPublicProfile.Check(xml, statusSubject) : null;
         if (FrenchCdarPublicStatuses.HasNonInvoiceObject(xml) || (statusSubject is not null && statusSubject != FrenchStatusSubject.Invoice))
         {
-            var statusResult = statusSubject is null
-                ? new FrenchCdar15SupplementResult(false, [new Issue("france-cdar-1.5", "information", "An independently established public-platform status subject is required.", "FR-PPF-G7-09")])
-                : FrenchCdarPublicStatuses.Check(xml, statusSubject.Value, emittedByPublicPlatform);
+            var statusResult = statusSubject is null || platformProfile is not { Complete: true } || platformProfile.Issues.Any(i => i.Severity == "error")
+                ? new FrenchCdar15SupplementResult(false, [new Issue("france-cdar-1.5", "information", "A consistent, independently established public-platform status subject and profile are required.", "FR-PPF-G7-09")])
+                : FrenchCdarPublicStatuses.CheckWithEvidence(xml, statusSubject.Value, emittedByPublicPlatform, addressedToPublicPlatform, reasonEvidence);
+            var notes = statusSubject is null || platformProfile is not { Complete: true } || platformProfile.Issues.Any(i => i.Severity == "error")
+                ? null : FrenchCdarPublicErrorNotes.Check(xml, statusSubject.Value, reasonEvidence);
             var reportingResult = reportingPeriods is null ? null : FrenchCdar15Supplement.CheckReportingPeriods(xml, reportingPeriods);
-            return Combine([], [(statusResult.Issues, statusResult.Complete), (reportingResult?.Issues ?? [], reportingResult?.Complete ?? false)]) with
+            return Combine([], [(platformProfile?.Issues ?? [], platformProfile?.Complete ?? false), (statusResult.Issues, statusResult.Complete),
+                (notes?.Issues ?? [], notes?.Complete ?? false), (reportingResult?.Issues ?? [], reportingResult?.Complete ?? false)]) with
             {
                 CodeListDescriptorSha256 = codeLists?.DescriptorSha256,
                 InputSha256 = inputSha256
@@ -303,6 +308,7 @@ public sealed class French15CompositeValidator
         // Keep historical diagnostics, but do not suppress independent 1.5 checks
         // when the older schema rejects or the baseline cannot complete.
         var additional = FrenchCdar15Supplement.Check(xml, addressedToPublicPlatform, reasonEvidence);
+        var publicNotes = platformProfile is null ? null : FrenchCdarPublicErrorNotes.Check(xml, FrenchStatusSubject.Invoice, reasonEvidence);
         var timestampContext = FrenchCdar15Supplement.CheckStatusTimestampContext(xml, timestampIsCet);
         var reference = FrenchCdar15Supplement.CheckIrreceivableReference(xml, originalFileName, sbdhInstanceId);
         var seller = invoiceSellerIds is not null ? FrenchCdar15Supplement.CheckSellerReferences(xml, invoiceSellerIds) :
@@ -316,7 +322,7 @@ public sealed class French15CompositeValidator
             !MatchesRule(i.Rule, "BR-FR-CDV-CL-04") && !MatchesRule(i.Rule, "BR-FR-CDV-CL-05") &&
             !MatchesRule(i.Rule, "BR-FR-CDV-CL-06") && !MatchesRule(i.Rule, "BR-FR-CDV-CL-11") &&
             !(codes?.Complete == true && MatchesRule(i.Rule, "BR-FR-CDV-CL-09")));
-        return Combine(historical, [(additional.Issues, additional.Complete), (timestampContext.Issues, timestampContext.Complete), (reference.Issues, reference.Complete),
+        return Combine(historical, [(platformProfile?.Issues ?? [], platformProfile?.Complete ?? false), (publicNotes?.Issues ?? [], publicNotes?.Complete ?? false), (additional.Issues, additional.Complete), (timestampContext.Issues, timestampContext.Complete), (reference.Issues, reference.Complete),
             (seller?.Issues ?? [], seller?.Complete ?? false), (codes?.Issues ?? [], codes?.Complete ?? false),
             (dates?.Issues ?? [], dates?.Complete ?? false), (periods?.Issues ?? [], periods?.Complete ?? false), (b2gReasons.Issues, b2gReasons.Complete)]) with
         {
