@@ -12,6 +12,8 @@ public sealed record FrenchGroupedUnitInvoice15(string InvoiceId, string SourceS
     public bool FullCoverageEstablished => false;
     public bool SelectedSchemaChecked { get; init; }
     public string? SchemaDescriptorSha256 { get; init; }
+    /// <summary>Digest of supplied UBL gross evidence, when applicable; this does not authenticate it.</summary>
+    public string? GroupGrossEvidenceSha256 { get; init; }
 }
 
 /// <summary>Authenticated applicability of all source header prior references to selected unit invoices.</summary>
@@ -35,8 +37,9 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         using var scope = FrenchBoundedXml.UseLimits(limits);
         if (source.Length > limits.MaxBytes) throw new InvalidDataException("Grouped invoice exceeds its input limit.");
         var snapshot = (byte[])source.Clone();
-        // Selection verifies signed input, group membership and breakdown allocation.
-        var selection = FrenchGroupedFlow1Selection.Select(snapshot, ublGroupGrossAmounts, limits);
+        var grossSnapshot = ublGroupGrossAmounts is null ? null : new Dictionary<string, string>(ublGroupGrossAmounts, StringComparer.Ordinal);
+        // Selection and views use the same captured source and evidence.
+        var selection = FrenchGroupedFlow1Selection.Select(snapshot, grossSnapshot, limits);
         var root = FrenchBoundedXml.Load(snapshot);
         XNamespace ciiNs = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
         XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
@@ -46,9 +49,9 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         var multi = process is "S8" or "B8" or "M8";
         IReadOnlyList<FrenchReportingView15> views = cii
             ? FrenchBidirectional15CiiReader.ReadForUnit(snapshot, multi, limits)
-            : FrenchBidirectional15UblReader.ReadForUnit(snapshot, ublGroupGrossAmounts, multi, limits);
+            : FrenchBidirectional15UblReader.ReadForUnit(snapshot, grossSnapshot, multi, limits);
         var sourceHash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
-        if (views.Count != selection.Count || views.Any(view => !selection.Any(item => item.InvoiceId == view.InvoiceId && item.SourceSha256 == sourceHash)))
+        if (views.Count != selection.Count || views.Any(view => !selection.Any(item => item.InvoiceId == view.InvoiceId && item.SourceSha256 == sourceHash && item.GroupGrossEvidenceSha256 == view.GroupGrossEvidenceSha256)))
             throw new InvalidDataException("Grouped views do not match selected source lines.");
         if (referenceContext is not null && (referenceContext.ByInvoice is null || referenceContext.ByInvoice.Count > 10000 ||
             !string.Equals(referenceContext.InputSha256, sourceHash, StringComparison.OrdinalIgnoreCase)))
@@ -122,7 +125,8 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 var result = schema.CheckInvoice(xml, limits);
                 if (!result.Complete || !result.SchemaConformant) throw new InvalidDataException("The selected schema rejected a unit invoice.");
             }
-            output.Add(new(view.InvoiceId, sourceHash, xml) { SelectedSchemaChecked = schema is not null, SchemaDescriptorSha256 = schema?.DescriptorSha256 });
+            output.Add(new(view.InvoiceId, sourceHash, xml) { SelectedSchemaChecked = schema is not null, SchemaDescriptorSha256 = schema?.DescriptorSha256,
+                GroupGrossEvidenceSha256 = view.GroupGrossEvidenceSha256 });
         }
         return output.AsReadOnly();
     }

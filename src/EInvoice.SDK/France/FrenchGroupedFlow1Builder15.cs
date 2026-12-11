@@ -13,6 +13,8 @@ public sealed record FrenchGroupedFlow1Document15(string InvoiceId, string Sourc
     /// <summary>Whether the captured source passed the selected source schema.</summary>
     public bool SourceSchemaChecked { get; init; }
     public string? SourceSchemaDescriptorSha256 { get; init; }
+    /// <summary>Digest of supplied UBL gross evidence, when applicable; this does not authenticate it.</summary>
+    public string? GroupGrossEvidenceSha256 { get; init; }
 }
 
 /// <summary>Builds selected-field flow 1 candidates from grouped source invoices.</summary>
@@ -102,7 +104,8 @@ public static class FrenchGroupedFlow1Builder15
             results.Add(new(unit.InvoiceId, sourceHash, mapped.SourceSha256, mapped.Xml)
             {
                 SelectedSchemaChecked = mapped.SelectedSchemaChecked,
-                SchemaDescriptorSha256 = mapped.SchemaDescriptorSha256
+                SchemaDescriptorSha256 = mapped.SchemaDescriptorSha256,
+                GroupGrossEvidenceSha256 = unit.GroupGrossEvidenceSha256
             });
         }
         return results.AsReadOnly();
