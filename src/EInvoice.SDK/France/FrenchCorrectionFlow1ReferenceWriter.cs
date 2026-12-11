@@ -126,7 +126,7 @@ public static class FrenchCorrectionFlow1ReferenceWriter
         var output = FrenchReporting15DocumentBuilder.SerializeBounded(root, limits);
         if (schema is not null)
         {
-            var result = schema.Check(output, limits);
+            var result = schema.CheckInvoice(output, limits);
             if (!result.Complete || !result.SchemaConformant) throw new InvalidDataException("The selected flow 1 schema rejected the projected template.");
         }
         return new(output, sourceHash, templateHash) { SelectedSchemaChecked = schema is not null, SchemaDescriptorSha256 = schema?.DescriptorSha256 };

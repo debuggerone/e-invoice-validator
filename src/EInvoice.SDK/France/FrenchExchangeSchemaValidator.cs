@@ -14,7 +14,11 @@ public sealed record FrenchSchemaCheckResult(bool Complete, bool SchemaConforman
 
 /// <summary>Versioned local schema descriptor; its exact bytes require independent authentication.</summary>
 public sealed record FrenchSchemaPackageDefinition(RuleAssetManifest Manifest, string Entry, string RootName, string RootNamespace,
-    IReadOnlyList<string> PreloadedSchemas, IReadOnlyList<string> TrustedInternalDtdSchemas, IReadOnlyDictionary<string, string>? SchemaAliases = null);
+    IReadOnlyList<string> PreloadedSchemas, IReadOnlyList<string> TrustedInternalDtdSchemas, IReadOnlyDictionary<string, string>? SchemaAliases = null)
+{
+    /// <summary>Exact invoice or CDAR profile identifiers independently approved for this schema edition.</summary>
+    public IReadOnlyList<string>? DocumentIdentifiers { get; init; }
+}
 
 /// <summary>
 /// Validates the exact caller-selected French exchange schema using verified local dependencies.
@@ -25,6 +29,7 @@ public sealed class FrenchExchangeSchemaValidator
     private readonly XmlSchemaSet schemas;
     private readonly string rootName;
     private readonly string rootNamespace;
+    private IReadOnlySet<string>? documentIdentifiers;
     /// <summary>SHA-256 of the authenticated descriptor, or null when constructed from explicit in-memory settings.</summary>
     public string? DescriptorSha256 { get; private init; }
 
@@ -48,7 +53,8 @@ public sealed class FrenchExchangeSchemaValidator
             throw new InvalidDataException("Incomplete French schema definition.");
         return new(root, definition.Manifest, definition.Entry, definition.RootName, definition.RootNamespace, definition.PreloadedSchemas, definition.TrustedInternalDtdSchemas, definition.SchemaAliases)
         {
-            DescriptorSha256 = Convert.ToHexString(SHA256.HashData(descriptor)).ToLowerInvariant()
+            DescriptorSha256 = Convert.ToHexString(SHA256.HashData(descriptor)).ToLowerInvariant(),
+            documentIdentifiers = CaptureIdentifiers(definition.DocumentIdentifiers)
         };
     }
 
@@ -82,6 +88,64 @@ public sealed class FrenchExchangeSchemaValidator
         schemas = VerifiedSchemaLoader.Load(trustedRoot, trustedManifest, entry, preloadedSchemas, trustedInternalDtdSchemas, aliases: schemaAliases);
         if (!schemas.GlobalElements.Contains(new XmlQualifiedName(rootName, rootNamespace)))
             throw new InvalidDataException("The selected schema does not declare the configured root element.");
+    }
+
+    private static IReadOnlySet<string>? CaptureIdentifiers(IReadOnlyList<string>? identifiers)
+    {
+        if (identifiers is null) return null;
+        if (identifiers.Count is 0 or > 100 || identifiers.Any(string.IsNullOrWhiteSpace) ||
+            identifiers.Any(id => id.Length > 1024) || identifiers.Distinct(StringComparer.Ordinal).Count() != identifiers.Count)
+            throw new InvalidDataException("Invalid schema profile identifier binding.");
+        return new HashSet<string>(identifiers, StringComparer.Ordinal);
+    }
+
+    private static FrenchSchemaCheckResult Unbound() => new(false, false,
+        [new Issue("schema-selection", "information", "Selected schema is not bound to this document syntax and profile.")]);
+
+    /// <summary>Checks an invoice only when its detected syntax and exact profile are bound by the authenticated descriptor.</summary>
+    public FrenchSchemaCheckResult CheckInvoice(byte[] xml, XmlInputLimits inputLimits) => CheckProfiled(xml, inputLimits, false);
+
+    /// <summary>Checks a CDAR message only when its exact profile is bound by the authenticated descriptor.</summary>
+    public FrenchSchemaCheckResult CheckCdar(byte[] xml, XmlInputLimits inputLimits) => CheckProfiled(xml, inputLimits, true);
+
+    private FrenchSchemaCheckResult CheckProfiled(byte[] xml, XmlInputLimits limits, bool cdar)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(limits);
+        if (xml.Length > limits.MaxBytes) return Unbound();
+        var snapshot = (byte[])xml.Clone();
+        var detected = ProfileDetection.Detect(snapshot, limits);
+        if (detected.Identity is not { } identity || DescriptorSha256 is null || documentIdentifiers is null ||
+            !documentIdentifiers.Contains(identity.SpecificationId)) return Unbound();
+        var expected = identity.Syntax switch
+        {
+            InvoiceSyntax.CrossIndustryInvoice when !cdar => ("CrossIndustryInvoice", "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"),
+            InvoiceSyntax.UblInvoice when !cdar => ("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"),
+            InvoiceSyntax.UblCreditNote when !cdar => ("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"),
+            InvoiceSyntax.CrossDomainAcknowledgementAndResponse when cdar => ("CrossDomainAcknowledgementAndResponse", "urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100"),
+            _ => ("", "")
+        };
+        return expected.Item1 == rootName && expected.Item2 == rootNamespace ? Check(snapshot, limits) : Unbound();
+    }
+
+    /// <summary>Checks a reporting document only against a selected Report schema.</summary>
+    public FrenchSchemaCheckResult CheckReporting(byte[] xml, XmlInputLimits inputLimits)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(inputLimits);
+        if (rootName != "Report" || rootNamespace != "") return Unbound();
+        if (xml.Length > inputLimits.MaxBytes) return Check(xml, inputLimits);
+        var snapshot = (byte[])xml.Clone();
+        try
+        {
+            using var input = new MemoryStream(snapshot, writable: false);
+            using var reader = XmlReader.Create(input, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit,
+                XmlResolver = null, MaxCharactersInDocument = inputLimits.MaxCharacters });
+            if (reader.MoveToContent() != XmlNodeType.Element || reader.LocalName != "Report" || reader.NamespaceURI != "")
+                return Unbound();
+        }
+        catch (XmlException) { return Check(snapshot, inputLimits); }
+        return Check(snapshot, inputLimits);
     }
 
     public FrenchSchemaCheckResult Check(byte[] xml) => Check(xml, new XmlInputLimits());
