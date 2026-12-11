@@ -23,6 +23,15 @@ internal static class FrenchReporting10InvoiceTests
             new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 8), new DateOnly(2026, 12, 10));
         var document = FrenchReporting15DocumentBuilder.Create(envelope, [view]);
         Assert(!document.FullCoverageEstablished && Encoding.UTF8.GetString(document.Xml).Contains("<SellerTaxRepresentative>"));
+        var flow1Source = Encoding.UTF8.GetBytes("<Invoice xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\" xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\" xmlns:cac=\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\"><cbc:Note>#TXD#MEMBRE_ASSUJETTI_UNIQUE</cbc:Note><cac:InvoicePeriod><cbc:DescriptionCode>35</cbc:DescriptionCode></cac:InvoicePeriod></Invoice>");
+        var mappedFlow1 = FrenchInvoice15Flow1Builder.Create(flow1Source);
+        var flow1Text = Encoding.UTF8.GetString(mappedFlow1.Xml);
+        Assert(!mappedFlow1.FullCoverageEstablished && mappedFlow1.SourceSha256 == Convert.ToHexString(SHA256.HashData(flow1Source)).ToLowerInvariant() &&
+            flow1Text.Contains("#TXD#Membre d'un assujetti unique") && flow1Text.Contains(">3</cbc:DescriptionCode>"));
+        var groupedFlow1Rejected = false;
+        try { FrenchInvoice15Flow1Builder.Create(Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(flow1Source).Replace("<cbc:Note>", "<cbc:ProfileID>S8</cbc:ProfileID><cbc:Note>"))); }
+        catch (InvalidDataException) { groupedFlow1Rejected = true; }
+        Assert(groupedFlow1Rejected);
         var correctionSource = Encoding.UTF8.GetBytes("<CreditNote xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2\" xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\"><cbc:CreditNoteTypeCode>381</cbc:CreditNoteTypeCode></CreditNote>");
         var correctionHash = Convert.ToHexString(SHA256.HashData(correctionSource)).ToLowerInvariant();
         var correctionView = view with { InvoiceType = "381", PreviousInvoiceId = "OLD-1", PreviousInvoiceDate = new DateOnly(2026, 10, 1), SourceSha256 = correctionHash };
