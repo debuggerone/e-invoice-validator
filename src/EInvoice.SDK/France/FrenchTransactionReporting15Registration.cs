@@ -9,7 +9,8 @@ namespace EInvoice.SDK.France;
 /// <summary>Whether the party is subject to VAT in France and whether its reported SIREN is known to INSEE.</summary>
 public sealed record FrenchReportingRegistrationParty(bool? SubjectToFrenchVat, bool? ReportedSirenKnownToInsee);
 /// <summary>Independent seller and buyer facts for one invoice.</summary>
-public sealed record FrenchReportingRegistrationContext(FrenchReportingRegistrationParty? Seller, FrenchReportingRegistrationParty? Buyer);
+public sealed record FrenchReportingRegistrationContext(FrenchReportingRegistrationParty? Seller, FrenchReportingRegistrationParty? Buyer,
+    bool? AggregateIsB2C = null, string? AggregateSellerSiren = null);
 /// <summary>Facts indexed by transaction group order and bound to the exact report bytes.</summary>
 public sealed record FrenchReportingRegistrationEvidence(string InputSha256, IReadOnlyDictionary<int, FrenchReportingRegistrationContext> ByGroup);
 
@@ -33,19 +34,19 @@ public static partial class FrenchTransactionReporting15Validator
             var reports = root.Elements("TransactionsReport").Take(2).ToArray();
             if (reports.Length != 1) throw new InvalidDataException();
             var groups = reports[0].Elements().Where(x => x.Name == XName.Get("Invoice") || x.Name == XName.Get("Transactions")).Take(10001).ToArray();
-            if (groups.Length is 0 or > 10000 || evidence?.ByGroup.Keys.Any(i => i < 0 || i >= groups.Length || groups[i].Name != XName.Get("Invoice")) == true)
+            if (groups.Length is 0 or > 10000 || evidence?.ByGroup.Keys.Any(i => i < 0 || i >= groups.Length) == true)
                 throw new InvalidDataException();
             for (var i = 0; i < groups.Length; i++)
             {
-                if (groups[i].Name != XName.Get("Invoice"))
-                {
-                    // Aggregated B2C transactions also have a registration obligation
-                    // (G1.69). Its declarant binding is not established by this check.
-                    complete = false;
-                    continue;
-                }
                 FrenchReportingRegistrationContext? context = null;
                 evidence?.ByGroup.TryGetValue(i, out context);
+                if (groups[i].Name != XName.Get("Invoice"))
+                {
+                    CheckAggregate(context);
+                    if (issues.Count >= 998) { complete = false; break; }
+                    continue;
+                }
+                if (context?.AggregateIsB2C is not null || context?.AggregateSellerSiren is not null) { complete = false; continue; }
                 CheckParty(groups[i], "Seller", context?.Seller, "FR-PPF-G1-65");
                 CheckParty(groups[i], "Buyer", context?.Buyer, "FR-PPF-G1-66");
                 if (issues.Count >= 998) { complete = false; break; }
@@ -54,6 +55,26 @@ public static partial class FrenchTransactionReporting15Validator
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { complete = false; }
         if (!complete) issues.Add(new Issue("france-reporting-1.5", "information", "French VAT registration or INSEE evidence is missing, ambiguous or does not match the report."));
         return new(complete, issues.AsReadOnly());
+
+        void CheckAggregate(FrenchReportingRegistrationContext? context)
+        {
+            // The supplied specification does not identify a seller field in an
+            // aggregate group. These facts must be authenticated independently.
+            if (context?.Buyer is not null || context?.AggregateIsB2C is null) { complete = false; return; }
+            if (context.AggregateIsB2C == false) return;
+            var seller = context.Seller;
+            if (seller?.SubjectToFrenchVat is null) { complete = false; return; }
+            if (seller.SubjectToFrenchVat == false) return;
+            if (context.AggregateSellerSiren is null) { complete = false; return; }
+            if (!FrenchReporting15Mapping.IsValidReportingPartyIdentifier("0002", context.AggregateSellerSiren))
+            {
+                issues.Add(new Issue("france-reporting-1.5", "error", "The B2C seller requires a SIREN according to the supplied evidence.", "FR-PPF-G1-69"));
+                return;
+            }
+            if (seller.ReportedSirenKnownToInsee is null) { complete = false; return; }
+            if (seller.ReportedSirenKnownToInsee == false)
+                issues.Add(new Issue("france-reporting-1.5", "error", "The B2C seller SIREN is not known to INSEE according to the supplied evidence.", "FR-PPF-G1-69"));
+        }
 
         void CheckParty(XElement invoice, string name, FrenchReportingRegistrationParty? fact, string rule)
         {

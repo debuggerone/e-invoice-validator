@@ -165,6 +165,13 @@ internal static class FrenchReporting10InvoiceTests
         Assert(Has(FrenchTransactionReporting15Validator.CheckRegistration(registrationReport, unlisted), "FR-PPF-G1-65"));
         var aggregate = Encoding.UTF8.GetBytes("<Report><TransactionsReport><Transactions /></TransactionsReport></Report>");
         Assert(!FrenchTransactionReporting15Validator.CheckRegistration(aggregate, null).Complete);
+        var aggregateEvidence = new FrenchReportingRegistrationEvidence(Convert.ToHexString(SHA256.HashData(aggregate)),
+            new Dictionary<int, FrenchReportingRegistrationContext> { [0] = new(new(true, true), null, true, "123456789") });
+        Assert(FrenchTransactionReporting15Validator.CheckRegistration(aggregate, aggregateEvidence) is { Complete: true, Issues.Count: 0 });
+        var unregisteredAggregate = aggregateEvidence with { ByGroup = new Dictionary<int, FrenchReportingRegistrationContext> { [0] = new(new(true, false), null, true, "123456789") } };
+        Assert(Has(FrenchTransactionReporting15Validator.CheckRegistration(aggregate, unregisteredAggregate), "FR-PPF-G1-69"));
+        var missingAggregateSiren = aggregateEvidence with { ByGroup = new Dictionary<int, FrenchReportingRegistrationContext> { [0] = new(new(true, true), null, true) } };
+        Assert(!FrenchTransactionReporting15Validator.CheckRegistration(aggregate, missingAggregateSiren).Complete);
         var composite = FrenchTransactionReporting15Composite.Check(registrationReport, new DateOnly(2026, 12, 1), false, null,
             null, null, null, null, null, null, null, buyerRegistered);
         Assert(composite.Outcome == "rejected" && composite.Issues.Any(x => x.Rule == "FR-PPF-G1-66"));

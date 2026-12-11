@@ -431,8 +431,20 @@ static FrenchReportingRegistrationEvidence ReadReportingRegistration(string path
                 if (groups.Count >= 10000 || !int.TryParse(entry.Name, NumberStyles.None, CultureInfo.InvariantCulture, out var index) || index < 0 || entry.Value.ValueKind != JsonValueKind.Object)
                     throw new InvalidDataException("Invalid registration evidence group.");
                 FrenchReportingRegistrationParty? seller = null, buyer = null;
+                bool? aggregateIsB2C = null;
+                string? aggregateSellerSiren = null;
                 foreach (var party in entry.Value.EnumerateObject())
                 {
+                    if (party.NameEquals("aggregateIsB2C") && aggregateIsB2C is null && party.Value.ValueKind is (JsonValueKind.True or JsonValueKind.False))
+                    {
+                        aggregateIsB2C = party.Value.GetBoolean();
+                        continue;
+                    }
+                    if (party.NameEquals("aggregateSellerSiren") && aggregateSellerSiren is null && party.Value.ValueKind == JsonValueKind.String)
+                    {
+                        aggregateSellerSiren = party.Value.GetString() ?? throw new InvalidDataException("Invalid aggregate seller SIREN.");
+                        continue;
+                    }
                     if (party.Value.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Invalid registration party.");
                     bool? liable = null, known = null;
                     foreach (var fact in party.Value.EnumerateObject())
@@ -448,7 +460,7 @@ static FrenchReportingRegistrationEvidence ReadReportingRegistration(string path
                     else if (party.NameEquals("buyer") && buyer is null) buyer = value;
                     else throw new InvalidDataException("Unknown or duplicate registration party.");
                 }
-                if ((seller is null && buyer is null) || !groups.TryAdd(index, new FrenchReportingRegistrationContext(seller, buyer)))
+                if ((seller is null && buyer is null && aggregateIsB2C is null && aggregateSellerSiren is null) || !groups.TryAdd(index, new FrenchReportingRegistrationContext(seller, buyer, aggregateIsB2C, aggregateSellerSiren)))
                     throw new InvalidDataException("Empty or duplicate registration group.");
             }
         }
