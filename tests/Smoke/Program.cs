@@ -3163,7 +3163,16 @@ try
         CheckFrench(chorusBadSeparators.Issues.Any(i => i.Rule == "BR-FR-CPRO-53"),
             "French public buyer routing requires the specified address separators");
         const string taxable = """<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cbc:Note>#TXD#MEMBRE_ASSUJETTI_UNIQUE</cbc:Note><cac:AccountingSupplierParty><cac:Party><cac:PartyIdentification><cbc:ID schemeID="0231">123456789</cbc:ID></cac:PartyIdentification></cac:Party></cac:AccountingSupplierParty><cac:TaxRepresentativeParty><cac:PartyTaxScheme><cbc:CompanyID>FR00123456789</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme></cac:TaxRepresentativeParty></Invoice>""";
-        var taxableOk = EInvoice.SDK.France.FrenchSingleTaxableEntity15Supplement.Check(Encoding.UTF8.GetBytes(taxable), true);
+        var taxableBytes = Encoding.UTF8.GetBytes(taxable);
+        var taxableAssociation = new EInvoice.SDK.France.FrenchSingleTaxableEntity15Association(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(taxableBytes)), "123456789", "FR00123456789", true);
+        var taxableOk = EInvoice.SDK.France.FrenchSingleTaxableEntity15Supplement.CheckWithAssociation(taxableBytes, true, taxableAssociation);
+        var taxableNoAssociation = EInvoice.SDK.France.FrenchSingleTaxableEntity15Supplement.Check(taxableBytes, true);
+        var taxableWrongHash = EInvoice.SDK.France.FrenchSingleTaxableEntity15Supplement.CheckWithAssociation(taxableBytes, true, taxableAssociation with { InputSha256 = new string('0', 64) });
+        var taxableWrongEntity = EInvoice.SDK.France.FrenchSingleTaxableEntity15Supplement.CheckWithAssociation(taxableBytes, true, taxableAssociation with { EntitySiren = "987654321" });
+        var taxableWrongAssociation = EInvoice.SDK.France.FrenchSingleTaxableEntity15Supplement.CheckWithAssociation(taxableBytes, true, taxableAssociation with { RepresentsEntity = false });
+        CheckFrench(!taxableNoAssociation.Complete && !taxableWrongHash.Complete && !taxableWrongEntity.Complete &&
+              taxableWrongAssociation.Issues.Any(i => i.Rule == "BR-FR-CO-15" && i.Severity == "error"),
+              "French single taxable entity association requires authenticated source-bound matching evidence");
         var taxableUnknown = EInvoice.SDK.France.FrenchSingleTaxableEntity15Supplement.Check(Encoding.UTF8.GetBytes(taxable), null);
         var taxableMissing = EInvoice.SDK.France.FrenchSingleTaxableEntity15Supplement.Check(Encoding.UTF8.GetBytes(taxable.Replace("#TXD#MEMBRE_ASSUJETTI_UNIQUE", "other")), true);
         CheckFrench(taxableOk.Complete && taxableOk.Issues.Count == 0 && !taxableUnknown.Complete && taxableMissing.Issues.Any(i => i.Rule == "BR-FR-CO-14"), "French single taxable entity checks require note and explicit directory evidence");
