@@ -24,11 +24,16 @@ parser.add_argument('asset_sha256', help='Independently authenticated asset ZIP 
 parser.add_argument('output', type=Path, help='New ZIP below project-local var/')
 parser.add_argument('--version', required=True)
 parser.add_argument('--source-commit', required=True)
+parser.add_argument('--runtime-profile', help='Declared offline runtime profile to check before including the bundle')
+parser.add_argument('--require', action='append', default=[], choices=['xml', 'pdf', 'existing-pdf', 'embed-pdf', 'compare-pdf', 'extract-pdf', 'render-pdf'],
+                    help='Require the profile assets needed by an offline operation; repeat for multiple operations')
 args = parser.parse_args()
 if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?', args.version) or not re.fullmatch(r'[0-9a-f]{40}', args.source_commit):
     raise SystemExit('A valid version and lowercase source commit are required')
 if not re.fullmatch(r'[0-9A-Fa-f]{64}', args.asset_sha256):
     raise SystemExit('An independently authenticated asset ZIP digest is required')
+if args.require and not args.runtime_profile:
+    raise SystemExit('--require needs --runtime-profile')
 output = args.output.resolve()
 if not output.is_relative_to((ROOT / 'var').resolve()) or output.exists():
     raise SystemExit('Output must be a new file below project-local var/')
@@ -107,6 +112,53 @@ def verify_assets(archive_path):
             if name in packages or name + '/manifest.json' not in files or files[name + '/manifest.json']['kind'] != 'rule':
                 raise ValueError('Offline rule package registration is invalid')
             packages.add(name)
+        if args.runtime_profile:
+            safe(args.runtime_profile)
+            profile_name = args.runtime_profile.lower()
+            if profile_name not in files or files[profile_name]['kind'] != 'data':
+                raise ValueError('Runtime profile must be a declared data asset')
+            profile_entry = index[profile_name]
+            if profile_entry.file_size > 1_000_000:
+                raise ValueError('Runtime profile exceeds its byte limit')
+            with archive.open(profile_entry) as stream:
+                profile = json.loads(stream.read(1_000_001), object_pairs_hook=pairs)
+            allowed = {'schemaVersion', 'rulePackage', 'ruleVersion', 'qpdf', 'veraPdf', 'ghostscript', 'pdfText', 'icc', 'font', 'java'}
+            if not isinstance(profile, dict) or set(profile) - allowed or not {'schemaVersion', 'rulePackage', 'ruleVersion'} <= profile.keys() or type(profile['schemaVersion']) is not int or profile['schemaVersion'] != 1:
+                raise ValueError('Invalid offline runtime profile')
+            safe(profile['rulePackage'])
+            if profile['rulePackage'].lower() not in packages or not isinstance(profile['ruleVersion'], str) or not profile['ruleVersion'].strip() or len(profile['ruleVersion']) > 256:
+                raise ValueError('Invalid runtime rule package or version')
+            rule_file = index[profile['rulePackage'].lower() + '/manifest.json']
+            if rule_file.file_size > 1_000_000:
+                raise ValueError('Runtime rule manifest exceeds its byte limit')
+            with archive.open(rule_file) as stream:
+                rule_manifest = json.loads(stream.read(1_000_001), object_pairs_hook=pairs)
+            if not isinstance(rule_manifest, dict) or rule_manifest.get('version') != profile['ruleVersion']:
+                raise ValueError('Runtime rule version does not match the package manifest')
+            for role in ('qpdf', 'veraPdf', 'ghostscript', 'pdfText', 'icc', 'font', 'java'):
+                path = profile.get(role)
+                if path is None:
+                    continue
+                safe(path)
+                item = files.get(path.lower())
+                expected_kind = 'data' if role in ('icc', 'font') else 'tool'
+                if item is None or item['kind'] != expected_kind or expected_kind == 'tool' and not item.get('executable', False):
+                    raise ValueError('Runtime profile references a missing or incompatible ' + role + ' asset')
+                if role == 'java':
+                    parts = path.split('/')
+                    java_name = 'java.exe' if args.rid == 'win-x64' else 'java'
+                    if len(parts) < 2 or parts[-2].lower() != 'bin' or parts[-1].lower() != java_name:
+                        raise ValueError('Java must identify the target runtime bin/' + java_name)
+            operations = {
+                'xml': (), 'pdf': ('qpdf', 'veraPdf', 'icc', 'font'),
+                'existing-pdf': ('qpdf', 'veraPdf', 'ghostscript', 'pdfText', 'icc'),
+                'embed-pdf': ('qpdf', 'veraPdf'), 'compare-pdf': ('qpdf', 'veraPdf', 'pdfText'),
+                'extract-pdf': ('qpdf', 'veraPdf'), 'render-pdf': ('qpdf', 'veraPdf')
+            }
+            for operation in args.require:
+                missing = [role for role in operations[operation] if profile.get(role) is None]
+                if missing:
+                    raise ValueError('Runtime profile lacks assets for ' + operation + ': ' + ', '.join(missing))
 
 portable_name = 'einvoice-erp-' + args.rid + '.zip'
 selected = [portable_name] + (['einvoice-cli-setup-win-x64.exe'] if args.rid == 'win-x64' else [])
@@ -139,6 +191,10 @@ with tempfile.TemporaryDirectory(prefix='offline-kit-', dir=output.parent) as sc
         'Installation verifies the full asset inventory; a digest or this kit does not grant redistribution rights.\n'
         'See docs/erp-distribution.md in the portable CLI for runtime profile and platform instructions.\n'
     ).encode('utf-8')
+    if args.runtime_profile:
+        instructions += ('Checked runtime profile: ' + args.runtime_profile + '\n' +
+                         'Checked operation asset declarations: ' + (', '.join(sorted(set(args.require))) if args.require else 'none') + '\n' +
+                         'Run the offline wrapper with this profile after installation; independently verify tools, rules and licenses.\n').encode('utf-8')
     (scratch / 'INSTALL-OFFLINE.txt').write_bytes(instructions)
     staged += [asset_zip, scratch / 'INSTALL-OFFLINE.txt']
     inventory = []

@@ -10,6 +10,11 @@ on:
         description: Optional intended package version; defaults to a run-specific CI prerelease
         required: false
         type: string
+      sign_windows_installer:
+        description: Require Authenticode signing on the pre-provisioned Windows signing runner
+        required: false
+        default: false
+        type: boolean
       pdf_config:
         description: Optional PDF dependency override; defaults to pinned public tools and generated template
         required: false
@@ -48,6 +53,7 @@ jobs:
     uses: ./.github/workflows/erp-distribution.yml
     with:
       version: ${{ inputs.package_version != '' && inputs.package_version || format('0.0.0-ci.{0}', github.run_number) }}
+      sign_windows_installer: ${{ inputs.sign_windows_installer }}
   france_cdar:
     uses: ./.github/workflows/france-conformance.yml
   france_current_examples:

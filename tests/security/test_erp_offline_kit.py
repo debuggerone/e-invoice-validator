@@ -60,6 +60,58 @@ class OfflineKitTests(unittest.TestCase):
             self.assertNotEqual(invoke(hashlib.sha256(assets.read_bytes()).hexdigest(), rejected).returncode, 0)
             self.assertFalse(rejected.exists())
 
+    def test_runtime_profile_requires_declared_compatible_assets(self):
+        local = ROOT / 'var'
+        local.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix='offline-kit-runtime-', dir=local) as name:
+            root = Path(name)
+            dist = root / 'distribution'
+            dist.mkdir()
+            fixtures.ErpDistributionTests().make_bundle(dist)
+            assets = root / 'assets.zip'
+            notice = b'synthetic license notice'
+            profile = {'schemaVersion': 1, 'rulePackage': 'rules/test', 'ruleVersion': '1',
+                       'qpdf': 'tools/qpdf', 'veraPdf': 'tools/verapdf', 'icc': 'data/rgb.icc', 'font': 'data/font.ttf'}
+            def bundle(config, executable=True, rule_version='1'):
+                content = {'licenses/notice.txt': notice, 'profiles/runtime.json': json.dumps(config).encode(),
+                           'rules/test/manifest.json': json.dumps({'version': rule_version}).encode(),
+                           'tools/qpdf': b'qpdf', 'tools/verapdf': b'verapdf', 'data/rgb.icc': b'icc', 'data/font.ttf': b'font'}
+                entries = []
+                for path, data in content.items():
+                    kind = 'notice' if path.startswith('licenses/') else 'rule' if path.startswith('rules/') else 'tool' if path.startswith('tools/') else 'data'
+                    item = {'path': path, 'sha256': hashlib.sha256(data).hexdigest(), 'kind': kind}
+                    if kind != 'notice': item.update(license='synthetic', notice='licenses/notice.txt')
+                    if kind == 'tool': item['executable'] = executable
+                    entries.append(item)
+                with zipfile.ZipFile(assets, 'w') as archive:
+                    archive.writestr('offline-assets.json', json.dumps({'schemaVersion': 1, 'files': entries, 'rulePackages': ['rules/test']}))
+                    for path, data in content.items(): archive.writestr(path, data)
+                return hashlib.sha256(assets.read_bytes()).hexdigest()
+            def invoke(digest, output, *extra):
+                return subprocess.run([sys.executable, str(ROOT / 'scripts/build-offline-kit.py'), str(dist), 'linux-x64', str(assets), digest,
+                                       str(output), '--version', '0.6.0', '--source-commit', 'a' * 40, *extra],
+                                      stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
+            options = ('--runtime-profile', 'profiles/runtime.json', '--require', 'pdf')
+            good = root / 'good.zip'
+            result = invoke(bundle(profile), good, *options)
+            self.assertEqual(result.returncode, 0, result.stderr.decode('utf-8', 'replace'))
+            with zipfile.ZipFile(good) as archive:
+                self.assertIn('Checked runtime profile: profiles/runtime.json', archive.read('INSTALL-OFFLINE.txt').decode())
+            for index, (config, executable, rule_version, requirement) in enumerate([
+                ({**profile, 'font': None}, True, '1', 'pdf'),
+                (profile, False, '1', 'pdf'),
+                (profile, True, '2', 'pdf'),
+                ({**profile, 'qpdf': 'tools/missing'}, True, '1', 'xml'),
+                ({**profile, 'java': 'tools/qpdf'}, True, '1', 'xml'),
+            ]):
+                rejected = root / f'rejected-{index}.zip'
+                result = invoke(bundle(config, executable, rule_version), rejected, '--runtime-profile', 'profiles/runtime.json', '--require', requirement)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(rejected.exists())
+            rejected = root / 'missing-profile.zip'
+            self.assertNotEqual(invoke(bundle(profile), rejected, '--require', 'pdf').returncode, 0)
+            self.assertFalse(rejected.exists())
+
 
 if __name__ == '__main__':
     unittest.main()
