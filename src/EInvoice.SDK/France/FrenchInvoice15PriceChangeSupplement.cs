@@ -8,7 +8,7 @@ using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
 
-/// <summary>Checks the information-only price-change rule using caller-supplied line classifications.</summary>
+/// <summary>Checks the information-only price-change rule using source prices and optional line classifications.</summary>
 public static class FrenchInvoice15PriceChangeSupplement
 {
     private const string En = "urn:cen.eu:en16931:2017";
@@ -37,13 +37,13 @@ public static class FrenchInvoice15PriceChangeSupplement
             if (profiles.Length != 1 || profiles[0].HasElements) return Incomplete();
             if (profiles[0].Value is En or Basic or Ctc) return new(true, []);
             if (profiles[0].Value != Fx) return Incomplete();
-            if (evidence is null || evidence.Lines is null || evidence.Lines.Count > 10000 ||
-                !string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase)) return Incomplete();
-            var supplied = new Dictionary<string, bool>(evidence.Lines, StringComparer.Ordinal);
+            if (evidence is not null && (evidence.Lines is null || evidence.Lines.Count > 10000 ||
+                !string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase))) return Incomplete();
+            var supplied = evidence is null ? new Dictionary<string, bool>(StringComparer.Ordinal) : new Dictionary<string, bool>(evidence.Lines, StringComparer.Ordinal);
             if (supplied.Keys.Any(string.IsNullOrWhiteSpace)) return Incomplete();
-            if (evidence.MissingBases is { Count: > 10000 }) return Incomplete();
-            var externalBases = evidence.MissingBases is null ? new Dictionary<string, FrenchInvoice15PriceChangeBases>(StringComparer.Ordinal) :
-                new Dictionary<string, FrenchInvoice15PriceChangeBases>(evidence.MissingBases, StringComparer.Ordinal);
+            if (evidence?.MissingBases is { Count: > 10000 }) return Incomplete();
+            var externalBases = evidence?.MissingBases is null ? new Dictionary<string, FrenchInvoice15PriceChangeBases>(StringComparer.Ordinal) :
+                new Dictionary<string, FrenchInvoice15PriceChangeBases>(evidence!.MissingBases!, StringComparer.Ordinal);
             if (externalBases.Any(entry => string.IsNullOrWhiteSpace(entry.Key) || entry.Value is null ||
                 !supplied.TryGetValue(entry.Key, out var applies) || !applies)) return Incomplete();
             var transactions = root.Elements(Cii + "SupplyChainTradeTransaction").Take(2).ToArray();
@@ -64,8 +64,8 @@ public static class FrenchInvoice15PriceChangeSupplement
             var complete = true;
             foreach (var (id, line) in indexed)
             {
-                if (!supplied.TryGetValue(id, out var isPriceChange)) { complete = false; continue; }
-                if (!isPriceChange) continue;
+                var classificationKnown = supplied.TryGetValue(id, out var isPriceChange);
+                if (classificationKnown && !isPriceChange) continue;
                 externalBases.TryGetValue(id, out var missingBases);
                 var agreements = line.Elements(Ram + "SpecifiedLineTradeAgreement").Take(2).ToArray();
                 if (agreements.Length != 1) { complete = false; continue; }
@@ -110,9 +110,15 @@ public static class FrenchInvoice15PriceChangeSupplement
                     }
                     if (!amountsOk || !basesOk) complete = false;
                     if (basesOk && (bases[0] != bases[1] || bases[0] != bases[2] || units[0] != units[1] || units[0] != units[2]))
-                        Report(line, "The compared " + elementName + " prices do not use the same price base quantity and unit, using any caller-supplied bases.");
+                    {
+                        if (classificationKnown) Report(line, "The compared " + elementName + " prices do not use the same price base quantity and unit, using any caller-supplied bases.");
+                        else complete = false;
+                    }
                     else if (basesOk && amountsOk && values[0] != values[1] - values[2])
-                        Report(line, "The applied " + elementName + " price differs from the new price minus the old price, using any caller-supplied bases.");
+                    {
+                        if (classificationKnown) Report(line, "The applied " + elementName + " price differs from the new price minus the old price, using any caller-supplied bases.");
+                        else complete = false;
+                    }
                 }
                 void Report(XElement location, string message)
                 {

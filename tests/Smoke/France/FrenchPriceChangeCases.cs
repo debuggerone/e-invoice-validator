@@ -36,9 +36,10 @@ internal static class FrenchPriceChangeCases
         var wrongLine = new FrenchInvoice15PriceChangeEvidence(Evidence(xml).InputSha256, new Dictionary<string, bool> { ["other"] = true });
         check(!Check(missingBase).Complete && !Check(duplicate).Complete && !Check(partialGross).Complete &&
             notDifference.Complete && !Has(notDifference) && !Check(badNetXml, Evidence(xml)).Complete &&
-            !Check(xml, noClassification).Complete && !Check(xml, wrongLine).Complete &&
-            !FrenchInvoice15PriceChangeSupplement.Check(Encoding.UTF8.GetBytes(xml), null).Complete,
-            "Price-change checks require bound classification and unambiguous explicit bases");
+            Check(xml, noClassification).Complete && !Check(xml, wrongLine).Complete &&
+            FrenchInvoice15PriceChangeSupplement.Check(Encoding.UTF8.GetBytes(xml), null).Complete &&
+            !FrenchInvoice15PriceChangeSupplement.Check(Encoding.UTF8.GetBytes(badNetXml), null).Complete,
+            "Source-consistent price differences need no classification; mismatches and ambiguous bases remain incomplete");
         var baseOne = new FrenchInvoice15ExternalPriceBase("1", "C62");
         var bases = new FrenchInvoice15PriceChangeBases(baseOne, baseOne, baseOne, baseOne, baseOne, baseOne);
         FrenchInvoice15PriceChangeEvidence WithBases(string document, FrenchInvoice15PriceChangeBases suppliedBases) =>
@@ -64,9 +65,10 @@ internal static class FrenchPriceChangeCases
         check(CheckBasis(sharedBase).Complete && CheckBasis(noBasis).Complete && CheckBasis(typedInclusive).Complete && !CheckBasis(onlyTypedInclusive).Complete &&
             !CheckBasis(duplicateApplied).Complete && !CheckBasis(duplicateVat).Complete && !CheckBasis(invalidBasis).Complete,
             "The applied CII basis is checked independently of typed prices; missing or ambiguous applied groups remain incomplete");
-        var absentEvidenceComposite = composite.CheckInvoice(Encoding.UTF8.GetBytes(xml), false, null);
-        check(absentEvidenceComposite.Issues.Any(i => i.Rule == "BR-FXEXT-15" && i.Severity == "information"),
-            "The composite reports the missing Factur-X price-change classification");
+        var absentEvidenceComposite = composite.CheckInvoice(Encoding.UTF8.GetBytes(badNetXml), false, null);
+        check(!FrenchInvoice15PriceChangeSupplement.Check(Encoding.UTF8.GetBytes(badNetXml), null).Complete &&
+            !absentEvidenceComposite.Issues.Any(i => i.Rule == "BR-FXEXT-15"),
+            "The composite does not assert an unknown price-change classification");
         var mixed = Document(prices.Replace(Price("Net", null, "2"), Price("Net", null, "4"))
             .Replace(Price("Gross", "AAL", "12"), ""));
         var result = Check(mixed);
