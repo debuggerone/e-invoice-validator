@@ -143,6 +143,23 @@ class ProductionRuleTrust(unittest.TestCase):
     run(dotnet,str(smoke_dll),'--export-erp-json',str(ROOT/'tests/Conformance/generated/xrechnung-cii/positive-complete.xml'),str(erp_input))
     erp=json.loads(erp_input.read_text());erp['document']['customizationId']='test';erp['document']['processId']=None
     erp_input.write_text(json.dumps(erp,separators=(',',':')))
+    ordinary_env=active_env.copy();ordinary_env.pop('EINVOICE_IDEMPOTENCY_KEY',None);ordinary_env.pop('EINVOICE_IDEMPOTENCY_MODE',None)
+    ordinary_output=root/'ordinary-issued.xml'
+    subprocess.run([dotnet,str(cli_dll),'issue-xml',str(package),'test',str(erp_input),str(ordinary_output)],cwd=ROOT,env=ordinary_env,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=90)
+    batch_input=root/'ordinary-batch.json';batch_output=root/'ordinary-batch-result.json'
+    batch_input.write_text(json.dumps({'documents':[{'correlationId':'valid','invoice':erp},{'correlationId':'bad','invoice':{}}]},separators=(',',':')))
+    batch_run=subprocess.run([dotnet,str(cli_dll),'issue-xml-batch',str(package),'test',str(batch_input),str(batch_output)],cwd=ROOT,env=ordinary_env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=90)
+    self.assertEqual(batch_run.returncode,2)
+    self.assertEqual([item['outcome'] for item in json.loads(batch_output.read_text())['documents']],['valid','rejected'])
+    doctor=subprocess.run([dotnet,str(cli_dll),'doctor',str(package)],cwd=ROOT,env=ordinary_env,check=True,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=90)
+    doctor_report=json.loads(doctor.stdout)
+    self.assertTrue(doctor_report['activationAuthorized']);self.assertEqual(doctor_report['profileSnapshot'],'authorized-active')
+    self.assertEqual(doctor_report['ruleActivationSequence'],1);self.assertEqual(len(doctor_report['profiles']),1)
+    self.assertEqual(doctor_report['profiles'][0]['specificationId'],'test')
+    legacy_env=ordinary_env.copy();legacy_env['EINVOICE_IDEMPOTENCY_KEY']='unsafe-legacy'
+    legacy_output=root/'unsafe-legacy.xml'
+    refused=subprocess.run([dotnet,str(cli_dll),'issue-xml',str(package),'test',str(erp_input),str(legacy_output)],cwd=ROOT,env=legacy_env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=90)
+    self.assertNotEqual(refused.returncode,0);self.assertFalse(legacy_output.exists())
     cli_env=active_env.copy();cli_env.update(EINVOICE_IDEMPOTENCY_MODE='shared-v1',EINVOICE_IDEMPOTENCY_KEY='activated-share')
     cli_output=root/'issued.xml'
     subprocess.run([dotnet,str(cli_dll),'issue-xml',str(package),'test',str(erp_input),str(cli_output)],cwd=ROOT,env=cli_env,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=90)
@@ -182,6 +199,8 @@ class ProductionRuleTrust(unittest.TestCase):
     self.assertEqual(changed_context.exception.code,409);changed_context.exception.close()
     stale=root/'stale.xml'
     failed=subprocess.run([dotnet,str(cli_dll),'issue-xml',str(package),'test',str(erp_input),str(stale)],cwd=ROOT,env=cli_env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=90)
+    self.assertNotEqual(failed.returncode,0);self.assertFalse(stale.exists())
+    failed=subprocess.run([dotnet,str(cli_dll),'issue-xml',str(package),'test',str(erp_input),str(stale)],cwd=ROOT,env=ordinary_env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=90)
     self.assertNotEqual(failed.returncode,0);self.assertFalse(stale.exists())
     active.terminate();active.wait(timeout=15);active=start(active_env)
     for _ in range(300):

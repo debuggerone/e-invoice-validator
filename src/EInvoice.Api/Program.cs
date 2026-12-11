@@ -381,6 +381,7 @@ invoices.MapGet("/capabilities", () =>
     sharedIdempotencyConfigured = idempotency is not null,
     batchXmlIssuance = true,
     offlineAssetProvisioning = false,
+    offlineRuntimeProfiles = false,
     transport = Array.Empty<string>()
     });
 });

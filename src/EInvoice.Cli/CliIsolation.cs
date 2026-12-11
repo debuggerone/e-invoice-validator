@@ -21,6 +21,7 @@ internal static class CliIsolation
         "extract-pdf" => args.Length is >= 6 and <= 8,
         "doctor" => args.Length == 2,
         "provision-offline" => args.Length == 4,
+        "offline" => true,
         _ => false
     });
 

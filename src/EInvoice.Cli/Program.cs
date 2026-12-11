@@ -35,6 +35,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice extract-pdf <invoice.pdf|-> <invoice.xml|-> <qpdf> <verapdf> <work-directory> [3a|3b|3u] [factur-x|germany]");
     output.WriteLine("  einvoice doctor <rule-package-root>");
     output.WriteLine("  einvoice provision-offline <bundle.zip> <sha256> <new-destination>");
+    output.WriteLine("  einvoice offline <installed-assets> <profile-relative-path> <work-directory> <command> [arguments...]");
     output.WriteLine("  einvoice compare-rules <old-package-root> <new-package-root> [--human] <invoice.xml> [more invoices...]");
     output.WriteLine("  einvoice validate-signed <rule-package-root> <rule-version> <invoice.xml> <public-key.pem> <signature-file>");
     output.WriteLine("  einvoice france-cdar-1.5-check <message.xml> <--public-platform|--other-recipient>");
@@ -510,6 +511,14 @@ static (string? PublicKey, string? Signature) IssuanceTrust(string packageRoot)
     var proof = SignedRuleTrust.ReadProtectedFile(signaturePath, 8192);
     return (Convert.ToBase64String(key.ExportSubjectPublicKeyInfo()), Convert.ToBase64String(proof));
 }
+static LoadedRulePackage LoadOfflinePackage(string packageRoot)
+{
+    var trust = IssuanceTrust(packageRoot);
+    if (CliSharedRules.ActivationConfigured() && trust.PublicKey is null)
+        throw new InvalidOperationException("Activated rule discovery requires signed rule trust.");
+    return trust.PublicKey is null ? PortableRulePackage.LoadWithIdentity(packageRoot) :
+        new SignedRuleTrust(Convert.FromBase64String(trust.PublicKey), Convert.FromBase64String(trust.Signature!)).LoadWithIdentity(packageRoot);
+}
 static (SharedIssuanceContext Context, ActiveRuleSnapshot? Active) CliSharedCapture(string packageRoot, string version)
 {
     var trust = IssuanceTrust(packageRoot);
@@ -566,6 +575,7 @@ else if (CliIsolation.Applies(args))
 
 try
 {
+    if (args.Length > 0 && args[0] == "offline") args = CliOffline.Resolve(args, LoadOfflinePackage);
     if (args.Length == 1 && (args[0] == "--help" || args[0] == "-h"))
         return Usage(0);
     if (args.Length == 4 && args[0] == "provision-offline")
@@ -577,17 +587,29 @@ try
     if (args.Length == 2 && args[0] == "doctor")
     {
         var trust = IssuanceTrust(args[1]);
-        var sdk = trust.PublicKey is null ? EInvoiceSdk.FromRulePackage(args[1]) :
-            new EInvoiceSdk(new SignedRuleTrust(Convert.FromBase64String(trust.PublicKey), Convert.FromBase64String(trust.Signature!)).Load(args[1]));
+        if (CliSharedRules.ActivationConfigured() && trust.PublicKey is null)
+            throw new InvalidOperationException("Activated rule discovery requires signed rule trust.");
+        var package = trust.PublicKey is null ? PortableRulePackage.LoadWithIdentity(args[1]) :
+            new SignedRuleTrust(Convert.FromBase64String(trust.PublicKey), Convert.FromBase64String(trust.Signature!)).LoadWithIdentity(args[1]);
+        var sdk = new EInvoiceSdk(package.Registry);
+        var activated = CliSharedRules.ActivationConfigured();
+        var active = activated ? CliSharedCapture(args[1], package.Version).Active ??
+            throw new InvalidOperationException("The active rule authorization is unavailable.") : null;
+        var profiles = active is null ? sdk.AvailableProfileRegistrations :
+            new[] { new ProfileRuleRegistration(active.Authorization.Profile, active.Authorization.Version, false) };
         var worker = ValidationWorker();
         Console.WriteLine(JsonSerializer.Serialize(new
         {
             jsonContractVersions = new[] { "1" },
             xmlSyntaxes = new[] { "UblInvoice", "UblCreditNote", "CrossIndustryInvoice" },
-            profiles = sdk.AvailableProfileRegistrations.Select(p => new { syntax = p.Identity.Syntax.ToString(), specificationId = p.Identity.SpecificationId,
+            profiles = profiles.Select(p => new { syntax = p.Identity.Syntax.ToString(), specificationId = p.Identity.SpecificationId,
                 processId = p.Identity.ProcessId, version = p.Version, ignoreProcessId = p.IgnoreProcessId }),
+            profileSnapshot = active is null ? "startup" : "authorized-active",
+            ruleManifestSha256 = active?.Authorization.ManifestSha256,
+            ruleActivationSequence = active?.Authorization.Sequence,
             validationWorkerConfigured = !string.IsNullOrWhiteSpace(worker) && Path.IsPathFullyQualified(worker) && File.Exists(worker),
             signedRuleTrustConfigured = trust.PublicKey is not null,
+            activationAuthorized = activated,
             hybridIssuanceRequiresCallerAssets = true,
             existingPdfConversionRequiresCallerTools = true,
             existingPdfEmbeddingRequiresCallerTools = true,
@@ -607,6 +629,7 @@ try
             batchXmlIssuance = true,
             sharedIdempotencyAvailable = true,
             offlineAssetProvisioning = true,
+            offlineRuntimeProfiles = true,
             supervisedErpCommands = true,
             transport = Array.Empty<string>()
         }));
@@ -647,7 +670,10 @@ try
     {
         var batch = args[3] == "-" ? await ReadStandardInputAsync(40_000_000) : ReadInput(args[3]);
         var shared = CliIdempotency.SharedEnabled();
-        var context = shared ? CliSharedContext(args[1], args[2]) : null;
+        var activated = CliSharedRules.ActivationConfigured();
+        if (activated && !shared && Environment.GetEnvironmentVariable("EINVOICE_IDEMPOTENCY_KEY") is not null)
+            throw new InvalidOperationException("Activated issuance with an idempotency key requires shared-v1 mode.");
+        var context = shared || activated ? CliSharedContext(args[1], args[2]) : null;
         var fingerprint = shared ? SharedIssuanceIdempotency.Fingerprint(context!, "issue-xml-batch", [], batch) : CliIdempotency.Fingerprint(args, 4, batch);
         var issued = await CliIdempotency.ExecuteAsync(fingerprint, async () =>
         {
@@ -665,6 +691,8 @@ try
         {
             if (CliSharedContext(args[1], args[2]) != context) throw new InvalidOperationException("Shared validation context changed.");
         } : null);
+        if (activated && !shared && CliSharedContext(args[1], args[2]) != context)
+            throw new InvalidOperationException("The active validation authorization changed.");
         if (args[4] == "-") await Console.OpenStandardOutput().WriteAsync(issued.Output!);
         else await WriteOutputAsync(args[4], issued.Output!);
         Console.Error.WriteLine(issued.Diagnostic);
@@ -681,7 +709,10 @@ try
         var outputIndex = args[0] is "issue-existing-pdf" or "embed-pdf" ? 5 : 4;
         var assets = new[] { sourcePdf, icc, font }.OfType<byte[]>().ToArray();
         var shared = CliIdempotency.SharedEnabled();
-        var context = shared ? CliSharedContext(args[1], args[2]) : null;
+        var activated = CliSharedRules.ActivationConfigured();
+        if (activated && !shared && Environment.GetEnvironmentVariable("EINVOICE_IDEMPOTENCY_KEY") is not null)
+            throw new InvalidOperationException("Activated issuance with an idempotency key requires shared-v1 mode.");
+        var context = shared || activated ? CliSharedContext(args[1], args[2]) : null;
         byte[] fingerprint;
         if (!shared) fingerprint = CliIdempotency.Fingerprint(args, outputIndex, json, assets);
         else if (args[0] == "issue-xml") fingerprint = SharedIssuanceIdempotency.Fingerprint(context!, "issue-xml", [], json);
@@ -762,6 +793,8 @@ try
         {
             if (CliSharedContext(args[1], args[2]) != context) throw new InvalidOperationException("Shared validation context changed.");
         } : null);
+        if (activated && !shared && CliSharedContext(args[1], args[2]) != context)
+            throw new InvalidOperationException("The active validation authorization changed.");
         if (issued.Output is not null)
         {
             if (outputPath == "-") await Console.OpenStandardOutput().WriteAsync(issued.Output);
@@ -1387,14 +1420,18 @@ try
 
     return Usage();
 }
+catch (CliOfflineUsageException)
+{
+    return Usage();
+}
 catch (EInvoice.SDK.Persistence.IdempotencyConflictException)
 {
     Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "rejected", error = "idempotency-conflict" }));
     return 2;
 }
-catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is CryptographicException || ex is JsonException || ex is System.Xml.XmlException || ex is System.Xml.Schema.XmlSchemaException || (args.Length > 0 && (args[0] is "issue-xml" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf" or "issue-xml-batch" or "compare-pdf" or "extract-pdf" or "provision-offline") && (ex is InvalidOperationException or OverflowException or NullReferenceException or OperationCanceledException)))
+catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is CryptographicException || ex is JsonException || ex is System.Xml.XmlException || ex is System.Xml.Schema.XmlSchemaException || (args.Length > 0 && (args[0] is "issue-xml" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf" or "issue-xml-batch" or "compare-pdf" or "extract-pdf" or "provision-offline" or "offline" or "doctor") && (ex is InvalidOperationException or OverflowException or NullReferenceException or OperationCanceledException)))
 {
-    if (args.Length > 0 && (args[0] is "issue-xml" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf" or "issue-xml-batch" or "compare-pdf" or "extract-pdf" or "provision-offline"))
+    if (args.Length > 0 && (args[0] is "issue-xml" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf" or "issue-xml-batch" or "compare-pdf" or "extract-pdf" or "provision-offline" or "offline" or "doctor"))
     {
         Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = ex.GetType().Name, message = ex.Message }));
         return 3;

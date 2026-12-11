@@ -8,19 +8,50 @@ import subprocess
 import sys
 import tempfile
 
-if len(sys.argv) != 2:
-    raise SystemExit('Usage: erp-offline-cli.py <absolute-cli.dll>')
+if len(sys.argv) not in (2, 4):
+    raise SystemExit('Usage: erp-offline-cli.py <absolute-cli.dll> [absolute-worker invoice.json]')
 root = Path(__file__).resolve().parents[2]
+environment = dict(os.environ)
+for name in ('EINVOICE_RULE_PUBLIC_KEY_PATH', 'EINVOICE_RULE_SIGNATURE_PATH', 'EINVOICE_IDEMPOTENCY_KEY', 'EINVOICE_IDEMPOTENCY_MODE',
+             'EINVOICE_ACTIVATION_SCOPE', 'EINVOICE_ACTIVATION_METADATA_PATH', 'EINVOICE_ACTIVATION_SIGNATURE_PATH',
+             'EINVOICE_ACTIVATION_KEY_PATH', 'EINVOICE_ACTIVATION_STATE_PATH'):
+    environment.pop(name, None)
 scratch_root = root / 'var/ci/tmp'
 scratch_root.mkdir(parents=True, exist_ok=True)
 with tempfile.TemporaryDirectory(prefix='erp-offline-', dir=scratch_root) as temporary:
     scratch = Path(temporary)
     if os.name != 'nt': scratch.chmod(0o700)
-    files = {'tools/example': b'synthetic executable', 'licenses/example.txt': b'synthetic license notice'}
     sha = lambda data: hashlib.sha256(data).hexdigest()
-    inventory = {'schemaVersion': 1, 'files': [
-        {'path': 'tools/example', 'sha256': sha(files['tools/example']), 'kind': 'tool', 'license': 'synthetic', 'notice': 'licenses/example.txt', 'executable': True},
-        {'path': 'licenses/example.txt', 'sha256': sha(files['licenses/example.txt']), 'kind': 'notice'}], 'rulePackages': []}
+    schema = b'<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="invoice" type="xs:string"/></xs:schema>'
+    rules = b'<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template match="/"/></xsl:stylesheet>'
+    standard, syntax, identifier = 'zugferd', 'CrossIndustryInvoice', 'test'
+    if len(sys.argv) == 4:
+        invoice = json.loads(Path(sys.argv[3]).read_text(encoding='utf-8'))
+        if invoice['document']['syntax'] != 'UblInvoice': raise SystemExit('Expected a UBL invoice fixture')
+        identifier = invoice['document']['customizationId']
+        standard, syntax = 'xrechnung', 'UblInvoice'
+        schema = b'<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" elementFormDefault="qualified"><xs:element name="Invoice"><xs:complexType><xs:sequence><xs:any minOccurs="0" maxOccurs="unbounded" processContents="skip"/></xs:sequence></xs:complexType></xs:element></xs:schema>'
+        rules = b'<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output/></xsl:template></xsl:stylesheet>'
+    def artifact(name, data):
+        return {'path': name, 'sha256': sha(data), 'source': 'https://example.invalid/' + name, 'license': 'synthetic', 'distribution': 'bundled'}
+    rule_manifest = {'schemaVersion': 1, 'standard': standard, 'version': '1',
+        'artifacts': {'schema': artifact('schema.xsd', schema), 'rules': artifact('rules.xsl', rules)},
+        'profiles': {'test': {'syntax': syntax, 'documentIdentifiers': [identifier], 'steps': [
+            {'id': 'schema', 'type': 'xsd', 'artifact': 'schema', 'resultFormat': 'schema-diagnostics', 'onFailure': 'stop'},
+            {'id': 'rules', 'type': 'xslt', 'artifact': 'rules', 'resultFormat': 'svrl', 'onFailure': 'continue'}]}}}
+    profile = {'schemaVersion': 1, 'rulePackage': 'rules/example', 'ruleVersion': '1', 'qpdf': 'tools/example'}
+    files = {'tools/example': b'synthetic executable', 'licenses/example.txt': b'synthetic license notice',
+             'rules/example/schema.xsd': schema, 'rules/example/rules.xsl': rules,
+             'rules/example/manifest.json': json.dumps(rule_manifest).encode('utf-8'),
+             'profiles/runtime.json': json.dumps(profile).encode('utf-8')}
+    entries = []
+    for name, data in files.items():
+        kind = 'tool' if name.startswith('tools/') else 'rule' if name.startswith('rules/') else 'data' if name.startswith('profiles/') else 'notice'
+        item = {'path': name, 'sha256': sha(data), 'kind': kind}
+        if kind != 'notice': item.update(license='synthetic', notice='licenses/example.txt')
+        if kind == 'tool': item['executable'] = True
+        entries.append(item)
+    inventory = {'schemaVersion': 1, 'files': entries, 'rulePackages': ['rules/example']}
     source = scratch / 'source'
     for name, value in files.items():
         asset = source / name
@@ -36,12 +67,33 @@ with tempfile.TemporaryDirectory(prefix='erp-offline-', dir=scratch_root) as tem
     digest = sha(archive.read_bytes())
     installed = scratch / 'installed'
     result = subprocess.run(['dotnet', sys.argv[1], 'provision-offline', str(archive), digest, str(installed)],
-                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=45, check=False)
-    if result.returncode != 0 or json.loads(result.stdout)['fileCount'] != 2 or (installed / 'tools/example').read_bytes() != files['tools/example']:
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environment, timeout=45, check=False)
+    if result.returncode != 0 or json.loads(result.stdout)['fileCount'] != len(files) or (installed / 'tools/example').read_bytes() != files['tools/example']:
         raise SystemExit('Offline CLI installation failed: ' + result.stderr.decode('utf-8', 'replace'))
+    result = subprocess.run(['dotnet', sys.argv[1], 'offline', str(installed), 'profiles/runtime.json', str(scratch / 'work'), 'doctor'],
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environment, timeout=45, check=False)
+    if result.returncode != 0 or not json.loads(result.stdout)['pdfTools']['qpdf']:
+        raise SystemExit('Offline runtime profile failed: ' + result.stderr.decode('utf-8', 'replace'))
+    bad_usage = subprocess.run(['dotnet', sys.argv[1], 'offline', str(installed), 'profiles/runtime.json', str(scratch / 'work'), 'unknown'],
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environment, timeout=45, check=False)
+    if bad_usage.returncode != 64 or bad_usage.stdout:
+        raise SystemExit('Offline CLI did not return the usage exit code')
+    if len(sys.argv) == 4:
+        environment['EINVOICE_VALIDATION_WORKER'] = sys.argv[2]
+        wrapped = subprocess.run(['dotnet', sys.argv[1], 'offline', str(installed), 'profiles/runtime.json', str(scratch / 'work'),
+                                  'issue-xml', sys.argv[3], '-'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environment, timeout=90, check=False)
+        direct = subprocess.run(['dotnet', sys.argv[1], 'issue-xml', str(installed / 'rules/example'), '1', sys.argv[3], '-'],
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environment, timeout=90, check=False)
+        if wrapped.returncode != 0 or direct.returncode != 0 or wrapped.stdout != direct.stdout or not wrapped.stdout.lstrip().startswith(b'<'):
+            raise SystemExit('Offline issuance did not match direct issuance: ' + wrapped.stderr.decode('utf-8', 'replace'))
+    (installed / 'tools/example').write_bytes(b'modified')
+    result = subprocess.run(['dotnet', sys.argv[1], 'offline', str(installed), 'profiles/runtime.json', str(scratch / 'work'), 'doctor'],
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environment, timeout=45, check=False)
+    if result.returncode != 3 or result.stdout:
+        raise SystemExit('Offline runtime accepted a modified tool')
     failed = scratch / 'failed'
     result = subprocess.run(['dotnet', sys.argv[1], 'provision-offline', str(archive), '0' * 64, str(failed)],
-                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=45, check=False)
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environment, timeout=45, check=False)
     if result.returncode != 3 or failed.exists():
         raise SystemExit('Offline CLI accepted a wrong archive digest')
     inventory['files'][0]['notice'] = 'licenses/missing.txt'

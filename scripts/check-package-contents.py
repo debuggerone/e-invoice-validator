@@ -35,7 +35,7 @@ for package in packages:
         if root.findtext("{*}metadata/{*}authors") != "jochenschultz":
             raise SystemExit(f"Incorrect NuGet author in {package.name}")
         if root.findtext("{*}metadata/{*}id") == "EInvoice.Validator.SDK":
-            for filename in ("invoice-input-v1.schema.json", "invoice-batch-v1.schema.json", "existing-pdf-input-v1.schema.json", "offline-assets-v1.schema.json"):
+            for filename in ("invoice-input-v1.schema.json", "invoice-batch-v1.schema.json", "existing-pdf-input-v1.schema.json", "offline-assets-v1.schema.json", "offline-runtime-v1.schema.json"):
                 schema = Path(__file__).resolve().parents[1] / "schemas" / filename
                 if not schema.is_file() or schema.is_symlink():
                     raise SystemExit(f"Missing source JSON integration schema: {filename}")

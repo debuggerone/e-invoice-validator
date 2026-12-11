@@ -52,7 +52,7 @@ def verify(directory, rid, expected_version=None, expected_commit=None):
     suffix = '.exe' if rid == 'win-x64' else ''
     required = {'cli/EInvoice.Cli' + suffix, 'worker/EInvoice.Validation.Worker' + suffix,
                 'schemas/invoice-input-v1.schema.json', 'schemas/invoice-batch-v1.schema.json',
-                'schemas/existing-pdf-input-v1.schema.json', 'schemas/offline-assets-v1.schema.json', 'dependency-sbom.cdx.json',
+                'schemas/existing-pdf-input-v1.schema.json', 'schemas/offline-assets-v1.schema.json', 'schemas/offline-runtime-v1.schema.json', 'dependency-sbom.cdx.json',
                 'docs/openapi-erp-v1.yaml',
                 'licenses/dependencies/dependency-license-inventory.json', 'licenses/dotnet/LICENSE.txt',
                 'licenses/dotnet/ThirdPartyNotices.txt', 'LICENSE', 'NOTICE', 'SHA256SUMS', 'distribution.json',

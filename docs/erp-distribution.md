@@ -26,7 +26,42 @@ einvoice provision-offline /media/offline-assets.zip EXPECTED_SHA256 /private/ei
 einvoice doctor /private/einvoice/assets-v1/rules/example
 ```
 
+An operator can combine a previously verified portable distribution and their separately licensed asset ZIP into one local transfer kit:
+
+```sh
+python3 scripts/build-offline-kit.py var/distribution/linux linux-x64 var/distribution/offline-assets.zip EXPECTED_SHA256 var/distribution/operator-kit.zip --version 0.6.0 --source-commit COMMIT_SHA
+```
+
+The kit includes the portable ZIP, the asset ZIP, checksums and installation instructions; for Windows it also includes the verified installer. The command checks the distribution's version, commit and inventory, snapshots each input against its expected digest, and verifies asset hashes and referenced license notices. Asset installation still loads and validates each declared rule package. The resulting kit is a local operator artifact, not an authenticated or signed release; the operator must verify provenance and actual redistribution rights independently. Release workflows do not automatically include third-party asset bundles.
+
 The destination must not exist. Installation snapshots and hashes the ZIP, rejects links, traversal, undeclared files, duplicate paths and oversized data, verifies each file hash and notice, loads each declared portable rule package, and atomically renames the staging directory. It never downloads or executes the supplied tools. The parent directory and all ancestors must be protected from other writers; on Windows, provision restrictive ACLs. The operator must independently authenticate the digest, verify component licenses and provenance, configure absolute paths to the installed tools, and manage updates, backups and cleanup of abandoned staging directories. Hashes and license labels do not authenticate their issuer or confer redistribution rights. This is a local administration operation, not a remotely writable API endpoint. No preassembled third-party bundle is included in the release artifacts.
+
+For repeatable offline use, include a profile such as the following as a `data` entry in the asset inventory, with its own hash and reviewed license notice. All paths are relative to the installed asset root; tool paths must be declared executable `tool` entries and ICC/font paths must be `data` entries. Include each tool's runtime dependencies and applicable notices in the inventory too. `java` is optional and, when supplied, must identify `bin/java` or `bin/java.exe` inside the bundle; it sets `JAVA_HOME` for the trusted PDF tools.
+
+```json
+{
+  "schemaVersion": 1,
+  "rulePackage": "rules/example",
+  "ruleVersion": "2026-08-31",
+  "qpdf": "tools/qpdf/bin/qpdf",
+  "veraPdf": "tools/verapdf/verapdf",
+  "ghostscript": "tools/ghostscript/bin/gs",
+  "pdfText": "tools/poppler/bin/pdftotext",
+  "icc": "data/srgb.icc",
+  "font": "data/font.ttf",
+  "java": "tools/java/bin/java"
+}
+```
+
+After provisioning, the self-contained CLI resolves this profile without a development environment:
+
+```sh
+einvoice offline /private/einvoice/assets-v1 profiles/runtime.json /private/einvoice/work doctor
+einvoice offline /private/einvoice/assets-v1 profiles/runtime.json /private/einvoice/work issue-xml invoice.json invoice.xml
+einvoice offline /private/einvoice/assets-v1 profiles/runtime.json /private/einvoice/work issue-pdf invoice.json invoice.pdf "EN 16931"
+```
+
+The same wrapper accepts `issue-xml-batch`, `issue-existing-pdf`, `embed-pdf`, `compare-pdf` and `extract-pdf`; omit the rule, tool and work-directory arguments shown in the regular command examples. The [profile schema](../schemas/offline-runtime-v1.schema.json) defines the optional roles. Before each operation, `OfflineRuntime.Load` verifies the installed inventory, hashes of declared files, notices, package registration and selected rule version. It rejects links within the installation and requires a private root on Unix; protect the root, its ancestors and Windows ACLs against other writers throughout execution. The inventory is trusted local state after installation, not a substitute for an authenticated bundle digest or rule signature. Existing signed-rule, resource limits, idempotency and PDF tool sandbox requirements continue to apply. The CLI authenticates configured signed rules before loading them. The SDK overload accepts an authenticated package loader; its default overload accepts a trusted local unsigned package. Tool executables and their dependencies remain trusted operator inputs; integrity checks do not prevent a trusted tool from accessing the network or other files. The HTTP service can be configured with those resolved paths by its operator; it does not expose installation or profile selection as a remote endpoint.
 
 On Windows, compile `installer/einvoice.iss` with a reviewed Inno Setup installation and the absolute staged directory, for example:
 

@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using EInvoice.SDK.Provisioning;
+using EInvoice.Validation;
 
 internal static class OfflineAssetCases
 {
@@ -33,9 +34,12 @@ internal static class OfflineAssetCases
             var files = new Dictionary<string, byte[]>
             {
                 ["rules/example/manifest.json"] = ruleManifest, ["rules/example/schema.xsd"] = schema,
-                ["rules/example/rules.xsl"] = sheet, ["tools/example"] = "synthetic tool"u8.ToArray(), ["licenses/notice.txt"] = "synthetic license"u8.ToArray()
+                ["rules/example/rules.xsl"] = sheet, ["tools/example"] = "synthetic tool"u8.ToArray(), ["licenses/notice.txt"] = "synthetic license"u8.ToArray(),
+                ["profiles/runtime.json"] = JsonSerializer.SerializeToUtf8Bytes(new OfflineRuntimeProfile(1, "rules/example", "1", Qpdf: "TOOLS/EXAMPLE"), new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }),
+                ["profiles/bad.json"] = JsonSerializer.SerializeToUtf8Bytes(new OfflineRuntimeProfile(1, "rules/example", "1", Qpdf: "licenses/notice.txt"), new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }),
+                ["profiles/unknown.json"] = JsonSerializer.SerializeToUtf8Bytes(new OfflineRuntimeProfile(1, "rules/unknown", "1"), new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase })
             };
-            var entries = files.Select(pair => new OfflineAssetFile(pair.Key, Hash(pair.Value), pair.Key.StartsWith("rules/", StringComparison.Ordinal) ? "rule" : pair.Key.StartsWith("tools/", StringComparison.Ordinal) ? "tool" : "notice",
+            var entries = files.Select(pair => new OfflineAssetFile(pair.Key, Hash(pair.Value), pair.Key.StartsWith("rules/", StringComparison.Ordinal) ? "rule" : pair.Key.StartsWith("tools/", StringComparison.Ordinal) ? "tool" : pair.Key.StartsWith("profiles/", StringComparison.Ordinal) ? "data" : "notice",
                 pair.Key.StartsWith("licenses/", StringComparison.Ordinal) ? null : "synthetic", pair.Key.StartsWith("licenses/", StringComparison.Ordinal) ? null : "licenses/notice.txt", pair.Key == "tools/example")).ToArray();
             var descriptor = JsonSerializer.SerializeToUtf8Bytes(new OfflineAssetManifest(1, entries, ["rules/example"]), new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
             string Bundle(string name, byte[] inventory, string? extra = null)
@@ -61,6 +65,16 @@ internal static class OfflineAssetCases
                 throw new Exception("Offline bundle was not installed correctly.");
             if (!OperatingSystem.IsWindows() && (File.GetUnixFileMode(Path.Combine(destination, "tools", "example")) & UnixFileMode.UserExecute) == 0)
                 throw new Exception("Offline tool executable mode was not restored.");
+            var runtime = OfflineRuntime.Load(destination, "PROFILES/RUNTIME.JSON");
+            if (runtime.RuleVersion != "1" || runtime.RulePackage != Path.Combine(destination, "rules", "example") ||
+                runtime.Qpdf != Path.Combine(destination, "tools", "example") || runtime.VeraPdf is not null)
+                throw new Exception("Offline runtime did not resolve its verified assets.");
+            using var signingKey = RSA.Create(2048);
+            var signature = signingKey.SignData(File.ReadAllBytes(Path.Combine(destination, "rules", "example", "manifest.json")), HashAlgorithmName.SHA256, RSASignaturePadding.Pss);
+            var signedTrust = new SignedRuleTrust(signingKey.ExportSubjectPublicKeyInfo(), signature);
+            var authenticated = false;
+            _ = OfflineRuntime.Load(destination, "profiles/runtime.json", path => { authenticated = true; return signedTrust.LoadWithIdentity(path); });
+            if (!authenticated) throw new Exception("Offline runtime skipped the configured rule trust boundary.");
             void Reject(Action action)
             {
                 try { action(); }
@@ -69,6 +83,27 @@ internal static class OfflineAssetCases
             }
             Reject(() => OfflineAssetInstaller.Install(bundle, new string('0', 64), Path.Combine(parent, "wrong-hash")));
             Reject(() => OfflineAssetInstaller.Install(bundle, digest, destination));
+            Reject(() => OfflineRuntime.Load(destination, "../runtime.json"));
+            Reject(() => OfflineRuntime.Load(destination, "profiles/bad.json"));
+            Reject(() => OfflineRuntime.Load(destination, "profiles/unknown.json"));
+            using var wrongKey = RSA.Create(2048);
+            var wrongTrust = new SignedRuleTrust(wrongKey.ExportSubjectPublicKeyInfo(), signature);
+            Reject(() => OfflineRuntime.Load(destination, "profiles/runtime.json", wrongTrust.LoadWithIdentity));
+            var installedTool = Path.Combine(destination, "tools", "example");
+            File.AppendAllText(installedTool, "changed");
+            Reject(() => OfflineRuntime.Load(destination, "profiles/runtime.json"));
+            File.WriteAllBytes(installedTool, files["tools/example"]);
+            if (!OperatingSystem.IsWindows())
+            {
+                var originalTool = installedTool + ".original";
+                File.Move(installedTool, originalTool);
+                try
+                {
+                    File.CreateSymbolicLink(installedTool, originalTool);
+                    Reject(() => OfflineRuntime.Load(destination, "profiles/runtime.json"));
+                }
+                finally { File.Delete(installedTool); File.Move(originalTool, installedTool); }
+            }
             var unsafeBundle = Bundle("unsafe.zip", descriptor, "../escape");
             Reject(() => OfflineAssetInstaller.Install(unsafeBundle, Hash(File.ReadAllBytes(unsafeBundle)), Path.Combine(parent, "unsafe")));
             var noNotice = JsonSerializer.SerializeToUtf8Bytes(new OfflineAssetManifest(1,

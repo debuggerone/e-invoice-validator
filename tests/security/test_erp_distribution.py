@@ -17,7 +17,7 @@ class ErpDistributionTests(unittest.TestCase):
         payload = {
             'cli/EInvoice.Cli': b'cli', 'worker/EInvoice.Validation.Worker': b'worker', 'einvoice': b'launcher',
             'schemas/invoice-input-v1.schema.json': b'{}', 'schemas/invoice-batch-v1.schema.json': b'{}',
-            'schemas/existing-pdf-input-v1.schema.json': b'{}', 'schemas/offline-assets-v1.schema.json': b'{}', 'dependency-sbom.cdx.json': b'{"bomFormat":"CycloneDX"}',
+            'schemas/existing-pdf-input-v1.schema.json': b'{}', 'schemas/offline-assets-v1.schema.json': b'{}', 'schemas/offline-runtime-v1.schema.json': b'{}', 'dependency-sbom.cdx.json': b'{"bomFormat":"CycloneDX"}',
             'docs/openapi-erp-v1.yaml': b'openapi: 3.1.0',
             'licenses/dependencies/dependency-license-inventory.json': b'{}', 'licenses/dotnet/LICENSE.txt': b'license',
             'licenses/dotnet/ThirdPartyNotices.txt': b'notice', 'LICENSE': b'license', 'NOTICE': b'notice',

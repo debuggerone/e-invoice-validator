@@ -71,8 +71,9 @@ jobs:
           fixture="$GITHUB_WORKSPACE/var/ci/erp-invoice.json"
           python tests/Smoke/erp-cli-isolation.py "$cli" "$fixture"
           python tests/Smoke/erp-cli-parent-death.py "$cli" "$fixture"
-          python tests/Smoke/erp-offline-cli.py "$cli"
+          python tests/Smoke/erp-offline-cli.py "$cli" "$GITHUB_WORKSPACE/var/ci/erp-distribution/linux-x64/extracted/worker/EInvoice.Validation.Worker" "$fixture"
           python tests/security/test_erp_distribution.py
+          python tests/security/test_erp_offline_kit.py
           python tests/security/test_erp_openapi.py
       - name: Compile and test the silent Windows installer
         if: runner.os == 'Windows'
@@ -106,7 +107,9 @@ jobs:
           $cli = Join-Path $env:GITHUB_WORKSPACE 'src/EInvoice.Cli/bin/Release/net10.0/EInvoice.Cli.dll'
           $smoke = Join-Path $env:GITHUB_WORKSPACE 'tests/Smoke/bin/Release/net10.0/Smoke.dll'
           & ./tests/Smoke/erp-limiter-parent-death.ps1 -Limiter $env:EINVOICE_HYBRID_LIMITER -Dotnet $dotnet -Smoke $smoke
-          python tests/Smoke/erp-offline-cli.py $cli
+          $worker = Join-Path $root 'worker/EInvoice.Validation.Worker.exe'
+          $fixture = Join-Path $env:GITHUB_WORKSPACE 'var/ci/erp-invoice.json'
+          python tests/Smoke/erp-offline-cli.py $cli $worker $fixture
           if ($LASTEXITCODE -ne 0) { throw 'Offline CLI provisioning probe failed.' }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -20,7 +20,7 @@ public static class OfflineAssetInstaller
 {
     private const long MaximumArchive = 1_000_000_000, MaximumTotal = 1_000_000_000, MaximumFile = 256_000_000;
     private const int MaximumManifest = 1_000_000;
-    private static readonly JsonSerializerOptions Options = new()
+    internal static readonly JsonSerializerOptions Options = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
@@ -159,7 +159,7 @@ public static class OfflineAssetInstaller
         if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
         return new FileStream(path, options);
     }
-    private static byte[] ReadBounded(Stream input, int maximum)
+    internal static byte[] ReadBounded(Stream input, int maximum)
     {
         using var output = new MemoryStream();
         var buffer = new byte[8192];
@@ -171,7 +171,7 @@ public static class OfflineAssetInstaller
         }
         return output.ToArray();
     }
-    private static void RequirePath(string path)
+    internal static void RequirePath(string path)
     {
         if (string.IsNullOrEmpty(path) || path.Length > 1024 || path[0] == '/' || path.Contains('\\') || path.Contains(':') ||
             path.Split('/').Any(part => part is "" or "." or ".." || part.EndsWith(' ') || part.EndsWith('.') ||
@@ -184,7 +184,7 @@ public static class OfflineAssetInstaller
         return stem is "CON" or "PRN" or "AUX" or "NUL" || stem.Length == 4 &&
             (stem.StartsWith("COM", StringComparison.Ordinal) || stem.StartsWith("LPT", StringComparison.Ordinal)) && stem[3] is >= '1' and <= '9';
     }
-    private static void CheckDuplicates(JsonElement element)
+    internal static void CheckDuplicates(JsonElement element)
     {
         if (element.ValueKind == JsonValueKind.Object)
         {
