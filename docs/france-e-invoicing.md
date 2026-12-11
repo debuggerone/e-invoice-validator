@@ -94,6 +94,8 @@ G1.24 checks present invoice allowance and charge VAT rates and required invoice
 
 G6.29 is also checked from the transaction side: aggregated transactions and aggregated payments cannot share a transmission.
 
+G6.08 checks the specified mandatory transaction-report invoice fields from 1 September 2026, including identifiers, process, seller country, tax total and tax breakdown. The transaction report builder applies this check using its control date.
+
 G6.30 delivery-address checks accept an explicit control date and authenticated context bound to the report SHA-256. From 1 September 2027, a differing goods delivery address requires street, city, postal code and country at the supplied header or line location; service-only transactions are exempt. Missing or ambiguous context remains incomplete, and placeholder `-` is not treated as an actual address.
 
 The transaction composite accepts the same delivery evidence through its SDK overload, keeping any established G6.30 finding alongside unrelated incomplete checks.
@@ -103,6 +105,12 @@ CLI callers can pass `--delivery-context=PATH` with a caller-authenticated objec
 For G1.38, the same report-bound context can include `deliveryDateKnownAndDifferent`. When true, the invoice report requires a delivery/completion date or an invoice-period date; when the fact is missing, that assessment remains incomplete.
 
 G1.68 restricts aggregate transaction categories to `TLB1`, `TPS1`, `TNT1` and `TMA1`.
+
+S1.12 source-profile mapping can be checked with `FrenchTransactionReporting15Validator.CheckSourceProfiles` and authenticated source-profile facts bound to the exact report. A source profile is preserved; an explicitly absent source profile requires the reporting default. Missing context remains incomplete.
+
+The transaction composite also accepts this evidence through its SDK overload, preserving established profile-mapping violations alongside unrelated incomplete checks.
+
+CLI callers can pass `--source-profiles=PATH` with a caller-authenticated object such as `{"inputSha256":"<report-sha256>","byGroup":{"0":null}}`. A string supplies the source profile; `null` explicitly records that the source has none and requires the reporting default.
 
 G1.67 can be checked with `FrenchTransactionReporting15Validator.CheckVatOption`. Its authenticated business evidence is bound to the exact report SHA-256 and indexed by transaction group. It supplies whether the transaction involves services or a mixed supply and whether the seller opted for VAT on debits. Missing or conflicting facts leave the check incomplete.
 

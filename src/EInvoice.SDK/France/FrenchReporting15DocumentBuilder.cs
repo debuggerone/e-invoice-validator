@@ -66,6 +66,8 @@ public static class FrenchReporting15DocumentBuilder
         if (!dates.Complete || dates.Issues.Any(i => i.Severity == "error")) throw new InvalidDataException("A reporting transaction date is invalid.");
         var references = FrenchTransactionReporting15Validator.CheckReferences(bytes);
         if (!references.Complete || references.Issues.Any(i => i.Severity == "error")) throw new InvalidDataException("A reporting invoice reference is missing or ambiguous.");
+        var mandatory = FrenchTransactionReporting15Validator.CheckMandatoryFields(bytes, envelope.ControlDate);
+        if (!mandatory.Complete || mandatory.Issues.Any(i => i.Severity == "error")) throw new InvalidDataException("A mandatory reporting invoice field is missing or ambiguous.");
         return CheckSelectedSchema(bytes, inputLimits, schema);
     }
 

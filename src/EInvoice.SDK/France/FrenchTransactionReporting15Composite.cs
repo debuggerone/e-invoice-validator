@@ -50,7 +50,15 @@ public static class FrenchTransactionReporting15Composite
     public static FrenchTransactionReporting15CompositeResult Check(byte[] xml, DateOnly controlDate, bool? sellerDeclaration,
         IReadOnlyCollection<FrenchInvoiceIdentity>? priorAccepted, XmlInputLimits? inputLimits, French15CodeLists? codeLists,
         FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence, FrenchExchangeSchemaValidator? schema,
-        FrenchReportingVatOptionEvidence? vatOptionEvidence, FrenchReportingDeliveryEvidence? deliveryEvidence)
+        FrenchReportingVatOptionEvidence? vatOptionEvidence, FrenchReportingDeliveryEvidence? deliveryEvidence) =>
+        Check(xml, controlDate, sellerDeclaration, priorAccepted, inputLimits, codeLists, taxCurrencyEvidence, schema, vatOptionEvidence, deliveryEvidence, null);
+
+    /// <summary>Also checks reporting-profile mappings using authenticated source evidence.</summary>
+    public static FrenchTransactionReporting15CompositeResult Check(byte[] xml, DateOnly controlDate, bool? sellerDeclaration,
+        IReadOnlyCollection<FrenchInvoiceIdentity>? priorAccepted, XmlInputLimits? inputLimits, French15CodeLists? codeLists,
+        FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence, FrenchExchangeSchemaValidator? schema,
+        FrenchReportingVatOptionEvidence? vatOptionEvidence, FrenchReportingDeliveryEvidence? deliveryEvidence,
+        FrenchReportingProfileEvidence? profileEvidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
         var limits = inputLimits ?? new XmlInputLimits();
@@ -74,6 +82,7 @@ public static class FrenchTransactionReporting15Composite
         var vatOption = FrenchTransactionReporting15Validator.CheckVatOption(snapshot, vatOptionEvidence);
         var delivery = FrenchTransactionReporting15Validator.CheckDelivery(snapshot, controlDate, deliveryEvidence);
         var deliveryDate = FrenchTransactionReporting15Validator.CheckDeliveryDate(snapshot, deliveryEvidence);
+        var sourceProfiles = FrenchTransactionReporting15Validator.CheckSourceProfiles(snapshot, profileEvidence);
         var schemaResult = schema?.Check(snapshot, limits);
         // A processing failure or missing context is not itself a rule rejection.
         var decisive = transmission.Complete ? transmission.Issues.FirstOrDefault(IsRuleError) : null;
@@ -89,11 +98,12 @@ public static class FrenchTransactionReporting15Composite
         decisive ??= vatOption.Issues.FirstOrDefault(IsRuleError);
         decisive ??= delivery.Issues.FirstOrDefault(IsRuleError);
         decisive ??= deliveryDate.Issues.FirstOrDefault(IsRuleError);
+        decisive ??= sourceProfiles.Issues.FirstOrDefault(IsRuleError);
         if (schemaResult is { Complete: true, SchemaConformant: false })
             decisive ??= schemaResult.Issues.FirstOrDefault(i => i.Severity == "error") ?? new Issue("xsd", "error", "The selected reporting schema rejected the input.");
         var issues = transmission.Issues.Concat(timing.Issues).Concat(transaction.Issues).Concat(dates.Issues)
             .Concat(numbers.Issues).Concat(references.Issues).Concat(duplicates.Issues).Concat(currencies.Issues).Concat(taxCurrency.Issues)
-            .Concat(noteSubjects.Issues).Concat(vatOption.Issues).Concat(delivery.Issues).Concat(deliveryDate.Issues).Concat(schemaResult?.Issues ?? []).Take(1001).ToArray();
+            .Concat(noteSubjects.Issues).Concat(vatOption.Issues).Concat(delivery.Issues).Concat(deliveryDate.Issues).Concat(sourceProfiles.Issues).Concat(schemaResult?.Issues ?? []).Take(1001).ToArray();
         if (decisive is not null && issues.Length < 1000 && !issues.Contains(decisive)) issues = [.. issues, decisive];
         if (issues.Length > 1000)
         {
