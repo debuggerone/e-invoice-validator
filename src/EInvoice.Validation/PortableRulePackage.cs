@@ -69,17 +69,23 @@ public static class PortableRulePackage
             throw new InvalidDataException("Manifest identity mismatch");
         var manifest = JsonSerializer.Deserialize<Manifest>(manifestBytes, options)
          ?? throw new InvalidDataException("Missing manifest");
+        if (manifest.Standard is "france-invoice" or "france-cdar")
+        {
+            using var document = JsonDocument.Parse(manifestBytes);
+            RejectDuplicateProperties(document.RootElement);
+        }
         if (manifest.SchemaVersion != 1 || string.IsNullOrWhiteSpace(manifest.Standard) || string.IsNullOrWhiteSpace(manifest.Version) ||
            manifest.Artifacts is null || manifest.Artifacts.Count == 0 || manifest.Profiles is null || manifest.Profiles.Count == 0)
             throw new InvalidDataException("Incomplete or unsupported package");
-        if ((manifest.Standard is "france-invoice" or "france-cdar") && manifest.Version == "1.4.0.04" &&
-            trustedPublicKey is null && expectedSha256 is null)
-            throw new InvalidDataException("Historical French packages require a trusted manifest hash or signature");
         // This partial composite is assembled from pinned Factur-X 1.10 and FNFE inputs.
         // Its label alone cannot authenticate its profile, syntax, steps or assets.
         if (manifest.Standard == "france-invoice" && manifest.Version == "1.5-partial-facturx-1.10.0" &&
             manifestHash != "f52ade3468797e2d0fc7a75ae25850e5bb8fc2a46037d4133ce0e55ece8c450e")
             throw new InvalidDataException("French 1.5 partial composite manifest identity mismatch");
+        if ((manifest.Standard is "france-invoice" or "france-cdar") &&
+            !(manifest.Standard == "france-invoice" && manifest.Version == "1.5-partial-facturx-1.10.0") &&
+            trustedPublicKey is null && expectedSha256 is null)
+            throw new InvalidDataException("French packages require a trusted manifest hash or signature");
         var assets = new List<RuleAsset>();
         foreach (var asset in manifest.Artifacts.Values)
         {
@@ -194,6 +200,21 @@ public static class PortableRulePackage
         {
             VerifiedSnapshot = new(registry, manifest.Standard, manifest.Version, manifestHash, trustedPublicKey is not null || expectedSha256 is not null)
         };
+    }
+
+    private static void RejectDuplicateProperties(JsonElement element)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var property in element.EnumerateObject())
+            {
+                if (!names.Add(property.Name)) throw new InvalidDataException("Duplicate French package manifest property");
+                RejectDuplicateProperties(property.Value);
+            }
+        }
+        else if (element.ValueKind == JsonValueKind.Array)
+            foreach (var item in element.EnumerateArray()) RejectDuplicateProperties(item);
     }
 }
 

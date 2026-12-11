@@ -47,6 +47,29 @@ public static class French15CodeListChecks
             {
                 foreach (var attribute in attributes) items.Add((name, attribute, attribute.Value));
             }
+            bool IsVat(IEnumerable<XElement> typeElements, bool hasDependentCodes)
+            {
+                var types = typeElements.Take(2).ToArray();
+                if (types.Length == 0) return true; // Existing unqualified VAT mapping.
+                if (types.Length != 1 || types[0].HasElements || string.IsNullOrWhiteSpace(types[0].Value))
+                {
+                    if (hasDependentCodes) unavailableContexts.Add("tax type for VAT code lists");
+                    return false;
+                }
+                return types[0].Value == "VAT";
+            }
+            bool IsUblVat(XElement tax)
+            {
+                var relevant = tax.Elements(Cbc + "ID").Any() || tax.Elements(Cbc + "TaxExemptionReasonCode").Any();
+                var schemes = tax.Elements(Cac + "TaxScheme").Take(2).ToArray();
+                if (schemes.Length == 0) return true;
+                if (schemes.Length != 1 || !schemes[0].Elements(Cbc + "ID").Any())
+                {
+                    if (relevant) unavailableContexts.Add("tax type for VAT code lists");
+                    return false;
+                }
+                return IsVat(schemes[0].Elements(Cbc + "ID"), relevant);
+            }
             if (root.Name == Cii + "CrossIndustryInvoice")
             {
                 var document = root.Element(Cii + "ExchangedDocument");
@@ -106,7 +129,7 @@ public static class French15CodeListChecks
                 var lineSettlements = lines.SelectMany(l => l.Elements(Ram + "SpecifiedLineTradeSettlement"));
                 Add("invoiceType", lineSettlements.SelectMany(s => s.Elements(Ram + "InvoiceReferencedDocument")).SelectMany(d => d.Elements(Ram + "TypeCode")));
                 Add("taxDueDateTypeCii", lineSettlements.SelectMany(s => s.Elements(Ram + "ApplicableTradeTax"))
-                    .Where(t => (string?)t.Element(Ram + "TypeCode") is null or "VAT").SelectMany(t => t.Elements(Ram + "DueDateTypeCode")));
+                    .Where(t => IsVat(t.Elements(Ram + "TypeCode"), t.Elements(Ram + "DueDateTypeCode").Any())).SelectMany(t => t.Elements(Ram + "DueDateTypeCode")));
                 Add("referenceType", lines.SelectMany(l => l.Elements(Ram + "SpecifiedLineTradeSettlement"))
                     .SelectMany(s => s.Elements(Ram + "AdditionalReferencedDocument"))
                     .Where(d => (string?)d.Element(Ram + "TypeCode") == "130").SelectMany(d => d.Elements(Ram + "ReferenceTypeCode")));
@@ -155,11 +178,11 @@ public static class French15CodeListChecks
                 var allTaxes = (settlement?.Elements(Ram + "ApplicableTradeTax") ?? [])
                     .Concat((settlement?.Elements(Ram + "SpecifiedTradeAllowanceCharge") ?? []).SelectMany(a => a.Elements(Ram + "CategoryTradeTax")))
                     .Concat((transaction?.Elements(Ram + "IncludedSupplyChainTradeLineItem") ?? []).SelectMany(l => l.Elements(Ram + "SpecifiedLineTradeSettlement")).SelectMany(s => s.Elements(Ram + "ApplicableTradeTax")));
-                var taxes = allTaxes.Where(t => (string?)t.Element(Ram + "TypeCode") is null or "VAT");
+                var taxes = allTaxes.Where(t => IsVat(t.Elements(Ram + "TypeCode"), t.Elements(Ram + "CategoryCode").Any() || t.Elements(Ram + "ExemptionReasonCode").Any()));
                 Add("vatCategory", taxes.SelectMany(t => t.Elements(Ram + "CategoryCode")));
                 Add("vatExemption", taxes.SelectMany(t => t.Elements(Ram + "ExemptionReasonCode")));
                 Add("taxDueDateTypeCii", (settlement?.Elements(Ram + "ApplicableTradeTax") ?? [])
-                    .Where(t => (string?)t.Element(Ram + "TypeCode") is null or "VAT").SelectMany(t => t.Elements(Ram + "DueDateTypeCode")));
+                    .Where(t => IsVat(t.Elements(Ram + "TypeCode"), t.Elements(Ram + "DueDateTypeCode").Any())).SelectMany(t => t.Elements(Ram + "DueDateTypeCode")));
                 Add("taxType", allTaxes.SelectMany(t => t.Elements(Ram + "TypeCode")));
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
@@ -251,7 +274,7 @@ public static class French15CodeListChecks
                 var allTaxes = root.Elements(Cac + "TaxTotal").SelectMany(t => t.Elements(Cac + "TaxSubtotal")).SelectMany(t => t.Elements(Cac + "TaxCategory"))
                     .Concat(root.Elements(Cac + "AllowanceCharge").SelectMany(a => a.Elements(Cac + "TaxCategory")))
                     .Concat(root.Elements().Where(e => e.Name == Cac + "InvoiceLine" || e.Name == Cac + "CreditNoteLine").SelectMany(l => l.Elements(Cac + "Item")).SelectMany(i => i.Elements(Cac + "ClassifiedTaxCategory")));
-                var taxes = allTaxes.Where(t => (string?)t.Element(Cac + "TaxScheme")?.Element(Cbc + "ID") is null or "VAT");
+                var taxes = allTaxes.Where(IsUblVat);
                 Add("vatCategory", taxes.SelectMany(t => t.Elements(Cbc + "ID")));
                 Add("vatExemption", taxes.SelectMany(t => t.Elements(Cbc + "TaxExemptionReasonCode")));
                 Add("taxType", allTaxes.SelectMany(t => t.Elements(Cac + "TaxScheme")).SelectMany(t => t.Elements(Cbc + "ID")));
