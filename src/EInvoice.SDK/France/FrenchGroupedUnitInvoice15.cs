@@ -45,7 +45,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         var sourceHash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
         if (views.Count != selection.Count || views.Any(view => !selection.Any(item => item.InvoiceId == view.InvoiceId && item.SourceSha256 == sourceHash)))
             throw new InvalidDataException("Grouped views do not match selected source lines.");
-        var allocation = ReadPrincipalAdjustments(root, views, multi, cii);
+        var allocation = ReadPrincipalAdjustments(root, views, cii);
         var output = new List<FrenchGroupedUnitInvoice15>(views.Count);
         foreach (var view in views)
         {
@@ -209,7 +209,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
 
     private sealed record PrincipalAdjustments(string InvoiceId, decimal Allowances, decimal Charges, XElement[] Elements);
 
-    private static PrincipalAdjustments? ReadPrincipalAdjustments(XElement source, IReadOnlyList<FrenchReportingView15> views, bool multi, bool cii)
+    private static PrincipalAdjustments? ReadPrincipalAdjustments(XElement source, IReadOnlyList<FrenchReportingView15> views, bool cii)
     {
         XNamespace rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
         XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
@@ -220,7 +220,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         var settlement = cii ? transaction!.Elements(ram + "ApplicableHeaderTradeSettlement").Single() : null;
         var adjustments = cii ? settlement!.Elements(ram + "SpecifiedTradeAllowanceCharge").Take(10001).ToArray() : source.Elements(cac + "AllowanceCharge").Take(10001).ToArray();
         if (adjustments.Length == 0) return null;
-        if (!multi || adjustments.Length > 10000) throw new InvalidDataException("Document adjustments cannot be allocated to this grouped process.");
+        if (adjustments.Length > 10000) throw new InvalidDataException("Too many document adjustments.");
         var ids = cii ? source.Elements(rsm + "ExchangedDocument").Elements(ram + "ID").Take(2).ToArray() : source.Elements(cbc + "ID").Take(2).ToArray();
         var sellers = cii ? transaction!.Elements(ram + "ApplicableHeaderTradeAgreement").Elements(ram + "SellerTradeParty").Elements(ram + "SpecifiedLegalOrganization").Elements(ram + "ID").Take(2).ToArray() :
             source.Elements(cac + "AccountingSupplierParty").Elements(cac + "Party").Elements(cac + "PartyLegalEntity").Elements(cbc + "CompanyID").Take(2).ToArray();
