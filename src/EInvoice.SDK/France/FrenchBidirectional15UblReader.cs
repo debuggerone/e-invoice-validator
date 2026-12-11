@@ -262,7 +262,7 @@ public static class FrenchBidirectional15UblReader
                     else throw new InvalidDataException("Invalid line adjustment indicator.");
                 }
                 var previousReferences = references.Where(r => !IsGroupReference(r)).Take(10001).ToArray();
-                if (previousReferences.Length > (deriveMissingGross ? 10000 : 1)) throw new InvalidDataException("Ambiguous UBL detail-line prior invoice reference.");
+                if (previousReferences.Length > 10000) throw new InvalidDataException("Too many UBL detail-line prior invoice references.");
                 foreach (var reference in previousReferences)
                 {
                     var identifiers = reference.Elements(Cbc + "ID").Take(2).ToArray();
@@ -289,6 +289,11 @@ public static class FrenchBidirectional15UblReader
                     ParentId = parentId,
                     PreviousInvoiceId = previous is null ? null : Optional(previous, Cbc + "ID"),
                     PreviousInvoiceDate = previousDate is null ? null : DateOnly.ParseExact(previousDate, "yyyy-MM-dd", CultureInfo.InvariantCulture),
+                    AdditionalPreviousInvoiceReferences = Array.AsReadOnly(previousReferences.Skip(1).Select(reference =>
+                    {
+                        var date = Optional(reference, Cbc + "IssueDate");
+                        return new FrenchReportingPriorInvoice15(Optional(reference, Cbc + "ID"), date is null ? null : DateOnly.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture));
+                    }).ToArray()),
                     Description = Optional(product, Cbc + "Name"), ItemDescription = Optional(product, Cbc + "Description"),
                     SellerItemId = product.Element(Cac + "SellersItemIdentification") is XElement sellerItem ? Optional(sellerItem, Cbc + "ID") : null,
                     BuyerItemId = product.Element(Cac + "BuyersItemIdentification") is XElement buyerItem ? Optional(buyerItem, Cbc + "ID") : null,
