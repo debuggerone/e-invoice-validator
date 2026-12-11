@@ -2557,6 +2557,15 @@ try
         var ecoWrongHash = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckEcoNotes(ecoBytes, ecoFacts with { InputSha256 = new string('0', 64) });
         CheckFrench(ecoBad.Issues.Count(i => i.Rule == "FR-PPF-G1-52") == 1 && ecoOtherTax.Complete && ecoOtherTax.Issues.Count == 0 && !ecoUnknown.Complete && !ecoWrongHash.Complete,
               "French BLU note wording applies only to authenticated environmental-tax notes at header and line level");
+        const string numberingReport = """<Report><TransactionsReport><Invoice><ID>AGENT-42</ID></Invoice></TransactionsReport></Report>""";
+        var numberingBytes = Encoding.UTF8.GetBytes(numberingReport);
+        var numberingFacts = new EInvoice.SDK.France.FrenchReportingNumberingEvidence(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(numberingBytes)), new Dictionary<int, EInvoice.SDK.France.FrenchReportingNumberingContext> { [0] = new(true, "AGENT-", true) });
+        var numberingOk = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNumbering(numberingBytes, numberingFacts);
+        var numberingBad = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNumbering(numberingBytes, numberingFacts with { ByGroup = new Dictionary<int, EInvoice.SDK.France.FrenchReportingNumberingContext> { [0] = new(true, "OTHER-", false) } });
+        var numberingUnknown = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNumbering(numberingBytes, numberingFacts with { ByGroup = new Dictionary<int, EInvoice.SDK.France.FrenchReportingNumberingContext> { [0] = new(true, null, null) } });
+        var numberingMismatch = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNumbering(numberingBytes, numberingFacts with { InputSha256 = new string('0', 64) });
+        CheckFrench(numberingOk.Complete && numberingOk.Issues.Count == 0 && numberingBad.Issues.Count(i => i.Rule == "FR-PPF-G1-42") == 2 && !numberingUnknown.Complete && !numberingMismatch.Complete,
+              "French reporting checks mandated numbering roots and authenticated statutory compliance without inferring missing facts");
         const string reportDatesXml = """<Report><TransactionsReport><Invoice><IssueDate>20261210</IssueDate><ReferencedDocument><IssueDate>20261201</IssueDate></ReferencedDocument><Line><ReferencedDocument><IssueDate>20261130</IssueDate></ReferencedDocument></Line></Invoice><Transactions><Date>20261209</Date></Transactions></TransactionsReport></Report>""";
         var datesValid = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDates(Encoding.UTF8.GetBytes(reportDatesXml), new DateOnly(2026, 12, 11));
         var datesFuture = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDates(Encoding.UTF8.GetBytes(reportDatesXml.Replace("20261130", "20270101")), new DateOnly(2026, 12, 11));
