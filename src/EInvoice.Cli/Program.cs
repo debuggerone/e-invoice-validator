@@ -42,7 +42,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice france-cdar-reporting-periods <message.xml> <periods.json>");
     output.WriteLine("  einvoice france-reporting-1.5-check <report.xml> [--control-date=YYYY-MM-DD]");
     output.WriteLine("  einvoice france-transaction-reporting-1.5-check <report.xml> [--control-date=YYYY-MM-DD]");
-    output.WriteLine("  einvoice france-transaction-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD <--seller-declaration|--other-declaration> [--prior-identities=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--tax-currencies=PATH] [--vat-options=PATH] [--schema=DIR --schema-sha256=SHA256]");
+    output.WriteLine("  einvoice france-transaction-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD <--seller-declaration|--other-declaration> [--prior-identities=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--tax-currencies=PATH] [--vat-options=PATH] [--delivery-context=PATH] [--schema=DIR --schema-sha256=SHA256]");
     output.WriteLine("  einvoice france-payment-reporting-1.5-check <report.xml> --control-date=YYYY-MM-DD");
     output.WriteLine("  einvoice france-payment-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD [--tax-currencies=PATH] [--schema=DIR --schema-sha256=SHA256]");
     output.WriteLine("  einvoice france-invoice-1.5-amounts <invoice.xml>");
@@ -242,6 +242,44 @@ static FrenchReportingVatOptionEvidence ReadVatOptions(string path)
     if (hash is null || hash.Length != 64 || !hash.All(char.IsAsciiHexDigit) || groups is null)
         throw new InvalidDataException("VAT option evidence is incomplete.");
     return new FrenchReportingVatOptionEvidence(hash, groups);
+}
+
+static FrenchReportingDeliveryEvidence ReadReportingDelivery(string path)
+{
+    var bytes = ReadInput(path, 1_000_000);
+    using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 5 });
+    if (document.RootElement.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Delivery evidence must be an object.");
+    string? hash = null;
+    Dictionary<int, FrenchReportingDeliveryContext>? groups = null;
+    foreach (var field in document.RootElement.EnumerateObject())
+    {
+        if (field.NameEquals("inputSha256") && hash is null && field.Value.ValueKind == JsonValueKind.String) hash = field.Value.GetString();
+        else if (field.NameEquals("byGroup") && groups is null && field.Value.ValueKind == JsonValueKind.Object)
+        {
+            groups = new Dictionary<int, FrenchReportingDeliveryContext>();
+            foreach (var entry in field.Value.EnumerateObject())
+            {
+                if (groups.Count >= 10000 || !int.TryParse(entry.Name, NumberStyles.None, CultureInfo.InvariantCulture, out var index) || index < 0 || entry.Value.ValueKind != JsonValueKind.Object)
+                    throw new InvalidDataException("Invalid reporting delivery group.");
+                bool? isService = null, differs = null, dateKnown = null;
+                int? lineIndex = null;
+                foreach (var fact in entry.Value.EnumerateObject())
+                {
+                    if (fact.NameEquals("isServiceOnly") && isService is null && fact.Value.ValueKind is (JsonValueKind.True or JsonValueKind.False)) isService = fact.Value.GetBoolean();
+                    else if (fact.NameEquals("deliveryDiffersFromBilling") && differs is null && fact.Value.ValueKind is (JsonValueKind.True or JsonValueKind.False)) differs = fact.Value.GetBoolean();
+                    else if (fact.NameEquals("deliveryDateKnownAndDifferent") && dateKnown is null && fact.Value.ValueKind is (JsonValueKind.True or JsonValueKind.False)) dateKnown = fact.Value.GetBoolean();
+                    else if (fact.NameEquals("lineIndex") && lineIndex is null && fact.Value.ValueKind == JsonValueKind.Number && fact.Value.TryGetInt32(out var line) && line >= 0) lineIndex = line;
+                    else throw new InvalidDataException("Unknown, invalid or duplicate delivery fact.");
+                }
+                if (isService is null && differs is null && dateKnown is null || !groups.TryAdd(index, new FrenchReportingDeliveryContext(isService, differs, lineIndex) { DeliveryDateKnownAndDifferent = dateKnown }))
+                    throw new InvalidDataException("Empty or duplicate delivery group.");
+            }
+        }
+        else throw new InvalidDataException("Unknown, invalid or duplicate delivery evidence field.");
+    }
+    if (hash is null || hash.Length != 64 || !hash.All(char.IsAsciiHexDigit) || groups is null)
+        throw new InvalidDataException("Reporting delivery evidence is incomplete.");
+    return new FrenchReportingDeliveryEvidence(hash, groups);
 }
 
 static IReadOnlyDictionary<string, FrenchReportingPeriod15> ReadReportingPeriods(string path)
@@ -849,12 +887,12 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "selected-payment-reporting-fields-only", result.Complete, result.Issues }));
         return result.Issues.Any(i => i.Severity == "error" && i.Rule is not null) ? 2 : result.Complete ? 0 : 3;
     }
-    if (args.Length is >= 4 and <= 11 && args[0] == "france-transaction-reporting-1.5-composite")
+    if (args.Length is >= 4 and <= 12 && args[0] == "france-transaction-reporting-1.5-composite")
     {
         DateOnly? controlDate = null;
         bool? sellerDeclaration = null;
         string? priorPath = null;
-        string? codeListPath = null, codeListHash = null, taxCurrencyPath = null, schemaPath = null, schemaHash = null, vatOptionPath = null;
+        string? codeListPath = null, codeListHash = null, taxCurrencyPath = null, schemaPath = null, schemaHash = null, vatOptionPath = null, deliveryPath = null;
         foreach (var option in args.Skip(2))
         {
             if (option.StartsWith("--control-date=", StringComparison.Ordinal) && controlDate is null &&
@@ -866,6 +904,7 @@ try
             else if (option.StartsWith("--codelists-sha256=", StringComparison.Ordinal) && codeListHash is null && option.Length > 19) codeListHash = option[19..];
             else if (option.StartsWith("--tax-currencies=", StringComparison.Ordinal) && taxCurrencyPath is null && option.Length > 17) taxCurrencyPath = option[17..];
             else if (option.StartsWith("--vat-options=", StringComparison.Ordinal) && vatOptionPath is null && option.Length > 14) vatOptionPath = option[14..];
+            else if (option.StartsWith("--delivery-context=", StringComparison.Ordinal) && deliveryPath is null && option.Length > 19) deliveryPath = option[19..];
             else if (option.StartsWith("--schema=", StringComparison.Ordinal) && schemaPath is null && option.Length > 9) schemaPath = option[9..];
             else if (option.StartsWith("--schema-sha256=", StringComparison.Ordinal) && schemaHash is null && option.Length > 16) schemaHash = option[16..];
             else return Usage();
@@ -876,7 +915,8 @@ try
         var taxCurrency = taxCurrencyPath is null ? null : ReadTaxCurrencies(taxCurrencyPath);
         var schema = schemaPath is null ? null : FrenchExchangeSchemaValidator.Load(schemaPath, ReadInput(Path.Combine(schemaPath, "schema-definition.json")), schemaHash!);
         var vatOptions = vatOptionPath is null ? null : ReadVatOptions(vatOptionPath);
-        var result = FrenchTransactionReporting15Composite.Check(ReadInput(args[1]), controlDate.Value, sellerDeclaration, prior, null, codeLists, taxCurrency, schema, vatOptions);
+        var delivery = deliveryPath is null ? null : ReadReportingDelivery(deliveryPath);
+        var result = FrenchTransactionReporting15Composite.Check(ReadInput(args[1]), controlDate.Value, sellerDeclaration, prior, null, codeLists, taxCurrency, schema, vatOptions, delivery);
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Outcome == "rejected" ? 2 : 3;
     }

@@ -779,6 +779,10 @@ try
         var nestedRefusal = cdar.Replace("<a:ProcessConditionCode>212</a:ProcessConditionCode>", "").Replace("<a:SpecifiedDocumentStatus>", "<a:SpecifiedDocumentStatus><a:ProcessConditionCode>210</a:ProcessConditionCode>");
         var conflictingRefusal = cdar.Replace("<a:SpecifiedDocumentStatus>", "<a:SpecifiedDocumentStatus><a:ProcessConditionCode>210</a:ProcessConditionCode>");
         var nestedCollected = cdar.Replace("<a:ProcessConditionCode>212</a:ProcessConditionCode>", "").Replace("<a:SpecifiedDocumentStatus>", "<a:SpecifiedDocumentStatus><a:ProcessConditionCode>212</a:ProcessConditionCode>");
+        var noCollectionDate = cdar.Replace("<a:ValueDateTime><u:DateTimeString>20261210</u:DateTimeString></a:ValueDateTime>", "");
+        var noCollectionRate = cdar.Replace("<a:ValuePercent>20</a:ValuePercent>", "");
+        CheckFrench(HasRule(noCollectionDate, "FR-PPF-G7-36") && HasRule(noCollectionRate, "FR-PPF-G7-45") && !HasRule(noCollectionDate, "FR-PPF-G7-36", false),
+              "French public-platform collection statuses require a collection date and VAT allocation");
         CheckFrench(HasRule(nestedCollected.Replace("<a:TypeCode>MEN</a:TypeCode>", "<a:TypeCode>MPA</a:TypeCode>"), "BR-FR-CDV-14") &&
               HasRule(nestedCollected.Replace(">12.50</a:ValueAmount>", ">-12.50</a:ValueAmount>"), "FR-PPF-P1-17"),
               "French CDAR applies collected-payment detail requirements to nested statuses");
@@ -1908,6 +1912,18 @@ try
               schemaRejectedPaymentComposite.SelectedSchemaChecked && schemaRejectedPaymentComposite.Outcome == "rejected", "French payment reporting combines report-bound currency and selected-schema checks");
         const string transactionTotalsXml = """<Report><TransactionsReport><Invoice><ID>INV-1</ID><TypeCode>380</TypeCode><CurrencyCode>EUR</CurrencyCode><BusinessProcess><ID>B1</ID></BusinessProcess><Seller><CompanyId schemeId="0002">987654321</CompanyId><TaxRegistrationId qualifyingId="VAT">FR987</TaxRegistrationId></Seller><Buyer><CompanyId schemeId="0002">123456789</CompanyId><TaxRegistrationId qualifyingId="VAT">FR123</TaxRegistrationId></Buyer><MonetaryTotal><TaxExclusiveAmount>20</TaxExclusiveAmount><TaxAmount>4</TaxAmount></MonetaryTotal><TaxSubTotal><TaxableAmount>20.01</TaxableAmount><TaxAmount>4.01</TaxAmount><TaxCategory><Code>S</Code><Percent>20</Percent></TaxCategory></TaxSubTotal></Invoice><Transactions><TransactionsCurrency>USD</TransactionsCurrency><CategoryCode>TLB1</CategoryCode><TaxExclusiveAmount>10</TaxExclusiveAmount><TaxTotal>9</TaxTotal><TaxSubtotal><TaxableAmount>10</TaxableAmount><TaxTotal>2</TaxTotal><TaxPercent>20</TaxPercent></TaxSubtotal></Transactions></TransactionsReport></Report>""";
         var transactionTotals = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(transactionTotalsXml));
+        var deliveryBytes = Encoding.UTF8.GetBytes(transactionTotalsXml);
+        var deliveryHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(deliveryBytes));
+        var deliveryEvidence = new EInvoice.SDK.France.FrenchReportingDeliveryEvidence(deliveryHash, new Dictionary<int, EInvoice.SDK.France.FrenchReportingDeliveryContext> { [0] = new(false, true, null) { DeliveryDateKnownAndDifferent = true } });
+        var requiredDelivery = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDelivery(deliveryBytes, new DateOnly(2027, 9, 1), deliveryEvidence);
+        var deliveryComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(deliveryBytes, new DateOnly(2027, 9, 1), true, [], null, null, null, null, null, deliveryEvidence);
+        var missingDeliveryDate = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDeliveryDate(deliveryBytes, deliveryEvidence);
+        CheckFrench(missingDeliveryDate.Issues.Any(i => i.Rule == "FR-PPF-G1-38") && deliveryComposite.Issues.Any(i => i.Rule == "FR-PPF-G1-38"),
+              "French reporting requires a known different delivery date or invoice period");
+        var earlyDelivery = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDelivery(deliveryBytes, new DateOnly(2027, 8, 31), deliveryEvidence);
+        var unknownDelivery = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDelivery(deliveryBytes, new DateOnly(2027, 9, 1), null);
+        CheckFrench(requiredDelivery.Issues.Any(i => i.Rule == "FR-PPF-G6-30") && deliveryComposite.Issues.Any(i => i.Rule == "FR-PPF-G6-30") && earlyDelivery.Complete && earlyDelivery.Issues.Count == 0 && !unknownDelivery.Complete,
+              "French reporting requires a differing goods delivery address from the target date with explicit context");
         var serviceTransactionBytes = Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("<CategoryCode>TLB1</CategoryCode>", "<CategoryCode>TPS1</CategoryCode>"));
         var serviceTransactionHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(serviceTransactionBytes));
         var serviceVatEvidence = new EInvoice.SDK.France.FrenchReportingVatOptionEvidence(serviceTransactionHash, new Dictionary<int, EInvoice.SDK.France.FrenchReportingVatOptionContext> { [1] = new(true, true) });
@@ -1977,6 +1993,10 @@ try
         var datesValid = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDates(Encoding.UTF8.GetBytes(reportDatesXml), new DateOnly(2026, 12, 11));
         var datesFuture = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDates(Encoding.UTF8.GetBytes(reportDatesXml.Replace("20261130", "20270101")), new DateOnly(2026, 12, 11));
         var datesMalformed = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDates(Encoding.UTF8.GetBytes(reportDatesXml.Replace("20261209", "2026-12-09")), new DateOnly(2026, 12, 11));
+        var futureDueDate = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDates(Encoding.UTF8.GetBytes(reportDatesXml.Replace("<IssueDate>20261210</IssueDate>", "<IssueDate>20261210</IssueDate><DueDate>20270110</DueDate>")), new DateOnly(2026, 12, 11));
+        var invalidDeliveryDate = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDates(Encoding.UTF8.GetBytes(reportDatesXml.Replace("<IssueDate>20261210</IssueDate>", "<IssueDate>20261210</IssueDate><Delivery><Date>2026-12-12</Date></Delivery>")), new DateOnly(2026, 12, 11));
+        CheckFrench(futureDueDate.Complete && !futureDueDate.Issues.Any(i => i.Rule == "FR-PPF-G1-07") && invalidDeliveryDate.Issues.Any(i => i.Rule == "FR-PPF-G1-09"),
+              "French reporting validates due and delivery date formats without treating future due dates as late issuance");
         CheckFrench(datesValid.Complete && datesValid.Issues.Count == 0 && datesFuture.Issues.Any(i => i.Rule == "FR-PPF-G1-07") && datesMalformed.Issues.Any(i => i.Rule == "FR-PPF-G1-09"),
               "French transaction reporting checks invoice, reference and aggregate dates against the control date");
         var badTransactionTotals = EInvoice.SDK.France.FrenchTransactionReporting15Validator.Check(Encoding.UTF8.GetBytes(transactionTotalsXml.Replace("20.01", "20.02")));

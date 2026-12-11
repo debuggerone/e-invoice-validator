@@ -82,6 +82,8 @@ G1.05 identifier restrictions are checked for reported invoices and header or li
 
 `FrenchTransactionReporting15Validator.CheckDates` checks invoice dates, header and line reference dates, and aggregate transaction dates using an explicit control date. The transaction-check CLI accepts `--control-date=YYYY-MM-DD`; the report builder uses the control date from its envelope.
 
+The same focused check validates due dates, delivery dates and header or line invoice-period date formats and year ranges. Those dates may be in the future; the control-date ordering rule applies to issuance, transaction and prior-reference dates.
+
 Generated and existing invoice reports check the permitted G1.01 invoice type codes. Global-rebate credit type `262` is mapped to reporting type `381` before this check.
 
 G1.02 checks the individual-invoice reporting framework against the specified list; multi-seller and bidirectional source frameworks must first be mapped to the relevant individual framework.
@@ -91,6 +93,14 @@ G1.60 rejects the combination of final-invoice frameworks B4, S4 or M4 with adva
 G1.24 checks present invoice allowance and charge VAT rates and required invoice and aggregate transaction breakdown rates against the specified rate values and field length.
 
 G6.29 is also checked from the transaction side: aggregated transactions and aggregated payments cannot share a transmission.
+
+G6.30 delivery-address checks accept an explicit control date and authenticated context bound to the report SHA-256. From 1 September 2027, a differing goods delivery address requires street, city, postal code and country at the supplied header or line location; service-only transactions are exempt. Missing or ambiguous context remains incomplete, and placeholder `-` is not treated as an actual address.
+
+The transaction composite accepts the same delivery evidence through its SDK overload, keeping any established G6.30 finding alongside unrelated incomplete checks.
+
+CLI callers can pass `--delivery-context=PATH` with a caller-authenticated object such as `{"inputSha256":"<report-sha256>","byGroup":{"0":{"isServiceOnly":false,"deliveryDiffersFromBilling":true}}}`. An optional zero-based `lineIndex` selects a line delivery address; omitting it selects the invoice header.
+
+For G1.38, the same report-bound context can include `deliveryDateKnownAndDifferent`. When true, the invoice report requires a delivery/completion date or an invoice-period date; when the fact is missing, that assessment remains incomplete.
 
 G1.68 restricts aggregate transaction categories to `TLB1`, `TPS1`, `TNT1` and `TMA1`.
 
@@ -377,6 +387,8 @@ For these refusal checks, the status can be specified on the referenced document
 For a status supplied only on a CDAR detail, the lifecycle supplement applies the reason and public-platform refusal-comment requirements to that detail. Conflicting reference and detail status values leave the assessment incomplete.
 
 For detail-only collected-payment status `212`, the supplement also applies the MEN amount and VAT-rate requirement and the public-platform explanation requirement for negative amounts.
+
+For public-platform collected-payment status `212`, G7.36 requires a collection date and G7.45 requires allocation by VAT rate in the MEN details. The checks apply to reference-level and detail-only statuses.
 
 Duplicate or mixed-content reference statuses also leave status-dependent checks incomplete, so the first value cannot silently determine whether status-specific exceptions apply.
 

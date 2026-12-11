@@ -45,6 +45,13 @@ if [ "$status" -ne 3 ]; then
 fi
 
 # Reporting-period context must not silently overwrite duplicate fields or IDs.
+printf '%s' '{"inputSha256":"0000000000000000000000000000000000000000000000000000000000000000","byGroup":{"0":{"isServiceOnly":true,"isServiceOnly":false}}}' > var/ci/cli-context/delivery-context.json
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-transaction-reporting-1.5-composite var/ci/cli-context/report.xml --control-date=2027-09-01 --seller-declaration --delivery-context=var/ci/cli-context/delivery-context.json >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 3 ]; then
+    echo "Expected duplicate reporting delivery facts to fail with exit 3, got $status" >&2
+    exit 1
+fi
 status=0
 dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice unused unused --other-processing --schema=unused >/dev/null 2>&1 || status=$?
 if [ "$status" -ne 64 ]; then

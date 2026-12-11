@@ -308,6 +308,16 @@ public static class FrenchCdar15Supplement
                     Column = line is not null && line.HasLineInfo() ? line.LinePosition : null
                 });
             }
+            void CheckPublicCollection(XElement[] collected, XObject location)
+            {
+                if (!addressedToPublicPlatform) return;
+                if (collected.Length == 0 || collected.Any(c =>
+                    !(c.Elements(Ram + "ValueDateTime").Elements(Udt + "DateTimeString")).Any(d => !d.HasElements && !string.IsNullOrWhiteSpace(d.Value))))
+                    Add("FR-PPF-G7-36", "A collected payment requires MEN details with a collection date.", location);
+                if (collected.Length == 0 || collected.Any(c =>
+                    !c.Elements(Ram + "ValuePercent").Any(p => !p.HasElements && !string.IsNullOrWhiteSpace(p.Value))))
+                    Add("FR-PPF-G7-45", "A collected payment must be allocated by VAT rate.", location);
+            }
             var acknowledgement = root.Element(Rsm + "AcknowledgementDocument");
             if (addressedToPublicPlatform && (acknowledgement?.Descendants(Ram + "AttachmentBinaryObject").Any() ?? false))
                 Add("FR-PPF-G7-49", "The public platform does not accept attachments in a lifecycle message.", acknowledgement ?? root);
@@ -473,6 +483,7 @@ public static class FrenchCdar15Supplement
                                 string.IsNullOrWhiteSpace((string?)c.Element(Ram + "ValueAmount")) ||
                                 string.IsNullOrWhiteSpace((string?)c.Element(Ram + "ValuePercent"))))
                                 Add("BR-FR-CDV-14", "A collected-payment status requires MEN details with amount and VAT rate.", detail);
+                            CheckPublicCollection(collectedDetails, detail);
                         }
                     }
                     foreach (var detailStatus in detail.Elements(Ram + "ProcessConditionCode"))
@@ -497,6 +508,7 @@ public static class FrenchCdar15Supplement
                 var characteristics = details
                     .SelectMany(s => s.Elements(Ram + "SpecifiedDocumentCharacteristic")).ToArray();
                 var collected = characteristics.Where(c => (string?)c.Element(Ram + "TypeCode") == "MEN").ToArray();
+                if (status == "212") CheckPublicCollection(collected, reference);
                 if (status == "212" && (collected.Length == 0 || collected.Any(c =>
                     string.IsNullOrWhiteSpace((string?)c.Element(Ram + "ValueAmount")) ||
                     string.IsNullOrWhiteSpace((string?)c.Element(Ram + "ValuePercent")))))
