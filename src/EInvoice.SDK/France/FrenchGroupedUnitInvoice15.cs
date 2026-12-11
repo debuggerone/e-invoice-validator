@@ -528,8 +528,13 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 if (periods.Length == 1)
                 {
                     var existing = generatedSettlement.Elements(ram + "BillingSpecifiedPeriod").Take(2).ToArray();
-                    if (existing.Length != 1) throw new InvalidDataException("The generated line billing period is ambiguous.");
-                    existing[0].ReplaceWith(new XElement(periods[0]));
+                    if (existing.Length > 1) throw new InvalidDataException("The generated line billing period is ambiguous.");
+                    if (existing.Length == 1) existing[0].ReplaceWith(new XElement(periods[0]));
+                    else
+                    {
+                        var next = generatedSettlement.Elements().FirstOrDefault(e => e.Name == ram + "SpecifiedTradeAllowanceCharge" || e.Name == ram + "SpecifiedTradeSettlementLineMonetarySummation");
+                        if (next is null) generatedSettlement.Add(new XElement(periods[0])); else next.AddBeforeSelf(new XElement(periods[0]));
+                    }
                 }
                 var before = generatedSettlement.Element(ram + "SpecifiedTradeSettlementLineMonetarySummation");
                 foreach (var reference in originalSettlement?.Elements(ram + "InvoiceReferencedDocument") ?? [])
