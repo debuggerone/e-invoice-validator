@@ -95,7 +95,7 @@ public static class FrenchInvoiceContext15
         return field is not null && !field.HasElements && !string.IsNullOrWhiteSpace(field.Value) ? field.Value : null;
     }
 
-    /// <summary>Reads whether the invoice contains a mapped payment due date, or null for an unsupported syntax.</summary>
+    /// <summary>Reads whether the invoice contains a mapped payment due date, or null for unsupported or ambiguous UBL data.</summary>
     public static bool? HasPaymentDueDate(byte[] xml)
     {
         ArgumentNullException.ThrowIfNull(xml);
@@ -106,7 +106,12 @@ public static class FrenchInvoiceContext15
                 .Elements(Ram + "SpecifiedTradePaymentTerms").Elements(Ram + "DueDateDateTime").Elements(Udt + "DateTimeString");
         else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
                  root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
-            dates = root.Elements(Cbc + "DueDate").Concat(root.Elements(Cac + "PaymentMeans").Elements(Cbc + "PaymentDueDate"));
+        {
+            var mappedDates = FrenchUblDueDates.Read(root).Take(2).ToArray();
+            if (mappedDates.Length == 0) return false;
+            if (mappedDates.Length != 1 || mappedDates[0].HasElements || string.IsNullOrWhiteSpace(mappedDates[0].Value)) return null;
+            return true;
+        }
         else return null;
         return dates.Any(date => !date.HasElements && !string.IsNullOrWhiteSpace(date.Value));
     }
