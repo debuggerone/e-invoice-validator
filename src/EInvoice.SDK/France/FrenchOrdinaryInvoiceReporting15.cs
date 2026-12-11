@@ -53,14 +53,15 @@ public static class FrenchOrdinaryInvoiceReporting15
                 if (!check.Complete || !check.SchemaConformant)
                     return new(false, null, check.Issues) { SourceSchemaChecked = check.Complete, SourceSchemaDescriptorSha256 = sourceSchema.DescriptorSha256 };
             }
-            var root = FrenchBoundedXml.Load(snapshot);
-            var parsed = InvoiceXml.Read(snapshot);
+            var root = PrepareReportingLines(snapshot);
+            var selectedInput = FrenchReporting15DocumentBuilder.SerializeBounded(root, new XmlInputLimits());
+            var parsed = InvoiceXml.Read(selectedInput);
             if (!parsed.Succeeded || parsed.Document is null || parsed.UnsupportedPaths.Any(path => !IsUblMappedLinePath(path, root)) || parsed.Document.Extensions.Any(extension => !IsMappedLineExtension(extension)))
                 return Incomplete("Invoice fields could not be read without ambiguity or unsupported source content.");
             var invoice = parsed.Document;
             if (invoice.ProcessId is null || invoice.ProcessId is "S8" or "B8" or "M8" or "S9" or "B9" or "M9")
                 return Incomplete("An ordinary invoice framework is required; grouped invoices require their dedicated mapping.");
-            if (invoice.Lines.Count is 0 or > 10_000 ||
+            if (invoice.Lines.Count > 10_000 ||
                 (invoice.AdditionalNoteSubjectCodes.Count != 0 && invoice.AdditionalNotes.Count != invoice.AdditionalNoteSubjectCodes.Count))
                 return Incomplete("Invoice references, notes or lines cannot be mapped unambiguously.");
             var seller = Party(invoice.Seller, context.SellerIdScheme);
@@ -139,6 +140,50 @@ public static class FrenchOrdinaryInvoiceReporting15
         {
             return Incomplete("The source invoice or supplied reporting context could not be mapped: " + ex.Message);
         }
+    }
+
+    // MAP-24 excludes INFORMATION lines while preserving detail and untyped lines.
+    private static XElement PrepareReportingLines(byte[] snapshot)
+    {
+        var root = FrenchBoundedXml.Load(snapshot);
+        var cii = root.Name == Cii + "CrossIndustryInvoice";
+        var ubl = root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
+            root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2");
+        if (!cii && !ubl) throw new InvalidDataException("A UBL or CII invoice is required.");
+        var transactions = cii ? root.Elements(Cii + "SupplyChainTradeTransaction").Take(2).ToArray() : [];
+        if (cii && transactions.Length != 1) throw new InvalidDataException("The source transaction is ambiguous.");
+        FrenchCorrection15Supplement.ValidateGroupInputs(root, transactions.SingleOrDefault(), cii);
+        var mapped = French15ExtendedReader.Read(snapshot).Lines;
+        var lines = cii ? transactions[0].Elements(Ram + "IncludedSupplyChainTradeLineItem").Take(10001).ToArray() :
+            root.Elements(root.Name.LocalName == "Invoice" ? Cac + "InvoiceLine" : Cac + "CreditNoteLine").Take(10001).ToArray();
+        if (lines.Length > 10000 || lines.Length != mapped.Count) throw new InvalidDataException("The source lines are ambiguous.");
+        for (var index = 0; index < lines.Length; index++)
+        {
+            var item = mapped[index];
+            if (item.LineSubtype == "INFORMATION") { lines[index].Remove(); continue; }
+            if (item.LineSubtype is not (null or "DETAIL") || !string.IsNullOrWhiteSpace(item.ParentLineId))
+                throw new InvalidDataException("Grouped source lines require the grouped reporting path.");
+            if (cii)
+            {
+                var documents = lines[index].Elements(Ram + "AssociatedDocumentLineDocument").Take(2).ToArray();
+                if (documents.Length > 1) throw new InvalidDataException("A source line document is ambiguous.");
+                documents.SingleOrDefault()?.Elements(Ram + "LineStatusReasonCode").Remove();
+            }
+            else
+            {
+                foreach (var billing in lines[index].Elements(Cac + "BillingReference").ToArray())
+                {
+                    var refs = billing.Elements(Cac + "InvoiceDocumentReference").Take(2).ToArray();
+                    if (refs.Length != 1) continue;
+                    if (!refs[0].Elements(Cbc + "DocumentStatusCode").Any()) continue;
+                    if (billing.Elements().Any(e => e.Name != Cac + "InvoiceDocumentReference") ||
+                        refs[0].Elements().Any(e => e.Name != Cbc + "ID" && e.Name != Cbc + "DocumentStatusCode"))
+                        throw new InvalidDataException("A line subtype reference contains additional fields.");
+                    billing.Remove();
+                }
+            }
+        }
+        return root;
     }
 
     private static bool IsMappedLineExtension(InvoiceExtension extension) => extension.Attribute is null &&
