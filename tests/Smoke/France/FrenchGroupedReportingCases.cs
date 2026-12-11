@@ -9,7 +9,7 @@ internal static class FrenchGroupedReportingCases
 {
     internal static void Run(Action<bool, string> check, FrenchReportingView15 view, FrenchReporting15Envelope envelope, FrenchExchangeSchemaValidator sourceMismatch, FrenchExchangeSchemaValidator targetSchema)
     {
-        var source = Encoding.UTF8.GetBytes("""<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cbc:CustomizationID>urn:cen.eu:en16931:2017</cbc:CustomizationID><cbc:ProfileID>S8</cbc:ProfileID></Invoice>""");
+        var source = Encoding.UTF8.GetBytes("""<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"><cbc:CustomizationID>urn:cen.eu:en16931:2017</cbc:CustomizationID><cbc:ProfileID>S8</cbc:ProfileID><cbc:ID>GROUP-SOURCE</cbc:ID><cac:InvoiceLine><cbc:ID>1</cbc:ID><cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>GROUP-SOURCE</cbc:ID><cbc:DocumentStatusCode>GROUP</cbc:DocumentStatusCode></cac:InvoiceDocumentReference></cac:BillingReference></cac:InvoiceLine><cac:InvoiceLine><cbc:ID>2</cbc:ID><cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>GROUP-SOURCE</cbc:ID><cbc:DocumentStatusCode>DETAIL</cbc:DocumentStatusCode></cac:InvoiceDocumentReference><cac:BillingReferenceLine><cbc:ID>1</cbc:ID></cac:BillingReferenceLine></cac:BillingReference></cac:InvoiceLine></Invoice>""");
         var hash = Convert.ToHexString(SHA256.HashData(source)).ToLowerInvariant();
         var first = view with { SourceSha256 = hash };
         var second = view with { InvoiceId = "INV-SECOND", SourceSha256 = hash };
@@ -21,7 +21,7 @@ internal static class FrenchGroupedReportingCases
         var context = new FrenchGroupedInvoiceReporting15Context(hash, envelopes);
         var rawWithoutGross = FrenchGroupedInvoiceReporting15.Create(source, context);
         check(!rawWithoutGross.Complete && rawWithoutGross.Documents.Count == 0,
-            "Grouped UBL source conversion requires authenticated group gross amounts");
+            "Incomplete grouped UBL source conversion produces no documents");
         var mapped = FrenchGroupedInvoiceReporting15.CreateFromViews(source, [first, second], context);
         check(mapped.Complete && !mapped.FullCoverageEstablished && mapped.Documents.Count == 2 &&
             mapped.Documents.Select(d => d.InvoiceId).SequenceEqual(new[] { first.InvoiceId, second.InvoiceId }) &&
