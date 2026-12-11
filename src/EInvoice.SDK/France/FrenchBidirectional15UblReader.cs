@@ -1,6 +1,5 @@
 // Extracts mapped bidirectional UBL data using externally supplied group gross amounts.
 
-using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Xml.Linq;
@@ -87,8 +86,7 @@ public static class FrenchBidirectional15UblReader
                 ? new FrenchReportingNote(value.Substring(1, 3), value[5..])
                 : new FrenchReportingNote(null, value);
         }), includeOtherNotes: true);
-        if (!DateOnly.TryParseExact(Text(root, Cbc + "IssueDate"), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var issueDate))
-            throw new InvalidDataException("Invalid UBL invoice issue date.");
+        var issueDate = ReadUblDate(One(root, Cbc + "IssueDate"));
         var type = Text(root, Cbc + (root.Name.LocalName == "Invoice" ? "InvoiceTypeCode" : "CreditNoteTypeCode"));
         var process = Text(root, Cbc + "ProfileID");
         var profile = Optional(root, Cbc + "CustomizationID");
@@ -104,9 +102,7 @@ public static class FrenchBidirectional15UblReader
             var fields = parent.Elements(Cac + "InvoicePeriod").Elements(name).ToArray();
             if (fields.Length > 1) throw new InvalidDataException("Ambiguous UBL billing period date.");
             if (fields.Length == 0) return null;
-            if (fields[0].HasElements || !DateOnly.TryParseExact(fields[0].Value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
-                throw new InvalidDataException("Invalid UBL billing period date.");
-            return date;
+            return ReadUblDate(fields[0]);
         }
         var billingPeriodStart = PeriodDate(root, Cbc + "StartDate");
         var billingPeriodEnd = PeriodDate(root, Cbc + "EndDate");
@@ -118,14 +114,8 @@ public static class FrenchBidirectional15UblReader
             var location = deliveryNode.Elements(Cac + "DeliveryLocation").SingleOrDefault();
             var locationId = location?.Elements(Cbc + "ID").SingleOrDefault();
             var address = location?.Elements(Cac + "Address").SingleOrDefault();
-            var date = Optional(deliveryNode, Cbc + "ActualDeliveryDate");
-            DateOnly? actualDate = null;
-            if (date is not null)
-            {
-                if (!DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
-                    throw new InvalidDataException("Invalid UBL delivery date.");
-                actualDate = parsed;
-            }
+            var date = deliveryNode.Elements(Cbc + "ActualDeliveryDate").SingleOrDefault();
+            DateOnly? actualDate = date is null ? null : ReadUblDate(date);
             delivery = new(deliveryParty?.Element(Cac + "PartyName") is XElement partyName ? Optional(partyName, Cbc + "Name") : null,
                 locationId?.Value, (string?)locationId?.Attribute("schemeID"), actualDate,
                 address is null ? null : Optional(address, Cbc + "StreetName"), address is null ? null : Optional(address, Cbc + "AdditionalStreetName"),
@@ -138,14 +128,7 @@ public static class FrenchBidirectional15UblReader
         var dueElements = FrenchUblDueDates.Read(root).Take(2).ToArray();
         if (dueElements.Length > 1 || dueElements.Any(element => element.HasElements))
             throw new InvalidDataException("Ambiguous UBL payment due date.");
-        var dueValues = dueElements.Select(element => element.Value).ToArray();
-        DateOnly? dueDate = null;
-        if (dueValues.Length == 1)
-        {
-            if (!DateOnly.TryParseExact(dueValues[0], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedDueDate))
-                throw new InvalidDataException("Invalid UBL payment due date.");
-            dueDate = parsedDueDate;
-        }
+        DateOnly? dueDate = dueElements.Length == 0 ? null : ReadUblDate(dueElements[0]);
         var groups = new List<FrenchReportingGroup15>();
         var details = new List<FrenchReportingDetail15>();
         var groupSellers = new Dictionary<string, FrenchReportingParty15>(StringComparer.Ordinal);
@@ -210,13 +193,11 @@ public static class FrenchBidirectional15UblReader
                 var previousReferences = references.Where(r => !IsGroupReference(r)).Take(2).ToArray();
                 if (previousReferences.Length > 1) throw new InvalidDataException("Ambiguous UBL prior invoice reference.");
                 var previous = previousReferences.SingleOrDefault();
-                var previousDate = previous is null ? null : Optional(previous, Cbc + "IssueDate");
-                if (previousDate is not null && !DateOnly.TryParseExact(previousDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
-                    throw new InvalidDataException("Invalid previous invoice date.");
+                var previousDate = previous?.Elements(Cbc + "IssueDate").SingleOrDefault();
                 groups.Add(new(lineSeller, lineInvoiceId, Reference("AVV"),
                     line.Elements(Cac + "InvoicePeriod").SelectMany(p => p.Elements(Cbc + "DescriptionCode")).Select(x => x.Value).Distinct(StringComparer.Ordinal).SingleOrDefault(),
                     vat, accounting, net, grossAmount, previous is null ? null : Optional(previous, Cbc + "ID"),
-                    previousDate is null ? null : DateOnly.ParseExact(previousDate, "yyyy-MM-dd", CultureInfo.InvariantCulture)) { LineId = lineId });
+                    previousDate is null ? null : ReadUblDate(previousDate)) { LineId = lineId });
             }
             else
             {
@@ -270,12 +251,11 @@ public static class FrenchBidirectional15UblReader
                 {
                     var identifiers = reference.Elements(Cbc + "ID").Take(2).ToArray();
                     var dates = reference.Elements(Cbc + "IssueDate").Take(2).ToArray();
-                    if (identifiers.Length > 1 || identifiers.Any(id => id.HasElements) || dates.Length > 1 || dates.Any(d => d.HasElements ||
-                        !DateOnly.TryParseExact(d.Value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)))
+                    if (identifiers.Length > 1 || identifiers.Any(id => id.HasElements) || dates.Length > 1 || dates.Any(d => !FrenchInvoice15DateSupplement.TryReadUblDate(d, out _)))
                         throw new InvalidDataException("Invalid UBL detail-line prior invoice reference.");
                 }
                 var previous = previousReferences.FirstOrDefault();
-                var previousDate = previous is null ? null : Optional(previous, Cbc + "IssueDate");
+                var previousDate = previous?.Elements(Cbc + "IssueDate").SingleOrDefault();
                 details.Add(new(lineId, lineSeller, lineInvoiceId, price, net, charges.AsReadOnly(), allowances.AsReadOnly())
                 {
                     Notes = Array.AsReadOnly(line.Elements(Cbc + "Note").Select(note =>
@@ -291,11 +271,11 @@ public static class FrenchBidirectional15UblReader
                     GrossUnitPrice = grossAmounts.Length == 0 ? null : grossAmounts[0],
                     ParentId = parentId,
                     PreviousInvoiceId = previous is null ? null : Optional(previous, Cbc + "ID"),
-                    PreviousInvoiceDate = previousDate is null ? null : DateOnly.ParseExact(previousDate, "yyyy-MM-dd", CultureInfo.InvariantCulture),
+                    PreviousInvoiceDate = previousDate is null ? null : ReadUblDate(previousDate),
                     AdditionalPreviousInvoiceReferences = Array.AsReadOnly(previousReferences.Skip(1).Select(reference =>
                     {
-                        var date = Optional(reference, Cbc + "IssueDate");
-                        return new FrenchReportingPriorInvoice15(Optional(reference, Cbc + "ID"), date is null ? null : DateOnly.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture));
+                        var date = reference.Elements(Cbc + "IssueDate").SingleOrDefault();
+                        return new FrenchReportingPriorInvoice15(Optional(reference, Cbc + "ID"), date is null ? null : ReadUblDate(date));
                     }).ToArray()),
                     Description = Optional(product, Cbc + "Name"), ItemDescription = Optional(product, Cbc + "Description"),
                     SellerItemId = product.Element(Cac + "SellersItemIdentification") is XElement sellerItem ? Optional(sellerItem, Cbc + "ID") : null,
@@ -333,6 +313,9 @@ public static class FrenchBidirectional15UblReader
         var evidenceHash = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(orderedEvidence))).ToLowerInvariant();
         return Array.AsReadOnly(views.Select(view => view with { IssueDate = issueDate, DueDate = dueDate, InvoiceCurrency = currency, AccountingCurrency = accountingCurrency, ProfileId = profile, Notes = notes, Delivery = delivery, ContractReference = contractReference, BillingPeriodStart = billingPeriodStart, BillingPeriodEnd = billingPeriodEnd, SourceSha256 = sourceHash, SourceSyntax = "UBL", GroupGrossEvidenceSha256 = evidenceHash, HasUnallocatedSourceHeaderData = unallocatedHeader }).ToArray());
     }
+
+    private static DateOnly ReadUblDate(XElement field) =>
+        FrenchInvoice15DateSupplement.TryReadUblDate(field, out var date) ? date : throw new InvalidDataException("Invalid UBL date.");
 
     private static XElement One(XElement parent, XName name) => parent.Elements(name).Single();
     private static string Text(XElement parent, XName name) => One(parent, name).Value;
