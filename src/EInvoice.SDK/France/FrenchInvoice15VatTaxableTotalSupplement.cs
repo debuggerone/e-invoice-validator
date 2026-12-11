@@ -63,7 +63,6 @@ public static class FrenchInvoice15VatTaxableTotalSupplement
             }
             if (currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value) || currencies[0].Value != evidence.CurrencyCode) return Incomplete();
             if (evidence.UsesVatInclusiveTotalMethod == false) return new(true, []);
-            if (evidence.AllAmountsAssignedToVatBreakdowns != true) return Incomplete();
             if (lines.Length > 10000 || adjustments.Length > 10000 || logistics.Length > 10000 || taxes.Length is 0 or > 10000 || totals.Length != 1 || !FrenchInvoice15VatInclusiveSupplement.Number(totals[0], 2, evidence.CurrencyCode, out var net)) return Incomplete();
             BigInteger taxable = 0;
             var vatCount = 0;
@@ -81,6 +80,7 @@ public static class FrenchInvoice15VatTaxableTotalSupplement
             var mappedLines = isUbl ? French15ExtendedReader.Read(xml).Lines : [];
             if (isUbl && mappedLines.Count != lines.Length) return Incomplete();
             var count = 0;
+            var detailLines = new List<XElement>();
             bool CountAmount(IEnumerable<XElement> candidates)
             {
                 var amounts = candidates.Take(2).ToArray();
@@ -97,6 +97,7 @@ public static class FrenchInvoice15VatTaxableTotalSupplement
                 var subtype = isCii ? statuses.SingleOrDefault()?.Value : mappedLines[i].LineSubtype;
                 if (subtype is not (null or "DETAIL" or "GROUP" or "INFORMATION")) return Incomplete();
                 if (subtype is "GROUP" or "INFORMATION") continue;
+                detailLines.Add(lines[i]);
                 if (isCii)
                 {
                     var settlements = lines[i].Elements(ram + "SpecifiedLineTradeSettlement").Take(2).ToArray();
@@ -109,6 +110,9 @@ public static class FrenchInvoice15VatTaxableTotalSupplement
                 if (!CountAmount(adjustment.Elements(isCii ? ram + "ActualAmount" : cbc + "Amount"))) return Incomplete();
             foreach (var charge in logistics)
                 if (!CountAmount(charge.Elements(ram + "AppliedAmount"))) return Incomplete();
+            var sourceAssignment = FrenchInvoice15VatAssignment.IsUnambiguous(root, isCii, evidence.CurrencyCode, detailLines, adjustments, logistics);
+            if (sourceAssignment && evidence.AllAmountsAssignedToVatBreakdowns == false) return Incomplete();
+            if (!sourceAssignment && evidence.AllAmountsAssignedToVatBreakdowns != true) return Incomplete();
             if (BigInteger.Abs(net - taxable) <= (BigInteger)count * 10_000) return new(true, []);
             return new(true, [new Issue("france-invoice-1.5", "information", "The invoice net total differs from the sum of VAT taxable amounts beyond the contributor-count tolerance.", profile == Fx ? "BR-FXEXT-24" : "BR-FREXT-24")]);
         }
