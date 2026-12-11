@@ -41,6 +41,162 @@ internal static class Cases
         check(qualifiedAgain?.Message?.Segments[0].Elements[1] is ["SENDER", "14"] && qualifiedAgain!.Message!.Segments[1].Elements[1] is ["INVOIC", "D", "22A", "UN", "PROFILE"] &&
             !EdifactInvoic.Read(Bytes(qualifiedEnvelope)).Succeeded, "Raw EDIFACT preserves envelope qualifiers outside the typed agreement");
         check(!EdifactRaw.Read(Bytes(genericInput.Replace("UNT+26+M1", "UNT+26+OTHER", StringComparison.Ordinal))).Succeeded, "EDIFACT generic reader rejects mismatched envelope references");
+        foreach (var (messageType, documentType) in new[] { ("INVOIC", "380"), ("INVOIC", "381"), ("ORDERS", "220") })
+        {
+            // Invented envelope and segments exercise syntax only; this is not a profile example.
+            var input = "UNA:+.? 'UNB+UNOC:3+SENDER:14+RECEIVER:14+261211:1030+I1'" +
+                "UNH+M1+" + messageType + ":D:01B:UN:EAN010'BGM+" + documentType + "+DOC?+1+9'FTX+AAI+++unmapped'UNT+4+M1'UNZ+1+I1'";
+            var ean = EdifactRaw.Read(Bytes(input));
+            var output = ean.Succeeded ? EdifactRaw.Write(ean.Message!) : null;
+            var reread = output?.Succeeded == true ? EdifactRaw.Read(output.Data!) : null;
+            check(ean.Message?.Envelope is { Directory: EdifactDirectory.D01B, AssociationCode: "EAN010" } &&
+                reread?.Message is { } roundTrip && roundTrip.Segments[2].Elements[1][0] == "DOC+1" && roundTrip.Segments[3].Elements[3][0] == "unmapped",
+                "D01B EAN010 raw invoice, credit note and order retain escaped values and unmapped segments");
+            check(!EdifactRaw.Read(Bytes(input.Replace(":UN:EAN010", ":UN:EAN011", StringComparison.Ordinal))).Succeeded &&
+                !EdifactRaw.Read(Bytes(input.Replace(":UN:EAN010", ":UN", StringComparison.Ordinal))).Succeeded &&
+                !EdifactRaw.Read(Bytes(input.Replace("UNT+4+M1", "UNT+4+OTHER", StringComparison.Ordinal))).Succeeded,
+                "D01B raw processing requires the selected association and matching control references");
+            check(ean.Message is not null && !EdifactRaw.Write(ean.Message with { Envelope = ean.Message.Envelope with { AssociationCode = "OTHER" } }).Succeeded &&
+                (messageType == "INVOIC" ? !EdifactInvoic.Read(Bytes(input)).Succeeded : !EdifactOrders.Read(Bytes(input)).Succeeded),
+                "D01B raw metadata cannot silently change identity or enter a bilateral typed mapping");
+        }
+        check(EdifactProfiles.Supported.Any(x => x.Directory == EdifactDirectory.D01B && x.MessageType == "INVOIC" && x.AssociationCode == "EAN010" && x.PartnerScope == "eancom-2002-s3-invoic-subset-unverified") &&
+            EdifactProfiles.Supported.Any(x => x.Directory == EdifactDirectory.D01B && x.MessageType == "ORDERS" && x.PartnerScope == "eancom-2002-s3-orders-subset-unverified"),
+            "Profile discovery identifies the bounded D01B invoice and order mappings");
+        check(!EdifactInvoic.Write(read.Document!, read.Envelope! with { AssociationCode = "EAN010" }).Succeeded,
+            "Bilateral generation refuses to drop an association code");
+        var eanInvoice = d96Text.Replace("INVOIC:D:96A:UN'", "INVOIC:D:01B:UN:EAN010'", StringComparison.Ordinal)
+            .Replace("+SENDER+RECEIVER+", "+4006381333931:14+4006381333931:14+", StringComparison.Ordinal)
+            .Replace("LIN+1'", "LIN+1++4006381333931:SRV'", StringComparison.Ordinal);
+        var eanParsed = EdifactInvoic.Read(Bytes(eanInvoice));
+        check(eanParsed.Succeeded && eanParsed.Envelope is { Directory: EdifactDirectory.D01B, AssociationCode: "EAN010", SenderQualifier: "14", RecipientQualifier: "14" } &&
+            eanParsed.Document?.Lines[0] is { StandardItemId: "4006381333931", StandardItemScheme: "0160" } && eanParsed.Losses.Any(x => x.Contains("/LIN/C212", StringComparison.Ordinal)),
+            "EAN010 invoice maps GTINs and reports the lost original identifier location");
+        var eanWrite = eanParsed.Succeeded ? EdifactInvoic.Write(eanParsed.Document!, eanParsed.Envelope!) : null;
+        var eanAgain = eanWrite?.Succeeded == true ? EdifactInvoic.Read(eanWrite.Data!) : null;
+        check(eanAgain?.Document is { } eanAgainDocument && eanAgainDocument.PurchaseOrderReference == "PO+1" && eanAgainDocument.Lines[0].StandardItemId == "4006381333931" && eanAgain?.Envelope?.SenderQualifier == "14",
+            "EAN010 generation preserves mapped invoice values and interchange qualifiers");
+        var eanValidation = EdifactInvoic.ValidateEancom(Bytes(eanInvoice));
+        check(eanValidation.SubsetMatches && !eanValidation.Complete && eanValidation.Losses.Count > 0 && eanValidation.Issues.Any(x => x.Severity == "warning"),
+            "EAN010 validation reports subset limits and mapping losses");
+        check(!EdifactInvoic.Read(Bytes(eanInvoice.Replace("INVOIC:D:01B:UN:EAN010", "INVOIC:D:01B:UN:EAN011", StringComparison.Ordinal))).Succeeded &&
+            !EdifactInvoic.Read(Bytes(eanInvoice.Replace("BGM+380", "BGM+999", StringComparison.Ordinal))).Succeeded &&
+            !EdifactInvoic.Read(Bytes(eanInvoice.Replace("4006381333931:14", "4006381333932:14", StringComparison.Ordinal))).Succeeded,
+            "EAN010 mapping rejects unselected association codes, unsupported types and invalid GLN checksums");
+        var missingDate = eanInvoice.Replace("DTM+137:20261211:102'", "", StringComparison.Ordinal).Replace("UNT+23+M1", "UNT+22+M1", StringComparison.Ordinal);
+        check(!EdifactInvoic.Read(Bytes(missingDate)).Succeeded && EdifactInvoic.Read(Bytes(missingDate)).Issues.Any(x => x.Message.Contains("DTM", StringComparison.Ordinal)) &&
+            !EdifactInvoic.Write(eanParsed.Document!, eanParsed.Envelope! with { AssociationCode = null }).Succeeded,
+            "EAN010 reports missing invoice dates and requires explicit generation identity");
+        var eanEnQualifier = EdifactInvoic.Read(Bytes(eanInvoice.Replace("4006381333931:SRV", "4006381333931:EN", StringComparison.Ordinal)));
+        check(eanEnQualifier.Succeeded && eanEnQualifier.Losses.Any(x => x.Contains("7143", StringComparison.Ordinal)),
+            "EAN010 reports the original EN item qualifier as a conversion loss");
+        var eanCredit = EdifactInvoic.Read(Bytes(eanInvoice.Replace("BGM+380", "BGM+381", StringComparison.Ordinal)));
+        check(eanCredit.Succeeded && eanCredit.Document?.TypeCode == "381" && EdifactInvoic.Write(eanCredit.Document!, eanCredit.Envelope!).Succeeded,
+            "EAN010 credit note maps and generates with explicit directory and association");
+        var eanUnknown = eanInvoice.Replace("LIN+1", "ZZZ+unmapped'LIN+1", StringComparison.Ordinal).Replace("UNT+23+M1", "UNT+24+M1", StringComparison.Ordinal);
+        check(!EdifactInvoic.Read(Bytes(eanUnknown)).Succeeded && EdifactRaw.Read(Bytes(eanUnknown)).Succeeded,
+            "Unsupported EAN010 segments remain available as raw data and are not silently discarded");
+        var eanIdsOnly = eanInvoice.Replace("NAD+SU+++Seller+Main Street+Berlin++10115+DE'NAD+BY+++Buyer+++++DE'",
+            "NAD+BY+4006381333931::9'NAD+SU+4006381333931::9'", StringComparison.Ordinal);
+        var eanIdRead = EdifactInvoic.Read(Bytes(eanIdsOnly));
+        check(eanIdRead.Document is { Buyer.PartyGlobalId: "4006381333931", Seller.PartyGlobalId: "4006381333931", Buyer.Name: null } &&
+            EdifactInvoic.Write(eanIdRead.Document!, eanIdRead.Envelope!).Succeeded, "EAN010 accepts buyer-first identifier-only parties with validated GLNs");
+        var eanXml = eanWrite?.Succeeded == true ? EdifactConversion.ToXml(eanWrite.Data!, InvoiceSyntax.UblInvoice, true) : null;
+        var eanFromXml = eanXml?.Succeeded == true ? EdifactConversion.FromXml(eanXml.Xml!, eanParsed.Envelope!, true) : null;
+        check(eanXml?.Succeeded == true && eanXml.Losses.Any(x => x.Contains("/UNH", StringComparison.Ordinal)) && eanFromXml?.Succeeded == true,
+            "EAN010 conversion to and from UBL reports the lost interchange envelope");
+        var eanCii = eanWrite?.Succeeded == true ? EdifactConversion.ToXml(eanWrite.Data!, InvoiceSyntax.CrossIndustryInvoice, true) : null;
+        var eanCreditXml = EdifactConversion.ToXml(Bytes(eanInvoice.Replace("BGM+380", "BGM+381", StringComparison.Ordinal)), InvoiceSyntax.UblCreditNote, true);
+        check(eanCii?.Succeeded == true && eanCreditXml.Succeeded && !EdifactConversion.ToXml(Bytes(eanInvoice), InvoiceSyntax.UblCreditNote, true).Succeeded,
+            "EAN010 supports CII and credit-note XML conversion while rejecting a target type mismatch");
+        var unmapped = eanParsed.Document! with { BuyerReference = "not mapped" };
+        var eanLoss = EdifactInvoic.Write(unmapped, eanParsed.Envelope!);
+        check(!eanLoss.Succeeded && eanLoss.Losses.Any(x => x.Contains("BuyerReference", StringComparison.Ordinal)),
+            "EAN010 generation reports unsupported model data and refuses loss by default");
+        var eanAllowed = EdifactInvoic.Write(unmapped, eanParsed.Envelope!, true);
+        check(eanAllowed.Succeeded && eanAllowed.Losses.Any(x => x.Contains("BuyerReference", StringComparison.Ordinal)),
+            "EAN010 permits explicitly requested lossy output and reports the omitted field");
+        var eanSparse = eanInvoice.Replace("IMD+F++:::Service'", "", StringComparison.Ordinal)
+            .Replace("QTY+47:2:C62'", "QTY+47:2'", StringComparison.Ordinal)
+            .Replace("MOA+203:21'", "", StringComparison.Ordinal).Replace("PRI+AAA:10.5'", "", StringComparison.Ordinal)
+            .Replace("UNT+23+M1", "UNT+20+M1", StringComparison.Ordinal);
+        var sparseRead = EdifactInvoic.Read(Bytes(eanSparse));
+        check(sparseRead.Succeeded && sparseRead.Document?.Lines[0] is { Quantity: 2m, Description: null, UnitCode: null, UnitPrice: null, NetAmount: null } &&
+            sparseRead.MissingFields.Count == 4 && sparseRead.MissingFields.Any(x => x.EndsWith("/Description", StringComparison.Ordinal)),
+            "EAN010 retains GTIN-only line details without inventing descriptions, units, prices or amounts");
+        var sparseWrite = sparseRead.Succeeded ? EdifactInvoic.Write(sparseRead.Document!, sparseRead.Envelope!) : null;
+        check(sparseWrite?.Succeeded == true && sparseWrite.MissingFields.Count == 4 &&
+            EdifactInvoic.ValidateEancom(sparseWrite.Data!).MissingFields.Count == 4,
+            "EAN010 generation and subset validation report missing line fields");
+        var noQuantity = eanSparse.Replace("QTY+47:2'", "", StringComparison.Ordinal).Replace("UNT+20+M1", "UNT+19+M1", StringComparison.Ordinal);
+        var noQuantityRead = EdifactInvoic.Read(Bytes(noQuantity));
+        check(noQuantityRead.Succeeded && noQuantityRead.Document?.Lines[0].Quantity is null && noQuantityRead.MissingFields.Contains("/Lines/0/Quantity"),
+            "EAN010 reports absent quantity without fabricating a value");
+        var orphanUnit = noQuantityRead.Document! with { Lines = [noQuantityRead.Document!.Lines[0] with { UnitCode = "C62" }] };
+        var orphanUnitWrite = EdifactInvoic.Write(orphanUnit, noQuantityRead.Envelope!);
+        check(!orphanUnitWrite.Succeeded && orphanUnitWrite.Losses.Any(x => x.Contains("UnitCode", StringComparison.Ordinal)),
+            "EAN010 reports a unit that cannot be written without its quantity");
+        var noHeaderTotals = eanInvoice.Replace("CUX+2:EUR:4'", "", StringComparison.Ordinal).Replace("MOA+9:24.99'", "", StringComparison.Ordinal)
+            .Replace("UNT+23+M1", "UNT+21+M1", StringComparison.Ordinal);
+        var noTotalsRead = EdifactInvoic.Read(Bytes(noHeaderTotals));
+        var noTotalsWrite = noTotalsRead.Succeeded ? EdifactInvoic.Write(noTotalsRead.Document!, noTotalsRead.Envelope!) : null;
+        check(noTotalsRead.Succeeded && noTotalsRead.Document?.CurrencyCode is null && noTotalsRead.Document?.Totals?.PayableAmount is null &&
+            noTotalsRead.MissingFields.Contains("/CurrencyCode") && noTotalsRead.MissingFields.Contains("/Totals/PayableAmount") && noTotalsWrite?.Succeeded == true,
+            "EAN010 reports missing currency and payable amount without inventing values");
+        var sparseXml = EdifactConversion.ToXml(Bytes(eanSparse), InvoiceSyntax.UblInvoice, true);
+        check(sparseXml.Losses.Any(x => x.Contains("/source/Lines/0/Description", StringComparison.Ordinal)),
+            "EAN010 XML conversion reports fields absent from its source even if XML generation fails");
+        var reorderedDates = eanInvoice.Replace("DTM+137:20261211:102'", "DTM+35:20261210:102'DTM+137:20261211:102'", StringComparison.Ordinal)
+            .Replace("UNT+23+M1", "UNT+24+M1", StringComparison.Ordinal);
+        check(EdifactInvoic.Read(Bytes(reorderedDates)).Document is { IssueDate: var issued, DeliveryDate: var delivered } &&
+            issued == new DateOnly(2026, 12, 11) && delivered == new DateOnly(2026, 12, 10),
+            "EAN010 accepts the invoice date after another header date");
+        var datedOrder = eanInvoice.Replace("RFF+ON:PO?+1'", "RFF+ON:PO?+1'DTM+171:20261201:102'", StringComparison.Ordinal)
+            .Replace("UNT+23+M1", "UNT+24+M1", StringComparison.Ordinal);
+        var datedOrderRead = EdifactInvoic.Read(Bytes(datedOrder));
+        check(datedOrderRead.Document?.PurchaseOrderReference == "PO+1" && datedOrderRead.Losses.Any(x => x.Contains("/RFF[ON]/DTM/171", StringComparison.Ordinal)),
+            "EAN010 reports a reference date the invoice model cannot preserve");
+        var otherLineOrder = eanInvoice.Replace("PRI+AAA:10.5'", "PRI+AAA:10.5'RFF+ON:OTHER:42'", StringComparison.Ordinal)
+            .Replace("UNT+23+M1", "UNT+24+M1", StringComparison.Ordinal);
+        var otherLineRead = EdifactInvoic.Read(Bytes(otherLineOrder));
+        check(otherLineRead.Succeeded && otherLineRead.Document is { PurchaseOrderReference: "PO+1" } otherLineDocument &&
+            otherLineDocument.Lines[0].PurchaseOrderLineId is null && otherLineRead.Losses.Any(x => x.Contains("/RFF/ON", StringComparison.Ordinal)),
+            "EAN010 reports a line order reference that cannot safely be assigned to the header order");
+        var datedLineOrder = eanInvoice.Replace("PRI+AAA:10.5'", "PRI+AAA:10.5'RFF+ON:OTHER'DTM+171:20261201:102'", StringComparison.Ordinal)
+            .Replace("UNT+23+M1", "UNT+25+M1", StringComparison.Ordinal);
+        var datedLineRead = EdifactInvoic.Read(Bytes(datedLineOrder));
+        check(datedLineRead.Succeeded && datedLineRead.Losses.Any(x => x.Contains("/RFF/ON/DTM/171", StringComparison.Ordinal)) &&
+            datedLineRead.Losses.Any(x => x.Contains("/RFF/ON (", StringComparison.Ordinal)),
+            "EAN010 reports unmapped line-only order references and their dates");
+        var serviceEnvelope = eanParsed.Envelope! with
+        {
+            SenderRoutingAddress = "SEND-ROUTE", RecipientRoutingAddress = "RECV-ROUTE", ApplicationReference = "INVOIC",
+            ProcessingPriority = "P", AcknowledgementRequest = "1", CommunicationsAgreement = "AGREEMENT", TestIndicator = "1",
+            CommonAccessReference = "COMMON", TransferSequence = "1", TransferIndicator = "F"
+        };
+        var serviceWrite = EdifactInvoic.Write(eanParsed.Document!, serviceEnvelope);
+        var serviceRead = serviceWrite.Succeeded ? EdifactInvoic.Read(serviceWrite.Data!) : null;
+        check(serviceRead?.Envelope == serviceEnvelope, "EAN010 preserves supported UNB routing, controls and UNH transfer metadata");
+        var extendedRaw = serviceWrite.Succeeded ? EdifactRaw.Read(serviceWrite.Data!) : null;
+        var extendedRawWrite = extendedRaw?.Succeeded == true ? EdifactRaw.Write(extendedRaw.Message!) : null;
+        check(extendedRawWrite?.Succeeded == true && EdifactRaw.Read(extendedRawWrite.Data!).Message?.Envelope == serviceEnvelope,
+            "EAN010 raw round trip retains supported extended service metadata");
+        var legacyRaw = extendedRaw?.Message is { } rawMessage ? rawMessage with { Envelope = rawMessage.Envelope with
+        {
+            SenderRoutingAddress = null, RecipientRoutingAddress = null, ApplicationReference = null, ProcessingPriority = null,
+            AcknowledgementRequest = null, CommunicationsAgreement = null, TestIndicator = null, CommonAccessReference = null, TransferSequence = null, TransferIndicator = null
+        } } : null;
+        check(legacyRaw is not null && EdifactRaw.Write(legacyRaw).Succeeded, "Older raw JSON retains service segments without the newly exposed metadata");
+        check(!EdifactInvoic.Write(eanParsed.Document!, serviceEnvelope with { TransferSequence = null }).Succeeded &&
+            !EdifactInvoic.Write(eanParsed.Document!, serviceEnvelope with { TestIndicator = "2" }).Succeeded &&
+            !EdifactInvoic.Write(eanParsed.Document!, serviceEnvelope with { CommonAccessReference = "" }).Succeeded,
+            "EAN010 generation rejects invalid service codes and metadata that cannot be retained");
+        var d96NoPrice = d96Text.Replace("PRI+AAA:10.5'", "", StringComparison.Ordinal).Replace("UNT+23+M1", "UNT+22+M1", StringComparison.Ordinal);
+        check(!EdifactInvoic.Read(Bytes(d96NoPrice)).Succeeded, "Optional EAN010 price does not relax D96A bilateral requirements");
+        var passwordEnvelope = eanInvoice.Replace("261211:1030+I1'", "261211:1030+I1+PASS'", StringComparison.Ordinal);
+        var passwordTyped = EdifactInvoic.Read(Bytes(passwordEnvelope));
+        check(!passwordTyped.Succeeded && passwordTyped.Issues.All(x => !x.Message.Contains("PASS", StringComparison.Ordinal)) && EdifactRaw.Read(Bytes(passwordEnvelope)).Succeeded,
+            "EAN010 keeps unsupported password composites raw-only without echoing their contents in errors");
         var addressed = read.Document! with { Seller = read.Document!.Seller! with { AdditionalStreet = "Floor 2", ThirdAddressLine = "Rear", Region = "Berlin" } };
         var addressWrite = EdifactInvoic.Write(addressed, read.Envelope!);
         var addressRead = EdifactInvoic.Read(addressWrite.Data!);
@@ -331,10 +487,46 @@ internal static class Cases
             var altered = Encoding.Latin1.GetString(orderWrite.Data!).Replace("CNT+2:1", "CNT+2:2", StringComparison.Ordinal);
             check(!EdifactOrders.Read(Bytes(altered)).Succeeded, "EDIFACT ORDERS rejects incorrect line count");
         }
+        // Synthetic bounded example; it is not the GS1 guide's complete textile message.
+        var eanOrder = "UNA:+.? 'UNB+UNOC:3+4006381333931:14:ROUTE+4006381333931:14+261211:1030+I1++APP++++1'" +
+            "UNH+M1+ORDERS:D:01B:UN:EAN010+COMMON+1:F'BGM+220:::FM200+PO-1+9'DTM+137:20261211:102'" +
+            "RFF+CT:CONTRACT'DTM+171:20261201:102'NAD+SU+4006381333931::9'NAD+BY+4006381333931::9'" +
+            "CUX+2:EUR:9'LIN+1++4006381333931:SRV'PIA+1+SELL:SA::91+BUY:IN::92'QTY+21:20'PRI+AAA:10::LIU'UNS+S'UNT+14+M1'UNZ+1+I1'";
+        var eanOrderRead = EdifactOrders.Read(Bytes(eanOrder));
+        check(eanOrderRead.Succeeded && eanOrderRead.Envelope is { AssociationCode: "EAN010", SenderRoutingAddress: "ROUTE", CommonAccessReference: "COMMON", TransferSequence: "1", TransferIndicator: "F", TestIndicator: "1" } &&
+            eanOrderRead.Order is { ContractReference: "CONTRACT", ContractReferenceDate: not null, CurrencyCode: "EUR", Lines: [{ StandardItemId: "4006381333931", SellerItemId: "SELL", BuyerItemId: "BUY", Quantity: 20m, UnitCode: null, Description: null }] } &&
+            eanOrderRead.Losses.Any(x => x.Contains("/BGM/", StringComparison.Ordinal)) && eanOrderRead.Losses.Any(x => x.Contains("/LIN/", StringComparison.Ordinal)) && eanOrderRead.Losses.Any(x => x.Contains("/PIA/", StringComparison.Ordinal)) && eanOrderRead.Losses.Any(x => x.Contains("/PRI/", StringComparison.Ordinal)),
+            "D01B orders map sparse GS1 values, reference dates and service metadata with explicit source losses");
+        var eanOrderWrite = eanOrderRead.Succeeded ? EdifactOrders.Write(eanOrderRead.Order!, eanOrderRead.Envelope!) : null;
+        var eanOrderAgain = eanOrderWrite?.Succeeded == true ? EdifactOrders.Read(eanOrderWrite.Data!) : null;
+        check(eanOrderAgain?.Envelope == eanOrderRead.Envelope && eanOrderAgain?.Order?.ContractReferenceDate == new DateOnly(2026, 12, 1) && eanOrderAgain?.Order?.Lines[0].BuyerItemId == "BUY" &&
+            EdifactOrders.ValidateEancom(Bytes(eanOrder)).SubsetMatches && !EdifactOrders.ValidateEancom(Bytes(eanOrder)).Complete,
+            "D01B order generation retains reference dates and envelope and reports incomplete validation");
+        check(!EdifactOrders.Read(Bytes(eanOrder.Replace("EAN010", "EAN011", StringComparison.Ordinal))).Succeeded &&
+            !EdifactOrders.Read(Bytes(eanOrder.Replace("UNT+14+M1", "UNT+13+M1", StringComparison.Ordinal))).Succeeded &&
+            !EdifactOrders.Read(Bytes(eanOrder.Replace("LIN+1++4006381333931:SRV", "LIN+1++4006381333932:SRV", StringComparison.Ordinal))).Succeeded &&
+            !EdifactOrders.Read(Bytes(eanOrder.Replace("UNS+S", "ZZZ+UNKNOWN'UNS+S", StringComparison.Ordinal).Replace("UNT+14+M1", "UNT+15+M1", StringComparison.Ordinal))).Succeeded &&
+            !EdifactOrders.Read(new byte[2_000_001]).Succeeded,
+            "D01B orders reject wrong association, controls, GTINs, unsupported segments and oversized input");
+        var eanWithCount = eanOrder.Replace("UNS+S'", "UNS+S'CNT+2:1'", StringComparison.Ordinal).Replace("UNT+14+M1", "UNT+15+M1", StringComparison.Ordinal);
+        check(EdifactOrders.Read(Bytes(eanWithCount)).Losses.Any(x => x.Contains("/CNT/2", StringComparison.Ordinal)) &&
+            !EdifactOrders.Read(Bytes(eanWithCount.Replace("CNT+2:1", "CNT+2:2", StringComparison.Ordinal))).Succeeded,
+            "D01B order count is checked and its unretained source presence is reported");
+        if (eanOrderRead.Succeeded)
+        {
+            var eanLossOrder = eanOrderRead.Order! with { Seller = eanOrderRead.Order!.Seller! with { TradingName = "not mapped" } };
+            check(!EdifactOrders.Write(eanLossOrder, eanOrderRead.Envelope!).Succeeded && EdifactOrders.Write(eanLossOrder, eanOrderRead.Envelope!, true).Losses.Any(x => x.Contains("TradingName", StringComparison.Ordinal)) &&
+                !EdifactOrders.Write(eanOrderRead.Order!, eanOrderRead.Envelope! with { AssociationCode = null }).Succeeded,
+                "D01B order generation requires explicit identity and gates model losses");
+            var bilateralDate = order with { ContractReferenceDate = new DateOnly(2026, 12, 1) };
+            check(EdifactOrders.Write(bilateralDate, read.Envelope!).Losses.Any(x => x.Contains("ContractReferenceDate", StringComparison.Ordinal)), "Bilateral order generation reports unsupported reference dates");
+        }
         var extraParty = order with { Seller = order.Seller! with { TradingName = "unmapped" } };
         var orderLoss = EdifactOrders.Write(extraParty, read.Envelope!);
         var orderAllowed = EdifactOrders.Write(extraParty, read.Envelope!, true);
         check(!orderLoss.Succeeded && orderLoss.Losses.Any(x => x.Contains("/TradingName", StringComparison.Ordinal)) && orderAllowed.Succeeded, "EDIFACT ORDERS reports losses");
+        check(!EdifactOrders.Write(order, read.Envelope! with { AssociationCode = "EAN010" }).Succeeded,
+            "Bilateral order generation refuses to drop an association code");
         var rulesCount = DirectoryCases.Run(check);
         var d22Path = Environment.GetEnvironmentVariable("EINVOICE_TEST_EDIFACT_D22A_ARCHIVE");
         if (d22Path is not null)
@@ -377,6 +569,6 @@ internal static class Cases
             check(extendedCheck is { StructureMatches: true } && !extendedCheck.Issues.Any(x => x.Severity == "error"), "D96A directory checks mapped payment and adjustment groups");
             check(!rules.Validate(Bytes(Invoice)).StructureMatches, "Pinned directory rejects a different release");
         }
-        return 69 + rulesCount;
+        return 110 + rulesCount;
     }
 }
