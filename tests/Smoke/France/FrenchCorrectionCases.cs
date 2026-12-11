@@ -223,6 +223,14 @@ internal static class FrenchCorrectionCases
                 !FrenchCorrectionAmountComparison15.Check(Bytes(groupedCredit), groupedMatch with { GroupLineId = "OTHER" }).Complete &&
                 !FrenchCorrectionAmountComparison15.Check(Bytes(groupedCredit), groupedMatch with { GroupLineId = null }).Complete,
                 "Grouped amount comparisons use the selected group's own lines, reference and totals");
+            var noGroupTax = creditCii
+                ? groupedCredit.Replace("<a:TaxTotalAmount currencyID=\"EUR\">2</a:TaxTotalAmount>", "")
+                : groupedCredit.Replace("<cac:TaxTotal><cbc:TaxAmount currencyID=\"EUR\">2</cbc:TaxAmount></cac:TaxTotal>", "");
+            var wrongGroupLine = noGroupTax.Replace("<a:LineTotalAmount>10</a:LineTotalAmount>", "<a:LineTotalAmount>-10</a:LineTotalAmount>")
+                .Replace("<cbc:LineExtensionAmount>10</cbc:LineExtensionAmount>", "<cbc:LineExtensionAmount>-10</cbc:LineExtensionAmount>");
+            var incompleteGroup = FrenchCorrectionAmountComparison15.Check(Bytes(wrongGroupLine), groupedMatch with { InputSha256 = Hash(wrongGroupLine) });
+            check(!incompleteGroup.Complete && incompleteGroup.Issues.Any(i => i.Severity == "error"),
+                "A missing grouped tax total does not hide an independently matched line-sign error");
             var badGroupTax = groupedCredit.Replace(">2</cbc:TaxAmount>", ">-2</cbc:TaxAmount>").Replace(">2</a:TaxTotalAmount>", ">-2</a:TaxTotalAmount>");
             check(FrenchCorrectionAmountComparison15.Check(Bytes(badGroupTax), groupedMatch with { InputSha256 = Hash(badGroupTax) }).Issues.Any(i => i.Severity == "error"),
                 "Grouped credit tax sign is compared with the referenced invoice");

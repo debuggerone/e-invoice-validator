@@ -33,7 +33,7 @@ public static class FrenchCorrectionAmountComparison15
     private static readonly XNamespace Cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
     private static readonly XNamespace Cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
     private static readonly HashSet<string> CreditTypes = new(StringComparer.Ordinal) { "261", "262", "381", "396", "502", "503" };
-    private sealed record Amounts(string Currency, IReadOnlyDictionary<string, decimal> Lines, IReadOnlyDictionary<string, decimal> Totals);
+    private sealed record Amounts(string Currency, IReadOnlyDictionary<string, decimal> Lines, IReadOnlyDictionary<string, decimal> Totals, bool TotalsComplete = true);
 
     public static FrenchInvoice15BusinessResult Check(byte[] xml, FrenchCorrectionAmountEvidence15? evidence) =>
         CheckMany(xml, evidence is null ? [] : [evidence]);
@@ -103,7 +103,7 @@ public static class FrenchCorrectionAmountComparison15
                 }
             }
             if (seen.Count != creditAmounts.Lines.Count) return Incomplete();
-            var ambiguousFooter = missingFooter;
+            var ambiguousFooter = missingFooter || !creditAmounts.TotalsComplete;
             foreach (var pair in creditAmounts.Totals)
             {
                 var signs = footerSigns[pair.Key].Where(sign => sign != 0).ToArray();
@@ -112,7 +112,7 @@ public static class FrenchCorrectionAmountComparison15
             }
             var issues = new List<Issue>();
             if (mismatches > 0) issues.Add(new Issue("france-invoice-1.5", "error", "A matched credit line or footer total has the opposite sign to its prior invoice amount.", Rule));
-            if (ambiguousFooter) issues.Add(new Issue("france-invoice-1.5", "information", "A credit footer cannot be attributed unambiguously to the supplied prior invoices.", Rule));
+            if (ambiguousFooter) issues.Add(new Issue("france-invoice-1.5", "information", "A credit footer or group total cannot be compared unambiguously with the supplied prior invoices.", Rule));
             return new(!ambiguousFooter, issues);
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException or ArgumentException or OverflowException) { return Incomplete(); }
@@ -137,20 +137,24 @@ public static class FrenchCorrectionAmountComparison15
         if (!byId.TryGetValue(groupId, out var group) || group.LineSubtype != "GROUP" || !string.IsNullOrWhiteSpace(group.ParentLineId))
             throw new InvalidDataException("The selected line is not a root group.");
         var totals = new Dictionary<string, decimal>(StringComparer.Ordinal);
+        var totalsComplete = true;
+        // Missing or ambiguous group totals do not invalidate independently bound detail lines.
         var tax = group.LineTaxAmounts.Where(t => t.Currency == currency).ToArray();
-        if (group.LineTaxAmounts.Count > 1 && group.LineTaxAmounts.Any(t => t.Currency is null)) throw new InvalidDataException("A group tax currency is ambiguous.");
+        var taxCurrencyAmbiguous = group.LineTaxAmounts.Count > 1 && group.LineTaxAmounts.Any(t => t.Currency is null);
         if (tax.Length == 0 && group.LineTaxAmounts.Count == 1 && group.LineTaxAmounts[0].Currency is null) tax = [group.LineTaxAmounts[0]];
-        if (tax.Length != 1 || !FrenchCdar15Supplement.ValidAmount(tax[0].Value) || !decimal.TryParse(tax[0].Value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var taxValue)) throw new InvalidDataException("Group tax is missing or ambiguous.");
-        totals.Add("BT-110", taxValue);
+        if (!taxCurrencyAmbiguous && tax.Length == 1 && FrenchCdar15Supplement.ValidAmount(tax[0].Value) &&
+            decimal.TryParse(tax[0].Value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var taxValue))
+            totals.Add("BT-110", taxValue);
+        else totalsComplete = false;
         if (cii)
         {
-            if (group.LineGrossAmounts.Count != 1 || (group.LineGrossAmounts[0].Currency is string declared && declared != currency) ||
-                !FrenchCdar15Supplement.ValidAmount(group.LineGrossAmounts[0].Value) || !decimal.TryParse(group.LineGrossAmounts[0].Value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var ciiGross) ||
-                (evidence.GroupGrossAmount is decimal supplied && supplied != ciiGross)) throw new InvalidDataException("Group gross is missing or ambiguous.");
-            totals.Add("BT-112", ciiGross);
+            if (group.LineGrossAmounts.Count == 1 && (group.LineGrossAmounts[0].Currency is not string declared || declared == currency) &&
+                FrenchCdar15Supplement.ValidAmount(group.LineGrossAmounts[0].Value) && decimal.TryParse(group.LineGrossAmounts[0].Value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var ciiGross) &&
+                (evidence.GroupGrossAmount is not decimal supplied || supplied == ciiGross)) totals.Add("BT-112", ciiGross);
+            else totalsComplete = false;
         }
         else if (evidence.GroupGrossAmount is decimal ublGross) totals.Add("BT-112", ublGross);
-        else throw new InvalidDataException("UBL group gross evidence is required.");
+        else totalsComplete = false;
         var lines = new Dictionary<string, decimal>(StringComparer.Ordinal);
         var refs = new HashSet<(string, DateOnly)>();
         void AddReferences(IEnumerable<French15PriorInvoiceReference> items)
@@ -184,7 +188,7 @@ public static class FrenchCorrectionAmountComparison15
             AddReferences(line.PriorInvoiceReferences);
         }
         if (lines.Count == 0) throw new InvalidDataException("The selected group has no detail lines.");
-        return (new Amounts(currency, lines, totals), refs);
+        return (new Amounts(currency, lines, totals, totalsComplete), refs);
     }
 
     private static Amounts ReadAmounts(XElement root)
