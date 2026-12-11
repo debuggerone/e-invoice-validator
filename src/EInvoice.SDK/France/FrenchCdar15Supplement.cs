@@ -677,11 +677,10 @@ public static class FrenchCdar15Supplement
             // the CL-04 list omits it; report the other listed recipient roles normally.
             foreach (var item in recipientRoles)
             {
-                if (!item.Ambiguous && item.Role == "DFH" && item.Party.Elements(Ram + "GlobalID").Any(id =>
-                    !id.HasElements && (string?)id.Attribute("schemeID") == "0238" && id.Value == "0000"))
+                if (!item.Ambiguous && item.Role == "DFH")
                 {
                     complete = false;
-                    Emit(new Issue("france-cdar-1.5", "information", "The recipient role list excludes DFH while the platform identification rule requires it.", "BR-FR-CDV-CL-04"));
+                    Emit(new Issue("france-cdar-1.5", "information", "The recipient role list excludes DFH while the platform identification rule requires it; the party identity and rule conflict require clarification.", "BR-FR-CDV-CL-04"));
                 }
                 if (!item.Ambiguous && item.Role is not null && item.Role != "DFH" && !SenderRoles.Contains(item.Role))
                     Add("BR-FR-CDV-CL-04", "The lifecycle recipient role is not permitted.", item.Party);
@@ -886,12 +885,27 @@ public static class FrenchCdar15Supplement
                     findings.Add(new Issue("france-cdar-1.5", "information", "The rules do not clarify whether MEN groups belonging to historical details count for the current collected status.", "BR-FR-CDV-19"));
                 }
                 if (status == "212" && (!ambiguousDetails || collected.Length > 0) && (collected.Length > 0 || (allCollected.Length == 0 && !ambiguousCharacteristicTypes))) CheckPublicCollection(collected, reference);
-                bool MissingAmountOrRate(XElement characteristic) =>
-                    string.IsNullOrWhiteSpace((string?)characteristic.Element(Ram + "ValueAmount")) ||
-                    string.IsNullOrWhiteSpace((string?)characteristic.Element(Ram + "ValuePercent"));
-                if (status == "212" && ((allCollected.Length == 0 && !ambiguousCharacteristicTypes) || collected.Any(MissingAmountOrRate)))
+                bool? MissingAmountOrRate(XElement characteristic)
+                {
+                    bool? Missing(XName name)
+                    {
+                        var values = characteristic.Elements(name).Take(2).ToArray();
+                        if (values.Length > 1 || values.Any(v => v.HasElements)) return null;
+                        return values.Length == 0 || string.IsNullOrWhiteSpace(values[0].Value);
+                    }
+                    var amount = Missing(Ram + "ValueAmount");
+                    var rate = Missing(Ram + "ValuePercent");
+                    if (amount == true || rate == true) return true;
+                    return amount is null || rate is null ? null : false;
+                }
+                if (status == "212" && allCollected.Any(c => MissingAmountOrRate(c) is null))
+                {
+                    complete = false;
+                    Emit(new Issue("france-cdar-1.5", "information", "A MEN amount or rate has ambiguous content or cardinality.", "BR-FR-CDV-14"));
+                }
+                if (status == "212" && ((allCollected.Length == 0 && !ambiguousCharacteristicTypes) || collected.Any(c => MissingAmountOrRate(c) == true)))
                     Add("BR-FR-CDV-14", "A collected-payment status requires MEN details with amount and VAT rate.", reference);
-                else if (status == "212" && allCollected.Any(MissingAmountOrRate))
+                else if (status == "212" && allCollected.Any(c => MissingAmountOrRate(c) == true))
                 {
                     complete = false;
                     Emit(new Issue("france-cdar-1.5", "information", "A historical or unbound MEN group lacks amount or rate; its relationship to the current status is unclear.", "BR-FR-CDV-14"));

@@ -4,7 +4,7 @@ using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
 
-/// <summary>Checks current public-platform status codes against the v3.2 subject-specific catalog.</summary>
+/// <summary>Checks selected public-platform reason lists with subject and event context.</summary>
 public static class FrenchCdarPublicStatuses
 {
     private static readonly XNamespace Rsm = "urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100";
@@ -39,7 +39,9 @@ public static class FrenchCdarPublicStatuses
             var boundEvents = FrenchCdar15ReasonContext.BindEvents(xml, root, eventEvidence);
             var boundDetails = FrenchCdar15ReasonContext.BindDetails(xml, root, eventEvidence);
             var issues = new List<Issue>();
-            var complete = true;
+            // G7.09 refers to a status table that is absent from the supplied
+            // annex. The separate v3.2 lookup is not an exhaustive AFNOR list.
+            var complete = false;
             var senders = root.Elements(Rsm + "ExchangedDocument").SelectMany(e => e.Elements(Ram + "SenderTradeParty")).Take(2).ToArray();
             bool? senderFromXml = null;
             if (senders.Length == 1)
@@ -75,11 +77,6 @@ public static class FrenchCdarPublicStatuses
                 if ((expected is not null && types[0].Value != expected) ||
                     (subject == FrenchStatusSubject.Invoice && !FrenchInvoice15IdentitySupplement.IsSupportedDocumentType(types[0].Value)))
                 { complete = false; continue; }
-                if (!FrenchLifecycleStatusCatalog.TryResolve(subject, statuses[0].Value, out _))
-                {
-                    if (issues.Count >= 999) { complete = false; break; }
-                    issues.Add(new Issue("france-cdar-1.5", "error", "The status is not listed for the supplied public-platform subject.", "FR-PPF-G7-09"));
-                }
                 var status = statuses[0].Value;
                 HashSet<string>? ReasonList(string? eventStatus) => (subject, eventStatus) switch
                 {
@@ -99,7 +96,6 @@ public static class FrenchCdarPublicStatuses
                     { complete = false; continue; }
                     var explicitStatus = detailStatuses.Length == 1;
                     var detailStatus = explicitStatus ? detailStatuses[0].Value : status;
-                    if (explicitStatus && !FrenchLifecycleStatusCatalog.TryResolve(subject, detailStatus, out _)) complete = false;
                     var detailList = ReasonList(detailStatus);
                     var reasons = detail.Elements(Ram + "ReasonCode").ToArray();
                     boundDetails.TryGetValue(detail, out var detailFacts);
@@ -167,7 +163,7 @@ public static class FrenchCdarPublicStatuses
                 }
                 if (reasonList is not null && !hasCurrentReason) complete = false;
             }
-            if (!complete) issues.Add(new Issue("france-cdar-1.5", "information", "An object, status, reason or platform-sender context is missing, ambiguous or not covered.", "FR-PPF-G7-09"));
+            if (!complete) issues.Add(new Issue("france-cdar-1.5", "information", "The AFNOR status table is unavailable; an object, reason or platform context may also be missing or ambiguous.", "FR-PPF-G7-09"));
             return new(complete, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException)

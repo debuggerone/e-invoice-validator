@@ -49,11 +49,25 @@ public static class FrenchCdarPublicProfile
                 FrenchStatusSubject.LifecycleMessage => Prefix + "messageCDV",
                 _ => null
             };
-            if (expectedProfile is not null && profile is not null && Profiles.Contains(profile) && profile != expectedProfile) complete = false;
+            var subjectConflict = expectedProfile is not null && profile is not null && Profiles.Contains(profile) && profile != expectedProfile;
+            if (subjectConflict) complete = false;
             var references = acknowledgements[0].Elements(Ram + "ReferenceReferencedDocument").ToArray();
             if (references.Length == 0) complete = false;
             foreach (var reference in references)
             {
+                var referenceConflict = subjectConflict;
+                // Annex A maps G7.14 to MDT-97 on each reference. MDT-3 is a
+                // separate message profile and cannot stand in for that field.
+                var referenceProfiles = reference.Elements(Ram + "ReferenceTypeCode").Take(2).ToArray();
+                if (referenceProfiles.Length != 1 || referenceProfiles[0].HasElements ||
+                    string.IsNullOrWhiteSpace(referenceProfiles[0].Value) || !Profiles.Contains(referenceProfiles[0].Value))
+                    complete = false;
+                else if ((expectedProfile is not null && referenceProfiles[0].Value != expectedProfile) ||
+                    (profile is not null && Profiles.Contains(profile) && referenceProfiles[0].Value != profile))
+                {
+                    complete = false;
+                    referenceConflict = true;
+                }
                 var types = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
                 if (types.Length > 1 || types.Any(t => t.HasElements)) { complete = false; continue; }
                 if (types.Length == 0 || string.IsNullOrWhiteSpace(types[0].Value))
@@ -65,6 +79,9 @@ public static class FrenchCdarPublicProfile
                 }
                 if (profile is null || !Profiles.Contains(profile)) { complete = false; continue; }
                 var type = types[0].Value;
+                if (referenceConflict) { complete = false; continue; }
+                // BR-FR-04 permits 262 while G1.01, referenced by G7.15, omits it.
+                if (profile == Prefix + "einvoicingF2" && type == "262") { complete = false; continue; }
                 var allowed = profile switch
                 {
                     Prefix + "flux" => type == "303",
