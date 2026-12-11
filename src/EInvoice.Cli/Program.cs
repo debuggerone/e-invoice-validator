@@ -44,7 +44,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice france-cdar-reporting-periods <message.xml> <periods.json>");
     output.WriteLine("  einvoice france-reporting-1.5-check <report.xml> [--control-date=YYYY-MM-DD]");
     output.WriteLine("  einvoice france-transaction-reporting-1.5-check <report.xml> [--control-date=YYYY-MM-DD]");
-    output.WriteLine("  einvoice france-transaction-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD <--seller-declaration|--other-declaration> [--prior-identities=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--tax-currencies=PATH] [--vat-options=PATH] [--delivery-context=PATH] [--source-profiles=PATH] [--registration-context=PATH] [--invoice-context=PATH] [--foreign-context=PATH] [--declarant-context=PATH] [--eco-note-context=PATH] [--schema=DIR --schema-sha256=SHA256]");
+    output.WriteLine("  einvoice france-transaction-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD <--seller-declaration|--other-declaration> [--prior-identities=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--tax-currencies=PATH] [--vat-options=PATH] [--delivery-context=PATH] [--source-profiles=PATH] [--registration-context=PATH] [--invoice-context=PATH] [--foreign-context=PATH] [--declarant-context=PATH] [--eco-note-context=PATH] [--numbering-context=PATH] [--schema=DIR --schema-sha256=SHA256]");
     output.WriteLine("  einvoice france-payment-reporting-1.5-check <report.xml> --control-date=YYYY-MM-DD");
     output.WriteLine("  einvoice france-payment-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD [--tax-currencies=PATH] [--declarant-context=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--schema=DIR --schema-sha256=SHA256]");
     output.WriteLine("  einvoice france-invoice-1.5-amounts <invoice.xml>");
@@ -266,6 +266,42 @@ static FrenchReportingRegistrationEvidence ReadReportingRegistration(string path
     if (hash is null || hash.Length != 64 || !hash.All(char.IsAsciiHexDigit) || groups is null)
         throw new InvalidDataException("Registration evidence is incomplete.");
     return new FrenchReportingRegistrationEvidence(hash, groups);
+}
+
+static FrenchReportingNumberingEvidence ReadReportingNumbering(string path)
+{
+    using var document = JsonDocument.Parse(ReadInput(path, 1_000_000), new JsonDocumentOptions { MaxDepth = 5 });
+    if (document.RootElement.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Numbering evidence must be an object.");
+    string? hash = null;
+    Dictionary<int, FrenchReportingNumberingContext>? groups = null;
+    foreach (var field in document.RootElement.EnumerateObject())
+    {
+        if (field.NameEquals("inputSha256") && hash is null && field.Value.ValueKind == JsonValueKind.String) hash = field.Value.GetString();
+        else if (field.NameEquals("byGroup") && groups is null && field.Value.ValueKind == JsonValueKind.Object)
+        {
+            groups = new();
+            foreach (var entry in field.Value.EnumerateObject())
+            {
+                if (groups.Count >= 10000 || !int.TryParse(entry.Name, NumberStyles.None, CultureInfo.InvariantCulture, out var index) || index < 0 || entry.Value.ValueKind != JsonValueKind.Object)
+                    throw new InvalidDataException("Invalid numbering evidence group.");
+                bool? mandated = null, compliant = null;
+                string? agentRoot = null;
+                foreach (var fact in entry.Value.EnumerateObject())
+                {
+                    if (fact.NameEquals("isMandated") && mandated is null && fact.Value.ValueKind is (JsonValueKind.True or JsonValueKind.False)) mandated = fact.Value.GetBoolean();
+                    else if (fact.NameEquals("statutoryNumberingCompliant") && compliant is null && fact.Value.ValueKind is (JsonValueKind.True or JsonValueKind.False)) compliant = fact.Value.GetBoolean();
+                    else if (fact.NameEquals("agentRoot") && agentRoot is null && fact.Value.ValueKind == JsonValueKind.String) agentRoot = fact.Value.GetString();
+                    else throw new InvalidDataException("Unknown, invalid or duplicate numbering fact.");
+                }
+                if ((mandated is null && compliant is null && agentRoot is null) || (agentRoot is not null && (string.IsNullOrWhiteSpace(agentRoot) || agentRoot.Length > 35)) ||
+                    !groups.TryAdd(index, new FrenchReportingNumberingContext(mandated, agentRoot, compliant)))
+                    throw new InvalidDataException("Empty, invalid or duplicate numbering group.");
+            }
+        }
+        else throw new InvalidDataException("Unknown, invalid or duplicate numbering evidence field.");
+    }
+    if (hash is null || hash.Length != 64 || !hash.All(char.IsAsciiHexDigit) || groups is null) throw new InvalidDataException("Numbering evidence is incomplete.");
+    return new FrenchReportingNumberingEvidence(hash, groups);
 }
 
 static FrenchReportingEcoNoteEvidence ReadReportingEcoNotes(string path)
@@ -1204,12 +1240,12 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "selected-payment-reporting-fields-only", result.Complete, result.Issues }));
         return result.Issues.Any(i => i.Severity == "error" && i.Rule is not null) ? 2 : result.Complete ? 0 : 3;
     }
-    if (args.Length is >= 4 and <= 18 && args[0] == "france-transaction-reporting-1.5-composite")
+    if (args.Length is >= 4 and <= 19 && args[0] == "france-transaction-reporting-1.5-composite")
     {
         DateOnly? controlDate = null;
         bool? sellerDeclaration = null;
         string? priorPath = null;
-        string? codeListPath = null, codeListHash = null, taxCurrencyPath = null, schemaPath = null, schemaHash = null, vatOptionPath = null, deliveryPath = null, profilePath = null, registrationPath = null, invoiceContextPath = null, foreignPath = null, declarantPath = null, ecoNotePath = null;
+        string? codeListPath = null, codeListHash = null, taxCurrencyPath = null, schemaPath = null, schemaHash = null, vatOptionPath = null, deliveryPath = null, profilePath = null, registrationPath = null, invoiceContextPath = null, foreignPath = null, declarantPath = null, ecoNotePath = null, numberingPath = null;
         foreach (var option in args.Skip(2))
         {
             if (option.StartsWith("--control-date=", StringComparison.Ordinal) && controlDate is null &&
@@ -1228,6 +1264,7 @@ try
             else if (option.StartsWith("--foreign-context=", StringComparison.Ordinal) && foreignPath is null && option.Length > 18) foreignPath = option[18..];
             else if (option.StartsWith("--declarant-context=", StringComparison.Ordinal) && declarantPath is null && option.Length > 20) declarantPath = option[20..];
             else if (option.StartsWith("--eco-note-context=", StringComparison.Ordinal) && ecoNotePath is null && option.Length > 19) ecoNotePath = option[19..];
+            else if (option.StartsWith("--numbering-context=", StringComparison.Ordinal) && numberingPath is null && option.Length > 20) numberingPath = option[20..];
             else if (option.StartsWith("--schema=", StringComparison.Ordinal) && schemaPath is null && option.Length > 9) schemaPath = option[9..];
             else if (option.StartsWith("--schema-sha256=", StringComparison.Ordinal) && schemaHash is null && option.Length > 16) schemaHash = option[16..];
             else return Usage();
@@ -1245,7 +1282,8 @@ try
         var foreign = foreignPath is null ? null : ReadReportingForeign(foreignPath);
         var declarant = declarantPath is null ? null : ReadReportingDeclarant(declarantPath);
         var ecoNotes = ecoNotePath is null ? null : ReadReportingEcoNotes(ecoNotePath);
-        var result = FrenchTransactionReporting15Composite.Check(ReadInput(args[1]), controlDate.Value, sellerDeclaration, prior, null, codeLists, taxCurrency, schema, vatOptions, delivery, profiles, registration, invoiceContext, foreign, declarant, ecoNotes);
+        var numbering = numberingPath is null ? null : ReadReportingNumbering(numberingPath);
+        var result = FrenchTransactionReporting15Composite.Check(ReadInput(args[1]), controlDate.Value, sellerDeclaration, prior, null, codeLists, taxCurrency, schema, vatOptions, delivery, profiles, registration, invoiceContext, foreign, declarant, ecoNotes, numbering);
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Outcome == "rejected" ? 2 : 3;
     }

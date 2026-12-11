@@ -228,3 +228,14 @@ printf '{"inputSha256":"%s","isEnvironmentalTaxByNote":{"0":true,"0":false}}' "$
 status=0
 dotnet run --project src/EInvoice.Cli --no-build -- france-transaction-reporting-1.5-composite var/ci/cli-context/eco-report.xml --control-date=2026-12-11 --seller-declaration --eco-note-context=var/ci/cli-context/eco-context.json >/dev/null 2>&1 || status=$?
 if [ "$status" -ne 3 ]; then echo "Expected duplicate environmental-tax fact to fail, got $status" >&2; exit 1; fi
+printf '%s' '<Report><TransactionsReport><Invoice><ID>INV-1</ID></Invoice></TransactionsReport></Report>' > var/ci/cli-context/numbering-report.xml
+numbering_hash=$(sha256sum var/ci/cli-context/numbering-report.xml | cut -d ' ' -f 1)
+printf '{"inputSha256":"%s","byGroup":{"0":{"isMandated":true,"agentRoot":"AGENT-","statutoryNumberingCompliant":true}}}' "$numbering_hash" > var/ci/cli-context/numbering-context.json
+status=0
+output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-transaction-reporting-1.5-composite var/ci/cli-context/numbering-report.xml --control-date=2026-12-11 --seller-declaration --numbering-context=var/ci/cli-context/numbering-context.json 2>/dev/null) || status=$?
+if [ "$status" -ne 2 ]; then echo "Expected numbering rejection, got $status" >&2; exit 1; fi
+printf '%s' "$output" | python3 -c 'import json,sys; assert any(i.get("Rule") == "FR-PPF-G1-42" and "agent-specific" in i.get("Message", "") for i in json.load(sys.stdin)["Issues"])'
+printf '{"inputSha256":"%s","byGroup":{"0":{"isMandated":true,"isMandated":false}}}' "$numbering_hash" > var/ci/cli-context/numbering-context.json
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-transaction-reporting-1.5-composite var/ci/cli-context/numbering-report.xml --control-date=2026-12-11 --seller-declaration --numbering-context=var/ci/cli-context/numbering-context.json >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 3 ]; then echo "Expected duplicate numbering fact to fail, got $status" >&2; exit 1; fi
