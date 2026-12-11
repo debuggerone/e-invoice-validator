@@ -2092,7 +2092,7 @@ try
         if ((codeListPath is null) != (codeListHash is null) || (currencyPrecisionPath is null) != (currencyPrecisionHash is null) || (publicKeyPath is null) != (signaturePath is null) || (schemaPath is null) != (schemaHash is null) || (schemaDate is not null && schemaPath is null) || ((buyerListed is not null || chorusBuyerSiren is not null || chorusDirectoryPath is not null) && !chorus) || (b2b == true && args[3] == "--b2c-international")) return Usage();
         var codeLists = codeListPath is null ? null : French15CodeLists.Load(ReadInput(codeListPath), codeListHash!);
         var precisionTable = currencyPrecisionPath is null ? null : FrenchInvoice15CurrencyPrecisionTable.Load(ReadInput(currencyPrecisionPath, 1_000_000), currencyPrecisionHash!);
-        var inputLimits = largeInput ? new XmlInputLimits(100_000_000, 100_000_000) : new XmlInputLimits();
+        var inputLimits = FrenchInvoiceIntakePolicy.DefaultInvoiceXmlLimits;
         var schema = schemaPath is null ? null : FrenchExchangeSchemaValidator.Load(schemaPath, ReadInput(Path.Combine(schemaPath, "schema-definition.json")), schemaHash!);
         if (schemaDate is DateOnly selectedSchemaDate) schema = schema!.WithAssessmentDate(selectedSchemaDate);
         var validator = new French15CompositeValidator(LoadFrenchPackage(args[1], publicKeyPath, signaturePath, manifestHash), null, inputLimits, schema);

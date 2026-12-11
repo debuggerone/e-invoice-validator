@@ -33,7 +33,7 @@ public sealed class French15CompositeValidator
     private readonly XmlInputLimits inputLimits;
     private readonly FrenchExchangeSchemaValidator? invoiceSchema;
 
-    public French15CompositeValidator(LoadedRulePackage package, Validator? validator = null) : this(package, validator, validator?.InputLimits ?? new XmlInputLimits()) { }
+    public French15CompositeValidator(LoadedRulePackage package, Validator? validator = null) : this(package, validator, validator?.InputLimits ?? (package?.Standard == "france-invoice" ? FrenchInvoiceIntakePolicy.DefaultInvoiceXmlLimits : new XmlInputLimits())) { }
 
     /// <summary>Creates a French validator with explicit bounded XML input limits.</summary>
     public French15CompositeValidator(LoadedRulePackage package, Validator? validator, XmlInputLimits inputLimits) : this(package, validator, inputLimits, null) { }
