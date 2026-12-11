@@ -143,6 +143,28 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         foreach (var note in mappedNotes) note.Remove();
         if (cii)
         {
+            var sourceContext = original.Elements(rsm + "ExchangedDocumentContext").Single();
+            var targetContext = target.Elements(rsm + "ExchangedDocumentContext").Single();
+            var tests = sourceContext.Elements(ram + "TestIndicator").Take(2).ToArray();
+            var copies = noteParentSource.Elements(ram + "CopyIndicator").Take(2).ToArray();
+            if (tests.Length > 1 || copies.Length > 1) throw new InvalidDataException("A source document indicator is ambiguous.");
+            targetContext.Elements(ram + "TestIndicator").Remove();
+            if (tests.Length == 1) targetContext.AddFirst(new XElement(tests[0]));
+            noteParentTarget.Elements(ram + "CopyIndicator").Remove();
+            if (copies.Length == 1)
+            {
+                var before = noteParentTarget.Element(ram + "IncludedNote");
+                if (before is null) noteParentTarget.Add(new XElement(copies[0])); else before.AddBeforeSelf(new XElement(copies[0]));
+            }
+            var sourceDeliveries = original.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeDelivery").Take(2).ToArray();
+            var targetTransactions = target.Elements(rsm + "SupplyChainTradeTransaction").Take(2).ToArray();
+            if (sourceDeliveries.Length > 1 || targetTransactions.Length != 1) throw new InvalidDataException("The shared header delivery is ambiguous.");
+            if (sourceDeliveries.Length == 1)
+            {
+                var targetDelivery = targetTransactions[0].Elements(ram + "ApplicableHeaderTradeDelivery").Take(2).ToArray();
+                if (targetDelivery.Length != 1) throw new InvalidDataException("The generated header delivery is ambiguous.");
+                targetDelivery[0].ReplaceWith(new XElement(sourceDeliveries[0]));
+            }
             var from = original.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeAgreement").Single();
             var to = target.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeAgreement").Single();
             var buyerReference = from.Elements(ram + "BuyerReference").Take(2).ToArray();
@@ -156,6 +178,23 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         }
         else
         {
+            var copies = original.Elements(cbc + "CopyIndicator").Take(2).ToArray();
+            if (copies.Length > 1) throw new InvalidDataException("The source copy indicator is ambiguous.");
+            target.Elements(cbc + "CopyIndicator").Remove();
+            if (copies.Length == 1) target.Elements(cbc + "ID").Single().AddAfterSelf(new XElement(copies[0]));
+            var sourceDeliveries = original.Elements(cac + "Delivery").Take(2).ToArray();
+            if (sourceDeliveries.Length > 1) throw new InvalidDataException("The shared header delivery is ambiguous.");
+            if (sourceDeliveries.Length == 1)
+            {
+                var targetDeliveries = target.Elements(cac + "Delivery").Take(2).ToArray();
+                if (targetDeliveries.Length > 1) throw new InvalidDataException("The generated header delivery is ambiguous.");
+                if (targetDeliveries.Length == 1) targetDeliveries[0].ReplaceWith(new XElement(sourceDeliveries[0]));
+                else
+                {
+                    var before = target.Elements().FirstOrDefault(e => e.Name == cac + "PaymentMeans" || e.Name == cac + "PaymentTerms" || e.Name == cac + "AllowanceCharge" || e.Name == cac + "TaxTotal" || e.Name == cac + "LegalMonetaryTotal" || e.Name == cac + "InvoiceLine" || e.Name == cac + "CreditNoteLine");
+                    if (before is null) target.Add(new XElement(sourceDeliveries[0])); else before.AddBeforeSelf(new XElement(sourceDeliveries[0]));
+                }
+            }
             var buyerReference = original.Elements(cbc + "BuyerReference").Take(2).ToArray();
             if (buyerReference.Length > 1) throw new InvalidDataException("The source buyer reference is ambiguous.");
             target.Elements(cbc + "BuyerReference").Remove();
