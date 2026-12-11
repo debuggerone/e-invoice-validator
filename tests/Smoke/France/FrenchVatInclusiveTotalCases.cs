@@ -21,7 +21,10 @@ internal static class FrenchVatInclusiveTotalCases
             var wrong = Cii(profile, "107.99");
             var rule = profile == Ctc ? "BR-FREXT-23" : "BR-FXEXT-23";
             check(Check(valid, Evidence(valid)) is { Complete: true, Issues.Count: 0 } && Check(wrong, Evidence(wrong)).Issues.Any(i => i.Rule == rule && i.Severity == "information"), "VAT-inclusive total includes the line and subtracts the allowance");
-            check(!Check(valid, Evidence(wrong)).Complete && !Check(valid, Evidence(valid) with { CurrencyCode = "USD" }).Complete && !Check(valid, null).Complete, "VAT-inclusive total requires input-bound method and currency evidence");
+            check(!Check(valid, Evidence(wrong)).Complete && !Check(valid, Evidence(valid) with { CurrencyCode = "USD" }).Complete &&
+                Check(valid, null) is { Complete: true, Issues.Count: 0 } && !Check(wrong, null).Complete &&
+                Check(valid, Evidence(valid) with { UsesVatInclusiveTotalMethod = null }).Complete,
+                "A source-exact total needs no method assumption; unknown-applicability mismatches remain incomplete");
             var context = new FrenchInvoiceContext15Evidence(null, null, null) { VatInclusiveTotal = Evidence(wrong) };
             check(composite.CheckInvoice(Encoding.UTF8.GetBytes(wrong), false, null, context: context).Issues.Any(i => i.Rule == rule), "Composite preserves VAT-inclusive total findings");
         }
@@ -52,6 +55,8 @@ internal static class FrenchVatInclusiveTotalCases
             var taxableInvoice = Cii(profile, "108.00").Replace("<a:SpecifiedTradeAllowanceCharge>", "<a:ApplicableTradeTax><a:TypeCode>VAT</a:TypeCode><a:BasisAmount>100.00</a:BasisAmount></a:ApplicableTradeTax><a:SpecifiedTradeAllowanceCharge>").Replace("<a:GrandTotalAmount>108.00</a:GrandTotalAmount></a:SpecifiedTradeSettlementHeaderMonetarySummation>", "<a:TaxBasisTotalAmount>100.00</a:TaxBasisTotalAmount><a:GrandTotalAmount>108.00</a:GrandTotalAmount></a:SpecifiedTradeSettlementHeaderMonetarySummation>");
             var taxableEvidence = Evidence(taxableInvoice) with { AllAmountsAssignedToVatBreakdowns = true };
             check(FrenchInvoice15VatTaxableTotalSupplement.Check(Encoding.UTF8.GetBytes(taxableInvoice), taxableEvidence) is { Complete: true, Issues.Count: 0 }, "VAT taxable totals reconcile when all amounts are assigned");
+            check(FrenchInvoice15VatTaxableTotalSupplement.Check(Encoding.UTF8.GetBytes(taxableInvoice), null) is { Complete: true, Issues.Count: 0 }, "An exact CII taxable total needs no applicability evidence");
+
             var mismatch = taxableInvoice.Replace("<a:TaxBasisTotalAmount>100.00", "<a:TaxBasisTotalAmount>100.02");
             var mismatchEvidence = Evidence(mismatch) with { AllAmountsAssignedToVatBreakdowns = true };
             var result = FrenchInvoice15VatTaxableTotalSupplement.Check(Encoding.UTF8.GetBytes(mismatch), mismatchEvidence);
@@ -134,6 +139,8 @@ internal static class FrenchVatInclusiveTotalCases
         var taxableUbl = ubl.Replace("<cac:LegalMonetaryTotal>", "<cac:TaxTotal><cbc:TaxAmount currencyID=\"EUR\">20.00</cbc:TaxAmount><cac:TaxSubtotal><cbc:TaxableAmount>100.00</cbc:TaxableAmount><cbc:TaxAmount>20.00</cbc:TaxAmount><cac:TaxCategory><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal><cac:LegalMonetaryTotal><cbc:TaxExclusiveAmount>100.00</cbc:TaxExclusiveAmount>");
         var taxableUblEvidence = Evidence(taxableUbl) with { AllAmountsAssignedToVatBreakdowns = true };
         check(FrenchInvoice15VatTaxableTotalSupplement.Check(Encoding.UTF8.GetBytes(taxableUbl), taxableUblEvidence) is { Complete: true, Issues.Count: 0 }, "UBL VAT taxable totals use invoice-currency VAT subtotals");
+        check(FrenchInvoice15VatTaxableTotalSupplement.Check(Encoding.UTF8.GetBytes(taxableUbl), null) is { Complete: true, Issues.Count: 0 }, "An exact UBL taxable total needs no applicability evidence");
+
         var ublEvidence = Evidence(ubl) with { UblLineAmounts = new Dictionary<string, string> { ["L1"] = "120.00" }, UblAdjustmentAmounts = new Dictionary<int, string> { [0] = "12.00" } };
         check(Check(ubl, ublEvidence) is { Complete: true, Issues.Count: 0 } && !Check(ubl, ublEvidence with { UblAdjustmentAmounts = null }).Complete && !Check(ubl, ublEvidence with { UblLineAmounts = new Dictionary<string, string> { ["L1"] = "120.00", ["extra"] = "1.00" } }).Complete, "UBL inclusive total requires exactly the supplied contributor amounts");
     }

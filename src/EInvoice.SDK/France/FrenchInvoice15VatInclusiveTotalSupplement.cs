@@ -38,11 +38,11 @@ public static class FrenchInvoice15VatInclusiveTotalSupplement
             var profile = profiles[0].Value;
             if (profile == En || (isCii && profile == Basic)) return new(true, []);
             if (profile != Ctc && !(isCii && profile == FacturX)) return Incomplete();
-            if (evidence is null || evidence.UsesVatInclusiveTotalMethod is null ||
-                !string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase)) return Incomplete();
-            if (evidence.UblLineAmounts?.Count > 10000 || evidence.UblAdjustmentAmounts?.Count > 10000 || evidence.CiiLogisticsAmounts?.Count > 10000) return Incomplete();
-            if ((isCii && (evidence.UblLineAmounts is not null || evidence.UblAdjustmentAmounts is not null)) ||
-                (isUbl && evidence.CiiLogisticsAmounts is not null)) return Incomplete();
+            if (evidence is null && isUbl) return Incomplete();
+            if (evidence is not null && !string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase)) return Incomplete();
+            if (evidence?.UblLineAmounts?.Count > 10000 || evidence?.UblAdjustmentAmounts?.Count > 10000 || evidence?.CiiLogisticsAmounts?.Count > 10000) return Incomplete();
+            if ((isCii && (evidence?.UblLineAmounts is not null || evidence?.UblAdjustmentAmounts is not null)) ||
+                (isUbl && evidence?.CiiLogisticsAmounts is not null)) return Incomplete();
             XElement[] lines, adjustments, logistics, currencies, totals;
             if (isCii)
             {
@@ -65,7 +65,8 @@ public static class FrenchInvoice15VatInclusiveTotalSupplement
                 var monetary = root.Elements(cac + "LegalMonetaryTotal").Take(2).ToArray();
                 totals = monetary.Length == 1 ? monetary[0].Elements(cbc + "TaxInclusiveAmount").Take(2).ToArray() : [];
             }
-            if (currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value) || currencies[0].Value != evidence.CurrencyCode) return Incomplete();
+            if (currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value) || (evidence is not null && currencies[0].Value != evidence.CurrencyCode)) return Incomplete();
+            evidence ??= new FrenchInvoice15VatInclusiveTotalEvidence(string.Empty, currencies[0].Value, null);
             if (evidence.UsesVatInclusiveTotalMethod == false)
                 return evidence.UblLineAmounts is null && evidence.UblAdjustmentAmounts is null && evidence.CiiLogisticsAmounts is null ? new(true, []) : Incomplete();
             if (lines.Length > 10000 || adjustments.Length > 10000 || logistics.Length > 10000 ||
@@ -167,6 +168,7 @@ public static class FrenchInvoice15VatInclusiveTotalSupplement
             if (contributors == 0 || (evidence.CiiLogisticsAmounts?.Keys.Any(key => !usedLogistics.Contains(key)) ?? false) || (isUbl && ((evidence.UblLineAmounts?.Keys.Any(key => !usedLines.Contains(key)) ?? false) ||
                 (evidence.UblAdjustmentAmounts?.Keys.Any(key => !usedAdjustments.Contains(key)) ?? false)))) return Incomplete();
             if (sum == total) return new(true, []);
+            if (evidence.UsesVatInclusiveTotalMethod is null) return Incomplete();
             return new(true, [new Issue("france-invoice-1.5", "information", "The invoice VAT-inclusive total differs from its rounded contributing lines and document adjustments.", profile == FacturX ? "BR-FXEXT-23" : "BR-FREXT-23")]);
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException or OverflowException or InvalidOperationException) { return Incomplete(); }
