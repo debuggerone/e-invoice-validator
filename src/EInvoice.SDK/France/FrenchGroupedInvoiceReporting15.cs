@@ -66,23 +66,31 @@ public static class FrenchGroupedInvoiceReporting15
                 : root.Elements(Cbc + "ProfileID").Take(2).ToArray();
             if (processFields.Length != 1 || processFields[0].HasElements) return Incomplete("The grouped invoice process is missing or ambiguous.");
             var process = processFields[0].Value;
-            if (cii && context.UblGroupGrossAmounts is not null || ubl && context.UblGroupGrossAmounts is null)
-                return Incomplete("UBL group gross evidence is required only for UBL source invoices.");
-            IReadOnlyList<FrenchReportingView15> views;
-            if (process is "S8" or "B8" or "M8")
-                views = cii ? FrenchBidirectional15CiiReader.ReadMultiSeller(snapshot) : FrenchBidirectional15UblReader.ReadMultiSeller(snapshot, context.UblGroupGrossAmounts!);
-            else if (process is "S9" or "B9" or "M9")
-            {
-                var pair = cii ? FrenchBidirectional15CiiReader.Read(snapshot) : FrenchBidirectional15UblReader.Read(snapshot, context.UblGroupGrossAmounts!);
-                views = [pair.SelfBilled, pair.Inverse];
-            }
-            else return Incomplete("A multi-seller or bidirectional invoice process is required.");
+            if (cii && context.UblGroupGrossAmounts is not null)
+                return Incomplete("UBL group gross evidence cannot be used with a CII source invoice.");
+            var multi = process is "S8" or "B8" or "M8";
+            if (!multi && process is not ("S9" or "B9" or "M9"))
+                return Incomplete("A multi-seller or bidirectional invoice process is required.");
+            IReadOnlyList<FrenchReportingView15> views = cii
+                ? multi ? FrenchBidirectional15CiiReader.ReadMultiSeller(snapshot) : ReadBidirectionalCii(snapshot)
+                : FrenchBidirectional15UblReader.ReadForUnit(snapshot, context.UblGroupGrossAmounts, multi, new XmlInputLimits());
+            // Explicit allocation may place source header adjustments on another group;
+            // without a gross amount for every group, that allocation is not derivable.
+            if (ubl && (context.UblGroupGrossAmounts?.Count ?? 0) < views.Count &&
+                root.Elements(XName.Get("AllowanceCharge", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Any())
+                return Incomplete("Header adjustments require explicit UBL group gross amounts for reporting.");
             return Build(hash, views, context, sourceSchema, targetSchema);
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException or FormatException or OverflowException or ArgumentException or InvalidOperationException)
         {
             return Incomplete("The grouped invoice could not be mapped: " + ex.Message);
         }
+    }
+
+    private static IReadOnlyList<FrenchReportingView15> ReadBidirectionalCii(byte[] source)
+    {
+        var pair = FrenchBidirectional15CiiReader.Read(source);
+        return [pair.SelfBilled, pair.Inverse];
     }
 
     /// <summary>Builds from caller-authenticated, source-bound group views; the caller must authenticate their content.</summary>
