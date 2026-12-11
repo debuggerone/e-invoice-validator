@@ -14,6 +14,8 @@ public sealed record FrenchPaymentReporting15CompositeResult(string Outcome, str
     public bool SelectedSchemaChecked { get; init; }
     /// <summary>Identity of the authenticated schema descriptor, when available.</summary>
     public string? SchemaDescriptorSha256 { get; init; }
+    /// <summary>Identity of the trusted code-list descriptor, when supplied.</summary>
+    public string? CodeListDescriptorSha256 { get; init; }
 }
 
 /// <summary>Combines the available transmission, timing and payment rules without claiming full coverage.</summary>
@@ -24,7 +26,12 @@ public static class FrenchPaymentReporting15Composite
 
     /// <summary>Also checks caller-supplied currency evidence and an explicitly selected trusted schema.</summary>
     public static FrenchPaymentReporting15CompositeResult Check(byte[] xml, DateOnly controlDate, XmlInputLimits? inputLimits,
-        FrenchReportingTaxCurrencyEvidence? currencyEvidence, FrenchExchangeSchemaValidator? schema)
+        FrenchReportingTaxCurrencyEvidence? currencyEvidence, FrenchExchangeSchemaValidator? schema) =>
+        Check(xml, controlDate, inputLimits, currencyEvidence, schema, null);
+
+    /// <summary>Also checks present payment currency codes against an authenticated code list.</summary>
+    public static FrenchPaymentReporting15CompositeResult Check(byte[] xml, DateOnly controlDate, XmlInputLimits? inputLimits,
+        FrenchReportingTaxCurrencyEvidence? currencyEvidence, FrenchExchangeSchemaValidator? schema, French15CodeLists? codeLists)
     {
         ArgumentNullException.ThrowIfNull(xml);
         var limits = inputLimits ?? new XmlInputLimits();
@@ -38,14 +45,16 @@ public static class FrenchPaymentReporting15Composite
         var transmission = FrenchReporting15Supplement.CheckXml(snapshot);
         var timing = FrenchReporting15Supplement.CheckXmlTiming(snapshot, controlDate);
         var payment = FrenchPaymentReporting15Validator.Check(snapshot, controlDate, currencyEvidence);
+        var currencies = FrenchPaymentReporting15Validator.CheckCurrencies(snapshot, codeLists);
         var schemaResult = schema?.Check(snapshot, limits);
         // Payment checks preserve individually established rule violations when another field is incomplete.
         var decisive = transmission.Complete ? transmission.Issues.FirstOrDefault(IsRuleError) : null;
         decisive ??= timing.Issues.FirstOrDefault(IsRuleError);
         decisive ??= payment.Issues.FirstOrDefault(IsRuleError);
+        decisive ??= currencies.Issues.FirstOrDefault(IsRuleError);
         if (schemaResult is { Complete: true, SchemaConformant: false })
             decisive ??= schemaResult.Issues.FirstOrDefault(i => i.Severity == "error") ?? new Issue("xsd", "error", "The selected reporting schema rejected the input.");
-        var issues = transmission.Issues.Concat(timing.Issues).Concat(payment.Issues).Concat(schemaResult?.Issues ?? []).Take(1001).ToArray();
+        var issues = transmission.Issues.Concat(timing.Issues).Concat(payment.Issues).Concat(currencies.Issues).Concat(schemaResult?.Issues ?? []).Take(1001).ToArray();
         if (decisive is not null && issues.Length < 1000 && !issues.Contains(decisive)) issues = [.. issues, decisive];
         if (issues.Length > 1000)
         {
@@ -57,7 +66,8 @@ public static class FrenchPaymentReporting15Composite
         return new(decisive is null ? "incomplete" : "rejected", hash, Array.AsReadOnly(issues))
         {
             SelectedSchemaChecked = schemaResult?.Complete == true,
-            SchemaDescriptorSha256 = schema?.DescriptorSha256
+            SchemaDescriptorSha256 = schema?.DescriptorSha256,
+            CodeListDescriptorSha256 = codeLists?.DescriptorSha256
         };
     }
 

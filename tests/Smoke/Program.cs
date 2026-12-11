@@ -1979,6 +1979,13 @@ try
               "French reporting checks tax-total currency using evidence bound to the exact report");
         var reportingCurrencyDescriptor = Encoding.UTF8.GetBytes("""{"schemaVersion":1,"standard":"afnor-xp-z12-012","version":"1.5","sourceArchiveSha256":"0000000000000000000000000000000000000000000000000000000000000000","lists":{"currency":["EUR","USD"],"noteSubject":["AAB"]}}""");
         var reportingCurrencies = EInvoice.SDK.France.French15CodeLists.Load(reportingCurrencyDescriptor, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(reportingCurrencyDescriptor)));
+        var knownPaymentCurrency = EInvoice.SDK.France.FrenchPaymentReporting15Validator.CheckCurrencies(Encoding.UTF8.GetBytes(paymentCompositeXml), reportingCurrencies);
+        var invalidPaymentCurrencyXml = Encoding.UTF8.GetBytes(paymentCompositeXml.Replace("<CurrencyCode>EUR</CurrencyCode>", "<CurrencyCode>ZZZ</CurrencyCode>"));
+        var invalidPaymentCurrency = EInvoice.SDK.France.FrenchPaymentReporting15Composite.Check(invalidPaymentCurrencyXml, new DateOnly(2026, 12, 11), null, null, null, reportingCurrencies);
+        var unavailablePaymentCurrencyList = EInvoice.SDK.France.FrenchPaymentReporting15Validator.CheckCurrencies(Encoding.UTF8.GetBytes(paymentCompositeXml), null);
+        CheckFrench(knownPaymentCurrency.Complete && knownPaymentCurrency.Issues.Count == 0 && invalidPaymentCurrency.Outcome == "rejected" &&
+            invalidPaymentCurrency.Issues.Any(i => i.Rule == "FR-PPF-G1-10") && !unavailablePaymentCurrencyList.Complete,
+            "French payment reporting validates present currency codes against a trusted list");
         var supportedCurrencies = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckCurrencies(Encoding.UTF8.GetBytes(transactionTotalsXml), reportingCurrencies);
         var noteXml = transactionTotalsXml.Replace("<CurrencyCode>EUR</CurrencyCode>", "<CurrencyCode>EUR</CurrencyCode><IncludedNote><Subject>AAB</Subject><Content>Payment note</Content></IncludedNote>");
         var trustedNote = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckNoteSubjects(Encoding.UTF8.GetBytes(noteXml), reportingCurrencies);

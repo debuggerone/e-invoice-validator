@@ -13,6 +13,44 @@ public static class FrenchPaymentReporting15Validator
     private static readonly HashSet<decimal> Rates = [0m, 10m, 13m, 20m, 8.5m, 19.6m, 2.1m, 5.5m, 7m, 20.6m, 1.05m, 0.9m, 1.75m, 9.2m, 9.6m];
     private static readonly Regex Number = new(@"^-?[0-9]+(?:\.[0-9]+)?$", RegexOptions.CultureInvariant);
 
+    /// <summary>Checks present flow 10.2 and 10.4 currency codes against an explicitly trusted ISO 4217 list.</summary>
+    public static FrenchReporting15Result CheckCurrencies(byte[] xml, French15CodeLists? codeLists)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        var issues = new List<Issue>();
+        var complete = true;
+        try
+        {
+            var root = FrenchBoundedXml.Load(xml);
+            if (root.Name != XName.Get("Report")) throw new InvalidDataException();
+            var report = One(root, "PaymentsReport", true)!;
+            var groups = report.Elements().Where(e => e.Name == XName.Get("Invoice") || e.Name == XName.Get("Transactions")).Take(10001).ToArray();
+            if (groups.Length is 0 or > 10000) throw new InvalidDataException();
+            var count = 0;
+            foreach (var group in groups)
+            {
+                var payment = One(group, "Payment", true)!;
+                foreach (var subtotal in payment.Elements("SubTotals"))
+                {
+                    if (++count > 10000) throw new InvalidDataException();
+                    var currency = One(subtotal, "CurrencyCode", false);
+                    if (currency is null) continue;
+                    var code = Value(currency);
+                    if (string.IsNullOrWhiteSpace(code))
+                        issues.Add(new Issue("france-reporting-1.5", "error", "A present payment currency code must not be empty.", "FR-PPF-G1-10"));
+                    else if (codeLists?.HasList("currency") != true) complete = false;
+                    else if (!codeLists.Contains("currency", code))
+                        issues.Add(new Issue("france-reporting-1.5", "error", "The payment currency is not in the trusted currency list.", "FR-PPF-G1-10"));
+                    if (issues.Count >= 998) { complete = false; break; }
+                }
+                if (issues.Count >= 998) break;
+            }
+        }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException) { complete = false; }
+        if (!complete) issues.Add(new Issue("france-reporting-1.5", "information", "Payment currency codes could not be assessed with the supplied data and trusted list."));
+        return new(complete, issues.AsReadOnly());
+    }
+
     /// <summary>Checks invoice payment fields against selected 1.5 rules using the caller's control date.</summary>
     /// <remarks>Only unnamespaced flow 10 XML is supported. An absent currency is not assumed to be EUR; its actual currency must be established separately. Complete describes only these selected checks.</remarks>
     public static FrenchReporting15Result Check(byte[] xml, DateOnly controlDate) => Check(xml, controlDate, null);

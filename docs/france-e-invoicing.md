@@ -424,3 +424,5 @@ python3 scripts/prepare-france-15-composite-package.py var/facturx-1.10 /path/to
 Flow 10.1 reporting views retain individual CII and UBL detail-line notes and optional subject codes. The invoice fragment writes each note separately, truncating its text to 1,024 characters; trusted code-list validation and full reporting conformance remain separate.
 
 The reporting composite also checks line-note subject codes against the caller-trusted note-subject list (G1.52). Without that list, the subject check remains incomplete.
+
+Payment reporting checks present flow 10.2 and 10.4 currency codes against an explicitly trusted ISO 4217 list (G1.10). The CLI accepts `--codelists=PATH --codelists-sha256=SHA256`; omitted currency fields still require the separate currency evidence used by G6.27.
