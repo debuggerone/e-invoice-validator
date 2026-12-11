@@ -9,6 +9,14 @@ internal static class FrenchInvoice15VatAssignment
     internal static bool IsUnambiguous(XElement root, bool isCii, string currency, IReadOnlyList<XElement> lines,
         IReadOnlyList<XElement> adjustments, IReadOnlyList<XElement> logistics)
     {
+        return TryAssign(root, isCii, currency, lines, adjustments, logistics, out _);
+    }
+
+    internal static bool TryAssign(XElement root, bool isCii, string currency, IReadOnlyList<XElement> lines,
+        IReadOnlyList<XElement> adjustments, IReadOnlyList<XElement> logistics, out Dictionary<XElement, XElement> assignments)
+    {
+        assignments = new Dictionary<XElement, XElement>();
+        var result = assignments;
         XNamespace cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
         XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
         XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
@@ -61,13 +69,15 @@ internal static class FrenchInvoice15VatAssignment
             key = (category, rate, reasonCode, reason);
             return true;
         }
-        var keys = new HashSet<(string Category, BigInteger? Rate, string? ReasonCode, string? Reason)>();
+        var keys = new Dictionary<(string Category, BigInteger? Rate, string? ReasonCode, string? Reason), XElement>();
         foreach (var tax in breakdowns)
-            if (!Key(tax, out var key) || !keys.Add(key)) return false;
-        bool Matches(IEnumerable<XElement> candidates)
+            if (!Key(tax, out var key) || !keys.TryAdd(key, tax)) return false;
+        bool Matches(XElement contributor, IEnumerable<XElement> candidates)
         {
             var taxes = candidates.Take(2).ToArray();
-            return taxes.Length == 1 && Key(taxes[0], out var key) && keys.Contains(key);
+            if (taxes.Length != 1 || !Key(taxes[0], out var key) || !keys.TryGetValue(key, out var breakdown)) return false;
+            result.Add(contributor, breakdown);
+            return true;
         }
         foreach (var line in lines)
         {
@@ -84,12 +94,12 @@ internal static class FrenchInvoice15VatAssignment
                 if (items.Length != 1) return false;
                 groups = items[0].Elements(cac + "ClassifiedTaxCategory");
             }
-            if (!Matches(groups)) return false;
+            if (!Matches(line, groups)) return false;
         }
         foreach (var adjustment in adjustments)
-            if (!Matches(adjustment.Elements(isCii ? ram + "CategoryTradeTax" : cac + "TaxCategory"))) return false;
+            if (!Matches(adjustment, adjustment.Elements(isCii ? ram + "CategoryTradeTax" : cac + "TaxCategory"))) return false;
         foreach (var charge in logistics)
-            if (!Matches(charge.Elements(ram + "AppliedTradeTax"))) return false;
+            if (!Matches(charge, charge.Elements(ram + "AppliedTradeTax"))) return false;
         return true;
     }
 }
