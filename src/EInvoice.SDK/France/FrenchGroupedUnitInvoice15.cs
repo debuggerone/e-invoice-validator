@@ -661,9 +661,14 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                         if (next is null) generatedSettlement.Add(new XElement(periods[0])); else next.AddBeforeSelf(new XElement(periods[0]));
                     }
                 }
-                var before = generatedSettlement.Element(ram + "SpecifiedTradeSettlementLineMonetarySummation");
+                var referenceAnchor = generatedSettlement.Element(ram + "SpecifiedTradeSettlementLineMonetarySummation")
+                    ?? throw new InvalidDataException("The generated line monetary summation is missing.");
                 foreach (var reference in originalSettlement?.Elements(ram + "InvoiceReferencedDocument") ?? [])
-                    if (before is null) generatedSettlement.Add(new XElement(reference)); else before.AddBeforeSelf(new XElement(reference));
+                {
+                    var copy = new XElement(reference);
+                    referenceAnchor.AddAfterSelf(copy);
+                    referenceAnchor = copy;
+                }
                 foreach (var reference in originalSettlement?.Elements(ram + "AdditionalReferencedDocument") ?? [])
                 {
                     var types = reference.Elements(ram + "TypeCode").Take(2).ToArray();
