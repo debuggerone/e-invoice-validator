@@ -623,17 +623,41 @@ public static class FrenchCdar15Supplement
                 {
                     CheckPlatformTimestamp(detail.Element(Ram + "ReferenceDateTime"));
                     CheckMappedTimestamp(detail.Elements(Ram + "ReferenceDateTime"), "MDT-110", false);
+                    // Annex A's reason table requires a note for AUTRE, including
+                    // when the detail describes an earlier event.
+                    if (detail.Elements(Ram + "ReasonCode").Any(r => !r.HasElements && r.Value == "AUTRE"))
+                    {
+                        var notes = detail.Elements(Ram + "IncludedNote").SelectMany(n => n.Elements(Ram + "Content")).ToArray();
+                        if (!notes.Any(n => !n.HasElements && !string.IsNullOrWhiteSpace(n.Value)))
+                        {
+                            if (notes.Any(n => n.HasElements)) complete = false;
+                            else Add("AFNOR-1.5-CDAR-REASON-NOTE", "The AUTRE reason requires an explanatory status note.", detail);
+                        }
+                    }
                     var detailStatusValues = detail.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                    var reasonStatus = detailStatusValues.Length == 0 ? status :
+                        detailStatusValues.Length == 1 && !detailStatusValues[0].HasElements ? detailStatusValues[0].Value : null;
+                    if (detail.Elements(Ram + "ReasonCode").Any(r => !r.HasElements &&
+                        (r.Value is "REF_CT_ABSENT" or "REF_ERR" or "NON_TRANSMISE" ||
+                         (r.Value == "CMD_ERR" && (reasonStatus is null or "210")))))
+                    {
+                        if (findings.Count >= 1000) throw new InvalidDataException("Diagnostic limit exceeded.");
+                        complete = false;
+                        findings.Add(new Issue("france-cdar-1.5", "information", "A reason-specific reference or business context requirement has not been assessed.", "AFNOR-1.5-CDAR-REASON-CONTEXT"));
+                    }
                     if (detailStatusValues.Length > 1 || detailStatusValues.Any(s => s.HasElements))
                         complete = false;
                     else if (!statusAmbiguous && status is null && detailStatusValues.Length == 1)
                     {
                         var detailStatusValue = detailStatusValues[0].Value;
-                        if (ReasonRequiredStatuses.Contains(detailStatusValue) &&
+                        var detailReasons = detail.Elements(Ram + "ReasonCode").ToArray();
+                        var detailNotes = detail.Elements(Ram + "IncludedNote").SelectMany(n => n.Elements(Ram + "Content")).ToArray();
+                        if (detailReasons.Any(r => r.HasElements) || detailNotes.Any(n => n.HasElements)) complete = false;
+                        if (ReasonRequiredStatuses.Contains(detailStatusValue) && !detailReasons.Any(r => r.HasElements) &&
                             !detail.Elements(Ram + "ReasonCode").Any(code => !code.HasElements && !string.IsNullOrWhiteSpace(code.Value)))
                             Add("BR-FR-CDV-15", "This lifecycle status requires a reason code.", detail);
                         if (addressedToPublicPlatform && detailStatusValue is ("210" or "208") &&
-                            !detail.Elements(Ram + "IncludedNote").SelectMany(n => n.Elements(Ram + "Content")).Any(n => !n.HasElements && !string.IsNullOrWhiteSpace(n.Value)))
+                            !detailNotes.Any(n => n.HasElements) && !detailNotes.Any(n => !string.IsNullOrWhiteSpace(n.Value)))
                             Add("FR-PPF-G7-25", "This public-platform status requires a reason comment.", detail);
                         if (detailStatusValue == "212")
                         {
@@ -647,7 +671,7 @@ public static class FrenchCdar15Supplement
                         }
                     }
                     foreach (var detailStatus in detail.Elements(Ram + "ProcessConditionCode"))
-                        if (!InvoiceStatuses.Contains(detailStatus.Value))
+                        if (!detailStatus.HasElements && !InvoiceStatuses.Contains(detailStatus.Value))
                             Add("BR-FR-CDV-CL-06", "The lifecycle detail status is not in the AFNOR 1.5 invoice status list.", detailStatus);
                     if (string.IsNullOrWhiteSpace((string?)detail.Element(Ram + "SequenceNumeric")))
                         Add("BR-FR-CDV-16", "Each lifecycle status detail requires a sequence number.", detail);

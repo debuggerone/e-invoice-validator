@@ -247,10 +247,12 @@ public static class French15CodeListChecks
                     Add("invoiceType", references.SelectMany(r => r.Elements(Ram + "TypeCode")));
                 AddAttributes("currency", references.SelectMany(r => r.Elements(Ram + "SpecifiedDocumentStatus"))
                     .SelectMany(s => s.Elements(Ram + "SpecifiedDocumentCharacteristic")).SelectMany(c => c.Elements(Ram + "ValueAmount")).Attributes("currencyID"));
-                var senderCodes = (root.Element(Cdar + "ExchangedDocument")?.Element(Ram + "SenderTradeParty")?.Elements(Ram + "GlobalID") ?? [])
-                    .Where(id => (string?)id.Attribute("schemeID") == "0238" && !string.IsNullOrWhiteSpace(id.Value))
-                    .Select(id => id.Value).Distinct(StringComparer.Ordinal).ToArray();
-                if (senderCodes.Length > 1) unavailableContexts.Add("ambiguous sender context");
+                var exchangedDocuments = root.Elements(Cdar + "ExchangedDocument").Take(2).ToArray();
+                var senders = exchangedDocuments.Length == 1 ? exchangedDocuments[0].Elements(Ram + "SenderTradeParty").Take(2).ToArray() : [];
+                var senderIds = (senders.Length == 1 ? senders[0].Elements(Ram + "GlobalID") : Enumerable.Empty<XElement>())
+                    .Where(id => (string?)id.Attribute("schemeID") == "0238").Take(2).ToArray();
+                var senderAmbiguous = exchangedDocuments.Length > 1 || senders.Length > 1 || senderIds.Length > 1 || senderIds.Any(id => id.HasElements);
+                var senderCodes = senderAmbiguous ? Array.Empty<string>() : senderIds.Where(id => !string.IsNullOrWhiteSpace(id.Value)).Select(id => id.Value).ToArray();
                 foreach (var reference in references)
                 {
                     foreach (var detail in reference.Elements(Ram + "SpecifiedDocumentStatus"))
@@ -269,6 +271,8 @@ public static class French15CodeListChecks
                              (referenceStatus.Length == 1 && referenceStatus[0].Value != status));
                         foreach (var reason in detail.Elements(Ram + "ReasonCode"))
                         {
+                            if (reason.HasElements) { unavailableContexts.Add("ambiguous reason code"); continue; }
+                            if (status == "210" && senderAmbiguous) { unavailableContexts.Add("ambiguous sender context"); continue; }
                             // A historical refusal may have a different sender from this message.
                             if (status == "210" && historical)
                             { unavailableContexts.Add("historical refusal sender context"); continue; }
@@ -289,8 +293,10 @@ public static class French15CodeListChecks
                             }
                             if (status == "210" && senderCodes.Length != 1)
                             {
-                                if (senderCodes.Length > 1 || (!lists.Contains(list, reason.Value) &&
-                                    (!lists.HasList("cdarReason210B2G") || lists.Contains("cdarReason210B2G", reason.Value))))
+                                // With no sender evidence, a reason is decidable only
+                                // when both possible refusal lists agree.
+                                if (!lists.HasList("cdarReason210B2G") ||
+                                    lists.Contains("cdarReason210B2B", reason.Value) != lists.Contains("cdarReason210B2G", reason.Value))
                                 { unavailableContexts.Add("B2G sender context"); continue; }
                             }
                             items.Add((list, reason, reason.Value));
