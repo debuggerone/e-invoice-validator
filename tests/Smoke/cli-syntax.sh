@@ -549,3 +549,9 @@ if [ "$status" -ne 64 ]; then
     echo "Expected duplicate VAT breakdown evidence options to fail usage, got $status" >&2
     exit 1
 fi
+status=0
+dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice unused unused --other-processing --vat-inclusive-adjustments=one --vat-inclusive-adjustments=two >/dev/null 2>&1 || status=$?
+if [ "$status" -ne 64 ]; then
+    echo "Expected duplicate VAT-inclusive adjustment evidence options to fail usage, got $status" >&2
+    exit 1
+fi
