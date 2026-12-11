@@ -64,6 +64,16 @@ public static class FrenchCdarB2gRefusalReasons
                     }
                     var statuses = detailStatuses.Length == 1 ? detailStatuses : referenceStatuses;
                     var exclusiveReason = B2gOnly.Contains(reason.Value);
+                    if (exclusiveReason)
+                    {
+                        var notes = reason.Parent!.Elements(Ram + "IncludedNote").SelectMany(n => n.Elements(Ram + "Content")).ToArray();
+                        if (!notes.Any(n => !n.HasElements && !string.IsNullOrWhiteSpace(n.Value)))
+                        {
+                            if (notes.Any(n => n.HasElements)) Incomplete();
+                            else issues.Add(new Issue("france-cdar-1.5", "error", "This refusal reason requires an explanatory status note.", "BR-FR-CDV-CL-09"));
+                        }
+                        if (issues.Count >= 999) { Incomplete(); break; }
+                    }
                     var historicalRefusal = detailStatuses.Length == 1 && detailStatuses[0].Value == "210" &&
                         (referenceStatuses.Length > 1 || referenceStatuses.Any(s => s.HasElements) ||
                          (referenceStatuses.Length == 1 && referenceStatuses[0].Value != "210"));
@@ -75,7 +85,8 @@ public static class FrenchCdarB2gRefusalReasons
                     }
                     if (!exclusiveReason)
                     {
-                        var ids = sender.Length == 1 ? sender[0].Elements(Ram + "GlobalID").Take(2).ToArray() : [];
+                        var ids = sender.Length == 1 ? sender[0].Elements(Ram + "GlobalID")
+                            .Where(id => (string?)id.Attribute("schemeID") == "0238").Take(2).ToArray() : [];
                         var confirmedB2gSender = ids.Length == 1 && !ids[0].HasElements &&
                             (string?)ids[0].Attribute("schemeID") == "0238" && ids[0].Value == "9999";
                         if (statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "210" && confirmedB2gSender &&
@@ -101,14 +112,12 @@ public static class FrenchCdarB2gRefusalReasons
                         if (sender.Length != 1) Incomplete();
                         else
                         {
-                            var ids = sender[0].Elements(Ram + "GlobalID").Take(2).ToArray();
+                            var ids = sender[0].Elements(Ram + "GlobalID")
+                                .Where(id => (string?)id.Attribute("schemeID") == "0238").Take(2).ToArray();
                             if (ids.Length > 1 || ids.Any(id => id.HasElements)) Incomplete();
                             else if (ids.Length == 0 || (string?)ids[0].Attribute("schemeID") != "0238" || ids[0].Value != "9999")
                                 issues.Add(new Issue("france-cdar-1.5", "error", "This refusal reason requires the specified sender identifier.", "BR-FR-CDV-CL-09"));
                         }
-                        if (!(reason.Parent?.Elements(Ram + "IncludedNote").SelectMany(n => n.Elements(Ram + "Content")) ?? [])
-                            .Any(n => !n.HasElements && !string.IsNullOrWhiteSpace(n.Value)))
-                            issues.Add(new Issue("france-cdar-1.5", "error", "This refusal reason requires an explanatory status note.", "BR-FR-CDV-CL-09"));
                     }
                     if (issues.Count >= 999) { Incomplete(); break; }
                 }
