@@ -37,6 +37,7 @@ public sealed class FrenchExchangeSchemaValidator
     private IReadOnlySet<string>? documentIdentifiers;
     private IReadOnlySet<string>? processIdentifiers;
     private DateOnly? validFrom, validThrough;
+    private DateOnly? assessmentDate;
     /// <summary>SHA-256 of the authenticated descriptor, or null when constructed from explicit in-memory settings.</summary>
     public string? DescriptorSha256 { get; private init; }
 
@@ -111,17 +112,27 @@ public sealed class FrenchExchangeSchemaValidator
         return new HashSet<string>(identifiers, StringComparer.Ordinal);
     }
 
+    /// <summary>Returns a separate schema selection with the caller-supplied assessment date for composite and builder checks.</summary>
+    /// <remarks>The date does not authenticate applicability and does not change the generic schema-only Check method.
+    /// Explicit date overloads use their own argument instead of this selection.</remarks>
+    public FrenchExchangeSchemaValidator WithAssessmentDate(DateOnly date)
+    {
+        var copy = (FrenchExchangeSchemaValidator)MemberwiseClone();
+        copy.assessmentDate = date;
+        return copy;
+    }
+
     private static FrenchSchemaCheckResult Unbound() => new(false, false,
         [new Issue("schema-selection", "information", "Selected schema is not bound to this document syntax and profile.")]);
 
     /// <summary>Checks an invoice only when its detected syntax and exact profile are bound by the authenticated descriptor.</summary>
-    public FrenchSchemaCheckResult CheckInvoice(byte[] xml, XmlInputLimits inputLimits) => CheckInvoice(xml, inputLimits, null);
+    public FrenchSchemaCheckResult CheckInvoice(byte[] xml, XmlInputLimits inputLimits) => CheckInvoice(xml, inputLimits, assessmentDate);
 
     /// <summary>Checks an invoice using an independently supplied schema assessment date.</summary>
     public FrenchSchemaCheckResult CheckInvoice(byte[] xml, XmlInputLimits inputLimits, DateOnly? assessmentDate) => CheckProfiled(xml, inputLimits, false, assessmentDate);
 
     /// <summary>Checks a CDAR message only when its exact profile is bound by the authenticated descriptor.</summary>
-    public FrenchSchemaCheckResult CheckCdar(byte[] xml, XmlInputLimits inputLimits) => CheckCdar(xml, inputLimits, null);
+    public FrenchSchemaCheckResult CheckCdar(byte[] xml, XmlInputLimits inputLimits) => CheckCdar(xml, inputLimits, assessmentDate);
 
     /// <summary>Checks CDAR using an independently supplied schema assessment date.</summary>
     public FrenchSchemaCheckResult CheckCdar(byte[] xml, XmlInputLimits inputLimits, DateOnly? assessmentDate) => CheckProfiled(xml, inputLimits, true, assessmentDate);
@@ -152,7 +163,7 @@ public sealed class FrenchExchangeSchemaValidator
             (validFrom is null || date >= validFrom.Value) && (validThrough is null || date <= validThrough.Value));
 
     /// <summary>Checks a reporting document only against a selected Report schema.</summary>
-    public FrenchSchemaCheckResult CheckReporting(byte[] xml, XmlInputLimits inputLimits) => CheckReporting(xml, inputLimits, null);
+    public FrenchSchemaCheckResult CheckReporting(byte[] xml, XmlInputLimits inputLimits) => CheckReporting(xml, inputLimits, assessmentDate);
 
     /// <summary>Checks a reporting document using an independently supplied schema assessment date.</summary>
     public FrenchSchemaCheckResult CheckReporting(byte[] xml, XmlInputLimits inputLimits, DateOnly? assessmentDate)

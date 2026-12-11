@@ -758,6 +758,12 @@ try
         var boundDefinition = new EInvoice.SDK.France.FrenchSchemaPackageDefinition(boundManifest, "bound.xsd", "CrossIndustryInvoice", ciiNs, [], []) { DocumentIdentifiers = ["urn:cen.eu:en16931:2017"] };
         var boundDescriptor = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(boundDefinition);
         var boundValidator = EInvoice.SDK.France.FrenchExchangeSchemaValidator.Load(root, boundDescriptor, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(boundDescriptor)));
+        EInvoice.SDK.France.FrenchExchangeSchemaValidator Bounded(EInvoice.SDK.France.FrenchSchemaPackageDefinition definition)
+        {
+            var bytes = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(definition with { ValidFrom = new DateOnly(2026, 1, 1), ValidThrough = new DateOnly(2026, 12, 31) });
+            return EInvoice.SDK.France.FrenchExchangeSchemaValidator.Load(root, bytes, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)));
+        }
+        var boundedInvoiceSchema = Bounded(boundDefinition);
         var ciiProfile = Encoding.UTF8.GetBytes("""<r:CrossIndustryInvoice xmlns:r="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"><r:ExchangedDocumentContext><a:GuidelineSpecifiedDocumentContextParameter><a:ID>urn:cen.eu:en16931:2017</a:ID></a:GuidelineSpecifiedDocumentContextParameter></r:ExchangedDocumentContext></r:CrossIndustryInvoice>""");
         var wrongProfile = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(ciiProfile).Replace("urn:cen.eu:en16931:2017", "urn:other"));
         CheckFrench(boundValidator.CheckInvoice(ciiProfile, new XmlInputLimits()).Complete &&
@@ -807,6 +813,12 @@ try
             EInvoice.SDK.France.FrenchCdar15Supplement.Check(Encoding.UTF8.GetBytes(input), ppf);
         var emptyCdarPackage = SmokeCases.France.FrenchTestPackage.Create(cdar: true, check: CheckFrench);
         var cdarComposite = new EInvoice.SDK.France.French15CompositeValidator(emptyCdarPackage);
+        var boundedCdarSchema = Bounded(cdarDefinition);
+        var cdarDateMissing = cdarComposite.CheckCdarWithSchema(Encoding.UTF8.GetBytes(cdar), true, boundedCdarSchema);
+        var cdarDateGood = cdarComposite.CheckCdarWithSchemaAndAllEvidence(Encoding.UTF8.GetBytes(cdar), true, boundedCdarSchema.WithAssessmentDate(new DateOnly(2026, 12, 31)));
+        var cdarDateWrong = cdarComposite.CheckCdarWithSchemaAndEvidence(Encoding.UTF8.GetBytes(cdar), true, boundedCdarSchema.WithAssessmentDate(new DateOnly(2027, 1, 1)));
+        CheckFrench(!cdarDateMissing.SelectedSchemaChecked && cdarDateGood.SelectedSchemaChecked && !cdarDateWrong.SelectedSchemaChecked,
+            "French CDAR composite applies the explicit schema date without fallback");
         var cdarWrongSchema = cdarComposite.CheckCdarWithSchema(Encoding.UTF8.GetBytes(cdar), true, validator);
         CheckFrench(!cdarWrongSchema.SelectedSchemaChecked && cdarWrongSchema.Issues.Any(i => i.Stage == "schema-selection") && cdarWrongSchema.InputSha256?.Length == 64,
               "French CDAR composite leaves a wrong schema selection incomplete");
@@ -821,6 +833,12 @@ try
         catch (ArgumentException) { forgedHistoricalRejected = true; }
         CheckFrench(forgedHistoricalRejected, "French composite rejects fabricated historical packages");
         var emptyInvoicePackage = SmokeCases.France.FrenchTestPackage.Create();
+        var invoiceDateGood = new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage, null, new XmlInputLimits(), boundedInvoiceSchema.WithAssessmentDate(new DateOnly(2026, 1, 1))).CheckInvoice(ciiProfile, false, null);
+        var invoiceDateMissing = new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage, null, new XmlInputLimits(), boundedInvoiceSchema).CheckInvoice(ciiProfile, false, null);
+        CheckFrench(invoiceDateGood.SelectedSchemaChecked && !invoiceDateMissing.SelectedSchemaChecked &&
+              !boundedInvoiceSchema.CheckInvoice(ciiProfile, new XmlInputLimits()).Complete &&
+              !boundedInvoiceSchema.WithAssessmentDate(new DateOnly(2026, 1, 1)).CheckInvoice(ciiProfile, new XmlInputLimits(), null).Complete,
+              "French invoice composite uses an isolated schema date and explicit null never falls back");
         var invoiceSchemaComposite = new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage, null, new XmlInputLimits(), validator);
         var invoiceWrongSchema = invoiceSchemaComposite.CheckInvoice(Encoding.UTF8.GetBytes(cdar), false, null);
         CheckFrench(!invoiceWrongSchema.SelectedSchemaChecked && invoiceWrongSchema.Issues.Any(i => i.Stage == "schema-selection") && invoiceWrongSchema.InputSha256?.Length == 64,
@@ -2146,6 +2164,7 @@ try
         var reportDescriptorBytes = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(reportDefinition);
         var reportDescriptorHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(reportDescriptorBytes)).ToLowerInvariant();
         var identifiedReportSchema = EInvoice.SDK.France.FrenchExchangeSchemaValidator.Load(root, reportDescriptorBytes, reportDescriptorHash);
+        var boundedReportSchema = Bounded(reportDefinition);
         CheckFrench(identifiedReportSchema.DescriptorSha256 == reportDescriptorHash && reportSchema.DescriptorSha256 is null,
               "French schema validation retains the authenticated descriptor identity");
         var duplicateSchemaDescriptor = Encoding.UTF8.GetBytes("""{"Entry":"a.xsd","Entry":"b.xsd"}""");
@@ -2177,6 +2196,12 @@ try
         var identifiedTransaction = EInvoice.SDK.France.FrenchReporting15DocumentBuilder.Create(reportingEnvelope, [fragmentView], new XmlInputLimits(), identifiedReportSchema);
         CheckFrench(identifiedTransaction.SelectedSchemaChecked && identifiedTransaction.SchemaDescriptorSha256 == reportDescriptorHash,
               "French reporting retains the selected schema descriptor identity");
+        var datedBuiltReport = EInvoice.SDK.France.FrenchReporting15DocumentBuilder.Create(reportingEnvelope, [fragmentView], new XmlInputLimits(), boundedReportSchema.WithAssessmentDate(new DateOnly(2026, 12, 31)));
+        var undatedBuilderRejected = false;
+        try { _ = EInvoice.SDK.France.FrenchReporting15DocumentBuilder.Create(reportingEnvelope, [fragmentView], new XmlInputLimits(), boundedReportSchema); }
+        catch (InvalidDataException) { undatedBuilderRejected = true; }
+        CheckFrench(datedBuiltReport.SelectedSchemaChecked && undatedBuilderRejected,
+              "French reporting builder accepts only the dated selection for a bounded schema");
         var wrongTransactionSchemaRejected = false;
         try { EInvoice.SDK.France.FrenchReporting15DocumentBuilder.Create(reportingEnvelope, [fragmentView], new XmlInputLimits(), validator); }
         catch (InvalidDataException) { wrongTransactionSchemaRejected = true; }
@@ -2710,6 +2735,9 @@ try
         var wrongPaymentCurrency = new EInvoice.SDK.France.FrenchReportingTaxCurrencyEvidence(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(noPaymentCurrency)), new Dictionary<int, string> { [0] = "USD" });
         var schemaCheckedPaymentComposite = EInvoice.SDK.France.FrenchPaymentReporting15Composite.Check(noPaymentCurrency, new DateOnly(2026, 12, 11), null, wrongPaymentCurrency, reportSchema);
         var schemaRejectedPaymentComposite = EInvoice.SDK.France.FrenchPaymentReporting15Composite.Check(noPaymentCurrency, new DateOnly(2026, 12, 11), null, null, validator);
+        var paymentDated = EInvoice.SDK.France.FrenchPaymentReporting15Composite.Check(noPaymentCurrency, new DateOnly(2026, 12, 11), null, null, boundedReportSchema.WithAssessmentDate(new DateOnly(2026, 12, 1)));
+        var paymentUndated = EInvoice.SDK.France.FrenchPaymentReporting15Composite.Check(noPaymentCurrency, new DateOnly(2026, 12, 11), null, null, boundedReportSchema);
+        CheckFrench(paymentDated.SelectedSchemaChecked && !paymentUndated.SelectedSchemaChecked, "French payment reporting uses its selected schema assessment date");
         CheckFrench(schemaCheckedPaymentComposite.SelectedSchemaChecked && schemaCheckedPaymentComposite.Outcome == "rejected" && schemaCheckedPaymentComposite.Issues.Any(i => i.Rule == "FR-PPF-G6-27") &&
               !schemaRejectedPaymentComposite.SelectedSchemaChecked && schemaRejectedPaymentComposite.Issues.Any(i => i.Stage == "schema-selection"), "French payment reporting combines report-bound currency and selected-schema checks");
         const string transactionTotalsXml = """<Report><TransactionsReport><Invoice><ID>INV-1</ID><TypeCode>380</TypeCode><CurrencyCode>EUR</CurrencyCode><BusinessProcess><ID>B1</ID></BusinessProcess><Seller><CompanyId schemeId="0002">987654321</CompanyId><TaxRegistrationId qualifyingId="VAT">FR987</TaxRegistrationId></Seller><Buyer><CompanyId schemeId="0002">123456789</CompanyId><TaxRegistrationId qualifyingId="VAT">FR123</TaxRegistrationId></Buyer><MonetaryTotal><TaxExclusiveAmount>20</TaxExclusiveAmount><TaxAmount>4</TaxAmount></MonetaryTotal><TaxSubTotal><TaxableAmount>20.01</TaxableAmount><TaxAmount>4.01</TaxAmount><TaxCategory><Code>S</Code><Percent>20</Percent></TaxCategory></TaxSubTotal></Invoice><Transactions><TransactionsCurrency>USD</TransactionsCurrency><CategoryCode>TLB1</CategoryCode><TaxExclusiveAmount>10</TaxExclusiveAmount><TaxTotal>9</TaxTotal><TaxSubtotal><TaxableAmount>10</TaxableAmount><TaxTotal>2</TaxTotal><TaxPercent>20</TaxPercent></TaxSubtotal></Transactions></TransactionsReport></Report>""";
@@ -2821,6 +2849,9 @@ try
         var taxCurrencyComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(compositeBytes, new DateOnly(2026, 12, 11), true, [], null, null, compositeTaxEvidence);
         var schemaCheckedComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(compositeBytes, new DateOnly(2026, 12, 11), true, [], null, null, null, reportSchema);
         var schemaRejectedComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(compositeBytes, new DateOnly(2026, 12, 11), true, [], null, null, null, validator);
+        var transactionDated = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(compositeBytes, new DateOnly(2026, 12, 11), true, [], null, null, null, boundedReportSchema.WithAssessmentDate(new DateOnly(2026, 12, 1)));
+        var transactionUndated = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(compositeBytes, new DateOnly(2026, 12, 11), true, [], null, null, null, boundedReportSchema);
+        CheckFrench(transactionDated.SelectedSchemaChecked && !transactionUndated.SelectedSchemaChecked, "French transaction reporting uses its selected schema assessment date");
         CheckFrench(schemaCheckedComposite.SelectedSchemaChecked && schemaCheckedComposite.Outcome == "incomplete" && !schemaRejectedComposite.SelectedSchemaChecked && schemaRejectedComposite.Issues.Any(i => i.Stage == "schema-selection"),
               "French transaction reporting applies the selected schema to the captured input");
         CheckFrench(taxCurrencyComposite.Outcome == "rejected" && taxCurrencyComposite.Issues.Any(i => i.Rule == "FR-PPF-G6-23"),
