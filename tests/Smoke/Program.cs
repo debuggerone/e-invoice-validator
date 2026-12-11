@@ -2289,6 +2289,26 @@ try
         var reversedInvoicePeriods = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDates(Encoding.UTF8.GetBytes(invoicePeriods), new DateOnly(2026, 12, 11));
         var validInvoicePeriods = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDates(Encoding.UTF8.GetBytes(invoicePeriods.Replace("20261202", "20261201").Replace("20261204", "20261203")), new DateOnly(2026, 12, 11));
         CheckFrench(reversedInvoicePeriods.Issues.Count(i => i.Rule == "FR-PPF-G6-20") == 2 && !validInvoicePeriods.Issues.Any(i => i.Rule == "FR-PPF-G6-20"), "French header and line invoice periods permit equal dates but reject reversed dates");
+        const string invoiceContextXml = """<Report><TransactionsReport><Invoice><TypeCode>386</TypeCode></Invoice></TransactionsReport></Report>""";
+        var invoiceContextBytes = Encoding.UTF8.GetBytes(invoiceContextXml);
+        var invoiceContextHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(invoiceContextBytes));
+        var invoiceFacts = new EInvoice.SDK.France.FrenchReportingInvoiceContextEvidence(invoiceContextHash, new Dictionary<int, EInvoice.SDK.France.FrenchReportingInvoiceContext> { [0] = new(true, true, true) });
+        var contextualErrors = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckInvoiceContext(invoiceContextBytes, new DateOnly(2026, 9, 1), invoiceFacts);
+        var earlierContext = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckInvoiceContext(invoiceContextBytes, new DateOnly(2026, 8, 31), invoiceFacts);
+        var unknownContext = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckInvoiceContext(invoiceContextBytes, new DateOnly(2026, 9, 1), null);
+        var mismatchedContext = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckInvoiceContext(invoiceContextBytes, new DateOnly(2026, 9, 1), invoiceFacts with { InputSha256 = new string('0', 64) });
+        CheckFrench(contextualErrors.Issues.Any(i => i.Rule == "FR-PPF-G1-18") && contextualErrors.Issues.Any(i => i.Rule == "FR-PPF-G1-44") && contextualErrors.Issues.Any(i => i.Rule == "FR-PPF-G6-11") &&
+              !earlierContext.Issues.Any(i => i.Rule == "FR-PPF-G6-11") && !unknownContext.Complete && !mismatchedContext.Complete && !mismatchedContext.Issues.Any(i => i.Severity == "error"),
+              "French invoice business evidence checks advance dates and VAT options at the applicable date and must match the report");
+        var completeInvoiceContextBytes = Encoding.UTF8.GetBytes(invoiceContextXml.Replace("</Invoice>", "<DueDate>20261205</DueDate><TaxDueDateTypeCode>5</TaxDueDateTypeCode></Invoice>"));
+        var completeInvoiceFacts = invoiceFacts with { InputSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(completeInvoiceContextBytes)) };
+        var completeInvoiceContext = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckInvoiceContext(completeInvoiceContextBytes, new DateOnly(2026, 12, 11), completeInvoiceFacts);
+        var contextComposite = EInvoice.SDK.France.FrenchTransactionReporting15Composite.Check(invoiceContextBytes, new DateOnly(2026, 9, 1), null, null, null, null, null, null, null, null, null, null, invoiceFacts);
+        CheckFrench(completeInvoiceContext.Complete && completeInvoiceContext.Issues.Count == 0 && contextComposite.Outcome == "rejected" && contextComposite.Issues.Any(i => i.Rule == "FR-PPF-G1-18"),
+              "French invoice context accepts supplied required fields and participates in the composite");
+        var noObligationFacts = invoiceFacts with { ByGroup = new Dictionary<int, EInvoice.SDK.France.FrenchReportingInvoiceContext> { [0] = new(false, false, false) } };
+        var noObligations = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckInvoiceContext(invoiceContextBytes, new DateOnly(2026, 9, 1), noObligationFacts);
+        CheckFrench(noObligations.Complete && noObligations.Issues.Count == 0, "French invoice context does not require fields when authenticated facts make them optional");
         const string reportDatesXml = """<Report><TransactionsReport><Invoice><IssueDate>20261210</IssueDate><ReferencedDocument><IssueDate>20261201</IssueDate></ReferencedDocument><Line><ReferencedDocument><IssueDate>20261130</IssueDate></ReferencedDocument></Line></Invoice><Transactions><Date>20261209</Date></Transactions></TransactionsReport></Report>""";
         var datesValid = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDates(Encoding.UTF8.GetBytes(reportDatesXml), new DateOnly(2026, 12, 11));
         var datesFuture = EInvoice.SDK.France.FrenchTransactionReporting15Validator.CheckDates(Encoding.UTF8.GetBytes(reportDatesXml.Replace("20261130", "20270101")), new DateOnly(2026, 12, 11));
