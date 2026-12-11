@@ -591,7 +591,13 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 {
                     var refs = billing.Elements(cac + "InvoiceDocumentReference").Take(2).ToArray();
                     if (refs.Length != 1) throw new InvalidDataException("A source line billing reference is ambiguous.");
-                    if (billing.Elements(cac + "BillingReferenceLine").Any() || refs[0].Elements(cbc + "DocumentStatusCode").Any()) continue;
+                    if (billing.Elements(cac + "BillingReferenceLine").Any() || refs[0].Elements(cbc + "DocumentStatusCode").Any())
+                    {
+                        if (billing.Elements().Any(e => e.Name != cac + "InvoiceDocumentReference" && e.Name != cac + "BillingReferenceLine") ||
+                            refs[0].Elements().Any(e => e.Name != cbc + "ID" && e.Name != cbc + "DocumentStatusCode"))
+                            throw new InvalidDataException("A group billing reference contains fields that cannot be discarded.");
+                        continue;
+                    }
                     if (before is null) line.Add(new XElement(billing)); else before.AddBeforeSelf(new XElement(billing));
                 }
                 foreach (var reference in original.Elements(cac + "DocumentReference"))
