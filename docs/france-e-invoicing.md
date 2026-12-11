@@ -603,7 +603,7 @@ For Factur-X CII logistics charges whose inclusive amount is ambiguous in the re
 
 The BR-FREXT-23 equation excludes the Factur-X-only logistics term. For CII adjustments and Factur-X logistics, a single unambiguous mapped inclusive amount can be used regardless of its tax type; multiple candidate adjustment amounts leave the calculation incomplete.
 
-For BR-FREXT-24 and BR-FXEXT-24, set `allAmountsAssignedToVatBreakdowns` to `true` in the same input-bound total evidence only after authenticating the complete assignment. The validator compares the invoice net total with VAT breakdown taxable totals using the published contributor-count tolerance. Missing assignment evidence leaves the check incomplete.
+For BR-FREXT-24 and BR-FXEXT-24, set `allAmountsAssignedToVatBreakdowns` to `true` in the same input-bound total evidence only after authenticating the complete assignment. The validator compares the invoice net total with VAT breakdown taxable totals using the published contributor-count tolerance. It can derive complete assignment from uniquely matching source VAT categories, rates and applicable exemption reasons; otherwise it requires the authenticated assignment evidence. Conflicting source and caller assignment facts leave the check incomplete.
 
 For BR-FREXT-25 and BR-FXEXT-25, the total evidence may include `everyContributorAssignedExactlyOnce`, authenticated against the exact invoice. CII contributor amounts are checked at their mapped source paths. UBL 2.1 requires the external inclusive amounts described above. Missing or ambiguous assignment information leaves the check incomplete; independently identified missing CII amounts are still reported.
 

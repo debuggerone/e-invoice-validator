@@ -81,6 +81,12 @@ internal static class FrenchVatInclusiveTotalCases
             check(FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(sourceAssigned), Evidence(sourceAssigned)) is { Complete: true, Issues.Count: 0 }, "Unique source category and rate assign each contributor without external assignment evidence");
             var allocated = sourceAssigned.Replace("<a:ApplicableTradeTax>" + mappedTax + "</a:ApplicableTradeTax><a:SpecifiedTradeAllowanceCharge>", "<a:ApplicableTradeTax>" + mappedTax + "<a:GrandTotalAmount>108.00</a:GrandTotalAmount></a:ApplicableTradeTax><a:SpecifiedTradeAllowanceCharge>");
             check(FrenchInvoice15VatAllocationSupplement.Check(Encoding.UTF8.GetBytes(allocated), Evidence(allocated)) is { Complete: true, Issues.Count: 0 }, "VAT-inclusive breakdown sums its assigned line and allowance");
+            var taxableFromSource = allocated.Replace(mappedTax + "<a:GrandTotalAmount>108.00</a:GrandTotalAmount></a:ApplicableTradeTax>", mappedTax + "<a:BasisAmount>100.00</a:BasisAmount><a:GrandTotalAmount>108.00</a:GrandTotalAmount></a:ApplicableTradeTax>")
+                .Replace("<a:SpecifiedTradeSettlementHeaderMonetarySummation>", "<a:SpecifiedTradeSettlementHeaderMonetarySummation><a:TaxBasisTotalAmount>100.00</a:TaxBasisTotalAmount>");
+            check(FrenchInvoice15VatTaxableTotalSupplement.Check(Encoding.UTF8.GetBytes(taxableFromSource), Evidence(taxableFromSource)) is { Complete: true, Issues.Count: 0 }, "Taxable total uses source-derived contributor assignment");
+            var conflictingTotalEvidence = Evidence(taxableFromSource) with { AllAmountsAssignedToVatBreakdowns = false };
+            check(!FrenchInvoice15VatTaxableTotalSupplement.Check(Encoding.UTF8.GetBytes(taxableFromSource), conflictingTotalEvidence).Complete, "Conflicting taxable assignment evidence remains incomplete");
+
             var badAllocation = allocated.Replace("<a:GrandTotalAmount>108.00</a:GrandTotalAmount></a:ApplicableTradeTax>", "<a:GrandTotalAmount>107.99</a:GrandTotalAmount></a:ApplicableTradeTax>");
             var allocationRule = profile == Ctc ? "BR-FREXT-21" : "BR-FXEXT-21";
             check(FrenchInvoice15VatAllocationSupplement.Check(Encoding.UTF8.GetBytes(badAllocation), Evidence(badAllocation)).Issues.Any(i => i.Rule == allocationRule), "VAT-inclusive breakdown mismatch is reported");
@@ -113,6 +119,9 @@ internal static class FrenchVatInclusiveTotalCases
         check(FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(exemptUbl), exemptEvidence) is { Complete: true, Issues.Count: 0 }, "UBL exemption categories use source reason and code for assignment");
         var assignedUblEvidence = Evidence(assignedUbl) with { UblLineAmounts = new Dictionary<string, string> { ["L1"] = "120.00" }, UblAdjustmentAmounts = new Dictionary<int, string> { [0] = "12.00" } };
         var allocationEvidence = assignedUblEvidence with { UblBreakdownAmounts = new Dictionary<int, string> { [0] = "108.00" } };
+        var sourceTaxableUbl = assignedUbl.Replace("<cac:TaxSubtotal>", "<cac:TaxSubtotal><cbc:TaxableAmount>100.00</cbc:TaxableAmount>").Replace("<cac:LegalMonetaryTotal>", "<cac:LegalMonetaryTotal><cbc:TaxExclusiveAmount>100.00</cbc:TaxExclusiveAmount>");
+        check(FrenchInvoice15VatTaxableTotalSupplement.Check(Encoding.UTF8.GetBytes(sourceTaxableUbl), Evidence(sourceTaxableUbl)) is { Complete: true, Issues.Count: 0 }, "UBL taxable totals use source-derived assignment");
+
         check(FrenchInvoice15VatAllocationSupplement.Check(Encoding.UTF8.GetBytes(assignedUbl), allocationEvidence) is { Complete: true, Issues.Count: 0 } && !FrenchInvoice15VatAllocationSupplement.Check(Encoding.UTF8.GetBytes(assignedUbl), assignedUblEvidence).Complete, "UBL inclusive breakdown calculation requires a source-bound external amount");
 
         check(FrenchInvoice15VatContributorSupplement.Check(Encoding.UTF8.GetBytes(assignedUbl), assignedUblEvidence) is { Complete: true, Issues.Count: 0 }, "UBL contributor assignment follows unique source category and rate");
