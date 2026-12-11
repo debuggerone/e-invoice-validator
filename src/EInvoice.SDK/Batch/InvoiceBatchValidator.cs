@@ -52,7 +52,13 @@ public sealed class InvoiceBatchValidator
 
     /// <summary>Uses a separately configured worker and a host-selected package and version for every document.</summary>
     public InvoiceBatchValidator(IsolatedValidator worker, string packageRoot, string ruleVersion, BatchValidationOptions? options = null)
-        : this(IsolatedValidation(worker, packageRoot, ruleVersion), options) { }
+        : this(IsolatedValidation(worker, packageRoot, ruleVersion), options ?? IsolatedDefaults(worker)) { }
+
+    private static BatchValidationOptions IsolatedDefaults(IsolatedValidator worker)
+    {
+        ArgumentNullException.ThrowIfNull(worker);
+        return new BatchValidationOptions { MaximumDocumentBytes = worker.InputLimits.MaxBytes };
+    }
 
     private static Func<BatchValidationDocument, CancellationToken, Task<Result>> IsolatedValidation(IsolatedValidator worker, string packageRoot, string ruleVersion)
     {

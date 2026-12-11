@@ -43,7 +43,8 @@ public sealed class French15CompositeValidator
     {
         ArgumentNullException.ThrowIfNull(package);
         ArgumentNullException.ThrowIfNull(inputLimits);
-        if (inputLimits.MaxBytes is < 1 or > XmlInputLimits.HardMaxBytes || inputLimits.MaxCharacters is < 1 or > XmlInputLimits.HardMaxBytes)
+        if (inputLimits.MaxBytes is < 1 or > XmlInputLimits.HardMaxBytes || inputLimits.MaxCharacters is < 1 or > XmlInputLimits.HardMaxBytes ||
+            inputLimits.MaxNodes is < 1 or > XmlInputLimits.HardMaxNodes || inputLimits.MaxDepth is < 1 or > XmlInputLimits.HardMaxDepth)
             throw new ArgumentOutOfRangeException(nameof(inputLimits));
         if (validator is not null && validator.InputLimits != inputLimits)
             throw new ArgumentException("The core validator and French supplement input limits must match.", nameof(inputLimits));

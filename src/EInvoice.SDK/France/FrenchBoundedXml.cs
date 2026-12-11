@@ -15,7 +15,8 @@ internal static class FrenchBoundedXml
     internal static IDisposable UseLimits(XmlInputLimits limits)
     {
         ArgumentNullException.ThrowIfNull(limits);
-        if (limits.MaxBytes is < 1 or > XmlInputLimits.HardMaxBytes || limits.MaxCharacters is < 1 or > XmlInputLimits.HardMaxBytes)
+        if (limits.MaxBytes is < 1 or > XmlInputLimits.HardMaxBytes || limits.MaxCharacters is < 1 or > XmlInputLimits.HardMaxBytes ||
+            limits.MaxNodes is < 1 or > XmlInputLimits.HardMaxNodes || limits.MaxDepth is < 1 or > XmlInputLimits.HardMaxDepth)
             throw new ArgumentOutOfRangeException(nameof(limits));
         var previous = CurrentLimits.Value;
         CurrentLimits.Value = limits;
@@ -52,7 +53,7 @@ internal static class FrenchBoundedXml
             while (reader.Read())
             {
                 nodes += 1 + reader.AttributeCount;
-                if (nodes > 500_000 || reader.Depth > 128)
+                if (nodes > Limits.MaxNodes || reader.Depth > Limits.MaxDepth)
                     throw new InvalidDataException("XML structure exceeds the limit.");
             }
         }

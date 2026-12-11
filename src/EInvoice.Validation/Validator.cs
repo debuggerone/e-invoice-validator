@@ -231,13 +231,13 @@ public sealed class Validator
             int nodes = 0;
             while (reader.Read())
             {
-                if (reader.Depth > 128)
+                if (reader.Depth > InputLimits.MaxDepth)
                 {
                     AddDiagnostic(new("xml", "error", "XML nesting exceeds depth limit"));
                     return new(issues, false);
                 }
                 nodes += 1 + reader.AttributeCount;
-                if (nodes > 500_000)
+                if (nodes > InputLimits.MaxNodes)
                 {
                     AddDiagnostic(new("xml", "error", "XML node count exceeds limit"));
                     return new(issues, false);
