@@ -11,6 +11,10 @@ A supplier sends an XRechnung. The XML opens, the totals look right, and the rec
 
 This C# SDK runs invoice validation locally. It reads the declared profile, selects the matching versioned rule package, validates the XML against its schema and runs the business rules with Saxon. The CLI, .NET SDK and HTTP API expose the validation result, including rule IDs and severity. [Architecture](docs/architecture.md)
 
+![Modular e-invoicing platform: ERP and accounting systems connect through the .NET SDK, CLI, REST API or batch workflows to validation, invoice formats and Peppol components.](docs/images/e-invoicing-platform.png)
+
+The diagram shows the platform's integration paths, components and formats. Availability and coverage depend on the release and selected rule packages; see the [roadmap](#project-roadmap) and [formats and integrations](#formats-and-integrations).
+
 [Release v0.5.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v0.5.0) adds versioned PINT profiles, French invoice and lifecycle rule packages, and NativeAOT CLI frontends for Linux and Windows with a separate managed validation worker. Full AFNOR 1.5 coverage is planned separately in [#122](https://github.com/debuggerone/e-invoice-validator/issues/122). The [validation batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/48622253549) passed for the release commit.
 
 ## Project Roadmap
