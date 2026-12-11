@@ -68,6 +68,18 @@ public static class FrenchCdarPublicErrorNotes
             if (references.Length == 0) complete = false;
             foreach (var reference in references)
             {
+                var types = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
+                if (types.Length != 1 || types[0].HasElements || string.IsNullOrWhiteSpace(types[0].Value)) { complete = false; continue; }
+                var subjectMatches = subject switch
+                {
+                    FrenchStatusSubject.TransportFlow => types[0].Value == "303",
+                    FrenchStatusSubject.MandatoryInvoiceData or FrenchStatusSubject.EReportingIn or FrenchStatusSubject.EReportingRe => types[0].Value == "304",
+                    FrenchStatusSubject.LifecycleMessage => types[0].Value == "305",
+                    FrenchStatusSubject.DirectoryData => types[0].Value == "306",
+                    FrenchStatusSubject.Invoice => FrenchInvoice15IdentitySupplement.IsSupportedDocumentType(types[0].Value),
+                    _ => false
+                };
+                if (!subjectMatches) { complete = false; continue; }
                 var statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
                 if (statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value)) { complete = false; continue; }
                 var details = reference.Elements(Ram + "SpecifiedDocumentStatus").ToArray();
@@ -114,6 +126,7 @@ public static class FrenchCdarPublicErrorNotes
                     {
                         if (++examined > 10000 || issues.Count >= 999) { complete = false; break; }
                         if (detailStatuses.Length == 1 && facts.IsCurrentStatus == true && status != statuses[0].Value) { complete = false; continue; }
+                        if (detailStatuses.Length == 0 && facts.IsCurrentStatus == false) { complete = false; continue; }
                         if (detailStatuses.Length == 0 || facts.IsCurrentStatus == true) hasCurrentReason = true;
                         if (detailStatuses.Length == 1 && status == statuses[0].Value && facts.IsCurrentStatus is null) complete = false;
                         var applies = Applies(facts, out var source);
