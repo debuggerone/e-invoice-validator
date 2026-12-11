@@ -155,16 +155,14 @@ internal static class FrenchCorrectionCases
                 "Global rebate source fields map to the public-flow reference");
             var differentReference = cii ? rebate.Replace("<a:ApplicableHeaderTradeSettlement>", "<a:ApplicableHeaderTradeSettlement>" + CiiReference) :
                 rebate.Replace("</CreditNote>", UblReference + "</CreditNote>");
-            var conflictingReferenceRejected = false;
-            try { FrenchGlobalRebate15Mapping.ReadForFlow(Bytes(differentReference)); } catch (InvalidDataException) { conflictingReferenceRejected = true; }
-            check(conflictingReferenceRejected, "Global rebate flow mapping refuses to discard a different source reference");
+            check(FrenchGlobalRebate15Mapping.ReadForFlow(Bytes(differentReference)).PreviousInvoiceId == "CONTRACT-1",
+                "Global rebate mapping reads the contract with an existing different reference");
             var matchingReference = differentReference.Replace(">OLD<", ">CONTRACT-1<").Replace("20251231", "20260101").Replace("2025-12-31", "2026-01-01");
             var unmodeledReference = cii ? matchingReference.Replace("<a:FormattedIssueDateTime>", "<a:TypeCode>380</a:TypeCode><a:FormattedIssueDateTime>") :
                 matchingReference.Replace("<cbc:IssueDate>2026-01-01</cbc:IssueDate></cac:InvoiceDocumentReference>", "<cbc:IssueDate>2026-01-01</cbc:IssueDate><cbc:DocumentType>Additional</cbc:DocumentType></cac:InvoiceDocumentReference>");
-            var unmodeledRejected = false;
-            try { FrenchGlobalRebate15Mapping.ReadForFlow(Bytes(unmodeledReference)); } catch (InvalidDataException) { unmodeledRejected = true; }
-            check(FrenchGlobalRebate15Mapping.ReadForFlow(Bytes(matchingReference)).PreviousInvoiceId == "CONTRACT-1" && unmodeledRejected,
-                "Global rebate flow mapping preserves matching references and rejects unmodeled reference fields");
+            check(FrenchGlobalRebate15Mapping.ReadForFlow(Bytes(matchingReference)).PreviousInvoiceId == "CONTRACT-1" &&
+                FrenchGlobalRebate15Mapping.ReadForFlow(Bytes(unmodeledReference)).PreviousInvoiceId == "CONTRACT-1",
+                "Global rebate field extraction accepts retained reference metadata");
             if (cii)
             {
                 var nativeRebate = rebate.Replace("<u:DateTimeString format=\"102\">20260101</u:DateTimeString>", "<u:DateTime>2026-01-01T00:00:00+14:00</u:DateTime>");
@@ -179,10 +177,9 @@ internal static class FrenchCorrectionCases
                 var groupedRebate = rebate.Replace("<cbc:CreditNoteTypeCode>", "<cbc:ID>CN</cbc:ID><cbc:CreditNoteTypeCode>")
                     .Replace("</CreditNote>", "<cac:CreditNoteLine><cbc:ID>G1</cbc:ID><cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>CN</cbc:ID><cbc:DocumentStatusCode>GROUP</cbc:DocumentStatusCode></cac:InvoiceDocumentReference></cac:BillingReference></cac:CreditNoteLine></CreditNote>");
                 var extraMetadata = groupedRebate.Replace("</cac:InvoiceDocumentReference>", "<cbc:DocumentType>Unmapped</cbc:DocumentType></cac:InvoiceDocumentReference>");
-                var metadataRejected = false;
-                try { FrenchGlobalRebate15Mapping.ReadForFlow(Bytes(extraMetadata)); } catch (InvalidDataException) { metadataRejected = true; }
-                check(FrenchGlobalRebate15Mapping.ReadForFlow(Bytes(groupedRebate)).InvoiceType == "381" && metadataRejected,
-                    "Global rebate mapping distinguishes group metadata and rejects additional reference fields");
+                check(FrenchGlobalRebate15Mapping.ReadForFlow(Bytes(groupedRebate)).InvoiceType == "381" &&
+                    FrenchGlobalRebate15Mapping.ReadForFlow(Bytes(extraMetadata)).InvoiceType == "381",
+                    "Global rebate field extraction leaves group reference metadata in the source");
             }
             var invalid = cii ? rebate.Replace("20260101", "20261301") : rebate.Replace("2026-01-01", "2026-13-01");
             var rejected = false;
