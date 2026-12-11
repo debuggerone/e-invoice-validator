@@ -46,7 +46,7 @@ public static class FrenchInvoice15BusinessSupplement
             IEnumerable<string?> attachmentDescriptions;
             if (root.Name == Cii + "CrossIndustryInvoice")
             {
-                type = (string?)root.Element(Cii + "ExchangedDocument")?.Element(Ram + "TypeCode");
+                type = SingleValue(SingleElement(root, Cii + "ExchangedDocument"), Ram + "TypeCode");
                 process = (string?)root.Element(Cii + "ExchangedDocumentContext")?.Element(Ram + "BusinessProcessSpecifiedDocumentContextParameter")?.Element(Ram + "ID");
                 var transaction = root.Element(Cii + "SupplyChainTradeTransaction");
                 headerObjectSchemes = (transaction?.Element(Ram + "ApplicableHeaderTradeAgreement")?.Elements(Ram + "AdditionalReferencedDocument") ?? [])
@@ -82,7 +82,7 @@ public static class FrenchInvoice15BusinessSupplement
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
             {
-                type = (string?)root.Element(Cbc + (root.Name.LocalName == "Invoice" ? "InvoiceTypeCode" : "CreditNoteTypeCode"));
+                type = SingleValue(root, Cbc + (root.Name.LocalName == "Invoice" ? "InvoiceTypeCode" : "CreditNoteTypeCode"));
                 headerObjectSchemes = root.Elements(Cac + "AdditionalDocumentReference").Where(d => (string?)d.Element(Cbc + "DocumentTypeCode") == "130")
                     .Select(d => (string?)d.Element(Cbc + "ID")?.Attribute("schemeID"));
                 attachmentDescriptions = root.Elements(Cac + "AdditionalDocumentReference")
@@ -273,6 +273,20 @@ public static class FrenchInvoice15BusinessSupplement
                 issues.Add(new Issue("france-invoice-1.5", "information", "The invoice business check could not be completed."));
             return new(false, issues.AsReadOnly());
         }
+    }
+
+    private static XElement? SingleElement(XElement? parent, XName name)
+    {
+        var elements = parent?.Elements(name).Take(2).ToArray() ?? [];
+        if (elements.Length > 1) throw new InvalidDataException("Ambiguous invoice field.");
+        return elements.SingleOrDefault();
+    }
+
+    private static string? SingleValue(XElement? parent, XName name)
+    {
+        var field = SingleElement(parent, name);
+        if (field?.HasElements == true) throw new InvalidDataException("Invalid invoice field.");
+        return (string?)field;
     }
 
     private static FrenchInvoice15BusinessResult Incomplete() => new(false, [new Issue("france-invoice-1.5", "error", "The invoice business check could not be completed.")]);
