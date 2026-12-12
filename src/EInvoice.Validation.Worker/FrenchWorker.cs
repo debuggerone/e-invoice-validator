@@ -46,6 +46,7 @@ internal static class FrenchWorker
         switch (request.FrenchOperation)
         {
             case "invoice":
+                if (!FrenchInvoice15ApiContext.HasUnambiguousEvidenceJson(payload.Context)) throw new InvalidDataException("Invalid invoice evidence positions.");
                 var invoice = payload.Context.Deserialize<FrenchInvoice15ApiContext>(Options) ?? throw new InvalidDataException("Invalid invoice context.");
                 var invoiceValidator = new French15CompositeValidator(package, validator, limits, schema);
                 var checkedInvoice = invoiceValidator.CheckInvoiceWithCorrectionEvidence(xml, invoice.ProcessedAsB2CInternational,
