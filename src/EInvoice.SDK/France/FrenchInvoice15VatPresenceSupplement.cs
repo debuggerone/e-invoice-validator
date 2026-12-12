@@ -50,9 +50,11 @@ public static class FrenchInvoice15VatPresenceSupplement
                 lines = root.Elements(cac + (root.Name.LocalName == "Invoice" ? "InvoiceLine" : "CreditNoteLine")).Take(10001).ToArray();
                 adjustments = root.Elements(cac + "AllowanceCharge").Take(10001).ToArray();
                 logistics = [];
-                var totals = root.Elements(cac + "TaxTotal").Where(t => t.Elements(cac + "TaxSubtotal").Any()).Take(2).ToArray();
-                if (totals.Length > 1) return Incomplete();
-                var subtotals = totals.Length == 1 ? totals[0].Elements(cac + "TaxSubtotal").Take(10001).ToArray() : [];
+                var currencies = root.Elements(cbc + "DocumentCurrencyCode").Take(2).ToArray();
+                var totals = root.Elements(cac + "TaxTotal").Take(10001).ToArray();
+                if (currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value) ||
+                    !FrenchInvoice15UblVatTotal.TrySelect(totals, currencies[0].Value, out var selected)) return Incomplete();
+                var subtotals = selected?.Parent is XElement total ? total.Elements(cac + "TaxSubtotal").Take(10001).ToArray() : [];
                 if (subtotals.Length > 10000 || subtotals.Any(t => t.Elements(cac + "TaxCategory").Take(2).Count() != 1)) return Incomplete();
                 breakdowns = subtotals.Elements(cac + "TaxCategory").ToArray();
             }
