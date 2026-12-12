@@ -44,7 +44,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice validate-signed <rule-package-root> <rule-version> <invoice.xml> <public-key.pem> <signature-file>");
     output.WriteLine("  einvoice france-1.4-invoice <package> <invoice.xml> <--manifest-sha256=SHA256 | --public-key=PEM --signature=FILE> [--payment-date=YYYY-MM-DD]");
     output.WriteLine("  einvoice france-cdar-1.5-check <message.xml> <--public-platform|--other-recipient>");
-    output.WriteLine("  einvoice france-cdar-1.4 <prepared-package> <message.xml> [--invoice-evidence=PATH] [--transport-evidence=PATH] [--anomaly-evidence=PATH]");
+    output.WriteLine("  einvoice france-cdar-1.4 <prepared-package> <message.xml> [--invoice-evidence=PATH] [--transport-evidence=PATH] [--anomaly-evidence=PATH] [--codelists=PATH --codelists-sha256=SHA256]");
     output.WriteLine("  einvoice france-cdar-reporting-periods <message.xml> <periods.json>");
     output.WriteLine("  einvoice france-reporting-1.5-create <10.1|10.2|10.3|10.4> <request.json> <report.xml> [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-reporting-1.5-check <report.xml> [--control-date=YYYY-MM-DD]");
@@ -1933,11 +1933,12 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "selected-french-extensions-only", extensions }));
         return 0;
     }
-    if (args.Length is >= 3 and <= 6 && args[0] == "france-cdar-1.4")
+    if (args.Length is >= 3 and <= 8 && args[0] == "france-cdar-1.4")
     {
         FrenchCdar14InvoiceEvidence? evidence = null;
         FrenchCdar14FlowEvidence? flowEvidence = null;
         FrenchCdar14AnomalyEvidence? anomalyEvidence = null;
+        string? codeListPath = null, codeListHash = null;
         foreach (var option in args.Skip(3))
         {
             if (option.StartsWith("--invoice-evidence=", StringComparison.Ordinal) && option.Length > "--invoice-evidence=".Length && evidence is null)
@@ -1964,10 +1965,16 @@ try
                     anomalyEvidence.Events is null || anomalyEvidence.Events.Count > 10000)
                     throw new InvalidDataException("Invalid 1.4 anomaly evidence.");
             }
+            else if (option.StartsWith("--codelists=", StringComparison.Ordinal) && option.Length > "--codelists=".Length && codeListPath is null)
+                codeListPath = option["--codelists=".Length..];
+            else if (option.StartsWith("--codelists-sha256=", StringComparison.Ordinal) && option.Length > "--codelists-sha256=".Length && codeListHash is null)
+                codeListHash = option["--codelists-sha256=".Length..];
             else return Usage();
         }
+        if ((codeListPath is null) != (codeListHash is null)) return Usage();
+        var codeLists = codeListPath is null ? null : FrenchReporting14CodeLists.Load(ReadInput(codeListPath, 16_000_000), codeListHash!);
         var package = PortableRulePackage.LoadWithTrustedManifestHash(args[1], FrenchCdar14Validator.ManifestSha256);
-        var result = FrenchCdar14Validator.Check(ReadInput(args[2]), package, new Validator(new SaxonSchematron()), evidence, flowEvidence, anomalyEvidence);
+        var result = FrenchCdar14Validator.Check(ReadInput(args[2]), package, new Validator(new SaxonSchematron()), evidence, flowEvidence, anomalyEvidence, codeLists);
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Outcome == "rejected" ? 2 : 3;
     }

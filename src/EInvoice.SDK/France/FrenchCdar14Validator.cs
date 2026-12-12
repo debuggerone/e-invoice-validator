@@ -8,7 +8,11 @@ using EInvoice.Validation;
 namespace EInvoice.SDK.France;
 
 /// <summary>Partial validation against the authenticated FNFE 1.4.0.04 CDAR package and selected 1.4 requirements.</summary>
-public sealed record FrenchCdar14Result(string Outcome, string BaselineManifestSha256, string InputSha256, IReadOnlyList<Issue> Issues);
+public sealed record FrenchCdar14Result(string Outcome, string BaselineManifestSha256, string InputSha256, IReadOnlyList<Issue> Issues)
+{
+    /// <summary>Identity of the authenticated 1.4 code-list descriptor, when supplied.</summary>
+    public string? CodeListDescriptorSha256 { get; init; }
+}
 
 /// <summary>Caller-authenticated invoice facts for one one-based reference position.</summary>
 public sealed record FrenchCdar14InvoiceFact(string? Identifier, DateOnly? IssueDate, string? SellerSiren)
@@ -37,7 +41,17 @@ public sealed record FrenchCdar14FlowFact(string? UnreadableFileName, string? Fl
 public sealed record FrenchCdar14FlowEvidence(string InputSha256, IReadOnlyDictionary<int, FrenchCdar14FlowFact> References);
 
 /// <summary>Caller-authenticated anomaly classification at one-based reference and detail positions.</summary>
-public sealed record FrenchCdar14AnomalyFact(int Reference, int Detail, bool? IsFunctionalInvoiceAnomaly, bool? IsApplicationAnomaly);
+public sealed record FrenchCdar14AnomalyFact(int Reference, int Detail, bool? IsFunctionalInvoiceAnomaly, bool? IsApplicationAnomaly)
+{
+    /// <summary>Reason code to which the caller-authenticated facts apply.</summary>
+    public string? ReasonCode { get; init; }
+    public bool? OrderProvidedBeforeInvoicing { get; init; }
+    public bool? ReferenceIdentified { get; init; }
+    public bool? ReferenceContractuallyRequiredAndAbsent { get; init; }
+    public bool? ReferenceIncorrect { get; init; }
+    public bool? RecipientListedWithoutActivePlatform { get; init; }
+    public bool? TransmissionPrevented { get; init; }
+}
 
 /// <summary>Anomaly facts bound to the exact CDAR input bytes.</summary>
 public sealed record FrenchCdar14AnomalyEvidence(string InputSha256, IReadOnlyList<FrenchCdar14AnomalyFact> Events);
@@ -144,7 +158,11 @@ public static class FrenchCdar14Validator
         Check(xml, package, validator, invoiceEvidence, flowEvidence, null);
 
     /// <summary>Also checks selected anomaly notes with caller-authenticated event classification.</summary>
-    public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator, FrenchCdar14InvoiceEvidence? invoiceEvidence, FrenchCdar14FlowEvidence? flowEvidence, FrenchCdar14AnomalyEvidence? anomalyEvidence)
+    public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator, FrenchCdar14InvoiceEvidence? invoiceEvidence, FrenchCdar14FlowEvidence? flowEvidence, FrenchCdar14AnomalyEvidence? anomalyEvidence) =>
+        Check(xml, package, validator, invoiceEvidence, flowEvidence, anomalyEvidence, null);
+
+    /// <summary>Also checks selected codes against an independently authenticated 1.4 descriptor.</summary>
+    public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator, FrenchCdar14InvoiceEvidence? invoiceEvidence, FrenchCdar14FlowEvidence? flowEvidence, FrenchCdar14AnomalyEvidence? anomalyEvidence, FrenchReporting14CodeLists? codeLists)
     {
         ArgumentNullException.ThrowIfNull(xml);
         ArgumentNullException.ThrowIfNull(package);
@@ -156,7 +174,7 @@ public static class FrenchCdar14Validator
             throw new ArgumentException("The authenticated pinned FNFE 1.4.0.04 CDAR package is required.", nameof(package));
         if (xml.Length > validator.InputLimits.MaxBytes)
             return new("incomplete", package.ManifestSha256, Convert.ToHexString(SHA256.HashData(xml)).ToLowerInvariant(),
-                [new Issue("france-cdar-1.4", "information", "The CDAR input exceeds the byte limit.")]);
+                [new Issue("france-cdar-1.4", "information", "The CDAR input exceeds the byte limit.")]) { CodeListDescriptorSha256 = codeLists?.DescriptorSha256 };
         var snapshot = (byte[])xml.Clone();
         var hash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
         var boundFacts = invoiceEvidence is not null && string.Equals(invoiceEvidence.InputSha256, hash, StringComparison.OrdinalIgnoreCase) &&
@@ -175,6 +193,7 @@ public static class FrenchCdar14Validator
             ? anomalyEvidence.Events.ToDictionary(e => (e.Reference, e.Detail)) : null;
         var baseline = package.Registry.Validate(snapshot, package.Version, validator);
         var issues = new List<Issue>();
+        var unavailableLists = new HashSet<string>(StringComparer.Ordinal);
         if (invoiceEvidence is not null && boundFacts is null)
             issues.Add(new Issue("france-cdar-1.4", "information", "The invoice evidence is invalid or does not match the CDAR input.", "FR-PPF-G7-23"));
         if (flowEvidence is not null && boundFlows is null)
@@ -225,6 +244,25 @@ public static class FrenchCdar14Validator
                     foreach (var identifier in identifiers)
                         if (!identifier.HasElements && string.IsNullOrWhiteSpace((string?)identifier.Attribute("schemeID")) && issues.Count < 999)
                             issues.Add(new Issue("france-cdar-1.4", "error", "The mapped identifier requires a scheme qualifier.", "AFNOR-1.4-CARDINALITY-" + field));
+                }
+                void CodeValue(string? value, string listName, string rule)
+                {
+                    if (value is null)
+                    {
+                        if (unavailableLists.Add(listName + ":field") && issues.Count < 999)
+                            issues.Add(new Issue("france-cdar-1.4", "information", "A mapped code value is missing or ambiguous: " + listName + ".", rule));
+                    }
+                    else if (string.IsNullOrWhiteSpace(value))
+                    {
+                        if (issues.Count < 999) issues.Add(new Issue("france-cdar-1.4", "error", "A supplied code is empty: " + listName + ".", rule));
+                    }
+                    else if (codeLists?.HasList(listName) != true)
+                    {
+                        if (unavailableLists.Add(listName) && issues.Count < 999)
+                            issues.Add(new Issue("france-cdar-1.4", "information", "A complete authenticated 1.4 code list is unavailable: " + listName + ".", rule));
+                    }
+                    else if (!codeLists.Contains(listName, value) && issues.Count < 999)
+                        issues.Add(new Issue("france-cdar-1.4", "error", "The supplied code is not in the authenticated 1.4 list: " + listName + ".", rule));
                 }
                 foreach (var context in root.Elements(Rsm + "ExchangedDocumentContext"))
                 {
@@ -334,6 +372,17 @@ public static class FrenchCdar14Validator
                     if (messageType == "23")
                         RequiredValue(issuers.SelectMany(i => i.Elements(Ram + "GlobalID")), "BR-FR-CDV-07", "A processing lifecycle message requires an issuer identifier.");
                     var recipients = document.Elements(Ram + "RecipientTradeParty").ToArray();
+                    if (publicProfile && recipients.Length == 1)
+                    {
+                        var platformRoles = recipients[0].Elements(Ram + "RoleCode").Take(2).ToArray();
+                        var platformIds = recipients[0].Elements(Ram + "GlobalID").Take(2).ToArray();
+                        // Only decide for a single, structurally unambiguous party;
+                        // duplicates and mixed content remain with the schema.
+                        if (platformRoles.Length <= 1 && platformIds.Length <= 1 && !platformRoles.Any(r => r.HasElements) && !platformIds.Any(id => id.HasElements) &&
+                            (platformRoles.Length != 1 || platformRoles[0].Value != "DFH" || platformIds.Length != 1 ||
+                             (string?)platformIds[0].Attribute("schemeID") != "0238" || platformIds[0].Value != "0000") && issues.Count < 999)
+                            issues.Add(new Issue("france-cdar-1.4", "error", "The public-platform profile requires a DFH recipient identified as 0238:0000.", "BR-FR-CDV-02"));
+                    }
                     if (publicProfile)
                         foreach (var party in document.Elements().Where(p => p.Name == Ram + "SenderTradeParty" || p.Name == Ram + "IssuerTradeParty" || p.Name == Ram + "RecipientTradeParty"))
                         {
@@ -423,6 +472,10 @@ public static class FrenchCdar14Validator
                                 foreach (var characteristic in detail.Elements(Ram + "SpecifiedDocumentCharacteristic"))
                                 {
                                     var amounts = characteristic.Elements(Ram + "ValueAmount").Take(2).ToArray();
+                                    foreach (var amount in amounts.Where(a => !a.HasElements && a.Attribute("currencyID") is not null))
+                                        CodeValue((string?)amount.Attribute("currencyID"), "currency", "FR-PPF-G1-10");
+                                    foreach (var measure in characteristic.Elements(Ram + "ValueMeasure").Where(m => !m.HasElements))
+                                        CodeValue((string?)measure.Attribute("unitCode"), "unit", "FR-PPF-G7-30");
                                     if (amounts.Length == 1 && !amounts[0].HasElements && ExceedsPublicAmountPrecision(amounts[0].Value) && issues.Count < 999)
                                         issues.Add(new Issue("france-cdar-1.4", "error", "The public-platform amount exceeds the 1.4 format limits.", "FR-PPF-G7-07"));
                                     var rates = characteristic.Elements(Ram + "ValuePercent").Take(2).ToArray();
@@ -552,6 +605,39 @@ public static class FrenchCdar14Validator
                             RequiredValue(details.SelectMany(d => d.Elements(Ram + "ReasonCode")), "BR-FR-CDV-15", "This lifecycle status requires a reason code.");
                         if (statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value) || statuses[0].Value == "501") continue;
                         var referencedTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
+                        if (invoiceProfile && anomalyPositionsBound && referencedTypes.Length == 1 && !referencedTypes[0].HasElements &&
+                            InvoiceTypes.Contains(referencedTypes[0].Value))
+                        {
+                            for (var detailIndex = 0; detailIndex < details.Length; detailIndex++)
+                            {
+                                if (!boundAnomalies!.TryGetValue((referenceIndex + 1, detailIndex + 1), out var reasonFact) || string.IsNullOrWhiteSpace(reasonFact.ReasonCode)) continue;
+                                var detail = details[detailIndex];
+                                var reasons = detail.Elements(Ram + "ReasonCode").Take(2).ToArray();
+                                var eventStatuses = detail.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                                if (reasons.Length != 1 || reasons[0].HasElements || reasons[0].Value != reasonFact.ReasonCode ||
+                                    eventStatuses.Length > 1 || eventStatuses.Any(s => s.HasElements))
+                                {
+                                    if (issues.Count < 999) issues.Add(new Issue("france-cdar-1.4", "information", "The event facts do not bind to one reason and status.", "BR-FR-CDV-CL-09"));
+                                    continue;
+                                }
+                                var eventStatus = eventStatuses.Length == 0 ? statuses[0].Value : eventStatuses[0].Value;
+                                if (!InvoiceStatuses.Contains(eventStatus) && !OtherPackageStatuses.Contains(eventStatus))
+                                {
+                                    if (issues.Count < 999) issues.Add(new Issue("france-cdar-1.4", "information", "The event status is not established for the reason facts.", "BR-FR-CDV-CL-09"));
+                                    continue;
+                                }
+                                var contradicted = reasons[0].Value switch
+                                {
+                                    "CMD_ERR" when eventStatus == "210" => reasonFact.OrderProvidedBeforeInvoicing == false,
+                                    "REF_CT_ABSENT" => reasonFact.ReferenceIdentified == false || reasonFact.ReferenceContractuallyRequiredAndAbsent == false,
+                                    "REF_ERR" => reasonFact.ReferenceIdentified == false || reasonFact.ReferenceIncorrect == false,
+                                    "NON_TRANSMISE" when eventStatus == "200" => reasonFact.RecipientListedWithoutActivePlatform == false || reasonFact.TransmissionPrevented == false,
+                                    _ => false
+                                };
+                                if (contradicted && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The authenticated event facts contradict the lifecycle reason.", "BR-FR-CDV-CL-09"));
+                            }
+                        }
                         if (invoiceProfile && statuses[0].Value == "200" && acknowledgements.Length == 1 &&
                             referencedTypes.Length == 1 && !referencedTypes[0].HasElements && InvoiceTypes.Contains(referencedTypes[0].Value) &&
                             boundFacts is not null && boundFacts.Keys.All(k => k <= references.Length) &&
@@ -825,6 +911,6 @@ public static class FrenchCdar14Validator
         var decisive = issues.Any(i => i.Severity is not ("warning" or "information")) || baseline.RejectedDuringSchema ||
             (baseline.Complete && historical.Any(i => i.Severity is not ("warning" or "information")));
         var combined = issues.Concat(historical).Take(1000).ToArray();
-        return new(decisive ? "rejected" : "incomplete", package.ManifestSha256, hash, Array.AsReadOnly(combined));
+        return new(decisive ? "rejected" : "incomplete", package.ManifestSha256, hash, Array.AsReadOnly(combined)) { CodeListDescriptorSha256 = codeLists?.DescriptorSha256 };
     }
 }
