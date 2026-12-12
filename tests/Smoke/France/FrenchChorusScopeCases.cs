@@ -59,6 +59,12 @@ internal static class FrenchChorusScopeCases
                 "Ambiguous endpoints cannot be associated with directory membership evidence");
         }
         var directory = new FrenchChorusDirectoryEvidence("12345678900001", true, false, false, new HashSet<string> { "SERVICE" });
+        var buyerWithService = buyerWithSiret.Replace("</cac:Party>", "<cac:PartyIdentification><cbc:ID schemeID=\"0224\">SERVICE</cbc:ID></cac:PartyIdentification></cac:Party>");
+        var noServiceList = directory with { RequiresPurchaseOrder = true, AllowedServiceCodes = null! };
+        var independentOrder = FrenchChorusPro15Supplement.Check(Bytes(ublBuyer.Replace("</Invoice>", buyerWithService + "</Invoice>")), true, null, noServiceList);
+        check(!independentOrder.Complete && independentOrder.Issues.Any(i => i.Rule == "BR-FR-CPRO-11" && i.Severity == "information") &&
+            independentOrder.Issues.Any(i => i.Rule == "BR-FR-CPRO-12" && i.Severity == "error"),
+            "Missing service-directory entries do not hide an independent required purchase order");
         var twoBuyers = ublBuyer.Replace("</Invoice>", buyerWithSiret + "<cac:AccountingCustomerParty><cac:Party/></cac:AccountingCustomerParty></Invoice>");
         var ambiguousDirectory = FrenchChorusPro15Supplement.Check(Bytes(twoBuyers), true, null, directory);
         check(!ambiguousDirectory.Complete && !ambiguousDirectory.Issues.Any(i => i.Rule == "BR-FR-CPRO-11" && i.Severity == "error"),

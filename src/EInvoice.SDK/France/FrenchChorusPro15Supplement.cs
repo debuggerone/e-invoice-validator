@@ -454,7 +454,7 @@ public static class FrenchChorusPro15Supplement
             }
             else if (!buyerSiretPresent)
                 Add("BR-FR-CPRO-10", "A public buyer private identifier with SIRET scheme 0009 is required.");
-            if (buyerIdentityAmbiguous || siretAmbiguous || directoryEvidence is null || directoryEvidence.AllowedServiceCodes is null || siret.Length != 1 || string.IsNullOrWhiteSpace(siret[0]) ||
+            if (buyerIdentityAmbiguous || siretAmbiguous || directoryEvidence is null || siret.Length != 1 || string.IsNullOrWhiteSpace(siret[0]) ||
                 siret[0] != directoryEvidence.BuyerSiret)
             {
                 complete = false;
@@ -471,8 +471,18 @@ public static class FrenchChorusPro15Supplement
                     complete = false;
                     issues.Add(new Issue("france-chorus-pro-1.5", "information", "The purchase order reference is ambiguous; dependent directory checks are incomplete."));
                 }
-                if (directoryEvidence.RequiresServiceCode && !routingAmbiguous && (service.Length == 0 || !service.Any(directoryEvidence.AllowedServiceCodes.Contains)))
-                    Add("BR-FR-CPRO-11", "The buyer requires a service code listed for its SIRET.");
+                if (directoryEvidence.RequiresServiceCode && !routingAmbiguous)
+                {
+                    if (service.Length == 0)
+                        Add("BR-FR-CPRO-11", "The buyer requires a service code listed for its SIRET.");
+                    else if (directoryEvidence.AllowedServiceCodes is null)
+                    {
+                        complete = false;
+                        issues.Add(new Issue("france-chorus-pro-1.5", "information", "Authenticated service codes for the buyer SIRET were not supplied.", "BR-FR-CPRO-11"));
+                    }
+                    else if (!service.Any(directoryEvidence.AllowedServiceCodes.Contains))
+                        Add("BR-FR-CPRO-11", "The buyer requires a service code listed for its SIRET.");
+                }
                 if (directoryEvidence.RequiresPurchaseOrder && !hasOrder && !orderAmbiguous)
                     Add("BR-FR-CPRO-12", "The buyer requires a purchase order reference.");
                 if (directoryEvidence.RequiresServiceCodeOrPurchaseOrder && !routingAmbiguous && service.Length == 0 && !hasOrder && !orderAmbiguous)
