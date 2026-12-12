@@ -55,13 +55,19 @@ public static class FrenchReporting14VatConstruction
             var dates = target.Elements("IssueDate").Take(2).ToArray();
             var currencies = target.Elements("CurrencyCode").Take(2).ToArray();
             var totals = target.Elements("MonetaryTotal").Take(2).ToArray();
-            if (ids.Length != 1 || dates.Length != 1 || currencies.Length != 1 || totals.Length != 1 ||
+            if (ids.Length > 1 || dates.Length > 1 || currencies.Length != 1 || totals.Length != 1 ||
                 ids.Concat(dates).Concat(currencies).Any(e => e.HasElements || e.Attributes().Any(a => !a.IsNamespaceDeclaration)) ||
-                string.IsNullOrWhiteSpace(parsed.Document.Id) || ids[0].Value != parsed.Document.Id ||
-                parsed.Document.IssueDate is not DateOnly date || dates[0].Value != date.ToString("yyyyMMdd", CultureInfo.InvariantCulture) ||
+                string.IsNullOrWhiteSpace(parsed.Document.Id) || ids.Any(id => id.Value != parsed.Document.Id) ||
+                parsed.Document.IssueDate is not DateOnly date || dates.Any(field => field.Value != date.ToString("yyyyMMdd", CultureInfo.InvariantCulture)) ||
                 string.IsNullOrWhiteSpace(parsed.Document.CurrencyCode) || currencies[0].Value != parsed.Document.CurrencyCode ||
                 target.Elements("TaxSubTotal").Any())
                 return Incomplete("The template invoice identity, currency or VAT insertion point is missing, conflicting or ambiguous.");
+            // BT-1 and BT-2 map to TT-19 and TT-20. Preserve any supplied
+            // matching values and insert missing values in the 1.4 XSD order.
+            var invoiceId = ids.SingleOrDefault();
+            if (invoiceId is null) { invoiceId = new XElement("Id", parsed.Document.Id); target.AddFirst(invoiceId); }
+            var issueDate = dates.SingleOrDefault();
+            if (issueDate is null) { issueDate = new XElement("IssueDate", date.ToString("yyyyMMdd", CultureInfo.InvariantCulture)); invoiceId.AddAfterSelf(issueDate); }
             // TT-21 is mapped from BT-3. Type 262 requires the separate global
             // rebate transformation, which this selected-field path cannot perform.
             var types = target.Elements("TypeCode").Take(2).ToArray();
@@ -69,7 +75,7 @@ public static class FrenchReporting14VatConstruction
             if (string.IsNullOrWhiteSpace(sourceType) || sourceType == "262" || types.Length > 1 ||
                 types.Any(type => type.HasElements || type.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) || type.Value != sourceType))
                 return Incomplete("The invoice type is missing, conflicting or needs an unsupported transformation.");
-            if (types.Length == 0) dates[0].AddAfterSelf(new XElement("TypeCode", sourceType));
+            if (types.Length == 0) issueDate.AddAfterSelf(new XElement("TypeCode", sourceType));
             var sourceTotals = parsed.Document.Totals;
             if (sourceTotals?.TaxExclusiveAmount is not decimal net)
                 return Incomplete("The source invoice has no unambiguous tax-exclusive total.");
