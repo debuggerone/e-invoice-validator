@@ -67,7 +67,7 @@ public static class FrenchInvoice15IdentitySupplement
             if (typeValues.Length > 1 || processValues.Length > 1 || identifierValues.Length > 1 || dateValues.Length > 1 || profileValues.Length > 1 || currencyValues.Length > 1 || typeValues.Any(x => x.HasElements) || processValues.Any(x => x.HasElements) || identifierValues.Any(x => x.HasElements) || dateValues.Any(x => x.HasElements) || profileValues.Any(x => x.HasElements) || currencyValues.Any(x => x.HasElements))
             {
                 var independent = identifierCheck.Issues.Concat(typeCheck.Issues).ToList();
-                if (dateValues.Length == 1 && FrenchInvoice15DateSupplement.TryReadYear(dateValues[0], root.Name == cii + "CrossIndustryInvoice", out var issueYear) &&
+                if (!issueStructureAmbiguous && dateValues.Length == 1 && FrenchInvoice15DateSupplement.TryReadYear(dateValues[0], root.Name == cii + "CrossIndustryInvoice", out var issueYear) &&
                     issueYear is (< 2000 or > 2099))
                     independent.Add(new Issue("france-invoice-1.5", "error", "Invoice issue year must be between 2000 and 2099.", "BR-FR-03"));
                 independent.Add(new Issue("france-invoice-1.5", "information", "French invoice identity could not be checked."));
@@ -94,7 +94,7 @@ public static class FrenchInvoice15IdentitySupplement
                     complete = false;
                     issues.Add(new Issue("france-invoice-1.5", "information", "Invoice date cannot be checked completely."));
                 }
-                if (readable && year is (< 2000 or > 2099))
+                if (!issueStructureAmbiguous && readable && year is (< 2000 or > 2099))
                     issues.Add(new Issue("france-invoice-1.5", "error", "Invoice issue year must be between 2000 and 2099.", "BR-FR-03"));
             }
             if (processValues.Length != 1 || !Frameworks.Contains(processValues[0].Value))
