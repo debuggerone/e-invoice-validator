@@ -19,6 +19,7 @@
         <label><span data-text="dueDate"></span><input name="dueDate" type="date"></label>
         <label><span data-text="currency"></span><input name="currency" value="EUR" pattern="[A-Z]{3}" required></label>
         <label><span data-text="buyerReference"></span><input name="buyerReference"></label>
+        <label><span data-text="documentType"></span><select name="documentType"><option value="380" data-text="invoiceType"></option><option value="381" data-text="creditType"></option></select></label>
         <label><span data-text="format"></span><select name="format"><option value="xrechnung-ubl">XRechnung UBL</option><option value="xrechnung-cii">XRechnung CII</option><option value="zugferd-en16931">ZUGFeRD EN 16931</option></select></label>
       </div></fieldset>
       <fieldset><legend data-text="seller"></legend><div class="grid">
@@ -33,11 +34,12 @@
         <label><span data-text="city"></span><input name="buyerCity"></label><label><span data-text="country"></span><input name="buyerCountry" value="DE" pattern="[A-Z]{2}" required></label>
         <label><span data-text="electronicAddress"></span><input name="buyerEndpoint"></label><label><span data-text="addressScheme"></span><input name="buyerScheme"></label>
       </div></fieldset>
-      <fieldset><legend data-text="line"></legend><div class="grid">
+      <section aria-labelledby="lines-title"><h2 id="lines-title" data-text="lines"></h2><div id="invoice-lines"></div><button type="button" class="secondary" id="add-line" data-text="addLine"></button></section>
+      <template id="line-template"><fieldset class="invoice-line"><legend data-text="line"></legend><div class="grid">
         <label><span data-text="item"></span><input name="item" required></label><label><span data-text="quantity"></span><input name="quantity" inputmode="decimal" required></label>
         <label><span data-text="unit"></span><input name="unit" value="HUR" required></label><label><span data-text="price"></span><input name="price" inputmode="decimal" required></label>
         <label><span data-text="vatCategory"></span><input name="vatCategory" value="S" required></label><label><span data-text="vatRate"></span><input name="vatRate" inputmode="decimal" value="19" required></label>
-      </div></fieldset>
+      </div><button type="button" class="secondary remove-line" data-text="removeLine"></button></fieldset></template>
       <button type="submit" data-text="generate"></button>
     </form>
     <section aria-live="polite"><h2 data-text="result"></h2><p id="status"></p><ul id="issues"></ul><a id="download" hidden data-text="download"></a></section>

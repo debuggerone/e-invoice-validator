@@ -36,6 +36,7 @@ jobs:
           curl --fail --location --silent --show-error https://downloads.saxonica.com/SaxonJS/2/SaxonJS-2.7.zip --output var/upstream/browser/SaxonJS-2.7.zip
       - name: Verify offline browser validation
         run: |
+          python3 tests/Smoke/browser-invoice-entry.py
           python3 tests/Smoke/browser-offline.py
           python3 tests/Smoke/browser-schema.py
           python3 tests/Smoke/browser-business-rules.py

@@ -6,6 +6,19 @@ const issues = document.querySelector('#issues');
 const download = document.querySelector('#download');
 let words = {};
 let objectUrl;
+const lines = document.querySelector('#invoice-lines');
+const template = document.querySelector('#line-template');
+
+function addLine() {
+  const fragment = template.content.cloneNode(true);
+  for (const element of fragment.querySelectorAll('[data-text]')) element.textContent = words[element.dataset.text] || '';
+  fragment.querySelector('.remove-line').addEventListener('click', event => {
+    if (lines.children.length > 1) event.currentTarget.closest('.invoice-line').remove();
+  });
+  lines.append(fragment);
+}
+document.querySelector('#add-line').addEventListener('click', addLine);
+addLine();
 
 async function setLanguage(code) {
   const selected = code === 'de' ? 'de' : 'en';
@@ -24,8 +37,7 @@ form.addEventListener('submit', async event => {
   event.preventDefault();
   const data = new FormData(form);
   const text = name => String(data.get(name) || '').trim() || undefined;
-  const number = name => {
-    const value = text(name);
+  const number = value => {
     if (!value || !/^-?\d{1,9}(\.\d{1,6})?$/.test(value)) throw new Error(words.numberError);
     return Number(value);
   };
@@ -39,11 +51,17 @@ form.addEventListener('submit', async event => {
   if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = undefined; }
   try {
     const invoice = { version: '2', invoice: { invoiceNumber: text('number'), issueDate: text('issueDate'),
-      dueDate: text('dueDate'), invoiceTypeCode: '380', currencyCode: text('currency'), buyerReference: text('buyerReference'),
-      seller: party('seller'), buyer: party('buyer'), invoiceLines: [{ id: '1', itemName: text('item'),
-        quantity: number('quantity'), unitCode: text('unit'), netUnitPrice: number('price'),
-        vatCategoryCode: text('vatCategory'), vatRate: number('vatRate') }] } };
-    const query = new URLSearchParams({ format: text('format'), calculate: 'true' });
+      dueDate: text('dueDate'), invoiceTypeCode: text('documentType'), currencyCode: text('currency'), buyerReference: text('buyerReference'),
+      seller: party('seller'), buyer: party('buyer'), invoiceLines: Array.from(lines.children, (line, index) => {
+        const field = name => line.querySelector(`[name="${name}"]`).value.trim();
+        return { id: String(index + 1), itemName: field('item'), quantity: number(field('quantity')),
+          unitCode: field('unit'), netUnitPrice: number(field('price')),
+          vatCategoryCode: field('vatCategory'), vatRate: number(field('vatRate')) };
+      }) } };
+    const selectedFormat = text('format');
+    const format = selectedFormat === 'xrechnung-ubl' && text('documentType') === '381'
+      ? 'xrechnung-ubl-creditnote' : selectedFormat;
+    const query = new URLSearchParams({ format, calculate: 'true' });
     const response = await fetch(`/v2/invoices?${query}`, { method: 'POST', credentials: 'omit',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${text('apiKey')}` }, body: JSON.stringify(invoice) });
     if (!response.ok) {
