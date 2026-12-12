@@ -79,7 +79,18 @@ public static class FrenchReporting14VatConstruction
             if (mappedType is null) { mappedType = new XElement("TypeCode", sourceType); issueDate.AddAfterSelf(mappedType); }
             // BT-5 maps directly to TT-22; the original 1.4 package remains
             // responsible for validating the resulting currency and report.
-            if (currencies.Length == 0) mappedType.AddAfterSelf(new XElement("CurrencyCode", parsed.Document.CurrencyCode));
+            var mappedCurrency = currencies.SingleOrDefault();
+            if (mappedCurrency is null) { mappedCurrency = new XElement("CurrencyCode", parsed.Document.CurrencyCode); mappedType.AddAfterSelf(mappedCurrency); }
+            // BT-9 maps to TT-201 where supplied. A template date cannot be
+            // accepted without a matching source date and scalar representation.
+            var dueDates = target.Elements("DueDate").Take(2).ToArray();
+            var sourceDueDate = parsed.Document.DueDate;
+            if (dueDates.Length > 1 || dueDates.Any(field => field.HasElements ||
+                field.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) || sourceDueDate is null ||
+                field.Value != sourceDueDate.Value.ToString("yyyyMMdd", CultureInfo.InvariantCulture)))
+                return Incomplete("The template due date is ambiguous, unsupported or differs from the source.");
+            if (dueDates.Length == 0 && sourceDueDate is DateOnly mappedDueDate)
+                mappedCurrency.AddAfterSelf(new XElement("DueDate", mappedDueDate.ToString("yyyyMMdd", CultureInfo.InvariantCulture)));
             // The 1.4 workbook maps seller country BT-40 to mandatory TT-35.
             // Its report address has no other fields; never overwrite any
             // pre-existing address content that cannot be represented here.
