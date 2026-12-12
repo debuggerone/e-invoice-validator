@@ -50,6 +50,8 @@ public sealed record FrenchCdar14AnomalyFact(int Reference, int Detail, bool? Is
     /// <summary>Caller-authenticated source flow and status for this exact public-platform rejection event.</summary>
     public int? PublicPlatformFlow { get; init; }
     public string? PublicPlatformEventStatus { get; init; }
+    /// <summary>Referenced object type authenticated for this rejection event, when known.</summary>
+    public string? PublicPlatformObjectType { get; init; }
     public bool? IsPublicPlatformFunctionalRejection { get; init; }
     /// <summary>Whether this explicitly coded detail describes the current event rather than a historical event.</summary>
     public bool? IsCurrentPublicPlatformEvent { get; init; }
@@ -647,6 +649,13 @@ public static class FrenchCdar14Validator
                         if (publicProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "501")
                             RequiredValue(acknowledgement.Elements(Ram + "Name"), "FR-PPF-G7-22", "An unreadable flow requires its file name in the acknowledgement.");
                         var details = reference.Elements(Ram + "SpecifiedDocumentStatus").ToArray();
+                        bool ConflictingPublicObjectType(FrenchCdar14AnomalyFact evidence)
+                        {
+                            if (evidence.PublicPlatformObjectType is null) return false;
+                            var objectTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
+                            return string.IsNullOrWhiteSpace(evidence.PublicPlatformObjectType) || objectTypes.Length != 1 ||
+                                objectTypes[0].HasElements || objectTypes[0].Value != evidence.PublicPlatformObjectType;
+                        }
                         // G7.19 applies to reasons emitted by the platform. An
                         // explicitly dated detail can describe an older sender.
                         var platformSenders = root.Elements(Rsm + "ExchangedDocument").Elements(Ram + "SenderTradeParty").Take(2).ToArray();
@@ -678,6 +687,7 @@ public static class FrenchCdar14Validator
                                     publicEvent.ReasonCode != eventReasons[0].Value || publicEvent.PublicPlatformEventStatus != statuses[0].Value ||
                                     // Event evidence must not contradict the current sender or event binding.
                                     publicEvent.IsPublicPlatformEventEmitter == false || publicEvent.IsCurrentPublicPlatformEvent == false ||
+                                    ConflictingPublicObjectType(publicEvent) ||
                                     publicEvent.IsPublicPlatformFunctionalRejection != true || publicEvent.PublicPlatformFlow is not int flow ||
                                     !PublicRejectionReasons.TryGetValue(flow, out var selection))
                                 {
@@ -709,6 +719,7 @@ public static class FrenchCdar14Validator
                                 if (!anomalyPositionsBound || !boundAnomalies!.TryGetValue((referenceIndex + 1, eventIndex + 1), out var publicEvent) ||
                                     publicEvent.ReasonCode != eventReasons[0].Value || publicEvent.PublicPlatformEventStatus != eventStatuses[0].Value ||
                                     publicEvent.IsPublicPlatformEventEmitter != true || publicEvent.IsPublicPlatformFunctionalRejection != true ||
+                                    ConflictingPublicObjectType(publicEvent) ||
                                     (eventStatuses[0].Value == statuses[0].Value && publicEvent.IsCurrentPublicPlatformEvent != false) ||
                                     (eventStatuses[0].Value != statuses[0].Value && publicEvent.IsCurrentPublicPlatformEvent == true) ||
                                     publicEvent.PublicPlatformFlow is not int flow || !PublicRejectionReasons.TryGetValue(flow, out var selection))
