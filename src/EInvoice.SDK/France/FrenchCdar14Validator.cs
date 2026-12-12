@@ -17,6 +17,8 @@ public sealed record FrenchCdar14InvoiceFact(string? Identifier, DateOnly? Issue
     public bool? IsB2g { get; init; }
     /// <summary>The independently authenticated billing framework of the referenced invoice.</summary>
     public string? BillingFramework { get; init; }
+    /// <summary>The seller legal identifier as recorded in invoice field BT-30.</summary>
+    public string? SellerLegalId { get; init; }
     /// <summary>Whether the current rejection occurred at emission rather than reception.</summary>
     public bool? RejectedAtEmission { get; init; }
 }
@@ -485,6 +487,35 @@ public static class FrenchCdar14Validator
                             RequiredValue(details.SelectMany(d => d.Elements(Ram + "ReasonCode")), "BR-FR-CDV-15", "This lifecycle status requires a reason code.");
                         if (statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value) || statuses[0].Value == "501") continue;
                         var referencedTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
+                        if (invoiceProfile && acknowledgements.Length == 1 && referencedTypes.Length == 1 && !referencedTypes[0].HasElements &&
+                            InvoiceTypes.Contains(referencedTypes[0].Value) && boundFacts is not null &&
+                            boundFacts.Keys.All(k => k <= references.Length) && boundFacts.TryGetValue(referenceIndex + 1, out var invoiceFact))
+                        {
+                            var ids = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
+                            if (ids.Length == 1 && !ids[0].HasElements && !string.IsNullOrWhiteSpace(ids[0].Value) &&
+                                !string.IsNullOrWhiteSpace(invoiceFact.Identifier) && ids[0].Value == invoiceFact.Identifier)
+                            {
+                                var sellerIds = reference.Elements(Ram + "IssuerTradeParty").Elements(Ram + "GlobalID").ToArray();
+                                if (!string.IsNullOrWhiteSpace(invoiceFact.SellerLegalId) && sellerIds.Length > 0 && !sellerIds.Any(i => i.HasElements) &&
+                                    !sellerIds.Any(i => i.Value == invoiceFact.SellerLegalId) && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "No referenced seller identifier matches the authenticated invoice legal identifier.", "BR-FR-CDV-13"));
+                                if (!publicProfile && invoiceFact.IssueDate is DateOnly expectedDate)
+                                {
+                                    var dateGroups = reference.Elements(Ram + "FormattedIssueDateTime").Take(2).ToArray();
+                                    var dates = dateGroups.Elements(Qdt + "DateTimeString").Take(2).ToArray();
+                                    if (dateGroups.Length == 1 && dates.Length == 1 && !dates[0].HasElements)
+                                    {
+                                        DateOnly actualDate = default;
+                                        var format = (string?)dates[0].Attribute("format");
+                                        var valid = format == "102" && DateOnly.TryParseExact(dates[0].Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out actualDate);
+                                        if (format == "204" && DateTime.TryParseExact(dates[0].Value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var timestamp))
+                                        { actualDate = DateOnly.FromDateTime(timestamp); valid = true; }
+                                        if (valid && actualDate != expectedDate && issues.Count < 999)
+                                            issues.Add(new Issue("france-cdar-1.4", "error", "The reference date differs from the authenticated invoice.", "BR-FR-CDV-11"));
+                                    }
+                                }
+                            }
+                        }
                         if (invoiceProfile && statuses[0].Value == "213" && acknowledgements.Length == 1 &&
                             referencedTypes.Length == 1 && !referencedTypes[0].HasElements && InvoiceTypes.Contains(referencedTypes[0].Value) &&
                             boundFacts is not null && boundFacts.Keys.All(k => k <= references.Length) &&
