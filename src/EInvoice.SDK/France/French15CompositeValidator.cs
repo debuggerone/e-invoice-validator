@@ -243,7 +243,10 @@ public sealed class French15CompositeValidator
                 businessContextResult = new(false, [new Issue("france-business-context-1.5", "information", "The business context could not be bound unambiguously to the invoice.")]);
             }
         }
-        var noteResult = noteMeanings is null ? null : FrenchNoteMeaning15.CheckInvoiceXml(xml, noteMeanings);
+        var noteResult = context?.NoteMeanings is not null && noteMeanings is not null
+            ? new FrenchNoteMeaning15Result(false, [new Issue("france-note-context-1.5", "information", "Conflicting note classification inputs were supplied.")])
+            : context?.NoteMeanings is not null ? FrenchNoteMeaning15.CheckInvoiceXmlWithEvidence(xml, context.NoteMeanings)
+            : noteMeanings is null ? null : FrenchNoteMeaning15.CheckInvoiceXml(xml, noteMeanings);
         // These rules changed in 1.5. Their historical assertions are replaced by the
         // current supplemental implementations, including explicit directory context.
         var historical = baseline.Issues.Where(i => !IsReplacedInvoiceRule(i.Rule) &&
