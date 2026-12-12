@@ -19,6 +19,8 @@ public static class FrenchCdar14Validator
     private static readonly HashSet<string> ReasonRequiredStatuses = new(StringComparer.Ordinal) { "213", "210", "207", "206", "208", "501" };
     private static readonly HashSet<string> InvoiceTypes = new(StringComparer.Ordinal)
         { "380", "389", "393", "501", "386", "500", "384", "471", "472", "473", "261", "262", "381", "396", "502", "503" };
+    private static readonly HashSet<string> InvoiceStatuses = new(StringComparer.Ordinal)
+        { "200", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "220", "221", "224", "225", "226", "227", "228" };
 
     /// <remarks>The package must be independently authenticated. A result without a rejection remains incomplete.</remarks>
     public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator)
@@ -82,6 +84,9 @@ public static class FrenchCdar14Validator
                         RequiredValue(sender.Elements(Ram + "RoleCode"), "BR-FR-CDV-06", "A lifecycle sender role is required.");
                         if (publicProfile)
                         {
+                            var senderRoles = sender.Elements(Ram + "RoleCode").Take(2).ToArray();
+                            if (senderRoles.Length == 1 && !senderRoles[0].HasElements && !string.IsNullOrWhiteSpace(senderRoles[0].Value) && senderRoles[0].Value != "WK" && issues.Count < 999)
+                                issues.Add(new Issue("france-cdar-1.4", "error", "A message sent to the public platform requires a WK sender role.", "FR-PPF-G7-51"));
                             RequiredValue(sender.Elements(Ram + "GlobalID"), "AFNOR-1.4-CARDINALITY-MDT-19", "A public-platform lifecycle sender identifier is required.");
                             var platformIds = sender.Elements(Ram + "GlobalID").Where(id => (string?)id.Attribute("schemeID") == "0238").ToArray();
                             if ((!platformIds.Any(id => id.HasElements || (id.Value.Length == 4 && id.Value.All(char.IsAsciiDigit))) ||
@@ -118,6 +123,8 @@ public static class FrenchCdar14Validator
                 foreach (var acknowledgement in root.Elements(Rsm + "AcknowledgementDocument"))
                 {
                     Required(acknowledgement, Ram + "TypeCode", "BR-FR-CDV-09", "A lifecycle message type is required.");
+                    if (publicProfile && acknowledgement.Descendants(Ram + "AttachmentBinaryObject").Any() && issues.Count < 999)
+                        issues.Add(new Issue("france-cdar-1.4", "error", "The public platform does not accept lifecycle attachments.", "FR-PPF-G7-49"));
                     if (publicProfile && acknowledgement.Elements(Ram + "ReferenceReferencedDocument").Take(2).Count() > 1 && issues.Count < 999)
                         issues.Add(new Issue("france-cdar-1.4", "error", "A public-platform lifecycle message permits one reference.", "AFNOR-1.4-CARDINALITY-MDG-32"));
                     foreach (var reference in acknowledgement.Elements(Ram + "ReferenceReferencedDocument"))
@@ -150,6 +157,8 @@ public static class FrenchCdar14Validator
                             var objectTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
                             if (objectTypes.Length == 1 && !objectTypes[0].HasElements && InvoiceTypes.Contains(objectTypes[0].Value))
                             {
+                                if (InvoiceStatuses.Contains(statuses[0].Value) && statuses[0].Value is not ("200" or "210" or "212" or "213") && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The invoice status is not transmitted to the public platform.", "FR-PPF-G7-44"));
                                 var referenceProfiles = reference.Elements(Ram + "ReferenceTypeCode").Take(2).ToArray();
                                 if (referenceProfiles.Length == 1 && !referenceProfiles[0].HasElements &&
                                     !string.IsNullOrWhiteSpace(referenceProfiles[0].Value) && referenceProfiles[0].Value != profiles[0].Value && issues.Count < 999)

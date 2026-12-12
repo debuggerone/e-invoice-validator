@@ -75,7 +75,14 @@ public sealed class FrenchReporting14Package
     public FrenchReporting14PackageResult Check(byte[] xml, XmlInputLimits? inputLimits, FrenchReportingTaxCurrencyEvidence? paymentCurrencyEvidence,
         FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence, FrenchReportingInvoiceContextEvidence? invoiceEvidence,
         FrenchReportingVatOptionEvidence? vatOptionEvidence, DateOnly? controlDate, FrenchReportingDeclarantEvidence? declarantEvidence,
-        FrenchReportingRegistrationEvidence? registrationEvidence)
+        FrenchReportingRegistrationEvidence? registrationEvidence) => Check(xml, inputLimits, paymentCurrencyEvidence, taxCurrencyEvidence,
+            invoiceEvidence, vatOptionEvidence, controlDate, declarantEvidence, registrationEvidence, null);
+
+    /// <summary>Also checks seller invoice identities against caller-authenticated transmission history.</summary>
+    public FrenchReporting14PackageResult Check(byte[] xml, XmlInputLimits? inputLimits, FrenchReportingTaxCurrencyEvidence? paymentCurrencyEvidence,
+        FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence, FrenchReportingInvoiceContextEvidence? invoiceEvidence,
+        FrenchReportingVatOptionEvidence? vatOptionEvidence, DateOnly? controlDate, FrenchReportingDeclarantEvidence? declarantEvidence,
+        FrenchReportingRegistrationEvidence? registrationEvidence, FrenchReporting14InvoiceHistory? invoiceHistory)
     {
         ArgumentNullException.ThrowIfNull(xml);
         var limits = inputLimits ?? new XmlInputLimits();
@@ -94,6 +101,7 @@ public sealed class FrenchReporting14Package
         var taxCurrency = CheckTransactionTaxCurrencies(snapshot, digest, limits, taxCurrencyEvidence);
         var context = CheckConditionalVat(snapshot, digest, limits, invoiceEvidence, vatOptionEvidence);
         var registration = CheckInvoiceRegistrations(snapshot, digest, limits, registrationEvidence);
+        var invoiceDuplicates = CheckInvoiceHistory(snapshot, digest, limits, invoiceHistory);
         // The 1.4 annex gives G6.26 an explicit start date and requires INSEE evidence.
         FrenchReporting15Result declarant;
         if (controlDate is null)
@@ -111,7 +119,7 @@ public sealed class FrenchReporting14Package
             var report = engine.EvaluateSnapshot(snapshot, stylesheetPath, new Dictionary<string, byte[]> { [stylesheetUri] = stylesheet });
             XNamespace svrl = "http://purl.oclc.org/dsdl/svrl";
             if (report.Root?.Name != svrl + "schematron-output") throw new InvalidDataException("Invalid SVRL output.");
-            var issues = new List<Issue>(xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(declarant.Issues));
+            var issues = new List<Issue>(xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(invoiceDuplicates.Issues).Concat(declarant.Issues));
             foreach (var item in report.Descendants().Where(x => x.Name == svrl + "failed-assert" || x.Name == svrl + "successful-report"))
             {
                 if (issues.Count >= 999)
@@ -128,8 +136,8 @@ public sealed class FrenchReporting14Package
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or OperationCanceledException or StackOverflowException))
         {
-            return new(currency.Issues.Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(declarant.Issues).Any(i => i.Severity == "error") ? "rejected" : "incomplete", digest, true, false,
-                [.. xsd.Issues, .. currency.Issues, .. taxCurrency.Issues, .. context.Issues, .. registration.Issues, .. declarant.Issues, new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed.")]);
+            return new(currency.Issues.Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(invoiceDuplicates.Issues).Concat(declarant.Issues).Any(i => i.Severity == "error") ? "rejected" : "incomplete", digest, true, false,
+                [.. xsd.Issues, .. currency.Issues, .. taxCurrency.Issues, .. context.Issues, .. registration.Issues, .. invoiceDuplicates.Issues, .. declarant.Issues, new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed.")]);
         }
     }
     // CurrencyCode is optional in the 1.4 XSD, so its absence cannot prove EUR.
@@ -362,6 +370,46 @@ public sealed class FrenchReporting14Package
         catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException) { complete = false; }
         if (!complete) issues.Add(new Issue("france-reporting-1.4", "information", "International invoice registration facts are missing, ambiguous or not bound to this report."));
         return new(complete, issues.AsReadOnly());
+    }
+
+    // G1.42 requires the seller's complete historical lookup, which XML cannot establish.
+    private static FrenchReporting15Result CheckInvoiceHistory(byte[] xml, string hash, XmlInputLimits limits, FrenchReporting14InvoiceHistory? evidence)
+    {
+        try
+        {
+            using var scope = FrenchBoundedXml.UseLimits(limits);
+            var root = FrenchBoundedXml.Load(xml);
+            var reports = root.Elements("TransactionsReport").Take(2).ToArray();
+            if (reports.Length == 0)
+                return evidence is null ? new(true, []) : new(false, [new Issue("france-reporting-1.4", "information", "Invoice history is not applicable to a payment report.", "FR-PPF-G1-42")]);
+            if (reports.Length != 1) throw new InvalidDataException();
+            if (!reports[0].Elements("Invoice").Any())
+                return evidence is null ? new(true, []) : new(false, [new Issue("france-reporting-1.4", "information", "Invoice history has no invoice subject.", "FR-PPF-G1-42")]);
+            if (evidence is null || !string.Equals(evidence.InputSha256, hash, StringComparison.OrdinalIgnoreCase) || evidence.PriorInvoices is { Count: > 100000 })
+                return new(false, [new Issue("france-reporting-1.4", "information", "Seller declaration and invoice history require report-bound evidence.", "FR-PPF-G1-42")]);
+            var complete = true;
+            IReadOnlyCollection<FrenchInvoiceIdentity>? history = null;
+            if (evidence.PriorInvoices is not null)
+            {
+                var valid = new List<FrenchInvoiceIdentity>();
+                foreach (var item in evidence.PriorInvoices)
+                {
+                    if (item is null || item.InvoiceNumber is null || !FrenchPaymentReporting15Validator.ValidInvoiceId(item.InvoiceNumber) ||
+                        item.InvoiceYear is < 2000 or > 2099 || item.SellerSiren is not { Length: 9 } || item.SellerSiren.Any(c => c is < '0' or > '9'))
+                    { complete = false; continue; }
+                    valid.Add(item);
+                }
+                history = valid;
+            }
+            var result = FrenchTransactionReporting15Validator.CheckDuplicates(xml, evidence.SellerDeclaration, history);
+            var issues = result.Issues.Select(i => i with { Stage = "france-reporting-1.4" }).ToList();
+            if (!complete) issues.Add(new Issue("france-reporting-1.4", "information", "Some historical invoice identities are malformed.", "FR-PPF-G1-42"));
+            return new(complete && result.Complete, issues.AsReadOnly());
+        }
+        catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException)
+        {
+            return new(false, [new Issue("france-reporting-1.4", "information", "Invoice history could not be assessed unambiguously.", "FR-PPF-G1-42")]);
+        }
     }
 
 }
