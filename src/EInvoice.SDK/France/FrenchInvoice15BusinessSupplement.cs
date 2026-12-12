@@ -255,10 +255,13 @@ public static class FrenchInvoice15BusinessSupplement
                 if (!isSeller && schemes.Any(s => s == "0231") && !issues.Any(i => i.Rule == "BR-FR-CO-11"))
                     issues.Add(new Issue("france-invoice-1.5", "error", "The single-taxable-entity identifier is restricted to the seller.", "BR-FR-CO-11"));
                 var siretIds = ids.Where(id => (string?)id.Attribute("schemeID") == "0009" && !id.HasElements).Select(id => id.Value).ToArray();
-                var legalIdentifiers = ciiDocument
-                    ? party.Elements(Ram + "SpecifiedLegalOrganization").SelectMany(p => p.Elements(Ram + "ID"))
-                    : party.Elements(Cac + "PartyLegalEntity").SelectMany(p => p.Elements(Cbc + "CompanyID"));
-                var ambiguousLegalSiren = legalIdentifiers.Any(id => id.HasElements && (string?)id.Attribute("schemeID") is (null or "0002"));
+                var legalGroups = (ciiDocument ? party.Elements(Ram + "SpecifiedLegalOrganization") : party.Elements(Cac + "PartyLegalEntity")).Take(2).ToArray();
+                var legalIdentifiers = legalGroups.SelectMany(p => p.Elements(ciiDocument ? Ram + "ID" : Cbc + "CompanyID")).Take(10001).ToArray();
+                // A prefix match against one of several legal identifiers does
+                // not establish which organization the party actually denotes.
+                var ambiguousLegalSiren = legalGroups.Length > 1 || legalIdentifiers.Length > 1 ||
+                    legalIdentifiers.Any(id => id.HasElements && (string?)id.Attribute("schemeID") is (null or "0002"));
+                if (ambiguousLegalSiren || legalIdentifiers.Length > 10000) ambiguousPartyIdentifier = true;
                 if (ids.Concat(legalIdentifiers).Any(id => id.HasElements && (string?)id.Attribute("schemeID") is (null or "0002" or "0009" or "0231")))
                     ambiguousPartyIdentifier = true;
                 var legalIds = legalIdentifiers.Where(id => (string?)id.Attribute("schemeID") == "0002" && !id.HasElements).Select(id => id.Value).ToArray();
@@ -278,16 +281,15 @@ public static class FrenchInvoice15BusinessSupplement
                 var invalidSiret = deliveryParty
                     ? siretIds.Select(siret =>
                     {
-                        if (ambiguousLegalSiren && siret.Length == 14 && siret.All(c => c is >= '0' and <= '9') &&
-                            !legalIds.Any(siren => siren.Length == 9 && siren == siret[..9]))
+                        if (ambiguousLegalSiren && siret.Length == 14 && siret.All(c => c is >= '0' and <= '9'))
                         { seenDeliverySirets.Add(siret); missingPartySirenClassification = true; return false; }
                         return !DeliveryMatches(siret, legalIds);
                     }).Any(invalid => invalid)
                     : siretIds.Select(siret =>
                     {
                         if (siret.Length != 14 || siret.Any(c => c is < '0' or > '9')) return true;
-                        if (legalIds.Any(siren => siren.Length == 9 && siren == siret[..9])) return false;
                         if (ambiguousLegalSiren) { missingPartySirenClassification = true; return false; }
+                        if (legalIds.Any(siren => siren.Length == 9 && siren == siret[..9])) return false;
                         if (legalIds.Length != 0) return true;
                         if (unmarkedLegalIds.Length == 0) return true;
                         missingPartySirenClassification = true;
