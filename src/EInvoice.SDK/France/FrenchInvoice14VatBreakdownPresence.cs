@@ -76,6 +76,9 @@ public static class FrenchInvoice14VatBreakdownPresence
                         "E" => "BR-E-10", "AE" => "BR-AE-10", "O" => "BR-O-10",
                         "G" => "BR-G-10", "K" => "BR-IC-10", _ => null
                     };
+                    // The published CII EXTENDED-CTC-FR stylesheet disables
+                    // BR-O-10; the corresponding UBL and other profiles retain it.
+                    if (isCii && profile == "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr" && category == "O") reasonRule = null;
                     if (reasonRule is not null)
                     {
                         var reasons = categories[0].Elements(isCii ? ram + "ExemptionReason" : cbc + "TaxExemptionReason").Take(2).ToArray();
