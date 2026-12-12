@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Xml;
 using System.Xml.Linq;
@@ -58,6 +59,16 @@ public static class FrenchCdar14Validator
                     if (!elements.Any(e => e.HasElements || !string.IsNullOrWhiteSpace(e.Value)) && issues.Count < 999)
                         issues.Add(new Issue("france-cdar-1.4", "error", message, rule));
                 }
+                void Timestamp(IEnumerable<XElement> source)
+                {
+                    var groups = source.Take(2).ToArray();
+                    if (groups.Length != 1) return;
+                    var values = groups[0].Elements(Udt + "DateTimeString").Take(2).ToArray();
+                    if (values.Length > 1 || values.Any(v => v.HasElements)) return;
+                    if ((values.Length == 0 || (string?)values[0].Attribute("format") != "204" ||
+                        !DateTime.TryParseExact(values[0].Value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)) && issues.Count < 999)
+                        issues.Add(new Issue("france-cdar-1.4", "error", "A public-platform timestamp requires a valid yyyyMMddHHmmss value and format 204.", "FR-PPF-G7-06"));
+                }
                 foreach (var context in root.Elements(Rsm + "ExchangedDocumentContext"))
                 {
                     Required(context, Ram + "GuidelineSpecifiedDocumentContextParameter", "BR-FR-CDV-01", "A lifecycle guideline group is required.");
@@ -76,7 +87,10 @@ public static class FrenchCdar14Validator
                 {
                     RequiredValue(document.Elements(Ram + "ID"), "BR-FR-CDV-03", "A lifecycle message identifier is required.");
                     if (publicProfile)
+                    {
                         RequiredValue(document.Elements(Ram + "Name"), "AFNOR-1.4-CARDINALITY-MDT-5", "A public-platform lifecycle message name is required.");
+                        Timestamp(document.Elements(Ram + "IssueDateTime"));
+                    }
                     Required(document, Ram + "IssueDateTime", "BR-FR-CDV-04", "A lifecycle issue timestamp group is required.");
                     Required(document, Ram + "SenderTradeParty", "BR-FR-CDV-05", "A lifecycle sender is required.");
                     foreach (var sender in document.Elements(Ram + "SenderTradeParty"))
@@ -123,6 +137,7 @@ public static class FrenchCdar14Validator
                 foreach (var acknowledgement in root.Elements(Rsm + "AcknowledgementDocument"))
                 {
                     Required(acknowledgement, Ram + "TypeCode", "BR-FR-CDV-09", "A lifecycle message type is required.");
+                    if (publicProfile) Timestamp(acknowledgement.Elements(Ram + "IssueDateTime"));
                     if (publicProfile && acknowledgement.Descendants(Ram + "AttachmentBinaryObject").Any() && issues.Count < 999)
                         issues.Add(new Issue("france-cdar-1.4", "error", "The public platform does not accept lifecycle attachments.", "FR-PPF-G7-49"));
                     if (publicProfile && acknowledgement.Elements(Ram + "ReferenceReferencedDocument").Take(2).Count() > 1 && issues.Count < 999)
@@ -138,6 +153,9 @@ public static class FrenchCdar14Validator
                         {
                             Required(reference, Ram + "ReceiptDateTime", "AFNOR-1.4-CARDINALITY-MDG-34", "A public-platform reference receipt timestamp is required.");
                             RequiredValue(reference.Elements(Ram + "ReferenceTypeCode"), "AFNOR-1.4-CARDINALITY-MDT-97", "A public-platform reference profile is required.");
+                            Timestamp(reference.Elements(Ram + "ReceiptDateTime"));
+                            foreach (var detail in reference.Elements(Ram + "SpecifiedDocumentStatus"))
+                                Timestamp(detail.Elements(Ram + "ReferenceDateTime"));
                         }
                         var statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
                         var details = reference.Elements(Ram + "SpecifiedDocumentStatus").ToArray();
