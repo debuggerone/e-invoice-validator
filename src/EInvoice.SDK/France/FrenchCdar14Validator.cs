@@ -1160,6 +1160,21 @@ public static class FrenchCdar14Validator
                                 ("urn.cpro.gouv.fr:1p0:CDV:annuaire", "306") => true,
                                 _ => false
                             });
+                        var flowSubject = businessProfiles.Length == 1 && !businessProfiles[0].HasElements &&
+                            businessProfiles[0].Value == "urn.cpro.gouv.fr:1p0:CDV:flux" && businessTypes.Length == 1 &&
+                            !businessTypes[0].HasElements && businessTypes[0].Value == "303";
+                        if (!invoiceProfile && publicContext && acknowledgements.Length == 1 && references.Length == 1 &&
+                            statuses.Length == 1 && !statuses[0].HasElements && !string.IsNullOrWhiteSpace(statuses[0].Value) &&
+                            (flowSubject || (businessSubject && statuses[0].Value != "501")))
+                        {
+                            // G7.06 concerns timestamps of the CDAR message;
+                            // the referenced F10 transmission has its own date rules.
+                            Timestamp(messageDocuments[0].Elements(Ram + "IssueDateTime"), "FR-PPF-G7-06");
+                            Timestamp(acknowledgement.Elements(Ram + "IssueDateTime"), "FR-PPF-G7-06");
+                            Timestamp(reference.Elements(Ram + "ReceiptDateTime"), "FR-PPF-G7-06");
+                            foreach (var detail in details)
+                                Timestamp(detail.Elements(Ram + "ReferenceDateTime"), "FR-PPF-G7-06");
+                        }
                         if (publicContext && businessSubject && statuses.Length == 1 && !statuses[0].HasElements &&
                             !string.IsNullOrWhiteSpace(statuses[0].Value) && statuses[0].Value != "501")
                         {
