@@ -14,6 +14,7 @@ internal static class FrenchGroupedUnitPreservationCases
         var inputLine = new InvoiceLine("2", "Consulting", 2m, "C62", 100m, 100m, "E", 0m, "VAT", PriceBaseQuantity: 2m, PriceBaseUnitCode: "C62");
         var source = XDocument.Parse(Encoding.UTF8.GetString(InvoiceXml.Write(invoice with { ProcessId = "S8", Lines = [inputLine] })));
         var root = source.Root!;
+        root.Element(cbc + "IssueDate")!.AddAfterSelf(new XElement(cbc + "IssueTime", "10:15:30"));
         var detail = root.Element(cac + "InvoiceLine")!;
         var group = new XElement(detail);
         group.Element(cbc + "ID")!.Value = "1";
@@ -56,6 +57,9 @@ internal static class FrenchGroupedUnitPreservationCases
             !failedFlow.Complete && failedFlow.Documents.Count == 0 && failedFlow.Issues.Count > 0,
             "Grouped mapping failures return issues and no partial documents");
         var result = XDocument.Parse(Encoding.UTF8.GetString(units.Single().Xml));
+        check((string?)result.Root?.Element(cbc + "IssueTime") == "10:15:30" &&
+            result.Root?.Element(cbc + "IssueDate")?.ElementsAfterSelf().FirstOrDefault()?.Name == cbc + "IssueTime",
+            "Grouped UBL unit preserves issue time after issue date");
         var mapped = result.Descendants(cac + "InvoiceLine").Single();
         var names = mapped.Elements().Select(element => element.Name).ToArray();
         check((string?)mapped.Element(cbc + "TaxPointDate") == "2026-12-04" &&

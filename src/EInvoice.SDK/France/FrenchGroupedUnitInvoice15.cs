@@ -281,6 +281,17 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         {
             foreach (var name in new[] { cbc + "CustomizationID", cbc + "IssueDate", cbc + "DocumentCurrencyCode", cbc + "TaxCurrencyCode" })
                 ReplaceOne(original, target, name);
+            // Issue time belongs to the captured issue date and is shared by all derived units.
+            var issueTimes = original.Elements(cbc + "IssueTime").Take(2).ToArray();
+            if (issueTimes.Length > 1 || issueTimes.Any(field => field.HasElements))
+                throw new InvalidDataException("The source issue time is ambiguous.");
+            target.Elements(cbc + "IssueTime").Remove();
+            if (issueTimes.Length == 1)
+            {
+                var issueDate = target.Elements(cbc + "IssueDate").SingleOrDefault()
+                    ?? throw new InvalidDataException("The generated invoice issue date is missing.");
+                issueDate.AddAfterSelf(new XElement(issueTimes[0]));
+            }
             var taxDates = original.Elements(cbc + "TaxPointDate").Take(2).ToArray();
             if (taxDates.Length > 1 || taxDates.Any(field => field.HasElements))
                 throw new InvalidDataException("The source tax point date is ambiguous.");
