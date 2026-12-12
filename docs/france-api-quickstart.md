@@ -48,6 +48,10 @@ violation; `incomplete` does not establish conformance. Full coverage remains
 false: `full15CoverageEstablished` for invoice and CDAR, `fullCoverageEstablished`
 for both reports.
 
-For HTTP errors, check the request fields and base64 (`400`), bearer token
-(`401`), payload size (`413`) or content type (`415`). A `503` means the French
-worker is not configured or did not return a result.
+For HTTP errors, check the bearer token (`401`) and content type (`415`). A
+`400` indicates malformed, duplicate or unknown JSON fields, invalid base64 or
+dates, missing route-required context, or a schema date without a configured
+schema. A `413` indicates a request body over 40 MB, context metadata over
+8,192 UTF-8 bytes, or decoded XML over the selected worker's input limit. A
+`503` means the French worker is not configured or did not return a diagnostic
+result.
