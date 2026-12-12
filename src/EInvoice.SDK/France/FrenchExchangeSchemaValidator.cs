@@ -178,7 +178,9 @@ public sealed class FrenchExchangeSchemaValidator
     {
         ArgumentNullException.ThrowIfNull(xml);
         ArgumentNullException.ThrowIfNull(inputLimits);
-        if (DescriptorSha256 is null || rootName != "Report" || rootNamespace != "" || processIdentifiers is not null || !InPeriod(assessmentDate)) return Unbound();
+        // This path identifies the report root, but does not detect a report
+        // profile or process. Never silently ignore descriptor restrictions.
+        if (DescriptorSha256 is null || rootName != "Report" || rootNamespace != "" || documentIdentifiers is not null || processIdentifiers is not null || !InPeriod(assessmentDate)) return Unbound();
         if (xml.Length > inputLimits.MaxBytes) return Check(xml, inputLimits);
         var snapshot = (byte[])xml.Clone();
         try
