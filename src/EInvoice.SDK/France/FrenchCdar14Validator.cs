@@ -51,6 +51,8 @@ public sealed record FrenchCdar14AnomalyFact(int Reference, int Detail, bool? Is
     public int? PublicPlatformFlow { get; init; }
     public string? PublicPlatformEventStatus { get; init; }
     public bool? IsPublicPlatformFunctionalRejection { get; init; }
+    /// <summary>Whether this explicitly coded detail describes the current event rather than a historical event.</summary>
+    public bool? IsCurrentPublicPlatformEvent { get; init; }
     /// <summary>Status of the exact event to which the external reason policy applies.</summary>
     public string? PolicyEventStatus { get; init; }
     /// <summary>Caller-authenticated policy identity and event sender and recipient identities.</summary>
@@ -650,8 +652,21 @@ public static class FrenchCdar14Validator
                             for (var eventIndex = 0; eventIndex < details.Length; eventIndex++)
                             {
                                 var eventReasons = details[eventIndex].Elements(Ram + "ReasonCode").Take(2).ToArray();
-                                if (details[eventIndex].Elements(Ram + "ProcessConditionCode").Any() || eventReasons.Length != 1 ||
+                                var eventStatuses = details[eventIndex].Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                                if (eventStatuses.Length > 1 || eventStatuses.Any(s => s.HasElements) || eventReasons.Length != 1 ||
                                     eventReasons[0].HasElements || string.IsNullOrWhiteSpace(eventReasons[0].Value)) continue;
+                                // An explicit detail status may describe history even when it
+                                // equals the current status; require event-specific evidence.
+                                if (eventStatuses.Length == 1 && eventStatuses[0].Value != statuses[0].Value) continue;
+                                if (eventStatuses.Length == 1 && (!anomalyPositionsBound ||
+                                    !boundAnomalies!.TryGetValue((referenceIndex + 1, eventIndex + 1), out var currentEvent) ||
+                                    currentEvent.ReasonCode != eventReasons[0].Value || currentEvent.PublicPlatformEventStatus != eventStatuses[0].Value ||
+                                    currentEvent.IsCurrentPublicPlatformEvent != true))
+                                {
+                                    if (unavailableLists.Add("public-rejection-current-event") && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "information", "The explicitly coded public-platform event is not authenticated as current.", "FR-PPF-G7-19"));
+                                    continue;
+                                }
                                 if (!anomalyPositionsBound || !boundAnomalies!.TryGetValue((referenceIndex + 1, eventIndex + 1), out var publicEvent) ||
                                     publicEvent.ReasonCode != eventReasons[0].Value || publicEvent.PublicPlatformEventStatus != statuses[0].Value ||
                                     publicEvent.IsPublicPlatformFunctionalRejection != true || publicEvent.PublicPlatformFlow is not int flow ||
