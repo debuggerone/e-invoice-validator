@@ -14,6 +14,13 @@ public static class FrenchCdar15TimestampContext
 
     /// <remarks>Keys are message, status, reference:N:receipt and reference:N:detail:M, using one-based positions. The caller authenticates and binds the evidence to the exact input.</remarks>
     public static FrenchCdar15SupplementResult Check(byte[] xml, bool addressedToPublicPlatform, IReadOnlyDictionary<string, bool>? evidence)
+        => CheckCore(xml, addressedToPublicPlatform, evidence, false);
+
+    // Keep status syntax and all other timestamp checks; the status time basis is reconciled separately.
+    internal static FrenchCdar15SupplementResult CheckWithoutStatusBasis(byte[] xml, bool publicExchange, IReadOnlyDictionary<string, bool>? evidence)
+        => CheckCore(xml, publicExchange, evidence, true);
+
+    private static FrenchCdar15SupplementResult CheckCore(byte[] xml, bool addressedToPublicPlatform, IReadOnlyDictionary<string, bool>? evidence, bool skipStatusBasis)
     {
         ArgumentNullException.ThrowIfNull(xml);
         if (!addressedToPublicPlatform) return new(true, []);
@@ -45,6 +52,7 @@ public static class FrenchCdar15TimestampContext
                     else complete = false;
                     return;
                 }
+                if (skipStatusBasis && key == "status") return;
                 if (evidence is null || !evidence.TryGetValue(key, out var isParis)) { complete = false; return; }
                 if (!isParis)
                 {

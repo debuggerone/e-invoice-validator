@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Focused synthetic CLI checks for French external evidence integration."""
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+dotnet, cli = sys.argv[1:]
+Path('var').mkdir(exist_ok=True)
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def run(*args):
+    result = subprocess.run([dotnet, cli, *map(str, args)], capture_output=True, text=True, timeout=30)
+    try:
+        value = json.loads(result.stdout)
+    except ValueError as exc:
+        raise AssertionError('CLI did not return a JSON result: ' + result.stderr[:500]) from exc
+    return result.returncode, value
+
+
+def errors(result, rule):
+    return [issue for issue in result.get('Issues', []) if issue.get('Rule') == rule and issue.get('Severity') == 'error']
+
+
+with tempfile.TemporaryDirectory(prefix='fr-evidence-cli-', dir='var') as temporary:
+    root = Path(temporary)
+    transaction = b'<Report><ReportDocument><IssueDateTime><DateTimeString>20261210123000</DateTimeString></IssueDateTime><Sender><Id schemeId="0238">1234</Id><RoleCode>WK</RoleCode></Sender></ReportDocument><TransactionsReport><Transactions><CategoryCode>TMA1</CategoryCode><TransactionsCurrency>EUR</TransactionsCurrency><TaxExclusiveAmount>100</TaxExclusiveAmount><TaxSubtotal><TaxPercent>20</TaxPercent><TaxableAmount>100</TaxableAmount></TaxSubtotal></Transactions></TransactionsReport></Report>'
+    payment = transaction.replace(b'TransactionsReport', b'PaymentsReport')
+    tx = root / 'transaction.xml'
+    pay = root / 'payment.xml'
+    tx.write_bytes(transaction)
+    pay.write_bytes(payment)
+    creation = {'inputSha256': digest(transaction), 'localTimestamp': '20261210123000', 'senderScheme': '0238', 'senderId': '1234', 'generatedByIssuingPlatform': True, 'generatedAtCreation': False}
+    margin = {'inputSha256': digest(transaction), 'byGroup': {'0': {'currencyCode': 'EUR', 'totalTaxableMargin': '101', 'rates': [{'rate': '20', 'taxableMargin': '100'}]}}}
+    creation_path, margin_path = root / 'creation.json', root / 'margin.json'
+    creation_path.write_text(json.dumps(creation))
+    margin_path.write_text(json.dumps(margin))
+    _, result = run('france-transaction-reporting-1.5-composite', tx, '--control-date=2026-12-11', '--other-declaration', '--creation-context=' + str(creation_path), '--margin-context=' + str(margin_path))
+    assert errors(result, 'FR-PPF-G7-40') and errors(result, 'FR-PPF-G1-57')
+    creation_path.write_text(json.dumps(creation | {'inputSha256': digest(payment)}))
+    _, result = run('france-payment-reporting-1.5-composite', pay, '--control-date=2026-12-11', '--creation-context=' + str(creation_path))
+    assert errors(result, 'FR-PPF-G7-40')
+    creation_path.write_text(json.dumps(creation))
+    _, result = run('france-payment-reporting-1.5-composite', pay, '--control-date=2026-12-11', '--creation-context=' + str(creation_path))
+    assert not errors(result, 'FR-PPF-G7-40') and any(i.get('Rule') == 'FR-PPF-G7-40' and i.get('Severity') == 'information' for i in result['Issues'])
+    margin_path.write_text('{"inputSha256":"' + digest(transaction) + '","byGroup":{"0":{},"00":{}}}')
+    _, result = run('france-transaction-reporting-1.5-composite', tx, '--control-date=2026-12-11', '--other-declaration', '--margin-context=' + str(margin_path))
+    assert result.get('error') == 'InvalidDataException'
+    margin_path.write_text('{"inputSha256":"' + digest(transaction) + '","byGroup":{"0":{"currencyCode":"EUR","totalTaxableMargin":"100","rates":[{"rate":"20","rate":"10","taxableMargin":"100"}]}}}')
+    _, result = run('france-transaction-reporting-1.5-composite', tx, '--control-date=2026-12-11', '--other-declaration', '--margin-context=' + str(margin_path))
+    assert result.get('error') == 'InvalidDataException'
+    creation_path.write_text('{"inputSha256":"' + digest(transaction) + '","inputSha256":"' + digest(transaction) + '"}')
+    _, result = run('france-transaction-reporting-1.5-composite', tx, '--control-date=2026-12-11', '--other-declaration', '--creation-context=' + str(creation_path))
+    assert result.get('error') == 'InvalidDataException'
+
+    package = root / 'package'
+    package.mkdir()
+    xsd = b'<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100"><xs:element name="CrossDomainAcknowledgementAndResponse" type="xs:anyType"/></xs:schema>'
+    xsl = b'<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output/></xsl:template></xsl:stylesheet>'
+    (package / 'schema.xsd').write_bytes(xsd)
+    (package / 'rules.xsl').write_bytes(xsl)
+    def asset(path, data):
+        return {'path': path, 'sha256': digest(data), 'source': 'https://example.org/fixture', 'license': 'fixture', 'distribution': 'download'}
+    manifest = {'schemaVersion': 1, 'standard': 'france-cdar', 'version': '1.4.0.04', 'artifacts': {'schema': asset('schema.xsd', xsd), 'rules': asset('rules.xsl', xsl)}, 'profiles': {'cdar': {'syntax': 'CrossDomainAcknowledgementAndResponse', 'documentIdentifiers': ['urn.cpro.gouv.fr:1p0:CDV:einvoicingF2'], 'steps': [{'id': 'schema', 'type': 'xsd', 'artifact': 'schema', 'resultFormat': 'schema-diagnostics', 'onFailure': 'stop'}, {'id': 'rules', 'type': 'xslt', 'artifact': 'rules', 'resultFormat': 'svrl', 'onFailure': 'continue'}]}}}
+    manifest_bytes = json.dumps(manifest).encode()
+    (package / 'manifest.json').write_bytes(manifest_bytes)
+    cdar = b'<r:CrossDomainAcknowledgementAndResponse xmlns:r="urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100" xmlns:u="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100"><r:ExchangedDocumentContext><a:GuidelineSpecifiedDocumentContextParameter><a:ID>urn.cpro.gouv.fr:1p0:CDV:einvoicingF2</a:ID></a:GuidelineSpecifiedDocumentContextParameter></r:ExchangedDocumentContext><r:ExchangedDocument><a:IssueDateTime><u:DateTimeString format="204">20261210123000</u:DateTimeString></a:IssueDateTime><a:SenderTradeParty><a:GlobalID schemeID="0238">1234</a:GlobalID><a:RoleCode>WK</a:RoleCode></a:SenderTradeParty></r:ExchangedDocument><r:AcknowledgementDocument><a:TypeCode>23</a:TypeCode><a:IssueDateTime><u:DateTimeString format="204">20261210123000</u:DateTimeString></a:IssueDateTime><a:ReferenceReferencedDocument><a:TypeCode>380</a:TypeCode><a:ReferenceTypeCode>urn.cpro.gouv.fr:1p0:CDV:einvoicingF2</a:ReferenceTypeCode><a:ProcessConditionCode>212</a:ProcessConditionCode></a:ReferenceReferencedDocument></r:AcknowledgementDocument></r:CrossDomainAcknowledgementAndResponse>'
+    cdar_path = root / 'cdar.xml'
+    cdar_path.write_bytes(cdar)
+    time_path, paris_path = root / 'time.json', root / 'paris.json'
+    time = {'inputSha256': digest(cdar), 'statusTimestamp': '20261210123000', 'isPublicPlatformExchange': True, 'usesCet': False, 'usesParisTime': True}
+    time_path.write_text(json.dumps(time))
+    paris_path.write_text(json.dumps({'message': True, 'status': True}))
+    def cdar_run(*options):
+        return run('france-1.5-cdar', package, cdar_path, '--public-platform', '--manifest-sha256=' + digest(manifest_bytes), '--status-time-context=' + str(time_path), '--paris-timestamps=' + str(paris_path), *options)[1]
+    result = cdar_run()
+    assert not errors(result, 'BR-FR-CDV-18') and any(i.get('Rule') == 'BR-FR-CDV-18' and i.get('Severity') == 'information' for i in result['Issues'])
+    assert not errors(cdar_run('--status-time-cet'), 'BR-FR-CDV-18')
+    paris_path.write_text(json.dumps({'message': False, 'status': True}))
+    result = cdar_run()
+    assert errors(result, 'FR-PPF-G7-06') and not errors(result, 'BR-FR-CDV-18')
+    time_path.write_text(json.dumps(time | {'usesParisTime': False}))
+    paris_path.write_text(json.dumps({'message': True, 'status': False}))
+    assert errors(cdar_run(), 'BR-FR-CDV-18')
+    time_path.write_text(json.dumps(time | {'inputSha256': '0' * 64, 'usesParisTime': False}))
+    assert not errors(cdar_run(), 'BR-FR-CDV-18')
+    time_path.write_text('{"inputSha256":"' + digest(cdar) + '","usesCet":true,"usesCet":false}')
+    assert cdar_run().get('error') == 'InvalidDataException'
+
+print('French external evidence CLI cases passed.')

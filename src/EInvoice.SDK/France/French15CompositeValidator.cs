@@ -372,6 +372,18 @@ public sealed class French15CompositeValidator
         string? originalFileName = null, string? sbdhInstanceId = null, string? invoiceSellerId = null, French15CodeLists? codeLists = null,
         bool? rejectedAtEmission = null, IReadOnlyDictionary<string, DateOnly>? invoiceDates = null, IReadOnlyDictionary<string, string>? invoiceSellerIds = null,
         IReadOnlyDictionary<string, FrenchReportingPeriod15>? reportingPeriods = null, bool? isB2g = null, FrenchStatusSubject? statusSubject = null, bool? emittedByPublicPlatform = null,
+        IReadOnlyDictionary<int, FrenchCdarTransportEvidence15>? transportEvidence = null, IReadOnlyDictionary<int, FrenchCdarInvoiceEvidence15>? invoiceEvidence = null, IReadOnlyDictionary<string, bool>? parisTimestampEvidence = null) =>
+        CheckCdarWithSchemaAndStatusTime(xml, addressedToPublicPlatform, schema, referenceEvidence, platformEvidence, null, reasonEvidence, timestampIsCet,
+            originalFileName, sbdhInstanceId, invoiceSellerId, codeLists, rejectedAtEmission, invoiceDates, invoiceSellerIds, reportingPeriods, isB2g,
+            statusSubject, emittedByPublicPlatform, transportEvidence, invoiceEvidence, parisTimestampEvidence);
+
+    /// <summary>Checks a selected schema and message-bound status time-basis evidence.</summary>
+    public French15CompositeResult CheckCdarWithSchemaAndStatusTime(byte[] xml, bool addressedToPublicPlatform, FrenchExchangeSchemaValidator schema,
+        FrenchCdarReferenceEvidence15? referenceEvidence, FrenchCdarPlatformEvidence15? platformEvidence, FrenchCdarStatusTime15Evidence? statusTimeEvidence,
+        FrenchCdar15ReasonEvidence? reasonEvidence = null, bool? timestampIsCet = null,
+        string? originalFileName = null, string? sbdhInstanceId = null, string? invoiceSellerId = null, French15CodeLists? codeLists = null,
+        bool? rejectedAtEmission = null, IReadOnlyDictionary<string, DateOnly>? invoiceDates = null, IReadOnlyDictionary<string, string>? invoiceSellerIds = null,
+        IReadOnlyDictionary<string, FrenchReportingPeriod15>? reportingPeriods = null, bool? isB2g = null, FrenchStatusSubject? statusSubject = null, bool? emittedByPublicPlatform = null,
         IReadOnlyDictionary<int, FrenchCdarTransportEvidence15>? transportEvidence = null, IReadOnlyDictionary<int, FrenchCdarInvoiceEvidence15>? invoiceEvidence = null, IReadOnlyDictionary<string, bool>? parisTimestampEvidence = null)
     {
         ArgumentNullException.ThrowIfNull(xml);
@@ -379,7 +391,7 @@ public sealed class French15CompositeValidator
         if (xml.Length > inputLimits.MaxBytes)
             return new("incomplete", package.ManifestSha256, [new Issue("france-1.5", "information", "CDAR message exceeds the input byte limit.")]);
         var snapshot = (byte[])xml.Clone();
-        var result = CheckCdarWithReferenceContext(snapshot, addressedToPublicPlatform, referenceEvidence, platformEvidence, reasonEvidence, timestampIsCet,
+        var result = CheckCdarWithStatusTime(snapshot, addressedToPublicPlatform, referenceEvidence, platformEvidence, statusTimeEvidence, reasonEvidence, timestampIsCet,
             originalFileName, sbdhInstanceId, invoiceSellerId, codeLists, rejectedAtEmission, invoiceDates, invoiceSellerIds, reportingPeriods, isB2g,
             statusSubject, emittedByPublicPlatform, transportEvidence, invoiceEvidence, parisTimestampEvidence);
         return ApplySelectedSchema(result, schema.CheckCdar(snapshot, inputLimits), schema.DescriptorSha256);
@@ -455,6 +467,18 @@ public sealed class French15CompositeValidator
         string? originalFileName = null, string? sbdhInstanceId = null, string? invoiceSellerId = null, French15CodeLists? codeLists = null,
         bool? rejectedAtEmission = null, IReadOnlyDictionary<string, DateOnly>? invoiceDates = null, IReadOnlyDictionary<string, string>? invoiceSellerIds = null,
         IReadOnlyDictionary<string, FrenchReportingPeriod15>? reportingPeriods = null, bool? isB2g = null, FrenchStatusSubject? statusSubject = null, bool? emittedByPublicPlatform = null,
+        IReadOnlyDictionary<int, FrenchCdarTransportEvidence15>? transportEvidence = null, IReadOnlyDictionary<int, FrenchCdarInvoiceEvidence15>? invoiceEvidence = null, IReadOnlyDictionary<string, bool>? parisTimestampEvidence = null) =>
+        CheckCdarWithStatusTime(xml, addressedToPublicPlatform, referenceEvidence, platformEvidence, null, reasonEvidence, timestampIsCet,
+            originalFileName, sbdhInstanceId, invoiceSellerId, codeLists, rejectedAtEmission, invoiceDates, invoiceSellerIds, reportingPeriods, isB2g,
+            statusSubject, emittedByPublicPlatform, transportEvidence, invoiceEvidence, parisTimestampEvidence);
+
+    /// <summary>Checks CDAR and reconciles independently authenticated status time-basis facts.</summary>
+    public French15CompositeResult CheckCdarWithStatusTime(byte[] xml, bool addressedToPublicPlatform,
+        FrenchCdarReferenceEvidence15? referenceEvidence, FrenchCdarPlatformEvidence15? platformEvidence, FrenchCdarStatusTime15Evidence? statusTimeEvidence,
+        FrenchCdar15ReasonEvidence? reasonEvidence = null, bool? timestampIsCet = null,
+        string? originalFileName = null, string? sbdhInstanceId = null, string? invoiceSellerId = null, French15CodeLists? codeLists = null,
+        bool? rejectedAtEmission = null, IReadOnlyDictionary<string, DateOnly>? invoiceDates = null, IReadOnlyDictionary<string, string>? invoiceSellerIds = null,
+        IReadOnlyDictionary<string, FrenchReportingPeriod15>? reportingPeriods = null, bool? isB2g = null, FrenchStatusSubject? statusSubject = null, bool? emittedByPublicPlatform = null,
         IReadOnlyDictionary<int, FrenchCdarTransportEvidence15>? transportEvidence = null, IReadOnlyDictionary<int, FrenchCdarInvoiceEvidence15>? invoiceEvidence = null, IReadOnlyDictionary<string, bool>? parisTimestampEvidence = null)
     {
         if (package.Standard != "france-cdar") throw new InvalidOperationException("A CDAR rule package is required.");
@@ -488,11 +512,13 @@ public sealed class French15CompositeValidator
             var paris = !subjectReady ? null : FrenchCdar15TimestampContext.Check(xml, addressedToPublicPlatform || emittedByPublicPlatform == true, parisTimestampEvidence);
             var contextConflict = reportingPeriods is not null && (!subjectReady || !reportingSubject) ?
                 new FrenchCdar15SupplementResult(false, [new Issue("france-cdar-1.5", "information", "Reporting-period evidence cannot be applied without a matching reporting subject.", "FR-PPF-G7-35")]) : null;
+            var statusTimeConflict = statusTimeEvidence is null ? null : new FrenchCdar15SupplementResult(false,
+                [new Issue("france-cdar-1.5", "information", "Invoice lifecycle status time evidence cannot be applied to this subject.", "BR-FR-CDV-18")]);
             return Combine([], [(platformProfile?.Issues ?? [], platformProfile?.Complete ?? false), (statusResult.Issues, statusResult.Complete),
                 (notes?.Issues ?? [], notes?.Complete ?? false), (reportingResult?.Issues ?? [], reportingResult?.Complete ?? false),
                 (referenceResult?.Issues ?? [], referenceResult?.Complete ?? false), (partyResult?.Issues ?? [], partyResult?.Complete ?? false),
                 (cardinality?.Issues ?? [], cardinality?.Complete ?? false), (publicPartyIdentifiers?.Issues ?? [], publicPartyIdentifiers?.Complete ?? false),
-                (paris?.Issues ?? [], paris?.Complete ?? false), (contextConflict?.Issues ?? [], contextConflict?.Complete ?? false)]) with
+                (paris?.Issues ?? [], paris?.Complete ?? false), (contextConflict?.Issues ?? [], contextConflict?.Complete ?? false), (statusTimeConflict?.Issues ?? [], statusTimeConflict?.Complete ?? false)]) with
             {
                 CodeListDescriptorSha256 = codeLists?.DescriptorSha256,
                 InputSha256 = inputSha256
@@ -506,10 +532,11 @@ public sealed class French15CompositeValidator
             !platformProfile.Issues.Any(i => i.Severity == "error") && additional.Issues.Any(i => i.Rule == "BR-FR-CDV-02" && i.Severity == "error"))
             additional = new(false, additional.Issues.Where(i => i.Rule != "BR-FR-CDV-02").Append(new Issue("france-cdar-1.5", "information",
                 "The invoice profile rules and public-platform sender context require reconciliation.", "BR-FR-CDV-02")).ToArray());
-        var publicExchange = addressedToPublicPlatform || emittedByPublicPlatform == true;
+        var (timestamp, publicExchangeContext) = FrenchCdar15StatusTimeEvidence.CheckForComposite(xml, statusTimeEvidence,
+            addressedToPublicPlatform, emittedByPublicPlatform, timestampIsCet, parisTimestampEvidence);
+        var publicExchange = publicExchangeContext == true;
         var cdarCardinality = FrenchCdar15Cardinality.Check(xml, publicExchange);
-        var timestamp = FrenchCdar15Supplement.CheckStatusTimestampContext(xml, timestampIsCet);
-        var parisTimestamps = FrenchCdar15TimestampContext.Check(xml, publicExchange, parisTimestampEvidence);
+        var parisTimestamps = FrenchCdar15TimestampContext.CheckWithoutStatusBasis(xml, publicExchange, parisTimestampEvidence);
         var partyIdentifiers = FrenchCdar15PartyIdentifiers.Check(xml, codeLists);
         var publicParties = FrenchCdar15PartyIdentifiers.CheckPublicInvoiceSiren(xml, addressedToPublicPlatform);
         var publicIssuer = FrenchCdar15PartyIdentifiers.CheckPublicIssuerContext(xml, addressedToPublicPlatform, isB2g);
