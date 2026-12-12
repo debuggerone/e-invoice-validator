@@ -34,6 +34,8 @@ public static class FrenchReporting15Creation
                 timestamps[0].Value.Length != 14 || !timestamps[0].Value.All(char.IsAsciiDigit) ||
                 !DateTime.TryParseExact(timestamps[0].Value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out _) ||
                 senders.Length != 1 || ids.Length != 1 || ids[0].HasElements || roles.Length != 1 || roles[0].HasElements ||
+                ids[0].Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "schemeId") ||
+                roles[0].Attributes().Any(a => !a.IsNamespaceDeclaration) || timestamps[0].Attributes().Any(a => !a.IsNamespaceDeclaration) ||
                 string.IsNullOrWhiteSpace(ids[0].Value) || string.IsNullOrWhiteSpace((string?)ids[0].Attribute("schemeId")))
                 return Incomplete("The report timestamp or sender cannot be identified unambiguously.");
             if (evidence is null || !string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(snapshot)), StringComparison.OrdinalIgnoreCase) ||

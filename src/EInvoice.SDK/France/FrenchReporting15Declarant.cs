@@ -27,7 +27,8 @@ public static class FrenchReporting15Declarant
             var issuers = documents.Elements("Issuer").Take(2).ToArray();
             if (issuers.Length > 1) throw new InvalidDataException();
             var identifiers = issuers.Elements("Id").Take(2).ToArray();
-            if (identifiers.Length > 1 || identifiers.Any(i => i.HasElements)) throw new InvalidDataException();
+            if (identifiers.Length > 1 || identifiers.Any(i => i.HasElements || i.Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "schemeId")))
+                throw new InvalidDataException();
             if (identifiers.Length == 0 || (string?)identifiers[0].Attribute("schemeId") != "0002" ||
                 identifiers[0].Value.Length != 9 || identifiers[0].Value.Any(c => c is < '0' or > '9'))
                 return new(true, [new Issue("france-reporting-1.5", "error", "The declarant requires a nine-digit SIREN with scheme 0002.", "FR-PPF-G6-26")]);

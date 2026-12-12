@@ -114,6 +114,7 @@ public static class FrenchCdar15StatusTimeEvidence
         });
 
     private static bool ValidTimestamp(XElement value) => !value.HasElements && (string?)value.Attribute("format") == "204" &&
+        !value.Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "format") &&
         value.Value.Length == 14 && value.Value.All(char.IsAsciiDigit) &&
         DateTime.TryParseExact(value.Value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
 
