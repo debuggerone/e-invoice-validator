@@ -21,7 +21,12 @@ public static class FrenchAggregateTransaction15DocumentBuilder
 {
     public static FrenchReporting15Document Create(FrenchReporting15Envelope envelope,
         IReadOnlyList<FrenchAggregateTransaction15> transactions, XmlInputLimits? inputLimits = null,
-        FrenchExchangeSchemaValidator? schema = null)
+        FrenchExchangeSchemaValidator? schema = null) => Create(envelope, transactions, inputLimits, schema, null);
+
+    /// <summary>Also checks the reported currency against a caller-trusted code list when supplied.</summary>
+    public static FrenchReporting15Document Create(FrenchReporting15Envelope envelope,
+        IReadOnlyList<FrenchAggregateTransaction15> transactions, XmlInputLimits? inputLimits,
+        FrenchExchangeSchemaValidator? schema, French15CodeLists? codeLists)
     {
         ArgumentNullException.ThrowIfNull(envelope);
         ArgumentNullException.ThrowIfNull(transactions);
@@ -61,7 +66,14 @@ public static class FrenchAggregateTransaction15DocumentBuilder
         var numbers = FrenchTransactionReporting15Validator.CheckNumbers(bytes);
         if (new[] { timing, dates, amounts, numbers }.Any(result => !result.Complete || result.Issues.Any(i => i.Severity == "error")))
             throw new InvalidDataException("The selected aggregate reporting checks did not pass.");
-        return FrenchReporting15DocumentBuilder.CheckSelectedSchema(bytes, limits, schema);
+        if (codeLists is not null)
+        {
+            var currencies = FrenchTransactionReporting15Validator.CheckCurrencies(bytes, codeLists);
+            if (!currencies.Complete || currencies.Issues.Any(i => i.Severity == "error"))
+                throw new InvalidDataException("The selected aggregate currency list check did not pass.");
+        }
+        return FrenchReporting15DocumentBuilder.CheckSelectedSchema(bytes, limits, schema) with
+        { CodeListDescriptorSha256 = codeLists?.DescriptorSha256 };
     }
 
     private static string Date(DateOnly value) => value.ToString("yyyyMMdd", CultureInfo.InvariantCulture);

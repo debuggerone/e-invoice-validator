@@ -18,6 +18,14 @@ internal static class FrenchAggregateTransactionBuilderCases
             (string?)group?.Element("CategoryCode") == "TLB1" && (string?)group?.Element("TransactionsCount") == "2" &&
             (string?)group?.Element("TaxSubtotal")?.Element("TaxTotal") == "20",
             "Aggregate builder writes selected flow 10.3 fields and retains explicit partial coverage");
+        var descriptor = System.Text.Encoding.UTF8.GetBytes("""{"schemaVersion":1,"standard":"afnor-xp-z12-012","version":"1.5","sourceArchiveSha256":"0000000000000000000000000000000000000000000000000000000000000000","lists":{"currency":["EUR"]}}""");
+        var lists = French15CodeLists.Load(descriptor, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(descriptor)));
+        var listed = FrenchAggregateTransaction15DocumentBuilder.Create(envelope, [transaction], null, null, lists);
+        var invalidCurrencyRejected = false;
+        try { FrenchAggregateTransaction15DocumentBuilder.Create(envelope, [transaction with { Currency = "USD" }], null, null, lists); }
+        catch (InvalidDataException) { invalidCurrencyRejected = true; }
+        check(listed.CodeListDescriptorSha256 == lists.DescriptorSha256 && invalidCurrencyRejected,
+            "Aggregate currency validation uses the selected trusted code list and records its identity");
         static bool Refuses(FrenchReporting15Envelope context, FrenchAggregateTransaction15 value)
         {
             try { FrenchAggregateTransaction15DocumentBuilder.Create(context, [value]); return false; }
