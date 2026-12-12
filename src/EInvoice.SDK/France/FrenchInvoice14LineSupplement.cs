@@ -58,9 +58,24 @@ public static class FrenchInvoice14LineSupplement
                 var products = line.Elements(isCii ? ram + "SpecifiedTradeProduct" : cac + "Item").Take(2).ToArray();
                 Require(idParents, isCii ? ram + "LineID" : cbc + "ID", "BR-21", "An invoice line requires an identifier.");
                 Require(products, isCii ? ram + "Name" : cbc + "Name", "BR-25", "An invoice line requires an item name.");
-                // Only the EN 16931 baseline is handled here: extended CTC rules
-                // depend on whether a line participates in calculations.
-                if (profile == "urn:cen.eu:en16931:2017")
+                const string en = "urn:cen.eu:en16931:2017";
+                const string ctc = "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr";
+                bool? calculating = profile == en ? true : null;
+                if (profile == ctc && isCii)
+                {
+                    var statuses = idParents.Elements(ram + "LineStatusReasonCode").Take(2).ToArray();
+                    if (idParents.Length > 1 || statuses.Length > 1 || statuses.Any(status => status.HasElements)) calculating = null;
+                    else if (statuses.Length == 0 || statuses[0].Value == "DETAIL") calculating = true;
+                    else if (statuses[0].Value is "GROUP" or "INFORMATION") calculating = false;
+                }
+                else if (profile == ctc && !isCii)
+                {
+                    // No billing reference means the 1.4 CTC assertion treats
+                    // the line as calculating. Referenced lines need subtype resolution.
+                    if (!line.Elements(cac + "BillingReference").Any()) calculating = true;
+                }
+                if (profile is en or ctc && calculating is null) complete = false;
+                if (calculating == true)
                 {
                     var taxParents = isCii ? line.Elements(ram + "SpecifiedLineTradeSettlement").Take(2).ToArray() : products;
                     if (taxParents.Length > 1) complete = false;
@@ -81,9 +96,13 @@ public static class FrenchInvoice14LineSupplement
                         else if (!foundCategory)
                         {
                             if (issues.Count >= 1000) complete = false;
-                            else issues.Add(new Issue("france-invoice-1.4", "error", "An invoice line requires an item VAT category code.", "BR-CO-04"));
+                            else issues.Add(new Issue("france-invoice-1.4", "error", "An invoice line requires an item VAT category code.", profile == ctc ? "BR-FREXT-CO-04" : "BR-CO-04"));
                         }
                     }
+                }
+                // Other extended CTC line fields require their own calculation-dependent checks.
+                if (profile == en)
+                {
                     var deliveries = isCii ? line.Elements(ram + "SpecifiedLineTradeDelivery").Take(2).ToArray() : [line];
                     var quantityName = isCii ? ram + "BilledQuantity" : cbc + (root.Name.LocalName == "Invoice" ? "InvoicedQuantity" : "CreditedQuantity");
                     Require(deliveries, quantityName, "BR-22", "An invoice line requires an invoiced quantity.");
