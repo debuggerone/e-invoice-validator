@@ -68,6 +68,9 @@ public sealed class FrenchExchangeSchemaValidator
         if (definition.SourceArchiveSha256 is { } archiveHash &&
             (archiveHash.Length != 64 || !archiveHash.All(char.IsAsciiHexDigit)))
             throw new InvalidDataException("Invalid schema source archive identity.");
+        if (definition.Manifest.Version == "FNFE-1.4.0.04-CDAR-D22B" &&
+            !CryptographicOperations.FixedTimeEquals(SHA256.HashData(descriptor), Convert.FromHexString("7974a151b3af81b19e03b2a42ff9c2e136866f5ee866c021b260aa8e58225e53")))
+            throw new InvalidDataException("Historical FNFE CDAR schema descriptor does not match the pinned package.");
         CheckDgfip32ReportingInventory(definition);
         return new(root, definition.Manifest, definition.Entry, definition.RootName, definition.RootNamespace, definition.PreloadedSchemas, definition.TrustedInternalDtdSchemas, definition.SchemaAliases)
         {
