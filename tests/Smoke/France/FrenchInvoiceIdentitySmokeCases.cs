@@ -4,7 +4,7 @@ using System.Text;
 
 internal static class FrenchInvoiceIdentitySmokeCases
 {
-    internal static void Run(Action<bool, string> check)
+    internal static void Run(Action<bool, string> check, EInvoice.Validation.LoadedRulePackage emptyInvoicePackage)
     {
         const string identityXml = """<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cbc:ID>INV-1</cbc:ID><cbc:IssueDate>2026-12-10</cbc:IssueDate><cac:AccountingSupplierParty><cac:Party><cac:PartyLegalEntity><cbc:CompanyID schemeID="0002">123456789</cbc:CompanyID></cac:PartyLegalEntity></cac:Party></cac:AccountingSupplierParty></Invoice>""";
         var missingPartyFields = EInvoice.SDK.France.FrenchInvoice15PartyRequirements.Check(Encoding.UTF8.GetBytes(identityXml));

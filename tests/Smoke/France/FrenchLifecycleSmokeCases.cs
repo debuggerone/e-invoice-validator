@@ -3273,7 +3273,7 @@ internal static class FrenchLifecycleSmokeCases
         CheckFrench(priceDiscountOk.Complete && priceDiscountOk.Issues.Count == 0 && priceDiscountBad.Issues.Any(i => i.Rule == "AFNOR-1.5-CODE-allowanceReason"), "French extended unit-price discount reasons use the trusted allowance list");
         FrenchReportingMappingSmokeCases.Run(CheckFrench, ciiHeaderSeller);
         FrenchExtendedReaderSmokeCases.Run(CheckFrench);
-        FrenchInvoiceIdentitySmokeCases.Run(CheckFrench);
+        FrenchInvoiceIdentitySmokeCases.Run(CheckFrench, emptyInvoicePackage);
         FrenchBusinessContextSmokeCases.Run(CheckFrench);
         FrenchReadablePdfSmokeCases.Run(CheckFrench);
         if (frenchFailures.Count != 0)
