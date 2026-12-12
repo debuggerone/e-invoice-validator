@@ -332,6 +332,8 @@ For 1.4 G7.08, when an unambiguous message sender or recipient identifies the pu
 
 For 1.4 G7.32, an identified public-platform message about an F1, F10, lifecycle-message or directory business object requires message recipients with roles and qualified identifiers. The check requires a unique compatible reference profile and object type and excludes unreadable-flow status 501; ambiguous or unsupported subject combinations remain incomplete.
 
+For those non-invoice business objects, G7.25 also requires an explanatory comment for a reference or detail with status `210`. It reports absence only when no detail has a possible comment. G7.25 calls `208` suspended while the CDAR status list labels it partially approved; a missing comment for `208` remains informational because of that conflict.
+
 For an identified public-platform CDAR with one compatible non-invoice business-object or transport-flow reference, G7.06 also checks the message, status, receipt and detail timestamps when their groups are present. It requires a valid `yyyyMMddHHmmss` value with format `204`; the referenced F10 transmission timestamp is governed separately by G7.31. Ambiguous subjects or timestamp groups remain incomplete.
 
 For those non-invoice and flow references, G7.49 rejects a CDAR containing an embedded attachment when the public platform is identified as a message recipient. The check covers the CDAR `AttachmentBinaryObject` field; ambiguous recipient or subject context remains incomplete.

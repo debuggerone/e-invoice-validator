@@ -1252,6 +1252,22 @@ public static class FrenchCdar14Validator
                         if (publicContext && businessSubject && statuses.Length == 1 && !statuses[0].HasElements &&
                             !string.IsNullOrWhiteSpace(statuses[0].Value) && statuses[0].Value != "501")
                         {
+                            bool HasBusinessStatus(string code) => statuses[0].Value == code || details.Any(d =>
+                            {
+                                var eventStatuses = d.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                                return eventStatuses.Length == 1 && !eventStatuses[0].HasElements && eventStatuses[0].Value == code;
+                            });
+                            if (!invoiceProfile && (HasBusinessStatus("210") || HasBusinessStatus("208")))
+                            {
+                                // Another detail may contain the relevant comment;
+                                // only reject when no possible comment is present.
+                                var comments = details.SelectMany(d => d.Elements(Ram + "IncludedNote")).Elements(Ram + "Content").ToArray();
+                                if (HasBusinessStatus("210"))
+                                    RequiredValue(comments, "FR-PPF-G7-25", "Business-object status 210 requires an explanatory comment.");
+                                else if (!comments.Any(c => c.HasElements || !string.IsNullOrWhiteSpace(c.Value)) &&
+                                    unavailableLists.Add("business-status-208-comment-conflict") && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "information", "G7.25 calls status 208 suspended, while the status list calls it partially approved.", "FR-PPF-G7-25"));
+                            }
                             if (!invoiceProfile && acknowledgements.Length == 1 && references.Length == 1)
                             {
                                 // G1.73 also applies to message and referenced
