@@ -182,6 +182,13 @@ jobs:
           fi
           ghostscript="$(command -v gs)"
           pdftext="$(command -v pdftotext)"
+          # Ubuntu's Ghostscript AppArmor profile must permit the private CI work
+          # directory; retain the profile and grant only runner-owned project data.
+          if [ -f /etc/apparmor.d/gs ] && command -v apparmor_parser >/dev/null; then
+            sudo install -d /etc/apparmor.d/local
+            printf '  owner "%s/var/**" rw,\n' "$GITHUB_WORKSPACE" | sudo tee -a /etc/apparmor.d/local/gs >/dev/null
+            sudo apparmor_parser -r /etc/apparmor.d/gs
+          fi
           "$ghostscript" --version
           "$pdftext" -v 2>&1 | head -1
           sha256sum "$ghostscript" "$pdftext"
