@@ -91,6 +91,7 @@ public sealed record FrenchReportingAdjustment15(bool IsCharge, decimal Amount, 
 public sealed record FrenchReportingTaxRepresentative15(string VatId, string SchemeId);
 
 /// <summary>One of the two structured reporting views. Serialization and complete flow validation are separate.</summary>
+/// <remarks>For grouped views, NetAmount is the group line net before allocated document allowances and charges.</remarks>
 public sealed record FrenchReportingView15(string InvoiceId, string InvoiceType, string Framework,
     FrenchReportingParty15 Seller, FrenchReportingParty15 Buyer, string? VatDueDateCode,
     decimal VatAmount, decimal? AccountingCurrencyVatAmount, decimal NetAmount, decimal GrossAmount,

@@ -148,6 +148,18 @@ internal static class FrenchGroupedUnitPreservationCases
             (string?)foreignXml?.Descendants("Buyer").Single().Element("CompanyId")?.Attribute("schemeId") == "0227" &&
             foreignUnitBuyer.Element(cac + "PartyLegalEntity")?.Element(cbc + "CompanyID") is null && !foreignUnitBuyer.Elements(cac + "PartyTaxScheme").Any(),
             "Multi-seller reporting derives the explicit outside-EU buyer identifier from source country and legal name");
+        var headerSource = new XDocument(vatOnlyBuyer);
+        headerSource.Root!.Element(cac + "AccountingSupplierParty")!.AddBeforeSelf(new XElement(cac + "BillingReference",
+            new XElement(cac + "InvoiceDocumentReference", new XElement(cbc + "ID", "OLD-UBL"), new XElement(cbc + "IssueDate", "2026-10-01"))));
+        var headerBytes = Encoding.UTF8.GetBytes(headerSource.ToString(SaveOptions.DisableFormatting));
+        var headerHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(headerBytes));
+        var headerFacts = new FrenchGroupedHeaderReferenceContext15(headerHash, new Dictionary<string, bool> { ["INV-1"] = true });
+        var headerReport = FrenchGroupedInvoiceReporting15.Create(headerBytes, vatContext with { SourceSha256 = headerHash, HeaderReferences = headerFacts });
+        var headerReportXml = headerReport.Documents.Count == 1 ? XDocument.Parse(Encoding.UTF8.GetString(headerReport.Documents[0].Document.Xml)) : null;
+        var headerWithoutFacts = FrenchGroupedInvoiceReporting15.Create(headerBytes, vatContext with { SourceSha256 = headerHash });
+        check(headerReport.Complete && (string?)headerReportXml?.Descendants("Invoice").Single().Elements("ReferencedDocument").Single().Element("ID") == "OLD-UBL" &&
+            !headerWithoutFacts.Complete && headerWithoutFacts.Documents.Count == 0,
+            "Raw grouped UBL reporting retains an explicitly allocated header invoice reference");
         var credit = new XDocument(source);
         XNamespace creditNs = "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2";
         credit.Root!.Name = creditNs + "CreditNote";
@@ -192,8 +204,24 @@ internal static class FrenchGroupedUnitPreservationCases
         tax.Element(cac + "TaxCategory")!.Element(cbc + "TaxExemptionReason")!.Value = "#INV-2#";
         bRoot.Descendants(cac + "TaxSubtotal").Single().AddAfterSelf(tax);
         existingLines[1].AddAfterSelf(inverseGroup, inverseDetail);
-        var split = FrenchGroupedUnitInvoiceBuilder15.Create(Encoding.UTF8.GetBytes(bidirectional.ToString(SaveOptions.DisableFormatting)),
-            new Dictionary<string, string> { ["1"] = "100", ["3"] = "-100" });
+        var bidirectionalBytes = Encoding.UTF8.GetBytes(bidirectional.ToString(SaveOptions.DisableFormatting));
+        var grossEvidence = new Dictionary<string, string> { ["1"] = "100", ["3"] = "-100" };
+        var inverseContext = new FrenchGroupedHeaderReferenceContext15(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bidirectionalBytes)),
+            new Dictionary<string, bool>())
+        {
+            InverseLineFieldsByInvoice = new Dictionary<string, IReadOnlyDictionary<string, bool>>
+            { ["INV-2"] = new Dictionary<string, bool> { ["4"] = true } },
+            InverseHeaderFieldsByInvoice = new Dictionary<string, bool> { ["INV-2"] = true }
+        };
+        var missingAllocationRejected = false;
+        try { FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(bidirectionalBytes,
+            inverseContext with { InverseLineFieldsByInvoice = null }, grossEvidence); }
+        catch (InvalidDataException) { missingAllocationRejected = true; }
+        var missingHeaderRejected = false;
+        try { FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(bidirectionalBytes,
+            inverseContext with { InverseHeaderFieldsByInvoice = null }, grossEvidence); }
+        catch (InvalidDataException) { missingHeaderRejected = true; }
+        var split = FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(bidirectionalBytes, inverseContext, grossEvidence);
         check(split.Count == 2 && split.All(unit => (string?)XDocument.Parse(Encoding.UTF8.GetString(unit.Xml)).Root?.Element(cbc + "TaxPointDate") == "2026-12-03"),
             "Both bidirectional UBL unit invoices retain the shared tax point date");
         var unboundBuyer = new XDocument(bidirectional);
@@ -203,9 +231,54 @@ internal static class FrenchGroupedUnitPreservationCases
         catch (InvalidDataException) { unboundRejected = true; }
         check(unboundRejected, "A bidirectional buyer's legal identity remains required to bind the inverse group");
         var inverse = XDocument.Parse(Encoding.UTF8.GetString(split.Single(unit => unit.InvoiceId == "INV-2").Xml)).Descendants(cac + "InvoiceLine").Single();
-        check(inverse.Element(cbc + "AccountingCostCode") is null && inverse.Element(cbc + "PaymentPurposeCode") is null &&
-            inverse.Element(cac + "DespatchLineReference") is null && inverse.Element(cac + "ReceiptLineReference") is null,
-            "Party-specific source line fields are not attributed to the inverse invoice without context");
+        check(missingAllocationRejected && missingHeaderRejected && (string?)inverse.Element(cbc + "AccountingCostCode") == "C1" &&
+            (string?)inverse.Element(cbc + "PaymentPurposeCode") == "SUPP" &&
+            (string?)inverse.Element(cac + "DespatchLineReference")?.Element(cbc + "ID") == "D-1" &&
+            (string?)inverse.Element(cac + "ReceiptLineReference")?.Element(cbc + "ID") == "R-1",
+            "Source-bound inverse line allocation preserves the selected party-specific fields");
+        var excludedContext = inverseContext with { InverseLineFieldsByInvoice = new Dictionary<string, IReadOnlyDictionary<string, bool>>
+            { ["INV-2"] = new Dictionary<string, bool> { ["4"] = false } } };
+        var excluded = FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(bidirectionalBytes, excludedContext, grossEvidence);
+        var excludedLine = XDocument.Parse(Encoding.UTF8.GetString(excluded.Single(unit => unit.InvoiceId == "INV-2").Xml)).Descendants(cac + "InvoiceLine").Single();
+        var badContextRejected = false;
+        try { FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(bidirectionalBytes,
+            inverseContext with { InputSha256 = new string('0', 64) }, grossEvidence); }
+        catch (InvalidDataException) { badContextRejected = true; }
+        var unknownLineRejected = false;
+        try { FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(bidirectionalBytes,
+            inverseContext with { InverseLineFieldsByInvoice = new Dictionary<string, IReadOnlyDictionary<string, bool>>
+                { ["INV-2"] = new Dictionary<string, bool> { ["missing"] = true } } }, grossEvidence); }
+        catch (InvalidDataException) { unknownLineRejected = true; }
+        check(excludedLine.Element(cbc + "AccountingCostCode") is null && excludedLine.Element(cac + "DespatchLineReference") is null &&
+            badContextRejected && unknownLineRejected, "Inverse allocations distinguish explicit exclusion, stale evidence and unknown lines");
+        var inverseHeaderSource = new XDocument(bidirectional);
+        inverseHeaderSource.Root!.Element(cac + "AccountingSupplierParty")!.AddBeforeSelf(
+            new XElement(cac + "OrderReference", new XElement(cbc + "ID", "ORDER-INV")));
+        inverseHeaderSource.Root.Element(cac + "TaxTotal")!.AddBeforeSelf(
+            new XElement(cac + "PaymentMeans", new XElement(cbc + "PaymentMeansCode", "30"), new XElement(cbc + "PaymentID", "PAY-INV")));
+        var inverseHeaderBytes = Encoding.UTF8.GetBytes(inverseHeaderSource.ToString(SaveOptions.DisableFormatting));
+        var headerAllocation = inverseContext with
+        {
+            InputSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(inverseHeaderBytes)),
+            InverseHeaderFieldsByInvoice = new Dictionary<string, bool> { ["INV-2"] = true },
+            InversePaymentFieldsByInvoice = new Dictionary<string, bool> { ["INV-2"] = true }
+        };
+        var missingPaymentRejected = false;
+        try { FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(inverseHeaderBytes,
+            headerAllocation with { InversePaymentFieldsByInvoice = null }, grossEvidence); }
+        catch (InvalidDataException) { missingPaymentRejected = true; }
+        var allocated = FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(inverseHeaderBytes, headerAllocation, grossEvidence);
+        var allocatedRoot = XDocument.Parse(Encoding.UTF8.GetString(allocated.Single(unit => unit.InvoiceId == "INV-2").Xml)).Root!;
+        var omitted = FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(inverseHeaderBytes, headerAllocation with
+        {
+            InverseHeaderFieldsByInvoice = new Dictionary<string, bool> { ["INV-2"] = false },
+            InversePaymentFieldsByInvoice = new Dictionary<string, bool> { ["INV-2"] = false }
+        }, grossEvidence);
+        var omittedRoot = XDocument.Parse(Encoding.UTF8.GetString(omitted.Single(unit => unit.InvoiceId == "INV-2").Xml)).Root!;
+        check(missingPaymentRejected && (string?)allocatedRoot.Element(cac + "OrderReference")?.Element(cbc + "ID") == "ORDER-INV" &&
+            (string?)allocatedRoot.Element(cac + "PaymentMeans")?.Element(cbc + "PaymentID") == "PAY-INV" &&
+            omittedRoot.Element(cac + "OrderReference") is null && omittedRoot.Element(cac + "PaymentMeans") is null && !omittedRoot.Elements(cbc + "Note").Any(),
+            "Inverse header and payment allocations independently retain or exclude the captured fields");
         var pointDate = detail.Element(cbc + "TaxPointDate")!;
         pointDate.AddAfterSelf(new XElement(pointDate));
         var rejected = false;

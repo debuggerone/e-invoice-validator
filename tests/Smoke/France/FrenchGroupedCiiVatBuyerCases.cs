@@ -99,5 +99,100 @@ internal static class FrenchGroupedCiiVatBuyerCases
             (string?)foreignXml?.Descendants("Buyer").Single().Element("CompanyId")?.Attribute("schemeId") == "0227" &&
             foreignUnitBuyer.Element(ram + "SpecifiedLegalOrganization")?.Element(ram + "ID") is null && !foreignUnitBuyer.Elements(ram + "SpecifiedTaxRegistration").Any(),
             "CII multi-seller reporting derives an explicitly selected outside-EU buyer identifier from source facts");
+        var headerSource = new XDocument(source);
+        headerSource.Root!.Element(rsm + "SupplyChainTradeTransaction")!.Element(ram + "ApplicableHeaderTradeSettlement")!
+            .Add(new XElement(ram + "InvoiceReferencedDocument", new XElement(ram + "IssuerAssignedID", "OLD-CII")));
+        var headerBytes = Encoding.UTF8.GetBytes(headerSource.ToString(SaveOptions.DisableFormatting));
+        var headerHash = Convert.ToHexString(SHA256.HashData(headerBytes));
+        var headerFacts = new FrenchGroupedHeaderReferenceContext15(headerHash, new Dictionary<string, bool> { ["INV-1"] = true });
+        var headerReport = FrenchGroupedInvoiceReporting15.Create(headerBytes, context with { SourceSha256 = headerHash, HeaderReferences = headerFacts });
+        var headerReportXml = headerReport.Documents.Count == 1 ? XDocument.Parse(Encoding.UTF8.GetString(headerReport.Documents[0].Document.Xml)) : null;
+        var headerWithoutFacts = FrenchGroupedInvoiceReporting15.Create(headerBytes, context with { SourceSha256 = headerHash });
+        check(headerReport.Complete && (string?)headerReportXml?.Descendants("Invoice").Single().Elements("ReferencedDocument").Single().Element("ID") == "OLD-CII" &&
+            !headerWithoutFacts.Complete && headerWithoutFacts.Documents.Count == 0,
+            "Raw grouped CII reporting retains an explicitly allocated header invoice reference");
+        CheckInverseAllocation(check, source);
+    }
+
+    private static void CheckInverseAllocation(Action<bool, string> check, XDocument original)
+    {
+        XNamespace rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+        XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+        var source = new XDocument(original);
+        var root = source.Root!;
+        root.Element(rsm + "ExchangedDocument")!.Element(ram + "TypeCode")!.Value = "389";
+        root.Element(rsm + "ExchangedDocumentContext")!.Element(ram + "BusinessProcessSpecifiedDocumentContextParameter")!.Element(ram + "ID")!.Value = "B9";
+        var transaction = root.Element(rsm + "SupplyChainTradeTransaction")!;
+        var buyer = transaction.Element(ram + "ApplicableHeaderTradeAgreement")!.Element(ram + "BuyerTradeParty")!;
+        buyer.Element(ram + "SpecifiedLegalOrganization")!.Add(new XElement(ram + "ID", new XAttribute("schemeID", "0002"), "987654321"));
+        var sourceLines = transaction.Elements(ram + "IncludedSupplyChainTradeLineItem").ToArray();
+        var group = new XElement(sourceLines[0]);
+        var detail = new XElement(sourceLines[1]);
+        foreach (var (line, lineId) in new[] { (group, "3"), (detail, "4") })
+        {
+            var document = line.Element(ram + "AssociatedDocumentLineDocument")!;
+            document.Element(ram + "LineID")!.Value = lineId;
+            if (document.Element(ram + "ParentLineID") is { } parent) parent.Value = "3";
+            var lineAgreement = line.Element(ram + "SpecifiedLineTradeAgreement")!;
+            lineAgreement.Element(ram + "ItemSellerTradeParty")!.ReplaceWith(new XElement(ram + "ItemSellerTradeParty", buyer.Attributes(), buyer.Nodes()));
+            lineAgreement.Element(ram + "NetPriceProductTradePrice")!.Element(ram + "ChargeAmount")!.Value = "-100";
+            var settlement = line.Element(ram + "SpecifiedLineTradeSettlement")!;
+            var totals = settlement.Element(ram + "SpecifiedTradeSettlementLineMonetarySummation")!;
+            totals.Element(ram + "LineTotalAmount")!.Value = "-100";
+            if (totals.Element(ram + "GrandTotalAmount") is { } gross) gross.Value = "-100";
+            settlement.Elements(ram + "AdditionalReferencedDocument").Single(reference => (string?)reference.Element(ram + "ReferenceTypeCode") == "AFL")
+                .Element(ram + "IssuerAssignedID")!.Value = "INV-2";
+        }
+        var price = detail.Element(ram + "SpecifiedLineTradeAgreement")!.Element(ram + "NetPriceProductTradePrice")!;
+        price.AddBeforeSelf(new XElement(ram + "BuyerOrderReferencedDocument", new XElement(ram + "IssuerAssignedID", "ORDER-4")));
+        detail.Element(ram + "SpecifiedLineTradeSettlement")!.Add(new XElement(ram + "ReceivableSpecifiedTradeAccountingAccount", new XElement(ram + "ID", "ACCOUNT-4")));
+        sourceLines[1].AddAfterSelf(group, detail);
+        var tax = transaction.Element(ram + "ApplicableHeaderTradeSettlement")!.Element(ram + "ApplicableTradeTax")!;
+        var inverseTax = new XElement(tax);
+        inverseTax.Element(ram + "ExemptionReason")!.Value = "#INV-2#";
+        inverseTax.Element(ram + "BasisAmount")!.Value = "-100";
+        tax.AddAfterSelf(inverseTax);
+        var bytes = Encoding.UTF8.GetBytes(source.ToString(SaveOptions.DisableFormatting));
+        var context = new FrenchGroupedHeaderReferenceContext15(Convert.ToHexString(SHA256.HashData(bytes)), new Dictionary<string, bool>())
+        {
+            InverseLineFieldsByInvoice = new Dictionary<string, IReadOnlyDictionary<string, bool>> { ["INV-2"] = new Dictionary<string, bool> { ["4"] = true } },
+            InverseHeaderFieldsByInvoice = new Dictionary<string, bool> { ["INV-2"] = true }
+        };
+        var missingRejected = false;
+        try { FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(bytes, context with { InverseLineFieldsByInvoice = null }); }
+        catch (InvalidDataException) { missingRejected = true; }
+        var units = FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(bytes, context);
+        var inverse = XDocument.Parse(Encoding.UTF8.GetString(units.Single(unit => unit.InvoiceId == "INV-2").Xml));
+        var line4 = inverse.Descendants(ram + "IncludedSupplyChainTradeLineItem").Single();
+        check(missingRejected && (string?)line4.Descendants(ram + "BuyerOrderReferencedDocument").Single().Element(ram + "IssuerAssignedID") == "ORDER-4" &&
+            (string?)line4.Descendants(ram + "ReceivableSpecifiedTradeAccountingAccount").Single().Element(ram + "ID") == "ACCOUNT-4",
+            "CII inverse unit allocations retain source line order and accounting references");
+        var withPayment = new XDocument(source);
+        var invoiceTransaction = withPayment.Root!.Element(rsm + "SupplyChainTradeTransaction")!;
+        invoiceTransaction.Element(ram + "ApplicableHeaderTradeAgreement")!.AddFirst(new XElement(ram + "BuyerReference", "BUYER-REF"));
+        invoiceTransaction.Element(ram + "ApplicableHeaderTradeSettlement")!.Element(ram + "SpecifiedTradeSettlementHeaderMonetarySummation")!
+            .AddBeforeSelf(new XElement(ram + "SpecifiedTradePaymentTerms", new XElement(ram + "Description", "Pay promptly")));
+        var paymentBytes = Encoding.UTF8.GetBytes(withPayment.ToString(SaveOptions.DisableFormatting));
+        var paymentContext = context with
+        {
+            InputSha256 = Convert.ToHexString(SHA256.HashData(paymentBytes)),
+            InversePaymentFieldsByInvoice = new Dictionary<string, bool> { ["INV-2"] = true }
+        };
+        var missingPaymentRejected = false;
+        try { FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(paymentBytes, paymentContext with { InversePaymentFieldsByInvoice = null }); }
+        catch (InvalidDataException) { missingPaymentRejected = true; }
+        var allocated = FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(paymentBytes, paymentContext);
+        var output = XDocument.Parse(Encoding.UTF8.GetString(allocated.Single(unit => unit.InvoiceId == "INV-2").Xml));
+        var excluded = FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(paymentBytes, paymentContext with
+        {
+            InverseHeaderFieldsByInvoice = new Dictionary<string, bool> { ["INV-2"] = false },
+            InversePaymentFieldsByInvoice = new Dictionary<string, bool> { ["INV-2"] = false }
+        });
+        var excludedOutput = XDocument.Parse(Encoding.UTF8.GetString(excluded.Single(unit => unit.InvoiceId == "INV-2").Xml));
+        check(missingPaymentRejected && (string?)output.Descendants(ram + "ApplicableHeaderTradeAgreement").Single().Element(ram + "BuyerReference") == "BUYER-REF" &&
+            (string?)output.Descendants(ram + "SpecifiedTradePaymentTerms").Single().Element(ram + "Description") == "Pay promptly" &&
+            !excludedOutput.Descendants(ram + "BuyerReference").Any() && !excludedOutput.Descendants(ram + "SpecifiedTradePaymentTerms").Any() &&
+            !excludedOutput.Descendants(ram + "IncludedNote").Any(),
+            "CII inverse header and payment fields require separate source-bound decisions");
     }
 }
