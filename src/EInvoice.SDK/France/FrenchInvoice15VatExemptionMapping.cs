@@ -13,6 +13,26 @@ public static class FrenchInvoice15VatExemptionMapping
     private static readonly XNamespace Cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
     private static readonly XNamespace Cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
 
+    internal static (bool? Text, bool? Code) ReasonPresence(XElement[] reasons, XElement[] codes, bool requireBoth)
+    {
+        static bool? Present(XElement[] fields) => fields.Length switch
+        {
+            0 => false,
+            1 when !fields[0].HasElements => !string.IsNullOrWhiteSpace(fields[0].Value),
+            _ => null
+        };
+
+        var text = Present(reasons);
+        var code = Present(codes);
+        if (text == true && (requireBoth || code != true))
+        {
+            var value = reasons[0].Value;
+            var end = value.StartsWith('#') ? value.IndexOf('#', 1) : -1;
+            if (end > 1 && value.AsSpan(end + 1).Trim().IsEmpty) text = null;
+        }
+        return (text, code);
+    }
+
     /// <summary>Reads ordinary invoice VAT breakdowns for use in a caller-constructed flow 10.1 view.</summary>
     public static IReadOnlyList<FrenchReportingTax15> ReadBreakdowns(byte[] xml)
     {
