@@ -59,16 +59,16 @@ public static class FrenchBidirectional15UblReader
         return ReadMultiSeller(xml, groupGrossAmounts);
     }
 
-    internal static IReadOnlyList<FrenchReportingView15> ReadForUnit(byte[] xml, IReadOnlyDictionary<string, string>? groupGrossAmounts, bool multiSeller, XmlInputLimits inputLimits, bool preserveDeliveryXml = false)
+    internal static IReadOnlyList<FrenchReportingView15> ReadForUnit(byte[] xml, IReadOnlyDictionary<string, string>? groupGrossAmounts, bool multiSeller, XmlInputLimits inputLimits, bool preserveUnitXml = false)
     {
         using var limitScope = FrenchBoundedXml.UseLimits(inputLimits);
         if (xml.Length > inputLimits.MaxBytes) throw new InvalidDataException("XML input exceeds the byte limit.");
         var gross = groupGrossAmounts is null ? new Dictionary<string, string>(StringComparer.Ordinal) : new Dictionary<string, string>(groupGrossAmounts, StringComparer.Ordinal);
-        try { return ReadCore((byte[])xml.Clone(), gross, multiSeller, true, preserveDeliveryXml); }
+        try { return ReadCore((byte[])xml.Clone(), gross, multiSeller, true, preserveUnitXml); }
         catch (Exception ex) when (ex is InvalidOperationException or OverflowException) { throw new InvalidDataException("Grouped UBL data is incomplete or ambiguous.", ex); }
     }
 
-    private static IReadOnlyList<FrenchReportingView15> ReadCore(byte[] xml, IReadOnlyDictionary<string, string> groupGrossAmounts, bool multiSeller, bool deriveMissingGross = false, bool preserveDeliveryXml = false)
+    private static IReadOnlyList<FrenchReportingView15> ReadCore(byte[] xml, IReadOnlyDictionary<string, string> groupGrossAmounts, bool multiSeller, bool deriveMissingGross = false, bool preserveUnitXml = false)
     {
         if (groupGrossAmounts.Count > 10_000) throw new InvalidDataException("Too many supplied group amounts.");
         var root = FrenchBoundedXml.Load(xml);
@@ -106,12 +106,9 @@ public static class FrenchBidirectional15UblReader
         }
         var billingPeriodStart = PeriodDate(root, Cbc + "StartDate");
         var billingPeriodEnd = PeriodDate(root, Cbc + "EndDate");
-        XElement? ViewDelivery(XElement parent)
-        {
-            var deliveries = parent.Elements(Cac + "Delivery");
-            // Repeated deliveries are restored from raw XML in the unit builder. The reporting view holds one.
-            return preserveDeliveryXml && deliveries.Skip(1).Any() ? null : deliveries.SingleOrDefault();
-        }
+        // A unit's delivery is restored from the selected XML, including repeated
+        // deliveries and address lines that cannot fit in a single reporting view.
+        XElement? ViewDelivery(XElement parent) => preserveUnitXml ? null : parent.Elements(Cac + "Delivery").SingleOrDefault();
         var deliveryNode = ViewDelivery(root);
         FrenchReportingDelivery15? delivery = null;
         if (deliveryNode is not null)
@@ -131,10 +128,13 @@ public static class FrenchBidirectional15UblReader
                   ThirdAddressLine = address?.Elements(Cac + "AddressLine").SingleOrDefault() is XElement thirdLine ? Optional(thirdLine, Cbc + "Line") : null };
             if (delivery.IsEmpty) delivery = null;
         }
-        var dueElements = FrenchUblDueDates.Read(root).Take(2).ToArray();
-        if (dueElements.Length > 1 || dueElements.Any(element => element.HasElements))
+        var dueElements = FrenchUblDueDates.Read(root).ToArray();
+        var multipleMeans = preserveUnitXml && root.Name.LocalName == "CreditNote";
+        if ((!multipleMeans && dueElements.Length > 1) || dueElements.Any(element => element.HasElements) ||
+            (multipleMeans && root.Elements(Cac + "PaymentMeans").Any(means => means.Elements(Cbc + "PaymentDueDate").Skip(1).Any())))
             throw new InvalidDataException("Ambiguous UBL payment due date.");
-        DateOnly? dueDate = dueElements.Length == 0 ? null : ReadUblDate(dueElements[0]);
+        var dueDates = dueElements.Select(ReadUblDate).ToArray();
+        DateOnly? dueDate = dueDates.Length == 1 ? dueDates[0] : null;
         var groups = new List<FrenchReportingGroup15>();
         var details = new List<FrenchReportingDetail15>();
         var groupSellers = new Dictionary<string, FrenchReportingParty15>(StringComparer.Ordinal);
@@ -231,7 +231,7 @@ public static class FrenchBidirectional15UblReader
                 }
                 var grossAmounts = priceElement.Elements(Cac + "AllowanceCharge").SelectMany(a => a.Elements(Cbc + "BaseAmount"))
                     .Select(x => Number(x.Value)).Distinct().Take(2).ToArray();
-                if (grossAmounts.Length > 1) throw new InvalidDataException("Ambiguous UBL gross unit price.");
+                if (grossAmounts.Length > 1 && !preserveUnitXml) throw new InvalidDataException("Ambiguous UBL gross unit price.");
                 var quantity = One(line, Cbc + (root.Name.LocalName == "Invoice" ? "InvoicedQuantity" : "CreditedQuantity"));
                 var product = One(line, Cac + "Item");
                 var lineTax = product.Elements(Cac + "ClassifiedTaxCategory")
@@ -285,7 +285,9 @@ public static class FrenchBidirectional15UblReader
                     }).ToArray()),
                     Quantity = Number(quantity.Value), QuantityUnit = (string?)quantity.Attribute("unitCode"),
                     PriceBaseQuantity = priceBase is null ? null : Number(priceBase.Value), PriceBaseUnit = (string?)priceBase?.Attribute("unitCode"),
-                    GrossUnitPrice = grossAmounts.Length == 0 ? null : grossAmounts[0],
+                    // Multiple source adjustments can have distinct bases. The unit writer
+                    // restores each signed amount from its own Price/AllowanceCharge.
+                    GrossUnitPrice = grossAmounts.Length == 1 ? grossAmounts[0] : null,
                     ParentId = parentId,
                     PreviousInvoiceId = previous is null ? null : Optional(previous, Cbc + "ID"),
                     PreviousInvoiceDate = previousDate is null ? null : ReadUblDate(previousDate),
