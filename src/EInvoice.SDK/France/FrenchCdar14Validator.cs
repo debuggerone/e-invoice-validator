@@ -42,7 +42,15 @@ public sealed record FrenchCdar14FlowFact(string? UnreadableFileName, string? Fl
     /// <summary>Caller-authenticated reporting-transmission classification and identifier for this reference.</summary>
     public bool? IsReportingTransmission { get; init; }
     public string? ReportingTransmissionId { get; init; }
+    /// <summary>Caller-authenticated transport subject and flow-name decomposition.</summary>
+    public bool? IsTransportFlow { get; init; }
+    public FrenchCdar14FlowNameFact? FlowName { get; init; }
 }
+
+/// <summary>Caller-authenticated flow-name components and their transport context.</summary>
+public sealed record FrenchCdar14FlowNameFact(string InterfaceCode, string PartnerApplicationCode, string SenderApplicationCode,
+    string Sequence, string FirstSeparator, string SecondSeparator, bool? InterfaceMatchesFlow = null,
+    bool? PartnerMatchesTransport = null, bool? SenderMatchesTransport = null, bool? SeparatorsMatchConvention = null);
 
 /// <summary>Transport facts bound to the exact CDAR input bytes.</summary>
 public sealed record FrenchCdar14FlowEvidence(string InputSha256, IReadOnlyDictionary<int, FrenchCdar14FlowFact> References);
@@ -563,6 +571,37 @@ public static class FrenchCdar14Validator
                     for (var referenceIndex = 0; referenceIndex < references.Length; referenceIndex++)
                     {
                         var reference = references[referenceIndex];
+                        if (acknowledgements.Length == 1 && boundFlows is not null && boundFlows.Keys.All(k => k <= references.Length) &&
+                            boundFlows.TryGetValue(referenceIndex + 1, out var namingFact) && namingFact.IsTransportFlow == true)
+                        {
+                            var ids = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
+                            var status = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                            var parts = namingFact.FlowName;
+                            // Unreadable-flow names and ordinary flow identifiers
+                            // have different meanings; do not infer one from the other.
+                            if (ids.Length != 1 || ids[0].HasElements || string.IsNullOrWhiteSpace(ids[0].Value) ||
+                                status.Length != 1 || status[0].HasElements || string.IsNullOrWhiteSpace(status[0].Value) || status[0].Value == "501" ||
+                                parts is null || parts.InterfaceCode is null || parts.PartnerApplicationCode is null || parts.SenderApplicationCode is null ||
+                                parts.Sequence is null || parts.FirstSeparator is null || parts.SecondSeparator is null ||
+                                ids[0].Value != parts.InterfaceCode + parts.FirstSeparator + parts.PartnerApplicationCode + parts.SecondSeparator + parts.SenderApplicationCode + parts.Sequence)
+                            {
+                                if (unavailableLists.Add("flow-name-binding") && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "information", "Authenticated flow-name components do not bind to an ordinary flow reference.", "FR-PPF-G7-33"));
+                            }
+                            else
+                            {
+                                if ((parts.InterfaceCode.EnumerateRunes().Count() != 8 || parts.PartnerApplicationCode.EnumerateRunes().Count() != 6 ||
+                                    parts.SenderApplicationCode.EnumerateRunes().Count() != 6 || parts.Sequence.Length != 19 ||
+                                    parts.Sequence.Any(c => c is not (>= '0' and <= '9') and not (>= 'A' and <= 'Z'))) && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "Flow-name components do not meet the 1.4 length or sequence requirements.", "FR-PPF-G7-33"));
+                                bool?[] checks = [parts.InterfaceMatchesFlow, parts.PartnerMatchesTransport, parts.SenderMatchesTransport];
+                                if (checks.Any(c => c == false) && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The authenticated flow-name components conflict with the transport context.", "FR-PPF-G7-33"));
+                                // The 1.4 text does not define the separator syntax.
+                                if ((checks.Any(c => c is null) || parts.SeparatorsMatchConvention != true) && unavailableLists.Add("flow-name-context") && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "information", "The flow-name convention or transport context is incomplete.", "FR-PPF-G7-33"));
+                            }
+                        }
                         if (acknowledgements.Length == 1 && boundFlows is not null && boundFlows.Keys.All(k => k <= references.Length) &&
                             boundFlows.TryGetValue(referenceIndex + 1, out var reportingFact) && reportingFact.IsReportingTransmission == true)
                         {
