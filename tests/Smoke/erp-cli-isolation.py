@@ -29,7 +29,7 @@ while remaining:
     if not part: raise SystemExit(1)
     remaining -= len(part)
 with open(%r, 'w') as out:
-    json.dump({name: resource.getrlimit(getattr(resource, name)) for name in ('RLIMIT_AS','RLIMIT_NPROC','RLIMIT_FSIZE','RLIMIT_NOFILE')}, out)
+    json.dump({name: resource.getrlimit(getattr(resource, name)) for name in ('RLIMIT_AS','RLIMIT_DATA','RLIMIT_NPROC','RLIMIT_FSIZE','RLIMIT_NOFILE')}, out)
 json.dump({'Result': {'Issues': [], 'Complete': True}, 'Error': None}, sys.stdout)
 ''' % str(observed), encoding='utf-8')
     worker.chmod(0o700)
@@ -41,7 +41,7 @@ json.dump({'Result': {'Issues': [], 'Complete': True}, 'Error': None}, sys.stdou
     if result.returncode != 0 or not result.stdout.lstrip().startswith(b'<') or b'Invoice' not in result.stdout[:256]:
         raise SystemExit('Synthetic isolated issuance failed: ' + result.stderr.decode('utf-8', 'replace'))
     limits = json.loads(observed.read_text(encoding='utf-8'))
-    expected = {'RLIMIT_AS': 4096 * 1024 * 1024, 'RLIMIT_NPROC': 128, 'RLIMIT_FSIZE': 1073741824, 'RLIMIT_NOFILE': 1024}
+    expected = {'RLIMIT_AS': 16 * 4096 * 1024 * 1024, 'RLIMIT_DATA': 4096 * 1024 * 1024, 'RLIMIT_NPROC': 512, 'RLIMIT_FSIZE': 1073741824, 'RLIMIT_NOFILE': 1024}
     for key, bound in expected.items():
         soft, hard = limits[key]
         if soft < 0 or hard < 0 or soft > bound or hard > bound:

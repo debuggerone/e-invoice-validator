@@ -11,6 +11,12 @@ mkdir -p "$(pwd)/var/ci/tmp"
 scratch=$(mktemp -d "$(pwd)/var/ci/tmp/erp-pdf.XXXXXXXX")
 api_pid=
 cleanup() {
+  status=$?
+  if [ "$status" -ne 0 ]; then
+    for diagnostic in "$scratch"/*diagnostics.json; do
+      [ ! -f "$diagnostic" ] || { printf 'Diagnostic from %s:\n' "$(basename "$diagnostic")" >&2; cat "$diagnostic" >&2; }
+    done
+  fi
   if [ -n "$api_pid" ]; then kill "$api_pid" 2>/dev/null || true; wait "$api_pid" 2>/dev/null || true; fi
   rm -rf "$scratch"
 }
