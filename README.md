@@ -22,7 +22,7 @@ The diagram shows the platform's integration paths, components and formats. Avai
 | Milestone | Focus | Status |
 | --- | --- | --- |
 | [v0.5.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v0.5.0) | Validation, SDK, invoice issuance and interoperability foundations | Released |
-| [v0.6.0](https://github.com/debuggerone/e-invoice-validator/milestone/4) | French e-invoicing, EDIFACT D96A/D22A, JSON integration, CLI/API and Docker | Docker image released; NuGet release in progress |
+| [v0.6.0](https://github.com/debuggerone/e-invoice-validator/milestone/4) | French e-invoicing, EDIFACT D96A/D22A, JSON integration, CLI/API and Docker | Released |
 | [v0.7.0](https://github.com/debuggerone/e-invoice-validator/milestone/3) | Commercial integration, connectivity, OEM distribution and ERP reference integrations | Planned |
 | [v1.0.0](https://github.com/debuggerone/e-invoice-validator/milestone/5) | Stable production release, independent security review and long-term compatibility | Planned |
 
@@ -81,7 +81,7 @@ hybrid PDF extraction.
 
 ## Install packages
 
-The published v0.5.0 packages target .NET 10 and .NET 11. To validate invoices in an existing application, install the standalone engine from NuGet.org.
+The published v0.6.0 packages target .NET 10 and .NET 11. To validate invoices in an existing application, install the standalone engine from NuGet.org.
 
 ```bash
 dotnet add package EInvoice.Validation
@@ -101,7 +101,7 @@ dotnet add package EInvoice.Validator.SDK
 | [Peppol.Discovery](https://www.nuget.org/packages/Peppol.Discovery) | Participant and service discovery. |
 | [Peppol.Client](https://www.nuget.org/packages/Peppol.Client) | Peppol client and transport integration. |
 
-The v0.6.0 source adds independently selectable validation contracts, validation engine, Schematron, invoice core, XML formats, ERP, profiles, case runner, PDF, France and EDIFACT packages. These boundaries and their release verification are in progress; see [module ownership](docs/architecture.md#v060-package-boundaries). The French implementation is partial and needs separately provisioned rules. The invoice composite accepts the historical `france-invoice` 1.4.0.04 baseline or the pinned partial Factur-X 1.10 composite; CDAR and reporting API routes use the signed `france-cdar` 1.4.0.04 baseline. The HTTP API has separate signed snapshots and package, public-key and signature settings for invoice (`EINVOICE_FRANCE_INVOICE_*`) versus CDAR/reporting (`EINVOICE_FRANCE_*`); these routes do not follow the dynamically activated invoice rules. French composites expose a false full-coverage state; see [French validation and package evidence](docs/france-e-invoicing.md) for trust requirements and per-route details.
+The v0.6.0 release adds independently selectable validation contracts, validation engine, Schematron, invoice core, XML formats, ERP, profiles, case runner, PDF, France and EDIFACT packages. For the package boundaries, see [module ownership](docs/architecture.md#v060-package-boundaries). The French implementation is partial and needs separately provisioned rules. The invoice composite accepts the historical `france-invoice` 1.4.0.04 baseline or the pinned partial Factur-X 1.10 composite; CDAR and reporting API routes use the signed `france-cdar` 1.4.0.04 baseline. The HTTP API has separate signed snapshots and package, public-key and signature settings for invoice (`EINVOICE_FRANCE_INVOICE_*`) versus CDAR/reporting (`EINVOICE_FRANCE_*`); these routes do not follow the dynamically activated invoice rules. French composites expose a false full-coverage state; see [French validation and package evidence](docs/france-e-invoicing.md) for trust requirements and per-route details.
 
 Install the versioned rule assets for the formats you accept. The CLI example above prepares the XRechnung bundle used below. [Rule package setup](docs/rule-package-updates.md) · [Third-party licensing](docs/licensing.md)
 
@@ -114,7 +114,7 @@ gh release download --repo debuggerone/e-invoice-validator \
 dotnet restore --source ./var/nuget-feed --source https://api.nuget.org/v3/index.json
 ```
 
-NuGet.org publisher `jochenschultz` uses the `e-invoice-validator-release` trusted publishing policy. The policy authorizes the 17 package IDs intended for v0.6.0. The workflow requires a successful validation batch for the tagged commit before publishing. [Release procedure](docs/release.md) · [GitHub Releases](https://github.com/debuggerone/e-invoice-validator/releases)
+NuGet.org publisher `jochenschultz` uses the `e-invoice-validator-release` trusted publishing policy. The policy authorizes the 17 package IDs released in v0.6.0. The workflow requires a successful validation batch for the tagged commit before publishing. [Release procedure](docs/release.md) · [GitHub Releases](https://github.com/debuggerone/e-invoice-validator/releases)
 
 ## Use it in C#
 
