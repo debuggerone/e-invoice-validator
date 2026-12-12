@@ -83,6 +83,7 @@ public static class FrenchInvoice15NotesSupplement
             XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
             string?[] subjects;
             IEnumerable<string> contents, lineContents;
+            var ambiguousSubject = false;
             if (root.Name == cii + "CrossIndustryInvoice")
             {
                 var documents = root.Elements(cii + "ExchangedDocument").Take(2).ToArray();
@@ -90,7 +91,7 @@ public static class FrenchInvoice15NotesSupplement
                 subjects = documents[0].Elements(ram + "IncludedNote").Select(note =>
                 {
                     var codes = note.Elements(ram + "SubjectCode").Take(2).ToArray();
-                    if (codes.Length > 1 || codes.Any(code => code.HasElements)) throw new InvalidDataException("Ambiguous note subject.");
+                    if (codes.Length > 1 || codes.Any(code => code.HasElements)) { ambiguousSubject = true; return null; }
                     return (string?)codes.SingleOrDefault();
                 }).ToArray();
                 contents = documents[0].Elements(ram + "IncludedNote").SelectMany(note => note.Elements(ram + "Content")).Select(content => content.Value);
@@ -103,7 +104,7 @@ public static class FrenchInvoice15NotesSupplement
             {
                 subjects = root.Elements(cbc + "Note").Select(note =>
                 {
-                    if (note.HasElements) throw new InvalidDataException("Mixed content in invoice note.");
+                    if (note.HasElements) { ambiguousSubject = true; return null; }
                     var text = note.Value;
                     return text.Length >= 5 && text[0] == '#' && text[4] == '#' ? text.Substring(1, 3) : null;
                 }).ToArray();
@@ -114,10 +115,12 @@ public static class FrenchInvoice15NotesSupplement
             }
             else throw new InvalidDataException("Unsupported invoice syntax.");
             var issues = new List<Issue>();
-            if (new[] { "PMT", "PMD", "AAB" }.Any(required => !subjects.Any(subject => string.Equals(subject, required, StringComparison.Ordinal))))
+            if (!ambiguousSubject && new[] { "PMT", "PMD", "AAB" }.Any(required => !subjects.Any(subject => string.Equals(subject, required, StringComparison.Ordinal))))
                 issues.Add(new Issue("france-invoice-1.5", "error", "Invoice notes require subject codes PMT, PMD and AAB.", "BR-FR-05"));
             if (new[] { "PMT", "PMD", "AAB", "TXD" }.Any(subject => subjects.Count(value => value == subject) > 1))
                 issues.Add(new Issue("france-invoice-1.5", "error", "Invoice note subject codes PMT, PMD, AAB and TXD must not repeat.", "BR-FR-06"));
+            if (ambiguousSubject)
+                issues.Add(new Issue("france-invoice-1.5", "information", "At least one invoice note subject is ambiguous."));
             if (contents.Any(content => FrenchBoundedXml.ExceedsCharacterLimit(content, 1024)))
                 issues.Add(new Issue("france-invoice-1.5", "information", "An invoice note exceeds the reporting-flow limit and requires the specified mapping.", "AFNOR-1.5-LENGTH-BT-22"));
             if (lineContents.Any(content => FrenchBoundedXml.ExceedsCharacterLimit(content, 1024)))
