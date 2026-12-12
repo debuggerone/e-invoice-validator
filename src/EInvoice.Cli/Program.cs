@@ -1848,7 +1848,7 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "reporting-period-context-only", result.Complete, result.Issues }));
         return !result.Complete ? 3 : result.Issues.Count > 0 ? 2 : 0;
     }
-    if (args.Length is >= 3 and <= 12 && args[0] == "france-payment-reporting-1.5-composite")
+    if (args.Length >= 3 && args[0] == "france-payment-reporting-1.5-composite")
     {
         DateOnly? controlDate = null, schemaDate = null;
         string? taxCurrencyPath = null, schemaPath = null, schemaHash = null, codeListPath = null, codeListHash = null, declarantPath = null, timestampPath = null, creationPath = null;
@@ -1888,7 +1888,7 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "selected-payment-reporting-fields-only", result.Complete, result.Issues }));
         return result.Issues.Any(i => i.Severity == "error" && i.Rule is not null) ? 2 : result.Complete ? 0 : 3;
     }
-    if (args.Length is >= 4 and <= 24 && args[0] == "france-transaction-reporting-1.5-composite")
+    if (args.Length >= 4 && args[0] == "france-transaction-reporting-1.5-composite")
     {
         DateOnly? controlDate = null, schemaDate = null;
         bool? sellerDeclaration = null;
