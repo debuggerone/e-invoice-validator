@@ -14,6 +14,16 @@ This is an inventory of the assets and changes in this worktree, not a conforman
 
 For `DGFiP-3.2-ereporting`, loading additionally pins the archive digest and exact five XSD paths and digests, the `ereporting.xsd` entry and `Report` root, and excludes aliases and schema preloads. A missing, altered or extra asset fails before use; each actual file is then captured and hashed. This inventory identifies the locally reviewed archive and does not authenticate the publisher, settle licensing or establish applicability to a reporting flow. Other descriptor versions are caller-approved selections and do not inherit this specific inventory guarantee.
 
+The following reporting files occur under `3- XSD_v3.2/1 - E-reporting/` in the pinned DGFiP archive. None contains an identifiable license or copyright notice in its own text. This records what was found in the files; it does not establish a license or grant redistribution rights.
+
+| File | SHA-256 | In-file license notice |
+| --- | --- | --- |
+| `ereporting.xsd` | `b6e355094f08e9d90dd6bfaed42319ef490f4dc1a11b1b6b7473b9c35b27d546` | None found |
+| `parametre.xsd` | `5971f3f2080e7057a4034121703ebdf403dda0d8f0e41e33987dc432c8671bad` | None found |
+| `payment.xsd` | `bf41d73aad46efdf8a26699f6dc7777f54051d8795f85faf1272cd2095b9a048` | None found |
+| `report.xsd` | `059cea2615bca67b07df167d3e5b65d8658477f8a12a8723d3fc227f35cb8403` | None found |
+| `transaction.xsd` | `ab5139608ec5754227c37b471cdec3b7434dcb21340d9b8c8d98bfc60e6ec841` | None found |
+
 The portable loader requires a trusted manifest hash or signature for every `france-invoice` or `france-cdar` package except the existing exact pinned partial composite. It rejects duplicate properties in French manifests, including nested objects. This authenticates captured identities and checks declared assets; it does not establish that arbitrary caller-approved future manifests contain every necessary rule or are legally applicable. The specific historical layer checks and exact pinned composite remain in force. A caller must obtain trusted identities independently rather than accepting a digest from the package itself.
 
 For historical `france-invoice` 1.4.0.04 profiles, the two stylesheet layers must have different verified SHA-256 values as well as different manifest keys. Aliasing the same stylesheet through a second key or file cannot satisfy the two-layer requirement. Distinct content alone does not prove that the correct base and French stylesheets were selected; the authenticated manifest must still be reviewed against the source.
