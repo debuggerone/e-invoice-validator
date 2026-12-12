@@ -784,3 +784,5 @@ Grouped reporting checks selected detail quantities, price bases, unit prices an
 Grouped reporting rejects selected price metadata and CII effective or net-price adjustments when the report projection has no corresponding field; it retains the supported gross and net price amounts, bases and gross-price adjustments subject to the existing exact-conversion checks.
 
 Grouped reporting checks header delivery containers and nested party and address fields before projection; unrepresentable source fields or metadata leave conversion incomplete. The mapped header delivery date remains handled separately by the grouped reader.
+
+Grouped reporting requires each projected header tax breakdown to be explicitly identified as VAT, checks its amounts against the invoice currency, and rejects unmapped breakdown-level fields before projection. An absent, conflicting or non-VAT type remains incomplete; the converter does not infer a VAT classification.

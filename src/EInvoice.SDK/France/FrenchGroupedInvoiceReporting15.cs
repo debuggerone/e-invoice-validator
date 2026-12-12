@@ -77,6 +77,7 @@ public static class FrenchGroupedInvoiceReporting15
             var process = processFields[0].Value;
             EnsureMappedHeaderPeriods(root, cii);
             EnsureMappedHeaderDelivery(root, cii);
+            EnsureMappedTaxBreakdowns(root, cii);
             if (cii && context.UblGroupGrossAmounts is not null)
                 return Incomplete("UBL group gross evidence cannot be used with a CII source invoice.");
             var multi = process is "S8" or "B8" or "M8";
@@ -123,6 +124,36 @@ public static class FrenchGroupedInvoiceReporting15
         catch (Exception ex) when (ex is XmlException or InvalidDataException or FormatException or OverflowException or ArgumentException or InvalidOperationException)
         {
             return Incomplete("The grouped invoice could not be mapped: " + ex.Message);
+        }
+    }
+
+    private static void EnsureMappedTaxBreakdowns(XElement root, bool cii)
+    {
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        var currencyFields = cii
+            ? root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "ApplicableHeaderTradeSettlement").Elements(Ram + "InvoiceCurrencyCode").Take(2).ToArray()
+            : root.Elements(Cbc + "DocumentCurrencyCode").Take(2).ToArray();
+        if (currencyFields.Length != 1 || currencyFields[0].HasElements || string.IsNullOrWhiteSpace(currencyFields[0].Value))
+            throw new InvalidDataException("The grouped invoice currency is ambiguous.");
+        var taxes = cii ? root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "ApplicableHeaderTradeSettlement").Elements(Ram + "ApplicableTradeTax") :
+            root.Elements(cac + "TaxTotal").Elements(cac + "TaxSubtotal");
+        foreach (var tax in taxes)
+        {
+            var allowed = cii ? new HashSet<XName> { Ram + "CalculatedAmount", Ram + "TypeCode", Ram + "ExemptionReason", Ram + "BasisAmount", Ram + "CategoryCode", Ram + "ExemptionReasonCode", Ram + "DueDateTypeCode", Ram + "RateApplicablePercent" } :
+                new HashSet<XName> { Cbc + "TaxableAmount", Cbc + "TaxAmount", cac + "TaxCategory" };
+            if (tax.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) || tax.Elements().Any(field => !allowed.Contains(field.Name)) ||
+                tax.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)))
+                throw new InvalidDataException("A grouped tax breakdown contains fields that cannot be projected into the report.");
+            var types = cii ? tax.Elements(Ram + "TypeCode").Take(2).ToArray() :
+                tax.Elements(cac + "TaxCategory").Elements(cac + "TaxScheme").Elements(Cbc + "ID").Take(2).ToArray();
+            if (types.Length != 1 || types[0].HasElements || types[0].Value != "VAT")
+                throw new InvalidDataException("A grouped tax breakdown is not unambiguously identified as VAT.");
+            var amounts = tax.Elements().Where(field => field.Name == Ram + "BasisAmount" || field.Name == Ram + "CalculatedAmount" ||
+                field.Name == Cbc + "TaxableAmount" || field.Name == Cbc + "TaxAmount");
+            foreach (var amount in amounts)
+                if (amount.HasElements || amount.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration && attribute.Name != "currencyID") ||
+                    (amount.Attribute("currencyID") is { } amountCurrency && amountCurrency.Value != currencyFields[0].Value))
+                    throw new InvalidDataException("A grouped VAT breakdown amount has unsupported metadata or a conflicting currency.");
         }
     }
 
