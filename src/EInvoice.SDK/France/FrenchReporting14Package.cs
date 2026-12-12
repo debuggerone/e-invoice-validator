@@ -57,7 +57,12 @@ public sealed class FrenchReporting14Package
 
     /// <summary>Also checks transaction VAT currencies with separately authenticated evidence.</summary>
     public FrenchReporting14PackageResult Check(byte[] xml, XmlInputLimits? inputLimits, FrenchReportingTaxCurrencyEvidence? paymentCurrencyEvidence,
-        FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence)
+        FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence) => Check(xml, inputLimits, paymentCurrencyEvidence, taxCurrencyEvidence, null, null);
+
+    /// <summary>Also checks conditional invoice and transaction VAT facts bound to the report.</summary>
+    public FrenchReporting14PackageResult Check(byte[] xml, XmlInputLimits? inputLimits, FrenchReportingTaxCurrencyEvidence? paymentCurrencyEvidence,
+        FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence, FrenchReportingInvoiceContextEvidence? invoiceEvidence,
+        FrenchReportingVatOptionEvidence? vatOptionEvidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
         var limits = inputLimits ?? new XmlInputLimits();
@@ -74,6 +79,7 @@ public sealed class FrenchReporting14Package
         if (!xsd.SchemaConformant) return new("rejected", digest, true, false, xsd.Issues);
         var currency = CheckPaymentCurrencies(snapshot, digest, limits, paymentCurrencyEvidence);
         var taxCurrency = CheckTransactionTaxCurrencies(snapshot, digest, limits, taxCurrencyEvidence);
+        var context = CheckConditionalVat(snapshot, digest, limits, invoiceEvidence, vatOptionEvidence);
         try
         {
             var engine = new SaxonSchematron(40_000_000, limits);
@@ -81,7 +87,7 @@ public sealed class FrenchReporting14Package
             var report = engine.EvaluateSnapshot(snapshot, stylesheetPath, new Dictionary<string, byte[]> { [stylesheetUri] = stylesheet });
             XNamespace svrl = "http://purl.oclc.org/dsdl/svrl";
             if (report.Root?.Name != svrl + "schematron-output") throw new InvalidDataException("Invalid SVRL output.");
-            var issues = new List<Issue>(xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues));
+            var issues = new List<Issue>(xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues).Concat(context.Issues));
             foreach (var item in report.Descendants().Where(x => x.Name == svrl + "failed-assert" || x.Name == svrl + "successful-report"))
             {
                 if (issues.Count >= 999)
@@ -98,8 +104,8 @@ public sealed class FrenchReporting14Package
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or OperationCanceledException or StackOverflowException))
         {
-            return new(currency.Issues.Concat(taxCurrency.Issues).Any(i => i.Severity == "error") ? "rejected" : "incomplete", digest, true, false,
-                [.. xsd.Issues, .. currency.Issues, .. taxCurrency.Issues, new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed.")]);
+            return new(currency.Issues.Concat(taxCurrency.Issues).Concat(context.Issues).Any(i => i.Severity == "error") ? "rejected" : "incomplete", digest, true, false,
+                [.. xsd.Issues, .. currency.Issues, .. taxCurrency.Issues, .. context.Issues, new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed.")]);
         }
     }
     // CurrencyCode is optional in the 1.4 XSD, so its absence cannot prove EUR.
@@ -193,6 +199,81 @@ public sealed class FrenchReporting14Package
         }
         catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException) { complete = false; }
         if (!complete) issues.Add(new Issue("france-reporting-1.4", "information", "Transaction VAT currency is missing, ambiguous or not bound to this report.", "FR-PPF-G6-23"));
+        return new(complete, issues.AsReadOnly());
+    }
+
+    // These rules explicitly depend on business facts that cannot be read from XML.
+    private static FrenchReporting15Result CheckConditionalVat(byte[] xml, string hash, XmlInputLimits limits,
+        FrenchReportingInvoiceContextEvidence? invoiceEvidence, FrenchReportingVatOptionEvidence? optionEvidence)
+    {
+        var issues = new List<Issue>();
+        var complete = true;
+        try
+        {
+            var invoiceBound = invoiceEvidence?.ByGroup is { Count: <= 10000 } && string.Equals(invoiceEvidence.InputSha256, hash, StringComparison.OrdinalIgnoreCase);
+            var optionBound = optionEvidence?.ByGroup is { Count: <= 10000 } && string.Equals(optionEvidence.InputSha256, hash, StringComparison.OrdinalIgnoreCase);
+            if (invoiceEvidence is not null && !invoiceBound || optionEvidence is not null && !optionBound) complete = false;
+            using var scope = FrenchBoundedXml.UseLimits(limits);
+            var root = FrenchBoundedXml.Load(xml);
+            var reports = root.Elements("TransactionsReport").Take(2).ToArray();
+            if (reports.Length == 0)
+            {
+                if (invoiceEvidence is not null || optionEvidence is not null) complete = false;
+            }
+            else
+            {
+                if (reports.Length != 1) throw new InvalidDataException();
+                var groups = reports[0].Elements().Where(e => e.Name == XName.Get("Invoice") || e.Name == XName.Get("Transactions")).Take(10001).ToArray();
+                if (groups.Length is 0 or > 10000) throw new InvalidDataException();
+                if (invoiceBound && invoiceEvidence!.ByGroup.Keys.Any(i => i < 0 || i >= groups.Length || groups[i].Name != XName.Get("Invoice")) ||
+                    optionBound && optionEvidence!.ByGroup.Keys.Any(i => i < 0 || i >= groups.Length || groups[i].Name != XName.Get("Transactions"))) complete = false;
+                for (var index = 0; index < groups.Length; index++)
+                {
+                    var group = groups[index];
+                    if (group.Name == XName.Get("Invoice"))
+                    {
+                        FrenchReportingInvoiceContext? fact = null;
+                        if (invoiceBound) invoiceEvidence!.ByGroup.TryGetValue(index, out fact);
+                        var types = group.Elements("TypeCode").Take(2).ToArray();
+                        if (types.Length != 1 || types[0].HasElements) complete = false;
+                        else if (types[0].Value is "386" or "500")
+                        {
+                            if (fact?.DepositDateKnownAndDifferent is null) complete = false;
+                            else if (fact.DepositDateKnownAndDifferent == true && !group.Elements("DueDate").Any(d => !string.IsNullOrWhiteSpace(d.Value)))
+                                issues.Add(new Issue("france-reporting-1.4", "error", "A known different advance payment date requires a due date.", "FR-PPF-G1-18"));
+                        }
+                        var processes = group.Elements("BusinessProcess").Take(2).ToArray();
+                        var identifiers = processes.Length == 1 ? processes[0].Elements("ID").Take(2).ToArray() : [];
+                        var framework = identifiers.Length == 1 && !identifiers[0].HasElements ? identifiers[0].Value : null;
+                        var service = framework is "S1" or "S2" or "S4" or "S5" or "S6" or "S7" or "M1" or "M2" or "M4";
+                        var goods = framework is "B1" or "B2" or "B4" or "B7";
+                        var codes = group.Elements("TaxDueDateTypeCode").Take(2).ToArray();
+                        if (!service && !goods || codes.Length > 1 || codes.Any(c => c.HasElements)) complete = false;
+                        else if (service && fact?.SellerOptedForDebits is null) complete = false;
+                        else if (service && fact?.SellerOptedForDebits == true && (codes.Length == 0 || codes[0].Value is not ("5" or "3")))
+                            issues.Add(new Issue("france-reporting-1.4", "error", "The declared VAT-on-debits option requires the applicable due-date code.", "FR-PPF-G1-44"));
+                    }
+                    else
+                    {
+                        FrenchReportingVatOptionContext? fact = null;
+                        if (optionBound) optionEvidence!.ByGroup.TryGetValue(index, out fact);
+                        var categories = group.Elements("CategoryCode").Take(2).ToArray();
+                        if (categories.Length != 1 || categories[0].HasElements) { complete = false; continue; }
+                        if (categories[0].Value == "TPS1" && fact?.IsServiceOrMixed == false) { complete = false; continue; }
+                        var service = categories[0].Value == "TPS1" ? true : fact?.IsServiceOrMixed;
+                        if (service == false || fact?.SellerOptedForDebits == false) continue;
+                        if (service is null || fact?.SellerOptedForDebits is null) { complete = false; continue; }
+                        var codes = group.Elements("TaxDueDateTypeCode").Take(2).ToArray();
+                        if (codes.Length > 1 || codes.Any(c => c.HasElements)) complete = false;
+                        else if (codes.Length == 0 || string.IsNullOrWhiteSpace(codes[0].Value))
+                            issues.Add(new Issue("france-reporting-1.4", "error", "A service transaction with VAT on debits requires the due-date option.", "FR-PPF-G1-67"));
+                    }
+                    if (issues.Count >= 998) { complete = false; break; }
+                }
+            }
+        }
+        catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException) { complete = false; }
+        if (!complete) issues.Add(new Issue("france-reporting-1.4", "information", "Conditional invoice and VAT facts are missing, ambiguous or not bound to this report."));
         return new(complete, issues.AsReadOnly());
     }
 
