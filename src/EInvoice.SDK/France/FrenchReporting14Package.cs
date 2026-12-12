@@ -52,7 +52,12 @@ public sealed class FrenchReporting14Package
     public FrenchReporting14PackageResult Check(byte[] xml, XmlInputLimits? inputLimits = null) => Check(xml, inputLimits, null);
 
     /// <summary>Also checks payment currency using caller-authenticated, report-bound evidence.</summary>
-    public FrenchReporting14PackageResult Check(byte[] xml, XmlInputLimits? inputLimits, FrenchReportingTaxCurrencyEvidence? paymentCurrencyEvidence)
+    public FrenchReporting14PackageResult Check(byte[] xml, XmlInputLimits? inputLimits, FrenchReportingTaxCurrencyEvidence? paymentCurrencyEvidence) =>
+        Check(xml, inputLimits, paymentCurrencyEvidence, null);
+
+    /// <summary>Also checks transaction VAT currencies with separately authenticated evidence.</summary>
+    public FrenchReporting14PackageResult Check(byte[] xml, XmlInputLimits? inputLimits, FrenchReportingTaxCurrencyEvidence? paymentCurrencyEvidence,
+        FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
         var limits = inputLimits ?? new XmlInputLimits();
@@ -68,6 +73,7 @@ public sealed class FrenchReporting14Package
         if (!xsd.Complete) return new("incomplete", digest, false, false, xsd.Issues);
         if (!xsd.SchemaConformant) return new("rejected", digest, true, false, xsd.Issues);
         var currency = CheckPaymentCurrencies(snapshot, digest, limits, paymentCurrencyEvidence);
+        var taxCurrency = CheckTransactionTaxCurrencies(snapshot, digest, limits, taxCurrencyEvidence);
         try
         {
             var engine = new SaxonSchematron(40_000_000, limits);
@@ -75,7 +81,7 @@ public sealed class FrenchReporting14Package
             var report = engine.EvaluateSnapshot(snapshot, stylesheetPath, new Dictionary<string, byte[]> { [stylesheetUri] = stylesheet });
             XNamespace svrl = "http://purl.oclc.org/dsdl/svrl";
             if (report.Root?.Name != svrl + "schematron-output") throw new InvalidDataException("Invalid SVRL output.");
-            var issues = new List<Issue>(xsd.Issues.Concat(currency.Issues));
+            var issues = new List<Issue>(xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues));
             foreach (var item in report.Descendants().Where(x => x.Name == svrl + "failed-assert" || x.Name == svrl + "successful-report"))
             {
                 if (issues.Count >= 999)
@@ -92,8 +98,8 @@ public sealed class FrenchReporting14Package
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or OperationCanceledException or StackOverflowException))
         {
-            return new(currency.Issues.Any(i => i.Severity == "error") ? "rejected" : "incomplete", digest, true, false,
-                [.. xsd.Issues, .. currency.Issues, new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed.")]);
+            return new(currency.Issues.Concat(taxCurrency.Issues).Any(i => i.Severity == "error") ? "rejected" : "incomplete", digest, true, false,
+                [.. xsd.Issues, .. currency.Issues, .. taxCurrency.Issues, new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed.")]);
         }
     }
     // CurrencyCode is optional in the 1.4 XSD, so its absence cannot prove EUR.
@@ -142,6 +148,51 @@ public sealed class FrenchReporting14Package
         }
         catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException) { complete = false; }
         if (!complete) issues.Add(new Issue("france-reporting-1.4", "information", "Payment amount currency is missing, ambiguous or not bound to this report.", "FR-PPF-G6-27"));
+        return new(complete, issues.AsReadOnly());
+    }
+
+    // TT-83 has no currency attribute in the pinned XSD. Its denomination
+    // must come from independently authenticated facts, not TT-78.
+    private static FrenchReporting15Result CheckTransactionTaxCurrencies(byte[] xml, string hash, XmlInputLimits limits, FrenchReportingTaxCurrencyEvidence? evidence)
+    {
+        var issues = new List<Issue>();
+        var complete = true;
+        try
+        {
+            var stale = evidence is not null && (evidence.CurrencyByGroup is null || evidence.CurrencyByGroup.Count > 10000 ||
+                !string.Equals(evidence.InputSha256, hash, StringComparison.OrdinalIgnoreCase));
+            if (stale) complete = false;
+            using var scope = FrenchBoundedXml.UseLimits(limits);
+            var root = FrenchBoundedXml.Load(xml);
+            var reports = root.Elements("TransactionsReport").Take(2).ToArray();
+            if (reports.Length == 0)
+            {
+                if (evidence is not null) complete = false;
+                return complete ? new(true, []) : new(false, [new Issue("france-reporting-1.4", "information", "Transaction tax currency evidence is not applicable.", "FR-PPF-G6-23")]);
+            }
+            if (reports.Length != 1) throw new InvalidDataException();
+            var groups = reports[0].Elements().Where(e => e.Name == XName.Get("Invoice") || e.Name == XName.Get("Transactions")).Take(10001).ToArray();
+            if (groups.Length is 0 or > 10000) throw new InvalidDataException();
+            if (!stale && evidence?.CurrencyByGroup.Keys.Any(i => i < 0 || i >= groups.Length) == true) complete = false;
+            for (var index = 0; index < groups.Length; index++)
+            {
+                var group = groups[index];
+                var totals = group.Name == XName.Get("Invoice") ? group.Elements("MonetaryTotal").Elements("TaxAmount").Take(2).ToArray() : group.Elements("TaxTotal").Take(2).ToArray();
+                if (totals.Length != 1 || totals[0].HasElements || totals[0].Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != XName.Get("CurrencyCode"))) { complete = false; continue; }
+                var embedded = (string?)totals[0].Attribute("CurrencyCode");
+                string? supplied = null;
+                if (!stale) evidence?.CurrencyByGroup.TryGetValue(index, out supplied);
+                if (stale || supplied is not null && (supplied.Length != 3 || supplied.Any(c => c is < 'A' or > 'Z')) ||
+                    embedded is not null && supplied is not null && embedded != supplied) { complete = false; continue; }
+                var currency = embedded ?? supplied;
+                if (currency is null || currency.Length != 3 || currency.Any(c => c is < 'A' or > 'Z')) { complete = false; continue; }
+                if (currency != "EUR")
+                    issues.Add(new Issue("france-reporting-1.4", "error", "The transaction VAT total must be expressed in euros.", "FR-PPF-G6-23"));
+                if (issues.Count >= 998) { complete = false; break; }
+            }
+        }
+        catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException) { complete = false; }
+        if (!complete) issues.Add(new Issue("france-reporting-1.4", "information", "Transaction VAT currency is missing, ambiguous or not bound to this report.", "FR-PPF-G6-23"));
         return new(complete, issues.AsReadOnly());
     }
 

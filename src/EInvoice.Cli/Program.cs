@@ -51,7 +51,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice france-transaction-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD <--seller-declaration|--other-declaration> [--prior-identities=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--tax-currencies=PATH] [--vat-options=PATH] [--delivery-context=PATH] [--source-profiles=PATH] [--registration-context=PATH] [--invoice-context=PATH] [--foreign-context=PATH] [--declarant-context=PATH] [--eco-note-context=PATH] [--numbering-context=PATH] [--timestamp-context=PATH] [--creation-context=PATH] [--transmission-history=PATH] [--public-platform-context=PATH] [--margin-context=PATH] [--legal-fields-context=PATH] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-payment-reporting-1.5-check <report.xml> --control-date=YYYY-MM-DD");
     output.WriteLine("  einvoice france-reporting-1.4-transmission-check <report.xml>");
-    output.WriteLine("  einvoice france-reporting-1.4-package <bundle-dir> <report.xml> [--payment-currencies=PATH]");
+    output.WriteLine("  einvoice france-reporting-1.4-package <bundle-dir> <report.xml> [--payment-currencies=PATH] [--tax-currencies=PATH]");
     output.WriteLine("  einvoice france-payment-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD [--tax-currencies=PATH] [--declarant-context=PATH] [--timestamp-context=PATH] [--creation-context=PATH] [--transmission-history=PATH] [--public-platform-context=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-invoice-1.5-amounts <invoice.xml>");
     output.WriteLine("  einvoice france-invoice-1.5-identity <invoice.xml>");
@@ -1967,17 +1967,21 @@ try
             document.SelectedSchemaChecked, document.SchemaDescriptorSha256, document.FullCoverageEstablished }));
         return 0;
     }
-    if (args.Length is 3 or 4 && args[0] == "france-reporting-1.4-package")
+    if (args.Length is >= 3 and <= 5 && args[0] == "france-reporting-1.4-package")
     {
-        string? currencyPath = null;
-        if (args.Length == 4)
+        string? currencyPath = null, taxCurrencyPath = null;
+        foreach (var option in args.Skip(3))
         {
-            if (!args[3].StartsWith("--payment-currencies=", StringComparison.Ordinal) || args[3].Length <= "--payment-currencies=".Length) return Usage();
-            currencyPath = args[3]["--payment-currencies=".Length..];
+            if (option.StartsWith("--payment-currencies=", StringComparison.Ordinal) && currencyPath is null && option.Length > "--payment-currencies=".Length)
+                currencyPath = option["--payment-currencies=".Length..];
+            else if (option.StartsWith("--tax-currencies=", StringComparison.Ordinal) && taxCurrencyPath is null && option.Length > "--tax-currencies=".Length)
+                taxCurrencyPath = option["--tax-currencies=".Length..];
+            else return Usage();
         }
         var package = FrenchReporting14Package.Load(args[1]);
         var currency = currencyPath is null ? null : ReadTaxCurrencies(currencyPath);
-        var result = package.Check(ReadInput(args[2]), null, currency);
+        var taxCurrency = taxCurrencyPath is null ? null : ReadTaxCurrencies(taxCurrencyPath);
+        var result = package.Check(ReadInput(args[2]), null, currency, taxCurrency);
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Outcome == "rejected" ? 2 : 3;
     }
