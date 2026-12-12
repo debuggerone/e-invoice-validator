@@ -192,6 +192,14 @@ jobs:
           verapdf="$GITHUB_WORKSPACE/var/dependencies/hybrid/verapdf/verapdf"
           icc="$GITHUB_WORKSPACE/var/dependencies/hybrid/downloads/srgb.icc"
           work="$GITHUB_WORKSPACE/var/runtime/hybrid"
+          if ! command -v strace >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y strace
+          fi
+          printf '#!/bin/sh\nexec /usr/bin/strace -f -e trace=open,openat,creat -o "%s" "%s" "$@"\n' "$work/ghostscript.trace" "$ghostscript" > "$work/ghostscript-trace"
+          chmod 700 "$work/ghostscript-trace"
+          trap 'status=$?; if [ "$status" -ne 0 ] && [ -f "$work/ghostscript.trace" ]; then tail -80 "$work/ghostscript.trace" >&2; fi' EXIT
+          ghostscript="$work/ghostscript-trace"
           dotnet build EInvoice.slnx -c Release -p:RestoreLockedMode=true
           dotnet tests/Smoke/bin/Release/net10.0/Smoke.dll --export-erp-json tests/Conformance/generated/xrechnung-cii/positive-complete.xml "$work/invoice.json"
           worker="$GITHUB_WORKSPACE/src/EInvoice.Validation.Worker/bin/Release/net10.0/EInvoice.Validation.Worker"
