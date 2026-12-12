@@ -173,8 +173,8 @@ if [ "$status" -ne 64 ]; then
     echo "Expected conflicting CDAR transport contexts to fail with exit 64, got $status" >&2
     exit 1
 fi
-printf '%s' '<Report><ReportDocument><Id>PAPPF_123</Id><IssueDateTime><DateTimeString>20261210120000</DateTimeString></IssueDateTime><TypeCode>IN</TypeCode><Sender><Id schemeId="0238">1234</Id><RoleCode>WK</RoleCode></Sender><References><ReportId schemeId="IN">ref</ReportId></References></ReportDocument><TransactionsReport><ReportPeriod><StartDate>20261201</StartDate><EndDate>20261209</EndDate></ReportPeriod></TransactionsReport></Report>' > var/ci/cli-context/report.xml
-dotnet run --project src/EInvoice.Cli --no-build -- france-reporting-1.5-check var/ci/cli-context/report.xml --control-date=2026-12-11 >/dev/null
+printf '%s' '<Report><ReportDocument><Id>PAPPF_123</Id><IssueDateTime><DateTimeString>20261210120000</DateTimeString></IssueDateTime><TypeCode>IN</TypeCode><Sender><Id schemeId="0238">1234</Id><RoleCode>WK</RoleCode></Sender><Issuer><RoleCode>SE</RoleCode></Issuer><References><ReportId schemeId="IN">ref</ReportId></References></ReportDocument><TransactionsReport><ReportPeriod><StartDate>20261201</StartDate><EndDate>20261209</EndDate></ReportPeriod></TransactionsReport></Report>' > var/ci/cli-context/report.xml
+output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-reporting-1.5-check var/ci/cli-context/report.xml --control-date=2026-12-11) || { printf '%s\n' "$output" >&2; exit 1; }
 status=0
 dotnet run --project src/EInvoice.Cli --no-build -- france-reporting-1.5-check var/ci/cli-context/report.xml --control-date=2026-12-10 >/dev/null 2>&1 || status=$?
 if [ "$status" -ne 2 ]; then

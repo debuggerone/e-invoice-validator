@@ -37,6 +37,7 @@ internal static class FrenchVatIdentifiersCases
         }
         const string ciiFiscal = "<a:SellerTradeParty><a:SpecifiedTaxRegistration><a:ID schemeID=\"FC\">123</a:ID></a:SpecifiedTaxRegistration></a:SellerTradeParty>";
         const string buyerLegal = "<a:BuyerTradeParty><a:SpecifiedLegalOrganization><a:ID>456</a:ID></a:SpecifiedLegalOrganization></a:BuyerTradeParty>";
+        Console.Error.WriteLine("VAT identifier fixtures: " + System.Text.Json.JsonSerializer.Serialize(new { reverse = Check(Cii(Fx, "AE", 3, ciiFiscal + buyerLegal)), outOfScope = Check(Cii("urn:cen.eu:en16931:2017", "O", 3, "")) }));
         check(Check(Cii(Fx, "AE", 3, ciiFiscal + buyerLegal)) is { Complete: true, Issues.Count: 0 } && Check(Cii(Ctc, "K", 3, ciiFiscal + buyerLegal)).Issues.Any(i => i.Rule == "BR-IC-03"), "Reverse charge permits fiscal and buyer legal IDs; intra-community supply requires VAT IDs");
         check(Check(Cii(BasicWl, "S", 3, "")).Issues.Any(i => i.Rule == "BR-S-03"), "Document adjustment checks apply to BASIC-WL");
         check(!Check(Cii(BasicWl, "L", 3, "")).Issues.Any(i => i.Rule == "BR-IG-03") && Check(Cii(Ctc, "L", 3, "")).Issues.Any(i => i.Rule == "BR-IG-03"), "Island-tax identifier rules follow the profile matrix");

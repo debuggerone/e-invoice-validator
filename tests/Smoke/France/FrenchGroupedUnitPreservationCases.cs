@@ -177,6 +177,13 @@ internal static class FrenchGroupedUnitPreservationCases
             Array.IndexOf(names, cac + "ReceiptLineReference") < Array.IndexOf(names, cac + "Item"),
             "Grouped UBL unit invoices retain selected accounting, payment-purpose and delivery-line references in schema order");
         var vatOnlyBuyer = new XDocument(source);
+        // The unit conversion preserves these fields; the reporting projection must not
+        // silently drop them, so use a separately selected source for report mapping.
+        foreach (var reportingLine in vatOnlyBuyer.Root!.Elements(cac + "InvoiceLine"))
+        {
+            foreach (var field in new[] { cbc + "TaxPointDate", cbc + "AccountingCostCode", cbc + "AccountingCost", cbc + "PaymentPurposeCode", cbc + "FreeOfChargeIndicator", cac + "DespatchLineReference", cac + "ReceiptLineReference" })
+                reportingLine.Elements(field).Remove();
+        }
         vatOnlyBuyer.Root!.Element(cac + "AccountingCustomerParty")!.Element(cac + "Party")!
             .Element(cac + "PartyLegalEntity")!.Element(cbc + "CompanyID")!.Remove();
         vatOnlyBuyer.Descendants(cac + "TaxSubtotal").Single().Element(cac + "TaxCategory")!.Element(cbc + "ID")!.Value = "Z";
@@ -187,7 +194,9 @@ internal static class FrenchGroupedUnitPreservationCases
             new Dictionary<string, string> { ["1"] = "100" })
         {
             PartySchemesByInvoice = new Dictionary<string, FrenchGroupedReportingPartySchemes15>
-            { ["INV-1"] = new(BuyerIdScheme: "0223") }
+            { ["INV-1"] = new(BuyerIdScheme: "0223") },
+            HeaderNoteOccurrencesByInvoice = new Dictionary<string, IReadOnlyDictionary<int, bool>>
+            { ["INV-1"] = new Dictionary<int, bool> { [0] = true } }
         };
         var vatReport = FrenchGroupedInvoiceReporting15.Create(vatBytes, vatContext);
         var vatReportXml = vatReport.Documents.Count == 1 ? XDocument.Parse(Encoding.UTF8.GetString(vatReport.Documents[0].Document.Xml)) : null;
@@ -243,6 +252,7 @@ internal static class FrenchGroupedUnitPreservationCases
         var directLegalRejected = false;
         try { FrenchReporting15DocumentBuilder.Create(envelope, [numericView with { Buyer = roundTripBuyer with { IdScheme = "0002" } }]); }
         catch (InvalidDataException) { directLegalRejected = true; }
+        if (!vatReport.Complete) Console.Error.WriteLine("Grouped unit VAT fixture: " + System.Text.Json.JsonSerializer.Serialize(vatReport.Issues));
         check(vatReport.Complete && (string?)vatReportXml?.Descendants("Buyer").Single().Element("CompanyId") == "FR987" &&
             (string?)vatReportXml?.Descendants("Buyer").Single().Element("CompanyId")?.Attribute("schemeId") == "0223" &&
             unitBuyer.Element(cac + "PartyLegalEntity")?.Element(cbc + "CompanyID") is null &&

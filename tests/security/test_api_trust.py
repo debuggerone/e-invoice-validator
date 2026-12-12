@@ -190,7 +190,8 @@ class ProductionRuleTrust(unittest.TestCase):
     erp_input.write_text(json.dumps(erp,separators=(',',':')))
     ordinary_env=active_env.copy();ordinary_env.pop('EINVOICE_IDEMPOTENCY_KEY',None);ordinary_env.pop('EINVOICE_IDEMPOTENCY_MODE',None)
     ordinary_output=root/'ordinary-issued.xml'
-    subprocess.run([dotnet,str(cli_dll),'issue-xml',str(package),'test',str(erp_input),str(ordinary_output)],cwd=ROOT,env=ordinary_env,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=90)
+    ordinary_run=subprocess.run([dotnet,str(cli_dll),'issue-xml',str(package),'test',str(erp_input),str(ordinary_output)],cwd=ROOT,env=ordinary_env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=90)
+    self.assertEqual(ordinary_run.returncode,0,ordinary_run.stderr[:2000])
     batch_input=root/'ordinary-batch.json';batch_output=root/'ordinary-batch-result.json'
     batch_input.write_text(json.dumps({'documents':[{'correlationId':'valid','invoice':erp},{'correlationId':'bad','invoice':{}}]},separators=(',',':')))
     batch_run=subprocess.run([dotnet,str(cli_dll),'issue-xml-batch',str(package),'test',str(batch_input),str(batch_output)],cwd=ROOT,env=ordinary_env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=90)

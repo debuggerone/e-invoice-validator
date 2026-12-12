@@ -78,6 +78,7 @@ internal static class CliIsolation
         Process? process = null;
         var started = false;
         var childDrained = false;
+        var parentGuardTriggered = false;
         string? cgroup = null;
         string? stagedOutput = null;
         try
@@ -125,7 +126,7 @@ internal static class CliIsolation
                 if (statFields.Length < 20 || !ulong.TryParse(statFields[19], NumberStyles.None, CultureInfo.InvariantCulture, out var parentStart))
                     throw new InvalidDataException("Invalid parent process start time.");
                 launcherArguments.AddRange(["--wait", "/bin/bash", "-c",
-                    "parent=$1; expected=$2; shift 2; (while :; do IFS= read -r stat < \"/proc/$parent/stat\" || break; stat=${stat##*) }; set -- $stat; [ \"${20}\" = \"$expected\" ] || break; sleep 0.2; done; kill -KILL -- \"-$$\") & guard=$!; \"$@\"; code=$?; kill \"$guard\" 2>/dev/null || :; wait \"$guard\" 2>/dev/null || :; exit \"$code\"",
+                    "parent=$1; expected=$2; shift 2; (while :; do IFS= read -r stat < \"/proc/$parent/stat\" || break; stat=${stat##*) }; set -- $stat; [ \"${20}\" = \"$expected\" ] || break; sleep 0.2; done; printf \"EINVOICE_PARENT_GONE\\n\" >&2; kill -KILL -- \"-$$\") & guard=$!; \"$@\"; code=$?; kill \"$guard\" 2>/dev/null || :; wait \"$guard\" 2>/dev/null || :; exit \"$code\"",
                     "einvoice-watch", parentPid.ToString(CultureInfo.InvariantCulture), parentStart.ToString(CultureInfo.InvariantCulture)]);
                 if (!string.IsNullOrEmpty(cgroupRoot))
                 {
@@ -213,6 +214,7 @@ internal static class CliIsolation
                 await completed.ConfigureAwait(false);
             }
             childDrained = true;
+            parentGuardTriggered = System.Text.Encoding.UTF8.GetString(stderr.Result).Contains("EINVOICE_PARENT_GONE", StringComparison.Ordinal);
             if (process.ExitCode is not (0 or 2 or 3 or 64)) throw new InvalidOperationException("The isolated CLI worker failed.");
             if (stagedOutput is not null)
             {
@@ -238,7 +240,7 @@ internal static class CliIsolation
                 try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
                 catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception) { }
             }
-            Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = "cli-isolation", message = "The bounded CLI operation could not complete.", failureType = ex.GetType().Name, workerExitCode = process is not null && started && process.HasExited ? (int?)process.ExitCode : null }));
+            Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = "cli-isolation", message = "The bounded CLI operation could not complete.", failureType = ex.GetType().Name, parentGuardTriggered, workerExitCode = process is not null && started && process.HasExited ? (int?)process.ExitCode : null }));
             return 3;
         }
         finally

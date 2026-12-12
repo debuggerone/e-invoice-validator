@@ -25,12 +25,16 @@ internal static class FrenchGroupedReportingCases
             [first.InvoiceId] = envelope,
             [second.InvoiceId] = envelope with { TransmissionId = "REPORT-2" }
         };
-        var context = new FrenchGroupedInvoiceReporting15Context(hash, envelopes);
+        var context = new FrenchGroupedInvoiceReporting15Context(hash, envelopes)
+        {
+            HeaderDeliveryByInvoice = new Dictionary<string, bool> { [first.InvoiceId] = true, [second.InvoiceId] = true }
+        };
         FrenchGroupedHeaderReferenceCases.Run(check, source, first, second, context);
         var rawWithoutGross = FrenchGroupedInvoiceReporting15.Create(source, context);
         check(!rawWithoutGross.Complete && rawWithoutGross.Documents.Count == 0,
             "Incomplete grouped UBL source conversion produces no documents");
         var mapped = FrenchGroupedInvoiceReporting15.CreateFromViews(source, [first, second], context);
+        if (!mapped.Complete) Console.Error.WriteLine("Grouped reporting fixture: " + System.Text.Json.JsonSerializer.Serialize(mapped.Issues));
         check(mapped.Complete && !mapped.FullCoverageEstablished && mapped.Documents.Count == 2 &&
             mapped.Documents.Select(d => d.InvoiceId).SequenceEqual(new[] { first.InvoiceId, second.InvoiceId }) &&
             mapped.Documents.All(d => d.SourceSha256 == hash && !d.Document.FullCoverageEstablished) &&

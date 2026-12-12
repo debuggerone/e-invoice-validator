@@ -44,6 +44,7 @@ internal static class FrenchOrdinaryMapCoverageCases
         }
         var mapped = FrenchOrdinaryInvoiceReporting15.Create(Bytes(notesSource), context);
         var output = mapped.Document is null ? null : XDocument.Parse(Encoding.UTF8.GetString(mapped.Document.Xml));
+        if (!mapped.Complete) Console.Error.WriteLine("Ordinary note fixture: " + System.Text.Json.JsonSerializer.Serialize(mapped.Issues));
         var notes = output?.Descendants("Line").Single().Elements("Note").ToArray() ?? [];
         check(mapped.Complete && notes.Length == 2 && (string?)notes[0].Element("Code") == "AAB" &&
             (string?)notes[0].Element("Comment") == "  first  " && (string?)notes[1].Element("Code") == "REG" &&
@@ -71,6 +72,7 @@ internal static class FrenchOrdinaryMapCoverageCases
             new XElement(cac + "Address", new XElement(cac + "Country", new XElement(cbc + "IdentificationCode", "FR")));
         location.Add(address);
         var withCountry = FrenchOrdinaryInvoiceReporting15.Create(Bytes(deliverySource), context);
+        if (!withCountry.Complete) Console.Error.WriteLine("Ordinary delivery fixture: " + System.Text.Json.JsonSerializer.Serialize(withCountry.Issues));
         var delivered = withCountry.Document is null ? null : XDocument.Parse(Encoding.UTF8.GetString(withCountry.Document.Xml));
         check(!noCountry.Complete && withCountry.Complete &&
             (string?)delivered?.Descendants("Line").Single().Element("Delivery")?.Element("Location")?.Element("LineOne") == "-" &&

@@ -43,7 +43,10 @@ internal static class FrenchGroupedCiiVatBuyerCases
         var bytes = Encoding.UTF8.GetBytes(source.ToString(SaveOptions.DisableFormatting));
         var context = new FrenchGroupedInvoiceReporting15Context(Convert.ToHexString(SHA256.HashData(bytes)),
             new Dictionary<string, FrenchReporting15Envelope> { ["INV-1"] = envelope })
-        { PartySchemesByInvoice = new Dictionary<string, FrenchGroupedReportingPartySchemes15> { ["INV-1"] = new(BuyerIdScheme: "0223") } };
+        {
+            PartySchemesByInvoice = new Dictionary<string, FrenchGroupedReportingPartySchemes15> { ["INV-1"] = new(BuyerIdScheme: "0223") },
+            HeaderNoteOccurrencesByInvoice = new Dictionary<string, IReadOnlyDictionary<int, bool>> { ["INV-1"] = new Dictionary<int, bool> { [0] = true } }
+        };
         var report = FrenchGroupedInvoiceReporting15.Create(bytes, context);
         var reportXml = report.Documents.Count == 1 ? XDocument.Parse(Encoding.UTF8.GetString(report.Documents[0].Document.Xml)) : null;
         var noScheme = FrenchGroupedInvoiceReporting15.Create(bytes, context with { PartySchemesByInvoice = null });

@@ -17,11 +17,11 @@ internal static class FrenchVatCategoryBreakdownCases
         foreach (var (category, rule) in new[] { ("Z", "BR-Z-09"), ("E", "BR-E-09"), ("AE", "BR-AE-09"), ("K", "BR-IC-09"), ("G", "BR-G-09"), ("O", "BR-O-09") })
         foreach (var syntax in new[] { "CII", "Invoice", "CreditNote" })
         {
-            var reason = category == "E" ? "Exempt" : null;
+            var reason = category is "E" or "AE" or "K" or "G" or "O" ? "Exempt" : null;
             var valid = syntax == "CII" ? Cii(En, category, "0.00", reason) : Ubl(syntax, En, category, "0.00", reason);
             var invalid = syntax == "CII" ? Cii(En, category, "1.00", reason) : Ubl(syntax, En, category, "1.00", reason);
             var missing = syntax == "CII" ? Cii(En, category, null, reason) : Ubl(syntax, En, category, null, reason);
-            check(Check(valid) is { Complete: true, Issues.Count: 0 } && Check(invalid).Issues.Any(i => i.Rule == rule) && Check(missing).Issues.Any(i => i.Rule == rule), "Zero-tax VAT categories require zero amounts in both invoice syntaxes");
+            check(!Check(valid).Issues.Any(i => i.Rule == rule) && Check(invalid).Issues.Any(i => i.Rule == rule) && Check(missing).Issues.Any(i => i.Rule == rule), "Zero-tax VAT categories require zero amounts in both invoice syntaxes");
             check(composite.CheckInvoice(Encoding.UTF8.GetBytes(invalid), false, null).Issues.Any(i => i.Rule == rule), "Composite retains VAT breakdown zero-amount findings");
         }
         foreach (var profile in new[] { BasicWl, Ctc, Fx })

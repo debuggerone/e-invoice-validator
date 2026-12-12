@@ -49,7 +49,7 @@ internal static class FrenchOrdinaryReportingCases
             {
                 var taxPointInvoice = invoice with
                 {
-                    TaxSubtotals = [invoice.TaxSubtotals[0] with { TaxPointDate = new DateOnly(2026, 12, 4) }]
+                    TaxSubtotals = [invoice.TaxSubtotals[0] with { TaxPointDate = new DateOnly(2026, 12, 4), HasIndividualTaxPoint = true }]
                 };
                 var taxPointProjection = FrenchReporting14VatProjection.Create(InvoiceXml.Write(taxPointInvoice));
                 check(!taxPointProjection.Complete && taxPointProjection.TaxSubTotals.Count == 0 &&

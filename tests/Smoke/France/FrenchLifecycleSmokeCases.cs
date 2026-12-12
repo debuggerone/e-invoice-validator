@@ -325,6 +325,7 @@ internal static class FrenchLifecycleSmokeCases
         }
         var compositeWithReason = cdarComposite.CheckCdarWithEvidence(contextBytes, true, contextEvidence, timestampIsCet: true);
         var compositeWrongTimezone = cdarComposite.CheckCdarWithEvidence(contextBytes, true, contextEvidence, timestampIsCet: false);
+        if (!compositeWrongTimezone.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "information")) Console.Error.WriteLine("CDAR timezone fixture: " + System.Text.Json.JsonSerializer.Serialize(compositeWrongTimezone.Issues));
         CheckFrench(!compositeWithReason.Issues.Any(i => i.Rule == "AFNOR-1.5-CDAR-REASON-CONTEXT") &&
               compositeWrongTimezone.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "information") &&
               !compositeWrongTimezone.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "error"),
@@ -1647,6 +1648,8 @@ internal static class FrenchLifecycleSmokeCases
               "A foreign-currency group gross amount is not used for net and VAT arithmetic");
         var ciiForeignGroupNet = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(groupCurrency.Replace("<a:LineTotalAmount>12.50", "<a:LineTotalAmount currencyID=\"USD\">12.50")));
         var ciiDuplicateGross = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(groupCurrency.Replace("</a:GrandTotalAmount>", "</a:GrandTotalAmount><a:GrandTotalAmount>999.00</a:GrandTotalAmount>")));
+        if (ciiForeignGroupNet.Complete || ciiDuplicateGross.Complete || ciiForeignGroupNet.Issues.Any(i => i.Rule is "BR-FR-MV-05" or "BR-FR-MV-10") || ciiDuplicateGross.Issues.Any(i => i.Rule == "BR-FR-MV-10"))
+            Console.Error.WriteLine("CII group amounts fixture: " + System.Text.Json.JsonSerializer.Serialize(new { ciiForeignGroupNet, ciiDuplicateGross }));
         CheckFrench(!ciiForeignGroupNet.Complete && !ciiForeignGroupNet.Issues.Any(i => i.Rule is "BR-FR-MV-05" or "BR-FR-MV-10") &&
               !ciiDuplicateGross.Complete && !ciiDuplicateGross.Issues.Any(i => i.Rule == "BR-FR-MV-10"),
               "French CII group calculations reject foreign-currency net amounts and duplicate gross amounts");
