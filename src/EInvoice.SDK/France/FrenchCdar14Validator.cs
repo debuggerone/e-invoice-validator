@@ -21,6 +21,10 @@ public sealed record FrenchCdar14InvoiceFact(string? Identifier, DateOnly? Issue
     public string? SellerLegalId { get; init; }
     /// <summary>Whether the current rejection occurred at emission rather than reception.</summary>
     public bool? RejectedAtEmission { get; init; }
+    /// <summary>Whether the recipient was listed without an active receiving platform for this event.</summary>
+    public bool? RecipientListedWithoutActivePlatform { get; init; }
+    /// <summary>Whether that condition prevented invoice transmission.</summary>
+    public bool? TransmissionPrevented { get; init; }
 }
 
 /// <summary>Invoice facts bound to the exact CDAR input bytes.</summary>
@@ -509,6 +513,13 @@ public static class FrenchCdar14Validator
                         foreach (var detail in details)
                         {
                             RequiredValue(detail.Elements(Ram + "SequenceNumeric"), "BR-FR-CDV-16", "Each status detail requires a sequence number.");
+                            var detailStatus = detail.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                            var applicableStatus = detailStatus.Length == 0 && statuses.Length == 1 && !statuses[0].HasElements ? statuses[0].Value :
+                                detailStatus.Length == 1 && !detailStatus[0].HasElements ? detailStatus[0].Value : null;
+                            if (invoiceProfile && applicableStatus is not null && applicableStatus != "200" &&
+                                (InvoiceStatuses.Contains(applicableStatus) || OtherPackageStatuses.Contains(applicableStatus)) &&
+                                detail.Elements(Ram + "ReasonCode").Any(r => !r.HasElements && r.Value == "NON_TRANSMISE") && issues.Count < 999)
+                                issues.Add(new Issue("france-cdar-1.4", "error", "NON_TRANSMISE is permitted only with deposited status 200.", "BR-FR-CDV-CL-09"));
                             var actions = detail.Elements(Ram + "RequestedActionCode").Take(2).ToArray();
                             if (invoiceProfile && actions.Length == 1 && !actions[0].HasElements &&
                                 !RequestedActions.Contains(actions[0].Value) && issues.Count < 999)
@@ -541,6 +552,23 @@ public static class FrenchCdar14Validator
                             RequiredValue(details.SelectMany(d => d.Elements(Ram + "ReasonCode")), "BR-FR-CDV-15", "This lifecycle status requires a reason code.");
                         if (statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value) || statuses[0].Value == "501") continue;
                         var referencedTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
+                        if (invoiceProfile && statuses[0].Value == "200" && acknowledgements.Length == 1 &&
+                            referencedTypes.Length == 1 && !referencedTypes[0].HasElements && InvoiceTypes.Contains(referencedTypes[0].Value) &&
+                            boundFacts is not null && boundFacts.Keys.All(k => k <= references.Length) &&
+                            boundFacts.TryGetValue(referenceIndex + 1, out var transmissionFact))
+                        {
+                            var ids = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
+                            if (ids.Length == 1 && !ids[0].HasElements && !string.IsNullOrWhiteSpace(ids[0].Value) &&
+                                !string.IsNullOrWhiteSpace(transmissionFact.Identifier) && ids[0].Value == transmissionFact.Identifier)
+                                foreach (var detail in details)
+                                {
+                                    // An explicit detail status can describe an earlier event.
+                                    if (detail.Elements(Ram + "ProcessConditionCode").Any()) continue;
+                                    if (detail.Elements(Ram + "ReasonCode").Any(r => !r.HasElements && r.Value == "NON_TRANSMISE") &&
+                                        (transmissionFact.RecipientListedWithoutActivePlatform == false || transmissionFact.TransmissionPrevented == false) && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "error", "The authenticated facts contradict the NON_TRANSMISE reason.", "BR-FR-CDV-CL-09"));
+                                }
+                        }
                         if (invoiceProfile && acknowledgements.Length == 1 && referencedTypes.Length == 1 && !referencedTypes[0].HasElements &&
                             InvoiceTypes.Contains(referencedTypes[0].Value) && boundFacts is not null &&
                             boundFacts.Keys.All(k => k <= references.Length) && boundFacts.TryGetValue(referenceIndex + 1, out var invoiceFact))

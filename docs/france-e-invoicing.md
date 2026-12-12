@@ -296,6 +296,8 @@ An optional authenticated `billingFramework` invoice fact enables 1.4 G7.39 for 
 
 For a current status 213 reason, an optional authenticated `rejectedAtEmission` fact distinguishes the 1.4 emission and reception lists. The supplied 1.4 table lists `DEST_INC` for emission only; a reception fact therefore rejects it. Details with an explicit status may describe an earlier event and are not assigned the current rejection direction.
 
+The 1.4 reason table reserves `NON_TRANSMISE` for status 200. For a current status-200 event, optional authenticated `recipientListedWithoutActivePlatform` and `transmissionPrevented` invoice facts can also contradict the reason's stated circumstances. Explicitly coded historical details are not assigned those current-event facts.
+
 For those references, the 1.4 G1.05 check also limits the invoice identifier to 35 characters, permits letters, digits, spaces, `-`, `+`, `_` and `/`, and rejects leading, trailing or consecutive spaces. The unreadable-flow status 501 is excluded because its identifier can be a file name.
 
 For public-platform status 501, 1.4 G7.22 requires the unreadable flow's file name in the acknowledgement name (MDT-76). This presence check does not authenticate the name against the received file.
