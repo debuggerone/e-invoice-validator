@@ -1259,6 +1259,25 @@ public static class FrenchCdar14Validator
                         var flowSubject = businessProfiles.Length == 1 && !businessProfiles[0].HasElements &&
                             businessProfiles[0].Value == "urn.cpro.gouv.fr:1p0:CDV:flux" && businessTypes.Length == 1 &&
                             !businessTypes[0].HasElements && businessTypes[0].Value == "303";
+                        if (!invoiceProfile && publicContext && flowSubject && acknowledgements.Length == 1 && references.Length == 1 &&
+                            statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "501")
+                        {
+                            var names = acknowledgement.Elements(Ram + "Name").Take(2).ToArray();
+                            RequiredValue(names, "FR-PPF-G7-22", "An unreadable flow requires its flow file name in the acknowledgement.");
+                            // The flow file name is distinct from an individual
+                            // unreadable member and must be authenticated separately.
+                            if (boundFlows is null || !boundFlows.TryGetValue(referenceIndex + 1, out var unreadableFlow) ||
+                                boundFlows.Keys.Any(k => k > references.Length) || unreadableFlow.IsTransportFlow == false ||
+                                unreadableFlow.IsReportingTransmission == true || unreadableFlow.IsMandatoryInvoiceData == true ||
+                                unreadableFlow.IsInvoiceLifecycleMessage == true || string.IsNullOrWhiteSpace(unreadableFlow.FlowFileName) ||
+                                names.Length > 1 || names.Any(n => n.HasElements))
+                            {
+                                if (unavailableLists.Add("unreadable-flow-file-name") && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "information", "The unreadable flow file-name context is unavailable or ambiguous.", "FR-PPF-G7-22"));
+                            }
+                            else if (names.Length == 1 && !string.IsNullOrWhiteSpace(names[0].Value) && names[0].Value != unreadableFlow.FlowFileName && issues.Count < 999)
+                                issues.Add(new Issue("france-cdar-1.4", "error", "The acknowledgement name differs from the authenticated flow file name.", "FR-PPF-G7-22"));
+                        }
                         var blockingStatuses = details.Length == 1 ? details[0].Elements(Ram + "ProcessConditionCode").Take(2).ToArray() : Array.Empty<XElement>();
                         if (acknowledgements.Length == 1 && references.Length == 1 && details.Length == 1 && messageSenders.Length == 1 &&
                             IsIdentifiedPublicPlatform(messageSenders[0]) && statuses.Length == 1 && !statuses[0].HasElements &&
