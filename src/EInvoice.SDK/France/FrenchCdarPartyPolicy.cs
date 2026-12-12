@@ -9,9 +9,17 @@ namespace EInvoice.SDK.France;
 /// <summary>One allowed invoice-status combination; a null recipient denotes an absent recipient.</summary>
 public sealed record FrenchCdarPartyCombination(string Status, string SenderRole, string? RecipientRole);
 
+/// <summary>Caller-authenticated roles for an exact one-based historical reference and detail.</summary>
+public sealed record FrenchCdarPartyEvent(int Reference, int Detail, string InvoiceReference,
+    string Status, string SenderRole, string? RecipientRole);
+
 /// <summary>A complete caller-authenticated policy bound to the exact CDAR message.</summary>
 public sealed record FrenchCdarPartyPolicy(string InputSha256, string PolicyId, string Version,
-    bool Complete, IReadOnlyList<FrenchCdarPartyCombination> AllowedCombinations);
+    bool Complete, IReadOnlyList<FrenchCdarPartyCombination> AllowedCombinations)
+{
+    /// <summary>Authenticated event roles; historical sender and recipient are never inferred from the current message.</summary>
+    public IReadOnlyList<FrenchCdarPartyEvent>? HistoricalEvents { get; init; }
+}
 
 /// <summary>Checks status-specific message sender and recipient roles against supplied business policy.</summary>
 public static class FrenchCdarPartyPolicyChecks
@@ -36,6 +44,12 @@ public static class FrenchCdarPartyPolicyChecks
                 policy.AllowedCombinations.Any(rule => rule is null || string.IsNullOrWhiteSpace(rule.Status) || string.IsNullOrWhiteSpace(rule.SenderRole)))
                 throw new InvalidDataException();
             var allowed = policy.AllowedCombinations.Select(rule => (rule.Status, rule.SenderRole, rule.RecipientRole)).ToHashSet();
+            var suppliedEvents = policy.HistoricalEvents ?? [];
+            if (suppliedEvents.Count > 10000 || suppliedEvents.Any(fact => fact is null || fact.Reference < 1 || fact.Detail < 1 ||
+                string.IsNullOrWhiteSpace(fact.InvoiceReference) || string.IsNullOrWhiteSpace(fact.Status) || string.IsNullOrWhiteSpace(fact.SenderRole)))
+                throw new InvalidDataException();
+            var events = suppliedEvents.GroupBy(fact => (fact.Reference, fact.Detail)).ToDictionary(group => group.Key, group => group.ToArray());
+            var usedEvents = new HashSet<(int, int)>();
             var root = FrenchBoundedXml.Load(xml);
             if (root.Name != Rsm + "CrossDomainAcknowledgementAndResponse") throw new InvalidDataException();
             var contexts = root.Elements(Rsm + "ExchangedDocumentContext").Take(2).ToArray();
@@ -61,6 +75,7 @@ public static class FrenchCdarPartyPolicyChecks
             if (sender is null || (recipients.Length == 1 && recipient is null)) throw new InvalidDataException();
             var references = acknowledgements[0].Elements(Ram + "ReferenceReferencedDocument").Take(10001).ToArray();
             if (references.Length is 0 or > 10000) throw new InvalidDataException();
+            var examinedDetails = 0;
             for (var index = 0; index < references.Length; index++)
             {
                 var types = references[index].Elements(Ram + "TypeCode").Take(2).ToArray();
@@ -75,7 +90,30 @@ public static class FrenchCdarPartyPolicyChecks
                     { Location = $"/AcknowledgementDocument/ReferenceReferencedDocument[{index + 1}]" });
                     else Unknown();
                 }
+                var ids = references[index].Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
+                var details = references[index].Elements(Ram + "SpecifiedDocumentStatus").Take(10001).ToArray();
+                if ((examinedDetails += details.Length) > 10000) { Unknown(); break; }
+                for (var detailIndex = 0; detailIndex < details.Length; detailIndex++)
+                {
+                    var detailStatuses = details[detailIndex].Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                    if (detailStatuses.Length == 0) continue;
+                    var position = (index + 1, detailIndex + 1);
+                    if (detailStatuses.Length != 1 || detailStatuses[0].HasElements || !InvoiceStatuses.Contains(detailStatuses[0].Value) ||
+                        ids.Length != 1 || ids[0].HasElements || string.IsNullOrWhiteSpace(ids[0].Value) ||
+                        !events.TryGetValue(position, out var matches) || matches.Length != 1 ||
+                        matches[0].InvoiceReference != ids[0].Value || matches[0].Status != detailStatuses[0].Value)
+                    { Unknown(); continue; }
+                    usedEvents.Add(position);
+                    if (!allowed.Contains((matches[0].Status, matches[0].SenderRole, matches[0].RecipientRole)))
+                    {
+                        if (findings.Count < 999) findings.Add(new Issue("france-cdar-party-policy", "error",
+                            "The authenticated historical event roles are not allowed for its status by the supplied policy.", "CDAR-STATUS-PARTIES")
+                        { Location = $"/AcknowledgementDocument/ReferenceReferencedDocument[{index + 1}]/SpecifiedDocumentStatus[{detailIndex + 1}]" });
+                        else Unknown();
+                    }
+                }
             }
+            if (usedEvents.Count != suppliedEvents.Count) Unknown();
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { Unknown(); }
         if (!complete) findings.Add(new Issue("france-cdar-party-policy", "information", "The policy or message context could not be established unambiguously.", "CDAR-STATUS-PARTIES"));

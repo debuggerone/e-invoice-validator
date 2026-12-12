@@ -28,6 +28,16 @@ internal static class FrenchCdarTransitionCases
             deniedParties.Issues.Any(i => i.Rule == "CDAR-STATUS-PARTIES" && i.Severity == "error") &&
             !staleParties.Complete && !staleParties.Issues.Any(i => i.Severity == "error"),
             "CDAR status-specific party policy is applied only to the exact bound message");
+        var historicalXml = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(partiesXml)
+            .Replace("<a:TypeCode>380</a:TypeCode>", "<a:IssuerAssignedID>INV-1</a:IssuerAssignedID><a:TypeCode>380</a:TypeCode>")
+            .Replace("</a:ReferenceReferencedDocument>", "<a:SpecifiedDocumentStatus><a:ProcessConditionCode>200</a:ProcessConditionCode></a:SpecifiedDocumentStatus></a:ReferenceReferencedDocument>"));
+        var historicalPolicy = partyPolicy with { InputSha256 = Convert.ToHexString(SHA256.HashData(historicalXml)) };
+        var missingHistorical = FrenchCdarPartyPolicyChecks.Check(historicalXml, historicalPolicy);
+        var historicalViolation = FrenchCdarPartyPolicyChecks.Check(historicalXml, historicalPolicy with
+        { HistoricalEvents = [new FrenchCdarPartyEvent(1, 1, "INV-1", "200", "WK", "BY")] });
+        check(!missingHistorical.Complete && !missingHistorical.Issues.Any(i => i.Severity == "error") &&
+            historicalViolation.Issues.Any(i => i.Rule == "CDAR-STATUS-PARTIES" && i.Severity == "error"),
+            "Historical CDAR event roles require event-specific evidence rather than current sender inference");
         const string message = """<r:CrossDomainAcknowledgementAndResponse xmlns:r="urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"><r:AcknowledgementDocument><a:ReferenceReferencedDocument><a:IssuerAssignedID>INV-1</a:IssuerAssignedID><a:ProcessConditionCode>210</a:ProcessConditionCode></a:ReferenceReferencedDocument><a:ReferenceReferencedDocument><a:IssuerAssignedID>INV-2</a:IssuerAssignedID><a:ProcessConditionCode>212</a:ProcessConditionCode></a:ReferenceReferencedDocument></r:AcknowledgementDocument></r:CrossDomainAcknowledgementAndResponse>""";
         var xml = Encoding.UTF8.GetBytes(message);
         var evidence = new FrenchCdarTransitionEvidence15(Convert.ToHexString(SHA256.HashData(xml)), FrenchStatusSubject.Invoice,
