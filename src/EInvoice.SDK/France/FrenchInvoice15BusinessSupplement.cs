@@ -39,6 +39,7 @@ public static class FrenchInvoice15BusinessSupplement
             IEnumerable<XElement> taxes;
             var ciiDocument = root.Name == Cii + "CrossIndustryInvoice";
             var ambiguousBreakdown = false;
+            var ambiguousSellerFiscalFields = false;
             IEnumerable<XElement> routingIdentifiers;
             IEnumerable<string> processingNotes;
             IEnumerable<XElement> itemProperties;
@@ -73,8 +74,15 @@ public static class FrenchInvoice15BusinessSupplement
                     .Where(n => (string?)n.Element(Ram + "SubjectCode") == "BAR")
                     .Select(n => (string?)n.Element(Ram + "Content") ?? "");
                 var seller = transaction?.Element(Ram + "ApplicableHeaderTradeAgreement")?.Element(Ram + "SellerTradeParty");
-                sellerSiren = (string?)seller?.Element(Ram + "SpecifiedLegalOrganization")?.Element(Ram + "ID");
+                var sellerIdentifiers = seller?.Elements(Ram + "SpecifiedLegalOrganization").Elements(Ram + "ID").Take(2).ToArray() ?? [];
+                ambiguousSellerFiscalFields = transaction?.Elements(Ram + "ApplicableHeaderTradeAgreement").Skip(1).Any() == true ||
+                    transaction?.Element(Ram + "ApplicableHeaderTradeAgreement")?.Elements(Ram + "SellerTradeParty").Skip(1).Any() == true ||
+                    sellerIdentifiers.Length > 1 || sellerIdentifiers.Any(id => id.HasElements);
+                sellerSiren = sellerIdentifiers.Length == 1 && !sellerIdentifiers[0].HasElements ? sellerIdentifiers[0].Value : null;
                 var registrations = seller?.Elements(Ram + "SpecifiedTaxRegistration").Select(t => t.Element(Ram + "ID")).Where(i => i is not null).ToArray() ?? [];
+                ambiguousSellerFiscalFields |= registrations.Where(i => (string?)i!.Attribute("schemeID") is "VA" or "FC")
+                    .Any(i => i!.HasElements) || registrations.Where(i => (string?)i!.Attribute("schemeID") == "VA").Skip(1).Any() ||
+                    registrations.Where(i => (string?)i!.Attribute("schemeID") == "FC").Skip(1).Any();
                 sellerVat = registrations.Where(i => (string?)i!.Attribute("schemeID") == "VA").Select(i => i!.Value).FirstOrDefault();
                 sellerFiscalId = registrations.Where(i => (string?)i!.Attribute("schemeID") == "FC").Select(i => i!.Value).FirstOrDefault();
                 var settlement = transaction?.Element(Ram + "ApplicableHeaderTradeSettlement");
@@ -109,8 +117,17 @@ public static class FrenchInvoice15BusinessSupplement
                 processingNotes = root.Elements(Cbc + "Note").Select(n => n.Value)
                     .Where(n => n.StartsWith("#BAR#", StringComparison.Ordinal)).Select(n => n[5..]);
                 var seller = root.Element(Cac + "AccountingSupplierParty")?.Element(Cac + "Party");
-                sellerSiren = (string?)seller?.Element(Cac + "PartyLegalEntity")?.Element(Cbc + "CompanyID");
+                var sellerIdentifiers = seller?.Elements(Cac + "PartyLegalEntity").Elements(Cbc + "CompanyID").Take(2).ToArray() ?? [];
+                ambiguousSellerFiscalFields = root.Elements(Cac + "AccountingSupplierParty").Skip(1).Any() ||
+                    root.Element(Cac + "AccountingSupplierParty")?.Elements(Cac + "Party").Skip(1).Any() == true ||
+                    sellerIdentifiers.Length > 1 || sellerIdentifiers.Any(id => id.HasElements);
+                sellerSiren = sellerIdentifiers.Length == 1 && !sellerIdentifiers[0].HasElements ? sellerIdentifiers[0].Value : null;
                 var registrations = seller?.Elements(Cac + "PartyTaxScheme").ToArray() ?? [];
+                ambiguousSellerFiscalFields |= registrations.Any(t => t.Elements(Cac + "TaxScheme").Take(2).Count() > 1 ||
+                    t.Elements(Cac + "TaxScheme").Elements(Cbc + "ID").Any(id => id.HasElements));
+                var fiscalRegistrations = registrations.Where(t => (string?)t.Element(Cac + "TaxScheme")?.Element(Cbc + "ID") is "VAT" or "FC").ToArray();
+                ambiguousSellerFiscalFields |= fiscalRegistrations.Any(t => t.Elements(Cbc + "CompanyID").Take(2).Count() > 1 || t.Elements(Cbc + "CompanyID").Any(id => id.HasElements)) ||
+                    fiscalRegistrations.GroupBy(t => (string?)t.Element(Cac + "TaxScheme")?.Element(Cbc + "ID")).Any(group => group.Skip(1).Any());
                 sellerVat = registrations.Where(t => (string?)t.Element(Cac + "TaxScheme")?.Element(Cbc + "ID") == "VAT")
                     .Select(t => (string?)t.Element(Cbc + "CompanyID")).FirstOrDefault();
                 sellerFiscalId = registrations.Where(t => (string?)t.Element(Cac + "TaxScheme")?.Element(Cbc + "ID") == "FC")
@@ -311,9 +328,11 @@ public static class FrenchInvoice15BusinessSupplement
             {
                 if (!franchiseBreakdown && !ambiguousBreakdown)
                     issues.Add(new Issue("france-invoice-1.5", "error", "Franchise requires the specified exemption code and VAT category E.", "BR-FR-CO-16"));
-                if (string.IsNullOrWhiteSpace(sellerVat) && (string.IsNullOrWhiteSpace(sellerSiren) || sellerFiscalId != sellerSiren))
+                if (!ambiguousSellerFiscalFields && string.IsNullOrWhiteSpace(sellerVat) && (string.IsNullOrWhiteSpace(sellerSiren) || sellerFiscalId != sellerSiren))
                     issues.Add(new Issue("france-invoice-1.5", "error", "A seller without a VAT number must provide its SIREN as its fiscal identifier.", "BR-FR-CO-16"));
             }
+            if (ambiguousSellerFiscalFields && (sellerInFranchise == true || franchise))
+                issues.Add(new Issue("france-invoice-1.5", "information", "Seller fiscal identifiers are ambiguous; the franchise identifier check is incomplete.", "BR-FR-CO-16"));
             if (missingDeliverySiren)
                 issues.Add(new Issue("france-invoice-1.5", "information", "A delivery SIRET cannot be compared without the delivery party's legal SIREN.", "BR-FR-09"));
             if (missingPartySirenClassification)
@@ -328,7 +347,7 @@ public static class FrenchInvoice15BusinessSupplement
                 issues.Add(new Issue("france-invoice-1.5", "information", "Seller VAT franchise context conflicts with the invoice exemption code."));
             if (type is null)
                 issues.Add(new Issue("france-invoice-1.5", "information", "Document type is missing or ambiguous; type-dependent business rules remain unchecked."));
-            return new(type is not null && !missingDeliverySiren && !missingPartySirenClassification && !ambiguousPartyIdentifier && !ambiguousCode && !ambiguousBreakdown && !unknownFranchise && !conflictingFranchise, issues.AsReadOnly());
+            return new(type is not null && !(ambiguousSellerFiscalFields && (sellerInFranchise == true || franchise)) && !missingDeliverySiren && !missingPartySirenClassification && !ambiguousPartyIdentifier && !ambiguousCode && !ambiguousBreakdown && !unknownFranchise && !conflictingFranchise, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException)
         {
