@@ -45,6 +45,8 @@ public sealed record FrenchCdar14FlowEvidence(string InputSha256, IReadOnlyDicti
 /// <summary>Caller-authenticated anomaly classification at one-based reference and detail positions.</summary>
 public sealed record FrenchCdar14AnomalyFact(int Reference, int Detail, bool? IsFunctionalInvoiceAnomaly, bool? IsApplicationAnomaly)
 {
+    /// <summary>Whether this event is a functional directory-data anomaly in flow 13.</summary>
+    public bool? IsFunctionalDirectoryAnomaly { get; init; }
     /// <summary>Reason code to which the caller-authenticated facts apply.</summary>
     public string? ReasonCode { get; init; }
     /// <summary>Caller-authenticated source flow and status for this exact public-platform rejection event.</summary>
@@ -649,6 +651,24 @@ public static class FrenchCdar14Validator
                         if (publicProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "501")
                             RequiredValue(acknowledgement.Elements(Ram + "Name"), "FR-PPF-G7-22", "An unreadable flow requires its file name in the acknowledgement.");
                         var details = reference.Elements(Ram + "SpecifiedDocumentStatus").ToArray();
+                        if (anomalyPositionsBound)
+                            for (var directoryDetailIndex = 0; directoryDetailIndex < details.Length; directoryDetailIndex++)
+                            {
+                                if (!boundAnomalies!.TryGetValue((referenceIndex + 1, directoryDetailIndex + 1), out var directoryFact) ||
+                                    directoryFact.IsFunctionalDirectoryAnomaly != true) continue;
+                                // The 1.4 directory rule is distinct from invoice
+                                // and application anomaly note requirements.
+                                if (directoryFact.PublicPlatformFlow != 13 || directoryFact.IsFunctionalInvoiceAnomaly == true ||
+                                    directoryFact.IsApplicationAnomaly == true)
+                                {
+                                    if (unavailableLists.Add("directory-anomaly-context") && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "information", "The directory anomaly context is unavailable or conflicting.", "FR-PPF-G7-29"));
+                                    continue;
+                                }
+                                var directoryNotes = details[directoryDetailIndex].Elements(Ram + "IncludedNote");
+                                RequiredValue(directoryNotes.Elements(Ram + "SubjectCode"), "FR-PPF-G7-29", "A directory anomaly requires the affected directory line or routing-code iteration.");
+                                RequiredValue(directoryNotes.Elements(Ram + "Content"), "FR-PPF-G7-29", "A directory anomaly requires the invalid field and rule in the note content.");
+                            }
                         bool ConflictingPublicObjectType(FrenchCdar14AnomalyFact evidence)
                         {
                             if (evidence.PublicPlatformObjectType is null) return false;
