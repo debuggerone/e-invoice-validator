@@ -145,6 +145,7 @@ public static class FrenchCdar14Validator
     private static readonly XNamespace Udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
     private static readonly XNamespace Qdt = "urn:un:unece:uncefact:data:standard:QualifiedDataType:100";
     private static readonly HashSet<string> ReasonRequiredStatuses = new(StringComparer.Ordinal) { "213", "210", "207", "206", "208", "501" };
+    private static readonly HashSet<string> PublicBusinessRejectionStatuses = new(StringComparer.Ordinal) { "251", "301", "401", "601" };
     private static readonly HashSet<string> InvoiceTypes = new(StringComparer.Ordinal)
         { "380", "389", "393", "501", "386", "500", "384", "471", "472", "473", "261", "262", "381", "396", "502", "503" };
     private static readonly HashSet<string> BillingFrameworks = new(StringComparer.Ordinal)
@@ -1027,6 +1028,26 @@ public static class FrenchCdar14Validator
                             var detailStatuses = d.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
                             return detailStatuses.Length == 1 && !detailStatuses[0].HasElements && ReasonRequiredStatuses.Contains(detailStatuses[0].Value);
                         });
+                        // G7.08 extends the invoice-focused CDV-15 list to
+                        // rejection of other business-object types by the PPF.
+                        var messageDocuments = root.Elements(Rsm + "ExchangedDocument").Take(2).ToArray();
+                        bool IsIdentifiedPublicPlatform(XElement party)
+                        {
+                            var roles = party.Elements(Ram + "RoleCode").Take(2).ToArray();
+                            var ids = party.Elements(Ram + "GlobalID").Take(2).ToArray();
+                            return roles.Length == 1 && !roles[0].HasElements && roles[0].Value == "DFH" &&
+                                ids.Length == 1 && !ids[0].HasElements && (string?)ids[0].Attribute("schemeID") == "0238" && ids[0].Value == "0000";
+                        }
+                        var messageParties = messageDocuments.Elements().Where(p => p.Name == Ram + "SenderTradeParty" || p.Name == Ram + "RecipientTradeParty").ToArray();
+                        var publicContext = messageDocuments.Length == 1 && messageParties.Any(IsIdentifiedPublicPlatform);
+                        var publicRejection = statuses.Length == 1 && !statuses[0].HasElements && PublicBusinessRejectionStatuses.Contains(statuses[0].Value) ||
+                            details.Any(d =>
+                            {
+                                var eventStatuses = d.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                                return eventStatuses.Length == 1 && !eventStatuses[0].HasElements && PublicBusinessRejectionStatuses.Contains(eventStatuses[0].Value);
+                            });
+                        if (publicContext && publicRejection)
+                            RequiredValue(details.SelectMany(d => d.Elements(Ram + "ReasonCode")), "FR-PPF-G7-08", "A public-platform business-object rejection requires a reason code.");
                         // A reason in another detail may describe the same event;
                         // only report absence when no detail has a possible value.
                         if (referenceRequiresReason || detailRequiresReason)
