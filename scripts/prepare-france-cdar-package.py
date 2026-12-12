@@ -69,7 +69,7 @@ def main():
                                    'resultFormat': 'schema-diagnostics', 'onFailure': 'stop'},
                                   {'id': 'cdar-rules', 'type': 'xslt', 'artifact': transform, 'dependencies': [],
                                    'resultFormat': 'svrl', 'onFailure': 'continue'}]}}}
-        (bundle / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+        (bundle / 'manifest.json').write_bytes((json.dumps(manifest, indent=2) + '\n').encode('utf-8'))
         # A separate authenticated descriptor makes the same historical XSD
         # available to the schema-aware SDK and CLI. It does not import rules.
         schema = {'Manifest': {'Version': 'FNFE-1.4.0.04-CDAR-D22B', 'Source': URL,

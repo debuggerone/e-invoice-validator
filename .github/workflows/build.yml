@@ -37,6 +37,18 @@ jobs:
         with:
           global-json-file: global.json
           dotnet-version: 10.0.405
+      - name: Prepare pinned historical French smoke packages
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path var/ci/france-smoke | Out-Null
+          $archive = 'var/ci/france-smoke/fnfe.zip'
+          Invoke-WebRequest -Uri 'https://github.com/fnfempe/France_RFE/archive/97ba0f3d4ef2abed5780e9490d5c3a2be832ab1d.zip' -OutFile $archive
+          python scripts/prepare-france-invoice-package.py en16931 $archive var/ci/france-smoke/invoice
+          if ($LASTEXITCODE -ne 0) { throw 'Invoice package preparation failed' }
+          python scripts/prepare-france-extended-ctc-package.py ubl $archive var/ci/france-smoke/invoice-ubl --profile en16931
+          if ($LASTEXITCODE -ne 0) { throw 'UBL package preparation failed' }
+          python scripts/prepare-france-cdar-package.py $archive var/ci/france-smoke/cdar
+          if ($LASTEXITCODE -ne 0) { throw 'CDAR package preparation failed' }
       - run: dotnet restore EInvoice.slnx --locked-mode
       - run: dotnet restore tests/Peppol.Client.Tests/Peppol.Client.Tests.csproj --locked-mode
       - run: dotnet build EInvoice.slnx --no-restore
