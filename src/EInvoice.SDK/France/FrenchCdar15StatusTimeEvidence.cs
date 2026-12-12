@@ -55,6 +55,12 @@ public static class FrenchCdar15StatusTimeEvidence
                     (paris is not null && evidence.UsesParisTime is not null && paris != evidence.UsesParisTime))
                     return (Incomplete(), knownPublic);
                 knownPublic ??= evidence.IsPublicPlatformExchange;
+                evidence = evidence with
+                {
+                    IsPublicPlatformExchange = evidence.IsPublicPlatformExchange ?? knownPublic,
+                    UsesCet = evidence.UsesCet ?? legacyCet,
+                    UsesParisTime = evidence.UsesParisTime ?? paris
+                };
             }
             return (Check(xml, evidence), knownPublic);
         }

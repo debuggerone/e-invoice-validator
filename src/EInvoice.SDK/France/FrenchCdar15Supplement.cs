@@ -640,13 +640,15 @@ public static class FrenchCdar15Supplement
                 else Add("FR-PPF-G7-54", "A message sent to the public platform requires a four-digit platform sender identifier under scheme 0238.", sender ?? root);
             }
             var senderPlatformId = FrenchCdar15Ambiguity.HasPlatformIdentifier(sender?.Elements(Ram + "GlobalID") ?? []);
-            var platformSender = senderRole == "DFH" && senderPlatformId != false;
+            // A wrong or absent identifier does not establish the actual party's
+            // identity. G7.55 separately checks the inconsistent identifier.
+            var platformSender = senderRole == "DFH";
             if (platformSender)
             {
                 complete = false;
                 Emit(new Issue("france-cdar-1.5", "information", senderPlatformId == true
                     ? "The sender role list excludes DFH while the platform identification rule requires it."
-                    : "The sender role and an ambiguous platform identifier require clarification.", "BR-FR-CDV-CL-02"));
+                    : "The sender role and platform identity require clarification.", "BR-FR-CDV-CL-02"));
             }
             if (!senderRoleAmbiguous && string.IsNullOrWhiteSpace(senderRole))
                 Add("BR-FR-CDV-06", "The lifecycle message requires a sender role.", root);

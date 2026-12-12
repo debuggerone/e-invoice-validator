@@ -43,6 +43,7 @@ public static class FrenchCdarB2gRefusalReasons
             if (FrenchCdarPublicStatuses.HasNonInvoiceObject(xml)) throw new InvalidDataException();
             var boundEvents = FrenchCdar15ReasonContext.BindEvents(xml, root, reasonEvidence);
             var boundDetails = FrenchCdar15ReasonContext.BindDetails(xml, root, reasonEvidence);
+            if (!FrenchCdar15ReasonContext.AllEvidenceBound(xml, root, reasonEvidence, boundEvents, boundDetails)) Incomplete();
             var acknowledgements = root.Elements(Rsm + "AcknowledgementDocument").Take(2).ToArray();
             if (acknowledgements.Length != 1) throw new InvalidDataException();
             var references = acknowledgements[0].Elements(Ram + "ReferenceReferencedDocument").Take(10001).ToArray();

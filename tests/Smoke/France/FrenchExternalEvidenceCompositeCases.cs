@@ -47,12 +47,17 @@ internal static class FrenchExternalEvidenceCompositeCases
         var independent = Cdar(time, null, new Dictionary<string, bool> { ["message"] = false, ["status"] = true });
         var competingEvidence = Cdar(time with { UsesCet = true }, false, paris);
         var wrongExchange = Cdar(time with { IsPublicPlatformExchange = false }, null, paris);
+        var complementary = Cdar(time with { IsPublicPlatformExchange = null, UsesCet = null, UsesParisTime = null }, true, paris);
+        var complementaryFailure = Cdar(time with { IsPublicPlatformExchange = null, UsesCet = null, UsesParisTime = null }, false,
+            new Dictionary<string, bool> { ["message"] = true, ["status"] = false });
         bool TimeError(French15CompositeResult result) => result.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "error");
         check(!TimeError(conflictingTime) && !TimeError(staleTime) && !TimeError(legacyConflict) && !TimeError(competingEvidence) && !TimeError(wrongExchange) &&
             conflictingTime.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "information") &&
             !legacyAgrees.Issues.Any(i => i.Rule == "BR-FR-CDV-18") && TimeError(legacyFails) &&
             failedTime.Outcome == "rejected" && TimeError(failedTime),
             "CDAR reconciles authenticated and legacy status time interpretations without stale fallback");
+        check(!complementary.Issues.Any(i => i.Rule == "BR-FR-CDV-18") && TimeError(complementaryFailure),
+            "Bound status evidence combines complementary authenticated exchange and time-basis facts");
         check(independent.Outcome == "rejected" && independent.Issues.Any(i => i.Rule == "FR-PPF-G7-06" && i.Severity == "error" && i.Message.Contains("message", StringComparison.Ordinal)) &&
             !TimeError(independent), "CDAR preserves an independent message timestamp violation");
         var contradictedExchange = cdarComposite.CheckCdarWithStatusTime(cdarBytes, false, null, null, time with { IsPublicPlatformExchange = false },

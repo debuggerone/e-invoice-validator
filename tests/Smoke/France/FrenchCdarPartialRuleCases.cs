@@ -49,8 +49,12 @@ internal static class FrenchCdarPartialRuleCases
         check(!senderResult.Complete && Has(senderResult, "BR-FR-CDV-CL-02", "information") &&
             !Has(senderResult, "BR-FR-CDV-CL-02", "error") && !Has(senderResult, "FR-PPF-G7-55", "error"),
             "Nested platform identifier leaves the sender role conflict unresolved");
-        var knownNonPlatform = Supplement(sender.Replace("<a:GlobalID schemeID=\"0238\"><a:Value>0000</a:Value></a:GlobalID>", "<a:GlobalID schemeID=\"0238\">1234</a:GlobalID>"));
-        check(Has(knownNonPlatform, "BR-FR-CDV-CL-02", "error"), "A known non-platform identifier does not invoke the platform conflict");
+        var wrongPlatformId = Supplement(sender.Replace("<a:GlobalID schemeID=\"0238\"><a:Value>0000</a:Value></a:GlobalID>", "<a:GlobalID schemeID=\"0238\">1234</a:GlobalID>"));
+        var missingPlatformId = Supplement(sender.Replace("<a:GlobalID schemeID=\"0238\"><a:Value>0000</a:Value></a:GlobalID>", ""));
+        check(new[] { wrongPlatformId, missingPlatformId }.All(r => !r.Complete &&
+            Has(r, "BR-FR-CDV-CL-02", "information") && !Has(r, "BR-FR-CDV-CL-02", "error") &&
+            Has(r, "FR-PPF-G7-55", "error")),
+            "A wrong or missing platform identifier preserves the sender role conflict and its independent identifier error");
         var recipient = message.Replace("<a:GlobalID schemeID=\"0238\">0000</a:GlobalID>", "<a:GlobalID schemeID=\"0238\"><a:Value>0000</a:Value></a:GlobalID>");
         var recipientResult = Supplement(recipient, true);
         check(!recipientResult.Complete && Has(recipientResult, "BR-FR-CDV-CL-04", "information") &&
