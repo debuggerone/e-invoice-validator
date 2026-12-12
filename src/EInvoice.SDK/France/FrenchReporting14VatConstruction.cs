@@ -265,7 +265,10 @@ public static class FrenchReporting14VatConstruction
             // details need separate occurrence binding and cannot be inferred.
             var deliveries = target.Elements("Delivery").Take(2).ToArray();
             var sourceDeliveryDate = parsed.Document.DeliveryDate;
-            if (deliveries.Length > 1 || parsed.Document.Delivery is not null)
+            if (deliveries.Length > 1 || parsed.Document.Delivery is not null || deliveries.Any(delivery =>
+                delivery.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+                delivery.Elements().Any(field => field.Name != XName.Get("Date")) ||
+                delivery.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value))))
                 return Incomplete("The delivery groups or source delivery details need explicit allocation.");
             if (deliveries.Length == 1)
             {
