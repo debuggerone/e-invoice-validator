@@ -158,21 +158,22 @@ public static partial class FrenchTransactionReporting15Validator
 
     private static bool CheckInvoiceIdentifiers(XElement invoice, List<Issue> issues)
     {
+        var complete = true;
         var ids = invoice.Elements("ID").Take(2).ToArray();
-        if (ids.Length > 1 || ids.Any(id => id.HasElements)) return false;
-        if (ids.Length == 0 || !FrenchPaymentReporting15Validator.ValidInvoiceId(ids[0].Value))
+        if (ids.Length > 1 || ids.Any(id => id.HasElements)) complete = false;
+        else if (ids.Length == 0 || !FrenchPaymentReporting15Validator.ValidInvoiceId(ids[0].Value))
             issues.Add(new Issue("france-reporting-1.5", "error", "The reporting invoice identifier is missing or invalid.", "FR-PPF-G1-05"));
         var references = invoice.Elements("ReferencedDocument").Concat(invoice.Elements("Line").Elements("ReferencedDocument")).Take(10001).ToArray();
         if (references.Length > 10000) return false;
         foreach (var reference in references)
         {
             var referenceIds = reference.Elements("ID").Take(2).ToArray();
-            if (referenceIds.Length > 1 || referenceIds.Any(id => id.HasElements)) return false;
+            if (referenceIds.Length > 1 || referenceIds.Any(id => id.HasElements)) { complete = false; continue; }
             if (referenceIds.Length == 0 || !FrenchPaymentReporting15Validator.ValidInvoiceId(referenceIds[0].Value))
                 issues.Add(new Issue("france-reporting-1.5", "error", "A reporting invoice reference identifier is missing or invalid.", "FR-PPF-G1-05"));
             if (issues.Count >= 998) return false;
         }
-        return true;
+        return complete;
     }
 
     private static bool CheckBuyer(XElement invoice, List<Issue> issues)
