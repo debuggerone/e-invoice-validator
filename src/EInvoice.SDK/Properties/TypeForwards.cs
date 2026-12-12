@@ -84,6 +84,7 @@ using System.Runtime.CompilerServices;
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchGroupedFlow1Selection))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchGroupedFlow1Selection15))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchGroupedHeaderReferenceContext15))]
+[assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchGroupedInverseFieldFact15))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchGroupedInvoiceAllocation15))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchGroupedInvoiceFlow10Document))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchGroupedInvoiceReporting15))]

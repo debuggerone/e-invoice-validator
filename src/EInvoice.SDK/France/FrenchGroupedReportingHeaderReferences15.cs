@@ -11,7 +11,9 @@ internal static class FrenchGroupedReportingHeaderReferences15
     private static readonly XNamespace Cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
     private static readonly XNamespace Cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
 
-    internal static IReadOnlyList<FrenchReportingView15> Apply(XElement root, string hash, IReadOnlyList<FrenchReportingView15> views,
+    internal sealed record Allocation(XElement[] References, IReadOnlyDictionary<string, IReadOnlyList<int>> SelectedByInvoice);
+
+    internal static Allocation Allocate(XElement root, string hash, IReadOnlyList<FrenchReportingView15> views,
         FrenchGroupedHeaderReferenceContext15? context)
     {
         if (views.Count is 0 or > 10000 || views.Any(view => view is null || string.IsNullOrWhiteSpace(view.InvoiceId) ||
@@ -32,31 +34,60 @@ internal static class FrenchGroupedReportingHeaderReferences15
         if (context is null)
         {
             if (references.Length != 0) throw new InvalidDataException("Header invoice references require allocation to each group.");
-            return views;
+            return new(references, new Dictionary<string, IReadOnlyList<int>>(StringComparer.Ordinal));
         }
         if (!string.Equals(context.InputSha256, hash, StringComparison.OrdinalIgnoreCase) || context.ByInvoice is null || context.ByInvoice.Count > 10000)
             throw new InvalidDataException("Header invoice reference allocation is missing or not bound to the source and groups.");
         var facts = new Dictionary<string, bool>(context.ByInvoice, StringComparer.Ordinal);
+        var fine = context.HeaderReferenceOccurrencesByInvoice is null
+            ? new Dictionary<string, IReadOnlyDictionary<int, bool>>(StringComparer.Ordinal)
+            : new Dictionary<string, IReadOnlyDictionary<int, bool>>(context.HeaderReferenceOccurrencesByInvoice, StringComparer.Ordinal);
         var invoiceIds = views.Select(view => view.InvoiceId).ToHashSet(StringComparer.Ordinal);
-        if (facts.Keys.Any(key => !invoiceIds.Contains(key)))
+        if (fine.Count > 10000 || facts.Keys.Any(key => !invoiceIds.Contains(key)) || fine.Keys.Any(key => !invoiceIds.Contains(key)) ||
+            fine.Any(entry => entry.Value is null || facts.ContainsKey(entry.Key)))
             throw new InvalidDataException("Header invoice reference allocation is missing or not bound to the source and groups.");
-        if (references.Length == 0)
+        var selected = new Dictionary<string, IReadOnlyList<int>>(StringComparer.Ordinal);
+        long inspected = 0;
+        long selectedCount = 0;
+        foreach (var view in views)
         {
-            if (facts.Values.Any(value => value)) throw new InvalidDataException("Header reference allocation refers to absent source references.");
-            return views;
+            var hasCoarse = facts.TryGetValue(view.InvoiceId, out var applyAll);
+            var hasFine = fine.TryGetValue(view.InvoiceId, out var occurrences);
+            if (references.Length != 0 && !hasCoarse && !hasFine)
+                throw new InvalidDataException("Each group's header reference occurrences require allocation.");
+            if (hasCoarse && applyAll && references.Length == 0)
+                throw new InvalidDataException("Header reference allocation refers to absent source references.");
+            int[] indexes;
+            if (hasFine)
+            {
+                if (occurrences is null || occurrences.Count != references.Length || (inspected += occurrences.Count) > 100000 ||
+                    occurrences.Keys.Any(index => index < 0 || index >= references.Length))
+                    throw new InvalidDataException("Header reference occurrence allocation is incomplete or outside the source.");
+                indexes = occurrences.Where(entry => entry.Value).Select(entry => entry.Key).OrderBy(index => index).ToArray();
+            }
+            else indexes = hasCoarse && applyAll ? Enumerable.Range(0, references.Length).ToArray() : [];
+            selectedCount += indexes.Length;
+            if (selectedCount > 100000) throw new InvalidDataException("The allocated header invoice references exceed the mapping limit.");
+            selected.Add(view.InvoiceId, Array.AsReadOnly(indexes));
         }
-        if (facts.Count != views.Count || views.Any(view => !facts.ContainsKey(view.InvoiceId)))
-            throw new InvalidDataException("Header invoice reference allocation is missing or not bound to the source and groups.");
-        var selectedGroups = facts.Values.Count(value => value);
-        if (selectedGroups == 0) return views;
-        if ((long)selectedGroups * references.Length > 100000)
-            throw new InvalidDataException("The allocated header invoice references exceed the mapping limit.");
+        return new(references, selected);
+    }
+
+    internal static IReadOnlyList<FrenchReportingView15> Apply(XElement root, string hash, IReadOnlyList<FrenchReportingView15> views,
+        FrenchGroupedHeaderReferenceContext15? context)
+    {
+        var allocation = Allocate(root, hash, views, context);
+        var selectedIndexes = allocation.SelectedByInvoice.Values.SelectMany(indexes => indexes).Distinct().ToArray();
+        if (selectedIndexes.Length == 0) return views;
         if (views.Any(view => view.AdditionalPreviousInvoiceReferences is null))
             throw new InvalidDataException("A group's existing invoice references are missing.");
-        var mapped = references.Select(reference => Read(reference, cii)).ToArray();
-        return Array.AsReadOnly(views.Select(view => facts[view.InvoiceId]
-            ? view with { AdditionalPreviousInvoiceReferences = Array.AsReadOnly(view.AdditionalPreviousInvoiceReferences.Concat(mapped).ToArray()) }
-            : view).ToArray());
+        var cii = root.Name == Cii + "CrossIndustryInvoice";
+        var mapped = selectedIndexes.ToDictionary(index => index, index => Read(allocation.References[index], cii));
+        return Array.AsReadOnly(views.Select(view =>
+        {
+            if (!allocation.SelectedByInvoice.TryGetValue(view.InvoiceId, out var indexes) || indexes.Count == 0) return view;
+            return view with { AdditionalPreviousInvoiceReferences = Array.AsReadOnly(view.AdditionalPreviousInvoiceReferences.Concat(indexes.Select(index => mapped[index])).ToArray()) };
+        }).ToArray());
     }
 
     private static FrenchReportingPriorInvoice15 Read(XElement reference, bool cii)

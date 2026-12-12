@@ -144,8 +144,10 @@ internal static class FrenchGroupedCiiVatBuyerCases
                 .Element(ram + "IssuerAssignedID")!.Value = "INV-2";
         }
         var price = detail.Element(ram + "SpecifiedLineTradeAgreement")!.Element(ram + "NetPriceProductTradePrice")!;
+        price.Parent!.AddFirst(new XElement(ram + "BuyerReference", "LINE-BUYER"));
         price.AddBeforeSelf(new XElement(ram + "BuyerOrderReferencedDocument", new XElement(ram + "IssuerAssignedID", "ORDER-4")));
-        detail.Element(ram + "SpecifiedLineTradeSettlement")!.Add(new XElement(ram + "ReceivableSpecifiedTradeAccountingAccount", new XElement(ram + "ID", "ACCOUNT-4")));
+        detail.Element(ram + "SpecifiedLineTradeSettlement")!.Add(new XElement(ram + "PayableSpecifiedTradeAccountingAccount", new XElement(ram + "ID", "PAYABLE-4")),
+            new XElement(ram + "ReceivableSpecifiedTradeAccountingAccount", new XElement(ram + "ID", "ACCOUNT-4")));
         sourceLines[1].AddAfterSelf(group, detail);
         var tax = transaction.Element(ram + "ApplicableHeaderTradeSettlement")!.Element(ram + "ApplicableTradeTax")!;
         var inverseTax = new XElement(tax);
@@ -194,5 +196,39 @@ internal static class FrenchGroupedCiiVatBuyerCases
             !excludedOutput.Descendants(ram + "BuyerReference").Any() && !excludedOutput.Descendants(ram + "SpecifiedTradePaymentTerms").Any() &&
             !excludedOutput.Descendants(ram + "IncludedNote").Any(),
             "CII inverse header and payment fields require separate source-bound decisions");
+        var decisions = new FrenchGroupedInverseFieldFact15[]
+        {
+            new("header", null, "IncludedNote", 0, false), new("header", null, "BuyerReference", 0, true),
+            new("payment", null, "SpecifiedTradePaymentTerms", 0, true),
+            new("line", "4", "BuyerReference", 0, true),
+            new("line", "4", "BuyerOrderReferencedDocument", 0, true),
+            new("line", "4", "PayableSpecifiedTradeAccountingAccount", 0, false),
+            new("line", "4", "ReceivableSpecifiedTradeAccountingAccount", 0, false)
+        };
+        var detailedContext = new FrenchGroupedHeaderReferenceContext15(Convert.ToHexString(SHA256.HashData(paymentBytes)), new Dictionary<string, bool>())
+        { InverseFieldFactsByInvoice = new Dictionary<string, IReadOnlyList<FrenchGroupedInverseFieldFact15>> { ["INV-2"] = decisions } };
+        var detailed = FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(paymentBytes, detailedContext);
+        var detailedXml = XDocument.Parse(Encoding.UTF8.GetString(detailed.Single(unit => unit.InvoiceId == "INV-2").Xml));
+        var unknownRejected = false;
+        try { FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(paymentBytes, detailedContext with
+            { InverseFieldFactsByInvoice = new Dictionary<string, IReadOnlyList<FrenchGroupedInverseFieldFact15>>
+                { ["INV-2"] = decisions.Append(new FrenchGroupedInverseFieldFact15("line", "4", "Unknown", 0, true)).ToArray() } }); }
+        catch (InvalidDataException) { unknownRejected = true; }
+        var unsupported = new XDocument(withPayment);
+        var unsupportedLine = unsupported.Descendants(ram + "IncludedSupplyChainTradeLineItem")
+            .Single(line => (string?)line.Element(ram + "AssociatedDocumentLineDocument")?.Element(ram + "LineID") == "4");
+        unsupportedLine.Element(ram + "SpecifiedLineTradeAgreement")!.Element(ram + "ItemSellerTradeParty")!
+            .AddBeforeSelf(new XElement(ram + "RequisitionerReferencedDocument", new XElement(ram + "IssuerAssignedID", "OTHER")));
+        var unsupportedBytes = Encoding.UTF8.GetBytes(unsupported.ToString(SaveOptions.DisableFormatting));
+        var unsupportedRejected = false;
+        try { FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(unsupportedBytes,
+            detailedContext with { InputSha256 = Convert.ToHexString(SHA256.HashData(unsupportedBytes)) }); }
+        catch (InvalidDataException) { unsupportedRejected = true; }
+        check(!detailedXml.Descendants(ram + "IncludedNote").Any() && (string?)detailedXml.Descendants(ram + "ApplicableHeaderTradeAgreement").Single().Element(ram + "BuyerReference") == "BUYER-REF" &&
+            detailedXml.Descendants(ram + "SpecifiedTradePaymentTerms").Any() && detailedXml.Descendants(ram + "BuyerOrderReferencedDocument").Any() &&
+            (string?)detailedXml.Descendants(ram + "SpecifiedLineTradeAgreement").Single().Element(ram + "BuyerReference") == "LINE-BUYER" &&
+            !detailedXml.Descendants(ram + "PayableSpecifiedTradeAccountingAccount").Any() &&
+            !detailedXml.Descendants(ram + "ReceivableSpecifiedTradeAccountingAccount").Any() && unknownRejected && unsupportedRejected,
+            "Fine-grained CII inverse allocation preserves only selected fields and rejects unknown occurrences");
     }
 }

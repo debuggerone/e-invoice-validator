@@ -52,6 +52,28 @@ internal static class FrenchGroupedHeaderReferenceCases
                 (string?)references1[1].Element("IssueDate") == "20261001" && references2.Length == 1 && (string?)references2[0].Element("ID") == "GROUP-2" &&
                 !missing.Complete && missing.Documents.Count == 0 && !stale.Complete && stale.Documents.Count == 0 && !partial.Complete && partial.Documents.Count == 0,
                 "Grouped reporting allocates all applicable header references without replacing group references");
+            var perReference = new FrenchGroupedHeaderReferenceContext15(hash, new Dictionary<string, bool>())
+            {
+                HeaderReferenceOccurrencesByInvoice = new Dictionary<string, IReadOnlyDictionary<int, bool>>
+                {
+                    [first.InvoiceId] = new Dictionary<int, bool> { [0] = true, [1] = false },
+                    [second.InvoiceId] = new Dictionary<int, bool> { [0] = false, [1] = true }
+                }
+            };
+            var detailed = FrenchGroupedInvoiceReporting15.CreateFromViews(bytes, views, context with { HeaderReferences = perReference });
+            var detailedFirst = detailed.Documents.Count == 2 ? XDocument.Parse(Encoding.UTF8.GetString(detailed.Documents[0].Document.Xml)).Descendants("Invoice").Single() : null;
+            var detailedSecond = detailed.Documents.Count == 2 ? XDocument.Parse(Encoding.UTF8.GetString(detailed.Documents[1].Document.Xml)).Descendants("Invoice").Single() : null;
+            var incompleteFacts = FrenchGroupedInvoiceReporting15.CreateFromViews(bytes, views, context with
+            {
+                HeaderReferences = perReference with { HeaderReferenceOccurrencesByInvoice = new Dictionary<string, IReadOnlyDictionary<int, bool>>
+                { [first.InvoiceId] = new Dictionary<int, bool> { [0] = true }, [second.InvoiceId] = new Dictionary<int, bool> { [0] = false, [1] = true } } }
+            });
+            var conflictingFacts = FrenchGroupedInvoiceReporting15.CreateFromViews(bytes, views, context with
+            { HeaderReferences = perReference with { ByInvoice = new Dictionary<string, bool> { [first.InvoiceId] = true } } });
+            check(detailed.Complete && detailedFirst!.Elements("ReferencedDocument").Select(reference => (string?)reference.Element("ID")).SequenceEqual(new[] { "GROUP-1", "OLD-1" }) &&
+                detailedSecond!.Elements("ReferencedDocument").Select(reference => (string?)reference.Element("ID")).SequenceEqual(new[] { "GROUP-2", "OLD-2" }) &&
+                !incompleteFacts.Complete && incompleteFacts.Documents.Count == 0 && !conflictingFacts.Complete && conflictingFacts.Documents.Count == 0,
+                "Each grouped reporting invoice retains only its individually allocated header references");
             var unsupported = new XDocument(document);
             var reference = unsupported.Descendants(cii == document ? ram + "InvoiceReferencedDocument" : cac + "InvoiceDocumentReference").First();
             reference.Add(new XElement(cii == document ? ram + "TypeCode" : cbc + "DocumentTypeCode", "380"));
