@@ -40,6 +40,13 @@ internal static class FrenchReporting14BusinessContext
                 var groups = reports[0].Elements().Where(e => e.Name == XName.Get("Invoice") || e.Name == XName.Get("Transactions")).Take(10001).ToArray();
                 if (groups.Length is 0 or > 10000) throw new InvalidDataException();
                 if (bound && evidence!.ByGroup.Keys.Any(i => i < 0 || i >= groups.Length)) complete = false;
+                // G6.28 depends only on the group and its report-bound market fact.
+                // Establish it before bounded line processing can stop early.
+                if (bound && groups.Select((group, index) => (group, index)).Any(entry =>
+                    entry.group.Name == XName.Get("Invoice") &&
+                    evidence!.ByGroup.TryGetValue(entry.index, out var marketFact) &&
+                    marketFact?.Market is "b2c" or "other"))
+                    issues.Add(new Issue("france-reporting-1.4", "error", "Invoice reporting is restricted to international B2B transactions.", "FR-PPF-G6-28"));
                 var examined = 0;
                 for (var index = 0; index < groups.Length; index++)
                 {
@@ -49,8 +56,7 @@ internal static class FrenchReporting14BusinessContext
                     if (fact?.Market is not ("b2c" or "internationalB2B" or "other")) { complete = false; b2cUnresolved = true; }
                     else if (group.Name == XName.Get("Invoice") && fact.Market != "internationalB2B")
                     {
-                        // G6.28 independently forbids reporting a non-B2Bi invoice.
-                        issues.Add(new Issue("france-reporting-1.4", "error", "Invoice reporting is restricted to international B2B transactions.", "FR-PPF-G6-28"));
+                        // The independent G6.28 finding was collected above.
                         if (fact.Market == "b2c") { complete = false; b2cUnresolved = true; }
                     }
                     else if (group.Name == XName.Get("Transactions") && fact.Market == "b2c")
