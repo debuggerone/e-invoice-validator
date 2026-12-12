@@ -52,7 +52,13 @@ internal static class FrenchReporting14TaxCoherence
                     }
                     var difference = Math.Abs(total - sum);
                     if (difference <= 0.01m) return;
-                    if (net && currencies[0].Value != "EUR")
+                    if (net && (currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value)))
+                    {
+                        // The stylesheet's currency-dependent tolerance is unresolved.
+                        complete = false;
+                        issues.Add(new Issue("france-reporting-1.4", "information", "The net total differs from taxable bases by more than the annex tolerance; currency is needed to reconcile the stylesheet.", "FR-PPF-G1-53"));
+                    }
+                    else if (net && currencies[0].Value != "EUR")
                         issues.Add(new Issue("france-reporting-1.4", "error", "The net total differs from taxable bases by more than one cent.", "FR-PPF-G1-53"));
                     else if (difference <= 0.01m * subtotals.Length)
                     {
