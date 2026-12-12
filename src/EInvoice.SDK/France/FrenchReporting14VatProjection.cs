@@ -12,7 +12,12 @@ public sealed record FrenchReporting14VatProjectionResult(bool Complete, IReadOn
 {
     /// <summary>Source-bound 1.4 invoice-level tax due-date code, when carried out of the CII breakdowns.</summary>
     public string? TaxDueDateTypeCode { get; init; }
+    /// <summary>Source tax-point values that have no per-breakdown field in the 1.4 transaction schema.</summary>
+    public IReadOnlyList<FrenchReporting14UnmappedTaxPoint> UnmappedTaxPoints { get; init; } = [];
 }
+
+/// <summary>A tax-point date or code retained with its zero-based source breakdown position.</summary>
+public sealed record FrenchReporting14UnmappedTaxPoint(int SourceIndex, DateOnly? Date, string? Code);
 
 /// <summary>Maps invoice VAT breakdowns to the published FNFE 1.4 Flux 10.1 structure.</summary>
 public static class FrenchReporting14VatProjection
@@ -56,6 +61,7 @@ public static class FrenchReporting14VatProjection
         }
         var fragments = new List<string>(taxes.Count);
         var issues = new List<Issue>();
+        var unmappedTaxPoints = new List<FrenchReporting14UnmappedTaxPoint>();
         var taxIndex = 0;
         foreach (var tax in taxes)
         {
@@ -65,6 +71,9 @@ public static class FrenchReporting14VatProjection
             if (tax is null || tax.TaxSchemeCode != "VAT" || tax.TaxableAmount is null || tax.TaxAmount is null || tax.Percent is null ||
                 tax.TaxPointDate is not null || (tax.TaxPointDateCode is not null && !(ciiDueCode == "5" && tax.TaxPointDateCode == "3")))
             {
+                if (tax is not null && (tax.TaxPointDate is not null ||
+                    (tax.TaxPointDateCode is not null && !(ciiDueCode == "5" && tax.TaxPointDateCode == "3"))))
+                    unmappedTaxPoints.Add(new(taxIndex - 1, tax.TaxPointDate, tax.TaxPointDateCode));
                 issues.Add(new Issue("france-invoice-reporting-1.4", "information",
                     "The VAT breakdown has missing, unsupported or unrepresentable source fields.", "BR-FR-MAP-VAT")
                 { Location = $"/invoice/tax-breakdowns/{taxIndex}" });
@@ -80,7 +89,7 @@ public static class FrenchReporting14VatProjection
             fragments.Add(subtotal.ToString(SaveOptions.DisableFormatting));
         }
         // Never emit a partial set of breakdowns when any source entry cannot be mapped.
-        if (issues.Count != 0) return new(false, [], issues.AsReadOnly());
+        if (issues.Count != 0) return new(false, [], issues.AsReadOnly()) { UnmappedTaxPoints = unmappedTaxPoints.AsReadOnly() };
         return new(true, fragments.AsReadOnly(), []) { TaxDueDateTypeCode = ciiDueCode };
     }
 

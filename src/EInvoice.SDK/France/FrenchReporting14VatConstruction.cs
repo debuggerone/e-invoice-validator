@@ -24,6 +24,8 @@ public sealed record FrenchReporting14VatConstructionResult(byte[]? Xml, FrenchR
     public IReadOnlyList<FrenchReporting14TypedPriceSnapshot> TypedPrices { get; init; } = [];
     /// <summary>Whether the bounded CII typed-price inventory was completely captured.</summary>
     public bool TypedPriceInventoryComplete { get; init; }
+    /// <summary>Tax-point values that cannot be represented per breakdown in the 1.4 report.</summary>
+    public IReadOnlyList<FrenchReporting14UnmappedTaxPoint> UnmappedTaxPoints { get; init; } = [];
 }
 
 /// <summary>Constructs a 1.4 transaction report by adding mapped VAT to a caller-supplied template.</summary>
@@ -51,7 +53,8 @@ public static class FrenchReporting14VatConstruction
             // A typed price has no type-code slot in Flux 10.1. Preserve the
             // complete source groups for review while keeping the result incomplete.
             var inventory = FrenchReporting14TypedPriceInventory.Capture(invoice, limits);
-            return new(null, null, projection.Issues) { TypedPrices = inventory.Prices, TypedPriceInventoryComplete = inventory.Complete };
+            return new(null, null, projection.Issues) { TypedPrices = inventory.Prices, TypedPriceInventoryComplete = inventory.Complete,
+                UnmappedTaxPoints = projection.UnmappedTaxPoints };
         }
         var parsed = InvoiceXml.Read(invoice);
         if (!parsed.Succeeded || parsed.Document is null) return Incomplete("The source invoice could not be read.");

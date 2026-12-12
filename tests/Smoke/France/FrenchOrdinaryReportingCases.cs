@@ -32,6 +32,17 @@ internal static class FrenchOrdinaryReportingCases
                 (string?)projectedVat?.Element("TaxCategory")?.Element("Percent") == "0" &&
                 (string?)projectedVat?.Element("TaxCategory")?.Element("TaxExemptionReasonCode") == "VATEX-TEST",
                 "French 1.4 transaction VAT projection preserves the source breakdown");
+            if (syntax == InvoiceSyntax.CrossIndustryInvoice)
+            {
+                var taxPointInvoice = invoice with
+                {
+                    TaxSubtotals = [invoice.TaxSubtotals[0] with { TaxPointDate = new DateOnly(2026, 12, 4) }]
+                };
+                var taxPointProjection = FrenchReporting14VatProjection.Create(InvoiceXml.Write(taxPointInvoice));
+                check(!taxPointProjection.Complete && taxPointProjection.TaxSubTotals.Count == 0 &&
+                    taxPointProjection.UnmappedTaxPoints.Any(point => point.SourceIndex == 0 && point.Date == new DateOnly(2026, 12, 4)),
+                    "French 1.4 reports retain a tax point that has no transaction breakdown field");
+            }
             FrenchFlow1PriceAdjustmentCases.Run(check, invoice);
             FrenchOrdinaryPriceAdjustmentCases.Run(check, invoice, context);
             FrenchOrdinaryMapCoverageCases.Run(check, invoice, context);
