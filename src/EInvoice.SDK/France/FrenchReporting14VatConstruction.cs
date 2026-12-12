@@ -108,6 +108,26 @@ public static class FrenchReporting14VatConstruction
                     return Incomplete("The VAT due-date code insertion point is ambiguous.");
                 (duePositions.SingleOrDefault() ?? mappedCurrencies[0]).AddAfterSelf(new XElement("TaxDueDateTypeCode", sourceDueCode));
             }
+            // BT-23/BT-24 map to the required 1.4 business-process group
+            // TT-28/TT-29. Do not select or invent a source profile.
+            var processId = parsed.Document.ProcessId;
+            var profileId = parsed.Document.CustomizationId;
+            if (string.IsNullOrWhiteSpace(processId) || string.IsNullOrWhiteSpace(profileId))
+                return Incomplete("The source invoice business process or specification identifier is missing.");
+            var sourceProcess = new XElement("BusinessProcess", new XElement("ID", processId), new XElement("TypeID", profileId));
+            var templateProcesses = target.Elements("BusinessProcess").Take(2).ToArray();
+            if (templateProcesses.Length > 1 || (templateProcesses.Length == 1 &&
+                (templateProcesses[0].Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+                 templateProcesses[0].Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)) ||
+                 (templateProcesses[0].HasElements && !XNode.DeepEquals(templateProcesses[0], sourceProcess)))))
+                return Incomplete("The template business process conflicts with the source or contains unsupported data.");
+            if (templateProcesses.Length == 1 && !templateProcesses[0].HasElements) templateProcesses[0].ReplaceWith(sourceProcess);
+            else if (templateProcesses.Length == 0)
+            {
+                var following = target.Elements("ReferencedDocument").FirstOrDefault() ?? target.Elements("Seller").FirstOrDefault();
+                if (following is null) return Incomplete("The business process insertion point is ambiguous.");
+                following.AddBeforeSelf(sourceProcess);
+            }
             // BT-21/BT-22 map to the repeated 1.4 invoice note fields TT-26/27.
             // Decode only the reader's explicit subject prefix; preserve occurrence
             // order and leave unknown metadata to the source reader/package checks.
