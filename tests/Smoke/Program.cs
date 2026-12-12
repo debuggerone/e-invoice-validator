@@ -2133,10 +2133,10 @@ try
         var ciiOrderDate = ciiHeaderSeller.Replace("</r:SupplyChainTradeTransaction>", "<a:ApplicableHeaderTradeAgreement><a:BuyerOrderReferencedDocument><a:FormattedIssueDateTime><q:DateTimeString xmlns:q=\"urn:un:unece:uncefact:data:standard:QualifiedDataType:100\" format=\"204\">21000101120000</q:DateTimeString></a:FormattedIssueDateTime></a:BuyerOrderReferencedDocument></a:ApplicableHeaderTradeAgreement></r:SupplyChainTradeTransaction>");
         CheckFrench(EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(ciiOrderDate), false).Issues.Any(i => i.Rule == "BR-FR-03"),
               "French CII date checks include dated references and timestamps");
-        var ciiTaxPointDate = ciiHeaderSeller.Replace("</r:SupplyChainTradeTransaction>", "<a:ApplicableHeaderTradeSettlement><a:ApplicableTradeTax><a:TaxPointDate><u:DateString xmlns:u=\"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100\">19991231</u:DateString></a:TaxPointDate></a:ApplicableTradeTax></a:ApplicableHeaderTradeSettlement></r:SupplyChainTradeTransaction>");
+        var ciiTaxPointDate = ciiHeaderSeller.Replace("</r:SupplyChainTradeTransaction>", "<a:ApplicableHeaderTradeSettlement><a:ApplicableTradeTax><a:TaxPointDate><u:DateString xmlns:u=\"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100\" format=\"102\">19991231</u:DateString></a:TaxPointDate></a:ApplicableTradeTax></a:ApplicableHeaderTradeSettlement></r:SupplyChainTradeTransaction>");
         CheckFrench(EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(ciiTaxPointDate), false).Issues.Any(i => i.Rule == "BR-FR-03"),
               "French CII tax point DateString observes the minimum year");
-        var ciiNativeDate = ciiTaxPointDate.Replace("<u:DateString xmlns:u=\"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100\">19991231</u:DateString>", "<u:Date xmlns:u=\"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100\">1999-12-31Z</u:Date>");
+        var ciiNativeDate = ciiTaxPointDate.Replace("<u:DateString xmlns:u=\"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100\" format=\"102\">19991231</u:DateString>", "<u:Date xmlns:u=\"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100\">1999-12-31Z</u:Date>");
         var ciiNativeTimestamp = ciiDueDate.Replace("<u:DateTimeString xmlns:u=\"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100\" format=\"102\">19991231</u:DateTimeString>", "<u:DateTime xmlns:u=\"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100\">2100-01-01T00:00:00+14:00</u:DateTime>");
         var ciiNativeIssue = ciiHeaderSeller.Replace("<r:ExchangedDocument>", "<r:ExchangedDocument><a:IssueDateTime><u:DateTime xmlns:u=\"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100\">1999-12-31T23:59:59Z</u:DateTime></a:IssueDateTime>");
         CheckFrench(EInvoice.SDK.France.FrenchInvoice15DateSupplement.Check(Encoding.UTF8.GetBytes(ciiNativeDate), false).Issues.Any(i => i.Rule == "BR-FR-03") &&
@@ -2518,6 +2518,7 @@ try
         SmokeCases.France.FrenchVatExemptionMappingCases.Run(CheckFrench, fragmentView);
         SmokeCases.France.FrenchPackageEvidenceCases.Run(CheckFrench);
         SmokeCases.France.FrenchVatCategoryEvidenceCases.Run(CheckFrench);
+        SmokeCases.France.FrenchInvoiceDateFormatCases.Run(CheckFrench);
         SmokeCases.France.FrenchInvoicePartialInputCases.Run(CheckFrench, emptyInvoicePackage);
         SmokeCases.France.FrenchReportingSignedZeroCases.Run(CheckFrench);
         SmokeCases.France.FrenchCdarRefusalListCases.Run(CheckFrench);

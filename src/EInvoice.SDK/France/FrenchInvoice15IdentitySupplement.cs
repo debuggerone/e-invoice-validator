@@ -29,12 +29,20 @@ public static class FrenchInvoice15IdentitySupplement
             XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
             XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
             IEnumerable<XElement> types, processes, identifiers, issueDates, profileIds, currencies;
+            var issueStructureAmbiguous = false;
             if (root.Name == cii + "CrossIndustryInvoice")
             {
                 types = root.Elements(cii + "ExchangedDocument").SelectMany(x => x.Elements(ram + "TypeCode"));
                 identifiers = root.Elements(cii + "ExchangedDocument").SelectMany(x => x.Elements(ram + "ID"));
                 XNamespace udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
                 issueDates = root.Elements(cii + "ExchangedDocument").SelectMany(x => x.Elements(ram + "IssueDateTime")).SelectMany(x => x.Elements().Where(e => e.Name == udt + "DateTimeString" || e.Name == udt + "DateTime"));
+                var documents = root.Elements(cii + "ExchangedDocument").Take(2).ToArray();
+                var wrappers = documents.SelectMany(d => d.Elements(ram + "IssueDateTime")).Take(2).ToArray();
+                issueStructureAmbiguous = documents.Length > 1 || wrappers.Length > 1 || wrappers.Any(w =>
+                {
+                    var children = w.Elements().Take(2).ToArray();
+                    return children.Length != 1 || (children[0].Name != udt + "DateTimeString" && children[0].Name != udt + "DateTime");
+                });
                 processes = root.Elements(cii + "ExchangedDocumentContext").SelectMany(x => x.Elements(ram + "BusinessProcessSpecifiedDocumentContextParameter")).SelectMany(x => x.Elements(ram + "ID"));
                 profileIds = root.Elements(cii + "ExchangedDocumentContext").SelectMany(x => x.Elements(ram + "GuidelineSpecifiedDocumentContextParameter")).SelectMany(x => x.Elements(ram + "ID"));
                 currencies = root.Elements(cii + "SupplyChainTradeTransaction").SelectMany(x => x.Elements(ram + "ApplicableHeaderTradeSettlement")).SelectMany(x => x.Elements(ram + "InvoiceCurrencyCode"));
@@ -66,7 +74,9 @@ public static class FrenchInvoice15IdentitySupplement
                 return new(false, independent.AsReadOnly());
             }
             var issues = identifierCheck.Issues.Concat(typeCheck.Issues).ToList();
-            var complete = identifierCheck.Complete && typeCheck.Complete;
+            var complete = identifierCheck.Complete && typeCheck.Complete && !issueStructureAmbiguous;
+            if (issueStructureAmbiguous)
+                issues.Add(new Issue("france-invoice-1.5", "information", "Invoice issue date structure is ambiguous."));
             if (profileValues.Length == 0 || string.IsNullOrWhiteSpace(profileValues[0].Value))
                 issues.Add(new Issue("france-invoice-1.5", "error", "An invoice specification identifier is required.", "BR-01"));
             if (currencyValues.Length == 0 || string.IsNullOrWhiteSpace(currencyValues[0].Value))
