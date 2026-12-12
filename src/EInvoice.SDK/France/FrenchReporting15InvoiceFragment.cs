@@ -261,6 +261,8 @@ public static class FrenchReporting15InvoiceFragment
     {
         if (string.IsNullOrWhiteSpace(party.Country))
             throw new InvalidDataException("A reporting party country is required.");
+        if (party.SourceLegalIdentifierMissing && party.IdScheme is ("0002" or "0228" or "0229"))
+            throw new InvalidDataException("The selected reporting scheme requires a source legal identifier.");
         var mappedIdentifier = FrenchReporting15Mapping.MapReportingPartyIdentifier(party.IdScheme, party.Id, party.VatId, party.Country, party.PostCode, party.Name);
         if (party.IdScheme is "0002" or "0223" && string.IsNullOrWhiteSpace(party.VatId))
             throw new InvalidDataException("A reporting party with this identifier scheme requires a VAT identifier (G2.33).");

@@ -76,7 +76,7 @@ public static class FrenchBidirectional15CiiReader
         var agreement = One(transaction, Ram + "ApplicableHeaderTradeAgreement");
         var settlement = One(transaction, Ram + "ApplicableHeaderTradeSettlement");
         var seller = Party(One(agreement, Ram + "SellerTradeParty"));
-        var buyer = Party(One(agreement, Ram + "BuyerTradeParty"));
+        var buyer = Party(One(agreement, Ram + "BuyerTradeParty"), allowMissingLegalId: multiSeller);
         var invoiceId = Text(document, Ram + "ID");
         var notes = FrenchReporting15Mapping.MapNotes(document.Elements(Ram + "IncludedNote")
             .Select(note => new FrenchReportingNote(Optional(note, Ram + "SubjectCode"), Text(note, Ram + "Content"))), includeOtherNotes: true);
@@ -334,16 +334,34 @@ public static class FrenchBidirectional15CiiReader
     private static XElement One(XElement parent, XName name) => parent.Elements(name).Single();
     private static string Text(XElement parent, XName name) => One(parent, name).Value;
     private static string? Optional(XElement parent, XName name) => parent.Elements(name).SingleOrDefault()?.Value;
-    private static FrenchReportingParty15 Party(XElement party)
+    private static FrenchReportingParty15 Party(XElement party, bool allowMissingLegalId = false)
     {
-        var id = One(One(party, Ram + "SpecifiedLegalOrganization"), Ram + "ID");
+        var organizations = party.Elements(Ram + "SpecifiedLegalOrganization").Take(2).ToArray();
+        if (organizations.Length > 1) throw new InvalidDataException("A party legal organization is ambiguous.");
+        var identifiers = organizations.SingleOrDefault()?.Elements(Ram + "ID").Take(2).ToArray() ?? [];
+        if (identifiers.Length > 1 || identifiers.Any(id => id.HasElements || string.IsNullOrWhiteSpace(id.Value)))
+            throw new InvalidDataException("A party legal identifier is ambiguous.");
+        var id = identifiers.SingleOrDefault();
         var address = party.Elements(Ram + "PostalTradeAddress").SingleOrDefault();
         var endpoint = party.Elements(Ram + "URIUniversalCommunication").SelectMany(x => x.Elements(Ram + "URIID")).SingleOrDefault();
+        if (id is null && allowMissingLegalId)
+        {
+            foreach (var registration in party.Elements(Ram + "SpecifiedTaxRegistration"))
+            {
+                var taxIds = registration.Elements(Ram + "ID").Take(2).ToArray();
+                if (taxIds.Length != 1 || taxIds[0].HasElements || string.IsNullOrWhiteSpace(taxIds[0].Value) ||
+                    string.IsNullOrWhiteSpace((string?)taxIds[0].Attribute("schemeID")))
+                    throw new InvalidDataException("A buyer tax identifier or its scheme is ambiguous.");
+            }
+        }
         var vat = party.Elements(Ram + "SpecifiedTaxRegistration").SelectMany(x => x.Elements(Ram + "ID"))
             .Where(x => (string?)x.Attribute("schemeID") == "VA").SingleOrDefault();
-        return new(id.Value, Text(party, Ram + "Name"))
+        if (id is null && (!allowMissingLegalId || (vat is not null && (vat.HasElements || string.IsNullOrWhiteSpace(vat.Value)))))
+            throw new InvalidDataException("A party identifier is missing or ambiguous.");
+        return new(id?.Value ?? vat?.Value ?? "", Text(party, Ram + "Name"))
         {
-            IdScheme = (string?)id.Attribute("schemeID"),
+            SourceLegalIdentifierMissing = id is null,
+            IdScheme = (string?)id?.Attribute("schemeID"),
             Street = address is null ? null : Optional(address, Ram + "LineOne"),
             City = address is null ? null : Optional(address, Ram + "CityName"),
             PostCode = address is null ? null : Optional(address, Ram + "PostcodeCode"),

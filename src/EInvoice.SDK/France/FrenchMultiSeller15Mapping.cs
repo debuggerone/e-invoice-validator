@@ -17,7 +17,7 @@ public static class FrenchMultiSeller15Mapping
         ArgumentNullException.ThrowIfNull(groups);
         ArgumentNullException.ThrowIfNull(details);
         ArgumentNullException.ThrowIfNull(taxes);
-        if (framework is not ("S8" or "B8" or "M8") || string.IsNullOrWhiteSpace(buyer.Id) ||
+        if (framework is not ("S8" or "B8" or "M8") || (string.IsNullOrWhiteSpace(buyer.Id) && !buyer.SourceLegalIdentifierMissing) ||
             groups.Count is < 1 or > 10000 || details.Count > 10000 || taxes.Count > 10000 || sellers.Count > 10000)
             throw new InvalidDataException("Invalid multi-seller reporting context.");
         if (invoiceType is "389" or "501" or "500" or "471" or "473" or "261" or "502")
