@@ -30,7 +30,7 @@
     },
     "payment": { "meansCode": "58", "accountId": "DE89370400440532013000" },
     "lines": [
-      { "id": "1", "description": "Consulting", "quantity": 2, "unitCode": "HUR", "unitPrice": 90, "taxCategoryCode": "S", "taxPercent": 19 }
+      { "id": "1", "description": "Consulting", "quantity": 2, "unitCode": "HUR", "unitPrice": 90, "taxCategoryCode": "S", "taxPercent": 19, "taxSchemeCode": "VAT" }
     ]
   }
 }

@@ -63,7 +63,14 @@ public static class InvoiceConverter
                 Note = Normalize(document.Note, document.NoteSubjectCode),
                 AdditionalNotes = document.AdditionalNotes.Select((note, i) => Normalize(note, document.AdditionalNoteSubjectCodes.Count == 0 ? null : document.AdditionalNoteSubjectCodes[i])!).ToArray(),
                 Seller = NormalizeParty(document.Seller),
-                Buyer = NormalizeParty(document.Buyer)
+                Buyer = NormalizeParty(document.Buyer),
+                // CII stores the effective header tax point on each tax breakdown.
+                // Treat the explicit per-row form as equivalent only when it has
+                // exactly the same date and code as the document-wide value.
+                TaxSubtotals = document.TaxSubtotals.Select(tax =>
+                    tax.HasIndividualTaxPoint && tax.TaxPointDate == document.TaxPointDate && tax.TaxPointDateCode == document.TaxPointDateCode
+                        ? tax with { HasIndividualTaxPoint = false, TaxPointDate = null, TaxPointDateCode = null }
+                        : tax).ToArray()
             };
         }
 

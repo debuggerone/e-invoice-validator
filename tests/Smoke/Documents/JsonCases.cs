@@ -85,12 +85,27 @@ internal static class JsonCases
         try { _ = InvoiceJson.PrepareXml(InvoiceJson.Read(Input(document, calculate: true))); }
         catch (ArgumentException) { conflict = true; }
         check(conflict, "Calculation cannot replace supplied booked amounts");
+        var calculatedCii = new InvoiceDocument
+        {
+            Syntax = InvoiceSyntax.CrossIndustryInvoice, TypeCode = "380", Id = "CALC-1",
+            IssueDate = new DateOnly(2026, 12, 1), CurrencyCode = "EUR",
+            Lines = [new InvoiceLine("1", "Consulting", 2m, "HUR", 90m, null, "S", 19m, "VAT")]
+        };
+        var calculatedCiiXml = InvoiceJson.PrepareXml(new InvoiceJsonInput("1", calculatedCii, true));
+        var calculatedCiiRead = InvoiceXml.Read(calculatedCiiXml).Document;
+        check(calculatedCiiRead?.Totals?.PayableAmount == 214.20m && calculatedCiiRead.TaxSubtotals.Single().TaxAmount == 34.20m,
+            "Calculated CII JSON survives tax-breakdown roundtrip with exact amounts");
+        var differentTaxPoint = new InvoiceTaxSubtotal("S", 19m, 180m, 34.20m, "VAT")
+        { HasIndividualTaxPoint = true, TaxPointDate = new DateOnly(2026, 12, 2) };
+        check(InvoiceConverter.CompareModel(calculatedCii with { TaxSubtotals = [differentTaxPoint] },
+                calculatedCii with { TaxSubtotals = [differentTaxPoint with { TaxPointDate = new DateOnly(2026, 12, 3) }] }).Count > 0,
+            "Different individual tax points remain visible as a loss");
         var envelope = "{\"invoice\":" + Encoding.UTF8.GetString(Input(document)) + ",\"pdf\":\"JVBERg==\"}";
         check(ExistingPdfJson.Read(Bytes(envelope)).Pdf.AsSpan().SequenceEqual("%PDF"u8), "Existing PDF envelope retains the supplied PDF");
         var duplicateEnvelope = false;
         try { _ = ExistingPdfJson.Read(Bytes(envelope.Replace("\"pdf\":\"JVBERg==\"", "\"pdf\":\"JVBERg==\",\"pdf\":\"JVBERg==\"", StringComparison.Ordinal))); }
         catch (JsonException) { duplicateEnvelope = true; }
         check(duplicateEnvelope, "Existing PDF envelope rejects duplicate PDF properties");
-        return 15;
+        return 17;
     }
 }
