@@ -132,6 +132,18 @@ public static class FrenchInvoice15VatIdentifiersSupplement
                 if (nameParents.Length > 1 || names.Length > 1 || names.Any(name => name.HasElements)) complete = false;
                 else if (names.Length == 0 || string.IsNullOrWhiteSpace(names[0].Value))
                     issues.Add(new Issue("france-invoice-1.5", "error", "A seller tax representative requires a name.", "BR-18"));
+                var addresses = representative[0].Elements(isCii ? ram + "PostalTradeAddress" : cac + "PostalAddress").Take(2).ToArray();
+                if (addresses.Length > 1) complete = false;
+                else
+                {
+                    if (addresses.Length == 0)
+                        issues.Add(new Issue("france-invoice-1.5", "error", "A seller tax representative requires a postal address.", "BR-19"));
+                    var countryParents = isCii ? addresses : addresses.Elements(cac + "Country").Take(2).ToArray();
+                    var countries = countryParents.Elements(isCii ? ram + "CountryID" : cbc + "IdentificationCode").Take(2).ToArray();
+                    if (countryParents.Length > 1 || countries.Length > 1 || countries.Any(country => country.HasElements)) complete = false;
+                    else if (countries.Length == 0 || string.IsNullOrWhiteSpace(countries[0].Value))
+                        issues.Add(new Issue("france-invoice-1.5", "error", "A seller tax representative requires a postal country code.", "BR-20"));
+                }
                 if (repVat is null) complete = false;
                 else if (repVat == false)
                     issues.Add(new Issue("france-invoice-1.5", "error", "A seller tax representative requires a VAT identifier.", "BR-56"));
