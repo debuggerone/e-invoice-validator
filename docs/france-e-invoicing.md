@@ -246,7 +246,7 @@ For those messages, G7.46 requires a name for sender, issuer and recipient parti
 
 The invoice CDAR supplement also checks the public-platform 150-character limits on the message name (MDT-5), acknowledgement name (MDT-76), referenced-object name (MDT-94) and referenced issuer name (MDT-131). Mixed-content values leave the check incomplete. These field checks do not establish complete CDAR conformance.
 
-For the supplied AFNOR 1.5 material, the invoice CDAR supplement checks G7.12's public-platform amount-code list when a characteristic contains a nonblank amount and an unambiguous code. The same field can describe non-amount characteristics, so this check does not apply the amount list to those characteristics. Ambiguous amount or code content leaves the check incomplete.
+For the supplied AFNOR 1.5 material, the CDAR composite checks G7.12's public-platform amount-code list when a characteristic contains a nonblank amount and an unambiguous code, including in the non-invoice path. The same field can describe non-amount characteristics, so this check does not apply the amount list to those characteristics. Ambiguous amount or code content leaves the check incomplete.
 
 For public-platform invoice CDAR refusal events, the supplied 1.5 material's G7.39 restricts reasons for S6 invoices. The caller can provide `invoiceBillingFramework` in each hash-bound reason event; the supplement checks the three permitted S6 reasons and retains an established violation in the composite outcome. Missing, unbound or unrecognized framework evidence leaves this check incomplete. The caller must authenticate the framework against the referenced invoice.
 
