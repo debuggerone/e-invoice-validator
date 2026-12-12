@@ -772,3 +772,5 @@ Grouped reporting checks selected line-note structures before projecting them. U
 Grouped reporting also reports unsupported top-level product fields on selected details before projection. Recognized item descriptions and identifiers remain subject to the existing reporting-target checks; the group seller marker is handled by the grouped reader.
 
 Allocated inverse UBL payment terms on the header or a detail line reverse their payment, settlement-discount and penalty amounts, while retaining percentages, dates, currency attributes and other metadata. Unsupported or ambiguous monetary leaves stop mapping.
+
+Grouped reporting rejects selected line-period descriptions, completion dates and other fields or period attributes that do not map to the reporting start and end dates; these source details are no longer silently omitted by this projection.

@@ -102,6 +102,7 @@ public static class FrenchGroupedInvoiceReporting15
                     EnsureMappedAdjustmentFields(rawLines[index], cii);
                     EnsureMappedLineNotes(rawLines[index], cii);
                     EnsureMappedProductFields(rawLines[index], cii);
+                    EnsureMappedLinePeriods(rawLines[index], cii);
                 }
             }
             IReadOnlyList<FrenchReportingView15> views = cii
@@ -118,6 +119,23 @@ public static class FrenchGroupedInvoiceReporting15
         catch (Exception ex) when (ex is XmlException or InvalidDataException or FormatException or OverflowException or ArgumentException or InvalidOperationException)
         {
             return Incomplete("The grouped invoice could not be mapped: " + ex.Message);
+        }
+    }
+
+    private static void EnsureMappedLinePeriods(XElement line, bool cii)
+    {
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        var periods = cii ? line.Elements(Ram + "SpecifiedLineTradeSettlement").Elements(Ram + "BillingSpecifiedPeriod") : line.Elements(cac + "InvoicePeriod");
+        var allowed = cii ? new HashSet<XName> { Ram + "StartDateTime", Ram + "EndDateTime" } : new HashSet<XName> { Cbc + "StartDate", Cbc + "EndDate" };
+        foreach (var period in periods)
+        {
+            if (period.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+                period.Elements().Any(field => !allowed.Contains(field.Name)) ||
+                period.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)))
+                throw new InvalidDataException("A selected grouped line period contains fields that cannot be projected into the report.");
+            foreach (var field in period.Elements())
+                if (field.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) || (!cii && field.HasElements))
+                    throw new InvalidDataException("A selected grouped line period contains unsupported date metadata.");
         }
     }
 
