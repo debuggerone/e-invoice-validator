@@ -23,10 +23,11 @@ public static class FrenchInvoice14ItemAttributeSupplement
             var profiles = isCii ? root.Elements(cii + "ExchangedDocumentContext").Elements(ram + "GuidelineSpecifiedDocumentContextParameter").Elements(ram + "ID").Take(2).ToArray() : root.Elements(cbc + "CustomizationID").Take(2).ToArray();
             if (profiles.Length != 1 || profiles[0].HasElements) return Incomplete();
             var profile = profiles[0].Value;
-            // In the published 1.4 annex this rule applies to EN 16931 and CTC-FR,
-            // while the Factur-X BASIC-WL, BASIC and EXTENDED columns exclude it.
-            if (isCii && profile is ("urn:factur-x.eu:1p0:basicwl" or "urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic" or "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended")) return new(true, []);
-            if (profile is not ("urn:cen.eu:en16931:2017" or "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr")) return Incomplete();
+            // The published BR-54 profile matrix differs from the French
+            // BR-FR-27/28 rules, which also cover Factur-X extended fields.
+            if (isCii && profile == "urn:factur-x.eu:1p0:basicwl") return new(true, []);
+            var applyBr54 = profile is "urn:cen.eu:en16931:2017" or "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr";
+            if (!applyBr54 && !(isCii && profile is ("urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic" or "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended"))) return Incomplete();
             XElement[] properties;
             if (isCii)
             {
@@ -41,16 +42,39 @@ public static class FrenchInvoice14ItemAttributeSupplement
             foreach (var property in properties)
             {
                 var names = property.Elements(isCii ? ram + "Description" : cbc + "Name").Take(2).ToArray();
+                var nameCodes = property.Elements(isCii ? ram + "TypeCode" : cbc + "NameCode").Take(2).ToArray();
                 var values = property.Elements(isCii ? ram + "Value" : cbc + "Value").Take(2).ToArray();
-                if (names.Length > 1 || values.Length > 1 || names.Any(x => x.HasElements) || values.Any(x => x.HasElements)) { complete = false; continue; }
-                if (names.Length == 1 && values.Length == 1 && !string.IsNullOrWhiteSpace(names[0].Value) && !string.IsNullOrWhiteSpace(values[0].Value)) continue;
-                if (issues.Count >= 1000) { complete = false; break; }
-                var location = (IXmlLineInfo)property;
-                issues.Add(new Issue("france-invoice-1.4", "error", "An item attribute requires both a name and a text value.", "BR-54")
+                var measures = property.Elements(isCii ? ram + "ValueMeasure" : cbc + "ValueQuantity").Take(2).ToArray();
+                void Add(string rule, string message)
                 {
-                    Line = location.HasLineInfo() ? location.LineNumber : null,
-                    Column = location.HasLineInfo() ? location.LinePosition : null
-                });
+                    if (issues.Count >= 1000) { complete = false; return; }
+                    var location = (IXmlLineInfo)property;
+                    issues.Add(new Issue("france-invoice-1.4", "error", message, rule)
+                    {
+                        Line = location.HasLineInfo() ? location.LineNumber : null,
+                        Column = location.HasLineInfo() ? location.LinePosition : null
+                    });
+                }
+                var namesKnown = names.Length <= 1 && nameCodes.Length <= 1 && !names.Any(x => x.HasElements) && !nameCodes.Any(x => x.HasElements);
+                var valuesKnown = values.Length <= 1 && measures.Length <= 1 && !values.Any(x => x.HasElements) && !measures.Any(x => x.HasElements);
+                if (!namesKnown || !valuesKnown) complete = false;
+                if (namesKnown)
+                {
+                    var hasName = names.Length == 1 && !string.IsNullOrWhiteSpace(names[0].Value);
+                    var hasCode = nameCodes.Length == 1 && !string.IsNullOrWhiteSpace(nameCodes[0].Value);
+                    if ((!hasName && !hasCode) || (names.Length == 1 && !hasName) || (nameCodes.Length == 1 && !hasCode))
+                        Add("BR-FR-27", "An item attribute requires a name or code, and supplied names and codes must not be empty.");
+                }
+                if (valuesKnown)
+                {
+                    var hasText = values.Length == 1 && !string.IsNullOrWhiteSpace(values[0].Value);
+                    var hasMeasure = measures.Length == 1 && !string.IsNullOrWhiteSpace(measures[0].Value);
+                    if ((values.Length == 1 && measures.Length == 1) || hasText == hasMeasure || (hasMeasure && string.IsNullOrWhiteSpace((string?)measures[0].Attribute("unitCode"))))
+                        Add("BR-FR-28", "An item attribute requires either a text value or a measured value with a unit.");
+                }
+                if (applyBr54 && namesKnown && valuesKnown &&
+                    (names.Length == 0 || string.IsNullOrWhiteSpace(names[0].Value) || values.Length == 0 || string.IsNullOrWhiteSpace(values[0].Value)))
+                    Add("BR-54", "An item attribute requires both a name and a text value.");
             }
             if (!complete) issues.Add(new Issue("france-invoice-1.4", "information", "Some item attributes could not be assessed unambiguously."));
             return new(complete, issues.AsReadOnly());

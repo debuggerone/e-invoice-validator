@@ -149,7 +149,7 @@ public sealed class FrenchInvoice14Validator
         var independentFailure = party.Issues.Any(i => i.Rule is "BR-06" or "BR-07" or "BR-08" or "BR-09" or "BR-10" or "BR-11" or "BR-18" or "BR-19" or "BR-20" or "BR-56" && i.Severity == "error") ||
             priorReferences.Issues.Any(i => i.Rule == "BR-55" && i.Severity == "error") ||
             delivery.Issues.Any(i => i.Rule == "BR-57" && i.Severity == "error") ||
-            attributes.Issues.Any(i => i.Rule == "BR-54" && i.Severity == "error") ||
+            attributes.Issues.Any(i => i.Rule is "BR-54" or "BR-FR-27" or "BR-FR-28" && i.Severity == "error") ||
             supporting.Issues.Any(i => i.Rule == "BR-52" && i.Severity == "error") ||
             period.Issues.Any(i => i.Rule is "BR-29" or "BR-CO-19" && i.Severity == "error") ||
             header.Issues.Any(i => i.Rule is "BR-02" or "BR-03" or "BR-04" or "BR-05" && i.Severity == "error") ||

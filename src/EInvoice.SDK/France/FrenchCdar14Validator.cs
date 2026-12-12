@@ -11,7 +11,11 @@ namespace EInvoice.SDK.France;
 public sealed record FrenchCdar14Result(string Outcome, string BaselineManifestSha256, string InputSha256, IReadOnlyList<Issue> Issues);
 
 /// <summary>Caller-authenticated invoice facts for one one-based reference position.</summary>
-public sealed record FrenchCdar14InvoiceFact(string? Identifier, DateOnly? IssueDate, string? SellerSiren);
+public sealed record FrenchCdar14InvoiceFact(string? Identifier, DateOnly? IssueDate, string? SellerSiren)
+{
+    /// <summary>Whether the referenced invoice is B2G, independently authenticated by the caller.</summary>
+    public bool? IsB2g { get; init; }
+}
 
 /// <summary>Invoice facts bound to the exact CDAR input bytes.</summary>
 public sealed record FrenchCdar14InvoiceEvidence(string InputSha256, IReadOnlyDictionary<int, FrenchCdar14InvoiceFact> References);
@@ -50,6 +54,8 @@ public static class FrenchCdar14Validator
     private static readonly HashSet<string> ProcessingSenderRoles = new(StringComparer.Ordinal) { "BY", "DL", "SE", "AB", "SR", "WK", "PE", "PR", "II", "IV" };
     private static readonly HashSet<string> ProcessingIssuerRoles = new(StringComparer.Ordinal) { "BY", "DL", "SE", "AB", "SR", "PE", "PR", "II", "IV" };
     private static readonly HashSet<string> RequestedActions = new(StringComparer.Ordinal) { "NOA", "PIN", "NIN", "CNF", "CNP", "CNA", "OTH" };
+    private static readonly HashSet<string> B2gOnlyRefusalReasons = new(StringComparer.Ordinal)
+        { "RETRAIT_MAN_SERV", "ST_CT_NON_DECLAR", "SUPPR_COMP_AVOIR", "TRANSF_PMNT_REGIE", "CONTACT_ACHTR", "AUTRE", "COORD_BANC_ERR", "LIVR_INCOMP" };
     private static readonly HashSet<string> TransmissionStatusCodes = new(StringComparer.Ordinal) { "10", "51", "43", "8", "48" };
     private static readonly HashSet<string> ProcessingStatusCodes = new(StringComparer.Ordinal) { "45", "39", "37", "50", "49", "47", "46", "1", "5" };
     private static readonly IReadOnlyDictionary<(string Type, string Status), string> KnownStandardStatuses =
@@ -513,6 +519,27 @@ public static class FrenchCdar14Validator
                                 // Other invoice facts are usable only when the
                                 // evidence identifies this exact reference.
                                 if (!identifiable || invoiceIds[0].Value != fact!.Identifier) fact = null;
+                                if (statuses[0].Value == "210")
+                                {
+                                    var senders = root.Elements(Rsm + "ExchangedDocument").Elements(Ram + "SenderTradeParty").Take(2).ToArray();
+                                    var senderIds = senders.Elements(Ram + "GlobalID").Where(id => (string?)id.Attribute("schemeID") == "0238").Take(2).ToArray();
+                                    var knownSender = senders.Length == 1 && senderIds.Length == 1 && !senderIds[0].HasElements &&
+                                        senderIds[0].Value.Length == 4 && senderIds[0].Value.All(char.IsAsciiDigit);
+                                    foreach (var detail in details)
+                                    {
+                                        // An explicit detail status may describe an earlier event;
+                                        // current sender facts cannot be assigned to that event.
+                                        if (detail.Elements(Ram + "ProcessConditionCode").Any()) continue;
+                                        foreach (var reason in detail.Elements(Ram + "ReasonCode"))
+                                        {
+                                            if (reason.HasElements || !B2gOnlyRefusalReasons.Contains(reason.Value)) continue;
+                                            if (fact?.IsB2g == false && issues.Count < 999)
+                                                issues.Add(new Issue("france-cdar-1.4", "error", "This refusal reason requires a B2G invoice.", "BR-FR-CDV-CL-09"));
+                                            if (knownSender && senderIds[0].Value != "9999" && issues.Count < 999)
+                                                issues.Add(new Issue("france-cdar-1.4", "error", "This B2G refusal reason requires sender matricule 9999.", "BR-FR-CDV-CL-09"));
+                                        }
+                                    }
+                                }
                                 var messageDocuments = root.Elements(Rsm + "ExchangedDocument").Take(2).ToArray();
                                 if (messageDocuments.Length == 1)
                                     foreach (var recipient in messageDocuments[0].Elements(Ram + "RecipientTradeParty"))
