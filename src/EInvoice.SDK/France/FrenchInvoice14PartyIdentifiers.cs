@@ -35,13 +35,16 @@ public static class FrenchInvoice14PartyIdentifiers
                     party.Name == cac + "Party" && party.Parent?.Name == cac + "AccountingSupplierParty";
                 if (!seller && ids.Any(id => (string?)id.Attribute("schemeID") == "0231"))
                     Add("BR-FR-CO-11", "The single-taxable-entity identifier is restricted to the seller.");
-                foreach (var id in ids.Concat(legal))
+                // BR-FR-32 applies 0231 to private IDs only, and the 1.4
+                // Schematron normalizes XML whitespace around each identifier.
+                foreach (var id in ids.Concat(legal.Where(id => (string?)id.Attribute("schemeID") == "0002")))
                 {
                     var scheme = (string?)id.Attribute("schemeID");
                     if (scheme is not ("0002" or "0231")) continue;
                     if (id.HasElements) { complete = false; continue; }
-                    if (id.Value.Length != 9 || id.Value.Any(c => c is < '0' or > '9'))
-                        Add("BR-FR-32", "A party identifier using scheme 0002 or 0231 requires nine ASCII digits.");
+                    var value = id.Value.Trim(' ', '\t', '\r', '\n');
+                    if (value.Length != 9 || value.Any(c => c is < '0' or > '9'))
+                        Add("BR-FR-32", "The applicable party identifier requires nine ASCII digits.");
                 }
             }
             if (!complete) issues.Add(new Issue("france-invoice-1.4", "information", "Some party identifiers could not be assessed unambiguously."));
