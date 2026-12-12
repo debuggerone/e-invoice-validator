@@ -1119,9 +1119,10 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 var id = line.Elements(cbc + "ID").Single();
                 foreach (var note in original.Elements(cbc + "Note").Reverse()) id.AddAfterSelf(new XElement(note));
                 var partyScalarNames = new HashSet<XName> { cbc + "AccountingCostCode", cbc + "AccountingCost", cbc + "PaymentPurposeCode" };
+                var additionalPartyNames = new HashSet<XName> { cbc + "UUID", cac + "PricingReference", cac + "OriginatorParty", cac + "PaymentTerms", cac + "DeliveryTerms" };
                 var partyReferenceNames = new HashSet<XName> { cac + "OrderLineReference", cac + "DespatchLineReference", cac + "ReceiptLineReference" };
                 if (target.Name.LocalName == "CreditNote") partyReferenceNames.Add(cac + "DiscrepancyResponse");
-                var hasPartyFields = original.Elements().Any(element => partyScalarNames.Contains(element.Name) || partyReferenceNames.Contains(element.Name));
+                var hasPartyFields = original.Elements().Any(element => partyScalarNames.Contains(element.Name) || partyReferenceNames.Contains(element.Name) || additionalPartyNames.Contains(element.Name));
                 var copyPartyFields = !inverse;
                 if (inverse && hasPartyFields && (inverseLineFacts is null || !inverseLineFacts.TryGetValue(Id(original), out copyPartyFields)))
                     throw new InvalidDataException("The inverse line's party-specific fields require source-bound allocation.");
@@ -1183,9 +1184,35 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                     var next = line.Elements().FirstOrDefault(element => element.Name == cac + "AllowanceCharge" || element.Name == cac + "Item" || element.Name == cac + "Price");
                     if (next is null) line.Add(new XElement(deliveries[0])); else next.AddBeforeSelf(new XElement(deliveries[0]));
                 }
+                if (copyPartyFields)
+                    RestoreAdditionalUblLineFields(original, line, inverse, target.Name.LocalName == "CreditNote");
             }
         }
         return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
+    }
+
+    private static void RestoreAdditionalUblLineFields(XElement source, XElement target, bool inverse, bool credit)
+    {
+        XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        var names = new[] { cbc + "UUID", cac + "PricingReference", cac + "OriginatorParty", cac + "PaymentTerms", cac + "DeliveryTerms" };
+        foreach (var name in names)
+        {
+            var fields = source.Elements(name).ToArray();
+            var repeated = name == cac + "PaymentTerms" || (credit && name == cac + "DeliveryTerms");
+            if ((!repeated && fields.Length > 1) || (name == cbc + "UUID" && fields.Any(field => field.HasElements)))
+                throw new InvalidDataException("An additional UBL line field is ambiguous.");
+            if (inverse && name == cac + "PricingReference" && fields.Length != 0)
+                throw new InvalidDataException("An inverse pricing reference requires a supported price reversal.");
+            target.Elements(name).Remove();
+            var following = name == cbc + "UUID" ? new HashSet<XName> { cbc + "Note", cbc + "InvoicedQuantity", cbc + "CreditedQuantity", cbc + "LineExtensionAmount" } :
+                name == cac + "PricingReference" ? new HashSet<XName> { cac + "OriginatorParty", cac + "Delivery", cac + "PaymentTerms", cac + "AllowanceCharge", cac + "TaxTotal", cac + "WithholdingTaxTotal", cac + "Item", cac + "Price" } :
+                name == cac + "OriginatorParty" ? new HashSet<XName> { cac + "Delivery", cac + "PaymentTerms", cac + "AllowanceCharge", cac + "TaxTotal", cac + "WithholdingTaxTotal", cac + "Item", cac + "Price" } :
+                name == cac + "PaymentTerms" ? new HashSet<XName> { cac + "AllowanceCharge", cac + "TaxTotal", cac + "WithholdingTaxTotal", cac + "Item", cac + "Price" } :
+                new HashSet<XName> { cac + "SubInvoiceLine", cac + "SubCreditNoteLine", cac + "ItemPriceExtension" };
+            var before = target.Elements().FirstOrDefault(element => following.Contains(element.Name));
+            foreach (var field in fields) if (before is null) target.Add(new XElement(field)); else before.AddBeforeSelf(new XElement(field));
+        }
     }
 
     // Preserve source price and adjustment metadata; reverse monetary fields for an inverse sale.

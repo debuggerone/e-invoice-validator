@@ -46,7 +46,7 @@ internal static class FrenchGroupedInverseFieldSelection15
         }
         else
         {
-            var supported = new HashSet<XName> { Cbc + "ID", Cbc + "Note", Cbc + "InvoicedQuantity", Cbc + "CreditedQuantity", Cbc + "LineExtensionAmount",
+            var supported = new HashSet<XName> { Cbc + "ID", Cbc + "UUID", Cac + "PricingReference", Cac + "OriginatorParty", Cac + "PaymentTerms", Cac + "DeliveryTerms", Cbc + "Note", Cbc + "InvoicedQuantity", Cbc + "CreditedQuantity", Cbc + "LineExtensionAmount",
                 Cbc + "TaxPointDate", Cbc + "AccountingCostCode", Cbc + "AccountingCost", Cbc + "PaymentPurposeCode", Cbc + "FreeOfChargeIndicator", Cac + "InvoicePeriod",
                 Cac + "OrderLineReference", Cac + "DespatchLineReference", Cac + "ReceiptLineReference", Cac + "BillingReference", Cac + "DocumentReference", Cac + "Delivery",
                 Cac + "AllowanceCharge", Cac + "TaxTotal", Cac + "WithholdingTaxTotal", Cac + "Item", Cac + "Price" };
@@ -125,7 +125,7 @@ internal static class FrenchGroupedInverseFieldSelection15
                 if (ids.Length != 1 || ids[0].HasElements || string.IsNullOrWhiteSpace(ids[0].Value) || !lineDecisions.TryAdd(ids[0].Value, true))
                     throw new InvalidDataException("A selected inverse line is ambiguous.");
                 RequireSupportedLine(line, false);
-                var names = new HashSet<XName> { Cbc + "AccountingCostCode", Cbc + "AccountingCost", Cbc + "PaymentPurposeCode", Cac + "OrderLineReference", Cac + "DespatchLineReference", Cac + "ReceiptLineReference" };
+                var names = new HashSet<XName> { Cbc + "UUID", Cac + "PricingReference", Cac + "OriginatorParty", Cac + "PaymentTerms", Cac + "DeliveryTerms", Cbc + "AccountingCostCode", Cbc + "AccountingCost", Cbc + "PaymentPurposeCode", Cac + "OrderLineReference", Cac + "DespatchLineReference", Cac + "ReceiptLineReference" };
                 if (lineName == Cac + "CreditNoteLine") names.Add(Cac + "DiscrepancyResponse");
                 Filter(line, "line", ids[0].Value, names);
             }
