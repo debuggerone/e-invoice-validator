@@ -16,7 +16,6 @@ class ErpDistributionTests(unittest.TestCase):
     def make_bundle(self, root, extra=None):
         payload = {
             'cli/EInvoice.Cli': b'cli', 'worker/EInvoice.Validation.Worker': b'worker', 'einvoice': b'launcher',
-            'api/EInvoice.Api': b'api', 'api/wwwroot/index.html': b'html', 'api/wwwroot/app.js': b'js', 'einvoice-server': b'server',
             'schemas/invoice-input-v1.schema.json': b'{}', 'schemas/invoice-batch-v1.schema.json': b'{}',
             'schemas/existing-pdf-input-v1.schema.json': b'{}', 'schemas/offline-assets-v1.schema.json': b'{}', 'schemas/offline-runtime-v1.schema.json': b'{}', 'dependency-sbom.cdx.json': b'{"bomFormat":"CycloneDX"}',
             'docs/openapi-erp-v1.yaml': b'openapi: 3.1.0',

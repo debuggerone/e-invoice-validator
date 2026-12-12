@@ -101,7 +101,6 @@ def publish(project, directory):
         for path, data in before.items():
             path.write_bytes(data)
 publish('EInvoice.Cli', 'cli')
-publish('EInvoice.Api', 'api')
 publish('EInvoice.Validation.Worker', 'worker')
 if args.rid.startswith('win-'):
     publish('EInvoice.Hybrid.Limiter', 'hybrid-limiter')
@@ -115,7 +114,7 @@ if args.native_frontend:
     (stage / 'native').mkdir()
     shutil.copy2(native, stage / 'native' / native.name)
 run(sys.executable, str(ROOT / 'scripts/inventory-nuget-licenses.py'), '--publish', str(stage / 'cli'),
-    '--publish', str(stage / 'api'), '--publish', str(stage / 'worker'), *(['--publish', str(stage / 'hybrid-limiter')] if args.rid.startswith('win-') else []),
+    '--publish', str(stage / 'worker'), *(['--publish', str(stage / 'hybrid-limiter')] if args.rid.startswith('win-') else []),
     '--notices', str(stage / 'licenses' / 'dependencies'))
 inventory = json.loads((stage / 'licenses/dependencies/dependency-license-inventory.json').read_text(encoding='utf-8'))
 components = json.loads(sbom.read_text(encoding='utf-8')).get('components', [])
@@ -139,24 +138,10 @@ shutil.copyfile(sbom, stage / 'dependency-sbom.cdx.json')
 (stage / 'distribution.json').write_text(json.dumps({'schemaVersion': 1, 'version': args.version, 'sourceCommit': args.source_commit, 'rid': args.rid}, indent=2) + '\n', encoding='utf-8')
 if args.rid.startswith('win-'):
     (stage / 'einvoice.cmd').write_bytes(b'@echo off\r\nif not defined EINVOICE_HYBRID_LIMITER set "EINVOICE_HYBRID_LIMITER=%~dp0hybrid-limiter\\EInvoice.Hybrid.Limiter.exe"\r\n"%~dp0cli\\EInvoice.Cli.exe" %*\r\nexit /b %errorlevel%\r\n')
-    (stage / 'einvoice-server.cmd').write_text(
-        '@echo off\n'
-        'if not defined EINVOICE_VALIDATION_WORKER set "EINVOICE_VALIDATION_WORKER=%~dp0worker\\EInvoice.Validation.Worker.exe"\n'
-        'if not defined ASPNETCORE_URLS set "ASPNETCORE_URLS=http://127.0.0.1:8080"\n'
-        'if not defined EINVOICE_API_KEY echo Set EINVOICE_API_KEY before starting EInvoice. & if not defined EINVOICE_API_KEY exit /b 1\n'
-        'if not defined EINVOICE_RULE_PACKAGE_PATH echo Set EINVOICE_RULE_PACKAGE_PATH before starting EInvoice. & if not defined EINVOICE_RULE_PACKAGE_PATH exit /b 1\n'
-        'if not defined EINVOICE_RULE_VERSION echo Set EINVOICE_RULE_VERSION before starting EInvoice. & if not defined EINVOICE_RULE_VERSION exit /b 1\n'
-        'pushd "%~dp0api"\n'
-        '"%~dp0api\\EInvoice.Api.exe"\n'
-        'popd\n', encoding='utf-8', newline='\r\n')
-
 else:
     launcher = stage / 'einvoice'
     launcher.write_text('#!/bin/sh\nset -eu\nroot=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\nexec "$root/cli/EInvoice.Cli" "$@"\n', encoding='utf-8')
     launcher.chmod(0o755)
-    server = stage / 'einvoice-server'
-    server.write_text('#!/bin/sh\nset -eu\nroot=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\n: "${EINVOICE_API_KEY:?Set EINVOICE_API_KEY}" "${EINVOICE_RULE_PACKAGE_PATH:?Set EINVOICE_RULE_PACKAGE_PATH}" "${EINVOICE_RULE_VERSION:?Set EINVOICE_RULE_VERSION}"\nexport EINVOICE_VALIDATION_WORKER="${EINVOICE_VALIDATION_WORKER:-$root/worker/EInvoice.Validation.Worker}"\nexport ASPNETCORE_URLS="${ASPNETCORE_URLS:-http://127.0.0.1:8080}"\ncd "$root/api"\nexec "$root/api/EInvoice.Api"\n', encoding='utf-8')
-    server.chmod(0o755)
 files = []
 for path in sorted(stage.rglob('*')):
     if path.is_symlink():
