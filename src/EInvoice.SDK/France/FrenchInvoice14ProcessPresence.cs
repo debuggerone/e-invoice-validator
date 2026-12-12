@@ -4,7 +4,7 @@ using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
 
-/// <summary>Checks published 1.4 billing framework presence (BR-FR-08).</summary>
+/// <summary>Checks published 1.4 billing framework presence and final-invoice type compatibility.</summary>
 public static class FrenchInvoice14ProcessPresence
 {
     public static FrenchInvoice15BusinessResult Check(byte[] xml)
@@ -39,8 +39,15 @@ public static class FrenchInvoice14ProcessPresence
             var profile = profiles[0].Value;
             if (profile is not ("urn:cen.eu:en16931:2017" or "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr") &&
                 !(isCii && profile is ("urn:factur-x.eu:1p0:basicwl" or "urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic" or "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended"))) return Incomplete();
-            if (processes.Length == 1 && !string.IsNullOrWhiteSpace(processes[0].Value)) return new(true, []);
-            return new(true, [new Issue("france-invoice-1.4", "error", "A French billing framework code is required.", "BR-FR-08")]);
+            if (processes.Length == 0 || string.IsNullOrWhiteSpace(processes[0].Value))
+                return new(true, [new Issue("france-invoice-1.4", "error", "A French billing framework code is required.", "BR-FR-08")]);
+            if (processes[0].Value is not ("B4" or "S4" or "M4")) return new(true, []);
+            var types = isCii ? root.Elements(cii + "ExchangedDocument").Elements(ram + "TypeCode").Take(2).ToArray() :
+                root.Elements(cbc + (root.Name.LocalName == "Invoice" ? "InvoiceTypeCode" : "CreditNoteTypeCode")).Take(2).ToArray();
+            if (types.Length != 1 || types[0].HasElements || string.IsNullOrWhiteSpace(types[0].Value)) return Incomplete();
+            if (types[0].Value is "386" or "500" or "503")
+                return new(true, [new Issue("france-invoice-1.4", "error", "A final invoice framework cannot use an advance invoice type.", "BR-FR-CO-08")]);
+            return new(true, []);
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }
     }
