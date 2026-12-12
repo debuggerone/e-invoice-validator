@@ -85,7 +85,9 @@ public static class FrenchGroupedInvoiceReporting15
             var process = processFields[0].Value;
             EnsureMappedHeaderPeriods(root, cii);
             EnsureMappedHeaderDelivery(root, cii);
-            EnsureMappedTaxBreakdowns(root, cii);
+            var taxIssues = CheckMappedTaxBreakdowns(root, cii);
+            if (taxIssues.Count != 0)
+                return new(false, [], taxIssues) { SourceSchemaChecked = sourceSchema is not null, SourceSchemaDescriptorSha256 = sourceSchema?.DescriptorSha256 };
             if (cii && context.UblGroupGrossAmounts is not null)
                 return Incomplete("UBL group gross evidence cannot be used with a CII source invoice.");
             var multi = process is "S8" or "B8" or "M8";
@@ -164,7 +166,7 @@ public static class FrenchGroupedInvoiceReporting15
         }
     }
 
-    private static void EnsureMappedTaxBreakdowns(XElement root, bool cii)
+    private static IReadOnlyList<Issue> CheckMappedTaxBreakdowns(XElement root, bool cii)
     {
         XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
         var currencyFields = cii
@@ -174,8 +176,13 @@ public static class FrenchGroupedInvoiceReporting15
             throw new InvalidDataException("The grouped invoice currency is ambiguous.");
         var taxes = cii ? root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "ApplicableHeaderTradeSettlement").Elements(Ram + "ApplicableTradeTax") :
             root.Elements(cac + "TaxTotal").Elements(cac + "TaxSubtotal");
+        var issues = new List<Issue>();
+        var index = 0;
         foreach (var tax in taxes)
         {
+            index++;
+            try
+            {
             var allowed = cii ? new HashSet<XName> { Ram + "CalculatedAmount", Ram + "TypeCode", Ram + "ExemptionReason", Ram + "BasisAmount", Ram + "CategoryCode", Ram + "ExemptionReasonCode", Ram + "DueDateTypeCode", Ram + "RateApplicablePercent" } :
                 new HashSet<XName> { Cbc + "TaxableAmount", Cbc + "TaxAmount", cac + "TaxCategory" };
             if (tax.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) || tax.Elements().Any(field => !allowed.Contains(field.Name)) ||
@@ -221,7 +228,20 @@ public static class FrenchGroupedInvoiceReporting15
                 if (amount.HasElements || amount.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration && attribute.Name != "currencyID") ||
                     (amount.Attribute("currencyID") is { } amountCurrency && amountCurrency.Value != currencyFields[0].Value))
                     throw new InvalidDataException("A grouped VAT breakdown amount has unsupported metadata or a conflicting currency.");
+            }
+            catch (InvalidDataException ex)
+            {
+                // Diagnose other source breakdowns independently, but never project
+                // a partial invoice after any breakdown fails the lossless check.
+                issues.Add(new Issue("france-invoice-reporting-1.5", "information", $"VAT breakdown {index}: {ex.Message}"));
+                if (issues.Count == 998)
+                {
+                    issues.Add(new Issue("france-invoice-reporting-1.5", "information", "Further VAT breakdown diagnostics were omitted."));
+                    break;
+                }
+            }
         }
+        return issues.AsReadOnly();
     }
 
     private static void EnsureMappedHeaderDelivery(XElement root, bool cii)
