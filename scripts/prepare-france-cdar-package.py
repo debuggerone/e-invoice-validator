@@ -7,7 +7,7 @@ import json
 from pathlib import Path, PurePosixPath
 import tempfile
 import zipfile
-from france_upstream_notices import preserve_repository_license
+from france_upstream_notices import preserve_repository_license, record_asset_notice, write_asset_notices
 
 ROOT = Path(__file__).resolve().parents[1]
 COMMIT = '97ba0f3d4ef2abed5780e9490d5c3a2be832ab1d'
@@ -47,6 +47,7 @@ def main():
         preserve_repository_license(source, COMMIT, bundle)
         assets = {}
         paths = {}
+        notices = []
         for item in selected:
             name = item.filename[len(PREFIX):]
             relative = PurePosixPath(name)
@@ -55,6 +56,7 @@ def main():
             if name.casefold() in paths or item.file_size > 16_000_000 or item.compress_size > 16_000_000 or (item.external_attr >> 16) & 0o170000 == 0o120000:
                 raise ValueError('Duplicate, linked or oversized asset')
             data = source.read(item)
+            record_asset_notice(notices, name, item.filename, data)
             target = bundle.joinpath(*relative.parts)
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
@@ -62,6 +64,7 @@ def main():
             paths[name.casefold()] = key
             assets[key] = {'path': name, 'sha256': hashlib.sha256(data).hexdigest(), 'source': URL,
                            'license': 'FNFE-MPE release; see upstream notices and asset terms', 'distribution': 'download'}
+        write_asset_notices(bundle, notices)
         entry, transform = paths[ENTRY.casefold()], paths[XSLT.casefold()]
         manifest = {'schemaVersion': 1, 'standard': 'france-cdar', 'version': '1.4.0.04', 'artifacts': assets,
                     'profiles': {'cdar': {'syntax': 'CrossDomainAcknowledgementAndResponse',

@@ -200,7 +200,7 @@ French exchange-schema checking and bidirectional or multi-seller view extractio
 
 The latest published FNFE-MPE validation package is 1.4.0.04. The project can download and prepare it for French invoice profiles and CDAR; the [France conformance workflow](../.github/workflows/france-conformance.yml) pins and checks the download before preparing the packages. The package is not bundled automatically with every installation. A newer complete FNFE-MPE rule package has not been verified as published; selected checks based on the separately supplied 1.5 material do not constitute a complete replacement.
 
-The invoice and CDAR importers retain the authenticated source repository's LICENSE in `upstream-notices/`. Original asset files remain unchanged, including any notices they contain. The repository license does not replace separate terms or notices in third-party assets.
+The invoice and CDAR importers retain the authenticated source repository's LICENSE in `upstream-notices/`. They also write `asset-notices.json`, recording each imported asset's source path, SHA-256 and embedded XML copyright or license comments. Original asset files remain unchanged. An empty notice list does not establish licensing terms, and the repository license does not replace separate terms or notices in third-party assets.
 
 The v0.5.0 validation batch checked the documented historical French profiles and the five Factur-X 1.10 profiles. Full AFNOR 1.5 coverage is outside this release and is tracked in [#122](https://github.com/debuggerone/e-invoice-validator/issues/122); the selected 1.5 checks documented below do not establish complete conformance. [Validation batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/48622253549)
 
