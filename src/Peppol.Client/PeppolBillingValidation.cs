@@ -27,10 +27,23 @@ public sealed class PeppolBillingValidation
         ArgumentNullException.ThrowIfNull(message);
         if (!PeppolBillingParticipantRules.Applies(message.Capability))
             throw new ArgumentException("Message does not use the supported UBL Billing 3.0 profile.", nameof(message));
+        ValidateRouting(message);
+        return _rules.Validate(message.Payload, _version, _validator);
+    }
+
+    internal static void ValidateRouting(Message message)
+    {
         var identity = ProfileDetection.Detect(message.Payload);
         if (identity.Identity is null || identity.Identity.SpecificationId != "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0" ||
             identity.Identity.ProcessId != message.Capability.Process)
             throw new InvalidDataException("Billing document profile or process does not match the AS4 capability.");
-        return _rules.Validate(message.Payload, _version, _validator);
+        var documentType = identity.Identity.Syntax switch
+        {
+            InvoiceSyntax.UblInvoice => "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2::Invoice",
+            InvoiceSyntax.UblCreditNote => "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2::CreditNote",
+            _ => null
+        };
+        if (documentType is null || message.Capability.DocumentType != documentType + "##" + identity.Identity.SpecificationId + "::2.1")
+            throw new InvalidDataException("Billing document syntax does not match the AS4 capability.");
     }
 }
