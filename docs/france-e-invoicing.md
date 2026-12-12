@@ -236,7 +236,7 @@ The supplement checks the mapped sender, issuer and recipient role lists. CDV-CL
 
 When a standard status code is provided, CDV-CL-05 checks whether it belongs to the transmission or processing phase and applies the annex's listed mappings, including the information-only code for other processing statuses. Transmission statuses without an explicit correspondence remain subject to the phase list rather than an inferred mapping.
 
-CDV-CL-06 checks both the referenced invoice status and any detail status against the AFNOR 1.5 invoice status table. Platform-specific restrictions remain a separate check.
+CDV-CL-06 checks both the referenced invoice status and any detail status against the AFNOR 1.5 invoice status table. CDV-CL-05 checks each unambiguous standard status against the known phase and mapping; repeated standard statuses or values containing nested elements leave the result incomplete. Platform-specific restrictions remain a separate check.
 
 For messages addressed to the public platform, the focused CDAR check also applies P1.18: a reported amount requires an applicable VAT rate, including in characteristics other than `MEN`. Supplied rates are checked against the G1.24 values and the mapped field's precision; equivalent values such as `20` and `20.00` are accepted.
 

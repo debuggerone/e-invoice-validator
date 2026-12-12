@@ -810,18 +810,19 @@ public static class FrenchCdar15Supplement
                     if (!referenceRecipientRoleAmbiguous && referenceRecipientRole is not null && referenceRecipientRole != "DFH" && !SenderRoles.Contains(referenceRecipientRole))
                         Add("BR-FR-CDV-CL-08", "The referenced invoice recipient role is not permitted.", referencedRecipient);
                 }
-                var standardStatus = reference.Element(Ram + "StatusCode");
+                var standardStatuses = reference.Elements(Ram + "StatusCode").ToArray();
+                if (standardStatuses.Length > 1 || standardStatuses.Any(s => s.HasElements)) complete = false;
                 string? expectedStatus = null;
                 if (messageType is not null && status is not null && InvoiceStatuses.Contains(status))
                 {
                     if (KnownStandardStatuses.TryGetValue((messageType, status), out var mappedStatus)) expectedStatus = mappedStatus;
                     else if (messageType == "23") expectedStatus = "5";
                 }
-                if (standardStatus is not null &&
-                    ((messageType == "305" && !TransmissionStandardStatuses.Contains(standardStatus.Value)) ||
-                     (messageType == "23" && !ProcessingStandardStatuses.Contains(standardStatus.Value)) ||
-                     (expectedStatus is not null && standardStatus.Value != expectedStatus)))
-                    Add("BR-FR-CDV-CL-05", "The standard status code is not permitted for this lifecycle phase.", standardStatus);
+                foreach (var standardStatus in standardStatuses.Where(s => !s.HasElements))
+                    if ((messageType == "305" && !TransmissionStandardStatuses.Contains(standardStatus.Value)) ||
+                        (messageType == "23" && !ProcessingStandardStatuses.Contains(standardStatus.Value)) ||
+                        (expectedStatus is not null && standardStatus.Value != expectedStatus))
+                        Add("BR-FR-CDV-CL-05", "The standard status code is not permitted for this lifecycle phase.", standardStatus);
                 if (!statusAmbiguous && string.IsNullOrWhiteSpace(status))
                     Add("BR-FR-CDV-12", "A referenced document requires a lifecycle status code.", reference);
                 else if (status is not null && !InvoiceStatuses.Contains(status))
