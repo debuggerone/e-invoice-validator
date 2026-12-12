@@ -82,6 +82,15 @@ public static class PortableRulePackage
         if (manifest.Standard == "france-invoice" && manifest.Version == "1.5-partial-facturx-1.10.0" &&
             manifestHash != "f52ade3468797e2d0fc7a75ae25850e5bb8fc2a46037d4133ce0e55ece8c450e")
             throw new InvalidDataException("French 1.5 partial composite manifest identity mismatch");
+        if (manifest.Standard == "france-invoice" && manifest.Version == "1.4.0.04" && manifestHash is not (
+            "766a4bbd572b1d702c57b18b82fbd22e32c3871b9e142b2c9fc221b8ce99fd9e" or // Factur-X BASIC-WL CII
+            "4f2667a8fd3721deac3ddddc02a713d248ac0e03d0edca344ebfa26236b8e654" or // Factur-X EN 16931 CII
+            "0af8ac4f6feef440076e46edaf55b9cf8a5f1842bacbb86e6f1433e31775b948" or // Factur-X EXTENDED CII
+            "a71a7cd901c95fdad8275b8810528d66dca54e1f92a6e114899208909d1ace90" or // EXTENDED-CTC-FR CII
+            "3c5500134d495764ed6a8c39c62568ed39501bc1fc5c16367dff2c1b2c408fd3" or // EXTENDED-CTC-FR UBL
+            "c58be11e82b5f3b69003d7f36b050fd7e2d57db65e1946f78eeed9a9bb186d66" or // EN 16931 CII
+            "15274e72f079a3463357d84e54addb375ffea878cdcda13557f46aaa7f2944e0")) // EN 16931 UBL
+            throw new InvalidDataException("Historical French invoice manifest does not match a pinned FNFE profile package");
         if ((manifest.Standard is "france-invoice" or "france-cdar") &&
             !(manifest.Standard == "france-invoice" && manifest.Version == "1.5-partial-facturx-1.10.0") &&
             trustedPublicKey is null && expectedSha256 is null)
