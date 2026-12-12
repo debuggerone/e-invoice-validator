@@ -159,9 +159,23 @@ public static class FrenchInvoice15DateSupplement
             date = DateOnly.FromDateTime(XmlConvert.ToDateTimeOffset(field.Value).DateTime);
             return true;
         }
-        return field.Name.LocalName == "DateTimeString" && !field.HasElements &&
-            (string?)field.Attribute("format") == "102" &&
-            DateOnly.TryParseExact(field.Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
+        if (field.Name.LocalName != "DateTimeString" || field.HasElements) return false;
+        var format = (string?)field.Attribute("format");
+        if (format == "102")
+            return DateOnly.TryParseExact(field.Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
+        if (format == "205")
+        {
+            var value = field.Value;
+            if (!Regex.IsMatch(value, @"^[0-9]{12}[+-][0-9]{4}$", RegexOptions.CultureInvariant)) return false;
+            var normalized = value[..15] + ":" + value[15..];
+            if (!DateTimeOffset.TryParseExact(normalized, "yyyyMMddHHmmzzz", CultureInfo.InvariantCulture, DateTimeStyles.None, out var offsetDate)) return false;
+            date = DateOnly.FromDateTime(offsetDate.DateTime);
+            return true;
+        }
+        var pattern = format switch { "203" => "yyyyMMddHHmm", "204" => "yyyyMMddHHmmss", _ => null };
+        if (pattern is null || !DateTime.TryParseExact(field.Value, pattern, CultureInfo.InvariantCulture, DateTimeStyles.None, out var timestamp)) return false;
+        date = DateOnly.FromDateTime(timestamp);
+        return true;
     }
 
     // UN/CEFACT 209 and 502 encode only a clock time or time interval,
