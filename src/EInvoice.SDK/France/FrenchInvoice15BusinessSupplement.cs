@@ -119,6 +119,7 @@ public static class FrenchInvoice15BusinessSupplement
             var reasonList = reasons.ToArray();
             var missingDeliverySiren = false;
             var missingPartySirenClassification = false;
+            var ambiguousPartyIdentifier = false;
             var seenDeliverySirets = new HashSet<string>(StringComparer.Ordinal);
             if (deliverySirens is { Count: > 10000 } || (deliverySirens is not null && deliverySirens.Any(pair =>
                 pair.Key.Length != 14 || pair.Key.Any(c => c is < '0' or > '9') || pair.Value is null || pair.Value.Length != 9 || pair.Value.Any(c => c is < '0' or > '9'))))
@@ -172,12 +173,14 @@ public static class FrenchInvoice15BusinessSupplement
                     : party.Name == Cac + "Party" && party.Parent?.Name == Cac + "AccountingSupplierParty";
                 if (!isSeller && schemes.Any(s => s == "0231") && !issues.Any(i => i.Rule == "BR-FR-CO-11"))
                     issues.Add(new Issue("france-invoice-1.5", "error", "The single-taxable-entity identifier is restricted to the seller.", "BR-FR-CO-11"));
-                var siretIds = ids.Where(id => (string?)id.Attribute("schemeID") == "0009").Select(id => id.Value).ToArray();
-                var legalIds = (ciiDocument ? party.Elements(Ram + "SpecifiedLegalOrganization").SelectMany(p => p.Elements(Ram + "ID")) : party.Elements(Cac + "PartyLegalEntity").SelectMany(p => p.Elements(Cbc + "CompanyID")))
-                    .Where(id => (string?)id.Attribute("schemeID") == "0002").Select(id => id.Value).ToArray();
+                var siretIds = ids.Where(id => (string?)id.Attribute("schemeID") == "0009" && !id.HasElements).Select(id => id.Value).ToArray();
                 var legalIdentifiers = ciiDocument
                     ? party.Elements(Ram + "SpecifiedLegalOrganization").SelectMany(p => p.Elements(Ram + "ID"))
                     : party.Elements(Cac + "PartyLegalEntity").SelectMany(p => p.Elements(Cbc + "CompanyID"));
+                var ambiguousLegalSiren = legalIdentifiers.Any(id => id.HasElements && (string?)id.Attribute("schemeID") is (null or "0002"));
+                if (ids.Concat(legalIdentifiers).Any(id => id.HasElements && (string?)id.Attribute("schemeID") is (null or "0002" or "0009" or "0231")))
+                    ambiguousPartyIdentifier = true;
+                var legalIds = legalIdentifiers.Where(id => (string?)id.Attribute("schemeID") == "0002" && !id.HasElements).Select(id => id.Value).ToArray();
                 var unmarkedLegalIds = legalIdentifiers.Where(id => id.Attribute("schemeID") is null && !id.HasElements &&
                     id.Value.Length == 9 && id.Value.All(c => c is >= '0' and <= '9')).Select(id => id.Value).ToArray();
                 var isBuyer = ciiDocument
@@ -186,17 +189,25 @@ public static class FrenchInvoice15BusinessSupplement
                 var classifiedSiren = isSeller ? sellerLegalSiren : isBuyer ? buyerLegalSiren : null;
                 if (legalIds.Length == 0 && classifiedSiren is not null && unmarkedLegalIds.Length == 1 && classifiedSiren == unmarkedLegalIds[0])
                     legalIds = [classifiedSiren];
-                if (ids.Concat(legalIdentifiers).Any(id => ((string?)id.Attribute("schemeID") is "0002" or "0231") &&
+                if (ids.Concat(legalIdentifiers).Any(id => !id.HasElements && ((string?)id.Attribute("schemeID") is "0002" or "0231") &&
                         (id.Value.Length != 9 || id.Value.Any(c => c is < '0' or > '9'))) &&
                     !issues.Any(i => i.Rule == "BR-FR-32"))
                     issues.Add(new Issue("france-invoice-1.5", "error", "A party identifier using scheme 0002 or 0231 must contain exactly nine digits.", "BR-FR-32"));
                 var deliveryParty = ciiDocument && party.Name == Ram + "ShipToTradeParty";
                 var invalidSiret = deliveryParty
-                    ? siretIds.Select(siret => DeliveryMatches(siret, legalIds)).ToArray().Any(matches => !matches)
+                    ? siretIds.Select(siret =>
+                    {
+                        if (ambiguousLegalSiren && siret.Length == 14 && siret.All(c => c is >= '0' and <= '9') &&
+                            !legalIds.Any(siren => siren.Length == 9 && siren == siret[..9]))
+                        { seenDeliverySirets.Add(siret); missingPartySirenClassification = true; return false; }
+                        return !DeliveryMatches(siret, legalIds);
+                    }).Any(invalid => invalid)
                     : siretIds.Select(siret =>
                     {
                         if (siret.Length != 14 || siret.Any(c => c is < '0' or > '9')) return true;
-                        if (legalIds.Length != 0) return !legalIds.Any(siren => siren.Length == 9 && siren == siret[..9]);
+                        if (legalIds.Any(siren => siren.Length == 9 && siren == siret[..9])) return false;
+                        if (ambiguousLegalSiren) { missingPartySirenClassification = true; return false; }
+                        if (legalIds.Length != 0) return true;
                         if (unmarkedLegalIds.Length == 0) return true;
                         missingPartySirenClassification = true;
                         return false;
@@ -208,8 +219,10 @@ public static class FrenchInvoice15BusinessSupplement
             if (!ciiDocument)
             {
                 var levels = new[] { root }.Concat(root.Elements().Where(e => e.Name == Cac + "InvoiceLine" || e.Name == Cac + "CreditNoteLine"));
-                var deliverySirets = levels.SelectMany(l => l.Elements(Cac + "Delivery")).Elements(Cac + "DeliveryLocation").Elements(Cbc + "ID")
-                    .Where(id => (string?)id.Attribute("schemeID") == "0009").Select(id => id.Value).ToArray();
+                var deliveryIds = levels.SelectMany(l => l.Elements(Cac + "Delivery")).Elements(Cac + "DeliveryLocation").Elements(Cbc + "ID")
+                    .Where(id => (string?)id.Attribute("schemeID") == "0009").ToArray();
+                if (deliveryIds.Any(id => id.HasElements)) ambiguousPartyIdentifier = true;
+                var deliverySirets = deliveryIds.Where(id => !id.HasElements).Select(id => id.Value).ToArray();
                 var deliveryMatches = deliverySirets.Select(siret => DeliveryMatches(siret, [])).ToArray();
                 if (deliveryMatches.Any(matches => !matches) && !issues.Any(i => i.Rule == "BR-FR-09"))
                     issues.Add(new Issue("france-invoice-1.5", "error", "A delivery SIRET must contain 14 digits and match its supplied legal SIREN.", "BR-FR-09"));
@@ -260,12 +273,14 @@ public static class FrenchInvoice15BusinessSupplement
             if (missingDeliverySiren)
                 issues.Add(new Issue("france-invoice-1.5", "information", "A delivery SIRET cannot be compared without the delivery party's legal SIREN.", "BR-FR-09"));
             if (missingPartySirenClassification)
-                issues.Add(new Issue("france-invoice-1.5", "information", "An unmarked legal identifier needs authenticated SIREN classification before comparing it with a SIRET.", "BR-FR-09"));
+                issues.Add(new Issue("france-invoice-1.5", "information", "A legal SIREN is not unambiguously available for comparison with a SIRET.", "BR-FR-09"));
+            if (ambiguousPartyIdentifier)
+                issues.Add(new Issue("france-invoice-1.5", "information", "A SIREN or SIRET identifier is not an unambiguous scalar.", "BR-FR-09"));
             if (unknownFranchise)
                 issues.Add(new Issue("france-invoice-1.5", "information", "Seller VAT franchise status was not supplied; BR-FR-CO-16 remains unchecked."));
             if (conflictingFranchise)
                 issues.Add(new Issue("france-invoice-1.5", "information", "Seller VAT franchise context conflicts with the invoice exemption code."));
-            return new(!missingDeliverySiren && !missingPartySirenClassification && !unknownFranchise && !conflictingFranchise, issues.AsReadOnly());
+            return new(!missingDeliverySiren && !missingPartySirenClassification && !ambiguousPartyIdentifier && !unknownFranchise && !conflictingFranchise, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException)
         {
