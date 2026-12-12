@@ -35,6 +35,8 @@ public sealed record FrenchGroupedHeaderReferenceContext15(string InputSha256, I
     public IReadOnlyDictionary<string, bool>? AdditionalUblHeaderFieldsByInvoice { get; init; }
     /// <summary>For multi-seller units, source-bound applicability of additional UBL process, party, statement and delivery terms fields.</summary>
     public IReadOnlyDictionary<string, bool>? AdditionalUblPartyFieldsByInvoice { get; init; }
+    /// <summary>For multi-seller units, source-bound applicability of the CII header billing period.</summary>
+    public IReadOnlyDictionary<string, bool>? CiiBillingPeriodByInvoice { get; init; }
     /// <summary>For multi-seller units, source-bound applicability of all UBL header invoice periods.</summary>
     public IReadOnlyDictionary<string, bool>? UblInvoicePeriodsByInvoice { get; init; }
     /// <summary>Per-occurrence applicability of source header prior-invoice references, keyed by invoice and zero-based source position.</summary>
@@ -185,6 +187,15 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             throw new InvalidDataException("UBL invoice period allocations do not match the captured multi-seller invoice.");
         if (multi && ublPeriodsPresent && ublPeriodFacts is null)
             throw new InvalidDataException("UBL invoice periods require source-bound allocation for every group.");
+        var ciiPeriodPresent = cii && root.Elements(ciiNs + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement")
+            .Elements(ram + "BillingSpecifiedPeriod").Any();
+        var ciiPeriodFacts = referenceContext?.CiiBillingPeriodByInvoice is { } suppliedCiiPeriod
+            ? new Dictionary<string, bool>(suppliedCiiPeriod, StringComparer.Ordinal) : null;
+        if (ciiPeriodFacts is not null && (!cii || !multi || ciiPeriodFacts.Count != viewIds.Count ||
+            ciiPeriodFacts.Keys.Any(key => !viewIds.Contains(key)) || !ciiPeriodPresent))
+            throw new InvalidDataException("CII billing period allocations do not match the captured multi-seller invoice.");
+        if (multi && ciiPeriodPresent && ciiPeriodFacts is null)
+            throw new InvalidDataException("The CII billing period requires source-bound allocation for every group.");
         var allocation = ReadPrincipalAdjustments(root, views, cii);
         var output = new List<FrenchGroupedUnitInvoice15>(views.Count);
         foreach (var view in views)
@@ -263,6 +274,9 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             xml = RestoreSelectedTaxBreakdowns(xml, selectedSource.Xml, view, !multi && view.InvoiceId != SourceInvoiceId(root, cii), cii, limits);
             xml = RestoreSellerTaxRepresentative(xml, snapshot, cii, view.Seller, limits);
             xml = RestoreSharedPaymentFields(xml, sharedSource, view, multi, cii, limits, paymentFact);
+            if (cii)
+                xml = RestoreCiiHeaderPeriod(xml, sharedSource, multi ? ciiPeriodFacts?.GetValueOrDefault(view.InvoiceId) == true :
+                    SourceInvoiceId(root, true) == view.InvoiceId || paymentFact == true, limits);
             if (!cii && (!multi || extraUblFacts?.GetValueOrDefault(view.InvoiceId) == true))
                 xml = RestoreAdditionalUblHeaderFields(xml, sharedSource, view, multi, headerFact, limits);
             if (!cii && (!multi || extraUblPartyFacts?.GetValueOrDefault(view.InvoiceId) == true))
@@ -706,6 +720,28 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
     }
 
+    private static byte[] RestoreCiiHeaderPeriod(byte[] generated, byte[] source, bool applies, XmlInputLimits limits)
+    {
+        XNamespace rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+        XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+        var original = FrenchBoundedXml.Load(source);
+        var target = FrenchBoundedXml.Load(generated);
+        var from = original.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement").Single();
+        var to = target.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement").Single();
+        var periods = from.Elements(ram + "BillingSpecifiedPeriod").Take(2).ToArray();
+        if (periods.Length > 1) throw new InvalidDataException("The source CII billing period is ambiguous.");
+        to.Elements(ram + "BillingSpecifiedPeriod").Remove();
+        if (applies && periods.Length == 1)
+        {
+            var before = to.Elements().FirstOrDefault(element => element.Name == ram + "SpecifiedTradeAllowanceCharge" ||
+                element.Name == ram + "SpecifiedLogisticsServiceCharge" || element.Name == ram + "SpecifiedTradePaymentTerms" ||
+                element.Name == ram + "SpecifiedTradeSettlementHeaderMonetarySummation" || element.Name == ram + "SpecifiedFinancialAdjustment" ||
+                element.Name == ram + "InvoiceReferencedDocument" || element.Name == ram + "ReceivableSpecifiedTradeAccountingAccount" || element.Name == ram + "SpecifiedAdvancePayment");
+            if (before is null) to.Add(new XElement(periods[0])); else before.AddBeforeSelf(new XElement(periods[0]));
+        }
+        return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
+    }
+
     // These optional UBL aggregates apply only where the caller allocated their original roles.
     private static byte[] RestoreAdditionalUblPartyFields(byte[] generated, byte[] source, FrenchReportingView15 view,
         bool multi, bool? inverseApply, XmlInputLimits limits)
@@ -809,7 +845,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         if (!multi && SourceInvoiceId(original, cii) != view.InvoiceId)
         {
             var names = cii
-                ? new HashSet<XName> { ram + "CreditorReferenceID", ram + "PaymentReference", ram + "PayeeTradeParty", ram + "SpecifiedTradeSettlementPaymentMeans", ram + "SpecifiedTradePaymentTerms", ram + "InvoiceIssuerReference", ram + "InvoicerTradeParty", ram + "InvoiceeTradeParty", ram + "PayerTradeParty", ram + "TaxApplicableTradeCurrencyExchange" }
+                ? new HashSet<XName> { ram + "CreditorReferenceID", ram + "PaymentReference", ram + "PayeeTradeParty", ram + "SpecifiedTradeSettlementPaymentMeans", ram + "SpecifiedTradePaymentTerms", ram + "InvoiceIssuerReference", ram + "InvoicerTradeParty", ram + "InvoiceeTradeParty", ram + "PayerTradeParty", ram + "TaxApplicableTradeCurrencyExchange", ram + "BillingSpecifiedPeriod" }
                 : new HashSet<XName> { cbc + "DueDate", cac + "PayeeParty", cac + "PaymentMeans", cac + "PaymentTerms" };
             var from = cii ? original.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement").Single() : original;
             if (from.Elements().Any(element => names.Contains(element.Name)) && inverseApply is null)
