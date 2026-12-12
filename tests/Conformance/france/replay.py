@@ -37,6 +37,7 @@ for case, rule in (
     ('invalid-recipient-role', 'BR-FR-CDV-CL-04'),
     ('invalid-invoice-status', 'BR-FR-CDV-CL-06'),
     ('invalid-status-sender', 'AFNOR-1.4-CDAR-ACTORS'),
+    ('invalid-status-issuer', 'AFNOR-1.4-CDAR-ACTORS'),
 ):
     variant = ET.parse(positive)
     root = variant.getroot()
@@ -54,12 +55,14 @@ for case, rule in (
         doc.find(ram + 'RecipientTradeParty').find(ram + 'RoleCode').text = 'INVALID'
     elif case == 'invalid-invoice-status':
         reference.find(ram + 'ProcessConditionCode').text = 'INVALID'
-    else:
+    elif case == 'invalid-status-sender':
         doc.find(ram + 'SenderTradeParty').find(ram + 'RoleCode').text = 'SE'
+    else:
+        doc.find(ram + 'IssuerTradeParty').find(ram + 'RoleCode').text = 'SE'
     case_path = work / (case + '.xml')
     variant.write(case_path, encoding='utf-8', xml_declaration=True)
     options = []
-    if case == 'invalid-status-sender':
+    if case in ('invalid-status-sender', 'invalid-status-issuer'):
         facts_path = work / 'sender-actor-evidence.json'
         facts_path.write_text(json.dumps({'inputSha256': hashlib.sha256(case_path.read_bytes()).hexdigest(),
             'references': {'1': {'identifier': reference.find(ram + 'IssuerAssignedID').text,
@@ -70,7 +73,7 @@ for case, rule in (
     if result.returncode != 2 or not any(issue.get('Rule') == rule and issue.get('Severity') == 'error' for issue in payload.get('Issues', [])):
         raise RuntimeError(f'{case}: expected rejection {rule}; got {result.returncode}')
     report.append({'case': case, 'exit': result.returncode})
-    if case == 'invalid-status-sender':
+    if case in ('invalid-status-sender', 'invalid-status-issuer'):
         facts = json.loads(facts_path.read_text(encoding='utf-8'))
         facts['references']['1']['isB2b'] = False
         facts_path.write_text(json.dumps(facts), encoding='utf-8')

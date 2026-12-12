@@ -185,6 +185,8 @@ public static class FrenchCdar14Validator
         { "200", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "220", "221", "224", "225", "226", "227", "228" };
     private static readonly HashSet<string> PeerB2bPlatformSenderStatuses = new(StringComparer.Ordinal)
         { "200", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "220", "224", "225", "226", "227", "228" };
+    private static readonly HashSet<string> PeerB2bPlatformIssuerStatuses = new(StringComparer.Ordinal)
+        { "200", "201", "202", "203", "213" };
     // The pinned stylesheet includes these additional object statuses. Keep
     // its full accepted set here; it does not establish an exhaustive invoice list.
     private static readonly HashSet<string> OtherPackageStatuses = new(StringComparer.Ordinal)
@@ -872,6 +874,16 @@ public static class FrenchCdar14Validator
                                 messages.Length == 1 && senders.Length == 1 && senderRoles.Length == 1 && !senderRoles[0].HasElements &&
                                 !string.IsNullOrWhiteSpace(senderRoles[0].Value) && senderRoles[0].Value != "WK" && issues.Count < 999)
                                 issues.Add(new Issue("france-cdar-1.4", "error", "This B2B peer invoice status requires a platform sender role WK.", "AFNOR-1.4-CDAR-ACTORS"));
+                            var issuers = messages.Elements(Ram + "IssuerTradeParty").Take(2).ToArray();
+                            var issuerRoles = issuers.Elements(Ram + "RoleCode").Take(2).ToArray();
+                            if (PeerB2bPlatformIssuerStatuses.Contains(statuses[0].Value) &&
+                                objectTypes.Length == 1 && !objectTypes[0].HasElements && InvoiceTypes.Contains(objectTypes[0].Value) &&
+                                objectIds.Length == 1 && !objectIds[0].HasElements && boundFacts is not null &&
+                                boundFacts.TryGetValue(referenceIndex + 1, out var issuerFact) && issuerFact.IsB2b == true &&
+                                issuerFact.Identifier == objectIds[0].Value && messages.Length == 1 && issuers.Length == 1 &&
+                                issuerRoles.Length == 1 && !issuerRoles[0].HasElements &&
+                                !string.IsNullOrWhiteSpace(issuerRoles[0].Value) && issuerRoles[0].Value != "WK" && issues.Count < 999)
+                                issues.Add(new Issue("france-cdar-1.4", "error", "This B2B peer invoice status requires a platform issuer role WK.", "AFNOR-1.4-CDAR-ACTORS"));
                         }
                         if (publicProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "501")
                             RequiredValue(acknowledgement.Elements(Ram + "Name"), "FR-PPF-G7-22", "An unreadable flow requires its file name in the acknowledgement.");
