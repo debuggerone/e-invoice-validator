@@ -155,6 +155,7 @@ else if (cgroupRoot is not null || bubblewrap is not null)
 IsolatedValidator? frenchWorker = null;
 string? frenchPackageRoot = Environment.GetEnvironmentVariable("EINVOICE_FRANCE_PACKAGE_PATH");
 string? frenchVersion = null;
+bool frenchCdarSchemaConfigured = false, frenchReportingSchemaConfigured = false;
 if (!string.IsNullOrWhiteSpace(frenchPackageRoot))
 {
     var frenchKeyPath = Environment.GetEnvironmentVariable("EINVOICE_FRANCE_PUBLIC_KEY_PATH");
@@ -183,9 +184,11 @@ if (!string.IsNullOrWhiteSpace(frenchPackageRoot))
     bool InvalidPair(string? path, string? hash) => (path is null) != (hash is null) ||
         path is not null && (string.IsNullOrWhiteSpace(path) || path.Length > 1024 || Path.IsPathRooted(path) ||
         Path.GetRelativePath(frenchRoot, Path.GetFullPath(path, frenchRoot)).StartsWith("..", StringComparison.Ordinal) ||
-        hash!.Length != 64 || hash.Any(c => !char.IsAsciiHexDigit(c)));
+        hash!.Length != 64 || hash!.Any(c => !char.IsAsciiHexDigit(c)));
     if (InvalidPair(cdarDir, cdarHash) || InvalidPair(reportDir, reportHash) || InvalidPair(codePath, codeHash))
         throw new InvalidOperationException("French artifact paths must be relative to the signed package root and paired with SHA-256 identities.");
+    frenchCdarSchemaConfigured = cdarDir is not null;
+    frenchReportingSchemaConfigured = reportDir is not null;
     frenchWorker = new IsolatedValidator(isolatedOptions with
     {
         RuleTrustPublicKey = Convert.ToBase64String(frenchKey), RuleTrustSignature = Convert.ToBase64String(frenchSignature),
@@ -762,15 +765,30 @@ invoices.MapPost("/france/{operation}", async (HttpRequest request, string opera
             controlDate = parsed;
         }
         if (operation != "cdar" && controlDate is null) return Results.BadRequest(new { error = "Control date is required." });
+        if (operation == "cdar" && controlDate is not null) return Results.BadRequest(new { error = "Control date is only applicable to reporting." });
         if (root.TryGetProperty("schemaDate", out var schemaValue))
         {
             if (schemaValue.ValueKind != JsonValueKind.String || !DateOnly.TryParseExact(schemaValue.GetString(), "yyyy-MM-dd", out var parsed)) return Results.BadRequest(new { error = "Invalid schema date." });
             schemaDate = parsed;
         }
-        var xml = xmlProperty.GetBytesFromBase64();
-        if (xml.Length > frenchWorker.InputLimits.MaxBytes) return Results.Problem(statusCode: 413, title: "XML input exceeds byte limit.");
+        if (schemaDate is not null && !(operation == "cdar" ? frenchCdarSchemaConfigured : frenchReportingSchemaConfigured))
+            return Results.BadRequest(new { error = "Schema date requires a configured schema." });
         var metadata = JsonSerializer.Serialize(new { controlDate, schemaDate, context }, new JsonSerializerOptions(JsonSerializerDefaults.Web));
         if (Encoding.UTF8.GetByteCount(metadata) > 8192) return Results.Problem(statusCode: 413, title: "French context exceeds byte limit.");
+        var contextOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web)
+        {
+            MaxDepth = 32,
+            UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow,
+            Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter(allowIntegerValues: false) }
+        };
+        _ = operation switch
+        {
+            "cdar" => (object?)context.Deserialize<EInvoice.SDK.France.FrenchCdar15Context>(contextOptions),
+            "transaction-reporting" => context.Deserialize<EInvoice.SDK.France.FrenchTransactionReporting15Context>(contextOptions),
+            _ => context.Deserialize<EInvoice.SDK.France.FrenchPaymentReporting15Context>(contextOptions)
+        } ?? throw new JsonException("Missing French context.");
+        var xml = xmlProperty.GetBytesFromBase64();
+        if (xml.Length > frenchWorker.InputLimits.MaxBytes) return Results.Problem(statusCode: 413, title: "XML input exceeds byte limit.");
         var result = await frenchWorker.ValidateFrenchAsync(xml, frenchPackageRoot!, frenchVersion!, operation, metadata, cancellationToken);
         if (result.SupplementaryResult is not { } supplementary) return Results.Problem(statusCode: 503, title: "French isolated validation did not complete.");
         return Results.Ok(supplementary);
