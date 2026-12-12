@@ -310,6 +310,18 @@ public sealed class IsolatedValidator
         // Avoid inheriting application credentials and runtime injection settings.
         // An absolute executable is recommended; the platform supplies executable lookup.
         start.Environment.Clear();
+        // A framework-dependent worker must use the same trusted runtime installation
+        // as its parent when the shared issuance context binds the runtime identity.
+        // Derive it from the loaded runtime, not from inherited environment variables.
+        if (options.ExpectedEngineIdentity is not null && options.LinuxBubblewrap is null && options.WindowsAppContainerLauncher is null)
+        {
+            var runtimeDirectory = System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory();
+            var runtimeRoot = Directory.GetParent(runtimeDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar))?.Parent?.Parent?.FullName;
+            if (runtimeRoot is not null && Path.IsPathFullyQualified(runtimeRoot) && Directory.Exists(Path.Combine(runtimeRoot, "host", "fxr")))
+                start.Environment["DOTNET_ROOT"] = runtimeRoot;
+        }
+        if (Environment.GetEnvironmentVariable("EINVOICE_HYBRID_DEBUG_DIAGNOSTICS") == "1")
+            start.Environment["EINVOICE_WORKER_DEBUG_DIAGNOSTICS"] = "1";
         if (options.PrewarmRules)
             start.Environment["EINVOICE_PREWARM_RULES"] = "true";
         if (options.RuleTrustPublicKey is not null)

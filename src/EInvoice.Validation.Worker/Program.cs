@@ -74,6 +74,8 @@ try
 }
 catch (Exception e) when (e is IOException or InvalidDataException or InvalidOperationException or ArgumentException or JsonException or UnauthorizedAccessException or System.Xml.XmlException or System.Xml.Schema.XmlSchemaException or System.Security.Cryptography.CryptographicException or FormatException)
 {
+    if (Environment.GetEnvironmentVariable("EINVOICE_WORKER_DEBUG_DIAGNOSTICS") == "1")
+        await Console.Error.WriteLineAsync($"Worker failure: {e.GetType().Name}: {e.Message}");
     await JsonSerializer.SerializeAsync(output, new ValidationWorkerResponse(null, e.GetType().Name));
     await output.FlushAsync();
     return 1;
