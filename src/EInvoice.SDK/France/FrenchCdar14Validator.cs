@@ -1095,6 +1095,25 @@ public static class FrenchCdar14Validator
                         var publicContext = messageDocuments.Length == 1 && messageParties.Any(IsIdentifiedPublicPlatform);
                         var businessProfiles = reference.Elements(Ram + "ReferenceTypeCode").Take(2).ToArray();
                         var businessTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
+                        var messageSenders = messageDocuments.Elements(Ram + "SenderTradeParty").Take(2).ToArray();
+                        if (messageDocuments.Length == 1 && acknowledgements.Length == 1 && references.Length == 1 &&
+                            messageSenders.Length == 1 && IsIdentifiedPublicPlatform(messageSenders[0]) &&
+                            businessProfiles.Length == 1 && !businessProfiles[0].HasElements && businessProfiles[0].Value == "urn.cpro.gouv.fr:1p0:CDV:flux" &&
+                            businessTypes.Length == 1 && !businessTypes[0].HasElements && businessTypes[0].Value == "303" &&
+                            statuses.Length == 1 && !statuses[0].HasElements && !string.IsNullOrWhiteSpace(statuses[0].Value))
+                        {
+                            // For a flow status issued by the PPF, G7.32 says
+                            // the message recipient's identifier and role are not populated.
+                            foreach (var recipient in messageDocuments[0].Elements(Ram + "RecipientTradeParty"))
+                            {
+                                var recipientRoles = recipient.Elements(Ram + "RoleCode").Take(2).ToArray();
+                                var recipientIds = recipient.Elements(Ram + "GlobalID").ToArray();
+                                if (recipientRoles.Length > 1 || recipientRoles.Any(role => role.HasElements) || recipientIds.Any(id => id.HasElements)) continue;
+                                if ((recipientRoles.Any(role => !string.IsNullOrWhiteSpace(role.Value)) || recipientIds.Any(id =>
+                                    !string.IsNullOrWhiteSpace(id.Value) || !string.IsNullOrWhiteSpace((string?)id.Attribute("schemeID")))) && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The public platform does not populate recipient identifiers or roles on flow statuses.", "FR-PPF-G7-32"));
+                            }
+                        }
                         var businessSubject = businessProfiles.Length == 1 && !businessProfiles[0].HasElements &&
                             businessTypes.Length == 1 && !businessTypes[0].HasElements && ((businessProfiles[0].Value, businessTypes[0].Value) switch
                             {
