@@ -10,7 +10,11 @@ using EInvoice.Validation;
 namespace EInvoice.SDK.France;
 
 /// <summary>Caller attestation binding the source invoice and report template snapshots.</summary>
-public sealed record FrenchReporting14VatBinding(string InvoiceSha256, string TemplateSha256);
+public sealed record FrenchReporting14VatBinding(string InvoiceSha256, string TemplateSha256)
+{
+    /// <summary>Optional caller-attested zero-based source-to-template line positions, bound to both input hashes.</summary>
+    public IReadOnlyDictionary<int, int>? LineBindings { get; init; }
+}
 /// <summary>A selected-field report and the original 1.4 package's assessment, if construction succeeded.</summary>
 public sealed record FrenchReporting14VatConstructionResult(byte[]? Xml, FrenchReporting14PackageResult? Assessment, IReadOnlyList<Issue> Issues)
 {
@@ -457,29 +461,50 @@ public static class FrenchReporting14VatConstruction
             totals[0].ReplaceWith(mappedTotal);
             // Flux 10.1 places VAT subtotals after MonetaryTotal and before Line.
             mappedTotal.AddAfterSelf(projection.TaxSubTotals.Select(XElement.Parse));
-            // BT-129/BT-130 map to TT-62/TT-63. Bind each source line to
-            // an existing report line by order and distinct source product name;
-            // other line fields remain caller-supplied and package-assessed.
+            // BT-129/BT-130 map to TT-62/TT-63. An explicit caller
+            // attestation may bind source lines to template positions; otherwise
+            // retain the conservative order and distinct-name requirement.
             var sourceLines = parsed.Document.Lines;
             var templateLines = target.Elements("Line").Take(10001).ToArray();
             if (sourceLines.Count > 10000 || templateLines.Length != sourceLines.Count ||
-                sourceLines.Any(line => line is null || string.IsNullOrWhiteSpace(line.Description)) ||
-                sourceLines.Select(line => line.Description).Distinct(StringComparer.Ordinal).Count() != sourceLines.Count)
+                sourceLines.Any(line => line is null || string.IsNullOrWhiteSpace(line.Description)))
                 return Incomplete("The source and template lines cannot be bound unambiguously.");
-            // BT-153 maps to mandatory TT-76. Without an existing product
-            // name, a single source/template line is the only unambiguous binding.
-            if (sourceLines.Count == 1)
+            var lineBindings = binding.LineBindings;
+            if (lineBindings is null)
             {
-                var products = templateLines[0].Elements("Product").Take(2).ToArray();
-                if (products.Length > 1) return Incomplete("The template line product is ambiguous.");
-                if (products.Length == 0)
-                    templateLines[0].Add(new XElement("Product", new XElement("Name", sourceLines[0].Description)));
-                else if (!products[0].Elements("Name").Any())
+                if (sourceLines.Select(line => line.Description).Distinct(StringComparer.Ordinal).Count() != sourceLines.Count)
+                    return Incomplete("The source and template lines cannot be bound unambiguously.");
+            }
+            else
+            {
+                if (lineBindings.Count != sourceLines.Count) return Incomplete("The caller line binding is incomplete.");
+                var ordered = new XElement[sourceLines.Count];
+                var used = new HashSet<int>();
+                for (var index = 0; index < sourceLines.Count; index++)
                 {
-                    if (products[0].HasElements || products[0].Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
-                        products[0].Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)))
-                        return Incomplete("The template product contains unsupported data.");
-                    products[0].Add(new XElement("Name", sourceLines[0].Description));
+                    if (!lineBindings.TryGetValue(index, out var templateIndex) || templateIndex < 0 || templateIndex >= templateLines.Length || !used.Add(templateIndex))
+                        return Incomplete("The caller line binding is ambiguous or invalid.");
+                    ordered[index] = templateLines[templateIndex];
+                }
+                templateLines = ordered;
+            }
+            // BT-153 maps to mandatory TT-76. Multiple missing names require
+            // the explicit hash-bound occurrence attestation above.
+            if (lineBindings is not null || sourceLines.Count == 1)
+            {
+                for (var index = 0; index < sourceLines.Count; index++)
+                {
+                    var products = templateLines[index].Elements("Product").Take(2).ToArray();
+                    if (products.Length > 1) return Incomplete("The template line product is ambiguous.");
+                    if (products.Length == 0)
+                        templateLines[index].Add(new XElement("Product", new XElement("Name", sourceLines[index].Description)));
+                    else if (!products[0].Elements("Name").Any())
+                    {
+                        if (products[0].HasElements || products[0].Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+                            products[0].Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)))
+                            return Incomplete("The template product contains unsupported data.");
+                        products[0].Add(new XElement("Name", sourceLines[index].Description));
+                    }
                 }
             }
             for (var index = 0; index < sourceLines.Count; index++)
@@ -620,12 +645,8 @@ public static class FrenchReporting14VatConstruction
             }
             // BT-146/147/148 map to the 1.4 per-unit fields TT-69/70/71.
             // Convert an explicit price basis only when the result is exact.
-            var priceLines = parsed.Document.Lines;
-            var priceTemplates = target.Elements("Line").Take(10001).ToArray();
-            if (priceLines.Count > 10000 || priceTemplates.Length != priceLines.Count ||
-                priceLines.Any(line => line is null || string.IsNullOrWhiteSpace(line.Description)) ||
-                priceLines.Select(line => line.Description).Distinct(StringComparer.Ordinal).Count() != priceLines.Count)
-                return Incomplete("The source and template price lines cannot be bound unambiguously.");
+            var priceLines = sourceLines;
+            var priceTemplates = templateLines;
             for (var index = 0; index < priceLines.Count; index++)
             {
                 var line = priceLines[index];
