@@ -63,6 +63,47 @@ internal static class FrenchReporting14TaxCoherence
         return new(complete, issues.AsReadOnly());
     }
 
+    // The pinned XSLT uses binary number() arithmetic; only a uniquely mapped
+    // G1.53 assertion can be reconciled against the annex's exact decimal limit.
+    internal static bool AnnexAllows(XElement root, XElement assertion)
+    {
+        try
+        {
+            var text = assertion.Element(XName.Get("text", "http://purl.oclc.org/dsdl/svrl"))?.Value;
+            var test = (string?)assertion.Attribute("test");
+            var location = (string?)assertion.Attribute("location");
+            if (text?.StartsWith("[G1.53]", StringComparison.Ordinal) != true || test is null || location is null || location.Length > 200) return false;
+            var net = test.Contains("$totalHT", StringComparison.Ordinal) && test.Contains("$sommeBasesHT", StringComparison.Ordinal);
+            var tax = test.Contains("$totalTVA", StringComparison.Ordinal) && test.Contains("$sommeTVA", StringComparison.Ordinal);
+            if (net == tax) return false;
+            var match = System.Text.RegularExpressions.Regex.Match(location, @"^/Report\[1\]/TransactionsReport\[1\]/(Invoice|Transactions)\[([1-9][0-9]{0,4})\]$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+            if (!match.Success || !int.TryParse(match.Groups[2].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var index) || index > 10000) return false;
+            var reports = root.Elements("TransactionsReport").Take(2).ToArray();
+            if (root.Name != XName.Get("Report") || reports.Length != 1) return false;
+            var group = reports[0].Elements(match.Groups[1].Value).Skip(index - 1).FirstOrDefault();
+            if (group is null) return false;
+            var invoice = group.Name == XName.Get("Invoice");
+            var currency = group.Elements(invoice ? "CurrencyCode" : "TransactionsCurrency").Take(2).ToArray();
+            if (currency.Length != 1 || currency[0].HasElements || currency[0].Value != "EUR") return false;
+            var totals = invoice ? group.Elements("MonetaryTotal").Take(2).ToArray() : [group];
+            if (totals.Length != 1) return false;
+            var totalName = net ? "TaxExclusiveAmount" : invoice ? "TaxAmount" : "TaxTotal";
+            var subtotalName = net ? "TaxableAmount" : invoice ? "TaxAmount" : "TaxTotal";
+            var total = totals[0].Elements(totalName).Take(2).ToArray();
+            var subtotals = group.Elements(invoice ? "TaxSubTotal" : "TaxSubtotal").Take(10001).ToArray();
+            if (total.Length != 1 || total[0].HasElements || !TryAmount(total[0].Value, out var declared) || subtotals.Length is 0 or > 10000) return false;
+            decimal sum = 0;
+            foreach (var subtotal in subtotals)
+            {
+                var amounts = subtotal.Elements(subtotalName).Take(2).ToArray();
+                if (amounts.Length != 1 || amounts[0].HasElements || !TryAmount(amounts[0].Value, out var amount)) return false;
+                sum += amount;
+            }
+            return Math.Abs(declared - sum) <= 0.01m;
+        }
+        catch (OverflowException) { return false; }
+    }
+
     private static bool TryAmount(string value, out decimal amount)
     {
         amount = 0;
