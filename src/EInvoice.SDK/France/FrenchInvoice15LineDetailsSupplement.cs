@@ -107,6 +107,25 @@ public static class FrenchInvoice15LineDetailsSupplement
                     }
                 }
             }
+            // BT-148 is the CII gross price or the base amount of the UBL price allowance.
+            if (profiles[0].Value is En or Basic)
+            {
+                foreach (var line in invoiceLines)
+                {
+                    var agreements = isCii ? line.Elements(ram + "SpecifiedLineTradeAgreement").Take(2).ToArray() : [line];
+                    var prices = agreements.Elements(isCii ? ram + "GrossPriceProductTradePrice" : cac + "Price").Take(2).ToArray();
+                    var parents = isCii ? prices : prices.Elements(cac + "AllowanceCharge").Take(2).ToArray();
+                    var amounts = parents.Elements(isCii ? ram + "ChargeAmount" : cbc + "BaseAmount").Take(2).ToArray();
+                    if (agreements.Length > 1 || prices.Length > 1 || parents.Length > 1 || amounts.Length > 1 || amounts.Any(a => a.HasElements)) { complete = false; continue; }
+                    if (amounts.Length == 0) continue;
+                    if (!decimal.TryParse(amounts[0].Value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var amount)) { complete = false; continue; }
+                    if (amount < 0)
+                    {
+                        if (issues.Count >= 1000) { complete = false; break; }
+                        Add(amounts[0], "BR-28", "The item gross price must not be negative.");
+                    }
+                }
+            }
             foreach (var period in periods)
             {
                 var starts = period.Elements(isCii ? ram + "StartDateTime" : cbc + "StartDate").Take(2).ToArray();
