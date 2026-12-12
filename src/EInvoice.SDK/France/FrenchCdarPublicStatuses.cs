@@ -30,8 +30,17 @@ public static class FrenchCdarPublicStatuses
                 var amounts = characteristic.Elements(Ram + "ValueAmount").Take(2).ToArray();
                 if (amounts.Length == 0) continue;
                 var codes = characteristic.Elements(Ram + "TypeCode").Take(2).ToArray();
-                if (amounts.Length > 1 || amounts.Any(a => a.HasElements) || codes.Length > 1 || codes.Any(c => c.HasElements))
+                if (amounts.Length > 1 || amounts.Any(a => a.HasElements))
                 { complete = false; continue; }
+                var rates = characteristic.Elements(Ram + "ValuePercent").Take(2).ToArray();
+                if (rates.Length > 1 || rates.Any(r => r.HasElements)) complete = false;
+                else if (!string.IsNullOrWhiteSpace(amounts[0].Value) &&
+                    (rates.Length == 0 || string.IsNullOrWhiteSpace(rates[0].Value)))
+                {
+                    if (issues.Count >= 999) { complete = false; break; }
+                    issues.Add(new Issue("france-cdar-1.5", "error", "A reported amount requires an applicable VAT rate for the public platform.", "FR-PPF-P1-18"));
+                }
+                if (codes.Length > 1 || codes.Any(c => c.HasElements)) { complete = false; continue; }
                 if (codes.Length == 0 || string.IsNullOrWhiteSpace(amounts[0].Value) || string.IsNullOrWhiteSpace(codes[0].Value)) continue;
                 if (!PublicAmountTypes.Contains(codes[0].Value))
                 {

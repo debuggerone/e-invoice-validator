@@ -238,7 +238,7 @@ When a standard status code is provided, CDV-CL-05 checks whether it belongs to 
 
 CDV-CL-06 checks both the referenced invoice status and any detail status against the AFNOR 1.5 invoice status table. CDV-CL-05 checks each unambiguous standard status against the known phase and mapping; repeated standard statuses or values containing nested elements leave the result incomplete. Platform-specific restrictions remain a separate check.
 
-For messages addressed to the public platform, the focused CDAR check also applies P1.18: a reported amount requires an applicable VAT rate, including in characteristics other than `MEN`. Supplied rates are checked against the G1.24 values and the mapped field's precision; equivalent values such as `20` and `20.00` are accepted.
+For messages addressed to the public platform, the focused CDAR check also applies P1.18: a reported amount requires an applicable VAT rate, including in characteristics other than `MEN`. This presence check also runs in the non-invoice composite path; ambiguous amount or rate values remain incomplete. In the invoice path, supplied rates are checked against the G1.24 values and the mapped field's precision; equivalent values such as `20` and `20.00` are accepted.
 
 For messages sent to the public platform, the focused check requires sender role `WK` and a four-digit platform identifier using scheme `0238` (G7.51 and G7.54). The public party context retains independently identifiable role and malformed identifier findings even if another sender field is ambiguous; ambiguous identifiers still prevent binding directory evidence. These checks do not prove that the platform is accredited or that the identifier belongs to the sender.
 
