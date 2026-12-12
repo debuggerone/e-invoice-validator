@@ -246,6 +246,8 @@ For those messages, G7.46 requires a name for sender, issuer and recipient parti
 
 The invoice CDAR supplement also checks the public-platform 150-character limits on the message name (MDT-5), acknowledgement name (MDT-76), referenced-object name (MDT-94) and referenced issuer name (MDT-131). Mixed-content values leave the check incomplete. These field checks do not establish complete CDAR conformance.
 
+For the supplied AFNOR 1.5 material, the invoice CDAR supplement checks G7.12's public-platform amount-code list when a characteristic contains a nonblank amount and an unambiguous code. The same field can describe non-amount characteristics, so this check does not apply the amount list to those characteristics. Ambiguous amount or code content leaves the check incomplete.
+
 For an invoice lifecycle message addressed to that platform, G7.32 and G7.55 also require an identified recipient using role `DFH` and platform identifier `0238:0000`. The irreceivable-flow status `501` is handled separately.
 
 Attachments in lifecycle messages sent to the public platform are reported under G7.49, even though the underlying CDAR schema allows them.

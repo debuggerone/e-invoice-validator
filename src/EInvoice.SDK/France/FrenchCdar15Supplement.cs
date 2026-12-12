@@ -53,6 +53,8 @@ public static class FrenchCdar15Supplement
     {
         "MEN", "MPA", "RAP", "ESC", "RAB", "REM", "MAP", "MAPTTC", "MNA", "MNATTC", "CBB", "DIV", "DVA", "MAJ"
     };
+    private static readonly HashSet<string> PublicAmountTypes = new(StringComparer.Ordinal)
+        { "RAP", "ESC", "RAB", "REM", "MPA", "MEN" };
     private static readonly IReadOnlyDictionary<(string Type, string Status), string> KnownStandardStatuses =
         new Dictionary<(string, string), string>
         {
@@ -985,6 +987,17 @@ public static class FrenchCdar15Supplement
                         Emit(new Issue("france-cdar-1.5", "information", "The lifecycle characteristic code is not in the currently listed values; the list is explicitly extensible.", "BR-FR-CDV-CL-11"));
                     }
                     var amount = characteristic.Element(Ram + "ValueAmount");
+                    // MDT-207 also qualifies non-amount characteristics, so G7.12
+                    // applies here only when an amount is actually supplied.
+                    var amounts = characteristic.Elements(Ram + "ValueAmount").Take(2).ToArray();
+                    if (addressedToPublicPlatform && amounts.Length != 0)
+                    {
+                        if (amounts.Length > 1 || amounts.Any(a => a.HasElements) || AmbiguousCharacteristicType(characteristic))
+                            complete = false;
+                        else if (!string.IsNullOrWhiteSpace(amounts[0].Value) && characteristicType is not null &&
+                            !string.IsNullOrWhiteSpace(characteristicType.Value) && !PublicAmountTypes.Contains(characteristicType.Value))
+                            Add("FR-PPF-G7-12", "The public-platform amount code is not permitted.", characteristicType);
+                    }
                     if (amount is not null && !ValidAmount(amount.Value))
                         Add("BR-FR-DEC-01", "The amount exceeds the permitted length or decimal precision.", amount);
                     var percent = (string?)characteristic.Element(Ram + "ValuePercent");
