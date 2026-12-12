@@ -253,7 +253,9 @@ public static partial class FrenchTransactionReporting15Validator
         foreach (var line in lines)
         {
             var prices = line.Elements("Price").Take(2).ToArray();
-            if (prices.Length != 1) { complete = false; continue; }
+            if (prices.Length > 1) { complete = false; continue; }
+            // G1.55 applies only when both gross price and adjustment are present.
+            if (prices.Length == 0) continue;
             var gross = prices[0].Elements("AllowanceChargeBaseAmount").Take(2).ToArray();
             var adjustments = prices[0].Elements("AllowanceChargeAmount").Take(2).ToArray();
             if (gross.Length > 1 || adjustments.Length > 1) { complete = false; continue; }
