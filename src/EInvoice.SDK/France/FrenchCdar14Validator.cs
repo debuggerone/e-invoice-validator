@@ -81,12 +81,25 @@ public static class FrenchCdar14Validator
                     {
                         RequiredValue(sender.Elements(Ram + "RoleCode"), "BR-FR-CDV-06", "A lifecycle sender role is required.");
                         if (publicProfile)
+                        {
                             RequiredValue(sender.Elements(Ram + "GlobalID"), "AFNOR-1.4-CARDINALITY-MDT-19", "A public-platform lifecycle sender identifier is required.");
+                            var platformIds = sender.Elements(Ram + "GlobalID").Where(id => (string?)id.Attribute("schemeID") == "0238").ToArray();
+                            if ((!platformIds.Any(id => id.HasElements || (id.Value.Length == 4 && id.Value.All(char.IsAsciiDigit))) ||
+                                platformIds.Any(id => !id.HasElements && (id.Value.Length != 4 || !id.Value.All(char.IsAsciiDigit)))) && issues.Count < 999)
+                                issues.Add(new Issue("france-cdar-1.4", "error", "The public-platform sender identifier must use scheme 0238 and four digits.", "FR-PPF-G7-54"));
+                        }
                     }
                     var issuers = document.Elements(Ram + "IssuerTradeParty").ToArray();
                     if (messageType == "23")
                         RequiredValue(issuers.SelectMany(i => i.Elements(Ram + "GlobalID")), "BR-FR-CDV-07", "A processing lifecycle message requires an issuer identifier.");
                     var recipients = document.Elements(Ram + "RecipientTradeParty").ToArray();
+                    if (publicProfile)
+                        foreach (var party in document.Elements().Where(p => p.Name == Ram + "SenderTradeParty" || p.Name == Ram + "IssuerTradeParty" || p.Name == Ram + "RecipientTradeParty"))
+                        {
+                            var partyRoles = party.Elements(Ram + "RoleCode").Take(2).ToArray();
+                            if (partyRoles.Length == 1 && !partyRoles[0].HasElements && !string.IsNullOrWhiteSpace(partyRoles[0].Value) && partyRoles[0].Value is not ("WK" or "DFH"))
+                                RequiredValue(party.Elements(Ram + "Name"), "FR-PPF-G7-46", "A non-platform party requires a name in a public-platform message.");
+                        }
                     foreach (var recipient in recipients)
                     {
                         var roles = recipient.Elements(Ram + "RoleCode").Take(2).ToArray();
