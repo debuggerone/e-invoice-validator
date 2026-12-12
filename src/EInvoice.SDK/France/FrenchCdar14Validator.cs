@@ -776,14 +776,20 @@ public static class FrenchCdar14Validator
                                     // recipient cannot inherit the current platform context.
                                     var conflictingPlatformContext = publicProfile && (flowFact?.IsPublicPlatformFlowRecipient == false ||
                                         flowFact?.IsCurrentPublicPlatformEvent == false);
+                                    // An explicit 501 detail can be an earlier event even
+                                    // when the reference currently also has status 501.
+                                    var uncertainPlatformContext = publicProfile && eventStatuses.Length == 1 &&
+                                        flowFact?.IsCurrentPublicPlatformEvent != true && flowFact?.IsPublicPlatformFlowRecipient != true;
                                     if (conflictingPlatformContext && unavailableLists.Add("public-flow-context-conflict") && issues.Count < 999)
                                         issues.Add(new Issue("france-cdar-1.4", "information", "The unreadable-flow recipient or current-event context is conflicting.", "FR-PPF-G7-18"));
-                                    if (publicProfile && !conflictingPlatformContext && !string.IsNullOrWhiteSpace(reason) && !PublicFlowReasons.Contains(reason) && issues.Count < 999)
+                                    if (uncertainPlatformContext && unavailableLists.Add("public-flow-context-unknown") && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "information", "The explicit unreadable-flow event recipient is not established.", "FR-PPF-G7-18"));
+                                    if (publicProfile && !conflictingPlatformContext && !uncertainPlatformContext && !string.IsNullOrWhiteSpace(reason) && !PublicFlowReasons.Contains(reason) && issues.Count < 999)
                                         issues.Add(new Issue("france-cdar-1.4", "error", "The public platform does not list this unreadable-flow reason.", "FR-PPF-G7-18"));
                                     if (flowFact?.IsFileLevelUnreceivable is bool isFileLevel)
                                     {
                                         if (isFileLevel) ReasonValue("status501", reason);
-                                        else if (publicProfile && !conflictingPlatformContext && !string.IsNullOrWhiteSpace(reason) && !PublicFlowLevelReasons.Contains(reason) && issues.Count < 999)
+                                        else if (publicProfile && !conflictingPlatformContext && !uncertainPlatformContext && !string.IsNullOrWhiteSpace(reason) && !PublicFlowLevelReasons.Contains(reason) && issues.Count < 999)
                                             issues.Add(new Issue("france-cdar-1.4", "error", "This reason is not listed for a public-platform flow-level rejection.", "FR-PPF-G7-18"));
                                     }
                                     else if (reasonLists is not null && unavailableLists.Add("reason:501") && issues.Count < 999)
