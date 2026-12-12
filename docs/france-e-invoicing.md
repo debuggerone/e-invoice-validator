@@ -837,3 +837,5 @@ Conflicting or nested CDAR sender identifiers do not establish B2G identity for 
 Selected CII reporting accepts explicit unit-price currencies when they match the uniquely identified invoice currency; ambiguous or conflicting currencies remain incomplete.
 
 Selected ordinary reporting combines representable line price adjustments as allowances minus charges; incompatible metadata, price bases and precision loss remain incomplete.
+
+Selected CII VAT breakdown amounts may carry the invoice currency explicitly; empty or conflicting CII and UBL VAT currencies remain incomplete.

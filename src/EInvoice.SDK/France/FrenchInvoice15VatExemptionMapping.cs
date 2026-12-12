@@ -57,6 +57,8 @@ public static class FrenchInvoice15VatExemptionMapping
         ArgumentNullException.ThrowIfNull(xml);
         var root = FrenchBoundedXml.Load(xml);
         var (taxes, cii) = TaxBreakdowns(root);
+        var currencyParent = cii ? Required(Required(root, Cii + "SupplyChainTradeTransaction"), Ram + "ApplicableHeaderTradeSettlement") : root;
+        var currency = RequiredText(currencyParent, cii ? Ram + "InvoiceCurrencyCode" : Cbc + "DocumentCurrencyCode");
         var result = new List<FrenchReportingTax15>();
         foreach (var tax in taxes)
         {
@@ -68,6 +70,12 @@ public static class FrenchInvoice15VatExemptionMapping
             var rate = Optional(category, cii ? Ram + "RateApplicablePercent" : Cbc + "Percent");
             var basis = RequiredText(tax, cii ? Ram + "BasisAmount" : Cbc + "TaxableAmount");
             var amount = RequiredText(tax, cii ? Ram + "CalculatedAmount" : Cbc + "TaxAmount");
+            foreach (var field in new[] { Required(tax, cii ? Ram + "BasisAmount" : Cbc + "TaxableAmount"), Required(tax, cii ? Ram + "CalculatedAmount" : Cbc + "TaxAmount") })
+            {
+                var sourceCurrency = (string?)field.Attribute("currencyID");
+                if (sourceCurrency is not null && (string.IsNullOrWhiteSpace(sourceCurrency) || !string.Equals(sourceCurrency, currency, StringComparison.Ordinal)))
+                    throw new InvalidDataException("A VAT breakdown amount currency does not match the invoice currency.");
+            }
             result.Add(new FrenchReportingTax15(reason, Decimal(basis), Decimal(amount))
             {
                 CategoryCode = id, ExemptionCode = code, Rate = rate is null ? null : Decimal(rate)
