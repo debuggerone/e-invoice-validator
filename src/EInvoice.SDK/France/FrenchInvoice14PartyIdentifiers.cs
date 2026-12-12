@@ -36,9 +36,9 @@ public static class FrenchInvoice14PartyIdentifiers
                 var legal = isCii ? party.Elements(ram + "SpecifiedLegalOrganization").Elements(ram + "ID").Take(10001).ToArray() : party.Elements(cac + "PartyLegalEntity").Elements(cbc + "CompanyID").Take(10001).ToArray();
                 if (ids.Length > 10000 || legal.Length > 10000) complete = false;
                 var seller = isCii ? party.Name == ram + "SellerTradeParty" && party.Parent?.Name == ram + "ApplicableHeaderTradeAgreement" && party.Parent?.Parent?.Name == cii + "SupplyChainTradeTransaction" :
-                    party.Name == cac + "Party" && party.Parent?.Name == cac + "AccountingSupplierParty";
+                    party.Name == cac + "Party" && party.Parent?.Name == cac + "AccountingSupplierParty" && party.Parent.Parent == root;
                 var buyer = isCii ? party.Name == ram + "BuyerTradeParty" && party.Parent?.Name == ram + "ApplicableHeaderTradeAgreement" && party.Parent?.Parent?.Name == cii + "SupplyChainTradeTransaction" :
-                    party.Name == cac + "Party" && party.Parent?.Name == cac + "AccountingCustomerParty";
+                    party.Name == cac + "Party" && party.Parent?.Name == cac + "AccountingCustomerParty" && party.Parent.Parent == root;
                 var headerParty = (buyer || seller) && (isCii ? party.Parent?.Parent?.Parent : party.Parent?.Parent) == root;
                 var representative = isCii
                     ? party.Name == ram + "SellerTaxRepresentativeTradeParty" && party.Parent?.Name == ram + "ApplicableHeaderTradeAgreement" &&
