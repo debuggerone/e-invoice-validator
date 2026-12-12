@@ -56,6 +56,30 @@ internal static class FrenchGroupedUnitPreservationCases
         check(!failedUnits.Complete && failedUnits.Documents.Count == 0 && failedUnits.Issues.Count > 0 &&
             !failedFlow.Complete && failedFlow.Documents.Count == 0 && failedFlow.Issues.Count > 0,
             "Grouped mapping failures return issues and no partial documents");
+        var additionalSource = new XDocument(source);
+        var additionalRoot = additionalSource.Root!;
+        additionalRoot.Element(cbc + "DocumentCurrencyCode")!.AddAfterSelf(
+            new XElement(cbc + "PricingCurrencyCode", "USD"), new XElement(cbc + "PaymentCurrencyCode", "GBP"),
+            new XElement(cbc + "PaymentAlternativeCurrencyCode", "CHF"), new XElement(cbc + "AccountingCostCode", "COST-1"));
+        var rateNames = new[] { "TaxExchangeRate", "PricingExchangeRate", "PaymentExchangeRate", "PaymentAlternativeExchangeRate" };
+        additionalRoot.Element(cac + "TaxTotal")!.AddBeforeSelf(rateNames.Select(name => new XElement(cac + name,
+            new XElement(cbc + "SourceCurrencyCode", "EUR"), new XElement(cbc + "TargetCurrencyCode", "USD"), new XElement(cbc + "CalculationRate", "1.1"))));
+        var additionalBytes = Encoding.UTF8.GetBytes(additionalSource.ToString(SaveOptions.DisableFormatting));
+        var additionalContext = new FrenchGroupedHeaderReferenceContext15(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(additionalBytes)), new Dictionary<string, bool>())
+        { AdditionalUblHeaderFieldsByInvoice = new Dictionary<string, bool> { ["INV-1"] = true } };
+        var additionalUnit = FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(additionalBytes, additionalContext, new Dictionary<string, string> { ["1"] = "100" }).Single();
+        var additionalOutput = XDocument.Parse(Encoding.UTF8.GetString(additionalUnit.Xml)).Root!;
+        var scalarNames = new[] { "PricingCurrencyCode", "PaymentCurrencyCode", "PaymentAlternativeCurrencyCode", "AccountingCostCode" };
+        check(scalarNames.All(name => XNode.DeepEquals(additionalRoot.Element(cbc + name), additionalOutput.Element(cbc + name))) &&
+            rateNames.All(name => XNode.DeepEquals(additionalRoot.Element(cac + name), additionalOutput.Element(cac + name))) &&
+            additionalOutput.Elements().Where(e => rateNames.Contains(e.Name.LocalName)).Select(e => e.Name.LocalName).SequenceEqual(rateNames),
+            "Grouped UBL unit preserves allocated currencies, accounting code and exchange rates");
+        check(!FrenchGroupedMappingResultBuilder15.CreateUnits(additionalBytes, ublGroupGrossAmounts: new Dictionary<string, string> { ["1"] = "100" }).Complete,
+            "Grouped UBL header fields require allocation");
+        var omittedAdditional = FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(additionalBytes, additionalContext with
+        { AdditionalUblHeaderFieldsByInvoice = new Dictionary<string, bool> { ["INV-1"] = false } }, new Dictionary<string, string> { ["1"] = "100" }).Single();
+        check(!XDocument.Parse(Encoding.UTF8.GetString(omittedAdditional.Xml)).Descendants(cac + "TaxExchangeRate").Any(),
+            "Grouped UBL header allocation can exclude the fields");
         var result = XDocument.Parse(Encoding.UTF8.GetString(units.Single().Xml));
         check((string?)result.Root?.Element(cbc + "IssueTime") == "10:15:30" &&
             result.Root?.Element(cbc + "IssueDate")?.ElementsAfterSelf().FirstOrDefault()?.Name == cbc + "IssueTime",

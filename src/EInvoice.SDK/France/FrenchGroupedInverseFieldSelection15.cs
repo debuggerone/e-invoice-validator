@@ -116,7 +116,7 @@ internal static class FrenchGroupedInverseFieldSelection15
         }
         else
         {
-            Filter(shared, "header", null, [Cbc + "Note", Cbc + "AccountingCost", Cbc + "BuyerReference", Cbc + "CopyIndicator", Cac + "Delivery", Cac + "OrderReference", Cac + "DespatchDocumentReference", Cac + "ReceiptDocumentReference", Cac + "OriginatorDocumentReference", Cac + "ContractDocumentReference", Cac + "AdditionalDocumentReference", Cac + "ProjectReference"]);
+            Filter(shared, "header", null, [Cbc + "Note", Cbc + "AccountingCost", Cbc + "BuyerReference", Cbc + "CopyIndicator", Cbc + "PricingCurrencyCode", Cbc + "PaymentCurrencyCode", Cbc + "PaymentAlternativeCurrencyCode", Cbc + "AccountingCostCode", Cac + "TaxExchangeRate", Cac + "PricingExchangeRate", Cac + "PaymentExchangeRate", Cac + "PaymentAlternativeExchangeRate", Cac + "Delivery", Cac + "OrderReference", Cac + "DespatchDocumentReference", Cac + "ReceiptDocumentReference", Cac + "OriginatorDocumentReference", Cac + "ContractDocumentReference", Cac + "AdditionalDocumentReference", Cac + "ProjectReference"]);
             Filter(shared, "payment", null, [Cbc + "DueDate", Cac + "PayeeParty", Cac + "PaymentMeans", Cac + "PaymentTerms"]);
             var lineName = lines.Name.LocalName == "Invoice" ? Cac + "InvoiceLine" : Cac + "CreditNoteLine";
             foreach (var line in lines.Elements(lineName))

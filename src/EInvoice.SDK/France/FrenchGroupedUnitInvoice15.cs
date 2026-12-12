@@ -31,6 +31,8 @@ public sealed record FrenchGroupedHeaderReferenceContext15(string InputSha256, I
     public IReadOnlyDictionary<string, bool>? AdditionalCiiAgreementFieldsByInvoice { get; init; }
     /// <summary>For multi-seller units, source-bound applicability of the additional CII settlement fields as a group.</summary>
     public IReadOnlyDictionary<string, bool>? AdditionalCiiSettlementFieldsByInvoice { get; init; }
+    /// <summary>For multi-seller units, source-bound applicability of additional UBL currency, exchange rate and accounting fields.</summary>
+    public IReadOnlyDictionary<string, bool>? AdditionalUblHeaderFieldsByInvoice { get; init; }
     /// <summary>Per-occurrence applicability of source header prior-invoice references, keyed by invoice and zero-based source position.</summary>
     public IReadOnlyDictionary<string, IReadOnlyDictionary<int, bool>>? HeaderReferenceOccurrencesByInvoice { get; init; }
 }
@@ -150,6 +152,17 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             throw new InvalidDataException("Additional CII settlement allocations do not match the captured multi-seller invoice.");
         if (multi && extraSettlementPresent && extraSettlementFacts is null)
             throw new InvalidDataException("Additional CII settlement fields require source-bound allocation for every group.");
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        var extraUblFields = new HashSet<XName> { cbc + "PricingCurrencyCode", cbc + "PaymentCurrencyCode", cbc + "PaymentAlternativeCurrencyCode",
+            cbc + "AccountingCostCode", cac + "TaxExchangeRate", cac + "PricingExchangeRate", cac + "PaymentExchangeRate", cac + "PaymentAlternativeExchangeRate" };
+        var extraUblPresent = !cii && root.Elements().Any(element => extraUblFields.Contains(element.Name));
+        var extraUblFacts = referenceContext?.AdditionalUblHeaderFieldsByInvoice is { } suppliedUbl
+            ? new Dictionary<string, bool>(suppliedUbl, StringComparer.Ordinal) : null;
+        if (extraUblFacts is not null && (cii || !multi || extraUblFacts.Count != viewIds.Count ||
+            extraUblFacts.Keys.Any(key => !viewIds.Contains(key)) || !extraUblPresent))
+            throw new InvalidDataException("Additional UBL header allocations do not match the captured multi-seller invoice.");
+        if (multi && extraUblPresent && extraUblFacts is null)
+            throw new InvalidDataException("Additional UBL header fields require source-bound allocation for every group.");
         var allocation = ReadPrincipalAdjustments(root, views, cii);
         var output = new List<FrenchGroupedUnitInvoice15>(views.Count);
         foreach (var view in views)
@@ -225,6 +238,8 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             xml = RestoreSelectedTaxBreakdowns(xml, selectedSource.Xml, view, !multi && view.InvoiceId != SourceInvoiceId(root, cii), cii, limits);
             xml = RestoreSellerTaxRepresentative(xml, snapshot, cii, view.Seller, limits);
             xml = RestoreSharedPaymentFields(xml, sharedSource, view, multi, cii, limits, paymentFact);
+            if (!cii && (!multi || extraUblFacts?.GetValueOrDefault(view.InvoiceId) == true))
+                xml = RestoreAdditionalUblHeaderFields(xml, sharedSource, view, multi, headerFact, limits);
             if (cii && (!multi || extraSettlementFacts?.GetValueOrDefault(view.InvoiceId) == true))
                 xml = RestoreAdditionalCiiSettlementFields(xml, sharedSource, view, multi, paymentFact, limits);
             if (principal) xml = RestorePrincipalAdjustments(xml, allocation!.Elements, cii, limits);
@@ -364,7 +379,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             }
             else
             {
-                var names = new HashSet<XName> { cbc + "Note", cbc + "AccountingCost", cbc + "BuyerReference", cbc + "CopyIndicator", cac + "Delivery", cac + "OrderReference", cac + "DespatchDocumentReference", cac + "ReceiptDocumentReference", cac + "OriginatorDocumentReference", cac + "ContractDocumentReference", cac + "AdditionalDocumentReference", cac + "ProjectReference" };
+                var names = new HashSet<XName> { cbc + "Note", cbc + "AccountingCost", cbc + "BuyerReference", cbc + "CopyIndicator", cbc + "PricingCurrencyCode", cbc + "PaymentCurrencyCode", cbc + "PaymentAlternativeCurrencyCode", cbc + "AccountingCostCode", cac + "TaxExchangeRate", cac + "PricingExchangeRate", cac + "PaymentExchangeRate", cac + "PaymentAlternativeExchangeRate", cac + "Delivery", cac + "OrderReference", cac + "DespatchDocumentReference", cac + "ReceiptDocumentReference", cac + "OriginatorDocumentReference", cac + "ContractDocumentReference", cac + "AdditionalDocumentReference", cac + "ProjectReference" };
                 hasFields = original.Elements().Any(element => names.Contains(element.Name));
             }
             if (hasFields && inverseApply is null) throw new InvalidDataException("Inverse header fields require source-bound allocation.");
@@ -646,6 +661,37 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             var before = target.Elements().FirstOrDefault(e => e.Name == cac + "Delivery" || e.Name == cac + "PaymentMeans" || e.Name == cac + "PaymentTerms" || e.Name == cac + "AllowanceCharge" || e.Name == cac + "TaxTotal" || e.Name == cac + "LegalMonetaryTotal" || e.Name == cac + "InvoiceLine" || e.Name == cac + "CreditNoteLine");
             if (before is null) target.Add(new XElement(representatives[0])); else before.AddBeforeSelf(new XElement(representatives[0]));
         }
+        return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
+    }
+
+    // UBL invoice and credit-note schemas place exchange rates on opposite sides of allowances.
+    private static byte[] RestoreAdditionalUblHeaderFields(byte[] generated, byte[] source, FrenchReportingView15 view,
+        bool multi, bool? inverseApply, XmlInputLimits limits)
+    {
+        XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        var original = FrenchBoundedXml.Load(source);
+        if (!multi && SourceInvoiceId(original, false) != view.InvoiceId && inverseApply != true) return generated;
+        var target = FrenchBoundedXml.Load(generated);
+        var scalars = new[] { cbc + "PricingCurrencyCode", cbc + "PaymentCurrencyCode", cbc + "PaymentAlternativeCurrencyCode", cbc + "AccountingCostCode" };
+        var rates = new[] { cac + "TaxExchangeRate", cac + "PricingExchangeRate", cac + "PaymentExchangeRate", cac + "PaymentAlternativeExchangeRate" };
+        foreach (var name in scalars.Concat(rates))
+        {
+            var fields = original.Elements(name).Take(2).ToArray();
+            if (fields.Length > 1 || (scalars.Contains(name) && fields.Any(field => field.HasElements)))
+                throw new InvalidDataException("An additional UBL header field is ambiguous.");
+            target.Elements(name).Remove();
+        }
+        var scalarAnchor = target.Elements().FirstOrDefault(element => element.Name == cbc + "AccountingCost" || element.Name == cbc + "LineCountNumeric" ||
+            element.Name == cbc + "BuyerReference" || element.Name.Namespace == cac);
+        foreach (var field in scalars.SelectMany(name => original.Elements(name)))
+            if (scalarAnchor is null) target.Add(new XElement(field)); else scalarAnchor.AddBeforeSelf(new XElement(field));
+        var credit = target.Name.LocalName == "CreditNote";
+        var rateAnchor = target.Elements().FirstOrDefault(element => element.Name == cac + "TaxTotal" || element.Name == cac + "WithholdingTaxTotal" ||
+            element.Name == cac + "LegalMonetaryTotal" || element.Name == cac + "InvoiceLine" || element.Name == cac + "CreditNoteLine" ||
+            (credit && element.Name == cac + "AllowanceCharge"));
+        foreach (var field in rates.SelectMany(name => original.Elements(name)))
+            if (rateAnchor is null) target.Add(new XElement(field)); else rateAnchor.AddBeforeSelf(new XElement(field));
         return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
     }
 
