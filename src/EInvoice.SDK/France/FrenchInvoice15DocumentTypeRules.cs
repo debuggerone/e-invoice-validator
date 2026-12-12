@@ -45,7 +45,11 @@ public static class FrenchInvoice15DocumentTypeRules
                 {
                     var settlements = transactions.Elements(ram + "ApplicableHeaderTradeSettlement")
                         .Concat(transactions.Elements(ram + "IncludedSupplyChainTradeLineItem").Elements(ram + "SpecifiedLineTradeSettlement"));
-                    foreach (var reference in settlements.Elements(ram + "InvoiceReferencedDocument").Take(10001)) Reference(reference, ram + "TypeCode");
+                    foreach (var reference in settlements.Elements(ram + "InvoiceReferencedDocument").Take(10001))
+                    {
+                        if (issues.Count >= 998) { complete = false; break; }
+                        Reference(reference, ram + "TypeCode");
+                    }
                 }
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
