@@ -84,8 +84,9 @@ public static class FrenchOrdinaryInvoiceReporting15
             catch (InvalidDataException ex) { AddIssue(new Issue("france-invoice-reporting-1.5", "information", "Seller identity: " + ex.Message, "BR-FR-MAP-16")); }
             try { buyer = Party(invoice.Buyer, context.BuyerIdScheme); }
             catch (InvalidDataException ex) { AddIssue(new Issue("france-invoice-reporting-1.5", "information", "Buyer identity: " + ex.Message, "BR-FR-MAP-16")); }
-            if (parsed.UnsupportedPaths.Any(path => !IsUblMappedLinePath(path, root) && !IsMappedLineNotePath(path, root)) || parsed.Document.Extensions.Any(extension => !IsMappedLineExtension(extension)))
-                AddIssue(new Issue("france-invoice-reporting-1.5", "information", "Invoice fields could not be read without ambiguity or unsupported source content."));
+            foreach (var issue in FrenchUnsupportedInvoiceFields.Collect(parsed, "france-invoice-reporting-1.5",
+                path => IsUblMappedLinePath(path, root) || IsMappedLineNotePath(path, root), IsMappedLineExtension))
+                AddIssue(issue);
             if (projectionIssues.Count != 0)
                 return new(false, null, projectionIssues.AsReadOnly()) { SourceSchemaChecked = sourceSchema is not null, SourceSchemaDescriptorSha256 = sourceSchema?.DescriptorSha256 };
             if (invoice.ProcessId is null || invoice.ProcessId is "S8" or "B8" or "M8" or "S9" or "B9" or "M9")
