@@ -288,6 +288,8 @@ The 1.4 entry point accepts optional invoice facts bound to the CDAR SHA-256 and
 
 For current public-platform refusal events, 1.4 CDV-CL-09 additionally checks the edition's B2G-only reasons against an optional caller-authenticated `isB2g` invoice fact and, independently, a known sender matricule. The check does not assign the current sender to details with an explicit historical status. Missing B2G evidence does not establish that the invoice is B2G.
 
+An optional authenticated `billingFramework` invoice fact enables 1.4 G7.39 for S6 refusals. The rule permits only `DEST_ERR`, `ROUTAGE_ERR` and `CODE_ROUTAGE_ERR`. The last two conflict with the pinned status-specific reason lists; for a single unambiguous routing reason with a known sender and matched S6 invoice evidence, those historical list diagnostics remain informational. This conflict does not establish conformance.
+
 For those references, the 1.4 G1.05 check also limits the invoice identifier to 35 characters, permits letters, digits, spaces, `-`, `+`, `_` and `/`, and rejects leading, trailing or consecutive spaces. The unreadable-flow status 501 is excluded because its identifier can be a file name.
 
 For public-platform status 501, 1.4 G7.22 requires the unreadable flow's file name in the acknowledgement name (MDT-76). This presence check does not authenticate the name against the received file.

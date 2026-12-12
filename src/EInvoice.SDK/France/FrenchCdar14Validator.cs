@@ -15,6 +15,8 @@ public sealed record FrenchCdar14InvoiceFact(string? Identifier, DateOnly? Issue
 {
     /// <summary>Whether the referenced invoice is B2G, independently authenticated by the caller.</summary>
     public bool? IsB2g { get; init; }
+    /// <summary>The independently authenticated billing framework of the referenced invoice.</summary>
+    public string? BillingFramework { get; init; }
 }
 
 /// <summary>Invoice facts bound to the exact CDAR input bytes.</summary>
@@ -171,6 +173,7 @@ public static class FrenchCdar14Validator
             issues.Add(new Issue("france-cdar-1.4", "information", "The anomaly evidence is invalid or does not match the CDAR input.", "FR-PPF-G7-29"));
         var optionalPeerProcessAbsent = false;
         var ambiguousContactRefusal = false;
+        var ambiguousS6Routing = false;
         bool? contactInvoiceIsB2g = null;
         var recognizedInvoiceProfile = false;
         using var limitScope = FrenchBoundedXml.UseLimits(validator.InputLimits);
@@ -534,11 +537,27 @@ public static class FrenchCdar14Validator
                                     var senderIds = senders.Elements(Ram + "GlobalID").Where(id => (string?)id.Attribute("schemeID") == "0238").Take(2).ToArray();
                                     var knownSender = senders.Length == 1 && senderIds.Length == 1 && !senderIds[0].HasElements &&
                                         senderIds[0].Value.Length == 4 && senderIds[0].Value.All(char.IsAsciiDigit);
+                                    // G7.39 permits two routing reasons omitted by
+                                    // the historical status-specific reason lists.
+                                    if (fact?.BillingFramework == "S6" && references.Length == 1 && details.Length == 1 && knownSender)
+                                    {
+                                        var detailStatuses = details[0].Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                                        var reasons = details[0].Elements(Ram + "ReasonCode").Take(2).ToArray();
+                                        ambiguousS6Routing = (detailStatuses.Length == 0 || (detailStatuses.Length == 1 && !detailStatuses[0].HasElements && detailStatuses[0].Value == "210")) &&
+                                            reasons.Length == 1 && !reasons[0].HasElements && (reasons[0].Value is "ROUTAGE_ERR" or "CODE_ROUTAGE_ERR");
+                                    }
                                     foreach (var detail in details)
                                     {
+                                        var detailStatuses = detail.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                                        var refusalDetail = detailStatuses.Length == 0 || (detailStatuses.Length == 1 && !detailStatuses[0].HasElements && detailStatuses[0].Value == "210");
+                                        if (fact?.BillingFramework == "S6" && refusalDetail)
+                                            foreach (var reason in detail.Elements(Ram + "ReasonCode"))
+                                                if (!reason.HasElements && !string.IsNullOrWhiteSpace(reason.Value) &&
+                                                    reason.Value is not ("DEST_ERR" or "ROUTAGE_ERR" or "CODE_ROUTAGE_ERR") && issues.Count < 999)
+                                                    issues.Add(new Issue("france-cdar-1.4", "error", "This refusal reason is not permitted for an S6 invoice.", "FR-PPF-G7-39"));
                                         // An explicit detail status may describe an earlier event;
                                         // current sender facts cannot be assigned to that event.
-                                        if (detail.Elements(Ram + "ProcessConditionCode").Any()) continue;
+                                        if (detailStatuses.Length != 0) continue;
                                         foreach (var reason in detail.Elements(Ram + "ReasonCode"))
                                         {
                                             if (reason.HasElements || !B2gOnlyRefusalReasons.Contains(reason.Value)) continue;
@@ -640,6 +659,8 @@ public static class FrenchCdar14Validator
                 ? i with { Severity = "information", Message = contactInvoiceIsB2g is null
                     ? "The 1.4 reason table and stylesheet differ for CONTACT_ACHTR; B2G context requires independent confirmation."
                     : "The 1.4 reason table and stylesheet differ for CONTACT_ACHTR; invoice classification is assessed separately." }
+            : ambiguousS6Routing && (i.Rule is "BR-FR-CDV-CL-09_MDT-113_210" or "BR-FR-CDV-CL-09_MDT-113_210B2G")
+                ? i with { Severity = "information", Message = "The 1.4 S6 rule and historical status-specific reason lists differ for this routing reason." }
             : recognizedInvoiceProfile && i.Rule == "BR-FR-CDV-CL-11_MDT-207"
                 ? i with { Severity = "information", Message = "The 1.4 characteristic-code list is marked as incomplete; this unlisted value needs further assessment." }
             : i).ToArray();
