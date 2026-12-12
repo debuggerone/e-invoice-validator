@@ -80,17 +80,26 @@ public static class FrenchGroupedInvoiceReporting15
             var multi = process is "S8" or "B8" or "M8";
             if (!multi && process is not ("S9" or "B9" or "M9"))
                 return Incomplete("A multi-seller or bidirectional invoice process is required.");
-            if (ubl)
             {
-                // The grouped reader projects delivery fields; reject unsupported nested
-                // UBL content before that projection can discard it.
+                // Reject unsupported selected delivery content before the grouped
+                // reader projects it into the narrower reporting view.
                 XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
-                var rawLines = root.Elements(root.Name.LocalName == "Invoice" ? cac + "InvoiceLine" : cac + "CreditNoteLine").ToArray();
+                var rawLines = cii ? root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "IncludedSupplyChainTradeLineItem").ToArray() :
+                    root.Elements(root.Name.LocalName == "Invoice" ? cac + "InvoiceLine" : cac + "CreditNoteLine").ToArray();
                 var extendedLines = French15ExtendedReader.Read(snapshot).Lines;
                 if (rawLines.Length != extendedLines.Count) return Incomplete("The grouped invoice lines are ambiguous.");
                 for (var index = 0; index < rawLines.Length; index++)
-                    if (extendedLines[index].LineSubtype == "DETAIL")
-                        _ = FrenchOrdinaryInvoiceReporting15.LineDelivery(rawLines[index], false);
+                {
+                    if (extendedLines[index].LineSubtype != "DETAIL") continue;
+                    if (cii)
+                    {
+                        var deliveries = rawLines[index].Elements(Ram + "SpecifiedLineTradeDelivery").Take(2).ToArray();
+                        if (deliveries.Length > 1 || deliveries.Any(delivery => delivery.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+                            delivery.Elements().Any(field => field.Name != Ram + "BilledQuantity" && field.Name != Ram + "ShipToTradeParty")))
+                            return Incomplete("A selected CII line delivery contains fields that cannot be projected into the report.");
+                    }
+                    _ = FrenchOrdinaryInvoiceReporting15.LineDelivery(rawLines[index], cii);
+                }
             }
             IReadOnlyList<FrenchReportingView15> views = cii
                 ? multi ? FrenchBidirectional15CiiReader.ReadMultiSeller(snapshot) : ReadBidirectionalCii(snapshot)
