@@ -482,6 +482,8 @@ For historical package loading in either French composite CLI command, supply `-
 
 Operators with licensed AFNOR 1.5 annexes can run `scripts/prepare-france-afnor15-codelists.py` with the local ZIP path, its independently trusted SHA-256 and a new output path under `var/`. The selected code lists remain local. `French15CodeLists.Load` requires the separately protected descriptor hash before offering exact list membership. `French15CodeListChecks.Check` applies the lists to selected invoice type, currency, payment, party and endpoint schemes, references, item classification, country, unit, note, attachment, adjustment and VAT fields; pass the loaded lists explicitly to `French15CompositeValidator.CheckInvoice` to include those checks. Code-list checks cover selected fields and do not establish full profile conformance. The historical baseline may still reject a code introduced only in 1.5.
 
+The extractor checks the expected AFNOR 1.5 worksheet names and workbook relationships, rejects duplicate or malformed cell references, and rejects formulas and unsupported cell types in the selected code columns. A changed workbook layout must be independently reviewed before importing; these checks do not prove that the selected columns cover every applicable list or rule.
+
 When a UBL line status cannot be associated with the invoice because its document identifier is missing, the code-list result remains incomplete but retains findings for independent fields. The line status itself is not guessed.
 
 The mapped country checks include the delivery country (BT-80) and item origin country (BT-159) for both CII and UBL, in addition to the selected party addresses.

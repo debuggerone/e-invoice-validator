@@ -22,6 +22,8 @@ COLUMNS = {'invoiceType': 'B', 'paymentMeans': 'F', 'chargeReason': 'J', 'allowa
 REASON_COLUMNS = {'I': 'cdarReason213Emission', 'J': 'cdarReason213Reception', 'K': 'cdarReason210B2B',
                   'L': 'cdarReason207', 'M': 'cdarReason206', 'N': 'cdarReason208',
                   'O': 'cdarReason221', 'P': 'cdarReason501', 'Q': 'cdarReason200', 'R': 'cdarReason210B2G'}
+REL_NS = '{http://schemas.openxmlformats.org/officeDocument/2006/relationships}'
+PACKAGE_REL_NS = '{http://schemas.openxmlformats.org/package/2006/relationships}'
 
 
 def member(archive, name, limit):
@@ -32,6 +34,23 @@ def member(archive, name, limit):
     if b'<!DOCTYPE' in data.upper() or b'<!ENTITY' in data.upper():
         raise ValueError('DTD and entity declarations are prohibited')
     return data
+
+
+def checked_sheet(workbook, sheet_path, columns, first_row):
+    sheet = ET.fromstring(member(workbook, sheet_path, 80_000_000))
+    seen = set()
+    for cell in sheet.iter(NS + 'c'):
+        reference = cell.get('r', '')
+        match = re.fullmatch(r'([A-Z]+)([1-9][0-9]*)', reference)
+        if match is None or reference in seen:
+            raise ValueError('Invalid or duplicate worksheet cell reference')
+        seen.add(reference)
+        if match[1] in columns and int(match[2]) >= first_row:
+            if cell.find(NS + 'f') is not None or cell.get('t', 'n') not in ('n', 's'):
+                raise ValueError('Unsupported code-list source cell')
+            if cell.get('t') == 's' and cell.find(NS + 'v') is None:
+                raise ValueError('Missing shared-string index')
+    return sheet
 
 
 def main():
@@ -79,9 +98,21 @@ def main():
     with zipfile.ZipFile(io.BytesIO(workbook_bytes)) as workbook:
         if len(workbook.infolist()) > 10_000 or sum(i.file_size for i in workbook.infolist()) > 256_000_000:
             raise ValueError('Workbook exceeds limits')
+        metadata = ET.fromstring(member(workbook, 'xl/workbook.xml', 10_000_000))
+        relations = ET.fromstring(member(workbook, 'xl/_rels/workbook.xml.rels', 10_000_000))
+        expected_sheets = {'Codelists for XML Fx - 15 11 26': 'worksheets/sheet7.xml',
+                           'Tableau des motifs de STATUTS': 'worksheets/sheet23.xml'}
+        for name, target in expected_sheets.items():
+            matches = [s for s in metadata.iter(NS + 'sheet') if s.get('name') == name]
+            if len(matches) != 1:
+                raise ValueError('Missing or duplicate AFNOR code-list sheet')
+            relation_id = matches[0].get(REL_NS + 'id')
+            links = [r for r in relations.iter(PACKAGE_REL_NS + 'Relationship') if r.get('Id') == relation_id]
+            if len(links) != 1 or links[0].get('Target') != target or links[0].get('TargetMode') not in (None, 'Internal'):
+                raise ValueError('Unexpected AFNOR code-list sheet mapping')
         shared = ET.fromstring(member(workbook, 'xl/sharedStrings.xml', 60_000_000))
         strings = [''.join(t.text or '' for t in item.iter(NS + 't')) for item in shared]
-        sheet = ET.fromstring(member(workbook, 'xl/worksheets/sheet7.xml', 80_000_000))
+        sheet = checked_sheet(workbook, 'xl/worksheets/sheet7.xml', set(COLUMNS.values()) | {'BE', 'AH'}, 6)
         minor_units = {}
         if precision_output is not None:
             for row in sheet.iter(NS + 'row'):
@@ -129,7 +160,7 @@ def main():
             if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._/+:-]{0,127}', code):
                 raise ValueError('Unexpected code-list value in column ' + match[1])
             lists[special or by_column[match[1]]].add(code)
-        reasons = ET.fromstring(member(workbook, 'xl/worksheets/sheet23.xml', 80_000_000))
+        reasons = checked_sheet(workbook, 'xl/worksheets/sheet23.xml', set(REASON_COLUMNS) | {'A'}, 2)
         for name in set(REASON_COLUMNS.values()):
             lists[name] = set()
         for row in reasons.iter(NS + 'row'):
