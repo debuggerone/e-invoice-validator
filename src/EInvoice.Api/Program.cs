@@ -805,6 +805,8 @@ invoices.MapPost("/france/{operation}", async (HttpRequest request, string opera
                 return Results.BadRequest(new { error = "Artifacts and resource limits are configured by the host." });
         if (operation == "invoice" && (!context.TryGetProperty("processedAsB2CInternational", out var processing) || processing.ValueKind is not (JsonValueKind.True or JsonValueKind.False)))
             return Results.BadRequest(new { error = "Invoice processing context is required." });
+        if (operation == "invoice" && !EInvoice.SDK.France.FrenchInvoice15ApiContext.HasUnambiguousEvidenceJson(context))
+            return Results.BadRequest(new { error = "Invalid invoice evidence positions." });
         if (operation == "cdar" && (!context.TryGetProperty("addressedToPublicPlatform", out var recipient) || recipient.ValueKind is not (JsonValueKind.True or JsonValueKind.False)))
             return Results.BadRequest(new { error = "CDAR recipient context is required." });
         DateOnly? controlDate = null, schemaDate = null;
