@@ -57,7 +57,11 @@ public static class FrenchInvoice14FranchiseSupplement
                 var categories = tax[0].Elements(isCii ? ram + "CategoryCode" : cbc + "ID").Take(2).ToArray();
                 var reasons = tax[0].Elements(isCii ? ram + "ExemptionReasonCode" : cbc + "TaxExemptionReasonCode").Take(2).ToArray();
                 if (categories.Length > 1 || reasons.Length > 1 || categories.Any(x => x.HasElements) || reasons.Any(x => x.HasElements)) { unknown = true; continue; }
-                if (categories.Length == 1 && categories[0].Value == "E" && reasons.Length == 1 && reasons[0].Value == "VATEX-FR-FRANCHISE") found = true;
+                // The published UBL rules normalize category whitespace;
+                // CII compares the category text literally.
+                var category = categories.Length == 1 ? categories[0].Value : null;
+                if (!isCii) category = category?.Trim(' ', '\t', '\r', '\n');
+                if (category == "E" && reasons.Length == 1 && reasons[0].Value == "VATEX-FR-FRANCHISE") found = true;
             }
             // An unclassifiable VAT breakdown could itself contain the franchise
             // code, so it cannot establish consistency with non-franchise evidence.
