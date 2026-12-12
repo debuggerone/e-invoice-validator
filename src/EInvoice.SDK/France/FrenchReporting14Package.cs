@@ -218,6 +218,7 @@ public sealed class FrenchReporting14Package
         var numbering = CheckInvoiceNumbering(snapshot, digest, limits, invoiceHistory, numberingEvidence);
         var transmissionDuplicates = FrenchReporting14TransmissionHistoryCheck.Check(snapshot, digest, limits, transmissionHistory);
         var noteSubjects = CheckInvoiceNotes(snapshot, limits, codeLists, ecoNoteEvidence);
+        var codeMembership = CheckCodeMembership(snapshot, limits, codeLists);
         var legalFields = CheckLegalFields(snapshot, limits, controlDate, legalFieldsEvidence);
         var mandatoryFields = CheckMandatoryInvoiceFields(snapshot, limits, controlDate);
         var controlDates = FrenchReporting14ControlDates.Check(snapshot, digest, limits, controlDate, timeBasisEvidence);
@@ -247,7 +248,7 @@ public sealed class FrenchReporting14Package
             var report = engine.EvaluateSnapshot(snapshot, stylesheetPath, new Dictionary<string, byte[]> { [stylesheetUri] = stylesheet });
             XNamespace svrl = "http://purl.oclc.org/dsdl/svrl";
             if (report.Root?.Name != svrl + "schematron-output") throw new InvalidDataException("Invalid SVRL output.");
-            var issues = new List<Issue>(xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(foreign.Issues).Concat(margin.Issues).Concat(invoiceDuplicates.Issues).Concat(numbering.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(legalFields.Issues).Concat(mandatoryFields.Issues).Concat(controlDates.Issues).Concat(ratePositions.Issues).Concat(creation.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues));
+            var issues = new List<Issue>(xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(foreign.Issues).Concat(margin.Issues).Concat(invoiceDuplicates.Issues).Concat(numbering.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(codeMembership.Issues).Concat(legalFields.Issues).Concat(mandatoryFields.Issues).Concat(controlDates.Issues).Concat(ratePositions.Issues).Concat(creation.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues));
             foreach (var item in report.Descendants().Where(x => x.Name == svrl + "failed-assert" || x.Name == svrl + "successful-report"))
             {
                 if (issues.Count >= 999)
@@ -264,8 +265,8 @@ public sealed class FrenchReporting14Package
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or OperationCanceledException or StackOverflowException))
         {
-            return new(currency.Issues.Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(foreign.Issues).Concat(margin.Issues).Concat(invoiceDuplicates.Issues).Concat(numbering.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(legalFields.Issues).Concat(mandatoryFields.Issues).Concat(controlDates.Issues).Concat(ratePositions.Issues).Concat(creation.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues).Any(i => i.Severity == "error") ? "rejected" : "incomplete", digest, true, false,
-                [.. xsd.Issues, .. currency.Issues, .. taxCurrency.Issues, .. context.Issues, .. registration.Issues, .. foreign.Issues, .. margin.Issues, .. invoiceDuplicates.Issues, .. numbering.Issues, .. transmissionDuplicates.Issues, .. noteSubjects.Issues, .. legalFields.Issues, .. mandatoryFields.Issues, .. controlDates.Issues, .. ratePositions.Issues, .. creation.Issues, .. delivery.Issues, .. deliveryTiming.Issues, .. declarant.Issues, new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed.")]);
+            return new(currency.Issues.Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(foreign.Issues).Concat(margin.Issues).Concat(invoiceDuplicates.Issues).Concat(numbering.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(codeMembership.Issues).Concat(legalFields.Issues).Concat(mandatoryFields.Issues).Concat(controlDates.Issues).Concat(ratePositions.Issues).Concat(creation.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues).Any(i => i.Severity == "error") ? "rejected" : "incomplete", digest, true, false,
+                [.. xsd.Issues, .. currency.Issues, .. taxCurrency.Issues, .. context.Issues, .. registration.Issues, .. foreign.Issues, .. margin.Issues, .. invoiceDuplicates.Issues, .. numbering.Issues, .. transmissionDuplicates.Issues, .. noteSubjects.Issues, .. codeMembership.Issues, .. legalFields.Issues, .. mandatoryFields.Issues, .. controlDates.Issues, .. ratePositions.Issues, .. creation.Issues, .. delivery.Issues, .. deliveryTiming.Issues, .. declarant.Issues, new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed.")]);
         }
     }
     // CurrencyCode is optional in the 1.4 XSD, so its absence cannot prove EUR.
@@ -690,6 +691,34 @@ public sealed class FrenchReporting14Package
         catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException)
         {
             return new(false, [new Issue("france-reporting-1.4", "information", "Invoice numbering facts could not be assessed unambiguously.", "FR-PPF-G1-42")]);
+        }
+    }
+
+    // The pinned XSLT checks code shapes, but not ISO list membership.
+    private static FrenchReporting15Result CheckCodeMembership(byte[] xml, XmlInputLimits limits, French15CodeLists? codeLists)
+    {
+        try
+        {
+            using var scope = FrenchBoundedXml.UseLimits(limits);
+            var root = FrenchBoundedXml.Load(xml);
+            var transactions = root.Elements("TransactionsReport").Take(2).ToArray();
+            var payments = root.Elements("PaymentsReport").Take(2).ToArray();
+            if (transactions.Length + payments.Length != 1) throw new InvalidDataException();
+            if (payments.Length == 1)
+            {
+                var result = FrenchPaymentReporting15Validator.CheckCurrencies(xml, codeLists);
+                return new(result.Complete, result.Issues.Select(i => i with { Stage = "france-reporting-1.4" }).ToArray());
+            }
+            var currencies = FrenchTransactionReporting15Validator.CheckCurrencies(xml, codeLists);
+            var countries = FrenchTransactionReporting15Validator.CheckCountries(xml, codeLists);
+            var issues = currencies.Issues.Concat(countries.Issues).Select(i => i with { Stage = "france-reporting-1.4" }).Take(1001).ToArray();
+            var truncated = issues.Length > 1000;
+            if (truncated) issues = [.. issues.Take(999), new Issue("france-reporting-1.4", "information", "ISO code-list diagnostics exceeded the output limit.")];
+            return new(currencies.Complete && countries.Complete && !truncated, Array.AsReadOnly(issues));
+        }
+        catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException)
+        {
+            return new(false, [new Issue("france-reporting-1.4", "information", "ISO code-list membership could not be assessed unambiguously.")]);
         }
     }
 
