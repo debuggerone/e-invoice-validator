@@ -766,3 +766,5 @@ The grouped CII invoice-to-report converter also rejects unmapped detail-deliver
 Grouped invoice-to-report conversion rejects selected detail price and line adjustments containing component fields that the reporting projection cannot retain, such as reasons or rates. UBL price adjustment bases remain usable as the mapped gross price. This check is limited to adjustment components and does not establish complete source coverage.
 
 Grouped reporting also requires any explicit detail-adjustment amount or UBL price-base currency to match the invoice currency; ambiguous currencies and unsupported amount attributes leave conversion incomplete rather than relabeling amounts.
+
+Grouped reporting checks selected line-note structures before projecting them. Unsupported attributes, CII note fields or mixed content leave conversion incomplete rather than dropping those values.
