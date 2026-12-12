@@ -71,11 +71,13 @@ public static class FrenchInvoice15AccountingCurrencySupplement
 
             // BT-111 is VAT in the accounting currency, not an arbitrary EUR
             // total for another tax. Assess it independently of BT-6.
-            if (tooManyCiiTotals || taxAmounts.Length > 10000 || ublTaxGroups is { Length: > 10000 } ||
-                taxAmounts.Any(e => string.IsNullOrWhiteSpace((string?)e.Attribute("currencyID"))))
+            if (tooManyCiiTotals || taxAmounts.Length > 10000 || ublTaxGroups is { Length: > 10000 })
                 complete = false;
             else if (ublTaxGroups is not null)
             {
+                var unknownCurrency = ublTaxGroups.Where(group => group.Elements(cbc + "TaxAmount")
+                    .Any(amount => string.IsNullOrWhiteSpace((string?)amount.Attribute("currencyID")))).ToArray();
+                if (unknownCurrency.Length != 0) complete = false;
                 // Other-currency totals cannot be BT-111. Their value syntax is
                 // checked elsewhere and must not hide an independently identified
                 // EUR VAT total or a missing EUR VAT total.
@@ -89,10 +91,11 @@ public static class FrenchInvoice15AccountingCurrencySupplement
                 var selected = FrenchInvoice15UblAccountingVat.TrySelect(xml, ublTaxGroups, euroGroups, "EUR", coreOnly, evidence, out var vat, out var evidenceComplete);
                 if (!evidenceComplete) complete = false;
                 if (!selected) complete = false;
-                else if (vat is null)
+                else if (vat is null && unknownCurrency.All(FrenchInvoice15UblAccountingVat.IsExplicitlyNonVat))
                     errors.Add(new Issue("france-invoice-1.5", "error", "A non-euro invoice requires a VAT total expressed in EUR.", "BR-FR-CO-12"));
-                else if (!FrenchCdar15Supplement.ValidAmount(vat.Value)) complete = false;
+                else if (vat is not null && !FrenchCdar15Supplement.ValidAmount(vat.Value)) complete = false;
             }
+            else if (taxAmounts.Any(e => string.IsNullOrWhiteSpace((string?)e.Attribute("currencyID")))) complete = false;
             else
             {
                 if (ambiguousCiiTotals) complete = false;
