@@ -80,7 +80,14 @@ public static class FrenchInvoice14PriceAllowance
                             if (flags.Length != 1) Add("FX-SCH-A-001034", "A typed price charge requires one charge indicator.");
                             if (amounts.Length != 1) Add("FX-SCH-A-001035", "A typed price charge requires one actual amount.");
                         }
-                        if (!hasFalse && !hasTrue) complete = false;
+                        // The schema accepts all four xs:boolean spellings.
+                        // The FX assertions above select literal true/false only;
+                        // do not extend their reason-list rules to 0/1.
+                        var validBoolean = flags.Length == 1 && indicators.Length == 1 &&
+                            flags[0].Elements().Count() == 1 &&
+                            !flags[0].Nodes().OfType<XText>().Any(t => !string.IsNullOrWhiteSpace(t.Value)) &&
+                            !indicators[0].HasElements && indicators[0].Value.Trim(' ', '\t', '\r', '\n') is "true" or "false" or "1" or "0";
+                        if (!validBoolean || amounts.Length != 1) complete = false;
                     }
                     var isCharge = indicators.Any(i => !i.HasElements && i.Value.Trim(' ', '\t', '\r', '\n') is "true" or "1");
                     var isAllowance = indicators.Any(i => !i.HasElements && i.Value.Trim(' ', '\t', '\r', '\n') is "false" or "0");
