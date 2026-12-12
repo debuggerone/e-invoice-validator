@@ -44,7 +44,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice validate-signed <rule-package-root> <rule-version> <invoice.xml> <public-key.pem> <signature-file>");
     output.WriteLine("  einvoice france-1.4-invoice <package> <invoice.xml> <--manifest-sha256=SHA256 | --public-key=PEM --signature=FILE> [--payment-date=YYYY-MM-DD] [--context=PATH]");
     output.WriteLine("  einvoice france-cdar-1.5-check <message.xml> <--public-platform|--other-recipient>");
-    output.WriteLine("  einvoice france-cdar-1.4 <prepared-package> <message.xml> [--invoice-evidence=PATH] [--transport-evidence=PATH] [--anomaly-evidence=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--reason-lists=PATH --reason-lists-sha256=SHA256] [--transition-evidence=PATH --transition-policy=PATH]");
+    output.WriteLine("  einvoice france-cdar-1.4 <prepared-package> <message.xml> [--invoice-evidence=PATH] [--transport-evidence=PATH] [--anomaly-evidence=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--reason-lists=PATH --reason-lists-sha256=SHA256] [--transition-evidence=PATH --transition-policy=PATH] [--party-policy=PATH]");
     output.WriteLine("  einvoice france-cdar-reporting-periods <message.xml> <periods.json>");
     output.WriteLine("  einvoice france-reporting-1.5-create <10.1|10.2|10.3|10.4> <request.json> <report.xml> [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-reporting-1.5-check <report.xml> [--control-date=YYYY-MM-DD]");
@@ -1933,7 +1933,7 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "selected-french-extensions-only", extensions }));
         return 0;
     }
-    if (args.Length is >= 3 and <= 12 && args[0] == "france-cdar-1.4")
+    if (args.Length is >= 3 and <= 13 && args[0] == "france-cdar-1.4")
     {
         FrenchCdar14InvoiceEvidence? evidence = null;
         FrenchCdar14FlowEvidence? flowEvidence = null;
@@ -1941,6 +1941,7 @@ try
         string? codeListPath = null, codeListHash = null;
         string? reasonListPath = null, reasonListHash = null;
         string? transitionEvidencePath = null, transitionPolicyPath = null;
+        string? partyPolicyPath = null;
         foreach (var option in args.Skip(3))
         {
             if (option.StartsWith("--invoice-evidence=", StringComparison.Ordinal) && option.Length > "--invoice-evidence=".Length && evidence is null)
@@ -1979,6 +1980,8 @@ try
                 transitionEvidencePath = option["--transition-evidence=".Length..];
             else if (option.StartsWith("--transition-policy=", StringComparison.Ordinal) && option.Length > "--transition-policy=".Length && transitionPolicyPath is null)
                 transitionPolicyPath = option["--transition-policy=".Length..];
+            else if (option.StartsWith("--party-policy=", StringComparison.Ordinal) && option.Length > "--party-policy=".Length && partyPolicyPath is null)
+                partyPolicyPath = option["--party-policy=".Length..];
             else return Usage();
         }
         if ((codeListPath is null) != (codeListHash is null)) return Usage();
@@ -1996,6 +1999,12 @@ try
             var transitionPolicy = JsonSerializer.Deserialize<FrenchCdarTransitionPolicy15>(ReadCdarContextJson(transitionPolicyPath!), CdarContextOptions())
                 ?? throw new InvalidDataException("Missing CDAR transition policy.");
             result = FrenchCdar15Transitions.Apply14(result, cdarXml, transitionEvidence, transitionPolicy);
+        }
+        if (partyPolicyPath is not null)
+        {
+            var partyPolicy = JsonSerializer.Deserialize<FrenchCdarPartyPolicy>(ReadCdarContextJson(partyPolicyPath), CdarContextOptions())
+                ?? throw new InvalidDataException("Missing CDAR party policy.");
+            result = FrenchCdarPartyPolicyChecks.Apply14(result, cdarXml, partyPolicy);
         }
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Outcome == "rejected" ? 2 : 3;

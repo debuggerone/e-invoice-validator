@@ -8,6 +8,26 @@ internal static class FrenchCdarTransitionCases
 {
     internal static void Run(Action<bool, string> check)
     {
+        var reasonsJson = Encoding.UTF8.GetBytes("""{"schemaVersion":1,"standard":"afnor-xp-z12-012-cdar-reasons","version":"1.4","sourceArchiveSha256":"8728ce11486d4aa6db24c6fd653ba0c655f0fc47f8d6f69b065f2922cc595467","lists":{"status200":{"source":"https://example.org/reasons","values":["NON_TRANSMISE"],"complete":true},"status206":{"source":"https://example.org/reasons","values":["EXAMPLE"],"complete":false}}}""");
+        var reasonHash = Convert.ToHexString(SHA256.HashData(reasonsJson));
+        var reasons = FrenchCdar14ReasonLists.Load(reasonsJson, reasonHash);
+        var rejectedHash = false;
+        try { FrenchCdar14ReasonLists.Load(reasonsJson, new string('0', 64)); }
+        catch (InvalidDataException) { rejectedHash = true; }
+        check(reasons.HasList("status200") && reasons.Contains("status200", "NON_TRANSMISE") &&
+            !reasons.Contains("status200", "UNKNOWN") && !reasons.HasList("status206") && rejectedHash,
+            "CDAR reason checks use only complete lists authenticated by the supplied digest");
+        var partiesXml = Encoding.UTF8.GetBytes("""<r:CrossDomainAcknowledgementAndResponse xmlns:r="urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"><r:ExchangedDocumentContext><a:GuidelineSpecifiedDocumentContextParameter><a:ID>urn.cpro.gouv.fr:1p0:CDV:invoice</a:ID></a:GuidelineSpecifiedDocumentContextParameter></r:ExchangedDocumentContext><r:ExchangedDocument><a:SenderTradeParty><a:RoleCode>SE</a:RoleCode></a:SenderTradeParty><a:RecipientTradeParty><a:RoleCode>BY</a:RoleCode></a:RecipientTradeParty></r:ExchangedDocument><r:AcknowledgementDocument><a:ReferenceReferencedDocument><a:TypeCode>380</a:TypeCode><a:ProcessConditionCode>210</a:ProcessConditionCode></a:ReferenceReferencedDocument></r:AcknowledgementDocument></r:CrossDomainAcknowledgementAndResponse>""");
+        var partyHash = Convert.ToHexString(SHA256.HashData(partiesXml));
+        var partyPolicy = new FrenchCdarPartyPolicy(partyHash, "example", "1", true,
+            [new FrenchCdarPartyCombination("210", "SE", "BY")]);
+        var allowedParties = FrenchCdarPartyPolicyChecks.Check(partiesXml, partyPolicy);
+        var deniedParties = FrenchCdarPartyPolicyChecks.Check(partiesXml, partyPolicy with { AllowedCombinations = [] });
+        var staleParties = FrenchCdarPartyPolicyChecks.Check(partiesXml, partyPolicy with { InputSha256 = new string('0', 64) });
+        check(allowedParties.Complete && allowedParties.Issues.Count == 0 &&
+            deniedParties.Issues.Any(i => i.Rule == "CDAR-STATUS-PARTIES" && i.Severity == "error") &&
+            !staleParties.Complete && !staleParties.Issues.Any(i => i.Severity == "error"),
+            "CDAR status-specific party policy is applied only to the exact bound message");
         const string message = """<r:CrossDomainAcknowledgementAndResponse xmlns:r="urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"><r:AcknowledgementDocument><a:ReferenceReferencedDocument><a:IssuerAssignedID>INV-1</a:IssuerAssignedID><a:ProcessConditionCode>210</a:ProcessConditionCode></a:ReferenceReferencedDocument><a:ReferenceReferencedDocument><a:IssuerAssignedID>INV-2</a:IssuerAssignedID><a:ProcessConditionCode>212</a:ProcessConditionCode></a:ReferenceReferencedDocument></r:AcknowledgementDocument></r:CrossDomainAcknowledgementAndResponse>""";
         var xml = Encoding.UTF8.GetBytes(message);
         var evidence = new FrenchCdarTransitionEvidence15(Convert.ToHexString(SHA256.HashData(xml)), FrenchStatusSubject.Invoice,
