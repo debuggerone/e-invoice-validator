@@ -22,6 +22,12 @@ public sealed record FrenchCdar14FlowFact(string? UnreadableFileName, string? Fl
 /// <summary>Transport facts bound to the exact CDAR input bytes.</summary>
 public sealed record FrenchCdar14FlowEvidence(string InputSha256, IReadOnlyDictionary<int, FrenchCdar14FlowFact> References);
 
+/// <summary>Caller-authenticated anomaly classification at one-based reference and detail positions.</summary>
+public sealed record FrenchCdar14AnomalyFact(int Reference, int Detail, bool? IsFunctionalInvoiceAnomaly, bool? IsApplicationAnomaly);
+
+/// <summary>Anomaly facts bound to the exact CDAR input bytes.</summary>
+public sealed record FrenchCdar14AnomalyEvidence(string InputSha256, IReadOnlyList<FrenchCdar14AnomalyFact> Events);
+
 /// <summary>Checks selected 1.4 requirements whose historical stylesheet uses absent child elements as rule contexts.</summary>
 public static class FrenchCdar14Validator
 {
@@ -116,7 +122,11 @@ public static class FrenchCdar14Validator
         Check(xml, package, validator, invoiceEvidence, null);
 
     /// <summary>Also compares unreadable-flow names with separately authenticated transport evidence.</summary>
-    public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator, FrenchCdar14InvoiceEvidence? invoiceEvidence, FrenchCdar14FlowEvidence? flowEvidence)
+    public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator, FrenchCdar14InvoiceEvidence? invoiceEvidence, FrenchCdar14FlowEvidence? flowEvidence) =>
+        Check(xml, package, validator, invoiceEvidence, flowEvidence, null);
+
+    /// <summary>Also checks selected anomaly notes with caller-authenticated event classification.</summary>
+    public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator, FrenchCdar14InvoiceEvidence? invoiceEvidence, FrenchCdar14FlowEvidence? flowEvidence, FrenchCdar14AnomalyEvidence? anomalyEvidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
         ArgumentNullException.ThrowIfNull(package);
@@ -139,12 +149,20 @@ public static class FrenchCdar14Validator
             flowEvidence.References is not null && flowEvidence.References.Count <= 10000 &&
             flowEvidence.References.All(p => p.Key > 0 && p.Value is not null)
             ? flowEvidence.References.ToDictionary(p => p.Key, p => p.Value) : null;
+        var boundAnomalies = anomalyEvidence is not null && string.Equals(anomalyEvidence.InputSha256, hash, StringComparison.OrdinalIgnoreCase) &&
+            anomalyEvidence.Events is not null && anomalyEvidence.Events.Count <= 10000 &&
+            anomalyEvidence.Events.All(e => e is not null && e.Reference > 0 && e.Detail > 0 &&
+                !(e.IsFunctionalInvoiceAnomaly == true && e.IsApplicationAnomaly == true)) &&
+            anomalyEvidence.Events.Select(e => (e.Reference, e.Detail)).Distinct().Count() == anomalyEvidence.Events.Count
+            ? anomalyEvidence.Events.ToDictionary(e => (e.Reference, e.Detail)) : null;
         var baseline = package.Registry.Validate(snapshot, package.Version, validator);
         var issues = new List<Issue>();
         if (invoiceEvidence is not null && boundFacts is null)
             issues.Add(new Issue("france-cdar-1.4", "information", "The invoice evidence is invalid or does not match the CDAR input.", "FR-PPF-G7-23"));
         if (flowEvidence is not null && boundFlows is null)
             issues.Add(new Issue("france-cdar-1.4", "information", "The transport evidence is invalid or does not match the CDAR input.", "FR-PPF-G7-22"));
+        if (anomalyEvidence is not null && boundAnomalies is null)
+            issues.Add(new Issue("france-cdar-1.4", "information", "The anomaly evidence is invalid or does not match the CDAR input.", "FR-PPF-G7-29"));
         var optionalPeerProcessAbsent = false;
         var ambiguousContactRefusal = false;
         var recognizedInvoiceProfile = false;
@@ -302,6 +320,10 @@ public static class FrenchCdar14Validator
                     if (publicProfile && acknowledgement.Elements(Ram + "ReferenceReferencedDocument").Take(2).Count() > 1 && issues.Count < 999)
                         issues.Add(new Issue("france-cdar-1.4", "error", "A public-platform lifecycle message permits one reference.", "AFNOR-1.4-CARDINALITY-MDG-32"));
                     var references = acknowledgement.Elements(Ram + "ReferenceReferencedDocument").ToArray();
+                    var anomalyPositionsBound = boundAnomalies is not null && acknowledgements.Length == 1 && boundAnomalies.Keys.All(k =>
+                        k.Reference <= references.Length && k.Detail <= references[k.Reference - 1].Elements(Ram + "SpecifiedDocumentStatus").Count());
+                    if (boundAnomalies is not null && !anomalyPositionsBound && issues.Count < 999)
+                        issues.Add(new Issue("france-cdar-1.4", "information", "An anomaly evidence position does not match a CDAR detail.", "FR-PPF-G7-29"));
                     if (boundFacts is not null && boundFacts.Keys.Any(k => k > references.Length) && issues.Count < 999)
                         issues.Add(new Issue("france-cdar-1.4", "information", "An invoice evidence position does not match a CDAR reference.", "FR-PPF-G7-23"));
                     if (boundFlows is not null && boundFlows.Keys.Any(k => k > references.Length) && issues.Count < 999)
@@ -464,6 +486,20 @@ public static class FrenchCdar14Validator
                             var objectTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
                             if (objectTypes.Length == 1 && !objectTypes[0].HasElements && InvoiceTypes.Contains(objectTypes[0].Value))
                             {
+                                if (anomalyPositionsBound)
+                                    for (var detailIndex = 0; detailIndex < details.Length; detailIndex++)
+                                        if (boundAnomalies!.TryGetValue((referenceIndex + 1, detailIndex + 1), out var anomaly))
+                                        {
+                                            var notes = details[detailIndex].Elements(Ram + "IncludedNote").ToArray();
+                                            if (anomaly.IsFunctionalInvoiceAnomaly == true)
+                                            {
+                                                RequiredValue(notes.Elements(Ram + "ContentCode"), "FR-PPF-G7-29", "A functional invoice anomaly requires a rule code.");
+                                                RequiredValue(notes.Elements(Ram + "SubjectCode"), "FR-PPF-G7-29", "A functional invoice anomaly requires the invalid data name.");
+                                                RequiredValue(notes.Elements(Ram + "Content"), "FR-PPF-G7-29", "A functional invoice anomaly requires an error message.");
+                                            }
+                                            else if (anomaly.IsApplicationAnomaly == true)
+                                                RequiredValue(notes.Elements(Ram + "SubjectCode"), "FR-PPF-G7-29", "An application anomaly requires the invalid file name.");
+                                        }
                                 FrenchCdar14InvoiceFact? fact = null;
                                 if (boundFacts is not null && acknowledgements.Length == 1 && boundFacts.Keys.All(k => k <= references.Length))
                                     boundFacts.TryGetValue(referenceIndex + 1, out fact);

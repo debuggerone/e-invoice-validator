@@ -70,9 +70,31 @@ public static class FrenchInvoice14LineSupplement
                 }
                 else if (profile == ctc && !isCii)
                 {
-                    // No billing reference means the 1.4 CTC assertion treats
-                    // the line as calculating. Referenced lines need subtype resolution.
-                    if (!line.Elements(cac + "BillingReference").Any()) calculating = true;
+                    // In the published UBL assertion, subtype belongs to a billing
+                    // reference whose invoice ID equals the current invoice ID.
+                    var documentIds = root.Elements(cbc + "ID").Take(2).ToArray();
+                    var references = line.Elements(cac + "BillingReference").Elements(cac + "InvoiceDocumentReference").Take(10001).ToArray();
+                    if (documentIds.Length == 1 && !documentIds[0].HasElements && !string.IsNullOrWhiteSpace(documentIds[0].Value) && references.Length <= 10000)
+                    {
+                        var matched = new List<XElement>();
+                        var unknownReference = false;
+                        foreach (var reference in references)
+                        {
+                            var referenceIds = reference.Elements(cbc + "ID").Take(2).ToArray();
+                            if (referenceIds.Length != 1 || referenceIds[0].HasElements || string.IsNullOrWhiteSpace(referenceIds[0].Value)) { unknownReference = true; continue; }
+                            if (referenceIds[0].Value == documentIds[0].Value) matched.Add(reference);
+                        }
+                        if (!unknownReference && matched.Count == 0) calculating = true;
+                        else if (!unknownReference && matched.Count == 1)
+                        {
+                            var statuses = matched[0].Elements(cbc + "DocumentStatusCode").Take(2).ToArray();
+                            if (statuses.Length == 1 && !statuses[0].HasElements)
+                            {
+                                if (statuses[0].Value == "DETAIL") calculating = true;
+                                else if (statuses[0].Value is "GROUP" or "INFORMATION") calculating = false;
+                            }
+                        }
+                    }
                 }
                 if (profile is en or ctc && calculating is null) complete = false;
                 if (calculating == true)
