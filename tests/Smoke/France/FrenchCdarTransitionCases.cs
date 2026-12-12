@@ -1,0 +1,30 @@
+using System.Security.Cryptography;
+using System.Text;
+using EInvoice.SDK.France;
+
+namespace SmokeCases.France;
+
+internal static class FrenchCdarTransitionCases
+{
+    internal static void Run(Action<bool, string> check)
+    {
+        const string message = """<r:CrossDomainAcknowledgementAndResponse xmlns:r="urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"><r:AcknowledgementDocument><a:ReferenceReferencedDocument><a:IssuerAssignedID>INV-1</a:IssuerAssignedID><a:ProcessConditionCode>210</a:ProcessConditionCode></a:ReferenceReferencedDocument><a:ReferenceReferencedDocument><a:IssuerAssignedID>INV-2</a:IssuerAssignedID><a:ProcessConditionCode>212</a:ProcessConditionCode></a:ReferenceReferencedDocument></r:AcknowledgementDocument></r:CrossDomainAcknowledgementAndResponse>""";
+        var xml = Encoding.UTF8.GetBytes(message);
+        var evidence = new FrenchCdarTransitionEvidence15(Convert.ToHexString(SHA256.HashData(xml)), FrenchStatusSubject.Invoice,
+            new Dictionary<int, FrenchCdarPriorStatus15> { [1] = new("INV-1", "200"), [2] = new("INV-2", "200") });
+        var policy = new FrenchCdarTransitionPolicy15("example", "1", new Dictionary<string, IReadOnlySet<string>>
+        { ["200"] = new HashSet<string>(StringComparer.Ordinal) { "212" } });
+        var checkedResult = FrenchCdar15Transitions.Check(xml, evidence, policy);
+        var mismatch = FrenchCdar15Transitions.Check(xml, evidence with { PriorByReference = new Dictionary<int, FrenchCdarPriorStatus15>
+        { [1] = new("OTHER", "200"), [2] = new("INV-2", "200") } }, policy);
+        var stale = FrenchCdar15Transitions.Check(xml, evidence with { InputSha256 = new string('0', 64) }, policy);
+        check(checkedResult.Complete && checkedResult.Issues.Count(i => i.Rule == "FRANCE-CDAR-TRANSITION" && i.Severity == "error") == 1 &&
+            !mismatch.Complete && !mismatch.Issues.Any(i => i.Severity == "error") &&
+            !stale.Complete && !stale.Issues.Any(i => i.Severity == "error"),
+            "Caller-authenticated transition policies require exact reference history and message binding");
+        var unknown = FrenchCdar15Transitions.Check(xml, evidence with { PriorByReference = new Dictionary<int, FrenchCdarPriorStatus15>
+        { [1] = new("INV-1", "200"), [2] = new("INV-2", "unknown") } }, policy);
+        check(!unknown.Complete && unknown.Issues.Any(i => i.Rule == "FRANCE-CDAR-TRANSITION" && i.Severity == "error"),
+            "An unknown prior status preserves an independently established policy violation");
+    }
+}
