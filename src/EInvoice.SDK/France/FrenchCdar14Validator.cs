@@ -75,6 +75,17 @@ public static class FrenchCdar14Validator
         };
     }
 
+    private static bool ValidInvoiceIdentifier(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value) || value[0] == ' ' || value[^1] == ' ' || value.Contains("  ", StringComparison.Ordinal)) return false;
+        var length = 0;
+        foreach (var rune in value.EnumerateRunes())
+        {
+            if (++length > 35 || !(Rune.IsLetterOrDigit(rune) || rune.Value is ' ' or '-' or '+' or '_' or '/')) return false;
+        }
+        return true;
+    }
+
     /// <remarks>The package must be independently authenticated. A result without a rejection remains incomplete.</remarks>
     public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator) => Check(xml, package, validator, null);
 
@@ -294,6 +305,8 @@ public static class FrenchCdar14Validator
                                 if (boundFacts is not null && acknowledgements.Length == 1 && boundFacts.Keys.All(k => k <= references.Length))
                                     boundFacts.TryGetValue(referenceIndex + 1, out fact);
                                 var invoiceIds = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
+                                if (invoiceIds.Length == 1 && !invoiceIds[0].HasElements && !ValidInvoiceIdentifier(invoiceIds[0].Value) && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The public-platform invoice identifier has an invalid length or characters.", "FR-PPF-G1-05"));
                                 var identifiable = !string.IsNullOrWhiteSpace(fact?.Identifier) && invoiceIds.Length == 1 && !invoiceIds[0].HasElements &&
                                     !string.IsNullOrWhiteSpace(invoiceIds[0].Value);
                                 if (identifiable && invoiceIds[0].Value != fact!.Identifier && issues.Count < 999)

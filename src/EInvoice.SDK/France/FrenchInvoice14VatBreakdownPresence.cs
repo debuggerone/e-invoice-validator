@@ -44,7 +44,7 @@ public static class FrenchInvoice14VatBreakdownPresence
             foreach (var breakdown in breakdowns)
             {
                 var categories = isCii ? [breakdown] : breakdown.Elements(cac + "TaxCategory").Take(2).ToArray();
-                if (categories.Length != 1 || !FrenchInvoice15VatAssignment.TryIsVatTax(categories[0], isCii, out var isVat)) { complete = false; unknownTax = true; continue; }
+                if (categories.Length != 1 || !FrenchInvoice14VatScheme.TryClassify(categories[0], isCii, out var isVat)) { complete = false; unknownTax = true; continue; }
                 if (!isVat) continue;
                 vatCount++;
                 void Require(XElement parent, XName field, string rule, string message)

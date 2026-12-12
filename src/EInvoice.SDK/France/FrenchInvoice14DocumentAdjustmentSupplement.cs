@@ -68,7 +68,7 @@ public static class FrenchInvoice14DocumentAdjustmentSupplement
                 var unknownTax = false;
                 foreach (var tax in taxes)
                 {
-                    if (!FrenchInvoice15VatAssignment.TryIsVatTax(tax, isCii, out var isVat)) unknownTax = true;
+                    if (!FrenchInvoice14VatScheme.TryClassify(tax, isCii, out var isVat)) unknownTax = true;
                     else if (isVat) vat.Add(tax);
                 }
                 if (unknownTax || vat.Count > 1) complete = false;
