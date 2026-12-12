@@ -258,7 +258,7 @@ When a 1.4 public-platform invoice reference has an unambiguous listed invoice t
 
 For that public-platform profile, the 1.4 supplement checks the four-digit sender matricule under scheme `0238` (G7.54), and requires names for message sender, issuer and recipient parties with an unambiguous role other than WK or DFH (G7.46). These checks do not authenticate the matricule or the party's accreditation.
 
-It also checks sender role WK (G7.51) and rejects attachments (G7.49). For an unambiguous invoice object, G7.44 restricts transmitted invoice statuses to 200, 210, 212 and 213; status 501 is left to unreadable-flow handling.
+It also checks sender roles WK and DFH against G7.47 and rejects attachments (G7.49). G7.47 permits DFH while the pinned CDAR type-specific sender lists omit it; for a single unambiguous public-profile DFH sender, the source conflict is reported as unresolved and the pinned type-specific rejection remains in force. G7.51 addresses reporting-transmission senders and is not used as the CDAR sender-role rule. For an unambiguous invoice object, G7.44 restricts transmitted invoice statuses to 200, 210, 212 and 213; status 501 is left to unreadable-flow handling.
 
 For both recognized 1.4 invoice profiles, the supplement checks the mapped message, status, reference receipt and detail timestamps when their groups are present. It requires `yyyyMMddHHmmss` and format code `204`; for public-platform messages the finding is G7.06, while peer messages use the mapped field identifier. It does not establish a timezone.
 
