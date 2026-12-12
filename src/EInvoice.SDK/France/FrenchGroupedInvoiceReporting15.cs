@@ -101,6 +101,7 @@ public static class FrenchGroupedInvoiceReporting15
                     _ = FrenchOrdinaryInvoiceReporting15.LineDelivery(rawLines[index], cii);
                     EnsureMappedAdjustmentFields(rawLines[index], cii);
                     EnsureMappedLineNotes(rawLines[index], cii);
+                    EnsureMappedProductFields(rawLines[index], cii);
                 }
             }
             IReadOnlyList<FrenchReportingView15> views = cii
@@ -118,6 +119,20 @@ public static class FrenchGroupedInvoiceReporting15
         {
             return Incomplete("The grouped invoice could not be mapped: " + ex.Message);
         }
+    }
+
+    private static void EnsureMappedProductFields(XElement line, bool cii)
+    {
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        var products = line.Elements(cii ? Ram + "SpecifiedTradeProduct" : cac + "Item").Take(2).ToArray();
+        if (products.Length != 1) throw new InvalidDataException("A selected grouped line product is ambiguous.");
+        var allowed = cii ? new HashSet<XName> { Ram + "Name", Ram + "Description", Ram + "SellerAssignedID", Ram + "BuyerAssignedID", Ram + "GlobalID" } :
+            new HashSet<XName> { Cbc + "Name", Cbc + "Description", cac + "SellersItemIdentification", cac + "BuyersItemIdentification", cac + "StandardItemIdentification", cac + "ClassifiedTaxCategory", cac + "ManufacturerParty" };
+        var product = products[0];
+        if (product.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+            product.Elements().Any(field => !allowed.Contains(field.Name)) ||
+            product.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)))
+            throw new InvalidDataException("A selected grouped line product contains fields that cannot be projected into the report.");
     }
 
     private static void EnsureMappedLineNotes(XElement line, bool cii)
