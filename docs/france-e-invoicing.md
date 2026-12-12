@@ -332,6 +332,8 @@ For 1.4 G1.114, a caller-authenticated `isPublicPlatformBlockingIdentityAnomaly`
 
 For 1.4 G7.34, a hash-bound flow fact may identify a reference as an e-reporting transmission using `isReportingTransmission` and its exact `reportingTransmissionId`. When that identifier matches the referenced object identifier, the validator applies the 50-character limit. Missing or conflicting identity evidence leaves the check incomplete; the caller must authenticate the classification and identifier.
 
+For 1.4 G7.23, caller-authenticated F1, flow-10 reporting and invoice-lifecycle-message facts can also compare the referenced object ID with the actual invoice, transmission or original lifecycle message. The fact is bound to the exact CDAR hash and reference position, and must agree with the reference profile and type. A PPF-issued 20-X default is not rejected for mismatch when the blocking-anomaly exception is applicable or unconfirmed. Missing or conflicting subject evidence, unreadable status 501 and directory-transmission identity remain incomplete.
+
 For 1.4 G1.104, the same exact identifier is checked for its permitted alphanumeric characters, separators and spacing when the authenticated `reportingFlowNumber` is 10. Other or unknown reporting flow numbers leave that check incomplete; the 50-character G7.34 check remains separate.
 
 For 1.4 G7.08, when an unambiguous message sender or recipient identifies the public platform as `DFH` and `0238:0000`, statuses 251, 301, 401 and 601 also require a reason. The check reports absence only when no detail contains a possible reason, because a reason in another detail may describe the same event.

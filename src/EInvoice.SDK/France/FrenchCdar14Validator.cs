@@ -1221,6 +1221,41 @@ public static class FrenchCdar14Validator
                                 ("urn.cpro.gouv.fr:1p0:CDV:annuaire", "306") => true,
                                 _ => false
                             });
+                        if (!invoiceProfile && publicContext && businessSubject && acknowledgements.Length == 1 &&
+                            boundFlows is not null && boundFlows.Keys.All(k => k <= references.Length) &&
+                            boundFlows.TryGetValue(referenceIndex + 1, out var objectFact))
+                        {
+                            var objectIds = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
+                            var subjectCount = (objectFact.IsMandatoryInvoiceData == true ? 1 : 0) + (objectFact.IsReportingTransmission == true ? 1 : 0) +
+                                (objectFact.IsInvoiceLifecycleMessage == true ? 1 : 0);
+                            var expectedObjectId = objectFact.IsReportingTransmission == true ? objectFact.ReportingTransmissionId : objectFact.SourceObjectIdentifier;
+                            var matchesSubject = (objectFact.IsMandatoryInvoiceData == true && businessProfiles[0].Value == "urn.cpro.gouv.fr:1p0:CDV:einvoicingF1") ||
+                                (objectFact.IsReportingTransmission == true && objectFact.ReportingFlowNumber == 10 && businessProfiles[0].Value == "urn.cpro.gouv.fr:1p0:CDV:ereportingF10") ||
+                                (objectFact.IsInvoiceLifecycleMessage == true && businessProfiles[0].Value == "urn.cpro.gouv.fr:1p0:CDV:messageCDV");
+                            var possibleDefault = objectIds.Length == 1 && !objectIds[0].HasElements && objectIds[0].Value == "XXXXXXXXXXXXXXXXXXXX" &&
+                                messageSenders.Length == 1 && IsIdentifiedPublicPlatform(messageSenders[0]);
+                            bool? blockingAnomaly = null;
+                            var defaultStatuses = details.Length == 1 ? details[0].Elements(Ram + "ProcessConditionCode").Take(2).ToArray() : Array.Empty<XElement>();
+                            if (possibleDefault && anomalyPositionsBound && details.Length == 1 && statuses.Length == 1 && !statuses[0].HasElements &&
+                                (defaultStatuses.Length == 0 || (defaultStatuses.Length == 1 && !defaultStatuses[0].HasElements && defaultStatuses[0].Value == statuses[0].Value)) &&
+                                boundAnomalies!.TryGetValue((referenceIndex + 1, 1), out var defaultFact) && defaultFact.IsCurrentPublicPlatformEvent == true &&
+                                defaultFact.PublicPlatformEventStatus == statuses[0].Value)
+                                blockingAnomaly = defaultFact.IsPublicPlatformBlockingIdentityAnomaly;
+                            // G7.23 compares the referenced object's identifier;
+                            // sender or transport identifiers are not substitutes.
+                            if (subjectCount != 1 || objectFact.IsTransportFlow == true || !matchesSubject ||
+                                string.IsNullOrWhiteSpace(expectedObjectId) || statuses.Length != 1 || statuses[0].HasElements ||
+                                string.IsNullOrWhiteSpace(statuses[0].Value) || statuses[0].Value == "501" ||
+                                objectIds.Length > 1 || objectIds.Any(id => id.HasElements))
+                            {
+                                if (unavailableLists.Add("business-object-identity-context") && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "information", "The authenticated business-object identity context is unavailable or ambiguous.", "FR-PPF-G7-23"));
+                            }
+                            else if (possibleDefault && blockingAnomaly != false && unavailableLists.Add("business-object-default-identity") && issues.Count < 999)
+                                issues.Add(new Issue("france-cdar-1.4", "information", "The PPF default identifier may apply under the blocking-anomaly rule.", "FR-PPF-G7-23"));
+                            else if ((!possibleDefault || blockingAnomaly == false) && (objectIds.Length == 0 || objectIds[0].Value != expectedObjectId) && issues.Count < 999)
+                                issues.Add(new Issue("france-cdar-1.4", "error", "The referenced identifier differs from the authenticated business object.", "FR-PPF-G7-23"));
+                        }
                         var flowSubject = businessProfiles.Length == 1 && !businessProfiles[0].HasElements &&
                             businessProfiles[0].Value == "urn.cpro.gouv.fr:1p0:CDV:flux" && businessTypes.Length == 1 &&
                             !businessTypes[0].HasElements && businessTypes[0].Value == "303";
