@@ -762,3 +762,5 @@ For an allocated CII inverse unit, payment terms reverse partial-payment amounts
 The grouped UBL invoice-to-report converter checks selected detail delivery aggregates before projection using the ordinary converter's bounded field handling. Unsupported nested delivery content leaves the result incomplete instead of silently disappearing; this does not establish full source-field coverage.
 
 The grouped CII invoice-to-report converter also rejects unmapped detail-delivery fields and unsupported nested ship-to fields before projection; billed quantity and representable ship-to data remain available. Line delivery events and additional delivery references have no mapped target in this path and leave it incomplete.
+
+Grouped invoice-to-report conversion rejects selected detail price and line adjustments containing component fields that the reporting projection cannot retain, such as reasons or rates. UBL price adjustment bases remain usable as the mapped gross price. This check is limited to adjustment components and does not establish complete source coverage.
