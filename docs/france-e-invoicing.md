@@ -316,6 +316,8 @@ BR-FR-05 also specifies the content of the PMT, PMD and AAB notes. SDK callers c
 
 For explicit source binding, supply `FrenchInvoice15NoteContentEvidence` through `FrenchInvoiceContext15Evidence.RequiredNoteContent` or use `CheckRequiredContentWithEvidence`. CLI `--required-note-content-evidence=PATH` accepts `{"inputSha256":"<invoice-sha256>","bySubject":{"PMT":true,"PMD":true,"AAB":false}}`; HTTP accepts the same object under `invoiceContext.requiredNoteContent`. Conflicting legacy and bound inputs leave the review incomplete. Stale facts do not override the invoice, and an unambiguously empty required note remains reportable. The caller authenticates the review; the hash binds it to the invoice bytes.
 
+A note whose subject or required content is ambiguous leaves the relevant content review incomplete. An independently identified empty required note remains a violation; a semantic review is not assigned when another note's subject could match it.
+
 For mapped CII and UBL parties, the business supplement also checks distinct private identifier schemes, the seller-only single-taxable-entity identifier and SIRET/SIREN consistency under CO-10, CO-11 and FR-09. It does not look up or authenticate company registrations.
 
 For rules replaced by a 1.5 supplemental implementation, the composite suppresses the matching historical 1.4 diagnostic and reports the current supplemental result instead. This includes the CDAR role and open characteristic lists; the historical status-reason diagnostic is suppressed only when the current code-list check completed. This prevents a superseded assertion from being presented as a current rule finding; it does not establish coverage for the remaining rules.

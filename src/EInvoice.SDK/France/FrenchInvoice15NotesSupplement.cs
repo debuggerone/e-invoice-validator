@@ -42,7 +42,8 @@ public static class FrenchInvoice15NotesSupplement
             XNamespace cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
             XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
             XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
-            var notes = new List<(string? Code, string? Text)>();
+            var notes = new List<(string? Code, string? Text, bool AmbiguousContent)>();
+            var ambiguousSubject = false;
             if (root.Name == cii + "CrossIndustryInvoice")
             {
                 var documents = root.Elements(cii + "ExchangedDocument").Take(2).ToArray();
@@ -51,9 +52,9 @@ public static class FrenchInvoice15NotesSupplement
                 {
                     var codes = note.Elements(ram + "SubjectCode").Take(2).ToArray();
                     var contents = note.Elements(ram + "Content").Take(2).ToArray();
-                    if (codes.Length > 1 || contents.Length > 1 || codes.Any(x => x.HasElements) || contents.Any(x => x.HasElements))
-                        throw new InvalidDataException("Ambiguous note.");
-                    notes.Add(((string?)codes.SingleOrDefault(), (string?)contents.SingleOrDefault()));
+                    if (codes.Length > 1 || codes.Any(x => x.HasElements)) { ambiguousSubject = true; continue; }
+                    var ambiguousContent = contents.Length > 1 || contents.Any(x => x.HasElements);
+                    notes.Add(((string?)codes.SingleOrDefault(), ambiguousContent ? null : (string?)contents.SingleOrDefault(), ambiguousContent));
                 }
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
@@ -61,21 +62,22 @@ public static class FrenchInvoice15NotesSupplement
             {
                 foreach (var note in root.Elements(cbc + "Note"))
                 {
-                    if (note.HasElements) throw new InvalidDataException("Mixed content in invoice note.");
+                    if (note.HasElements) { ambiguousSubject = true; continue; }
                     var text = note.Value;
                     notes.Add(text.Length >= 5 && text[0] == '#' && text[4] == '#'
-                        ? (text.Substring(1, 3), text[5..]) : (null, text));
+                        ? (text.Substring(1, 3), text[5..], false) : (null, text, false));
                 }
             }
             else throw new InvalidDataException("Unsupported invoice syntax.");
             var issues = new List<Issue>();
-            var complete = true;
+            var complete = !ambiguousSubject;
             foreach (var code in required)
             {
                 var matching = notes.Where(n => n.Code == code).Take(2).ToArray();
-                if (matching.Length != 1) { complete = false; continue; }
+                if (matching.Length != 1 || matching[0].AmbiguousContent) { complete = false; continue; }
                 if (string.IsNullOrWhiteSpace(matching[0].Text))
                     issues.Add(new Issue("france-invoice-1.5", "error", "A required invoice note has no content: " + code, "BR-FR-05"));
+                else if (ambiguousSubject) complete = false;
                 else if (!evidence.TryGetValue(code, out var matches)) complete = false;
                 else if (!matches)
                     issues.Add(new Issue("france-invoice-1.5", "error", "The reviewed invoice note does not meet its required content: " + code, "BR-FR-05"));
