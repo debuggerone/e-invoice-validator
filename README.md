@@ -22,7 +22,7 @@ The diagram shows the platform's integration paths, components and formats. Avai
 | Milestone | Focus | Status |
 | --- | --- | --- |
 | [v0.5.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v0.5.0) | Validation, SDK, invoice issuance and interoperability foundations | Released |
-| [v0.6.0](https://github.com/debuggerone/e-invoice-validator/milestone/4) | French e-invoicing conformance, EDIFACT D96A/D22A, universal JSON integration, CLI/API generation and turnkey distribution | In development |
+| [v0.6.0](https://github.com/debuggerone/e-invoice-validator/milestone/4) | French e-invoicing, EDIFACT D96A/D22A, JSON integration, CLI/API and Docker | Docker image released; NuGet release in progress |
 | [v0.7.0](https://github.com/debuggerone/e-invoice-validator/milestone/3) | Commercial integration, connectivity, OEM distribution and ERP reference integrations | Planned |
 | [v1.0.0](https://github.com/debuggerone/e-invoice-validator/milestone/5) | Stable production release, independent security review and long-term compatibility | Planned |
 
