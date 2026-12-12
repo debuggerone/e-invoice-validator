@@ -316,6 +316,50 @@ public static class FrenchReporting14VatConstruction
                 var next = target.Elements("AllowanceCharge").FirstOrDefault() ?? totals[0];
                 next.AddBeforeSelf(mappedPeriod);
             }
+            // BT-63 and its source scheme map to TT-122/TT-40. The 1.4
+            // group cannot retain the representative's name or address.
+            var representatives = target.Elements("SellerTaxRepresentative").Take(2).ToArray();
+            var sourceRepresentative = parsed.Document.TaxRepresentative;
+            if (representatives.Length > 1 || (sourceRepresentative is null && representatives.Length != 0))
+                return Incomplete("The seller tax representative is missing or ambiguous.");
+            if (sourceRepresentative is not null)
+            {
+                if (string.IsNullOrWhiteSpace(sourceRepresentative.VatId) || sourceRepresentative.Name is not null || sourceRepresentative.Address is not null)
+                    return Incomplete("The seller tax representative has missing or unrepresentable source fields.");
+                var sourceRoot = FrenchBoundedXml.Load(invoice);
+                XNamespace cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+                XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+                XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+                XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+                string scheme;
+                XElement[] sourceIds;
+                if (sourceRoot.Name == cii + "CrossIndustryInvoice")
+                {
+                    scheme = "VA";
+                    sourceIds = sourceRoot.Elements(cii + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeAgreement")
+                        .Elements(ram + "SellerTaxRepresentativeTradeParty").Elements(ram + "SpecifiedTaxRegistration").Elements(ram + "ID")
+                        .Where(id => (string?)id.Attribute("schemeID") == scheme).Take(2).ToArray();
+                }
+                else
+                {
+                    scheme = "VAT";
+                    sourceIds = sourceRoot.Elements(cac + "TaxRepresentativeParty").Elements(cac + "PartyTaxScheme")
+                        .Where(registration => registration.Elements(cac + "TaxScheme").Elements(cbc + "ID").Any(id => id.Value == scheme))
+                        .Elements(cbc + "CompanyID").Take(2).ToArray();
+                }
+                if (sourceIds.Length != 1 || sourceIds[0].HasElements || sourceIds[0].Value != sourceRepresentative.VatId)
+                    return Incomplete("The source tax representative VAT scheme or identifier is ambiguous.");
+                var mappedRepresentative = new XElement("SellerTaxRepresentative", new XElement("TaxRegistrationId",
+                    new XAttribute("schemeId", scheme), sourceRepresentative.VatId));
+                if (representatives.Length == 1 && !XNode.DeepEquals(representatives[0], mappedRepresentative))
+                    return Incomplete("The template tax representative conflicts with the source or contains unsupported data.");
+                if (representatives.Length == 0)
+                {
+                    var followingRepresentative = target.Elements("Delivery").FirstOrDefault() ?? target.Elements("InvoicePeriod").FirstOrDefault() ??
+                        target.Elements("AllowanceCharge").FirstOrDefault() ?? totals[0];
+                    followingRepresentative.AddBeforeSelf(mappedRepresentative);
+                }
+            }
             // BT-72 maps to TT-41. Multiple delivery groups or source address
             // details need separate occurrence binding and cannot be inferred.
             var deliveries = target.Elements("Delivery").Take(2).ToArray();
