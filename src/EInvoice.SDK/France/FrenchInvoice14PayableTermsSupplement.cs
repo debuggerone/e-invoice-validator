@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
 using EInvoice.Validation;
@@ -53,11 +52,18 @@ public static class FrenchInvoice14PayableTermsSupplement
                 terms = root.Elements(cac + "PaymentTerms").Elements(cbc + "Note").Take(10001).ToArray();
                 dates = isInvoice ? root.Elements(cbc + "DueDate").Take(10001).ToArray() : root.Elements(cac + "PaymentMeans").Elements(cbc + "PaymentDueDate").Take(10001).ToArray();
             }
-            if (totals.Length != 1 || totals[0].HasElements || !decimal.TryParse(totals[0].Value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var payable) || terms.Length > 10000 || dates.Length > 10000) return Incomplete();
-            if (payable <= 0) return new(true, []);
+            if (totals.Length != 1 || totals[0].HasElements || !FrenchInvoice14GrossPrice.TrySign(totals[0].Value.Trim(' ', '\t', '\r', '\n'), out var payableSign) || terms.Length > 10000 || dates.Length > 10000) return Incomplete();
+            // The rule depends only on the exact sign. Decimal parsing can
+            // round a tiny positive source amount to zero and skip the rule.
+            if (payableSign <= 0) return new(true, []);
+            if (profile == "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended" &&
+                double.TryParse(totals[0].Value, System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint | System.Globalization.NumberStyles.AllowLeadingWhite | System.Globalization.NumberStyles.AllowTrailingWhite,
+                    System.Globalization.CultureInfo.InvariantCulture, out var sourceNumber) && sourceNumber == 0d) return Incomplete();
             var unknown = terms.Any(t => t.HasElements) || dates.Any(d => d.HasElements);
             if (terms.Any(t => !t.HasElements && !string.IsNullOrWhiteSpace(t.Value)) || dates.Any(d => !d.HasElements && !string.IsNullOrWhiteSpace(d.Value))) return new(true, []);
-            if (unknown) return Incomplete();
+            // The official assertion tests node existence, so an empty
+            // supplied node is inconclusive rather than a missing-node finding.
+            if (unknown || terms.Length != 0 || dates.Length != 0) return Incomplete();
             return new(true, [new Issue("france-invoice-1.4", "error", "A positive payable amount requires a due date or payment terms.", "BR-CO-25")]);
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }
