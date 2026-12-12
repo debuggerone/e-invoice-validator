@@ -24,6 +24,8 @@ internal static class FrenchOrdinaryReportingCases
                 Totals = new InvoiceTotals(100m, 100m, 0m, 100m, null, null, null, null, 100m)
             };
             var bytes = InvoiceXml.Write(invoice);
+            FrenchFlow1PriceAdjustmentCases.Run(check, invoice);
+            if (syntax == InvoiceSyntax.UblInvoice) FrenchGroupedUnitPreservationCases.Run(check, invoice);
             var output = FrenchOrdinaryInvoiceReporting15.Create(bytes, context);
             var report = output.Document is null ? null : XDocument.Parse(Encoding.UTF8.GetString(output.Document.Xml));
             check(output.Complete && output.Document is { FullCoverageEstablished: false } &&
@@ -54,6 +56,7 @@ internal static class FrenchOrdinaryReportingCases
                 "Ordinary flow 10.1 maps authenticated source-bound service and debit-election facts");
             if (syntax == InvoiceSyntax.CrossIndustryInvoice)
             {
+                FrenchFlow1PriceBaseCases.Run(check, invoice);
                 var nativeSource = Encoding.UTF8.GetString(bytes);
                 var nativeRoot = XDocument.Parse(nativeSource);
                 XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
