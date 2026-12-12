@@ -154,6 +154,8 @@ public static class FrenchCdar14Validator
                             Required(reference, Ram + "ReceiptDateTime", "AFNOR-1.4-CARDINALITY-MDG-34", "A public-platform reference receipt timestamp is required.");
                             RequiredValue(reference.Elements(Ram + "ReferenceTypeCode"), "AFNOR-1.4-CARDINALITY-MDT-97", "A public-platform reference profile is required.");
                             Timestamp(reference.Elements(Ram + "ReceiptDateTime"));
+                            var publicStatuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                            var collectedStatus = publicStatuses.Length == 1 && !publicStatuses[0].HasElements && publicStatuses[0].Value == "212";
                             foreach (var detail in reference.Elements(Ram + "SpecifiedDocumentStatus"))
                             {
                                 Timestamp(detail.Elements(Ram + "ReferenceDateTime"));
@@ -161,6 +163,11 @@ public static class FrenchCdar14Validator
                                 {
                                     var amounts = characteristic.Elements(Ram + "ValueAmount").Take(2).ToArray();
                                     var rates = characteristic.Elements(Ram + "ValuePercent").Take(2).ToArray();
+                                    var amountTypes = characteristic.Elements(Ram + "TypeCode").Take(2).ToArray();
+                                    if (collectedStatus && amountTypes.Length == 1 && !amountTypes[0].HasElements && amountTypes[0].Value == "MEN" &&
+                                        amounts.Length == 1 && !amounts[0].HasElements && !string.IsNullOrWhiteSpace(amounts[0].Value) &&
+                                        string.IsNullOrWhiteSpace((string?)amounts[0].Attribute("currencyID")) && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "error", "A collected payment amount requires a currency identifier.", "FR-PPF-P1-15"));
                                     if (amounts.Length == 1 && !amounts[0].HasElements && !string.IsNullOrWhiteSpace(amounts[0].Value) &&
                                         rates.Length <= 1 && !rates.Any(r => r.HasElements) &&
                                         (rates.Length == 0 || string.IsNullOrWhiteSpace(rates[0].Value)) && issues.Count < 999)
