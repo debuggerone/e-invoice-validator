@@ -17,6 +17,7 @@ public static class FrenchCdar14Validator
     private static readonly XNamespace Rsm = "urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100";
     private static readonly XNamespace Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
     private static readonly XNamespace Udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
+    private static readonly XNamespace Qdt = "urn:un:unece:uncefact:data:standard:QualifiedDataType:100";
     private static readonly HashSet<string> ReasonRequiredStatuses = new(StringComparer.Ordinal) { "213", "210", "207", "206", "208", "501" };
     private static readonly HashSet<string> InvoiceTypes = new(StringComparer.Ordinal)
         { "380", "389", "393", "501", "386", "500", "384", "471", "472", "473", "261", "262", "381", "396", "502", "503" };
@@ -31,6 +32,22 @@ public static class FrenchCdar14Validator
         if (parts.Length is < 1 or > 2 || parts.Any(p => p.Length == 0 || !p.All(char.IsAsciiDigit)) ||
             parts[0].Length > 3 || parts.Sum(p => p.Length) > 5 || (parts.Length == 2 && parts[1].Length > 2)) return false;
         return decimal.TryParse(value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var rate) && VatRates.Contains(rate);
+    }
+
+    private static bool ExceedsPublicAmountPrecision(string value)
+    {
+        // Defer noncanonical lexical forms to the XSD rather than interpreting
+        // whitespace or a leading plus as a rule violation.
+        var start = value.StartsWith('-') ? 1 : 0;
+        if (start == value.Length) return false;
+        var point = -1;
+        for (var i = start; i < value.Length; i++)
+        {
+            if (value[i] == '.' && point < 0) point = i;
+            else if (!char.IsAsciiDigit(value[i])) return false;
+        }
+        if (point == start || point == value.Length - 1) return false;
+        return value.Length - (point < 0 ? 0 : 1) > 19 || (point >= 0 && value.Length - point - 1 > 6);
     }
 
     /// <remarks>The package must be independently authenticated. A result without a rejection remains incomplete.</remarks>
@@ -173,6 +190,8 @@ public static class FrenchCdar14Validator
                                 foreach (var characteristic in detail.Elements(Ram + "SpecifiedDocumentCharacteristic"))
                                 {
                                     var amounts = characteristic.Elements(Ram + "ValueAmount").Take(2).ToArray();
+                                    if (amounts.Length == 1 && !amounts[0].HasElements && ExceedsPublicAmountPrecision(amounts[0].Value) && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "error", "The public-platform amount exceeds the 1.4 format limits.", "FR-PPF-G7-07"));
                                     var rates = characteristic.Elements(Ram + "ValuePercent").Take(2).ToArray();
                                     if (rates.Length == 1 && !rates[0].HasElements && !ValidPublicVatRate(rates[0].Value) && issues.Count < 999)
                                         issues.Add(new Issue("france-cdar-1.4", "error", "The public-platform VAT rate is not permitted.", "FR-PPF-G1-24"));
@@ -218,6 +237,22 @@ public static class FrenchCdar14Validator
                             var objectTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
                             if (objectTypes.Length == 1 && !objectTypes[0].HasElements && InvoiceTypes.Contains(objectTypes[0].Value))
                             {
+                                var dateGroups = reference.Elements(Ram + "FormattedIssueDateTime").Take(2).ToArray();
+                                if (dateGroups.Length == 1)
+                                {
+                                    var dates = dateGroups[0].Elements(Qdt + "DateTimeString").Take(2).ToArray();
+                                    if (dates.Length <= 1 && !dates.Any(d => d.HasElements))
+                                    {
+                                        var valid = dates.Length == 1 && ((string?)dates[0].Attribute("format") switch
+                                        {
+                                            "102" => DateOnly.TryParseExact(dates[0].Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _),
+                                            "204" => DateTime.TryParseExact(dates[0].Value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out _),
+                                            _ => false
+                                        });
+                                        if (!valid && issues.Count < 999)
+                                            issues.Add(new Issue("france-cdar-1.4", "error", "The invoice reference date requires a valid value and matching 102 or 204 format.", "FR-PPF-G7-31"));
+                                    }
+                                }
                                 if (statuses[0].Value is "210" or "208")
                                     RequiredValue(details.SelectMany(d => d.Elements(Ram + "IncludedNote")).Elements(Ram + "Content"),
                                         "FR-PPF-G7-25", "A refused or suspended invoice requires an explanatory comment.");
