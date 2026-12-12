@@ -153,7 +153,7 @@ public sealed class FrenchInvoice14Validator
             supporting.Issues.Any(i => i.Rule == "BR-52" && i.Severity == "error") ||
             period.Issues.Any(i => i.Rule is "BR-29" or "BR-CO-19" && i.Severity == "error") ||
             header.Issues.Any(i => i.Rule is "BR-02" or "BR-03" or "BR-04" or "BR-05" && i.Severity == "error") ||
-            lines.Issues.Any(i => i.Rule is "BR-16" or "BR-21" or "BR-22" or "BR-23" or "BR-24" or "BR-25" or "BR-26" or "BR-CO-04" or "BR-FREXT-CO-04" && i.Severity == "error") ||
+            lines.Issues.Any(i => i.Rule is "BR-16" or "BR-21" or "BR-22" or "BR-23" or "BR-24" or "BR-25" or "BR-26" or "BR-CO-04" or "BR-FREXT-CO-04" or "BR-FREXT-BR-22" or "BR-FREXT-BR-23" or "BR-FREXT-BR-24" or "BR-FREXT-BR-26" or "BR-FREXT-22" or "BR-FREXT-23" or "BR-FREXT-24" or "BR-FREXT-26" && i.Severity == "error") ||
             totals.Issues.Any(i => i.Rule is "BR-12" or "BR-13" or "BR-14" or "BR-15" && i.Severity == "error") ||
             vatBreakdowns.Issues.Any(i => i.Rule is "BR-45" or "BR-46" or "BR-47" or "BR-48" or "BR-CO-18" && i.Severity == "error") ||
             payment.Issues.Any(i => i.Rule is "BR-49" or "BR-50" or "BR-61" && i.Severity == "error") ||
