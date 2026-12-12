@@ -96,7 +96,10 @@ public sealed class ProfileRuleRegistry
         ArgumentNullException.ThrowIfNull(validator);
         if (string.IsNullOrWhiteSpace(version))
             return new([new("configuration", "error", "Explicit rule version required")], false);
-        var detected = ProfileDetection.Detect(xml, validator.InputLimits);
+        // The caller owns the byte array. Capture bounded input once so profile
+        // selection, schema validation and both rule layers see the same bytes.
+        var captured = xml.Length <= validator.InputLimits.MaxBytes ? (byte[])xml.Clone() : xml;
+        var detected = ProfileDetection.Detect(captured, validator.InputLimits);
         if (detected.Error is not null)
             return new Result([detected.Error], false)
             {
@@ -112,6 +115,6 @@ public sealed class ProfileRuleRegistry
                ProcessId = null
            }, version), out bundle) && bundle.IgnoreProcessId))
             return new([new("profile", "error", "No registered rule bundle for exact syntax, profile, process and version")], false);
-        return validator.ValidateSnapshot(xml, bundle!.Schemas, bundle.Stylesheets, bundle.SeverityOverrides, bundle.StylesheetAssets, bundle.StylesheetSnapshots) with { Profile = detected.Identity };
+        return validator.ValidateSnapshot(captured, bundle!.Schemas, bundle.Stylesheets, bundle.SeverityOverrides, bundle.StylesheetAssets, bundle.StylesheetSnapshots) with { Profile = detected.Identity };
     }
 }

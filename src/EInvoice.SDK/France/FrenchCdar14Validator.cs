@@ -55,7 +55,21 @@ public static class FrenchCdar14Validator
                         Required(sender, Ram + "RoleCode", "BR-FR-CDV-06", "A lifecycle sender role is required.");
                 }
                 foreach (var acknowledgement in root.Elements(Rsm + "AcknowledgementDocument"))
+                {
                     Required(acknowledgement, Ram + "TypeCode", "BR-FR-CDV-09", "A lifecycle message type is required.");
+                    foreach (var reference in acknowledgement.Elements(Ram + "ReferenceReferencedDocument"))
+                    {
+                        Required(reference, Ram + "IssuerAssignedID", "BR-FR-CDV-10", "A referenced invoice or unreadable-file identifier is required.");
+                        var statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                        if (statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value) || statuses[0].Value == "501") continue;
+                        // The historical stylesheet tests status 501 across all
+                        // references; the 1.4 exception belongs to this reference.
+                        Required(reference, Ram + "FormattedIssueDateTime", "BR-FR-CDV-11", "The referenced invoice date group is required.");
+                        var identifiers = reference.Elements(Ram + "IssuerTradeParty").Elements(Ram + "GlobalID").ToArray();
+                        if (!identifiers.Any(i => i.HasElements || !string.IsNullOrWhiteSpace(i.Value)) && issues.Count < 999)
+                            issues.Add(new Issue("france-cdar-1.4", "error", "The referenced invoice seller identifier is required.", "BR-FR-CDV-13"));
+                    }
+                }
             }
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { }
