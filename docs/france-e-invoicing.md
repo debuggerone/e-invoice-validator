@@ -340,6 +340,8 @@ For the same identified non-invoice and flow contexts, G7.46 requires names for 
 
 For the same identified contexts, the 1.4 mapping's 150-character maximum applies to message, acknowledgement, referenced-object and message-party names (MDT-5, MDT-20, MDT-39, MDT-58, MDT-76 and MDT-94). The check counts Unicode scalar values; mixed-content values remain incomplete.
 
+For those non-invoice and flow references, the mapped message and acknowledgement identifiers are also limited to 50 characters, the referenced-object identifier to 100, note content to 2,000 and note subject to 200 (MDT-4, MDT-75, MDT-87, MDT-126 and MDT-127). Mixed-content values remain incomplete; MDT-125 is marked ignored for the PPF in the 1.4 mapping and is not included in this check.
+
 For these non-invoice business objects, the 1.4 G1.73 check also applies the published identifier scheme and length restrictions to supplied message issuer and recipient identifiers and referenced issuer and recipient identifiers. It requires one unambiguous reference; mixed-content identifiers remain incomplete. The check does not authenticate identifier ownership.
 
 For the same identified non-invoice and flow contexts, G7.47 checks a single message sender's role against `WK` and `DFH`, and G7.54 requires its four-digit `0238` platform identifier. Duplicate or mixed-content sender roles and mixed-content identifiers remain for schema or further assessment; the checks do not authenticate the matricule's ownership.

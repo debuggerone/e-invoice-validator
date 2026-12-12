@@ -1188,6 +1188,19 @@ public static class FrenchCdar14Validator
                             CheckMappedNameLength(messageDocuments[0].Elements(Ram + "RecipientTradeParty").Elements(Ram + "Name"), "MDT-58");
                             CheckMappedNameLength(acknowledgement.Elements(Ram + "Name"), "MDT-76");
                             CheckMappedNameLength(reference.Elements(Ram + "Name"), "MDT-94");
+                            void CheckMappedTextLength(IEnumerable<XElement> values, string field, int maximum)
+                            {
+                                foreach (var value in values)
+                                    if (!value.HasElements && value.Value.EnumerateRunes().Count() > maximum && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "error", "The mapped field exceeds its 1.4 character limit.", "AFNOR-1.4-MAXLEN-" + field));
+                            }
+                            // MDT-125 is marked ignored for the PPF; these
+                            // mapped identifiers and note fields are not.
+                            CheckMappedTextLength(messageDocuments[0].Elements(Ram + "ID"), "MDT-4", 50);
+                            CheckMappedTextLength(acknowledgement.Elements(Ram + "ID"), "MDT-75", 50);
+                            CheckMappedTextLength(reference.Elements(Ram + "IssuerAssignedID"), "MDT-87", 100);
+                            CheckMappedTextLength(details.SelectMany(d => d.Elements(Ram + "IncludedNote")).Elements(Ram + "Content"), "MDT-126", 2000);
+                            CheckMappedTextLength(details.SelectMany(d => d.Elements(Ram + "IncludedNote")).Elements(Ram + "SubjectCode"), "MDT-127", 200);
                             var mappedRoleParties = messageDocuments[0].Elements().Where(p => p.Name == Ram + "SenderTradeParty" ||
                                 p.Name == Ram + "IssuerTradeParty" || p.Name == Ram + "RecipientTradeParty")
                                 .Concat(reference.Elements().Where(p => p.Name == Ram + "IssuerTradeParty" || p.Name == Ram + "RecipientTradeParty"));
