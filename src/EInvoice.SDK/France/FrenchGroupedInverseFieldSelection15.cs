@@ -99,7 +99,7 @@ internal static class FrenchGroupedInverseFieldSelection15
             var agreement = transaction.Elements(Ram + "ApplicableHeaderTradeAgreement").Single();
             var settlement = transaction.Elements(Ram + "ApplicableHeaderTradeSettlement").Single();
             Filter(document, "header", null, [Ram + "IncludedNote", Ram + "CopyIndicator"]);
-            Filter(agreement, "header", null, [Ram + "BuyerReference", Ram + "SellerOrderReferencedDocument", Ram + "BuyerOrderReferencedDocument", Ram + "ContractReferencedDocument", Ram + "AdditionalReferencedDocument", Ram + "SpecifiedProcuringProject"]);
+            Filter(agreement, "header", null, [Ram + "BuyerReference", Ram + "SellerOrderReferencedDocument", Ram + "BuyerOrderReferencedDocument", Ram + "ContractReferencedDocument", Ram + "AdditionalReferencedDocument", Ram + "SpecifiedProcuringProject", Ram + "SalesAgentTradeParty", Ram + "BuyerTaxRepresentativeTradeParty", Ram + "ProductEndUserTradeParty", Ram + "ApplicableTradeDeliveryTerms", Ram + "QuotationReferencedDocument", Ram + "BuyerAgentTradeParty", Ram + "UltimateCustomerOrderReferencedDocument"]);
             Filter(transaction, "header", null, [Ram + "ApplicableHeaderTradeDelivery"], keepEmptyDelivery: true);
             Filter(settlement, "payment", null, [Ram + "CreditorReferenceID", Ram + "PaymentReference", Ram + "PayeeTradeParty", Ram + "SpecifiedTradeSettlementPaymentMeans", Ram + "SpecifiedTradePaymentTerms"]);
             foreach (var line in lines.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "IncludedSupplyChainTradeLineItem"))
