@@ -223,9 +223,10 @@ internal static class FrenchReporting10InvoiceTests
         Assert(!FrenchTransactionReporting15Validator.CheckRegistration(aggregate, null).Complete);
         var aggregateEvidence = new FrenchReportingRegistrationEvidence(Convert.ToHexString(SHA256.HashData(aggregate)),
             new Dictionary<int, FrenchReportingRegistrationContext> { [0] = new(new(true, true), null, true, "123456789") });
-        Assert(FrenchTransactionReporting15Validator.CheckRegistration(aggregate, aggregateEvidence) is { Complete: true, Issues.Count: 0 });
+        var unboundAggregate = FrenchTransactionReporting15Validator.CheckRegistration(aggregate, aggregateEvidence);
+        Assert(!unboundAggregate.Complete && !unboundAggregate.Issues.Any(i => i.Rule == "FR-PPF-G1-69" && i.Severity == "error"));
         var unregisteredAggregate = aggregateEvidence with { ByGroup = new Dictionary<int, FrenchReportingRegistrationContext> { [0] = new(new(true, false), null, true, "123456789") } };
-        Assert(Has(FrenchTransactionReporting15Validator.CheckRegistration(aggregate, unregisteredAggregate), "FR-PPF-G1-69"));
+        Assert(FrenchTransactionReporting15Validator.CheckRegistration(aggregate, unregisteredAggregate).Issues.Any(i => i.Rule == "FR-PPF-G1-69" && i.Severity == "error"));
         var missingAggregateSiren = aggregateEvidence with { ByGroup = new Dictionary<int, FrenchReportingRegistrationContext> { [0] = new(new(true, true), null, true) } };
         Assert(!FrenchTransactionReporting15Validator.CheckRegistration(aggregate, missingAggregateSiren).Complete);
         var composite = FrenchTransactionReporting15Composite.Check(registrationReport, new DateOnly(2026, 12, 1), false, null,

@@ -71,6 +71,23 @@ with tempfile.TemporaryDirectory(prefix='fr-evidence-cli-', dir='var') as tempor
     registration_path.write_text('{"inputSha256":"' + digest(transaction) + '","byGroup":{"0":{"aggregateSellerSirenPresent":true,"aggregateSellerSirenPresent":false}}}')
     _, result = run('france-transaction-reporting-1.5-composite', tx, '--control-date=2026-12-11', '--other-declaration', '--registration-context=' + str(registration_path))
     assert result.get('error') == 'InvalidDataException'
+    bound = transaction.replace(b'</ReportDocument>', b'<Issuer><Id schemeId="0002">123456789</Id><RoleCode>SE</RoleCode></Issuer></ReportDocument>')
+    bound_path = root / 'bound-transaction.xml'
+    bound_path.write_bytes(bound)
+    binding = {'inputSha256': digest(bound), 'byGroup': {'0': {'seller': {'subjectToFrenchVat': True, 'reportedSirenKnownToInsee': False, 'assessedSiren': '123456789'}, 'aggregateIsB2C': True, 'aggregateSellerBinding': {'source': 'issuer'}}}}
+    registration_path.write_text(json.dumps(binding))
+    _, result = run('france-transaction-reporting-1.5-composite', bound_path, '--control-date=2026-12-11', '--other-declaration', '--registration-context=' + str(registration_path))
+    assert errors(result, 'FR-PPF-G1-69')
+    binding['byGroup']['0']['seller']['assessedSiren'] = '987654321'
+    registration_path.write_text(json.dumps(binding))
+    _, result = run('france-transaction-reporting-1.5-composite', bound_path, '--control-date=2026-12-11', '--other-declaration', '--registration-context=' + str(registration_path))
+    assert not errors(result, 'FR-PPF-G1-69')
+    registration_path.write_text('{"inputSha256":"' + digest(bound) + '","byGroup":{"00":{"aggregateIsB2C":true}}}')
+    _, result = run('france-transaction-reporting-1.5-composite', bound_path, '--control-date=2026-12-11', '--other-declaration', '--registration-context=' + str(registration_path))
+    assert result.get('error') == 'InvalidDataException'
+    registration_path.write_text('{"inputSha256":"' + digest(bound) + '","byGroup":{"0":{"aggregateSellerBinding":{"source":"issuer","source":"invoiceSeller","invoiceGroupIndex":0}}}}')
+    _, result = run('france-transaction-reporting-1.5-composite', bound_path, '--control-date=2026-12-11', '--other-declaration', '--registration-context=' + str(registration_path))
+    assert result.get('error') == 'InvalidDataException'
 
     package = Path('var/ci/france-smoke/cdar')
     manifest_hash = '6cddca1367d1d5b276f41c3d3ff0d292f53d50a62644ccae565f2ba4c366be69'

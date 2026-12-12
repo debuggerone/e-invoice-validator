@@ -429,9 +429,11 @@ static FrenchReportingRegistrationEvidence ReadReportingRegistration(string path
             groups = new();
             foreach (var entry in field.Value.EnumerateObject())
             {
-                if (groups.Count >= 10000 || !int.TryParse(entry.Name, NumberStyles.None, CultureInfo.InvariantCulture, out var index) || index < 0 || entry.Value.ValueKind != JsonValueKind.Object)
+                if (groups.Count >= 10000 || !int.TryParse(entry.Name, NumberStyles.None, CultureInfo.InvariantCulture, out var index) || index < 0 ||
+                    entry.Name != index.ToString(CultureInfo.InvariantCulture) || entry.Value.ValueKind != JsonValueKind.Object)
                     throw new InvalidDataException("Invalid registration evidence group.");
                 FrenchReportingRegistrationParty? seller = null, buyer = null;
+                FrenchReportingAggregateSellerBinding? aggregateSellerBinding = null;
                 bool? aggregateIsB2C = null, aggregateSellerSirenPresent = null;
                 string? aggregateSellerSiren = null;
                 foreach (var party in entry.Value.EnumerateObject())
@@ -451,23 +453,44 @@ static FrenchReportingRegistrationEvidence ReadReportingRegistration(string path
                         aggregateSellerSirenPresent = party.Value.GetBoolean();
                         continue;
                     }
+                    if (party.NameEquals("aggregateSellerBinding") && aggregateSellerBinding is null && party.Value.ValueKind == JsonValueKind.Object)
+                    {
+                        string? source = null;
+                        int? invoiceGroupIndex = null;
+                        foreach (var binding in party.Value.EnumerateObject())
+                        {
+                            if (binding.NameEquals("source") && source is null && binding.Value.ValueKind == JsonValueKind.String) source = binding.Value.GetString();
+                            else if (binding.NameEquals("invoiceGroupIndex") && invoiceGroupIndex is null && binding.Value.ValueKind == JsonValueKind.Number && binding.Value.TryGetInt32(out var value) && value >= 0) invoiceGroupIndex = value;
+                            else throw new InvalidDataException("Invalid or duplicate aggregate seller binding field.");
+                        }
+                        if ((source == "issuer" && invoiceGroupIndex is null) || (source == "invoiceSeller" && invoiceGroupIndex is not null))
+                            aggregateSellerBinding = new(source!, invoiceGroupIndex);
+                        else throw new InvalidDataException("Invalid aggregate seller binding.");
+                        continue;
+                    }
                     if (party.Value.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Invalid registration party.");
                     bool? liable = null, known = null;
+                    string? assessedSiren = null;
                     foreach (var fact in party.Value.EnumerateObject())
                     {
+                        if (fact.NameEquals("assessedSiren") && assessedSiren is null && fact.Value.ValueKind == JsonValueKind.String)
+                        {
+                            assessedSiren = fact.Value.GetString() ?? throw new InvalidDataException("Invalid assessed SIREN.");
+                            continue;
+                        }
                         if (fact.Value.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) throw new InvalidDataException("Registration facts must be boolean.");
                         if (fact.NameEquals("subjectToFrenchVat") && liable is null) liable = fact.Value.GetBoolean();
                         else if (fact.NameEquals("reportedSirenKnownToInsee") && known is null) known = fact.Value.GetBoolean();
                         else throw new InvalidDataException("Unknown or duplicate registration fact.");
                     }
-                    if (liable is null && known is null) throw new InvalidDataException("Empty registration party.");
-                    var value = new FrenchReportingRegistrationParty(liable, known);
+                    if (liable is null && known is null && assessedSiren is null) throw new InvalidDataException("Empty registration party.");
+                    var value = new FrenchReportingRegistrationParty(liable, known) { AssessedSiren = assessedSiren };
                     if (party.NameEquals("seller") && seller is null) seller = value;
                     else if (party.NameEquals("buyer") && buyer is null) buyer = value;
                     else throw new InvalidDataException("Unknown or duplicate registration party.");
                 }
-                if ((seller is null && buyer is null && aggregateIsB2C is null && aggregateSellerSiren is null && aggregateSellerSirenPresent is null) ||
-                    !groups.TryAdd(index, new FrenchReportingRegistrationContext(seller, buyer, aggregateIsB2C, aggregateSellerSiren) { AggregateSellerSirenPresent = aggregateSellerSirenPresent }))
+                if ((seller is null && buyer is null && aggregateIsB2C is null && aggregateSellerSiren is null && aggregateSellerSirenPresent is null && aggregateSellerBinding is null) ||
+                    !groups.TryAdd(index, new FrenchReportingRegistrationContext(seller, buyer, aggregateIsB2C, aggregateSellerSiren) { AggregateSellerSirenPresent = aggregateSellerSirenPresent, AggregateSellerBinding = aggregateSellerBinding }))
                     throw new InvalidDataException("Empty or duplicate registration group.");
             }
         }
