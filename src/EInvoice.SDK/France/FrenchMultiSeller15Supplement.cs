@@ -67,6 +67,7 @@ public static class FrenchMultiSeller15Supplement
             var root = FrenchBoundedXml.Load(xml);
             string? process;
             string? type;
+            var typeAmbiguous = false;
             string? documentId;
             string? mainSellerId;
             string? invoiceCurrency;
@@ -80,7 +81,10 @@ public static class FrenchMultiSeller15Supplement
                     return process is not null && OtherProcesses.Contains(process) ? new(true, []) : Incomplete();
                 _ = One(root, Cii + "SupplyChainTradeTransaction");
                 _ = One(root.Element(Cii + "SupplyChainTradeTransaction"), Ram + "ApplicableHeaderTradeSettlement");
-                type = (string?)root.Element(Cii + "ExchangedDocument")?.Element(Ram + "TypeCode");
+                var documents = root.Elements(Cii + "ExchangedDocument").Take(2).ToArray();
+                var ciiTypes = documents.Elements(Ram + "TypeCode").Take(2).ToArray();
+                typeAmbiguous = documents.Length > 1 || ciiTypes.Length > 1 || ciiTypes.Any(t => t.HasElements);
+                type = typeAmbiguous ? null : ciiTypes.SingleOrDefault()?.Value;
                 documentId = (string?)root.Element(Cii + "ExchangedDocument")?.Element(Ram + "ID");
                 mainSellerId = (string?)root.Element(Cii + "SupplyChainTradeTransaction")?.Element(Ram + "ApplicableHeaderTradeAgreement")
                     ?.Element(Ram + "SellerTradeParty")?.Element(Ram + "SpecifiedLegalOrganization")?.Element(Ram + "ID");
@@ -111,7 +115,9 @@ public static class FrenchMultiSeller15Supplement
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
             {
                 process = Scalar(One(root, Cbc + "ProfileID"));
-                type = (string?)root.Element(Cbc + (root.Name.LocalName == "Invoice" ? "InvoiceTypeCode" : "CreditNoteTypeCode"));
+                var ublTypes = root.Elements(Cbc + (root.Name.LocalName == "Invoice" ? "InvoiceTypeCode" : "CreditNoteTypeCode")).Take(2).ToArray();
+                typeAmbiguous = ublTypes.Length > 1 || ublTypes.Any(t => t.HasElements);
+                type = typeAmbiguous ? null : ublTypes.SingleOrDefault()?.Value;
                 if (process is not ("S8" or "B8" or "M8" or "S9" or "B9" or "M9"))
                     return process is not null && OtherProcesses.Contains(process) ? new(true, []) : Incomplete();
                 taxBreakdowns = root.Elements(Cac + "TaxTotal").SelectMany(t => t.Elements(Cac + "TaxSubtotal"))
@@ -163,10 +169,20 @@ public static class FrenchMultiSeller15Supplement
             }
             else return Incomplete();
             if (process is not ("S8" or "B8" or "M8" or "S9" or "B9" or "M9")) return new(true, []);
-            if (lines.Any(l => string.IsNullOrWhiteSpace(l.Id)) || lines.Select(l => l.Id!).Distinct(StringComparer.Ordinal).Count() != lines.Length) return Incomplete();
+            var issues = new List<Issue>();
+            if (typeAmbiguous)
+                issues.Add(new Issue("france-invoice-1.5", "information", "The invoice type is ambiguous for grouped correction checks."));
+            var groupMissingPrior = lines.Any(l => l.Subtype == "GROUP" && string.IsNullOrWhiteSpace(l.ParentId) && !l.HasPriorInvoice);
+            // The source descriptions disagree on the applicable frameworks.
+            // This finding does not depend on the rest of the line hierarchy.
+            var conflictingBd14 = groupMissingPrior && process is ("S8" or "B8" or "M8" or "S9" or "B9" or "M9") && type is ("261" or "502" or "471" or "473");
+            if (conflictingBd14)
+                issues.Add(new Issue("france-invoice-1.5", "information", "BD-14 has conflicting framework codes in the specification text and Annex A.", "BR-FR-BD-14"));
+            FrenchMultiSeller15Result IncompleteWithFindings() => issues.Count == 0 ? Incomplete() : Incomplete(issues);
+            if (lines.Any(l => string.IsNullOrWhiteSpace(l.Id)) || lines.Select(l => l.Id!).Distinct(StringComparer.Ordinal).Count() != lines.Length) return IncompleteWithFindings();
             var byId = lines.ToDictionary(l => l.Id!, StringComparer.Ordinal);
-            if (lines.Any(l => !string.IsNullOrWhiteSpace(l.ParentId) && !byId.ContainsKey(l.ParentId!))) return Incomplete();
-            if (lines.Any(l => l.Subtype is not (null or "DETAIL" or "GROUP" or "INFORMATION"))) return Incomplete();
+            if (lines.Any(l => !string.IsNullOrWhiteSpace(l.ParentId) && !byId.ContainsKey(l.ParentId!))) return IncompleteWithFindings();
+            if (lines.Any(l => l.Subtype is not (null or "DETAIL" or "GROUP" or "INFORMATION"))) return IncompleteWithFindings();
             var parentState = new Dictionary<string, byte>(StringComparer.Ordinal);
             foreach (var start in lines)
             {
@@ -176,7 +192,7 @@ public static class FrenchMultiSeller15Supplement
                 {
                     if (parentState.TryGetValue(current.Id!, out var state))
                     {
-                        if (state == 1) return Incomplete();
+                        if (state == 1) return IncompleteWithFindings();
                         break;
                     }
                     parentState[current.Id!] = 1;
@@ -188,7 +204,6 @@ public static class FrenchMultiSeller15Supplement
             }
             var invalid = lines.Any(l => string.IsNullOrWhiteSpace(l.SellerId) ||
                 (!string.IsNullOrWhiteSpace(l.ParentId) && l.SellerId != byId[l.ParentId!].SellerId));
-            var issues = new List<Issue>();
             if (root.Name != Cii + "CrossIndustryInvoice" && suppliedGross is not null && suppliedGross.Values.Any(value => !FrenchCdar15Supplement.ValidAmount(value)))
                 issues.Add(new Issue("france-invoice-1.5", "error", "A supplied group gross amount exceeds the permitted length or decimal precision.", "BR-FR-DEC-01"));
             if (invalid) issues.Add(new Issue("france-invoice-1.5", "error", "Each line needs a seller identifier matching its parent line, when present.", "BR-FR-MV-06"));
@@ -207,15 +222,8 @@ public static class FrenchMultiSeller15Supplement
                 lines.Any(l => l.Subtype == "GROUP" && string.IsNullOrWhiteSpace(l.ParentId) && l.SellerId == mainSellerId) &&
                 !groupIds.Contains(documentId, StringComparer.Ordinal))
                 issues.Add(new Issue("france-invoice-1.5", "error", "A group must reference the main invoice number when the main seller has a line group.", "BR-FR-MV-11"));
-            var groupMissingPrior = lines.Any(l => l.Subtype == "GROUP" && string.IsNullOrWhiteSpace(l.ParentId) && !l.HasPriorInvoice);
             if (groupMissingPrior && process is ("S8" or "B8" or "M8") && type is ("384" or "472" or "381" or "396" or "503"))
                 issues.Add(new Issue("france-invoice-1.5", "error", "Each grouped correction or credit requires a prior invoice identifier and date.", "BR-FR-MV-14"));
-            // The French text identifies S9/B9/M9; its English counterpart and Annex A
-            // list S8/B8/M8 for the same self-billed types. Neither interpretation
-            // can establish a rejection without resolving that conflict.
-            var conflictingBd14 = groupMissingPrior && process is ("S8" or "B8" or "M8" or "S9" or "B9" or "M9") && type is ("261" or "502" or "471" or "473");
-            if (conflictingBd14)
-                issues.Add(new Issue("france-invoice-1.5", "information", "BD-14 has conflicting framework codes in the specification text and Annex A.", "BR-FR-BD-14"));
             var children = lines.Where(l => !string.IsNullOrWhiteSpace(l.ParentId)).ToLookup(l => l.ParentId!, StringComparer.Ordinal);
             var taxesByInvoice = taxBreakdowns.Where(t => t.Reason is not null && t.Reason.StartsWith('#') && t.Reason.IndexOf('#', 1) > 1)
                 .ToLookup(t => t.Reason![1..t.Reason!.IndexOf('#', 1)], StringComparer.Ordinal);
@@ -340,7 +348,7 @@ public static class FrenchMultiSeller15Supplement
                 issues.Add(new Issue("france-invoice-1.5", "information", "The grouped net total could not be compared with all direct child amounts.", "BR-FR-MV-05"));
             if (incompleteGrossComparison)
                 issues.Add(new Issue("france-invoice-1.5", "information", "The grouped gross comparison requires amounts in the invoice currency.", "BR-FR-MV-10"));
-            var complete = !incompleteNetSum && !incompleteGrossComparison && !incompleteTaxBreakdowns && !ambiguousGrossTolerance && !conflictingBd14 && (root.Name == Cii + "CrossIndustryInvoice" || !lines.Any(l => l.Subtype == "GROUP" && string.IsNullOrWhiteSpace(l.ParentId) && string.IsNullOrWhiteSpace(l.GrossAmount)));
+            var complete = !typeAmbiguous && !incompleteNetSum && !incompleteGrossComparison && !incompleteTaxBreakdowns && !ambiguousGrossTolerance && !conflictingBd14 && (root.Name == Cii + "CrossIndustryInvoice" || !lines.Any(l => l.Subtype == "GROUP" && string.IsNullOrWhiteSpace(l.ParentId) && string.IsNullOrWhiteSpace(l.GrossAmount)));
             return new(complete, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }

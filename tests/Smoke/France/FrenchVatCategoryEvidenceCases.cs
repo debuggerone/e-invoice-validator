@@ -37,5 +37,26 @@ internal static class FrenchVatCategoryEvidenceCases
         var duplicateFacts = new FrenchVatCategory15Evidence(Convert.ToHexString(SHA256.HashData(duplicateTransaction)), new Dictionary<int, bool> { [1] = false, [2] = true });
         check(!FrenchVatCategory15Supplement.CheckWithEvidence(duplicateTransaction, duplicateFacts).Complete,
             "Tax classification does not resolve duplicate transaction groups");
+        var secondBadTax = "<a:ApplicableHeaderTradeSettlement><a:ApplicableTradeTax><a:TypeCode>VAT</a:TypeCode><a:CategoryCode>BAD</a:CategoryCode></a:ApplicableTradeTax></a:ApplicableHeaderTradeSettlement>";
+        var baseCii = cii.Replace("<a:CategoryCode>BAD</a:CategoryCode>", "<a:CategoryCode>S</a:CategoryCode>");
+        var duplicateHeader = Encoding.UTF8.GetBytes(baseCii.Replace("</r:SupplyChainTradeTransaction>", secondBadTax + "</r:SupplyChainTradeTransaction>"));
+        var duplicateWithTax = Encoding.UTF8.GetBytes(baseCii.Replace("</r:CrossIndustryInvoice>", "<r:SupplyChainTradeTransaction>" + secondBadTax + "</r:SupplyChainTradeTransaction></r:CrossIndustryInvoice>"));
+        foreach (var duplicate in new[] { duplicateHeader, duplicateWithTax })
+        {
+            var result = FrenchVatCategory15Supplement.Check(duplicate);
+            check(!result.Complete && result.Issues.Any(i => i.Rule == "BR-FR-15" && i.Severity == "error"),
+                "Duplicate CII containers remain incomplete while retaining independently classified VAT errors");
+        }
+        var conflictingCii = cii.Replace("<a:TypeCode>VAT</a:TypeCode>", "<a:TypeCode>VAT</a:TypeCode><a:TypeCode>OTH</a:TypeCode>");
+        var conflictingUbl = ubl.Replace("<cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>",
+            "<cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme><cac:TaxScheme><cbc:ID>OTH</cbc:ID></cac:TaxScheme>");
+        foreach (var input in new[] { conflictingCii, conflictingUbl })
+        {
+            var xml = Encoding.UTF8.GetBytes(input);
+            var facts = new FrenchVatCategory15Evidence(Convert.ToHexString(SHA256.HashData(xml)), new Dictionary<int, bool> { [0] = true, [1] = false, [2] = true });
+            var result = FrenchVatCategory15Supplement.CheckWithEvidence(xml, facts);
+            check(!result.Complete && !result.Issues.Any(i => i.Rule == "BR-FR-15" && i.Severity == "error"),
+                "Evidence cannot override a conflicting explicit tax type");
+        }
     }
 }
