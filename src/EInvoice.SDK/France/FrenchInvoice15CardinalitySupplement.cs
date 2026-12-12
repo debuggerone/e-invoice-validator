@@ -25,6 +25,7 @@ public static class FrenchInvoice15CardinalitySupplement
     public static FrenchInvoice15BusinessResult Check(byte[] xml)
     {
         ArgumentNullException.ThrowIfNull(xml);
+        var issues = new List<Issue>();
         try
         {
             var root = FrenchBoundedXml.Load(xml);
@@ -32,7 +33,6 @@ public static class FrenchInvoice15CardinalitySupplement
             XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
             XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
             XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
-            var issues = new List<Issue>();
             var complete = true;
             void RequireOne(IEnumerable<XElement> parents, XName child, string field)
             {
@@ -74,6 +74,11 @@ public static class FrenchInvoice15CardinalitySupplement
             }
             if (root.Name == cii + "CrossIndustryInvoice")
             {
+                var totals = root.Elements(cii + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement")
+                    .Elements(ram + "SpecifiedTradeSettlementHeaderMonetarySummation").ToArray();
+                foreach (var (field, name) in new[] { ("BT-106", "LineTotalAmount"), ("BT-109", "TaxBasisTotalAmount"),
+                    ("BT-112", "GrandTotalAmount"), ("BT-115", "DuePayableAmount") })
+                    RequireDocumentField(totals.Elements(ram + name), field);
                 var lines = root.Elements(cii + "SupplyChainTradeTransaction").SelectMany(t => t.Elements(ram + "IncludedSupplyChainTradeLineItem")).ToArray();
                 var profiles = root.Elements(cii + "ExchangedDocumentContext").Elements(ram + "GuidelineSpecifiedDocumentContextParameter").Elements(ram + "ID").Take(2).ToArray();
                 var profile = profiles.Length == 1 && !profiles[0].HasElements ? profiles[0].Value : null;
@@ -134,11 +139,6 @@ public static class FrenchInvoice15CardinalitySupplement
                 }
                 else RequirePath(detailLines, ram + "SpecifiedLineTradeAgreement", ram + "NetPriceProductTradePrice", ram + "ChargeAmount", "BT-146");
                 RequirePath(lines, ram + "SpecifiedTradeProduct", ram + "Name", null, "BT-153");
-                var totals = root.Elements(cii + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement")
-                    .Elements(ram + "SpecifiedTradeSettlementHeaderMonetarySummation").ToArray();
-                foreach (var (field, name) in new[] { ("BT-106", "LineTotalAmount"), ("BT-109", "TaxBasisTotalAmount"),
-                    ("BT-112", "GrandTotalAmount"), ("BT-115", "DuePayableAmount") })
-                    RequireDocumentField(totals.Elements(ram + name), field);
                 var taxEntries = root.Elements(cii + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement")
                     .Elements(ram + "ApplicableTradeTax").ToArray();
                 if (taxEntries.Any(tax => tax.Elements(ram + "TypeCode").Take(2).ToArray() is not [var type] ||
@@ -157,6 +157,10 @@ public static class FrenchInvoice15CardinalitySupplement
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
                      root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
             {
+                var totals = root.Elements(cac + "LegalMonetaryTotal").ToArray();
+                foreach (var (field, name) in new[] { ("BT-106", "LineExtensionAmount"), ("BT-109", "TaxExclusiveAmount"),
+                    ("BT-112", "TaxInclusiveAmount"), ("BT-115", "PayableAmount") })
+                    RequireDocumentField(totals.Elements(cbc + name), field);
                 var lineName = root.Name.LocalName == "Invoice" ? cac + "InvoiceLine" : cac + "CreditNoteLine";
                 var quantityName = root.Name.LocalName == "Invoice" ? cbc + "InvoicedQuantity" : cbc + "CreditedQuantity";
                 var lines = root.Elements(lineName).ToArray();
@@ -190,10 +194,6 @@ public static class FrenchInvoice15CardinalitySupplement
                 RequireOne(detailLines, cbc + "LineExtensionAmount", "BT-131");
                 RequirePath(detailLines, cac + "Price", cbc + "PriceAmount", null, "BT-146");
                 RequirePath(lines, cac + "Item", cbc + "Name", null, "BT-153");
-                var totals = root.Elements(cac + "LegalMonetaryTotal").ToArray();
-                foreach (var (field, name) in new[] { ("BT-106", "LineExtensionAmount"), ("BT-109", "TaxExclusiveAmount"),
-                    ("BT-112", "TaxInclusiveAmount"), ("BT-115", "PayableAmount") })
-                    RequireDocumentField(totals.Elements(cbc + name), field);
                 var taxEntries = root.Elements(cac + "TaxTotal").Elements(cac + "TaxSubtotal").ToArray();
                 if (taxEntries.Any(tax => tax.Elements(cac + "TaxCategory").Take(2).ToArray() is not [var category] ||
                     category.Elements(cac + "TaxScheme").Take(2).ToArray() is not [var scheme] ||
@@ -218,7 +218,8 @@ public static class FrenchInvoice15CardinalitySupplement
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException)
         {
-            return new(false, [new Issue("france-invoice-cardinality", "information", "Invoice field cardinalities could not be checked.")]);
+            issues.Add(new Issue("france-invoice-cardinality", "information", "Invoice field cardinalities could not be checked."));
+            return new(false, issues.AsReadOnly());
         }
     }
 }
