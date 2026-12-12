@@ -125,6 +125,23 @@ public static class FrenchInvoice15VatIdentifiersSupplement
                 Read(adjustment.Elements(isCii ? ram + "CategoryTradeTax" : cac + "TaxCategory"), flags[0].Value.Trim() is "true" or "1" ? 4 : 3);
             }
             var issues = new List<Issue>();
+            // The supplied 1.4 annex and executable rule accept any of BT-29, BT-30 or BT-31.
+            if (seller.Length != 1) complete = false;
+            else
+            {
+                var sellerIdentifiers = isCii
+                    ? seller[0].Elements().Where(e => e.Name == ram + "ID" || e.Name == ram + "GlobalID").Take(10001).ToArray()
+                    : seller[0].Elements(cac + "PartyIdentification").Elements(cbc + "ID").Take(10001).ToArray();
+                var unknownIdentifier = sellerIdentifiers.Length > 10000 || sellerIdentifiers.Any(id => id.HasElements);
+                var hasIdentifier = sellerIdentifiers.Any(id => !id.HasElements && !string.IsNullOrWhiteSpace(id.Value) &&
+                    (isCii || (string?)id.Attribute("schemeID") != "SEPA"));
+                var sellerLegal = LegalId(seller[0]);
+                if (!hasIdentifier && sellerLegal != true && sellerVat != true)
+                {
+                    if (unknownIdentifier || sellerLegal is null || sellerVat is null) complete = false;
+                    else issues.Add(new Issue("france-invoice-1.5", "error", "The seller requires an identifier, legal registration identifier or VAT identifier.", "BR-CO-26"));
+                }
+            }
             if (representative.Length == 1)
             {
                 var nameParents = isCii ? representative : representative[0].Elements(cac + "PartyName").Take(2).ToArray();
