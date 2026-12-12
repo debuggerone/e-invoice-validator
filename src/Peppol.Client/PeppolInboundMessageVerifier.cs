@@ -26,6 +26,7 @@ public sealed class PeppolInboundMessageVerifier : IInboundMessageVerifierWithDi
     private readonly PeppolParticipantRegistry _participants;
     private readonly PeppolCapabilityRegistry? _capabilities;
     private readonly PeppolBillingValidation? _billing;
+    private readonly PeppolSelfBillingValidation? _selfBilling;
     private readonly OpenPeppolCodeLists? _codeLists;
     private readonly PeppolResponseRules? _responses;
     private readonly PeppolReportingRules? _reporting;
@@ -36,6 +37,12 @@ public sealed class PeppolInboundMessageVerifier : IInboundMessageVerifierWithDi
         PeppolCapabilityRegistry? capabilities = null, PeppolBillingValidation? billing = null,
         string? codeListDirectory = null, PeppolResponseRules? responses = null,
         PeppolReportingRules? reporting = null, Participant? reportingAuthority = null)
+        : this(recipient, signature, participants, maxDecompressedBytes, capabilities, billing, codeListDirectory, responses, reporting, reportingAuthority, null) { }
+
+    public PeppolInboundMessageVerifier(X509Certificate2 recipient, As4SignedMessageVerifier signature,
+        PeppolParticipantRegistry participants, int maxDecompressedBytes, PeppolCapabilityRegistry? capabilities,
+        PeppolBillingValidation? billing, string? codeListDirectory, PeppolResponseRules? responses,
+        PeppolReportingRules? reporting, Participant? reportingAuthority, PeppolSelfBillingValidation? selfBilling)
     {
         _recipient = recipient ?? throw new ArgumentNullException(nameof(recipient));
         _signature = signature ?? throw new ArgumentNullException(nameof(signature));
@@ -44,6 +51,7 @@ public sealed class PeppolInboundMessageVerifier : IInboundMessageVerifierWithDi
         _participants = participants ?? throw new ArgumentNullException(nameof(participants));
         _capabilities = capabilities;
         _billing = billing;
+        _selfBilling = selfBilling;
         _codeLists = codeListDirectory is null ? null : OpenPeppolCodeLists.Load(codeListDirectory);
         _responses = responses;
         _reporting = reporting;
@@ -102,6 +110,17 @@ public sealed class PeppolInboundMessageVerifier : IInboundMessageVerifierWithDi
                 result = _billing.Validate(message);
                 if (!result.IsValid)
                     throw new InvalidDataException("Billing document failed the configured validation rules.");
+            }
+            if (PeppolSelfBillingProfile.Applies(message.Capability))
+            {
+                if (_codeLists is null || _selfBilling is null)
+                    throw new InvalidOperationException("Pinned code lists and Self-Billing rules are required for reception.");
+                _codeLists.Participants.Validate(message.Sender);
+                _codeLists.Participants.Validate(message.Receiver);
+                _codeLists.Capabilities.Validate(message.Capability);
+                result = _selfBilling.Validate(message);
+                if (!result.IsValid)
+                    throw new InvalidDataException("Self-billing document failed the configured rules.");
             }
             EInvoice.Validation.Result? responseResult = null;
             var responseKind = PeppolResponseRulesProfile.Kind(message.Capability);

@@ -118,6 +118,11 @@ public static class PortableRulePackage
                 throw new InvalidDataException("ZUGFeRD requires CII with process-independent registration");
             if (manifest.Standard == "peppol" && (syntax is not (InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) || processes is null))
                 throw new InvalidDataException("Peppol requires UBL and explicit process identifiers");
+            if (manifest.Standard == "peppol-self-billing" &&
+                (syntax is not (InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) || processes is null ||
+                 profile.DocumentIdentifiers.Any(id => id != "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:selfbilling:3.0") ||
+                 processes.Any(id => id != "urn:fdc:peppol.eu:2017:poacc:selfbilling:01:1.0")))
+                throw new InvalidDataException("Peppol Self-Billing requires its exact UBL profile and process identifiers");
             if (manifest.Standard.StartsWith("pint-", StringComparison.Ordinal) &&
                 (syntax is not (InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) || processes is null))
                 throw new InvalidDataException("PINT requires UBL and explicit process identifiers");
