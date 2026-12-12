@@ -15,6 +15,7 @@ SHA256 = '8728ce11486d4aa6db24c6fd653ba0c655f0fc47f8d6f69b065f2922cc595467'
 PREFIX = 'France_RFE-' + COMMIT + '/FNFE_RFE_INVOICE/CDAR/'
 ENTRY = '1xsd-CDAR_D22B_uncoupled/CrossDomainAcknowledgementAndResponse_100pD22B.xsd'
 XSLT = '2xslt/BR-FR-CDV-Schematron-CDAR.xslt'
+IDENTIFIERS = ['urn.cpro.gouv.fr:1p0:CDV:invoice', 'urn.cpro.gouv.fr:1p0:CDV:einvoicingF2']
 
 
 def main():
@@ -62,15 +63,28 @@ def main():
         entry, transform = paths[ENTRY.casefold()], paths[XSLT.casefold()]
         manifest = {'schemaVersion': 1, 'standard': 'france-cdar', 'version': '1.4.0.04', 'artifacts': assets,
                     'profiles': {'cdar': {'syntax': 'CrossDomainAcknowledgementAndResponse',
-                        'documentIdentifiers': ['urn.cpro.gouv.fr:1p0:CDV:invoice', 'urn.cpro.gouv.fr:1p0:CDV:einvoicingF2'],
+                        'documentIdentifiers': IDENTIFIERS,
                         'steps': [{'id': 'xsd', 'type': 'xsd', 'artifact': entry,
                                    'dependencies': [v for k, v in paths.items() if k.endswith('.xsd') and v != entry],
                                    'resultFormat': 'schema-diagnostics', 'onFailure': 'stop'},
                                   {'id': 'cdar-rules', 'type': 'xslt', 'artifact': transform, 'dependencies': [],
                                    'resultFormat': 'svrl', 'onFailure': 'continue'}]}}}
         (bundle / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+        # A separate authenticated descriptor makes the same historical XSD
+        # available to the schema-aware SDK and CLI. It does not import rules.
+        schema = {'Manifest': {'Version': 'FNFE-1.4.0.04-CDAR-D22B', 'Source': URL,
+                  'License': 'FNFE-MPE release; see upstream notices and asset terms',
+                  'Assets': [{'Path': asset['path'], 'Sha256': asset['sha256']}
+                             for asset in assets.values() if asset['path'].endswith('.xsd')]},
+                  'SourceArchiveSha256': SHA256, 'Entry': ENTRY,
+                  'RootName': 'CrossDomainAcknowledgementAndResponse',
+                  'RootNamespace': 'urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100',
+                  'PreloadedSchemas': [], 'TrustedInternalDtdSchemas': [], 'DocumentIdentifiers': IDENTIFIERS}
+        descriptor = (json.dumps(schema, indent=2) + '\n').encode('utf-8')
+        (bundle / 'schema-definition.json').write_bytes(descriptor)
         bundle.rename(output)
     print('Prepared historical FNFE CDAR 1.4.0.04 in project-local var/')
+    print('Independently protect this schema descriptor SHA-256:', hashlib.sha256(descriptor).hexdigest())
 
 
 if __name__ == '__main__':
