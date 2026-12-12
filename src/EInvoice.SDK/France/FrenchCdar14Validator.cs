@@ -33,6 +33,22 @@ public static class FrenchCdar14Validator
         return decimal.TryParse(value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var rate) && VatRates.Contains(rate);
     }
 
+    private static bool ExceedsPublicAmountPrecision(string value)
+    {
+        // Defer noncanonical lexical forms to the XSD rather than interpreting
+        // whitespace or a leading plus as a rule violation.
+        var start = value.StartsWith('-') ? 1 : 0;
+        if (start == value.Length) return false;
+        var point = -1;
+        for (var i = start; i < value.Length; i++)
+        {
+            if (value[i] == '.' && point < 0) point = i;
+            else if (!char.IsAsciiDigit(value[i])) return false;
+        }
+        if (point == start || point == value.Length - 1) return false;
+        return value.Length - (point < 0 ? 0 : 1) > 19 || (point >= 0 && value.Length - point - 1 > 6);
+    }
+
     /// <remarks>The package must be independently authenticated. A result without a rejection remains incomplete.</remarks>
     public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator)
     {
@@ -173,6 +189,8 @@ public static class FrenchCdar14Validator
                                 foreach (var characteristic in detail.Elements(Ram + "SpecifiedDocumentCharacteristic"))
                                 {
                                     var amounts = characteristic.Elements(Ram + "ValueAmount").Take(2).ToArray();
+                                    if (amounts.Length == 1 && !amounts[0].HasElements && ExceedsPublicAmountPrecision(amounts[0].Value) && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "error", "The public-platform amount exceeds the 1.4 format limits.", "FR-PPF-G7-07"));
                                     var rates = characteristic.Elements(Ram + "ValuePercent").Take(2).ToArray();
                                     if (rates.Length == 1 && !rates[0].HasElements && !ValidPublicVatRate(rates[0].Value) && issues.Count < 999)
                                         issues.Add(new Issue("france-cdar-1.4", "error", "The public-platform VAT rate is not permitted.", "FR-PPF-G1-24"));
