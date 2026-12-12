@@ -485,10 +485,21 @@ internal static class Cases
         };
         check(InvoiceArithmetic.Check(changedTax).Any(x => x.Rule == "INV-ARITH-002"), "Arithmetic checks detect subtotal mismatch");
 
+        const string selfBillingSpec = "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:selfbilling:3.0";
+        const string selfBillingProcess = "urn:fdc:peppol.eu:2017:poacc:selfbilling:01:1.0";
+        foreach (var (syntax, type) in new[] { (InvoiceSyntax.UblInvoice, "389"), (InvoiceSyntax.UblCreditNote, "261") })
+        {
+            var selfBilled = document with { Syntax = syntax, CustomizationId = selfBillingSpec, ProcessId = selfBillingProcess, TypeCode = type,
+                Seller = new InvoiceParty("Seller", "seller", "0088"), Buyer = new InvoiceParty("Buyer", "buyer", "0002") };
+            var selfBillingRoundTrip = InvoiceXml.Read(InvoiceXml.Write(selfBilled));
+            check(selfBillingRoundTrip.Succeeded && selfBillingRoundTrip.Document is { } sb && sb.Syntax == syntax && sb.TypeCode == type &&
+                sb.CustomizationId == selfBillingSpec && sb.ProcessId == selfBillingProcess && sb.Seller?.EndpointId == "seller" && sb.Buyer?.EndpointId == "buyer",
+                "Self-billing UBL round trip preserves profile, type and seller/buyer roles");
+        }
         var unsafeXml = "<!DOCTYPE Invoice [<!ENTITY x SYSTEM 'file:///etc/passwd'>]>" + UblInvoice;
         check(!InvoiceXml.Read(Bytes(unsafeXml)).Succeeded, "Invoice model rejects DTD and external entity input");
         check(!InvoiceXml.Read(Bytes(new string(' ', 40_000_001))).Succeeded, "Invoice model enforces byte limit");
-        return 60;
+        return 62;
     }
 
     private sealed class FakeBackend(HybridPdfContents contents) : IHybridPdfBackend

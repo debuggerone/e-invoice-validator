@@ -14,6 +14,7 @@ public sealed class PeppolAs4Client
     private readonly As4DeliveryReconciliation _reconciliation;
     private readonly OpenPeppolCodeLists _codeLists;
     private readonly PeppolBillingValidation _billing;
+    private readonly PeppolSelfBillingValidation? _selfBilling;
     private readonly PeppolResponseRules? _responses;
     private readonly PeppolReportingRules? _reporting;
     private readonly Participant? _reportingAuthority;
@@ -24,13 +25,18 @@ public sealed class PeppolAs4Client
         PeppolStatisticsJournal? statistics = null, string? responseRulePackageRoot = null,
         string? reportingRulePackageRoot = null, Participant? reportingAuthority = null)
         : this(discovery, transport, outbox, codeListDirectory, billingRulePackageRoot, statistics,
-            responseRulePackageRoot, reportingRulePackageRoot, reportingAuthority, null)
-    {
-    }
+            responseRulePackageRoot, reportingRulePackageRoot, reportingAuthority, null, null) { }
 
     public PeppolAs4Client(IDiscovery discovery, As4Transport transport, PersistentOutbox outbox, string codeListDirectory,
         string billingRulePackageRoot, PeppolStatisticsJournal? statistics, string? responseRulePackageRoot,
         string? reportingRulePackageRoot, Participant? reportingAuthority, Func<Message, Endpoint, bool>? satisfiesEndpointPolicy)
+        : this(discovery, transport, outbox, codeListDirectory, billingRulePackageRoot, statistics,
+            responseRulePackageRoot, reportingRulePackageRoot, reportingAuthority, satisfiesEndpointPolicy, null) { }
+
+    public PeppolAs4Client(IDiscovery discovery, As4Transport transport, PersistentOutbox outbox, string codeListDirectory,
+        string billingRulePackageRoot, PeppolStatisticsJournal? statistics, string? responseRulePackageRoot,
+        string? reportingRulePackageRoot, Participant? reportingAuthority, Func<Message, Endpoint, bool>? satisfiesEndpointPolicy,
+        string? selfBillingRulePackageRoot)
     {
         _transport = transport ?? throw new ArgumentNullException(nameof(transport));
         if (!transport.RetainsSignals)
@@ -41,6 +47,7 @@ public sealed class PeppolAs4Client
         _reconciliation = new As4DeliveryReconciliation(outbox.States, statistics, transport.Signals);
         _codeLists = OpenPeppolCodeLists.Load(codeListDirectory);
         _billing = new PeppolBillingValidation(billingRulePackageRoot);
+        _selfBilling = selfBillingRulePackageRoot is null ? null : new PeppolSelfBillingValidation(selfBillingRulePackageRoot);
         _responses = responseRulePackageRoot is null ? null : new PeppolResponseRules(responseRulePackageRoot);
         _reporting = reportingRulePackageRoot is null ? null : new PeppolReportingRules(reportingRulePackageRoot);
         _reportingAuthority = reportingAuthority;
@@ -111,6 +118,13 @@ public sealed class PeppolAs4Client
             var result = _billing.Validate(message);
             if (!result.IsValid)
                 throw new InvalidDataException("Billing document failed the configured 3.0.22 validation rules.");
+        }
+        if (PeppolSelfBillingProfile.Applies(message.Capability))
+        {
+            if (_selfBilling is null)
+                throw new InvalidOperationException("Pinned Self-Billing rules are required for sending self-billing documents.");
+            if (!_selfBilling.Validate(message).IsValid)
+                throw new InvalidDataException("Self-billing document failed the configured rules.");
         }
         var responseKind = PeppolResponseRulesProfile.Kind(message.Capability);
         if (responseKind != 0)
