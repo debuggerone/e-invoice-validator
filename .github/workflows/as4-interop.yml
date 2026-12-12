@@ -57,7 +57,7 @@ jobs:
         shell: bash
         run: |
           dotnet build tests/Smoke/Smoke.csproj
-          mvn -B -f tests/Interop/Phase4/pom.xml -Dmaven.repo.local="$GITHUB_WORKSPACE/var/ci/interop/maven" -DskipTests compile org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies -DincludeScope=runtime
+          bash scripts/maven-central-retry.sh -f tests/Interop/Phase4/pom.xml -DskipTests compile org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies -DincludeScope=runtime
       - name: Exercise both message directions and authenticated receipts
         shell: bash
         run: |
