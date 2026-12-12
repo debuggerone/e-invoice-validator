@@ -320,6 +320,31 @@ public static class FrenchReporting14VatConstruction
                 var next = target.Elements("InvoicePeriod").FirstOrDefault() ?? target.Elements("AllowanceCharge").FirstOrDefault() ?? totals[0];
                 next.AddBeforeSelf(new XElement("Delivery", new XElement("Date", deliveryDate.ToString("yyyyMMdd", CultureInfo.InvariantCulture))));
             }
+            // BT-92/95/96 and BT-99/102/103 map to 1.4 document
+            // AllowanceCharge fields. Basis, rate and reason details have no
+            // destination in this group and must not be silently discarded.
+            var sourceAdjustments = parsed.Document.Adjustments;
+            if (sourceAdjustments.Count > 10000) return Incomplete("The document adjustment count exceeds the limit.");
+            var mappedAdjustments = new List<XElement>(sourceAdjustments.Count);
+            foreach (var adjustment in sourceAdjustments)
+            {
+                if (adjustment is null || adjustment.IsCharge is null || adjustment.Amount is null ||
+                    adjustment.BaseAmount is not null || adjustment.Percent is not null || adjustment.ReasonCode is not null || adjustment.Reason is not null ||
+                    (adjustment.TaxCategoryCode is null && (adjustment.TaxPercent is not null || adjustment.TaxSchemeCode is not null)) ||
+                    (adjustment.TaxCategoryCode is not null && adjustment.TaxSchemeCode != "VAT"))
+                    return Incomplete("A document adjustment is ambiguous or has unrepresentable source details.");
+                var mappedAdjustment = new XElement("AllowanceCharge",
+                    new XAttribute("ChargeIndicator", adjustment.IsCharge.Value ? "true" : "false"),
+                    new XElement("Amount", adjustment.Amount.Value.ToString("0.############################", CultureInfo.InvariantCulture)));
+                if (adjustment.TaxCategoryCode is not null) mappedAdjustment.Add(new XElement("TaxCategoryCode", adjustment.TaxCategoryCode));
+                if (adjustment.TaxPercent is decimal rate) mappedAdjustment.Add(new XElement("TaxPercent", rate.ToString("0.############################", CultureInfo.InvariantCulture)));
+                mappedAdjustments.Add(mappedAdjustment);
+            }
+            var suppliedAdjustments = target.Elements("AllowanceCharge").Take(10001).ToArray();
+            if (suppliedAdjustments.Length > 0 && (suppliedAdjustments.Length != mappedAdjustments.Count ||
+                !suppliedAdjustments.Zip(mappedAdjustments).All(pair => XNode.DeepEquals(pair.First, pair.Second))))
+                return Incomplete("The template document adjustments conflict with the source or contain unsupported data.");
+            if (suppliedAdjustments.Length == 0 && mappedAdjustments.Count != 0) totals[0].AddBeforeSelf(mappedAdjustments);
             var sourceTotals = parsed.Document.Totals;
             if (sourceTotals?.TaxExclusiveAmount is not decimal net)
                 return Incomplete("The source invoice has no unambiguous tax-exclusive total.");
