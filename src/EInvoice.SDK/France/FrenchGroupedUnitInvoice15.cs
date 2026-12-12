@@ -29,6 +29,8 @@ public sealed record FrenchGroupedHeaderReferenceContext15(string InputSha256, I
     public IReadOnlyDictionary<string, IReadOnlyList<FrenchGroupedInverseFieldFact15>>? InverseFieldFactsByInvoice { get; init; }
     /// <summary>For multi-seller units, source-bound applicability of the additional CII header agreement fields as a group.</summary>
     public IReadOnlyDictionary<string, bool>? AdditionalCiiAgreementFieldsByInvoice { get; init; }
+    /// <summary>For multi-seller units, source-bound applicability of the additional CII settlement fields as a group.</summary>
+    public IReadOnlyDictionary<string, bool>? AdditionalCiiSettlementFieldsByInvoice { get; init; }
     /// <summary>Per-occurrence applicability of source header prior-invoice references, keyed by invoice and zero-based source position.</summary>
     public IReadOnlyDictionary<string, IReadOnlyDictionary<int, bool>>? HeaderReferenceOccurrencesByInvoice { get; init; }
 }
@@ -137,6 +139,17 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             throw new InvalidDataException("Additional CII agreement allocations do not match the captured multi-seller invoice.");
         if (multi && extraSourceFields && extraFacts is null)
             throw new InvalidDataException("Additional CII agreement fields require source-bound allocation for every group.");
+        var extraSettlementFields = new HashSet<XName> { ram + "InvoiceIssuerReference", ram + "InvoicerTradeParty",
+            ram + "InvoiceeTradeParty", ram + "PayerTradeParty", ram + "TaxApplicableTradeCurrencyExchange" };
+        var extraSettlementPresent = cii && root.Elements(ciiNs + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement")
+            .Elements().Any(element => extraSettlementFields.Contains(element.Name));
+        var extraSettlementFacts = referenceContext?.AdditionalCiiSettlementFieldsByInvoice is { } suppliedSettlement
+            ? new Dictionary<string, bool>(suppliedSettlement, StringComparer.Ordinal) : null;
+        if (extraSettlementFacts is not null && (!cii || !multi || extraSettlementFacts.Count != viewIds.Count ||
+            extraSettlementFacts.Keys.Any(key => !viewIds.Contains(key)) || !extraSettlementPresent))
+            throw new InvalidDataException("Additional CII settlement allocations do not match the captured multi-seller invoice.");
+        if (multi && extraSettlementPresent && extraSettlementFacts is null)
+            throw new InvalidDataException("Additional CII settlement fields require source-bound allocation for every group.");
         var allocation = ReadPrincipalAdjustments(root, views, cii);
         var output = new List<FrenchGroupedUnitInvoice15>(views.Count);
         foreach (var view in views)
@@ -212,6 +225,8 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             xml = RestoreSelectedTaxBreakdowns(xml, selectedSource.Xml, view, !multi && view.InvoiceId != SourceInvoiceId(root, cii), cii, limits);
             xml = RestoreSellerTaxRepresentative(xml, snapshot, cii, view.Seller, limits);
             xml = RestoreSharedPaymentFields(xml, sharedSource, view, multi, cii, limits, paymentFact);
+            if (cii && (!multi || extraSettlementFacts?.GetValueOrDefault(view.InvoiceId) == true))
+                xml = RestoreAdditionalCiiSettlementFields(xml, sharedSource, view, multi, paymentFact, limits);
             if (principal) xml = RestorePrincipalAdjustments(xml, allocation!.Elements, cii, limits);
             if (xml.Length > limits.MaxBytes) throw new InvalidDataException("The selected unit invoice exceeds its output limit.");
             if (schema is not null)
@@ -634,6 +649,35 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
     }
 
+    // Copy allocated EXTENDED settlement fields without changing their nested data.
+    private static byte[] RestoreAdditionalCiiSettlementFields(byte[] generated, byte[] source, FrenchReportingView15 view,
+        bool multi, bool? inverseApply, XmlInputLimits limits)
+    {
+        XNamespace rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+        XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+        var original = FrenchBoundedXml.Load(source);
+        if (!multi && SourceInvoiceId(original, true) != view.InvoiceId && inverseApply != true) return generated;
+        var target = FrenchBoundedXml.Load(generated);
+        var from = original.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement").Single();
+        var to = target.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement").Single();
+        var order = new[] { "CreditorReferenceID", "PaymentReference", "TaxCurrencyCode", "InvoiceCurrencyCode", "InvoiceIssuerReference",
+            "InvoicerTradeParty", "InvoiceeTradeParty", "PayeeTradeParty", "PayerTradeParty", "TaxApplicableTradeCurrencyExchange",
+            "SpecifiedTradeSettlementPaymentMeans", "ApplicableTradeTax", "BillingSpecifiedPeriod", "SpecifiedTradeAllowanceCharge",
+            "SpecifiedLogisticsServiceCharge", "SpecifiedTradePaymentTerms", "SpecifiedTradeSettlementHeaderMonetarySummation",
+            "SpecifiedFinancialAdjustment", "InvoiceReferencedDocument", "ReceivableSpecifiedTradeAccountingAccount", "SpecifiedAdvancePayment" };
+        var names = new[] { "InvoiceIssuerReference", "InvoicerTradeParty", "InvoiceeTradeParty", "PayerTradeParty", "TaxApplicableTradeCurrencyExchange" };
+        foreach (var name in names)
+        {
+            var fields = from.Elements(ram + name).Take(2).ToArray();
+            if (fields.Length > 1) throw new InvalidDataException("An additional CII settlement field is ambiguous.");
+            to.Elements(ram + name).Remove();
+            var index = Array.IndexOf(order, name);
+            var before = to.Elements().FirstOrDefault(element => element.Name.Namespace == ram && Array.IndexOf(order, element.Name.LocalName) > index);
+            foreach (var field in fields) if (before is null) to.Add(new XElement(field)); else before.AddBeforeSelf(new XElement(field));
+        }
+        return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
+    }
+
     // Preserve intermediary payment and payee fields when the source roles are not inverted.
     private static byte[] RestoreSharedPaymentFields(byte[] generated, byte[] source, FrenchReportingView15 view, bool multi, bool cii, XmlInputLimits limits,
         bool? inverseApply)
@@ -646,7 +690,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         if (!multi && SourceInvoiceId(original, cii) != view.InvoiceId)
         {
             var names = cii
-                ? new HashSet<XName> { ram + "CreditorReferenceID", ram + "PaymentReference", ram + "PayeeTradeParty", ram + "SpecifiedTradeSettlementPaymentMeans", ram + "SpecifiedTradePaymentTerms" }
+                ? new HashSet<XName> { ram + "CreditorReferenceID", ram + "PaymentReference", ram + "PayeeTradeParty", ram + "SpecifiedTradeSettlementPaymentMeans", ram + "SpecifiedTradePaymentTerms", ram + "InvoiceIssuerReference", ram + "InvoicerTradeParty", ram + "InvoiceeTradeParty", ram + "PayerTradeParty", ram + "TaxApplicableTradeCurrencyExchange" }
                 : new HashSet<XName> { cbc + "DueDate", cac + "PayeeParty", cac + "PaymentMeans", cac + "PaymentTerms" };
             var from = cii ? original.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement").Single() : original;
             if (from.Elements().Any(element => names.Contains(element.Name)) && inverseApply is null)

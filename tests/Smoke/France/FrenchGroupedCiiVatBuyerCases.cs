@@ -74,6 +74,30 @@ internal static class FrenchGroupedCiiVatBuyerCases
         { AdditionalCiiAgreementFieldsByInvoice = new Dictionary<string, bool> { ["INV-1"] = false } }).Single();
         check(!XDocument.Parse(Encoding.UTF8.GetString(omittedExtended.Xml)).Descendants(ram + "SalesAgentTradeParty").Any(),
             "Grouped CII agreement allocation can exclude the fields");
+        var settlementSource = new XDocument(source);
+        var headerSettlement = settlementSource.Descendants(ram + "ApplicableHeaderTradeSettlement").Single();
+        headerSettlement.Element(ram + "InvoiceCurrencyCode")!.AddAfterSelf(
+            new XElement(ram + "InvoiceIssuerReference", "ISSUER-1"),
+            new XElement(ram + "InvoicerTradeParty", new XElement(ram + "Name", "Invoicer")),
+            new XElement(ram + "InvoiceeTradeParty", new XElement(ram + "Name", "Invoicee")),
+            new XElement(ram + "PayerTradeParty", new XElement(ram + "Name", "Payer")),
+            new XElement(ram + "TaxApplicableTradeCurrencyExchange", new XElement(ram + "SourceCurrencyCode", "EUR"),
+                new XElement(ram + "TargetCurrencyCode", "USD"), new XElement(ram + "ConversionRate", "1.1")));
+        var settlementBytes = Encoding.UTF8.GetBytes(settlementSource.ToString(SaveOptions.DisableFormatting));
+        var settlementContext = new FrenchGroupedHeaderReferenceContext15(Convert.ToHexString(SHA256.HashData(settlementBytes)), new Dictionary<string, bool>())
+        { AdditionalCiiSettlementFieldsByInvoice = new Dictionary<string, bool> { ["INV-1"] = true } };
+        var settlementUnit = FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(settlementBytes, settlementContext).Single();
+        var settlementOutput = XDocument.Parse(Encoding.UTF8.GetString(settlementUnit.Xml)).Descendants(ram + "ApplicableHeaderTradeSettlement").Single();
+        var settlementNames = new[] { "InvoiceIssuerReference", "InvoicerTradeParty", "InvoiceeTradeParty", "PayerTradeParty", "TaxApplicableTradeCurrencyExchange" };
+        check(settlementNames.All(name => XNode.DeepEquals(headerSettlement.Element(ram + name), settlementOutput.Element(ram + name))) &&
+            settlementOutput.Elements().Where(e => settlementNames.Contains(e.Name.LocalName)).Select(e => e.Name.LocalName).SequenceEqual(settlementNames),
+            "Grouped CII unit retains allocated settlement fields in schema order");
+        check(!FrenchGroupedMappingResultBuilder15.CreateUnits(settlementBytes).Complete,
+            "Grouped CII settlement fields require allocation");
+        var excludedSettlement = FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(settlementBytes, settlementContext with
+        { AdditionalCiiSettlementFieldsByInvoice = new Dictionary<string, bool> { ["INV-1"] = false } }).Single();
+        check(!XDocument.Parse(Encoding.UTF8.GetString(excludedSettlement.Xml)).Descendants(ram + "InvoiceIssuerReference").Any(),
+            "Grouped CII settlement allocation can exclude the fields");
         var duplicate = new XDocument(source);
         var buyerVat = duplicate.Descendants(ram + "BuyerTradeParty").Single().Element(ram + "SpecifiedTaxRegistration")!;
         buyerVat.AddAfterSelf(new XElement(buyerVat));
