@@ -76,6 +76,7 @@ public static class FrenchGroupedInvoiceReporting15
             if (processFields.Length != 1 || processFields[0].HasElements) return Incomplete("The grouped invoice process is missing or ambiguous.");
             var process = processFields[0].Value;
             EnsureMappedHeaderPeriods(root, cii);
+            EnsureMappedHeaderDelivery(root, cii);
             if (cii && context.UblGroupGrossAmounts is not null)
                 return Incomplete("UBL group gross evidence cannot be used with a CII source invoice.");
             var multi = process is "S8" or "B8" or "M8";
@@ -123,6 +124,39 @@ public static class FrenchGroupedInvoiceReporting15
         {
             return Incomplete("The grouped invoice could not be mapped: " + ex.Message);
         }
+    }
+
+    private static void EnsureMappedHeaderDelivery(XElement root, bool cii)
+    {
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        var deliveries = cii ? root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "ApplicableHeaderTradeDelivery").Take(2).ToArray() :
+            root.Elements(cac + "Delivery").Take(2).ToArray();
+        if (deliveries.Length > 1) throw new InvalidDataException("The grouped header delivery is ambiguous.");
+        if (deliveries.Length == 0) return;
+        var delivery = deliveries[0];
+        var allowed = cii ? new HashSet<XName> { Ram + "ShipToTradeParty", Ram + "ActualDeliverySupplyChainEvent" } :
+            new HashSet<XName> { Cbc + "ActualDeliveryDate", cac + "DeliveryLocation", cac + "DeliveryParty" };
+        if (delivery.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+            delivery.Elements().Any(field => !allowed.Contains(field.Name)) ||
+            delivery.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)))
+            throw new InvalidDataException("The grouped header delivery contains fields that cannot be projected into the report.");
+        // Reuse the ordinary line projection checks for party and address metadata;
+        // the header's delivery date is handled separately by the grouped reader.
+        var line = new XElement(cii ? Ram + "IncludedSupplyChainTradeLineItem" : cac + "InvoiceLine");
+        var detailDelivery = new XElement(cii ? Ram + "SpecifiedLineTradeDelivery" : cac + "Delivery");
+        var partyFields = cii ? delivery.Elements(Ram + "ShipToTradeParty") :
+            delivery.Elements().Where(field => field.Name == cac + "DeliveryLocation" || field.Name == cac + "DeliveryParty");
+        foreach (var field in partyFields) detailDelivery.Add(new XElement(field));
+        line.Add(detailDelivery);
+        _ = FrenchOrdinaryInvoiceReporting15.LineDelivery(line, cii);
+        var events = delivery.Elements(cii ? Ram + "ActualDeliverySupplyChainEvent" : Cbc + "ActualDeliveryDate").Take(2).ToArray();
+        if (events.Length > 1) throw new InvalidDataException("The grouped header delivery date is ambiguous.");
+        if (cii && events.Any(item => item.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+            item.Elements().Any(field => field.Name != Ram + "OccurrenceDateTime") ||
+            item.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value))))
+            throw new InvalidDataException("The grouped header delivery event contains fields that cannot be projected into the report.");
+        if (!cii && events.Any(item => item.HasElements || item.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration)))
+            throw new InvalidDataException("The grouped header delivery date contains unsupported metadata.");
     }
 
     private static void EnsureMappedLinePrices(XElement line, bool cii)
