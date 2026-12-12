@@ -72,7 +72,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice france-invoice-to-report-1.5 <invoice.xml> <context.json> [--source-schema=DIR --source-schema-sha256=SHA256] [--target-schema=DIR --target-schema-sha256=SHA256]");
     output.WriteLine("  einvoice france-chorus-pro-1.5-check <invoice.xml> <--directory-listed|--directory-not-listed|--directory-unknown> [--large-input]");
     output.WriteLine("  einvoice france-multiseller-1.5-view <invoice.xml> [--group-gross=PATH] [--large-input]");
-output.WriteLine("  einvoice france-1.5-invoice <package> <invoice.xml> <--b2c-international|--other-processing> [--large-input] [--b2b|--not-b2b] [--expect-statuses|--no-statuses] [--seller-siren-active|--seller-siren-inactive] [--buyer-siren-active|--buyer-siren-inactive] [--seller-listed|--seller-not-listed] [--seller-franchise|--seller-not-franchise] [--chorus-pro [--buyer-listed|--buyer-not-listed] [--chorus-buyer-siren=SIREN] [--chorus-directory=PATH]] [--codelists=PATH --codelists-sha256=SHA256] [--group-gross=PATH] [--note-meanings=PATH] [--required-note-content=PATH] [--business-context=PATH] [--delivery-sirens=PATH] [--currency-precision=CODE:DIGITS] [--currency-precision-list=PATH --currency-precision-sha256=SHA256] [--vat-inclusive-lines=PATH] [--price-change-evidence=PATH] [--adjustment-meaning-evidence=PATH] [--effective-price-evidence=PATH] [--typed-price-vat-evidence=PATH] [--vat-breakdown-evidence=PATH] [--vat-inclusive-adjustments=PATH] [--vat-inclusive-total=PATH] [--accounting-vat-evidence=PATH] [--vat-category-evidence=PATH] [--invoice-date=YYYY-MM-DD] [--validation-date=YYYY-MM-DD] [--actual-payment-date=YYYY-MM-DD] [--duplicate|--not-duplicate] [--manifest-sha256=SHA256 | --public-key=PEM --signature=FILE] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
+output.WriteLine("  einvoice france-1.5-invoice <package> <invoice.xml> <--b2c-international|--other-processing> [--large-input] [--b2b|--not-b2b] [--expect-statuses|--no-statuses] [--seller-siren-active|--seller-siren-inactive] [--buyer-siren-active|--buyer-siren-inactive] [--seller-listed|--seller-not-listed] [--seller-franchise|--seller-not-franchise] [--chorus-pro [--buyer-listed|--buyer-not-listed] [--chorus-buyer-siren=SIREN] [--chorus-directory=PATH]] [--codelists=PATH --codelists-sha256=SHA256] [--group-gross=PATH] [--note-meanings=PATH] [--required-note-content=PATH] [--business-context=PATH] [--delivery-sirens=PATH] [--currency-precision=CODE:DIGITS] [--currency-precision-list=PATH --currency-precision-sha256=SHA256] [--vat-inclusive-lines=PATH] [--price-change-evidence=PATH] [--adjustment-meaning-evidence=PATH] [--effective-price-evidence=PATH] [--typed-price-vat-evidence=PATH] [--vat-breakdown-evidence=PATH] [--vat-inclusive-adjustments=PATH] [--vat-inclusive-total=PATH] [--accounting-vat-evidence=PATH] [--vat-category-evidence=PATH] [--card-date-evidence=PATH] [--invoice-date=YYYY-MM-DD] [--validation-date=YYYY-MM-DD] [--actual-payment-date=YYYY-MM-DD] [--duplicate|--not-duplicate] [--manifest-sha256=SHA256 | --public-key=PEM --signature=FILE] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-1.5-cdar <historical-package> <message.xml> <--public-platform|--other-recipient> [--large-input] [--file=NAME] [--sbdh=ID] [--transport-evidence=PATH] [--seller-id=ID|--seller-ids=PATH] [--invoice-dates=PATH] [--invoice-evidence=PATH] [--reporting-periods=PATH] [--status-subject=SUBJECT] [--reference-context=PATH] [--platform-context=PATH] [--sender-public-platform|--sender-not-public-platform] [--reason-evidence=PATH] [--timestamp-cet|--timestamp-not-cet|--status-time-cet|--status-time-not-cet] [--status-time-context=PATH] [--paris-timestamps=PATH] [--b2g|--not-b2g] [--codelists=PATH --codelists-sha256=SHA256] [--rejected-emission|--rejected-reception] [--manifest-sha256=SHA256 | --public-key=PEM --signature=FILE] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-schema-check <schema-package> <descriptor-sha256> <document.xml> [--large-input]");
     output.WriteLine("  einvoice france-codelist-check <descriptor.json> <descriptor-sha256> <document.xml> [--rejected-emission|--rejected-reception]");
@@ -1050,6 +1050,40 @@ static IReadOnlyDictionary<int, FrenchNoteMeaning> ReadNoteMeanings(string path)
             throw new InvalidDataException("Invalid or duplicate note classification.");
     }
     return values;
+}
+
+static (string Hash, IReadOnlyDictionary<int, string> Formats, IReadOnlyDictionary<int, int> Years) ReadCardDateEvidence(string path)
+{
+    using var document = JsonDocument.Parse(ReadInput(path, 1_000_000), new JsonDocumentOptions { MaxDepth = 4 });
+    if (document.RootElement.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Invalid card-date evidence.");
+    var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+    foreach (var field in document.RootElement.EnumerateObject())
+        if (field.Name is not ("inputSha256" or "formats" or "years") || !fields.TryAdd(field.Name, field.Value))
+            throw new InvalidDataException("Invalid or duplicate card-date evidence field.");
+    if (!fields.TryGetValue("inputSha256", out var hashElement) || hashElement.ValueKind != JsonValueKind.String ||
+        hashElement.GetString() is not string hash || hash.Length != 64 || !hash.All(char.IsAsciiHexDigit) ||
+        !fields.TryGetValue("formats", out var formatElement) || formatElement.ValueKind != JsonValueKind.Object)
+        throw new InvalidDataException("Invalid card-date evidence identity or formats.");
+    var formats = new Dictionary<int, string>();
+    var years = new Dictionary<int, int>();
+    int Index(string value) => int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var index) && index >= 0 &&
+        value == index.ToString(CultureInfo.InvariantCulture) ? index : throw new InvalidDataException("Invalid card-date index.");
+    foreach (var field in formatElement.EnumerateObject())
+        if (formats.Count >= 10_000 || field.Value.ValueKind != JsonValueKind.String || field.Value.GetString() is not string format ||
+            format.Length is 0 or > 16 || !formats.TryAdd(Index(field.Name), format))
+            throw new InvalidDataException("Invalid card-date format.");
+    if (formats.Count == 0) throw new InvalidDataException("Card-date formats are required.");
+    if (fields.TryGetValue("years", out var yearElement))
+    {
+        if (yearElement.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Invalid card-date years.");
+        foreach (var field in yearElement.EnumerateObject())
+        {
+            var index = Index(field.Name);
+            if (years.Count >= 10_000 || !formats.ContainsKey(index) || field.Value.ValueKind != JsonValueKind.Number || !field.Value.TryGetInt32(out var year) || !years.TryAdd(index, year))
+                throw new InvalidDataException("Invalid card-date year.");
+        }
+    }
+    return (hash, formats, years);
 }
 
 static FrenchChorusDirectoryEvidence ReadChorusDirectoryEvidence(string path)
@@ -2081,7 +2115,7 @@ try
         bool? duplicate = null;
         DateOnly? invoiceDate = null, validationDate = null, actualPaymentDate = null, schemaDate = null;
         FrenchInvoice15CurrencyPrecision? currencyPrecision = null;
-        string? vatInclusivePath = null, currencyPrecisionPath = null, currencyPrecisionHash = null, accountingVatPath = null, vatCategoryPath = null;
+        string? vatInclusivePath = null, currencyPrecisionPath = null, currencyPrecisionHash = null, accountingVatPath = null, vatCategoryPath = null, cardDatePath = null;
         string? priceChangePath = null, adjustmentMeaningPath = null, effectivePricePath = null, typedPriceVatPath = null, vatBreakdownPath = null, vatAdjustmentPath = null, vatTotalPath = null;
         var chorus = false;
         var largeInput = false;
@@ -2153,6 +2187,7 @@ try
             else if (option.StartsWith("--vat-inclusive-adjustments=", StringComparison.Ordinal) && vatAdjustmentPath is null && option.Length > "--vat-inclusive-adjustments=".Length) vatAdjustmentPath = option["--vat-inclusive-adjustments=".Length..];
             else if (option.StartsWith("--accounting-vat-evidence=", StringComparison.Ordinal) && accountingVatPath is null && option.Length > "--accounting-vat-evidence=".Length) accountingVatPath = option["--accounting-vat-evidence=".Length..];
             else if (option.StartsWith("--vat-category-evidence=", StringComparison.Ordinal) && vatCategoryPath is null && option.Length > "--vat-category-evidence=".Length) vatCategoryPath = option["--vat-category-evidence=".Length..];
+            else if (option.StartsWith("--card-date-evidence=", StringComparison.Ordinal) && cardDatePath is null && option.Length > "--card-date-evidence=".Length) cardDatePath = option["--card-date-evidence=".Length..];
             else if (option.StartsWith("--vat-inclusive-lines=", StringComparison.Ordinal) && vatInclusivePath is null && option.Length > "--vat-inclusive-lines=".Length) vatInclusivePath = option["--vat-inclusive-lines=".Length..];
             else if (option.StartsWith("--currency-precision-list=", StringComparison.Ordinal) && currencyPrecisionPath is null && option.Length > "--currency-precision-list=".Length) currencyPrecisionPath = option["--currency-precision-list=".Length..];
             else if (option.StartsWith("--currency-precision-sha256=", StringComparison.Ordinal) && currencyPrecisionHash is null && option.Length > "--currency-precision-sha256=".Length) currencyPrecisionHash = option["--currency-precision-sha256=".Length..];
@@ -2182,7 +2217,7 @@ try
         var schema = schemaPath is null ? null : FrenchExchangeSchemaValidator.Load(schemaPath, ReadInput(Path.Combine(schemaPath, "schema-definition.json")), schemaHash!);
         if (schemaDate is DateOnly selectedSchemaDate) schema = schema!.WithAssessmentDate(selectedSchemaDate);
         var validator = new French15CompositeValidator(LoadFrenchPackage(args[1], publicKeyPath, signaturePath, manifestHash), null, inputLimits, schema);
-        var invoiceContext = invoiceDate is null && validationDate is null && duplicate is null && currencyPrecision is null && precisionTable is null && vatInclusivePath is null && priceChangePath is null && adjustmentMeaningPath is null && effectivePricePath is null && typedPriceVatPath is null && vatBreakdownPath is null && vatAdjustmentPath is null && vatTotalPath is null && accountingVatPath is null && vatCategoryPath is null ? null :
+        var invoiceContext = invoiceDate is null && validationDate is null && duplicate is null && currencyPrecision is null && precisionTable is null && vatInclusivePath is null && priceChangePath is null && adjustmentMeaningPath is null && effectivePricePath is null && typedPriceVatPath is null && vatBreakdownPath is null && vatAdjustmentPath is null && vatTotalPath is null && accountingVatPath is null && vatCategoryPath is null && cardDatePath is null ? null :
             new FrenchInvoiceContext15Evidence(invoiceDate, validationDate, duplicate)
             {
                 AccountingVat = accountingVatPath is null ? null : ReadLinePriceEvidence<FrenchAccountingVat15Evidence>(accountingVatPath),
@@ -2198,6 +2233,11 @@ try
                 VatInclusiveAdjustments = vatAdjustmentPath is null ? null : ReadLinePriceEvidence<FrenchInvoice15VatInclusiveAdjustmentEvidence>(vatAdjustmentPath),
                 VatInclusiveTotal = vatTotalPath is null ? null : ReadLinePriceEvidence<FrenchInvoice15VatInclusiveTotalEvidence>(vatTotalPath)
             };
+        if (cardDatePath is not null)
+        {
+            var cardDate = ReadCardDateEvidence(cardDatePath);
+            invoiceContext = invoiceContext! with { CardDateInputSha256 = cardDate.Hash, CardDateFormats = cardDate.Formats, CardDateYears = cardDate.Years };
+        }
         var invoiceBytes = ReadInput(args[2], inputLimits.MaxBytes);
         if (invoiceContext is not null && duplicate is bool duplicateResult)
         {
