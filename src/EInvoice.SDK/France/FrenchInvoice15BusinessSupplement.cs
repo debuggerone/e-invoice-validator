@@ -314,9 +314,12 @@ public static class FrenchInvoice15BusinessSupplement
                 issues.Add(new Issue("france-invoice-1.5", "error", "The declared item attribute code list is not permitted.", "AFNOR-1.5-CODE-characteristicList"));
             if (type is not null && process is ("S9" or "B9" or "M9") && !SelfBillingTypes.Contains(type))
                 issues.Add(new Issue("france-invoice-1.5", "error", "This bidirectional process requires a supported self-billing invoice type.", "BR-FR-BD-13"));
-            if (routingIdentifiers.Any(i => i.Value.Length == 0 || i.Value.Any(c => !(c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or '-' or '_' or '.'))))
+            // Mixed XML content is not a scalar identifier. Keep its result
+            // incomplete while still checking every independent scalar ID.
+            if (routingIdentifiers.Any(i => i.HasElements)) ambiguousPartyIdentifier = true;
+            if (routingIdentifiers.Any(i => !i.HasElements && (i.Value.Length == 0 || i.Value.Any(c => !(c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or '-' or '_' or '.')))))
                 issues.Add(new Issue("france-invoice-1.5", "error", "Routing identifiers may contain only ASCII letters, digits, hyphens, underscores and periods.", "BR-FR-24"));
-            if (routingIdentifiers.Any(i => i.Value.Length > 100))
+            if (routingIdentifiers.Any(i => !i.HasElements && FrenchBoundedXml.ExceedsCharacterLimit(i.Value, 100)))
                 issues.Add(new Issue("france-invoice-1.5", "error", "Routing identifiers must not exceed 100 characters.", "BR-FR-26"));
             if (processingNotes.Any(note => !ProcessingTypes.Contains(note)))
                 issues.Add(new Issue("france-invoice-1.5", "error", "The BAR processing note contains an unrecognised value.", "BR-FR-20"));
