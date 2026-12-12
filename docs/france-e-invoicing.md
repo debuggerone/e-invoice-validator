@@ -258,7 +258,7 @@ With a matching subject and profile and an explicitly selected public-platform s
 
 For an invoice lifecycle message addressed to that platform, G7.32 and G7.55 also require an identified recipient using role `DFH` and platform identifier `0238:0000`. The irreceivable-flow status `501` is handled separately.
 
-Attachments in lifecycle messages sent to the public platform are reported under G7.49, even though the underlying CDAR schema allows them.
+Attachments in lifecycle messages sent to the public platform are reported under G7.49, even though the underlying CDAR schema allows them. This check also applies in the non-invoice composite path independently of whether the supplied subject and profile can be reconciled.
 
 G7.06 checks the mapped message, status, receipt and reference timestamps when present: the value must be a valid `yyyyMMddHHmmss` calendar timestamp with format code `204`. The XML does not carry an offset, so this cannot verify the actual Paris timezone.
 
