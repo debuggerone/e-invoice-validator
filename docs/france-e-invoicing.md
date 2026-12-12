@@ -760,3 +760,5 @@ Grouped UBL detail lines retain repeated `InvoicePeriod` aggregates in source or
 For an allocated CII inverse unit, payment terms reverse partial-payment amounts and penalty and discount basis and actual amounts while preserving dates, percentages and metadata. Unsupported or ambiguous monetary fields stop the mapping.
 
 The grouped UBL invoice-to-report converter checks selected detail delivery aggregates before projection using the ordinary converter's bounded field handling. Unsupported nested delivery content leaves the result incomplete instead of silently disappearing; this does not establish full source-field coverage.
+
+The grouped CII invoice-to-report converter also rejects unmapped detail-delivery fields and unsupported nested ship-to fields before projection; billed quantity and representable ship-to data remain available. Line delivery events and additional delivery references have no mapped target in this path and leave it incomplete.
