@@ -3,21 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-  <title>Offline invoice XML inspection</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Offline invoice validation</title>
   <link rel="stylesheet" href="offline.css">
   <script src="offline.js" defer></script>
 </head>
 <body>
   <main>
-    <h1>Offline invoice XML inspection</h1>
-    <p>Choose an invoice file to inspect it locally in your browser.</p>
+    <h1>Offline invoice validation</h1>
+    <p>Validate an invoice locally in your browser with your trusted rule packages.</p>
     <label for="invoice">Invoice XML</label>
     <input id="invoice" type="file" accept=".xml,application/xml,text/xml">
     <label for="package">Schema package directory (optional)</label>
     <input id="package" type="file" webkitdirectory multiple>
     <label for="descriptor-hash">Trusted schema descriptor SHA-256</label>
     <input id="descriptor-hash" type="text" autocomplete="off" spellcheck="false" maxlength="64">
+    <label for="rules">Browser rule package directory (optional)</label>
+    <input id="rules" type="file" webkitdirectory multiple>
+    <label for="rules-hash">Trusted browser rule descriptor SHA-256</label>
+    <input id="rules-hash" type="text" autocomplete="off" spellcheck="false" maxlength="64">
     <button id="inspect" type="button">Inspect invoice</button>
     <pre id="result" role="status" aria-live="polite"></pre>
   </main>
