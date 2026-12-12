@@ -24,23 +24,40 @@ public static class FrenchInvoice15RoutingSupplement
             XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
             XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
             IEnumerable<XElement> sellerAddresses, buyerAddresses;
+            bool sellerParentAmbiguous, buyerParentAmbiguous;
+            static (XElement? Element, bool Ambiguous) Unique(IEnumerable<XElement> candidates)
+            {
+                var values = candidates.Take(2).ToArray();
+                return (values.Length == 1 ? values[0] : null, values.Length > 1);
+            }
             if (root.Name == cii + "CrossIndustryInvoice")
             {
-                var agreement = root.Element(cii + "SupplyChainTradeTransaction")?.Element(ram + "ApplicableHeaderTradeAgreement");
-                sellerAddresses = agreement?.Element(ram + "SellerTradeParty")?.Elements(ram + "URIUniversalCommunication").SelectMany(x => x.Elements(ram + "URIID")) ?? [];
-                buyerAddresses = agreement?.Element(ram + "BuyerTradeParty")?.Elements(ram + "URIUniversalCommunication").SelectMany(x => x.Elements(ram + "URIID")) ?? [];
+                var (transaction, multipleTransactions) = Unique(root.Elements(cii + "SupplyChainTradeTransaction"));
+                var (agreement, multipleAgreements) = Unique(transaction?.Elements(ram + "ApplicableHeaderTradeAgreement") ?? []);
+                var (sellerParty, multipleSellers) = Unique(agreement?.Elements(ram + "SellerTradeParty") ?? []);
+                var (buyerParty, multipleBuyers) = Unique(agreement?.Elements(ram + "BuyerTradeParty") ?? []);
+                sellerParentAmbiguous = multipleTransactions || multipleAgreements || multipleSellers;
+                buyerParentAmbiguous = multipleTransactions || multipleAgreements || multipleBuyers;
+                sellerAddresses = sellerParty?.Elements(ram + "URIUniversalCommunication").SelectMany(x => x.Elements(ram + "URIID")) ?? [];
+                buyerAddresses = buyerParty?.Elements(ram + "URIUniversalCommunication").SelectMany(x => x.Elements(ram + "URIID")) ?? [];
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
             {
-                sellerAddresses = root.Element(cac + "AccountingSupplierParty")?.Element(cac + "Party")?.Elements(cbc + "EndpointID") ?? [];
-                buyerAddresses = root.Element(cac + "AccountingCustomerParty")?.Element(cac + "Party")?.Elements(cbc + "EndpointID") ?? [];
+                var (supplier, multipleSuppliers) = Unique(root.Elements(cac + "AccountingSupplierParty"));
+                var (customer, multipleCustomers) = Unique(root.Elements(cac + "AccountingCustomerParty"));
+                var (sellerParty, multipleSellers) = Unique(supplier?.Elements(cac + "Party") ?? []);
+                var (buyerParty, multipleBuyers) = Unique(customer?.Elements(cac + "Party") ?? []);
+                sellerParentAmbiguous = multipleSuppliers || multipleSellers;
+                buyerParentAmbiguous = multipleCustomers || multipleBuyers;
+                sellerAddresses = sellerParty?.Elements(cbc + "EndpointID") ?? [];
+                buyerAddresses = buyerParty?.Elements(cbc + "EndpointID") ?? [];
             }
             else throw new InvalidDataException("Unsupported invoice syntax.");
             var seller = sellerAddresses.Take(2).ToArray();
             var buyer = buyerAddresses.Take(2).ToArray();
             if (expectsLifecycleStatuses == false) return new(true, []);
-            var sellerAmbiguous = seller.Length > 1 || seller.Any(x => x.HasElements);
-            var buyerAmbiguous = buyer.Length > 1 || buyer.Any(x => x.HasElements);
+            var sellerAmbiguous = sellerParentAmbiguous || seller.Length > 1 || seller.Any(x => x.HasElements);
+            var buyerAmbiguous = buyerParentAmbiguous || buyer.Length > 1 || buyer.Any(x => x.HasElements);
             var issues = new List<Issue>();
             if (!buyerAmbiguous && (buyer.Length == 0 || string.IsNullOrWhiteSpace(buyer[0].Value)))
                 issues.Add(new Issue("france-invoice-1.5", "error", "Buyer electronic address is required for lifecycle statuses.", "BR-FR-12"));
@@ -71,30 +88,47 @@ public static class FrenchInvoice15RoutingSupplement
             string? type;
             bool b2bNote;
             XElement? seller, buyer;
-            bool ciiDocument;
+            bool ciiDocument, sellerAmbiguous, buyerAmbiguous;
+            static (XElement? Element, bool Ambiguous) Unique(IEnumerable<XElement> candidates)
+            {
+                var values = candidates.Take(2).ToArray();
+                return (values.Length == 1 ? values[0] : null, values.Length > 1);
+            }
             if (root.Name == cii + "CrossIndustryInvoice")
             {
                 ciiDocument = true;
-                var document = root.Element(cii + "ExchangedDocument");
-                type = (string?)document?.Element(ram + "TypeCode");
+                var (document, multipleDocuments) = Unique(root.Elements(cii + "ExchangedDocument"));
+                var (typeElement, multipleTypes) = Unique(document?.Elements(ram + "TypeCode") ?? []);
+                if (multipleDocuments || multipleTypes || typeElement?.HasElements == true) return Incomplete();
+                type = (string?)typeElement;
                 b2bNote = (document?.Elements(ram + "IncludedNote") ?? []).Any(n => (string?)n.Element(ram + "SubjectCode") == "BAR" && (string?)n.Element(ram + "Content") == "B2B");
-                var agreement = root.Element(cii + "SupplyChainTradeTransaction")?.Element(ram + "ApplicableHeaderTradeAgreement");
-                seller = agreement?.Element(ram + "SellerTradeParty");
-                buyer = agreement?.Element(ram + "BuyerTradeParty");
+                var (transaction, multipleTransactions) = Unique(root.Elements(cii + "SupplyChainTradeTransaction"));
+                var (agreement, multipleAgreements) = Unique(transaction?.Elements(ram + "ApplicableHeaderTradeAgreement") ?? []);
+                (seller, sellerAmbiguous) = Unique(agreement?.Elements(ram + "SellerTradeParty") ?? []);
+                (buyer, buyerAmbiguous) = Unique(agreement?.Elements(ram + "BuyerTradeParty") ?? []);
+                sellerAmbiguous |= multipleTransactions || multipleAgreements;
+                buyerAmbiguous |= multipleTransactions || multipleAgreements;
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
             {
                 ciiDocument = false;
-                type = (string?)root.Element(cbc + (root.Name.LocalName == "Invoice" ? "InvoiceTypeCode" : "CreditNoteTypeCode"));
+                var (typeElement, multipleTypes) = Unique(root.Elements(cbc + (root.Name.LocalName == "Invoice" ? "InvoiceTypeCode" : "CreditNoteTypeCode")));
+                if (multipleTypes || typeElement?.HasElements == true) return Incomplete();
+                type = (string?)typeElement;
                 b2bNote = root.Elements(cbc + "Note").Any(n => n.Value == "#BAR#B2B");
-                seller = root.Element(cac + "AccountingSupplierParty")?.Element(cac + "Party");
-                buyer = root.Element(cac + "AccountingCustomerParty")?.Element(cac + "Party");
+                var (supplier, multipleSuppliers) = Unique(root.Elements(cac + "AccountingSupplierParty"));
+                var (customer, multipleCustomers) = Unique(root.Elements(cac + "AccountingCustomerParty"));
+                (seller, sellerAmbiguous) = Unique(supplier?.Elements(cac + "Party") ?? []);
+                (buyer, buyerAmbiguous) = Unique(customer?.Elements(cac + "Party") ?? []);
+                sellerAmbiguous |= multipleSuppliers;
+                buyerAmbiguous |= multipleCustomers;
             }
             else throw new InvalidDataException("Unsupported invoice syntax.");
             if (!b2bNote && processedAsB2B is null) return Incomplete();
             if (!b2bNote && processedAsB2B == false) return new(true, []);
             if (string.IsNullOrWhiteSpace(type) || !FrenchInvoice15IdentitySupplement.IsSupportedDocumentType(type)) return Incomplete();
             var selfBilled = SelfBillingTypes.Contains(type);
+            if (selfBilled ? sellerAmbiguous : buyerAmbiguous) return Incomplete();
             var classifiedSiren = selfBilled ? sellerSiren : buyerSiren;
             var party = selfBilled ? seller : buyer;
             var ids = (ciiDocument
