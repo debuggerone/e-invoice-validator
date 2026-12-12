@@ -1093,6 +1093,34 @@ public static class FrenchCdar14Validator
                         }
                         var messageParties = messageDocuments.Elements().Where(p => p.Name == Ram + "SenderTradeParty" || p.Name == Ram + "RecipientTradeParty").ToArray();
                         var publicContext = messageDocuments.Length == 1 && messageParties.Any(IsIdentifiedPublicPlatform);
+                        var businessProfiles = reference.Elements(Ram + "ReferenceTypeCode").Take(2).ToArray();
+                        var businessTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
+                        var businessSubject = businessProfiles.Length == 1 && !businessProfiles[0].HasElements &&
+                            businessTypes.Length == 1 && !businessTypes[0].HasElements && ((businessProfiles[0].Value, businessTypes[0].Value) switch
+                            {
+                                ("urn.cpro.gouv.fr:1p0:CDV:einvoicingF1", "304") => true,
+                                ("urn.cpro.gouv.fr:1p0:CDV:ereportingF10", "304") => true,
+                                ("urn.cpro.gouv.fr:1p0:CDV:messageCDV", "305") => true,
+                                ("urn.cpro.gouv.fr:1p0:CDV:annuaire", "306") => true,
+                                _ => false
+                            });
+                        if (publicContext && businessSubject && statuses.Length == 1 && !statuses[0].HasElements &&
+                            !string.IsNullOrWhiteSpace(statuses[0].Value) && statuses[0].Value != "501")
+                        {
+                            // G7.32 concerns the message recipient, not the
+                            // recipient party of the referenced business object.
+                            var recipients = messageDocuments[0].Elements(Ram + "RecipientTradeParty").ToArray();
+                            if (recipients.Length == 0 && issues.Count < 999)
+                                issues.Add(new Issue("france-cdar-1.4", "error", "A public-platform business-object message requires a recipient.", "FR-PPF-G7-32"));
+                            foreach (var recipient in recipients)
+                            {
+                                RequiredValue(recipient.Elements(Ram + "RoleCode"), "FR-PPF-G7-32", "Each public-platform business-object recipient requires a role.");
+                                var recipientIds = recipient.Elements(Ram + "GlobalID");
+                                if (!recipientIds.Any(id => id.HasElements || (!string.IsNullOrWhiteSpace(id.Value) &&
+                                    !string.IsNullOrWhiteSpace((string?)id.Attribute("schemeID")))) && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "Each public-platform business-object recipient requires a qualified identifier.", "FR-PPF-G7-32"));
+                            }
+                        }
                         var publicRejection = statuses.Length == 1 && !statuses[0].HasElements && PublicBusinessRejectionStatuses.Contains(statuses[0].Value) ||
                             details.Any(d =>
                             {
