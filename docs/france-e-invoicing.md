@@ -286,6 +286,8 @@ For a recognized public-platform invoice object with a non-501 status, 1.4 G7.32
 
 The 1.4 entry point accepts optional invoice facts bound to the CDAR SHA-256 and one-based reference positions. SDK callers pass `FrenchCdar14InvoiceEvidence`; the CLI uses `--invoice-evidence=PATH`, for example `{"inputSha256":"<message-sha256>","references":{"1":{"identifier":"invoice-1","issueDate":"2026-01-15","sellerSiren":"123456789"}}}`. The caller must authenticate these facts against the original invoice. For recognized public-platform invoice references other than status 501, the validator compares the invoice ID (G7.23), issue date (G7.31) and seller SIREN (CDV-13); date and seller comparisons require the supplied invoice ID to match. Missing, stale or mismatched context cannot establish conformance.
 
+For current public-platform refusal events, 1.4 CDV-CL-09 additionally checks the edition's B2G-only reasons against an optional caller-authenticated `isB2g` invoice fact and, independently, a known sender matricule. The check does not assign the current sender to details with an explicit historical status. Missing B2G evidence does not establish that the invoice is B2G.
+
 For those references, the 1.4 G1.05 check also limits the invoice identifier to 35 characters, permits letters, digits, spaces, `-`, `+`, `_` and `/`, and rejects leading, trailing or consecutive spaces. The unreadable-flow status 501 is excluded because its identifier can be a file name.
 
 For public-platform status 501, 1.4 G7.22 requires the unreadable flow's file name in the acknowledgement name (MDT-76). This presence check does not authenticate the name against the received file.
