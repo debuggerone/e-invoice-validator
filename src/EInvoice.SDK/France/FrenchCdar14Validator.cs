@@ -31,6 +31,9 @@ public sealed record FrenchCdar14InvoiceFact(string? Identifier, DateOnly? Issue
     public bool? RecipientListedWithoutActivePlatform { get; init; }
     /// <summary>Whether that condition prevented invoice transmission.</summary>
     public bool? TransmissionPrevented { get; init; }
+    /// <summary>Complete caller-authenticated payment allocation by VAT rate for the current collection event.</summary>
+    public bool? CollectedAllocationComplete { get; init; }
+    public IReadOnlyDictionary<decimal, decimal>? CollectedAmountByVatRate { get; init; }
 }
 
 /// <summary>Invoice facts bound to the exact CDAR input bytes.</summary>
@@ -1604,6 +1607,52 @@ public static class FrenchCdar14Validator
                                 // Other invoice facts are usable only when the
                                 // evidence identifies this exact reference.
                                 if (!identifiable || invoiceIds[0].Value != fact!.Identifier) fact = null;
+                                if (statuses[0].Value == "212" && fact is not null)
+                                {
+                                    // Historical detail groups must not be assigned
+                                    // to the current payment without event evidence.
+                                    var currentDetails = details.Length == 1 ? details[0].Elements(Ram + "ProcessConditionCode").Take(2).ToArray() : Array.Empty<XElement>();
+                                    var contradictoryEvent = anomalyPositionsBound && boundAnomalies!.TryGetValue((referenceIndex + 1, 1), out var collectionContext) &&
+                                        (collectionContext.IsCurrentPublicPlatformEvent == false ||
+                                         (collectionContext.PublicPlatformEventStatus is not null && collectionContext.PublicPlatformEventStatus != "212"));
+                                    var currentEvent = details.Length == 1 && !contradictoryEvent && (currentDetails.Length == 0 ||
+                                        (currentDetails.Length == 1 && !currentDetails[0].HasElements && currentDetails[0].Value == "212" &&
+                                         anomalyPositionsBound && boundAnomalies!.TryGetValue((referenceIndex + 1, 1), out var currentCollection) &&
+                                         currentCollection.PublicPlatformEventStatus == "212" && currentCollection.IsCurrentPublicPlatformEvent == true));
+                                    var expected = fact.CollectedAllocationComplete == true && fact.CollectedAmountByVatRate is { Count: > 0 and <= 1000 }
+                                        ? fact.CollectedAmountByVatRate.ToArray() : null;
+                                    var characteristics = details.Length == 1 ? details[0].Elements(Ram + "SpecifiedDocumentCharacteristic").ToArray() : Array.Empty<XElement>();
+                                    var typeGroups = characteristics.Select(c => c.Elements(Ram + "TypeCode").Take(2).ToArray()).ToArray();
+                                    var unambiguous = currentEvent && expected is not null && expected.All(e => VatRates.Contains(e.Key)) &&
+                                        typeGroups.All(t => t.Length == 1 && !t[0].HasElements && !string.IsNullOrWhiteSpace(t[0].Value));
+                                    var actual = new Dictionary<decimal, decimal>();
+                                    if (unambiguous)
+                                    {
+                                        try
+                                        {
+                                            for (var index = 0; index < characteristics.Length; index++)
+                                            {
+                                                if (typeGroups[index][0].Value != "MEN") continue;
+                                                var amounts = characteristics[index].Elements(Ram + "ValueAmount").Take(2).ToArray();
+                                                var rates = characteristics[index].Elements(Ram + "ValuePercent").Take(2).ToArray();
+                                                if (amounts.Length != 1 || rates.Length != 1 || amounts[0].HasElements || rates[0].HasElements ||
+                                                    !decimal.TryParse(amounts[0].Value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var amount) ||
+                                                    !ValidPublicVatRate(rates[0].Value) || !decimal.TryParse(rates[0].Value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var rate))
+                                                { unambiguous = false; break; }
+                                                actual.TryGetValue(rate, out var previousAmount);
+                                                actual[rate] = checked(previousAmount + amount);
+                                            }
+                                        }
+                                        catch (OverflowException) { unambiguous = false; }
+                                    }
+                                    if (!unambiguous || actual.Count == 0)
+                                    {
+                                        if (unavailableLists.Add("collection-allocation-context") && issues.Count < 999)
+                                            issues.Add(new Issue("france-cdar-1.4", "information", "The current collection allocation or its authenticated context is unavailable or ambiguous.", "FR-PPF-G7-45"));
+                                    }
+                                    else if ((actual.Count != expected!.Length || expected.Any(e => !actual.TryGetValue(e.Key, out var amount) || amount != e.Value)) && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "error", "The collected amounts by VAT rate differ from the authenticated payment allocation.", "FR-PPF-G7-45"));
+                                }
                                 if (statuses[0].Value == "210")
                                 {
                                     var senders = root.Elements(Rsm + "ExchangedDocument").Elements(Ram + "SenderTradeParty").Take(2).ToArray();
