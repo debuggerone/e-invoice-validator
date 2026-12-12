@@ -495,6 +495,36 @@ public static class FrenchReporting14VatConstruction
                     }
                 }
             }
+            // BT-136/141 map to line allowance/charge amounts TT-67/68.
+            // Reasons, calculation bases and tax metadata have no target slot.
+            var lineAdjustmentCount = 0;
+            for (var index = 0; index < sourceLines.Count; index++)
+            {
+                var sourceAdjustments = sourceLines[index].Adjustments ?? [];
+                lineAdjustmentCount += sourceAdjustments.Count;
+                if (lineAdjustmentCount > 10000) return Incomplete("The line adjustment count exceeds the limit.");
+                var mappedLineAdjustments = new List<XElement>(sourceAdjustments.Count);
+                foreach (var adjustment in sourceAdjustments)
+                {
+                    if (adjustment is null || adjustment.IsCharge is null || adjustment.Amount is null || adjustment.BaseAmount is not null ||
+                        adjustment.Percent is not null || adjustment.ReasonCode is not null || adjustment.Reason is not null ||
+                        adjustment.TaxCategoryCode is not null || adjustment.TaxPercent is not null || adjustment.TaxSchemeCode is not null)
+                        return Incomplete("A line adjustment is ambiguous or has unrepresentable source details.");
+                    mappedLineAdjustments.Add(new XElement("AllowanceCharge",
+                        new XAttribute("ChargeIndicator", adjustment.IsCharge.Value ? "true" : "false"),
+                        new XElement("Amount", adjustment.Amount.Value.ToString("0.############################", CultureInfo.InvariantCulture))));
+                }
+                var supplied = templateLines[index].Elements("AllowanceCharge").Take(10001).ToArray();
+                if (supplied.Length > 0 && (supplied.Length != mappedLineAdjustments.Count ||
+                    !supplied.Zip(mappedLineAdjustments).All(pair => XNode.DeepEquals(pair.First, pair.Second))))
+                    return Incomplete("The template line adjustments conflict with the source or contain unsupported data.");
+                if (supplied.Length == 0 && mappedLineAdjustments.Count != 0)
+                {
+                    var following = templateLines[index].Elements().FirstOrDefault(field => field.Name == XName.Get("Price") || field.Name == XName.Get("Product"));
+                    if (following is null) return Incomplete("The line adjustment insertion point is ambiguous.");
+                    following.AddBeforeSelf(mappedLineAdjustments);
+                }
+            }
             // BT-146/147/148 map to 1.4 TT-69/70/71. This path accepts
             // only per-unit source prices; it never rounds or invents a base.
             var priceLines = parsed.Document.Lines;
