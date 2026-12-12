@@ -6,7 +6,7 @@ Indexes are zero-based in this order, preserving document order within each cate
 
 The listed rule mappings do not separately identify extended line-adjustment tax categories. The existing treatment of those categories is retained pending clarification of that scope.
 
-G1.16 numeric checks treat signed decimal zero as zero. Negative unit prices remain incomplete because the supplied rule and correction information conflict; precision and other independent errors are still checked.
+G1.16 numeric checks treat signed decimal zero as zero. Negative unit prices remain incomplete with a rule-specific informational diagnostic because the supplied rule and correction information conflict; precision and other independent errors are still checked.
 
 The CDAR B2G refusal supplement also derives refusal-only B2G exclusivity from the two authenticated refusal lists. It applies the inference only to refusal and does not add the separate explanatory-note requirement of the explicitly enumerated reasons to other codes. Historical event and sender evidence remain necessary where the message does not establish them; missing lists do not establish exclusivity.
 

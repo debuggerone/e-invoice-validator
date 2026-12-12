@@ -34,31 +34,35 @@ public static class FrenchReporting15Creation
                 timestamps[0].Value.Length != 14 || !timestamps[0].Value.All(char.IsAsciiDigit) ||
                 !DateTime.TryParseExact(timestamps[0].Value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out _) ||
                 senders.Length != 1 || ids.Length != 1 || ids[0].HasElements || roles.Length != 1 || roles[0].HasElements ||
-                string.IsNullOrWhiteSpace(ids[0].Value) || string.IsNullOrWhiteSpace((string?)ids[0].Attribute("schemeId"))) return Incomplete();
+                string.IsNullOrWhiteSpace(ids[0].Value) || string.IsNullOrWhiteSpace((string?)ids[0].Attribute("schemeId")))
+                return Incomplete("The report timestamp or sender cannot be identified unambiguously.");
             if (evidence is null || !string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(snapshot)), StringComparison.OrdinalIgnoreCase) ||
                 evidence.LocalTimestamp != timestamps[0].Value || evidence.SenderId != ids[0].Value ||
-                evidence.SenderScheme != (string?)ids[0].Attribute("schemeId")) return Incomplete();
+                evidence.SenderScheme != (string?)ids[0].Attribute("schemeId"))
+                return Incomplete("Creation evidence is missing or not bound to this report, timestamp and sender.");
             static bool? Both(bool? left, bool? right) => left == false || right == false ? false : left == true && right == true ? true : null;
             var current = Both(evidence.GeneratedByIssuingPlatform, evidence.GeneratedAtCreation);
             if (roles[0].Value == "WK") return current switch
             {
                 true => new(true, []),
                 false => Violation(),
-                _ => Incomplete()
+                _ => Incomplete("The issuing platform or creation-time fact is unknown.")
             };
-            if (roles[0].Value != "DFH") return Incomplete();
+            if (roles[0].Value != "DFH") return Incomplete("The source does not resolve creation checks for this sender role.");
             // The correction column distinguishes the public platform and its
             // processing time; assess only when both descriptions agree.
             var historical = Both(evidence.GeneratedByPublicPlatform, evidence.MatchesProcessingTimestamp);
             if (current == true && historical == true) return new(true, []);
             if (current == false && historical == false) return Violation();
-            return Incomplete();
+            return current is not null && historical is not null
+                ? Incomplete("The source interpretations of the public-platform timestamp disagree for the supplied facts.")
+                : Incomplete("Public-platform creation or processing facts are incomplete.");
         }
-        catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete("The report timestamp and sender could not be read."); }
     }
 
-    private static FrenchReporting15Result Incomplete() => new(false,
-        [new Issue("france-reporting-1.5", "information", "Creation or platform evidence is missing, ambiguous or not bound to the report.", "FR-PPF-G7-40")]);
+    private static FrenchReporting15Result Incomplete(string message) => new(false,
+        [new Issue("france-reporting-1.5", "information", message, "FR-PPF-G7-40")]);
 
     private static FrenchReporting15Result Violation() => new(true,
         [new Issue("france-reporting-1.5", "error", "The authenticated creation facts do not satisfy the applicable timestamp requirement.", "FR-PPF-G7-40")]);

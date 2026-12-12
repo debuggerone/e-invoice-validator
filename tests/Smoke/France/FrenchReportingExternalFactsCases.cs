@@ -43,14 +43,43 @@ internal static class FrenchReportingExternalFactsCases
         check(!registrationResult.Complete && registrationResult.Issues.Any(i => i.Rule == "FR-PPF-G1-69" && i.Severity == "error") &&
             !staleRegistration.Complete && !staleRegistration.Issues.Any(i => i.Severity == "error"),
             "Unrelated and unused registration facts do not hide a bound B2C seller violation; stale facts cannot establish it");
+        var absent = new FrenchReportingRegistrationContext(new(true, null), null, true) { AggregateSellerSirenPresent = false };
+        FrenchReporting15Result Registration(FrenchReportingRegistrationContext value, string? sourceHash = null) =>
+            FrenchTransactionReporting15Validator.CheckRegistration(xml, new(sourceHash ?? hash, new Dictionary<int, FrenchReportingRegistrationContext>
+            {
+                [0] = new(new(true, null), new(false, null)), [1] = value
+            }));
+        var absentResult = Registration(absent);
+        var unknownSiren = Registration(absent with { AggregateSellerSirenPresent = null });
+        var unknownValue = Registration(absent with { AggregateSellerSirenPresent = true });
+        var conflictingPresence = Registration(absent with { AggregateSellerSiren = "123456789" });
+        var conflictingRegistry = Registration(absent with { Seller = new(true, true) });
+        var unattributedRegistry = Registration(absent with { Seller = new(true, false) });
+        var staleAbsence = Registration(absent, new string('0', 64));
+        var irrelevant = Registration(absent with { AggregateIsB2C = false });
+        check(absentResult.Issues.Any(i => i.Rule == "FR-PPF-G1-69" && i.Severity == "error") &&
+            absentResult.Issues.Any(i => i.Rule == "FR-PPF-G1-65" && i.Severity == "error") &&
+            !unknownSiren.Complete && !unknownSiren.Issues.Any(i => i.Rule == "FR-PPF-G1-69" && i.Severity == "error") &&
+            !unknownValue.Complete && !unknownValue.Issues.Any(i => i.Rule == "FR-PPF-G1-69" && i.Severity == "error") &&
+            !staleAbsence.Issues.Any(i => i.Rule == "FR-PPF-G1-69" && i.Severity == "error") &&
+            !irrelevant.Issues.Any(i => i.Rule == "FR-PPF-G1-69" && i.Severity == "error"),
+            "Only a bound, applicable, authenticated absence establishes the missing B2C seller SIREN");
+        check(!conflictingPresence.Complete && !conflictingRegistry.Complete && !unattributedRegistry.Complete &&
+            !conflictingPresence.Issues.Any(i => i.Rule == "FR-PPF-G1-69" && i.Severity == "error") &&
+            conflictingPresence.Issues.Any(i => i.Rule == "FR-PPF-G1-65" && i.Severity == "error") &&
+            !conflictingRegistry.Issues.Any(i => i.Rule == "FR-PPF-G1-69" && i.Severity == "error") &&
+            !unattributedRegistry.Issues.Any(i => i.Rule == "FR-PPF-G1-69" && i.Severity == "error"),
+            "Contradictory absence evidence stays incomplete without hiding a separate invoice error");
 
         var creation = new FrenchReportingCreationEvidence(hash, "20261210123000", "0238", "1234", true, true);
         var creationGood = FrenchReporting15Creation.Check(xml, creation);
         var creationBad = FrenchReporting15Creation.Check(xml, creation with { GeneratedAtCreation = false });
+        var creationKnownFailure = FrenchReporting15Creation.Check(xml, creation with { GeneratedByIssuingPlatform = false, GeneratedAtCreation = null });
         var creationUnknown = FrenchReporting15Creation.Check(xml, creation with { GeneratedAtCreation = null });
         var creationUnbound = FrenchReporting15Creation.Check(xml, creation with { SenderId = "9999" });
         check(creationGood.Complete && creationGood.Issues.Count == 0 &&
             creationBad.Issues.Any(i => i.Rule == "FR-PPF-G7-40" && i.Severity == "error") &&
+            creationKnownFailure.Issues.Any(i => i.Rule == "FR-PPF-G7-40" && i.Severity == "error") &&
             !creationUnknown.Complete && !creationUnbound.Complete,
             "Report creation checks bind the timestamp, sender and independently authenticated platform facts");
         var publicXml = Encoding.UTF8.GetBytes(report.Replace("<RoleCode>WK</RoleCode>", "<RoleCode>DFH</RoleCode>"));
@@ -58,8 +87,13 @@ internal static class FrenchReportingExternalFactsCases
         var publicGood = FrenchReporting15Creation.Check(publicXml, publicFacts);
         var publicConflict = FrenchReporting15Creation.Check(publicXml, publicFacts with { GeneratedAtCreation = false });
         var publicBad = FrenchReporting15Creation.Check(publicXml, publicFacts with { GeneratedAtCreation = false, MatchesProcessingTimestamp = false });
+        var publicKnownFailure = FrenchReporting15Creation.Check(publicXml, publicFacts with { GeneratedByIssuingPlatform = false, GeneratedAtCreation = null, GeneratedByPublicPlatform = false, MatchesProcessingTimestamp = null });
+        var publicUnknown = FrenchReporting15Creation.Check(publicXml, publicFacts with { GeneratedAtCreation = false, MatchesProcessingTimestamp = null });
         check(publicGood.Complete && !publicConflict.Complete && !publicConflict.Issues.Any(i => i.Severity == "error") &&
-            publicBad.Issues.Any(i => i.Rule == "FR-PPF-G7-40" && i.Severity == "error"),
+            publicConflict.Issues.Any(i => i.Rule == "FR-PPF-G7-40" && i.Message.Contains("disagree", StringComparison.Ordinal)) &&
+            !publicUnknown.Complete && publicUnknown.Issues.Any(i => i.Rule == "FR-PPF-G7-40" && i.Message.Contains("incomplete", StringComparison.Ordinal)) &&
+            publicBad.Issues.Any(i => i.Rule == "FR-PPF-G7-40" && i.Severity == "error") &&
+            publicKnownFailure.Issues.Any(i => i.Rule == "FR-PPF-G7-40" && i.Severity == "error"),
             "Public-platform creation remains incomplete when the source interpretations disagree");
     }
 }
