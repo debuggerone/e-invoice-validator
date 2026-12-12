@@ -709,7 +709,7 @@ public static class FrenchReporting14VatConstruction
         }
     }
 
-    private static bool PriceMatches(XElement supplied, XElement expected)
+    internal static bool PriceMatches(XElement supplied, XElement expected)
     {
         if (supplied.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
             supplied.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value))) return false;

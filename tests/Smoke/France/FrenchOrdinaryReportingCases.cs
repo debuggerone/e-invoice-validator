@@ -10,6 +10,14 @@ internal static class FrenchOrdinaryReportingCases
 {
     internal static void Run(Action<bool, string> check, FrenchReporting15Envelope envelope, FrenchExchangeSchemaValidator sourceMismatch, FrenchExchangeSchemaValidator targetSchema)
     {
+        var expectedPrice = XElement.Parse("<Price><PriceAmount>10</PriceAmount><AllowanceChargeBaseAmount>12</AllowanceChargeBaseAmount></Price>");
+        var equivalentPrice = XElement.Parse("<Price><PriceAmount>10.00</PriceAmount><AllowanceChargeBaseAmount>12.000</AllowanceChargeBaseAmount></Price>");
+        var differentPrice = XElement.Parse("<Price><PriceAmount>10.01</PriceAmount><AllowanceChargeBaseAmount>12</AllowanceChargeBaseAmount></Price>");
+        var roundedPrice = XElement.Parse("<Price><PriceAmount>10.0000000000000000000000000001</PriceAmount><AllowanceChargeBaseAmount>12</AllowanceChargeBaseAmount></Price>");
+        check(FrenchReporting14VatConstruction.PriceMatches(equivalentPrice, expectedPrice) &&
+            !FrenchReporting14VatConstruction.PriceMatches(differentPrice, expectedPrice) &&
+            !FrenchReporting14VatConstruction.PriceMatches(roundedPrice, expectedPrice),
+            "French 1.4 prices compare decimal values exactly without accepting rounded values");
         var seller = new InvoiceParty("Seller", VatId: "FR123", CountryCode: "FR", CompanyId: "123456789", CompanyScheme: "0002");
         var buyer = new InvoiceParty("Buyer", VatId: "FR987", CountryCode: "FR", CompanyId: "987654321", CompanyScheme: "0002");
         var context = new FrenchOrdinaryInvoiceReporting15Context(envelope, VatExemptionDescriptions: new Dictionary<string, string> { ["VATEX-TEST"] = "Verified exemption" });
