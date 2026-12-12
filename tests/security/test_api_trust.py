@@ -99,6 +99,29 @@ class ProductionRuleTrust(unittest.TestCase):
     if process.poll() is None: process.terminate();process.wait(timeout=15)
    # A configured sandbox that cannot launch must never fall back to the worker directly.
    launcher.write_text(launcher_text);launcher.chmod(0o700)
+   # A deliberately small host limit exercises the same API-to-worker boundary
+   # without allocating a 100 MB test document.
+   limited_env=env.copy();limited_env['EINVOICE_MAX_VALIDATION_BYTES']='1024'
+   limited_process=start(limited_env)
+   try:
+    for _ in range(150):
+     try:
+      with urllib.request.urlopen(url+'/readyz',timeout=1) as response:
+       if response.status==200: break
+     except (urllib.error.URLError,TimeoutError): pass
+     if limited_process.poll() is not None: self.fail('API failed to start for input limit probe')
+     time.sleep(.1)
+    else: self.fail('API did not start for input limit probe')
+    exact=invoice.ljust(1024,b' ')
+    request=urllib.request.Request(url+'/v1/invoices/validate',data=exact,headers={'Authorization':'Bearer synthetic-key','Content-Type':'application/xml'},method='POST')
+    with urllib.request.urlopen(request,timeout=30) as response:
+     self.assertTrue(json.load(response)['isValid'])
+    request=urllib.request.Request(url+'/v1/invoices/validate',data=exact+b' ',headers={'Authorization':'Bearer synthetic-key','Content-Type':'application/xml'},method='POST')
+    with self.assertRaises(urllib.error.HTTPError) as rejected:
+     urllib.request.urlopen(request,timeout=30)
+    self.assertEqual(rejected.exception.code,413)
+   finally:
+    if limited_process.poll() is None: limited_process.terminate();limited_process.wait(timeout=15)
    failed_env=env.copy();failed_env['EINVOICE_VALIDATION_BWRAP']=shutil.which('false')
    failed_process=start(failed_env)
    try:

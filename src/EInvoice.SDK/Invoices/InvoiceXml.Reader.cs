@@ -22,7 +22,8 @@ public static partial class InvoiceXml
         ArgumentNullException.ThrowIfNull(limits);
         if (limits.MaxBytes is < 1 or > XmlInputLimits.HardMaxBytes || limits.MaxCharacters is < 1 or > XmlInputLimits.HardMaxBytes ||
             limits.MaxSupportingDocumentBytes is < 1 or > XmlInputLimits.HardMaxBytes || limits.MaxSupportingDocumentTotalBytes is < 1 or > XmlInputLimits.HardMaxBytes ||
-            limits.MaxSupportingDocumentBytes > limits.MaxSupportingDocumentTotalBytes)
+            limits.MaxSupportingDocumentBytes > limits.MaxSupportingDocumentTotalBytes ||
+            limits.MaxNodes is < 1 or > XmlInputLimits.HardMaxNodes || limits.MaxDepth is < 1 or > XmlInputLimits.HardMaxDepth)
             throw new ArgumentOutOfRangeException(nameof(limits));
         if (xml.Length > limits.MaxBytes)
             return Failure("Invoice XML exceeds the byte limit.");
@@ -42,10 +43,14 @@ public static partial class InvoiceXml
                     IgnoreComments = true,
                     IgnoreProcessingInstructions = true
                 });
+                long nodes = 0;
                 while (reader.Read())
                 {
-                    if (reader.Depth > 128)
+                    if (reader.Depth > limits.MaxDepth)
                         return Failure("Invoice XML nesting exceeds the depth limit.");
+                    nodes += 1L + reader.AttributeCount;
+                    if (nodes > limits.MaxNodes)
+                        return Failure("Invoice XML node count exceeds the limit.");
                 }
             }
             stream.Position = 0;
@@ -54,7 +59,9 @@ public static partial class InvoiceXml
                 DtdProcessing = DtdProcessing.Prohibit,
                 XmlResolver = null,
                 MaxCharactersInDocument = limits.MaxCharacters,
-                MaxCharactersFromEntities = 0
+                MaxCharactersFromEntities = 0,
+                IgnoreComments = true,
+                IgnoreProcessingInstructions = true
             });
             var root = XDocument.Load(safeReader, LoadOptions.None).Root;
             if (root is null)

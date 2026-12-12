@@ -188,6 +188,8 @@ public sealed class IsolatedValidator
          string.IsNullOrWhiteSpace(job.ScratchRoot) || !Path.IsPathFullyQualified(job.ScratchRoot))
             throw new ArgumentException("Invalid per-job AppContainer identity", nameof(job));
         cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(xml);
+        if (xml.Length > options.InputLimits.MaxBytes) return Task.FromResult(Failure("XML input exceeds byte limit"));
         var canonicalSid = new System.Security.Principal.SecurityIdentifier(job.Sid).Value;
         if (!canonicalSid.StartsWith("S-1-15-2-", StringComparison.Ordinal))
             throw new ArgumentException("Expected an AppContainer SID", nameof(job));
@@ -214,6 +216,9 @@ public sealed class IsolatedValidator
 
     private async Task<Result> ValidateCoreAsync(byte[] xml, string packageRoot, string version, ValidationWorkerOptions options, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(xml);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (xml.Length > options.InputLimits.MaxBytes) return Failure("XML input exceeds byte limit");
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         deadline.CancelAfter(options.Timeout);
         try

@@ -45,19 +45,24 @@ public sealed class InvoiceBatchValidator
     private readonly SemaphoreSlim enumerationGate = new(1, 1);
 
     public InvoiceBatchValidator(EInvoiceSdk sdk, BatchValidationOptions? options = null)
-        : this(document => sdk.Validate(document.Xml, document.RuleVersion), options)
-    {
-        ArgumentNullException.ThrowIfNull(sdk);
-    }
+        : this(SdkValidation(sdk), BoundOptions(sdk?.InputLimits.MaxBytes ?? throw new ArgumentNullException(nameof(sdk)), options)) { }
 
     /// <summary>Uses a separately configured worker and a host-selected package and version for every document.</summary>
     public InvoiceBatchValidator(IsolatedValidator worker, string packageRoot, string ruleVersion, BatchValidationOptions? options = null)
-        : this(IsolatedValidation(worker, packageRoot, ruleVersion), options ?? IsolatedDefaults(worker)) { }
+        : this(IsolatedValidation(worker, packageRoot, ruleVersion), BoundOptions(worker?.InputLimits.MaxBytes ?? throw new ArgumentNullException(nameof(worker)), options)) { }
 
-    private static BatchValidationOptions IsolatedDefaults(IsolatedValidator worker)
+    private static BatchValidationOptions BoundOptions(int maximum, BatchValidationOptions? options)
     {
-        ArgumentNullException.ThrowIfNull(worker);
-        return new BatchValidationOptions { MaximumDocumentBytes = worker.InputLimits.MaxBytes };
+        var configured = options ?? new BatchValidationOptions { MaximumDocumentBytes = maximum };
+        return configured.MaximumDocumentBytes is > 0 and <= XmlInputLimits.HardMaxBytes
+            ? configured with { MaximumDocumentBytes = Math.Min(configured.MaximumDocumentBytes, maximum) }
+            : configured;
+    }
+
+    private static Func<BatchValidationDocument, Result> SdkValidation(EInvoiceSdk sdk)
+    {
+        ArgumentNullException.ThrowIfNull(sdk);
+        return document => sdk.Validate(document.Xml, document.RuleVersion);
     }
 
     private static Func<BatchValidationDocument, CancellationToken, Task<Result>> IsolatedValidation(IsolatedValidator worker, string packageRoot, string ruleVersion)

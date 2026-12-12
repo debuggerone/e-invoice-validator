@@ -6,7 +6,13 @@ namespace EInvoice.SDK.Invoices;
 
 /// <summary>Bounded input and embedded supporting-document limits for invoice model reading.</summary>
 public sealed record InvoiceReadLimits(int MaxBytes = 40_000_000, long MaxCharacters = 20_000_000,
-    int MaxSupportingDocumentBytes = 5_000_000, int MaxSupportingDocumentTotalBytes = 10_000_000);
+    int MaxSupportingDocumentBytes = 5_000_000, int MaxSupportingDocumentTotalBytes = 10_000_000)
+{
+    /// <summary>Maximum XML reader nodes and attributes.</summary>
+    public int MaxNodes { get; init; } = 500_000;
+    /// <summary>Maximum XML nesting depth.</summary>
+    public int MaxDepth { get; init; } = 128;
+}
 
 /// <summary>Reads and writes the invoice fields currently represented by the public SDK model.</summary>
 public static partial class InvoiceXml
