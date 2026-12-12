@@ -168,7 +168,12 @@ public static class FrenchInvoice15BusinessSupplement
                 if (legalIds.Length > 0)
                 {
                     if (deliverySirens is not null && deliverySirens.TryGetValue(siret, out var suppliedLegal) && !legalIds.Contains(suppliedLegal, StringComparer.Ordinal))
-                        throw new InvalidDataException("Delivery SIREN context conflicts with the invoice.");
+                    {
+                        // Conflicting external evidence cannot establish this match,
+                        // but unrelated invoice rules can still be assessed.
+                        missingDeliverySiren = true;
+                        return true;
+                    }
                     return legalIds.Any(siren => siren.Length == 9 && siren == siret[..9]);
                 }
                 if (deliverySirens is not null && deliverySirens.TryGetValue(siret, out var supplied)) return supplied == siret[..9];
@@ -264,7 +269,7 @@ public static class FrenchInvoice15BusinessSupplement
                     issues.Add(new Issue("france-invoice-1.5", "error", "A delivery SIRET must contain 14 digits and match its supplied legal SIREN.", "BR-FR-09"));
             }
             if (deliverySirens is not null && deliverySirens.Keys.Any(key => !seenDeliverySirets.Contains(key)))
-                throw new InvalidDataException("Delivery SIREN context contains an invoice-unrelated entry.");
+                missingDeliverySiren = true;
             var properties = itemProperties.ToArray();
             if (properties.Any(p => string.IsNullOrWhiteSpace((string?)p.Element(ciiDocument ? Ram + "Description" : Cbc + "Name")) &&
                 string.IsNullOrWhiteSpace((string?)p.Element(ciiDocument ? Ram + "TypeCode" : Cbc + "NameCode"))))
