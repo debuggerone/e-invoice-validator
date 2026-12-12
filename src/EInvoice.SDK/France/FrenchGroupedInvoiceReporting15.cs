@@ -148,6 +148,30 @@ public static class FrenchGroupedInvoiceReporting15
                 tax.Elements(cac + "TaxCategory").Elements(cac + "TaxScheme").Elements(Cbc + "ID").Take(2).ToArray();
             if (types.Length != 1 || types[0].HasElements || types[0].Value != "VAT")
                 throw new InvalidDataException("A grouped tax breakdown is not unambiguously identified as VAT.");
+            if (cii)
+            {
+                foreach (var field in tax.Elements().Where(field => field.Name != Ram + "BasisAmount" && field.Name != Ram + "CalculatedAmount"))
+                    if (field.HasElements || field.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration))
+                        throw new InvalidDataException("A grouped VAT breakdown contains unsupported scalar metadata.");
+            }
+            else
+            {
+                var categories = tax.Elements(cac + "TaxCategory").Take(2).ToArray();
+                if (categories.Length != 1 || categories[0].Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+                    categories[0].Elements().Any(field => field.Name != Cbc + "ID" && field.Name != Cbc + "Percent" &&
+                        field.Name != Cbc + "TaxExemptionReason" && field.Name != Cbc + "TaxExemptionReasonCode" && field.Name != cac + "TaxScheme") ||
+                    categories[0].Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)))
+                    throw new InvalidDataException("A grouped VAT category contains unsupported fields.");
+                foreach (var field in categories[0].Elements().Where(field => field.Name != cac + "TaxScheme"))
+                    if (field.HasElements || field.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration))
+                        throw new InvalidDataException("A grouped VAT category contains unsupported scalar metadata.");
+                var schemes = categories[0].Elements(cac + "TaxScheme").Take(2).ToArray();
+                if (schemes.Length != 1 || schemes[0].Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+                    schemes[0].Elements().Any(field => field.Name != Cbc + "ID") ||
+                    schemes[0].Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)) ||
+                    types[0].Attributes().Any(attribute => !attribute.IsNamespaceDeclaration))
+                    throw new InvalidDataException("A grouped VAT tax scheme contains unsupported fields.");
+            }
             var amounts = tax.Elements().Where(field => field.Name == Ram + "BasisAmount" || field.Name == Ram + "CalculatedAmount" ||
                 field.Name == Cbc + "TaxableAmount" || field.Name == Cbc + "TaxAmount");
             foreach (var amount in amounts)
