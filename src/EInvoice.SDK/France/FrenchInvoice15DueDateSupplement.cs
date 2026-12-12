@@ -25,9 +25,9 @@ public static class FrenchInvoice15DueDateSupplement
             if (root.Name == cii + "CrossIndustryInvoice")
             {
                 isCii = true;
-                issues = root.Elements(cii + "ExchangedDocument").Elements(ram + "IssueDateTime").Elements(udt + "DateTimeString");
+                issues = root.Elements(cii + "ExchangedDocument").Elements(ram + "IssueDateTime").Elements().Where(e => e.Name == udt + "DateTimeString" || e.Name == udt + "DateTime");
                 due = root.Elements(cii + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement")
-                    .Elements(ram + "SpecifiedTradePaymentTerms").Elements(ram + "DueDateDateTime").Elements(udt + "DateTimeString");
+                    .Elements(ram + "SpecifiedTradePaymentTerms").Elements(ram + "DueDateDateTime").Elements().Where(e => e.Name == udt + "DateTimeString" || e.Name == udt + "DateTime");
                 processes = root.Elements(cii + "ExchangedDocumentContext").Elements(ram + "BusinessProcessSpecifiedDocumentContextParameter").Elements(ram + "ID");
                 types = root.Elements(cii + "ExchangedDocument").Elements(ram + "TypeCode");
             }
@@ -65,9 +65,8 @@ public static class FrenchInvoice15DueDateSupplement
 
     private static bool ReadDate(XElement value, bool cii, out DateOnly date)
     {
-        date = default;
-        return !value.HasElements && (!cii || (string?)value.Attribute("format") == "102") &&
-            DateOnly.TryParseExact(value.Value, cii ? "yyyyMMdd" : "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
+        return cii ? FrenchInvoice15DateSupplement.TryReadCiiDateTime(value, out date)
+            : FrenchInvoice15DateSupplement.TryReadUblDate(value, out date);
     }
 
     private static string? UniqueValue(XElement[] values) => values.Length == 1 && !values[0].HasElements &&

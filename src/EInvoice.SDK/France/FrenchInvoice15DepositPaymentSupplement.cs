@@ -67,14 +67,14 @@ public static class FrenchInvoice15DepositPaymentSupplement
                 var settlements = transactions.Elements(ram + "ApplicableHeaderTradeSettlement").Take(2).ToArray();
                 if (transactions.Length != 1 || settlements.Length != 1) return Incomplete();
                 var containers = settlements.Elements(ram + "SpecifiedTradePaymentTerms").Elements(ram + "DueDateDateTime").Take(2).ToArray();
-                dates = containers.Elements(udt + "DateTimeString").Take(2).ToArray();
+                dates = containers.Elements().Where(e => e.Name == udt + "DateTimeString" || e.Name == udt + "DateTime").Take(2).ToArray();
                 if (containers.Length > 1 || containers.Length > 0 && dates.Length == 0) return Incomplete();
             }
             else
                 dates = FrenchUblDueDates.Read(root).Take(2).ToArray();
             if (dates.Length == 0) return Error("The known different advance-payment date must be supplied as the due date.");
-            if (dates.Length != 1 || dates[0].HasElements || (isCii && (string?)dates[0].Attribute("format") != "102") ||
-                !DateOnly.TryParseExact(dates[0].Value, isCii ? "yyyyMMdd" : "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var actualDue)) return Incomplete();
+            if (dates.Length != 1 || !(isCii ? FrenchInvoice15DateSupplement.TryReadCiiDateTime(dates[0], out var actualDue)
+                : FrenchInvoice15DateSupplement.TryReadUblDate(dates[0], out actualDue))) return Incomplete();
             if (paymentDate is null) return Incomplete();
             return actualDue == paymentDate ? new(true, []) : Error("The due date does not match the independently established advance-payment date.");
         }
