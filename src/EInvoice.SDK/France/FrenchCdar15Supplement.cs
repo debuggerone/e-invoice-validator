@@ -838,8 +838,15 @@ public static class FrenchCdar15Supplement
                         (format == "204" && ValidDate(issueDate.Value, "yyyyMMddHHmmss"))))
                         Add("AFNOR-1.5-DATETIME-MDT-100", "A referenced issue date requires a valid value and matching format 102 or 204.", issueDateGroups[0]);
                 }
-                if (!sellerGroupsAmbiguous && status is not null && status != "501" && !(reference.Element(Ram + "IssuerTradeParty")?.Elements(Ram + "GlobalID") ?? []).Any(id => !string.IsNullOrWhiteSpace(id.Value)))
-                    Add("BR-FR-CDV-13", "The referenced invoice requires a seller identifier.", reference);
+                if (!sellerGroupsAmbiguous && status is not null && status != "501")
+                {
+                    var sellerIds = (reference.Element(Ram + "IssuerTradeParty")?.Elements(Ram + "GlobalID") ?? []).ToArray();
+                    if (!sellerIds.Any(id => !id.HasElements && !string.IsNullOrWhiteSpace(id.Value)))
+                    {
+                        if (sellerIds.Any(id => id.HasElements)) complete = false;
+                        else Add("BR-FR-CDV-13", "The referenced invoice requires a seller identifier.", reference);
+                    }
+                }
                 if (addressedToPublicPlatform && status is not null && status != "501" && string.IsNullOrWhiteSpace((string?)reference.Element(Ram + "TypeCode")))
                     Add("BR-FR-CDV-17", "The referenced invoice type is required for this public-platform message.", reference);
                 foreach (var invoiceType in reference.Elements(Ram + "TypeCode"))
