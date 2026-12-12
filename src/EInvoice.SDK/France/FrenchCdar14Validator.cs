@@ -1163,6 +1163,11 @@ public static class FrenchCdar14Validator
                         if (publicContext && businessSubject && statuses.Length == 1 && !statuses[0].HasElements &&
                             !string.IsNullOrWhiteSpace(statuses[0].Value) && statuses[0].Value != "501")
                         {
+                            // G7.30 covers the mapped measurement unit on
+                            // non-invoice business-object status details too.
+                            foreach (var measure in details.SelectMany(d => d.Elements(Ram + "SpecifiedDocumentCharacteristic"))
+                                .SelectMany(c => c.Elements(Ram + "ValueMeasure")).Where(m => !m.HasElements))
+                                CodeValue((string?)measure.Attribute("unitCode"), "unit", "FR-PPF-G7-30");
                             // G7.32 concerns the message recipient, not the
                             // recipient party of the referenced business object.
                             var recipients = messageDocuments[0].Elements(Ram + "RecipientTradeParty").ToArray();

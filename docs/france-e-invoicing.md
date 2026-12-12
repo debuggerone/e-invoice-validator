@@ -334,6 +334,8 @@ For 1.4 G7.32, an identified public-platform message about an F1, F10, lifecycle
 
 For those non-invoice business-object references, the 1.4 check also applies P1.18 to populated characteristic amounts, G1.24 to supplied VAT rates and G7.12 to amount codes. It does not apply the amount-code list to characteristics without a populated amount; mixed or duplicate values remain incomplete.
 
+For those non-invoice business-object references, G7.30 also checks supplied characteristic measurement units against the authenticated 1.4 unit list. A missing unit or incomplete list leaves the check inconclusive; the caller must independently verify the descriptor's completeness.
+
 For a single reference identified as a transport flow by profile `urn.cpro.gouv.fr:1p0:CDV:flux` and object type `303`, G7.32 also checks that a message emitted by the identified public platform does not populate recipient roles or identifiers. Ambiguous sender, subject or mixed-content recipient fields remain incomplete.
 
 For 1.4 G7.14, identified public-platform references with object types 303, 305 or 306 use their mapped flow, lifecycle-message or directory profiles. Type 304 can mean F1 or reporting flows 8, 9 and 10; selecting F1 or F10 requires hash- and object-identifier-bound subject facts, and F10 additionally requires `reportingFlowNumber: 10`. Unsupported or ambiguous type-304 subjects remain incomplete. Unreadable status 501 is checked only as an explicitly typed flow, not inferred to be an ordinary business object.
