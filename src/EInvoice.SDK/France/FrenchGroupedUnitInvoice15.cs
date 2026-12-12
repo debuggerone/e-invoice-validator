@@ -1119,7 +1119,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 var id = line.Elements(cbc + "ID").Single();
                 foreach (var note in original.Elements(cbc + "Note").Reverse()) id.AddAfterSelf(new XElement(note));
                 var partyScalarNames = new HashSet<XName> { cbc + "AccountingCostCode", cbc + "AccountingCost", cbc + "PaymentPurposeCode" };
-                var additionalPartyNames = new HashSet<XName> { cbc + "UUID", cac + "PricingReference", cac + "OriginatorParty", cac + "PaymentTerms", cac + "DeliveryTerms" };
+                var additionalPartyNames = new HashSet<XName> { cbc + "UUID", cac + "PricingReference", cac + "OriginatorParty", cac + "PaymentTerms", cac + "DeliveryTerms", cac + "ItemPriceExtension" };
                 var partyReferenceNames = new HashSet<XName> { cac + "OrderLineReference", cac + "DespatchLineReference", cac + "ReceiptLineReference" };
                 if (target.Name.LocalName == "CreditNote") partyReferenceNames.Add(cac + "DiscrepancyResponse");
                 var hasPartyFields = original.Elements().Any(element => partyScalarNames.Contains(element.Name) || partyReferenceNames.Contains(element.Name) || additionalPartyNames.Contains(element.Name));
@@ -1195,23 +1195,48 @@ public static class FrenchGroupedUnitInvoiceBuilder15
     {
         XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
         XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
-        var names = new[] { cbc + "UUID", cac + "PricingReference", cac + "OriginatorParty", cac + "PaymentTerms", cac + "DeliveryTerms" };
+        var names = new[] { cbc + "UUID", cac + "PricingReference", cac + "OriginatorParty", cac + "PaymentTerms", cac + "DeliveryTerms", cac + "ItemPriceExtension" };
         foreach (var name in names)
         {
             var fields = source.Elements(name).ToArray();
             var repeated = name == cac + "PaymentTerms" || (credit && name == cac + "DeliveryTerms");
             if ((!repeated && fields.Length > 1) || (name == cbc + "UUID" && fields.Any(field => field.HasElements)))
                 throw new InvalidDataException("An additional UBL line field is ambiguous.");
-            if (inverse && name == cac + "PricingReference" && fields.Length != 0)
-                throw new InvalidDataException("An inverse pricing reference requires a supported price reversal.");
             target.Elements(name).Remove();
             var following = name == cbc + "UUID" ? new HashSet<XName> { cbc + "Note", cbc + "InvoicedQuantity", cbc + "CreditedQuantity", cbc + "LineExtensionAmount" } :
                 name == cac + "PricingReference" ? new HashSet<XName> { cac + "OriginatorParty", cac + "Delivery", cac + "PaymentTerms", cac + "AllowanceCharge", cac + "TaxTotal", cac + "WithholdingTaxTotal", cac + "Item", cac + "Price" } :
                 name == cac + "OriginatorParty" ? new HashSet<XName> { cac + "Delivery", cac + "PaymentTerms", cac + "AllowanceCharge", cac + "TaxTotal", cac + "WithholdingTaxTotal", cac + "Item", cac + "Price" } :
                 name == cac + "PaymentTerms" ? new HashSet<XName> { cac + "AllowanceCharge", cac + "TaxTotal", cac + "WithholdingTaxTotal", cac + "Item", cac + "Price" } :
-                new HashSet<XName> { cac + "SubInvoiceLine", cac + "SubCreditNoteLine", cac + "ItemPriceExtension" };
+                name == cac + "DeliveryTerms" ? new HashSet<XName> { cac + "SubInvoiceLine", cac + "SubCreditNoteLine", cac + "ItemPriceExtension" } : [];
             var before = target.Elements().FirstOrDefault(element => following.Contains(element.Name));
-            foreach (var field in fields) if (before is null) target.Add(new XElement(field)); else before.AddBeforeSelf(new XElement(field));
+            foreach (var field in fields)
+            {
+                var copy = new XElement(field);
+                if (inverse && (name == cac + "PricingReference" || name == cac + "ItemPriceExtension")) ReverseUblPriceReferenceAmounts(copy);
+                if (before is null) target.Add(copy); else before.AddBeforeSelf(copy);
+            }
+        }
+    }
+
+    // Reverse known monetary leaves only; preserve quantities, rates and all non-monetary metadata.
+    private static void ReverseUblPriceReferenceAmounts(XElement copy)
+    {
+        XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        foreach (var element in copy.Descendants().Where(element => element.Name.LocalName.EndsWith("Amount", StringComparison.Ordinal)))
+        {
+            var parent = element.Parent?.Name;
+            var supported = element.Name.Namespace == cbc &&
+                ((element.Name == cbc + "PriceAmount" && (parent == cac + "Price" || parent == cac + "AlternativeConditionPrice")) ||
+                 (element.Name == cbc + "Amount" && (parent == cac + "AllowanceCharge" || parent == cac + "ItemPriceExtension")) ||
+                 ((element.Name == cbc + "BaseAmount" || element.Name == cbc + "PerUnitAmount") && parent == cac + "AllowanceCharge") ||
+                 ((element.Name == cbc + "TaxAmount" || element.Name == cbc + "TaxableAmount" || element.Name == cbc + "TransactionCurrencyTaxAmount" || element.Name == cbc + "RoundingAmount") &&
+                    (parent == cac + "TaxTotal" || parent == cac + "TaxSubtotal")));
+            if (!supported || element.HasElements || !decimal.TryParse(element.Value,
+                System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
+                System.Globalization.CultureInfo.InvariantCulture, out var value))
+                throw new InvalidDataException("An inverse price reference contains an unsupported or ambiguous monetary amount.");
+            element.Value = checked(-value).ToString(System.Globalization.CultureInfo.InvariantCulture);
         }
     }
 
