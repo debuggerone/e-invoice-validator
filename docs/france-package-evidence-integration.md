@@ -20,6 +20,8 @@ For historical `france-invoice` 1.4.0.04 profiles, the two stylesheet layers mus
 
 The historical invoice preparer identifies the FNFE archive by commit `97ba0f3d4ef2abed5780e9490d5c3a2be832ab1d` and archive SHA-256 `8728ce11486d4aa6db24c6fd653ba0c655f0fc47f8d6f69b065f2922cc595467`. The [license at that commit](https://github.com/fnfempe/France_RFE/blob/97ba0f3d4ef2abed5780e9490d5c3a2be832ab1d/LICENSE) is Apache-2.0; this repository-level notice does not resolve any separate upstream terms embedded in individual schemas or stylesheets. The preparer records individual hashes and source links in its generated private manifest, which must be independently approved before use. This evidence does not establish the legal applicability of the historical package to the current edition.
 
+For `france-cdar` 1.4.0.04, the portable loader restricts profile IDs to the two identifiers registered by the historical preparer, and checks the pinned D22B entry, all thirteen schema dependencies and the French stylesheet by their SHA-256 values. It rejects stylesheet dependencies, schema preloads and severity overrides for this baseline. This narrows the allowed package to the reviewed original assets and their registered identities; it does not establish applicability to the current edition. The manifest still requires independent hash or signature authentication, and all referenced files are captured and verified.
+
 The DGFiP v3.2 preparer's invoice schema selections map to these entry files within `3- XSD_v3.2/2 - E-invoicing/` in the pinned archive:
 
 | Selection | Syntax | Schema entry |
