@@ -12,6 +12,8 @@ public sealed record FrenchCdar14Result(string Outcome, string BaselineManifestS
 {
     /// <summary>Identity of the authenticated 1.4 code-list descriptor, when supplied.</summary>
     public string? CodeListDescriptorSha256 { get; init; }
+    /// <summary>Identity of the authenticated 1.4 reason-list descriptor, when supplied.</summary>
+    public string? ReasonListDescriptorSha256 { get; init; }
 }
 
 /// <summary>Caller-authenticated invoice facts for one one-based reference position.</summary>
@@ -97,6 +99,8 @@ public static class FrenchCdar14Validator
     private static readonly HashSet<string> ReasonRequiredStatuses = new(StringComparer.Ordinal) { "213", "210", "207", "206", "208", "501" };
     private static readonly HashSet<string> InvoiceTypes = new(StringComparer.Ordinal)
         { "380", "389", "393", "501", "386", "500", "384", "471", "472", "473", "261", "262", "381", "396", "502", "503" };
+    private static readonly HashSet<string> BillingFrameworks = new(StringComparer.Ordinal)
+        { "B1", "S1", "M1", "B2", "S2", "M2", "B4", "S4", "M4", "S5", "S6", "B7", "S7" };
     private static readonly HashSet<string> InvoiceStatuses = new(StringComparer.Ordinal)
         { "200", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "220", "221", "224", "225", "226", "227", "228" };
     // The pinned stylesheet includes these additional object statuses. Keep
@@ -191,7 +195,11 @@ public static class FrenchCdar14Validator
         Check(xml, package, validator, invoiceEvidence, flowEvidence, anomalyEvidence, null);
 
     /// <summary>Also checks selected codes against an independently authenticated 1.4 descriptor.</summary>
-    public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator, FrenchCdar14InvoiceEvidence? invoiceEvidence, FrenchCdar14FlowEvidence? flowEvidence, FrenchCdar14AnomalyEvidence? anomalyEvidence, FrenchReporting14CodeLists? codeLists)
+    public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator, FrenchCdar14InvoiceEvidence? invoiceEvidence, FrenchCdar14FlowEvidence? flowEvidence, FrenchCdar14AnomalyEvidence? anomalyEvidence, FrenchReporting14CodeLists? codeLists) =>
+        Check(xml, package, validator, invoiceEvidence, flowEvidence, anomalyEvidence, codeLists, null);
+
+    /// <summary>Also checks selected reason codes against independently authenticated complete 1.4 lists.</summary>
+    public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator, FrenchCdar14InvoiceEvidence? invoiceEvidence, FrenchCdar14FlowEvidence? flowEvidence, FrenchCdar14AnomalyEvidence? anomalyEvidence, FrenchReporting14CodeLists? codeLists, FrenchCdar14ReasonLists? reasonLists)
     {
         ArgumentNullException.ThrowIfNull(xml);
         ArgumentNullException.ThrowIfNull(package);
@@ -203,7 +211,7 @@ public static class FrenchCdar14Validator
             throw new ArgumentException("The authenticated pinned FNFE 1.4.0.04 CDAR package is required.", nameof(package));
         if (xml.Length > validator.InputLimits.MaxBytes)
             return new("incomplete", package.ManifestSha256, Convert.ToHexString(SHA256.HashData(xml)).ToLowerInvariant(),
-                [new Issue("france-cdar-1.4", "information", "The CDAR input exceeds the byte limit.")]) { CodeListDescriptorSha256 = codeLists?.DescriptorSha256 };
+                [new Issue("france-cdar-1.4", "information", "The CDAR input exceeds the byte limit.")]) { CodeListDescriptorSha256 = codeLists?.DescriptorSha256, ReasonListDescriptorSha256 = reasonLists?.DescriptorSha256 };
         var snapshot = (byte[])xml.Clone();
         var hash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
         var boundFacts = invoiceEvidence is not null && string.Equals(invoiceEvidence.InputSha256, hash, StringComparison.OrdinalIgnoreCase) &&
@@ -293,6 +301,20 @@ public static class FrenchCdar14Validator
                     }
                     else if (!codeLists.Contains(listName, value) && issues.Count < 999)
                         issues.Add(new Issue("france-cdar-1.4", "error", "The supplied code is not in the authenticated 1.4 list: " + listName + ".", rule));
+                }
+                void ReasonValue(string? listName, string reason)
+                {
+                    if (string.IsNullOrWhiteSpace(reason))
+                    {
+                        if (issues.Count < 999) issues.Add(new Issue("france-cdar-1.4", "error", "A supplied lifecycle reason is empty.", "BR-FR-CDV-CL-09"));
+                    }
+                    else if (listName is null || reasonLists?.HasList(listName) != true)
+                    {
+                        if (unavailableLists.Add("reason:" + (listName ?? "context")) && issues.Count < 999)
+                            issues.Add(new Issue("france-cdar-1.4", "information", "A complete authenticated reason list or its event context is unavailable.", "BR-FR-CDV-CL-09"));
+                    }
+                    else if (!reasonLists.Contains(listName, reason) && issues.Count < 999)
+                        issues.Add(new Issue("france-cdar-1.4", "error", "The lifecycle reason is not in the authenticated 1.4 event list.", "BR-FR-CDV-CL-09"));
                 }
                 foreach (var context in root.Elements(Rsm + "ExchangedDocumentContext"))
                 {
@@ -550,6 +572,9 @@ public static class FrenchCdar14Validator
                                 Timestamp(detail.Elements(Ram + "ReferenceDateTime"), publicProfile ? "FR-PPF-G7-06" : "AFNOR-1.4-TIMESTAMP-MDT-110");
                         }
                         var statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                        if (reasonLists is not null && invoiceProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "501" &&
+                            reference.Elements(Ram + "SpecifiedDocumentStatus").Elements(Ram + "ReasonCode").Any() && unavailableLists.Add("reason:501") && issues.Count < 999)
+                            issues.Add(new Issue("france-cdar-1.4", "information", "Status 501 reason selection requires independently established file or envelope context.", "BR-FR-CDV-CL-09"));
                         if (invoiceProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "501" &&
                             acknowledgements.Length == 1 && boundFlows is not null && boundFlows.Keys.All(k => k <= references.Length) &&
                             boundFlows.TryGetValue(referenceIndex + 1, out var flow))
@@ -643,6 +668,49 @@ public static class FrenchCdar14Validator
                             RequiredValue(details.SelectMany(d => d.Elements(Ram + "ReasonCode")), "BR-FR-CDV-15", "This lifecycle status requires a reason code.");
                         if (statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value) || statuses[0].Value == "501") continue;
                         var referencedTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
+                        if (invoiceProfile && referencedTypes.Length == 1 && !referencedTypes[0].HasElements && InvoiceTypes.Contains(referencedTypes[0].Value))
+                        {
+                            FrenchCdar14InvoiceFact? listFact = null;
+                            var ids = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
+                            if (acknowledgements.Length == 1 && boundFacts is not null && boundFacts.Keys.All(k => k <= references.Length) &&
+                                boundFacts.TryGetValue(referenceIndex + 1, out var candidate) && ids.Length == 1 && !ids[0].HasElements &&
+                                !string.IsNullOrWhiteSpace(ids[0].Value) && !string.IsNullOrWhiteSpace(candidate.Identifier) && ids[0].Value == candidate.Identifier)
+                                listFact = candidate;
+                            for (var detailIndex = 0; detailIndex < details.Length; detailIndex++)
+                            {
+                                var detail = details[detailIndex];
+                                var codes = detail.Elements(Ram + "ReasonCode").Take(2).ToArray();
+                                var explicitStatuses = detail.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                                if (codes.Length != 1 || codes[0].HasElements || explicitStatuses.Length > 1 || explicitStatuses.Any(s => s.HasElements)) continue;
+                                var eventStatus = explicitStatuses.Length == 0 ? statuses[0].Value : explicitStatuses[0].Value;
+                                var reason = codes[0].Value;
+                                string? list = eventStatus switch
+                                {
+                                    "200" => "status200", "206" => "status206", "207" => "status207",
+                                    "208" => "status208", "221" => "status221", _ => null
+                                };
+                                if (eventStatus == "210" && listFact is { IsB2g: bool isB2g })
+                                {
+                                    // G7.39 conflicts with the table for these two codes;
+                                    // do not reject while S6 applicability is unresolved.
+                                    var routingReason = reason is "ROUTAGE_ERR" or "CODE_ROUTAGE_ERR";
+                                    if (!publicProfile || !routingReason || (listFact.BillingFramework is { } framework && BillingFrameworks.Contains(framework) && framework != "S6"))
+                                        list = isB2g ? "status210B2g" : "status210B2b";
+                                }
+                                else if (eventStatus == "213")
+                                {
+                                    bool? eventDirection = null;
+                                    if (anomalyPositionsBound && boundAnomalies!.TryGetValue((referenceIndex + 1, detailIndex + 1), out var eventFact) && eventFact.ReasonCode == reason)
+                                        eventDirection = eventFact.RejectedAtEmission;
+                                    var currentDirection = explicitStatuses.Length == 0 ? listFact?.RejectedAtEmission : null;
+                                    if (eventDirection is not null && currentDirection is not null && eventDirection != currentDirection)
+                                        eventDirection = null;
+                                    else eventDirection ??= currentDirection;
+                                    list = eventDirection is true ? "status213Emission" : eventDirection is false ? "status213Reception" : null;
+                                }
+                                ReasonValue(list, reason);
+                            }
+                        }
                         if (invoiceProfile && anomalyPositionsBound && referencedTypes.Length == 1 && !referencedTypes[0].HasElements &&
                             InvoiceTypes.Contains(referencedTypes[0].Value))
                         {
@@ -764,13 +832,20 @@ public static class FrenchCdar14Validator
                             var ids = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
                             if (ids.Length == 1 && !ids[0].HasElements && !string.IsNullOrWhiteSpace(ids[0].Value) &&
                                 !string.IsNullOrWhiteSpace(rejectionFact.Identifier) && ids[0].Value == rejectionFact.Identifier)
-                                foreach (var detail in details)
+                                for (var detailIndex = 0; detailIndex < details.Length; detailIndex++)
                                 {
+                                    var detail = details[detailIndex];
                                     // An explicit detail status may describe an earlier rejection.
                                     if (detail.Elements(Ram + "ProcessConditionCode").Any()) continue;
                                     foreach (var reason in detail.Elements(Ram + "ReasonCode"))
                                         if (!reason.HasElements && reason.Value == "DEST_INC" && issues.Count < 999)
-                                            issues.Add(new Issue("france-cdar-1.4", "error", "This rejection reason is listed for emission, not reception.", "BR-FR-CDV-CL-09"));
+                                        {
+                                            if (anomalyPositionsBound && boundAnomalies!.TryGetValue((referenceIndex + 1, detailIndex + 1), out var eventFact) &&
+                                                eventFact.ReasonCode == reason.Value && eventFact.RejectedAtEmission == true)
+                                                issues.Add(new Issue("france-cdar-1.4", "information", "Authenticated rejection-direction facts conflict.", "BR-FR-CDV-CL-09"));
+                                            else
+                                                issues.Add(new Issue("france-cdar-1.4", "error", "This rejection reason is listed for emission, not reception.", "BR-FR-CDV-CL-09"));
+                                        }
                                 }
                         }
                         if (invoiceProfile && !publicProfile && statuses[0].Value == "210" && acknowledgements.Length == 1 &&
@@ -865,7 +940,8 @@ public static class FrenchCdar14Validator
                                         senderIds[0].Value.Length == 4 && senderIds[0].Value.All(char.IsAsciiDigit);
                                     // G7.39 permits two routing reasons omitted by
                                     // the historical status-specific reason lists.
-                                    if (fact?.BillingFramework == "S6" && references.Length == 1 && details.Length == 1 && knownSender)
+                                    if ((fact?.BillingFramework is not { } framework || !BillingFrameworks.Contains(framework) || framework == "S6") &&
+                                        references.Length == 1 && details.Length == 1 && knownSender)
                                     {
                                         var detailStatuses = details[0].Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
                                         var reasons = details[0].Elements(Ram + "ReasonCode").Take(2).ToArray();
@@ -1004,6 +1080,6 @@ public static class FrenchCdar14Validator
         var decisive = issues.Any(i => i.Severity is not ("warning" or "information")) || baseline.RejectedDuringSchema ||
             (baseline.Complete && historical.Any(i => i.Severity is not ("warning" or "information")));
         var combined = issues.Concat(historical).Take(1000).ToArray();
-        return new(decisive ? "rejected" : "incomplete", package.ManifestSha256, hash, Array.AsReadOnly(combined)) { CodeListDescriptorSha256 = codeLists?.DescriptorSha256 };
+        return new(decisive ? "rejected" : "incomplete", package.ManifestSha256, hash, Array.AsReadOnly(combined)) { CodeListDescriptorSha256 = codeLists?.DescriptorSha256, ReasonListDescriptorSha256 = reasonLists?.DescriptorSha256 };
     }
 }
