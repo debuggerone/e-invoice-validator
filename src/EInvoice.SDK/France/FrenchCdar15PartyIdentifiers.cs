@@ -44,7 +44,7 @@ public static class FrenchCdar15PartyIdentifiers
             {
                 foreach (var value in values)
                 {
-                    if (value.HasElements) { complete = false; continue; }
+                    if (value.HasElements) complete = false;
                     var scheme = (string?)value.Attribute("schemeID");
                     if (string.IsNullOrWhiteSpace(scheme))
                     {
