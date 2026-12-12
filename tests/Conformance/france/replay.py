@@ -28,6 +28,39 @@ exchanged.remove(identifier)
 negative = work / 'missing-message-id.xml'
 ET.ElementTree(document).write(negative, encoding='utf-8', xml_declaration=True)
 report = []
+
+# Exercise the 1.4 composite as well as the original stylesheet. Each case
+# changes one independently meaningful invoice-reference or party field.
+for case, rule in (
+    ('missing-reference', 'BR-FR-CDV-10'),
+    ('missing-sender-role', 'BR-FR-CDV-06'),
+    ('invalid-recipient-role', 'BR-FR-CDV-CL-04'),
+    ('invalid-invoice-status', 'BR-FR-CDV-CL-06'),
+):
+    variant = ET.parse(positive)
+    root = variant.getroot()
+    doc = next(element for element in root if element.tag.endswith('}ExchangedDocument'))
+    ack = next(element for element in root if element.tag.endswith('}AcknowledgementDocument'))
+    reference = ack.find(ram + 'ReferenceReferencedDocument')
+    if reference is None:
+        raise ValueError('Historical CDAR reference is missing')
+    if case == 'missing-reference':
+        reference.remove(reference.find(ram + 'IssuerAssignedID'))
+    elif case == 'missing-sender-role':
+        sender = doc.find(ram + 'SenderTradeParty')
+        sender.remove(sender.find(ram + 'RoleCode'))
+    elif case == 'invalid-recipient-role':
+        doc.find(ram + 'RecipientTradeParty').find(ram + 'RoleCode').text = 'INVALID'
+    else:
+        reference.find(ram + 'ProcessConditionCode').text = 'INVALID'
+    case_path = work / (case + '.xml')
+    variant.write(case_path, encoding='utf-8', xml_declaration=True)
+    result = run_cli(['dotnet', str(cli), 'france-cdar-1.4', str(package), str(case_path)], capture_output=True, timeout=90)
+    payload = json.loads(result.stdout)
+    if result.returncode != 2 or not any(issue.get('Rule') == rule and issue.get('Severity') == 'error' for issue in payload.get('Issues', [])):
+        raise RuntimeError(f'{case}: expected rejection {rule}; got {result.returncode}')
+    report.append({'case': case, 'exit': result.returncode})
+
 for path, expected in ((positive, 0), (negative, 2)):
     result = run_cli(['dotnet', str(cli), 'validate', str(package), '1.4.0.04', str(path)], capture_output=True, timeout=90)
     if result.returncode != expected:
