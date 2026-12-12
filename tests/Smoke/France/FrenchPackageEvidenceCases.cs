@@ -24,6 +24,10 @@ internal static class FrenchPackageEvidenceCases
             var definition = new FrenchSchemaPackageDefinition(manifest, "schema.xsd", "Report", "", [], []) { SourceArchiveSha256 = new string('A', 64) };
             var descriptor = JsonSerializer.SerializeToUtf8Bytes(definition);
             var selected = FrenchExchangeSchemaValidator.Load(root, descriptor, Hash(descriptor));
+            var explicitSelectionRejected = false;
+            try { selected.WithExplicitDgfipSchemaSelection(); }
+            catch (InvalidOperationException) { explicitSelectionRejected = true; }
+            check(explicitSelectionRejected, "Explicit DGFiP schema selection rejects unrelated authenticated descriptors");
             check(selected.SourceArchiveSha256 == new string('a', 64) && selected.CheckReporting(report, new XmlInputLimits()).Complete,
                 "Authenticated reporting descriptor can select its schema");
             var invalidDescriptor = JsonSerializer.SerializeToUtf8Bytes(definition with { SourceArchiveSha256 = "invalid" });

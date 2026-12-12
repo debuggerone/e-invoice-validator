@@ -40,6 +40,8 @@ public sealed class FrenchExchangeSchemaValidator
     private IReadOnlySet<string>? processIdentifiers;
     private DateOnly? validFrom, validThrough;
     private DateOnly? assessmentDate;
+    private bool dgfipInvoiceSchema;
+    private bool explicitlySelectedSchema;
     /// <summary>SHA-256 of the authenticated descriptor, or null when constructed from explicit in-memory settings.</summary>
     public string? DescriptorSha256 { get; private init; }
     /// <summary>Source archive identity asserted by the authenticated descriptor, if supplied.</summary>
@@ -84,6 +86,7 @@ public sealed class FrenchExchangeSchemaValidator
         {
             DescriptorSha256 = Convert.ToHexString(SHA256.HashData(descriptor)).ToLowerInvariant(),
             SourceArchiveSha256 = definition.SourceArchiveSha256?.ToLowerInvariant(),
+            dgfipInvoiceSchema = definition.Manifest.Version is "DGFiP-3.2-base-cii" or "DGFiP-3.2-full-cii" or "DGFiP-3.2-base-invoice" or "DGFiP-3.2-base-creditnote" or "DGFiP-3.2-full-invoice" or "DGFiP-3.2-full-creditnote",
             documentIdentifiers = CaptureIdentifiers(definition.DocumentIdentifiers),
             processIdentifiers = CaptureIdentifiers(definition.ProcessIdentifiers),
             validFrom = definition.ValidFrom,
@@ -195,6 +198,17 @@ public sealed class FrenchExchangeSchemaValidator
         return copy;
     }
 
+    /// <summary>Selects the authenticated DGFiP schema explicitly when no verified profile binding is available.</summary>
+    /// <remarks>The result establishes structural conformance to the selected schema only; the caller determines its applicability.</remarks>
+    public FrenchExchangeSchemaValidator WithExplicitDgfipSchemaSelection()
+    {
+        if (!dgfipInvoiceSchema || DescriptorSha256 is null)
+            throw new InvalidOperationException("Explicit selection requires an authenticated DGFiP 3.2 invoice schema.");
+        var copy = (FrenchExchangeSchemaValidator)MemberwiseClone();
+        copy.explicitlySelectedSchema = true;
+        return copy;
+    }
+
     private static FrenchSchemaCheckResult Unbound() => new(false, false,
         [new Issue("schema-selection", "information", "Selected schema is not bound to this document syntax and profile.")]);
 
@@ -217,8 +231,8 @@ public sealed class FrenchExchangeSchemaValidator
         if (xml.Length > limits.MaxBytes) return Unbound();
         var snapshot = (byte[])xml.Clone();
         var detected = ProfileDetection.Detect(snapshot, limits);
-        if (detected.Identity is not { } identity || DescriptorSha256 is null || documentIdentifiers is null ||
-            !documentIdentifiers.Contains(identity.SpecificationId) || !InPeriod(assessmentDate) ||
+        if (detected.Identity is not { } identity || DescriptorSha256 is null ||
+            (documentIdentifiers is null ? !explicitlySelectedSchema : !documentIdentifiers.Contains(identity.SpecificationId)) || !InPeriod(assessmentDate) ||
             (processIdentifiers is not null && (identity.ProcessId is null || !processIdentifiers.Contains(identity.ProcessId)))) return Unbound();
         var expected = identity.Syntax switch
         {
