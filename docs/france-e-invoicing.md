@@ -790,3 +790,5 @@ Grouped reporting requires each projected header tax breakdown to be explicitly 
 Grouped reporting additionally checks nested VAT-category and scheme fields and scalar metadata before projection, and leaves unrepresentable source content incomplete.
 
 Grouped reporting requires `HeaderDeliveryByInvoice` when a source-bound view contains header delivery data. The caller authenticates an applicability decision for every derived invoice; only groups marked true receive that delivery. The context's source hash binds these decisions to the invoice, and missing, extra or inconsistent decisions leave conversion incomplete. `CreateFromViews` callers remain responsible for authenticating the supplied view contents.
+
+Grouped reporting also requires `HeaderBillingPeriodByInvoice` when source-bound views contain a header period. Every derived invoice needs an authenticated applicability decision; excluded periods are not projected. The source hash binds these facts, while callers of `CreateFromViews` authenticate the supplied views themselves.

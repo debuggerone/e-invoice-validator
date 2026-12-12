@@ -28,6 +28,8 @@ public sealed record FrenchGroupedInvoiceReporting15Context(string SourceSha256,
     public FrenchGroupedHeaderReferenceContext15? HeaderReferences { get; init; }
     /// <summary>Authenticated applicability of captured header delivery data to each group, bound to the source hash.</summary>
     public IReadOnlyDictionary<string, bool>? HeaderDeliveryByInvoice { get; init; }
+    /// <summary>Authenticated applicability of captured header billing periods to each group, bound to the source hash.</summary>
+    public IReadOnlyDictionary<string, bool>? HeaderBillingPeriodByInvoice { get; init; }
     /// <summary>Caller-supplied assessment dates for source and target schema applicability.</summary>
     public DateOnly? SourceSchemaAssessmentDate { get; init; }
     public DateOnly? TargetSchemaAssessmentDate { get; init; }
@@ -447,6 +449,13 @@ public static class FrenchGroupedInvoiceReporting15
             return Incomplete("Source-bound header delivery applicability is required for every invoice group.");
         if (!hasDelivery && deliveryFacts is not null)
             return Incomplete("Header delivery allocation was supplied without delivery data.");
+        var hasPeriod = views.Any(view => view.BillingPeriodStart is not null || view.BillingPeriodEnd is not null);
+        var periodFacts = context.HeaderBillingPeriodByInvoice is null ? null : new Dictionary<string, bool>(context.HeaderBillingPeriodByInvoice, StringComparer.Ordinal);
+        if (hasPeriod && (periodFacts is null || periodFacts.Count != views.Count ||
+            views.Any(view => !periodFacts.ContainsKey(view.InvoiceId) || (periodFacts[view.InvoiceId] && view.BillingPeriodStart is null && view.BillingPeriodEnd is null))))
+            return Incomplete("Source-bound header billing period applicability is required for every invoice group.");
+        if (!hasPeriod && periodFacts is not null)
+            return Incomplete("Header billing period allocation was supplied without a period.");
         var documents = new List<FrenchGroupedInvoiceFlow10Document>();
         var transmissionIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var view in views)
@@ -493,6 +502,8 @@ public static class FrenchGroupedInvoiceReporting15
                 ProfileId = "urn.cpro.gouv.fr:1p0:ereporting", HasUnallocatedSourceHeaderData = false, VatDueDateCode = vatDueCode,
                 NetAmount = taxExclusive, DocumentAdjustments = adjustments,
                 Delivery = deliveryFacts is not null && deliveryFacts[view.InvoiceId] ? view.Delivery : null,
+                BillingPeriodStart = periodFacts is not null && periodFacts[view.InvoiceId] ? view.BillingPeriodStart : null,
+                BillingPeriodEnd = periodFacts is not null && periodFacts[view.InvoiceId] ? view.BillingPeriodEnd : null,
                 SellerTaxRepresentative = allocation?.SellerTaxRepresentative ?? view.SellerTaxRepresentative,
                 VatExemptionDescriptions = context.VatExemptionDescriptions
             };
