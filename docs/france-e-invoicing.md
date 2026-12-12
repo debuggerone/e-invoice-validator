@@ -370,6 +370,8 @@ For a current event emitted by an identified public platform, the 1.4 validator 
 
 The 1.4 supplement independently checks the required reference status (CDV-12), each detail's sequence value (CDV-16), and the presence of a `MEN` characteristic with amount and VAT rate for status 212 (CDV-14). These checks retain established omissions even if the historical stylesheet cannot complete; ambiguous characteristic types are not treated as proof that `MEN` is absent.
 
+For 1.4 G7.45, an input-hash- and invoice-ID-bound invoice fact may provide a complete authenticated payment allocation using `collectedAllocationComplete` and `collectedAmountByVatRate`. For one unambiguous current status-212 detail, the validator sums its `MEN` amounts by VAT rate and compares them with that allocation. An explicitly coded detail also requires current-event evidence. Missing or conflicting context, unknown characteristic types, invalid amounts or rates, and ambiguous detail history leave this comparison incomplete; the caller must authenticate the allocation for the payment event.
+
 For both recognized 1.4 invoice profiles, the supplement also requires the mapped issuer group (MDG-16), multiple-reference indicator group (MDG-30) and status timestamp group (MDG-31). The pinned CDAR XSD permits these groups to be absent.
 
 For supplied message and referenced-party global identifiers and electronic addresses, the 1.4 mapping also requires their `schemeID` qualifiers. The supplement checks those qualifiers for both recognized invoice profiles; it does not establish that a qualifier is in the applicable ICD or EAS list.
