@@ -361,7 +361,7 @@ public static class FrenchChorusPro15Supplement
                 complete = false;
                 issues.Add(new Issue("france-chorus-pro-1.5", "information", "The seller or a seller identifier is ambiguous; seller identifier checks are incomplete.", "BR-FR-CPRO-03"));
             }
-            if (!sellerIdentityAmbiguous && routing.Contains("FACTURES_PUBLIQUES", StringComparer.Ordinal))
+            if (!sellerIdentityAmbiguous && !buyerIdentityAmbiguous && routing.Contains("FACTURES_PUBLIQUES", StringComparer.Ordinal))
             {
                 var candidates = sellerIds.Where(id => SellerIdentifierSchemes.Contains((string?)id.Attribute("schemeID") ?? "") && !string.IsNullOrWhiteSpace(id.Value))
                     .Select(id => (Scheme: (string)id.Attribute("schemeID")!, Id: id.Value)).Distinct().ToArray();
@@ -463,12 +463,19 @@ public static class FrenchChorusPro15Supplement
             else
             {
                 var service = routing.Where(value => !string.IsNullOrWhiteSpace(value)).ToArray();
-                var hasOrder = purchaseOrderIds.Any(id => !string.IsNullOrWhiteSpace(id.Value));
+                var orders = purchaseOrderIds.ToArray();
+                var hasOrder = orders.Any(id => !id.HasElements && !string.IsNullOrWhiteSpace(id.Value));
+                var orderAmbiguous = !hasOrder && orders.Any(id => id.HasElements);
+                if (orderAmbiguous && (directoryEvidence.RequiresPurchaseOrder || directoryEvidence.RequiresServiceCodeOrPurchaseOrder))
+                {
+                    complete = false;
+                    issues.Add(new Issue("france-chorus-pro-1.5", "information", "The purchase order reference is ambiguous; dependent directory checks are incomplete."));
+                }
                 if (directoryEvidence.RequiresServiceCode && !routingAmbiguous && (service.Length == 0 || !service.Any(directoryEvidence.AllowedServiceCodes.Contains)))
                     Add("BR-FR-CPRO-11", "The buyer requires a service code listed for its SIRET.");
-                if (directoryEvidence.RequiresPurchaseOrder && !hasOrder)
+                if (directoryEvidence.RequiresPurchaseOrder && !hasOrder && !orderAmbiguous)
                     Add("BR-FR-CPRO-12", "The buyer requires a purchase order reference.");
-                if (directoryEvidence.RequiresServiceCodeOrPurchaseOrder && !routingAmbiguous && service.Length == 0 && !hasOrder)
+                if (directoryEvidence.RequiresServiceCodeOrPurchaseOrder && !routingAmbiguous && service.Length == 0 && !hasOrder && !orderAmbiguous)
                     Add("BR-FR-CPRO-13", "The buyer requires a service code or purchase order reference.");
             }
             if (contractIds.Any(id => id.Value.Count(c => !char.IsLowSurrogate(c)) > 50))
@@ -481,6 +488,9 @@ public static class FrenchChorusPro15Supplement
             if (endpointAmbiguous)
                 issues.Add(new Issue("france-chorus-pro-1.5", "information", "The buyer endpoint is ambiguous; endpoint and directory checks remain incomplete.", "BR-FR-CPRO-54"));
             else if (string.IsNullOrWhiteSpace(endpoint) || endpointListedInDirectory == false) Add("BR-FR-CPRO-54", "A public buyer endpoint present in the platform directory is required.");
+            if (!endpointAmbiguous && string.IsNullOrWhiteSpace(endpoint) && !routingAmbiguous &&
+                routing.Any(value => !string.IsNullOrWhiteSpace(value)))
+                Add("BR-FR-CPRO-53", "A routing code requires an endpoint in SIREN_SIRET_routing format.");
             if (!string.IsNullOrWhiteSpace(endpoint))
             {
                 if (sirenBound && (endpoint.Length < 9 || endpoint[..9] != sirens[0])) Add("BR-FR-CPRO-55", "The endpoint must begin with the buyer SIREN.");
