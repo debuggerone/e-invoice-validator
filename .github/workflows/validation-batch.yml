@@ -23,6 +23,22 @@ on:
 permissions:
   contents: read
 jobs:
+  browser_offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install browser validation dependencies
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund --prefix web/offline-validation
+          python3 -m pip install --user playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+          mkdir -p var/upstream/browser
+          curl --fail --location --silent --show-error https://downloads.saxonica.com/SaxonJS/2/SaxonJS-2.7.zip --output var/upstream/browser/SaxonJS-2.7.zip
+      - name: Verify offline browser validation
+        run: |
+          python3 tests/Smoke/browser-offline.py
+          python3 tests/Smoke/browser-schema.py
+          python3 tests/Smoke/browser-business-rules.py
   build:
     uses: ./.github/workflows/build.yml
   packages:
@@ -127,10 +143,11 @@ jobs:
           if-no-files-found: error
   summary:
     if: ${{ always() }}
-    needs: [build, packages, soak, as4_interop, rule_hashes, official_assets, peppol_response_reporting, alternative_references, performance, pint_conformance, native_aot, erp_distribution, france_cdar, france_current_examples, facturx110, zugferd, native_discovery, hybrid_pdf, conformance_inventory]
+    needs: [browser_offline, build, packages, soak, as4_interop, rule_hashes, official_assets, peppol_response_reporting, alternative_references, performance, pint_conformance, native_aot, erp_distribution, france_cdar, france_current_examples, facturx110, zugferd, native_discovery, hybrid_pdf, conformance_inventory]
     runs-on: ubuntu-latest
     env:
       BUILD: ${{ needs.build.result }}
+      BROWSER_OFFLINE: ${{ needs.browser_offline.result }}
       PACKAGES: ${{ needs.packages.result }}
       SOAK: ${{ needs.soak.result }}
       AS4_INTEROP: ${{ needs.as4_interop.result }}
@@ -157,6 +174,7 @@ jobs:
             echo '| Job | Result |'
             echo '| --- | --- |'
             echo "| Build and smoke | $BUILD |"
+            echo "| Offline browser validation | $BROWSER_OFFLINE |"
             echo "| Package build | $PACKAGES |"
             echo "| Stability soak | $SOAK |"
             echo "| Independent AS4 interoperability | $AS4_INTEROP |"
@@ -180,7 +198,7 @@ jobs:
               echo "| Hybrid PDF integration | $HYBRID_PDF |"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$BUILD" != success ] || [ "$PACKAGES" != success ] || [ "$SOAK" != success ] || [ "$AS4_INTEROP" != success ] || [ "$HASHES" != success ] || [ "$OFFICIAL" != success ] || [ "$PEPPOL_RESPONSE_REPORTING" != success ] || [ "$ALTERNATIVES" != success ] || [ "$PERFORMANCE" != success ]; then
+          if [ "$BROWSER_OFFLINE" != success ] || [ "$BUILD" != success ] || [ "$PACKAGES" != success ] || [ "$SOAK" != success ] || [ "$AS4_INTEROP" != success ] || [ "$HASHES" != success ] || [ "$OFFICIAL" != success ] || [ "$PEPPOL_RESPONSE_REPORTING" != success ] || [ "$ALTERNATIVES" != success ] || [ "$PERFORMANCE" != success ]; then
             exit 1
           fi
           if [ "$ZUGFERD" != success ]; then
