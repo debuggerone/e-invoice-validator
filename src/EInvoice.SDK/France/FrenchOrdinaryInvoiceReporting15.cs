@@ -497,6 +497,11 @@ public static class FrenchOrdinaryInvoiceReporting15
         foreach (var adjustment in invoice.Adjustments)
             if (adjustment.BaseAmount is not null || adjustment.Percent is not null || adjustment.ReasonCode is not null || adjustment.Reason is not null)
                 Add("The reporting document adjustment cannot retain its source base, rate or reason.", "BR-FR-MAP-13");
+        // A reporting product carries its name but not the source product identifiers.
+        foreach (var line in invoice.Lines)
+            if (!string.IsNullOrWhiteSpace(line.SellerItemId) || !string.IsNullOrWhiteSpace(line.BuyerItemId) ||
+                !string.IsNullOrWhiteSpace(line.StandardItemId) || !string.IsNullOrWhiteSpace(line.StandardItemScheme))
+                Add("The reporting line cannot retain its source product identifiers or identifier scheme.", "BR-FR-MAP-13");
         foreach (var line in invoice.Lines)
         {
             // The reporting detail has no field for the buyer's accounting reference.
