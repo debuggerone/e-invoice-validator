@@ -498,10 +498,15 @@ public static class FrenchOrdinaryInvoiceReporting15
             if (adjustment.BaseAmount is not null || adjustment.Percent is not null || adjustment.ReasonCode is not null || adjustment.Reason is not null)
                 Add("The reporting document adjustment cannot retain its source base, rate or reason.", "BR-FR-MAP-13");
         foreach (var line in invoice.Lines)
+        {
+            // The reporting detail has no field for the buyer's accounting reference.
+            if (!string.IsNullOrWhiteSpace(line.BuyerAccountingReference))
+                Add("The reporting line cannot retain its buyer accounting reference.", "BR-FR-MAP-13");
             foreach (var adjustment in line.Adjustments ?? [])
                 if (adjustment.BaseAmount is not null || adjustment.Percent is not null || adjustment.ReasonCode is not null || adjustment.Reason is not null ||
                     adjustment.TaxCategoryCode is not null || adjustment.TaxPercent is not null || adjustment.TaxSchemeCode is not null)
                     Add("The reporting line adjustment cannot retain its source base, rate, reason or tax details.", "BR-FR-MAP-13");
+        }
         if (truncated) issues.Add(new Issue("france-invoice-reporting-1.5", "information", "Further reporting projection diagnostics were omitted."));
         return issues.AsReadOnly();
     }
