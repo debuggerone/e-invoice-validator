@@ -62,6 +62,14 @@ public static class FrenchReporting14VatConstruction
                 string.IsNullOrWhiteSpace(parsed.Document.CurrencyCode) || currencies[0].Value != parsed.Document.CurrencyCode ||
                 target.Elements("TaxSubTotal").Any())
                 return Incomplete("The template invoice identity, currency or VAT insertion point is missing, conflicting or ambiguous.");
+            // TT-21 is mapped from BT-3. Type 262 requires the separate global
+            // rebate transformation, which this selected-field path cannot perform.
+            var types = target.Elements("TypeCode").Take(2).ToArray();
+            var sourceType = parsed.Document.TypeCode;
+            if (string.IsNullOrWhiteSpace(sourceType) || sourceType == "262" || types.Length > 1 ||
+                types.Any(type => type.HasElements || type.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) || type.Value != sourceType))
+                return Incomplete("The invoice type is missing, conflicting or needs an unsupported transformation.");
+            if (types.Length == 0) dates[0].AddAfterSelf(new XElement("TypeCode", sourceType));
             // Flux 10.1 places VAT subtotals after MonetaryTotal and before Line.
             totals[0].AddAfterSelf(projection.TaxSubTotals.Select(XElement.Parse));
             var bytes = FrenchReporting15DocumentBuilder.SerializeBounded(root, limits);
