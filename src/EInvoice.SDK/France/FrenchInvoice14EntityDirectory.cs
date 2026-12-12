@@ -43,8 +43,12 @@ public static class FrenchInvoice14EntityDirectory
             if (identifiers.Length > 10000) return Incomplete();
             var entity = identifiers.Where(id => (string?)id.Attribute("schemeID") == "0231").Take(2).ToArray();
             if (entity.Length == 0) return evidence is null ? new(true, []) : Incomplete();
-            if (entity.Length != 1 || entity[0].HasElements || entity[0].Value.Length != 9 || entity[0].Value.Any(c => c is < '0' or > '9')) return Incomplete();
-            if (evidence is null || evidence.EntitySiren != entity[0].Value || !string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase)) return Incomplete();
+            if (entity.Length != 1 || entity[0].HasElements) return Incomplete();
+            // BR-FR-32 normalizes surrounding XML whitespace before checking
+            // this identifier; bind the directory lookup to the same value.
+            var siren = entity[0].Value.Trim(' ', '\t', '\r', '\n');
+            if (siren.Length != 9 || siren.Any(c => c is < '0' or > '9')) return Incomplete();
+            if (evidence is null || evidence.EntitySiren != siren || !string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase)) return Incomplete();
             return evidence.IsListed ? new(true, []) : new(true, [new Issue("france-invoice-1.4", "error", "The single-taxable-entity SIREN is not listed in the authenticated directory lookup.", "BR-FR-CO-13")]);
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }
