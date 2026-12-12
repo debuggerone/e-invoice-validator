@@ -4,7 +4,7 @@ using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
 
-/// <summary>Checks document allowance and charge amount and reason presence (BR-31, BR-33, BR-36 and BR-38).</summary>
+/// <summary>Checks document allowance and charge amount, VAT category and reason presence.</summary>
 public static class FrenchInvoice15DocumentAdjustmentReasonSupplement
 {
     public static FrenchInvoice15BusinessResult Check(byte[] xml)
@@ -59,6 +59,31 @@ public static class FrenchInvoice15DocumentAdjustmentReasonSupplement
                         Line = amountLocation.HasLineInfo() ? amountLocation.LineNumber : null,
                         Column = amountLocation.HasLineInfo() ? amountLocation.LinePosition : null
                     });
+                }
+                var taxes = adjustment.Elements(isCii ? ram + "CategoryTradeTax" : cac + "TaxCategory").Take(10001).ToArray();
+                if (taxes.Length > 10000) { complete = false; continue; }
+                var vat = new List<XElement>();
+                var unknownTax = false;
+                foreach (var tax in taxes)
+                {
+                    if (!FrenchInvoice15VatAssignment.TryIsVatTax(tax, isCii, out var isVat)) unknownTax = true;
+                    else if (isVat) vat.Add(tax);
+                }
+                if (unknownTax || vat.Count > 1) complete = false;
+                else
+                {
+                    var categories = vat.Elements(isCii ? ram + "CategoryCode" : cbc + "ID").Take(2).ToArray();
+                    if (categories.Length > 1 || categories.Any(x => x.HasElements)) complete = false;
+                    else if (categories.Length == 0 || string.IsNullOrWhiteSpace(categories[0].Value))
+                    {
+                        if (issues.Count >= 1000) { complete = false; break; }
+                        var categoryLocation = (IXmlLineInfo)adjustment;
+                        issues.Add(new Issue("france-invoice-1.5", "error", charge ? "A document charge requires a VAT category code." : "A document allowance requires a VAT category code.", charge ? "BR-37" : "BR-32")
+                        {
+                            Line = categoryLocation.HasLineInfo() ? categoryLocation.LineNumber : null,
+                            Column = categoryLocation.HasLineInfo() ? categoryLocation.LinePosition : null
+                        });
+                    }
                 }
                 if (charge && profile is ctc or fx) continue;
                 var texts = adjustment.Elements(isCii ? ram + "Reason" : cbc + "AllowanceChargeReason").Take(2).ToArray();
