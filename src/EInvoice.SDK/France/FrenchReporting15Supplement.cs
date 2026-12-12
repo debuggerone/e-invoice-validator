@@ -32,36 +32,53 @@ public static class FrenchReporting15Supplement
         {
             var root = FrenchBoundedXml.Load(xml);
             if (root.Name != XName.Get("Report")) throw new InvalidDataException("Expected a reporting document.");
-            var creationText = Text(Child(Child(Child(root, "ReportDocument"), "IssueDateTime"), "DateTimeString"));
-            var creationValid = DateTime.TryParseExact(creationText, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var creation);
-            if (!creationValid)
-                issues.Add(new Issue("france-reporting-1.5", "error", "The reporting creation timestamp has an invalid format or calendar value.", "FR-PPF-G7-53"));
-            var complete = creationValid;
+            var complete = true;
+            var creationValid = false;
+            var creation = default(DateTime);
+            try
+            {
+                var creationText = Text(Child(Child(Child(root, "ReportDocument"), "IssueDateTime"), "DateTimeString"));
+                creationValid = DateTime.TryParseExact(creationText, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out creation);
+                if (!creationValid)
+                    issues.Add(new Issue("france-reporting-1.5", "error", "The reporting creation timestamp has an invalid format or calendar value.", "FR-PPF-G7-53"));
+            }
+            catch (InvalidDataException) { complete = false; }
+            if (!creationValid) complete = false;
             var ends = new List<DateOnly>();
             var hasPeriod = false;
             foreach (var groupName in new[] { "TransactionsReport", "PaymentsReport" })
             {
-                var group = Child(root, groupName);
-                if (group is null) continue;
-                hasPeriod = true;
-                var period = Child(group, "ReportPeriod");
-                var startText = Text(Child(period, "StartDate"));
-                var endText = Text(Child(period, "EndDate"));
-                if (!DateOnly.TryParseExact(startText, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var start) ||
-                    !DateOnly.TryParseExact(endText, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var end))
+                XElement? group;
+                XElement? period;
+                try
                 {
-                    issues.Add(new Issue("france-reporting-1.5", "error", "Reporting period dates are required and must be valid calendar dates in yyyyMMdd format.", "FR-PPF-G1-09"));
-                    complete = false;
-                    continue;
+                    group = Child(root, groupName);
+                    if (group is null) continue;
+                    hasPeriod = true;
+                    period = Child(group, "ReportPeriod");
                 }
-                if (start.Year is < 2000 or > 2099 || end.Year is < 2000 or > 2099)
+                catch (InvalidDataException) { complete = false; continue; }
+                DateOnly? ReadDate(string name)
+                {
+                    try
+                    {
+                        var text = Text(Child(period, name));
+                        if (DateOnly.TryParseExact(text, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed)) return parsed;
+                        issues.Add(new Issue("france-reporting-1.5", "error", "A reporting period date is missing or invalid.", "FR-PPF-G1-09"));
+                    }
+                    catch (InvalidDataException) { }
+                    complete = false;
+                    return null;
+                }
+                var start = ReadDate("StartDate");
+                var end = ReadDate("EndDate");
+                if ((start is DateOnly s && s.Year is < 2000 or > 2099) || (end is DateOnly e && e.Year is < 2000 or > 2099))
                     issues.Add(new Issue("france-reporting-1.5", "error", "Reporting period years must be between 2000 and 2099.", "FR-PPF-G1-36"));
-                if (start > controlDate)
+                if (start is DateOnly startDate && startDate > controlDate)
                     issues.Add(new Issue("france-reporting-1.5", "error", "The reporting period starts after the control date.", "FR-PPF-G6-24"));
-                // G6.25 applies to both transaction and payment reporting periods.
-                if (end <= start)
+                if (start is DateOnly periodStart && end is DateOnly periodEnd && periodEnd <= periodStart)
                     issues.Add(new Issue("france-reporting-1.5", "error", "The reporting period end must be after its start.", "FR-PPF-G6-25"));
-                ends.Add(end);
+                if (end is DateOnly endDate) ends.Add(endDate);
             }
             if (!hasPeriod) throw new InvalidDataException("No reporting period was supplied.");
             if (ends.Any(end => end >= controlDate) || (creationValid &&
